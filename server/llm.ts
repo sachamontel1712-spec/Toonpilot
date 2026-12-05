@@ -1,0 +1,1442 @@
+import type { Style } from "./styles";
+import { CTA_EN, NICHE_TAGS_EN } from "./topicsEn";
+import {
+  AGENTS,
+  MIN_MONETISABLE_SEC,
+  WORDS_PER_SEC,
+  auditAlgo,
+  auditGarde,
+  estimateSeconds,
+  sceneBudget,
+  wordCount,
+  type AgentId,
+  type AgentRun,
+} from "./agents";
+
+export type SerieOpt = { titre: string; partie: number; total: number };
+
+/** Consigne de série : rappel pour les parties 2+, fin ouverte si ce n'est pas la dernière. */
+function serieBlock(serie: SerieOpt): string {
+  const lines = [
+    `SÉRIE : « ${serie.titre} », partie ${serie.partie} sur ${serie.total}. C'est la même histoire qui continue, pas un sujet neuf.`,
+  ];
+  if (serie.partie > 1) {
+    lines.push(
+      "Scène 1 : rappelle en 8 mots ce qui s'est passé dans la partie précédente, sans le mot « précédent » ni « récapitulatif », puis enchaîne immédiatement sur l'action."
+    );
+    lines.push("Garde le même personnage, le même lieu et le même chiffre que les parties d'avant.");
+  }
+  if (serie.partie < serie.total) {
+    lines.push(
+      "Scène finale : ne réponds PAS à la question principale. Termine par une courte question au spectateur (6 mots maximum) qui donne envie de réclamer la suite : l'écran affichera « PARTIE suivante ? » par-dessus l'image."
+    );
+  } else {
+    lines.push("C'est la dernière partie : boucle l'histoire et réponds à la question posée dans la partie 1.");
+  }
+  return lines.join("\n");
+}
+
+export type ScriptScene = { narration: string; text: string; emoji: string; mood: string };
+export type Script = {
+  title: string;
+  hook: string;
+  caption: string;
+  hashtags: string[];
+  scenes: ScriptScene[];
+  source: "ai" | "offline";
+  provider: string;
+  /** Durée visée en secondes (au-delà de 1 min = monétisable). */
+  targetSeconds: number;
+  /** Durée estimée d'après le nombre de mots (affinée ensuite par la vraie voix). */
+  estimatedSeconds: number;
+  /** Note de l'agent Algo sur 100. */
+  algoScore: number;
+  /** Le rapport des 5 agents, affiché dans le studio. */
+  agents: AgentRun[];
+};
+
+const MOODS = ["neutral", "shock", "happy", "think", "angry", "sad"];
+
+/**
+ * Un sujet qui dure dans le temps (« pendant un an », « chaque jour », « depuis
+ * dix ans ») peut se dater : le calendrier fait partie de la règle. Un sujet
+ * ponctuel (une ville, un objet, un métier) n'a aucune raison de dater ses
+ * scènes. C'est le sujet qui décide, pas une consigne fixe.
+ */
+function topicSpansTime(topic: string): boolean {
+  const hay = String(topic || "").toLowerCase();
+  return /\b(pendant|depuis|chaque (jour|jours|nuit|nuits|matin|matins|soir|soirs|semaine|semaines|mois|an|ans|année|années)|tous les (jours|matins|mois)|toutes les (nuits|semaines)|for (a|an|one|two|three|\d+)|every (day|night|week|month|year)\b)/.test(hay);
+}
+
+/** La consigne de date donnée au scénariste, selon le sujet. */
+function dateRule(topic: string): string {
+  return topicSpansTime(topic)
+    ? "- Le sujet dure dans le temps : tu peux dater la scène qui marque une étape (JOUR 12, MOIS 3, AN 2), une scène sur deux au maximum, et jamais dans la même phrase que la relance."
+    : "- Le sujet ne parle pas de temps : aucune date, aucun repère de temps (« JOUR 1 », « MOIS 3 », « AN 2 », « trois jours plus tard »). L'histoire avance par les faits.";
+}
+
+/**
+ * Un repère de temps en tête de scène (« JOUR 12 : », « MOIS 3. », « 3 jours
+ * plus tard, ») : l'IA en mettait à chaque scène. On le retire, la scène garde
+ * sa phrase.
+ */
+const DATE_LEAD = new RegExp(
+  "^\\s*(" +
+    "(jour|jours|journée|mois|an|ans|année|années|semaine|semaines|day|days|week|weeks|month|months|year|years)\\s*\\d+" +
+    "|\\d+\\s*(jours?|semaines?|mois|ans?|années?|days?|weeks?|months?|years?)\\s*(plus\\s+tard|later|after)?" +
+    "|(deux|trois|quatre|cinq|six|sept|huit|neuf|dix|two|three|four|five|six|seven|eight|nine|ten)\\s*(jours?|semaines?|mois|ans?|années?|days?|weeks?|months?|years?)\\s*(plus\\s+tard|later|after)?" +
+    ")\\s*[:.\\-–—,]?\\s*",
+  "i"
+);
+const noDate = (t: string) => String(t || "").replace(DATE_LEAD, "");
+
+function pick<T>(arr: T[], i: number): T {
+  return arr[Math.abs(i) % arr.length];
+}
+
+/* ---------------- Prompts des agents ---------------- */
+
+const HOUSE_RULES = `Règles du studio :
+- Le style décrit UNIQUEMENT le dessin : ne cite aucun jeu vidéo, aucune plateforme, aucune marque, aucun moteur.
+- Langue : français, au présent, en t'adressant au spectateur avec « tu ».
+- Une idée par phrase, 6 à 10 mots par phrase, aucun mot abstrait.
+- Jamais « salut », « aujourd'hui on va voir », « abonne-toi », « like », « partage ».
+- Ton : léger, drôle, absurde. On rit d'un détail concret (une file d'attente, un voisin, une étiquette), jamais d'une vanne expliquée.
+- Un détail drôle ou absurde toutes les deux scènes. Pas de mystère gratuit : du concret, des gens, des objets.
+- Un chiffre concret qui revient d'une scène à l'autre (sept portes, trois lettres, quarante euros).
+- Une date seulement si le sujet est une règle qui dure dans le temps (jours, mois, années) ; sinon l'histoire avance par les faits, jamais par le calendrier.
+- Un personnage-témoin qui montre les deux autres cas de la règle (celui qui a tout perdu, celui qui triche).
+- Un trucage à découvrir : le monde triche, le héros finit par le prouver.
+- La fin est une chute d'UNE ligne, drôle ou noire. Jamais de morale, jamais « et toi ? ».
+- La vidéo doit durer plus d'une minute : la longueur vient de l'histoire, jamais du remplissage.`;
+
+const LANG_LABEL: Record<string, string> = {
+  fr: "français",
+  en: "English",
+  es: "español",
+  it: "italiano",
+  pt: "português",
+  de: "Deutsch",
+};
+
+function langLabel(lang: string): string {
+  return LANG_LABEL[String(lang || "").toLowerCase()] || lang;
+}
+
+/** Les règles du studio, avec la bonne langue de sortie. */
+function houseRules(lang: string): string {
+  if (String(lang || "").toLowerCase().startsWith("en")) {
+    return HOUSE_RULES.replace(
+      "- Langue : français, au présent, en t'adressant au spectateur avec « tu ».",
+      '- Language: English, present tense, speaking straight to the viewer with "you".'
+    );
+  }
+  return HOUSE_RULES;
+}
+
+export function buildAnglePrompt(topic: string, style: Style, lang: string): string {
+  return `Tu es l'agent Angle d'un studio de dessins animés verticaux (TikTok, Shorts, Reels).
+Style visuel : "${style.name}" (${style.tagline}), ton : ${style.tone}.
+Sujet brut : "${topic}".
+Trouve l'angle le plus fort : une promesse concrète, un personnage, un lieu, un enjeu, un détail bizarre.
+Pas de morale, pas de résumé, pas de question générale.
+${houseRules(lang)}
+Langue de sortie : ${langLabel(lang)}.
+Réponds UNIQUEMENT en JSON : {"angle":"...","promesse":"...","personnage":"...","lieu":"..."}`;
+}
+
+export function buildHookPrompt(topic: string, angle: string, style: Style, lang: string): string {
+  return `Tu es l'agent Accroche d'un studio de dessins animés verticaux. Ton seul travail : les 3 premières secondes.
+Sujet : "${topic}". Angle : "${angle}". Style visuel : ${style.tagline}.
+Écris une accroche de 10 MOTS MAXIMUM, une seule idée : une question directe au spectateur (« Et si toi aussi… ? »), ou la règle du monde suivie de sa conséquence sur lui (« Dans cette ville, … donc … »). Aucune présentation, aucun « salut », aucune description de décor. Interdits : « rien ne bouge », « comme d'habitude », « tout va bien » — on annonce ce qui ARRIVE, pas ce qui n'arrive pas.
+Donne aussi le texte à afficher en gros (1 à 4 mots, MAJUSCULES, différent de l'accroche) et un emoji.
+Langue : ${langLabel(lang)}.
+Réponds UNIQUEMENT en JSON : {"hook":"...","text":"...","emoji":"..."}`;
+}
+
+export function buildPrompt(
+  topic: string,
+  style: Style,
+  lang: string,
+  sceneCount: number,
+  targetSeconds: number,
+  angle = "",
+  hook = "",
+  serie?: SerieOpt
+): string {
+  const n = Math.max(6, Math.min(18, sceneCount));
+  const budget = sceneBudget(targetSeconds);
+  const turn = Math.max(3, Math.round(n * 0.6));
+  const totalWords = Math.round((targetSeconds - n * 0.3 - 1.4) * WORDS_PER_SEC);
+
+  return `Tu es l'agent Scénariste d'un studio de dessins animés verticaux (TikTok, Shorts, Reels).
+Style de la page : "${style.name}" — ${style.tagline}. Ton : ${style.tone}.
+${houseRules(lang)}
+
+Sujet : "${topic}".
+${angle ? `Angle imposé par l'agent Angle : ${angle}` : ""}
+${hook ? `Accroche imposée par l'agent Accroche (scène 1, ne la change pas) : "${hook}"` : ""}
+
+Objectif de durée : ${targetSeconds} secondes (minimum ${MIN_MONETISABLE_SEC} s pour être monétisable), soit environ ${totalWords} mots de narration au total.
+${serie ? serieBlock(serie) + "\n" : ""}Découpe EXACTEMENT ${n} scènes, ${budget.wordsPerScene} mots de narration par scène (±2). Une scène courte ne dure pas assez, une scène longue fait fuir.
+
+Structure imposée sur ${n} scènes :
+- Scène 1 : l'accroche SEULE, une phrase, 10 mots maximum : une question directe au spectateur (« Et si … ? ») ou la règle du monde avec sa conséquence sur lui. Rien d'autre : l'effet sur le personnage commence à la scène 2.
+- Scène 2 : le premier effet, immédiat et concret : quelque chose a déjà changé pour le personnage. Interdit d'annoncer qu'il ne se passe rien (« rien ne bouge », « comme d'habitude »).
+- Scènes 3 à ${turn - 1} : la montée, 3 paliers de plus en plus forts ; pose UN chiffre ou UN objet concret qui reviendra. Jamais une date, jamais un repère de temps.
+- Scène ${turn} : le retournement (vers 60 %), du type « Bon… respire. La bonne nouvelle, c'est que… » et rappelle le chiffre.
+- Scènes ${turn + 1} à ${n - 1} : les conséquences, la preuve, le détail qui change tout ; chaque scène répond à une question laissée par la précédente.
+- Scène ${n} : la fin boucle sur un mot de l'accroche et pose une question directe au spectateur.
+${dateRule(topic)}
+
+Règles de rétention (agent Algo) :
+- Chaque scène se termine sur une micro-tension : on doit vouloir la suivante.
+- Toutes les 2 scènes, change d'émotion ou de décor (relance de l'attention).
+- Chaque scène montre un lieu ou une action DIFFÉRENTE de la précédente : interdit de réutiliser le même décor deux scènes de suite et interdit de redire la même chose avec d'autres mots. Varie les lieux (rue, magasin, parc, bus, couloir, cuisine, école…).
+- Aucune scène de transition vide (« les jours passent »), aucun récapitulatif.
+- Le chiffre annoncé au début revient au retournement et à la fin.
+
+Règles d'écriture :
+- "text" : 1 à 4 mots en MAJUSCULES, différents de la narration, c'est le mot qui compte.
+- "emoji" : un seul emoji par scène. "mood" parmi : neutral, shock, happy, think, angry, sad.
+- Titre : 20 à 60 caractères, il donne envie sans raconter la fin.
+- "caption" : commence par ce que les gens tapent dans la recherche, puis une vraie question.
+- "hashtags" : 5 maximum, 3 sur la niche et 2 sur le sujet. Jamais #fyp, #viral, #pourtoi.
+
+Réponds UNIQUEMENT avec ce JSON, sans texte avant ni après, sans balises markdown :
+{"title":"...","hook":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral"}]}`;
+}
+
+/**
+ * Version « un seul appel » pour les IA gratuites : le fournisseur sans clé
+ * n'accepte qu'une requête toutes les 45 s, donc les trois agents écrivains
+ * travaillent dans le même appel, dans l'ordre.
+ */
+export function buildOneShotPrompt(
+  topic: string,
+  style: Style,
+  lang: string,
+  sceneCount: number,
+  targetSeconds: number,
+  serie?: SerieOpt
+): string {
+  const n = Math.max(6, Math.min(18, sceneCount));
+  const budget = sceneBudget(targetSeconds);
+  const turn = Math.max(3, Math.round(n * 0.6));
+  const totalWords = Math.round((targetSeconds - n * 0.3 - 1.4) * WORDS_PER_SEC);
+  return `Tu es un studio de 5 agents qui écrit des dessins animés verticaux (TikTok, Shorts, Reels). Tu fais leur travail dans cet ordre, sans le montrer.
+
+Style visuel : "${style.name}" — ${style.tagline}. Ton : ${style.tone}.
+${houseRules(lang)}
+Sujet : "${topic}".
+Objectif de durée : ${targetSeconds} secondes (plus d'une minute pour être monétisable), environ ${totalWords} mots de narration.
+${serie ? serieBlock(serie) + "\n" : ""}
+1) Agent Angle : trouve l'angle le plus fort — une promesse concrète, un personnage, un lieu, un enjeu. Pas de morale, pas de résumé.
+2) Agent Accroche : écris la scène 1, une seule phrase de 10 mots maximum : question directe au spectateur (« Et si … ? ») ou règle du monde suivie de sa conséquence sur lui. Le reste de l'action commence à la scène 2. Aucun « salut », aucune description de décor, aucun « rien ne bouge » (on annonce ce qui arrive).
+3) Agent Scénariste : découpe EXACTEMENT ${n} scènes de ${budget.wordsPerScene} mots chacune (±2).
+   - Scène 2 : le premier effet, concret et immédiat : quelque chose a déjà changé pour le personnage. Jamais « rien ne bouge » ni « comme d'habitude ».
+   - Scènes 3 à ${turn - 1} : la montée en 3 paliers ; pose UN chiffre ou UN objet qui reviendra. Jamais une date, jamais un repère de temps.
+   - Scène ${turn} : le retournement vers 60 %, qui rappelle ce chiffre.
+   - Scènes ${turn + 1} à ${n - 1} : les conséquences et la preuve, chaque scène répond à la précédente.
+   - Scène ${n} : reprend un mot de l'accroche et finit par une question au spectateur.
+   - Chaque scène change de lieu ou d'action par rapport à la précédente (rue, magasin, parc, bus, couloir, cuisine, école…) et ne redit jamais la scène d'avant avec d'autres mots.
+   ${dateRule(topic)}
+4) Agents Algo et Garde-fou : avant de répondre, vérifie que la durée dépasse 61 s, que chaque scène finit sur une micro-tension, que le décor ou l'émotion change toutes les 2 scènes, qu'aucune marque, aucun jeu, aucune plateforme n'est cité, et que les chiffres sont exacts.
+
+Règles d'écriture :
+- "text" : 1 à 4 mots en MAJUSCULES, différents de la narration. "emoji" : un seul. "mood" parmi neutral, shock, happy, think, angry, sad.
+- Titre : 20 à 60 caractères. "caption" : ce que les gens tapent dans la recherche, puis une vraie question.
+- "hashtags" : 5 maximum, 3 de niche + 2 de sujet. Jamais #fyp, #viral, #pourtoi.
+- Langue : ${langLabel(lang)}.
+
+Réponds UNIQUEMENT avec ce JSON, sans markdown et sans texte autour :
+{"angle":"...","personnage":"...","lieu":"...","hook":"...","hookText":"...","title":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral"}]}`;
+}
+
+export function buildFixPrompt(script: Script, fixes: string[], lang: string): string {
+  return `Tu es l'agent Scénariste. Voici un script déjà écrit, avec le rapport des agents Algo et Garde-fou.
+
+Script :
+${JSON.stringify({ title: script.title, hook: script.hook, caption: script.caption, hashtags: script.hashtags, scenes: script.scenes })}
+
+Corrections demandées :
+${fixes.map((f, i) => `${i + 1}. ${f}`).join("\n")}
+
+Réécris le script corrigé : garde exactement ${script.scenes.length} scènes, la même histoire et le même ordre, mais applique chaque correction. La durée doit rester au-dessus de ${MIN_MONETISABLE_SEC} secondes.
+Langue : ${langLabel(lang)}.
+Réponds UNIQUEMENT avec le JSON complet, même format, sans markdown :
+{"title":"...","hook":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral"}]}`;
+}
+
+/* ---------------- Normalisation ---------------- */
+
+function extractJson(raw: string): any {
+  let s = raw.trim().replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+  const start = s.indexOf("{");
+  const end = s.lastIndexOf("}");
+  if (start >= 0 && end > start) s = s.slice(start, end + 1);
+  return JSON.parse(s);
+}
+
+/** Mots pleins d'une phrase, sans accents : sert à repérer deux scènes jumelles. */
+function scriptWords(text: string): string[] {
+  return String(text || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .split(/[^a-z0-9']+/)
+    .filter((w) => w.length > 3);
+}
+
+/** Part des mots de la phrase la plus courte que l'autre phrase reprend aussi. */
+function sceneOverlap(a: string, b: string): number {
+  const A = new Set(scriptWords(a));
+  const B = new Set(scriptWords(b));
+  if (!A.size || !B.size) return 0;
+  let common = 0;
+  for (const w of A) if (B.has(w)) common++;
+  return common / Math.min(A.size, B.size);
+}
+
+export function normalize(raw: any, topic: string, style: Style, provider: string, maxScenes = 18): Script {
+  // les dates ne sont retirées que si le sujet ne parle pas de temps : une
+  // histoire « chaque jour pendant un an » a le droit de dire JOUR 12.
+  const cleanText = topicSpansTime(topic) ? (t: string) => t : noDate;
+  const scenes: ScriptScene[] = (Array.isArray(raw?.scenes) ? raw.scenes : [])
+    .map((s: any, i: number) => ({
+      narration: cleanText(String(s?.narration ?? s?.text ?? "").replace(/\s+/g, " ").trim()),
+      text: cleanText(String(s?.text ?? "").replace(/\s+/g, " ").trim()),
+      emoji: String(s?.emoji ?? pick(style.emojis, i)).slice(0, 6),
+      mood: MOODS.includes(String(s?.mood)) ? String(s.mood) : "neutral",
+    }))
+    .filter((s: ScriptScene) => s.narration.length > 4)
+    .slice(0, Math.max(6, Math.min(18, maxScenes)));
+
+  if (scenes.length < 3) throw new Error("Script incomplet");
+
+  // Une scène qui redit la précédente est du temps mort : on la retire. Sans ce
+  // filtre, une IA qui perd le fil répétait deux fois la même image et la vidéo
+  // semblait tourner en rond au milieu du script.
+  // Deux scènes qui commencent par les mêmes mots racontent la même chose,
+  // même si la fin change : on les repère aussi. Le seuil de recouvrement est
+  // plus strict qu'avant (0,55 au lieu de 0,62).
+  const opening = (t: string) =>
+    String(t || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .split(/\s+/)
+      .slice(0, 4)
+      .join(" ");
+  const kept: ScriptScene[] = [];
+  for (let i = 0; i < scenes.length; i++) {
+    const s = scenes[i];
+    // La dernière scène boucle volontairement sur l'accroche : on la garde,
+    // même si elle reprend des mots du début.
+    if (i === scenes.length - 1) {
+      kept.push(s);
+      continue;
+    }
+    const start = opening(s.narration);
+    const near = kept.some(
+      (p) => sceneOverlap(p.narration, s.narration) >= 0.55 || (start.length > 8 && opening(p.narration) === start)
+    );
+    if (!near) kept.push(s);
+  }
+  // On applique le filtre dès qu'il reste de quoi faire une histoire (3 scènes).
+  // Avant, un script de 8 scènes gardait ses doublons pour ne pas descendre
+  // sous 6 : c'est exactement ce qui donnait des scènes qui se ressemblent.
+  if (kept.length >= 3 && kept.length < scenes.length) scenes.splice(0, scenes.length, ...kept);
+
+  for (const s of scenes) {
+    if (!s.text) s.text = s.narration.split(" ").slice(0, 4).join(" ");
+  }
+
+  const banned = ["#fyp", "#foryou", "#foryoupage", "#viral", "#pourtoi"];
+  const hashtags: string[] = [];
+  for (const h of Array.isArray(raw?.hashtags) ? raw.hashtags : []) {
+    const tag = String(h).trim().replace(/\s+/g, "");
+    if (!tag) continue;
+    const full = tag.startsWith("#") ? tag : "#" + tag;
+    if (banned.includes(full.toLowerCase()) || hashtags.includes(full)) continue;
+    hashtags.push(full);
+  }
+
+  // La recette : 5 hashtags maximum, 3 sur la niche + 2 sur le sujet.
+  for (const t of style.nicheTags) {
+    if (hashtags.length >= 5) break;
+    if (!hashtags.some((h) => h.toLowerCase() === t.toLowerCase())) hashtags.push(t);
+  }
+  for (const t of ["#shorts", "#animation"]) {
+    if (hashtags.length >= 5) break;
+    if (!hashtags.includes(t)) hashtags.push(t);
+  }
+  hashtags.length = Math.min(hashtags.length, 5);
+
+  const estimatedSeconds = estimateSeconds(scenes);
+
+  return {
+    title: String(raw?.title || topic).slice(0, 90),
+    hook: String(raw?.hook || scenes[0].narration).slice(0, 120),
+    caption: String(raw?.caption || scenes[scenes.length - 1].narration).slice(0, 400),
+    hashtags,
+    scenes,
+    source: provider === "offline" ? "offline" : "ai",
+    provider,
+    targetSeconds: 0,
+    estimatedSeconds,
+    algoScore: 0,
+    agents: [],
+  };
+}
+
+/* ---------------- Fournisseurs ---------------- */
+
+async function callFree(prompt: string): Promise<string> {
+  // Route POST : pas de limite de longueur d'URL pour les prompts longs.
+  const res = await fetch("https://text.pollinations.ai/openai", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0" },
+    body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: prompt }] }),
+    signal: AbortSignal.timeout(90000),
+  });
+  const text = await res.text();
+  if (res.status === 402) {
+    throw new Error("IA gratuite : une seule génération toutes les 45 s — réessaie dans un instant");
+  }
+  if (res.ok) {
+    try {
+      const json: any = JSON.parse(text);
+      const content = json?.choices?.[0]?.message?.content;
+      return typeof content === "string" ? content : text;
+    } catch {
+      return text;
+    }
+  }
+  // Ancienne route GET (prompts courts) en secours.
+  const url = `https://text.pollinations.ai/${encodeURIComponent(prompt.slice(0, 1200))}?model=openai`;
+  const g = await fetch(url, {
+    headers: { "User-Agent": "Mozilla/5.0", Accept: "text/plain" },
+    signal: AbortSignal.timeout(75000),
+  });
+  if (!g.ok) throw new Error(`IA gratuite ${res.status}`);
+  return await g.text();
+}
+
+async function callGemini(prompt: string, key: string, model: string): Promise<string> {
+  const m = model || "gemini-2.0-flash";
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.95, responseMimeType: "application/json" },
+      }),
+      signal: AbortSignal.timeout(70000),
+    }
+  );
+  if (!res.ok) throw new Error(`Gemini ${res.status} ${(await res.text()).slice(0, 160)}`);
+  const json: any = await res.json();
+  return json?.candidates?.[0]?.content?.parts?.map((p: any) => p.text).join("") || "";
+}
+
+async function callGroq(prompt: string, key: string, model: string): Promise<string> {
+  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: model || "llama-3.3-70b-versatile",
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.95,
+      response_format: { type: "json_object" },
+    }),
+    signal: AbortSignal.timeout(70000),
+  });
+  if (!res.ok) throw new Error(`Groq ${res.status} ${(await res.text()).slice(0, 160)}`);
+  const json: any = await res.json();
+  return json?.choices?.[0]?.message?.content || "";
+}
+
+async function callOpenRouter(prompt: string, key: string, model: string): Promise<string> {
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: model || "meta-llama/llama-3.3-70b-instruct:free",
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.95,
+    }),
+    signal: AbortSignal.timeout(70000),
+  });
+  if (!res.ok) throw new Error(`OpenRouter ${res.status} ${(await res.text()).slice(0, 160)}`);
+  const json: any = await res.json();
+  return json?.choices?.[0]?.message?.content || "";
+}
+
+async function callOllama(prompt: string, baseUrl: string, model: string): Promise<string> {
+  const res = await fetch(`${baseUrl.replace(/\/$/, "")}/api/generate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: model || "llama3.1", prompt, stream: false, format: "json" }),
+    signal: AbortSignal.timeout(180000),
+  });
+  if (!res.ok) throw new Error(`Ollama ${res.status} — est-il lancé ?`);
+  const json: any = await res.json();
+  return json?.response || "";
+}
+
+type LlmSettings = { provider: string; apiKey: string; model: string; ollamaUrl: string };
+
+async function callLlm(prompt: string, llm: LlmSettings): Promise<string> {
+  switch (llm.provider) {
+    case "gemini":
+      return callGemini(prompt, llm.apiKey, llm.model);
+    case "groq":
+      return callGroq(prompt, llm.apiKey, llm.model);
+    case "openrouter":
+      return callOpenRouter(prompt, llm.apiKey, llm.model);
+    case "ollama":
+      return callOllama(prompt, llm.ollamaUrl, llm.model);
+    default:
+      return callFree(prompt);
+  }
+}
+
+/* ---------------- Agents créatifs ---------------- */
+
+type Angle = { angle: string; promesse: string; personnage: string; lieu: string };
+type Hook = { hook: string; text: string; emoji: string };
+
+async function agentAngle(topic: string, style: Style, lang: string, llm: LlmSettings): Promise<Angle | null> {
+  try {
+    const raw = extractJson(await callLlm(buildAnglePrompt(topic, style, lang), llm));
+    const angle = String(raw?.angle || "").trim();
+    if (angle.length < 8) return null;
+    return {
+      angle,
+      promesse: String(raw?.promesse || "").trim(),
+      personnage: String(raw?.personnage || "").trim(),
+      lieu: String(raw?.lieu || "").trim(),
+    };
+  } catch (e: any) {
+    console.warn("Agent Angle indisponible:", e?.message);
+    return null;
+  }
+}
+
+async function agentHook(
+  topic: string,
+  angle: string,
+  style: Style,
+  lang: string,
+  llm: LlmSettings
+): Promise<Hook | null> {
+  try {
+    const raw = extractJson(await callLlm(buildHookPrompt(topic, angle, style, lang), llm));
+    const hook = String(raw?.hook || "").replace(/\s+/g, " ").trim();
+    if (wordCount(hook) < 3) return null;
+    return {
+      hook,
+      text: String(raw?.text || "").replace(/\s+/g, " ").trim().toUpperCase().slice(0, 28),
+      emoji: String(raw?.emoji || pick(style.emojis, 0)).slice(0, 6),
+    };
+  } catch (e: any) {
+    console.warn("Agent Accroche indisponible:", e?.message);
+    return null;
+  }
+}
+
+/* ---------------- Générateur hors-ligne ---------------- */
+
+// Même squelette que « La Recette », mais calibré pour dépasser 1 minute :
+// 12 à 17 scènes de ~14 mots, un chiffre qui revient, un retournement à 60 %.
+// Chaque accroche a sa phrase de boucle : la fin reprend un mot du début.
+const HOOKS: { hook: string; echo: string }[] = [
+  { hook: "Tu crois connaître la fin. Tu te trompes.", echo: "Cette fin était écrite depuis le début, tu la voyais ?" },
+  { hook: "Une seule chose n'était pas normale.", echo: "Cette chose était là depuis le début, tu l'avais remarquée ?" },
+  { hook: "Personne n'aurait dû entendre ce bruit.", echo: "Ce bruit revient chaque nuit, tu l'entends encore ?" },
+  { hook: "Il n'y avait rien. Puis tout a changé.", echo: "Tout a changé à cause d'un détail, tu l'as vu ?" },
+  { hook: "Ce détail allait tout faire basculer.", echo: "Ce détail était là depuis le début, tu l'avais vu ?" },
+  { hook: "Tout le monde s'est trompé sur cette histoire.", echo: "Cette histoire tient à un détail, tu l'as comprise ?" },
+];
+
+const BEATS = [
+  "Tout commence par un détail que personne ne remarque, et pourtant tout est déjà là.",
+  "La lumière reste allumée toute la nuit, sans que personne ne s'en plaigne.",
+  "Le bruit revient toujours à la même heure, exactement au même endroit du couloir.",
+  "Tu comptes les pas dans l'escalier, et ils s'arrêtent juste devant ta porte.",
+  "Le papier est encore chaud quand tu le ramasses, comme s'il venait d'être écrit.",
+  "Personne ne se souvient de l'avoir écrit, mais tout le monde reconnaît l'écriture.",
+  "Sur la photo, la fenêtre est ouverte, alors qu'elle est condamnée depuis des années.",
+  "Ta mère te dit de ne pas ouvrir, puis elle cache la clé sous le même coussin.",
+  "Le chien aboie une fois, se tait, puis regarde fixement le mur du salon.",
+  "Tu vérifies deux fois, trois fois, et le chiffre reste le même sur l'écran.",
+  "Dans la boîte aux lettres, une enveloppe à ton nom, sans timbre et sans expéditeur.",
+  "La voix au téléphone connaît ton prénom, ta rue, et l'heure où tu rentres.",
+  "Le voisin sourit, mais ses yeux restent fixés sur la porte derrière toi.",
+  "Tu penses avoir tout compris, puis le détail que tu avais oublié revient.",
+  "Chaque nuit, la même chaise est déplacée de quelques centimètres vers la fenêtre.",
+  "Il n'y a rien dans la pièce, et pourtant la poussière dessine deux empreintes.",
+];
+
+const TEXTS = [
+  "UN DÉTAIL",
+  "RIEN",
+  "LE BRUIT",
+  "LA CLÉ",
+  "PAS NORMAL",
+  "TOUT REVIENT",
+  "TES YEUX",
+  "LA PORTE",
+  "MÊME HEURE",
+  "L'ENVELOPPE",
+  "TOUT BASCULE",
+  "LA BOUCLE",
+];
+
+/** Fenêtre temporelle d'une règle : durée réelle et tranche montrée dans la vidéo. */
+function fenetreJours(topic: string) {
+  const MOTS: Record<string, number> = { un: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10 };
+  const dm = topic.match(/pendant\s+(\d+|un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s*(jours?|semaines?|mois|ans?|années?)/i);
+  let total = 365;
+  if (dm) {
+    const q = /^\d+$/.test(dm[1]) ? Number(dm[1]) : MOTS[dm[1].toLowerCase()] || 1;
+    const u = dm[2].toLowerCase();
+    total = q * (u.startsWith("jour") ? 1 : u.startsWith("semaine") ? 7 : u.startsWith("mois") ? 30 : 365);
+  }
+  return { total, fenetre: Math.min(total, 120), label: dm ? `${dm[1]} ${dm[2]}` : "" };
+}
+
+/* ---------------- Générateur hors-ligne (English) ---------------- */
+
+const EN_HOOKS: { hook: string; echo: string }[] = [
+  { hook: "You think you know how this ends. You don't.", echo: "It was written from the start. Did you see it?" },
+  { hook: "One thing was not normal.", echo: "It was there from day one. Did you notice?" },
+  { hook: "Nobody was supposed to hear that sound.", echo: "That sound comes back every night. Do you hear it?" },
+  { hook: "There was nothing. Then everything changed.", echo: "Everything changed because of one detail. Did you see it?" },
+  { hook: "One detail was about to flip everything.", echo: "That detail was there all along. Did you catch it?" },
+  { hook: "Everyone got this story wrong.", echo: "The whole story turns on one detail. Did you get it?" },
+];
+
+const EN_BEATS = [
+  "It starts with a detail nobody notices, and yet everything is already there.",
+  "The light stays on all night, and nobody complains about it.",
+  "The sound always comes back at the same hour, at the same spot in the hallway.",
+  "You count the steps on the stairs, and they stop right in front of your door.",
+  "The paper is still warm when you pick it up, as if it had just been written.",
+  "Nobody remembers writing it, but everybody recognises the handwriting.",
+  "On the photo, the window is open, even though it has been sealed for years.",
+  "Your mother tells you not to open it, then hides the key under the same cushion.",
+  "The dog barks once, goes quiet, then stares at the living room wall.",
+  "You check twice, then three times, and the number stays the same on the screen.",
+  "In the mailbox, an envelope with your name, no stamp and no sender.",
+  "The voice on the phone knows your first name, your street, and when you get home.",
+  "The neighbour smiles, but his eyes stay fixed on the door behind you.",
+  "You think you figured it out, then the detail you forgot comes back.",
+  "Every night, the same chair is moved a few centimetres closer to the window.",
+  "There is nothing in the room, and yet the dust shows two footprints.",
+];
+
+const EN_TEXTS = [
+  "ONE DETAIL",
+  "NOTHING",
+  "THE SOUND",
+  "THE KEY",
+  "NOT NORMAL",
+  "IT ALL COMES BACK",
+  "YOUR EYES",
+  "THE DOOR",
+  "SAME HOUR",
+  "THE LETTER",
+  "IT TURNS",
+  "THE LOOP",
+];
+
+const EN_NOMS = ["Leo", "Nina", "Joel", "Mia", "Sarah", "Hugo", "Emma", "Noah"];
+const EN_PROCHES = ["My little sister", "My father", "My mother", "My grandmother", "My neighbour upstairs"];
+const EN_PERTES = [
+  "has not left her room since.",
+  "has not slept in three weeks.",
+  "stopped talking.",
+  "counts the days on the fridge.",
+  "does not eat anymore.",
+];
+const EN_CONSEQUENCES = [
+  "And everybody thinks it is normal.",
+  "Nobody is allowed to say no.",
+  "And if you cheat, everybody knows.",
+];
+const EN_TRUCAGES = [
+  "And then I got it. The rope was not held by people: it was tied to a tractor.",
+  "And then I got it. It was not a curse, it was a contract. And someone was cashing it.",
+  "And then I got it. The city hall was collecting the fine. They were the ones winning.",
+  "And then I got it. Someone was selling the fix for twenty dollars. It never worked.",
+];
+const EN_CHUTES = [
+  "The next day, everyone had forgotten. Except the dog.",
+  'The city hall answered: "That is normal."',
+  'He did not say thank you. He just said: "Hush."',
+  "She smiled. It was the first time in eight years.",
+  "And inside her mouth, there was another town.",
+  "Since then, I count the days. I have one left.",
+];
+
+const EN_NUMS: Record<string, number> = {
+  a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  twelve: 12, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, ninety: 90, hundred: 100,
+};
+
+/** Durée d'une règle anglaise : « for a year », « for six months », « for thirty days »… */
+function fenetreEn(topic: string) {
+  const m = topic.match(
+    /\bfor\s+(a|an|\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|thirty|forty|fifty|sixty|ninety|hundred)\s*(days?|weeks?|months?|years?)\b/i
+  );
+  let total = 30;
+  let label = "thirty days";
+  if (m) {
+    const q = /^\d+$/.test(m[1]) ? Number(m[1]) : EN_NUMS[m[1].toLowerCase()] || 1;
+    const u = m[2].toLowerCase();
+    total = q * (u.startsWith("day") ? 1 : u.startsWith("week") ? 7 : u.startsWith("month") ? 30 : 365);
+    label = `${m[1]} ${m[2]}`;
+  }
+  return { total, fenetre: Math.max(7, Math.min(total, 120)), label, has: !!m };
+}
+
+function timeLabelEn(d: number): string {
+  return d < 120
+    ? `DAY ${Math.max(1, Math.round(d))}`
+    : d < 730
+      ? `MONTH ${Math.max(1, Math.round(d / 30))}`
+      : `YEAR ${Math.max(1, Math.round(d / 365))}`;
+}
+
+function offlineScriptEn(topic: string, style: Style, count: number, serie?: SerieOpt): Script {
+  const n = Math.max(10, Math.min(18, count));
+  const num = 3 + (topic.length % 7);
+  const title = (topic.charAt(0).toUpperCase() + topic.slice(1)).slice(0, 60);
+  const pair = pick(EN_HOOKS, topic.length);
+  const hook = pair.hook;
+  const NOM = pick(EN_NOMS, topic.length);
+  const NOM2 = pick(EN_NOMS, topic.length + 3);
+  const PROCHE = pick(EN_PROCHES, topic.length + 1);
+  const PERTE = pick(EN_PERTES, topic.length + 2);
+  const WV = fenetreEn(topic);
+  const consequence = pick(EN_CONSEQUENCES, topic.length);
+
+  // le morceau de règle qui revient dans les anecdotes (« p.m. » casse la découpe en phrases)
+  const cleanTopic = topic.replace(/\b([ap])\.m\./gi, "$1m");
+  const rw = cleanTopic.replace(/[.?]+$/, "").split(/\s+/).filter(Boolean);
+  const STOP =
+    /^(in|of|the|a|an|to|with|on|for|and|or|but|at|by|from|that|this|their|your|every|day|night|week|month|year|years|days|weeks|months)$/i;
+  let cleN = Math.min(3, rw.length);
+  while (cleN < rw.length && STOP.test(rw[rw.length - cleN])) cleN++;
+  while (cleN > 1 && /^(and|or|but)$/i.test(rw[rw.length - cleN])) cleN--;
+  const cle = rw.slice(-cleN).join(" ").replace(/[.,;:!?]+$/, "");
+
+  const EN_WORLD_BEATS = [
+    "At first, people talked about it between neighbours. Now they talk about it at the city hall.",
+    `My mother already has a binder. On the first page: "${cle}". She writes everything down, with colour markers.`,
+    `My neighbour printed "${cle}" and taped it to his door. Nobody had asked him anything.`,
+    "The baker made a poster. Three rules, two spelling mistakes. None of them about the real problem.",
+    "Kids born after think it is normal. My grandmother does not sleep anymore.",
+    `A guy sold a fix about ${cle}. Twenty dollars. It never worked, and he got rich.`,
+    "It became a trend. In the morning, people queue with a ticket.",
+    "Nobody talks about it anymore. And that is exactly when it gets weird.",
+    "The school added a rule about it. The rule is longer than the school.",
+    "My aunt stopped buying clocks. She says they are all wrong now.",
+    'Every shop window has the same sign: "Not our problem."',
+    "The mayor gave a speech. Nobody remembers a single word of it.",
+  ];
+
+  const regle = topic.replace(/[.?]+$/, "");
+  const monde = /^(every|in this|for )/i.test(topic);
+  const scenes: ScriptScene[] = monde
+    ? [
+        {
+          narration: `${regle}. ${consequence}`,
+          text: WV.has ? "DAY 1" : "IT STARTS",
+          emoji: pick(style.emojis, 0),
+          mood: "shock",
+        },
+        {
+          narration: `Here, everything is counted. You have ${WV.fenetre} days left.`,
+          text: `${WV.fenetre} DAYS`,
+          emoji: pick(style.emojis, 1),
+          mood: "think",
+        },
+        {
+          narration: `My name is ${NOM}. ${PROCHE} ${PERTE}`,
+          text: NOM.toUpperCase(),
+          emoji: pick(style.emojis, 2),
+          mood: "sad",
+        },
+      ]
+    : [
+        { narration: hook, text: pick(EN_TEXTS, 0), emoji: pick(style.emojis, 0), mood: "shock" },
+        {
+          narration: "First, nothing. Absolutely nothing, and that is exactly the problem.",
+          text: "NOTHING",
+          emoji: pick(style.emojis, 1),
+          mood: "think",
+        },
+        {
+          narration: `It all happens in ${num} seconds, and nobody knows it yet.`,
+          text: `${num} SECONDS`,
+          emoji: pick(style.emojis, 2),
+          mood: "neutral",
+        },
+      ];
+
+  const turnIndex = Math.max(4, Math.round(n * 0.6));
+  let beat = 3;
+  const beatTotal = Math.max(1, n - 6);
+  let beatNo = 0;
+  // les paliers sont répartis sur toute la fenêtre : chaque repère est plus tardif que le précédent
+  const prochainJalon = () => {
+    beatNo++;
+    const d = Math.max(1, Math.min(WV.fenetre, Math.round((WV.fenetre * beatNo) / (beatTotal + 1))));
+    return { label: timeLabelEn(d), reste: Math.max(0, WV.fenetre - d) };
+  };
+  let wb = topic.length % EN_WORLD_BEATS.length;
+  const usedBeats = new Set<number>();
+  // jamais deux fois la même anecdote dans une vidéo
+  const nextBeat = () => {
+    for (let k = 0; k < EN_WORLD_BEATS.length; k++) {
+      const idx = (wb + k) % EN_WORLD_BEATS.length;
+      if (!usedBeats.has(idx)) {
+        usedBeats.add(idx);
+        wb = idx + 1;
+        return EN_WORLD_BEATS[idx];
+      }
+    }
+    usedBeats.clear();
+    const idx = wb % EN_WORLD_BEATS.length;
+    wb = idx + 1;
+    return EN_WORLD_BEATS[idx];
+  };
+  const pushBeat = (moods: string[]) => {
+    if (monde) {
+      // premier beat : le témoin, celui qui a déjà tout perdu
+      const firstBeat = scenes.length === 3;
+      const jalon = firstBeat ? { label: "THEM", reste: WV.fenetre } : prochainJalon();
+      const narration = firstBeat
+        ? `${NOM2} already lost everything. When you pass them, you say hi. Politely.`
+        : `${nextBeat()} You have ${jalon.reste} days left.`;
+      scenes.push({
+        narration,
+        text: jalon.label,
+        emoji: pick(style.emojis, wb + 1),
+        mood: firstBeat ? "think" : moods[wb % moods.length],
+      });
+      wb++;
+      beat++;
+      return;
+    }
+    scenes.push({
+      narration: pick(EN_BEATS, topic.length + beat),
+      text: pick(EN_TEXTS, beat),
+      emoji: pick(style.emojis, beat + 1),
+      mood: moods[beat % moods.length],
+    });
+    beat++;
+  };
+
+  while (scenes.length < turnIndex) pushBeat(["neutral", "shock"]);
+
+  scenes.push({
+    narration: monde
+      ? pick(EN_TRUCAGES, topic.length)
+      : `Okay… breathe. The good news is that it was all written in ${num} seconds.`,
+    text: monde ? "THE TRICK" : "BREATHE",
+    emoji: pick(style.emojis, 3),
+    mood: "think",
+  });
+
+  while (scenes.length < n - 2) pushBeat(["angry", "shock"]);
+
+  const suite =
+    WV.total > 120 ? `And it kept going like that for ${WV.label}.` : "And it kept going, long after that.";
+  scenes.push({
+    narration: monde
+      ? `${suite} And the worst part: nobody ever complained.`
+      : "And the worst part: it was all there, right in front of you.",
+    text: monde ? "AND THEN?" : "RIGHT THERE",
+    emoji: pick(style.emojis, 4),
+    mood: "neutral",
+  });
+
+  scenes.push({
+    narration: monde ? pick(EN_CHUTES, topic.length + 2) : pick(EN_CHUTES, topic.length + 5),
+    text: "THE END",
+    emoji: pick(style.emojis, 5),
+    mood: "happy",
+  });
+
+  if (serie) {
+    if (serie.partie > 1) {
+      scenes[0] = {
+        narration: `Part ${serie.partie}. The story was not over, and it starts again tonight.`,
+        text: `PART ${serie.partie}`,
+        emoji: pick(style.emojis, 0),
+        mood: "shock",
+      };
+    }
+    if (serie.partie < serie.total) {
+      scenes[scenes.length - 1] = {
+        narration: "That was not the end. Do you want part two?",
+        text: `PART ${serie.partie + 1}`,
+        emoji: pick(style.emojis, 2),
+        mood: "think",
+      };
+    }
+  }
+
+  return {
+    title: (serie && serie.total > 1 ? `${title} — Part ${serie.partie}` : title).slice(0, 90),
+    hook,
+    caption: `${title} — ${CTA_EN[style.id] || "What would you have done?"} Did you catch the detail?`,
+    hashtags: [
+      ...new Set([...(NICHE_TAGS_EN[style.id] || ["#storytime", "#mystery", "#animation"]), "#shorts", "#animation"]),
+    ].slice(0, 5),
+    scenes,
+    source: "offline",
+    provider: "offline",
+    targetSeconds: 0,
+    estimatedSeconds: estimateSeconds(scenes),
+    algoScore: 0,
+    agents: [],
+  };
+}
+
+function offlineScript(topic: string, style: Style, count: number, serie?: SerieOpt, lang = "fr"): Script {
+  if (String(lang || "").toLowerCase().startsWith("en")) return offlineScriptEn(topic, style, count, serie);
+  const n = Math.max(10, Math.min(18, count));
+  const num = 3 + (topic.length % 7); // le chiffre posé au début, payé à la fin
+  const title = (topic.charAt(0).toUpperCase() + topic.slice(1)).slice(0, 60);
+  const pair = pick(HOOKS, topic.length);
+  const hook = pair.hook;
+
+  // Moule des références : règle → chiffre → héros nommé → témoin → trucage → chute.
+  const NOMS = ["Léo", "Nino", "Joël", "Mila", "Sarah", "Hugo", "Emma", "Noé"];
+  const PROCHES = ["Ma petite sœur", "Mon père", "Ma mère", "Ma grand-mère", "Mon voisin du dessus"];
+  const PERTES = [
+    "ne sort plus de sa chambre.",
+    "ne dort plus depuis trois semaines.",
+    "a arrêté de parler.",
+    "compte les jours sur le frigo.",
+    "ne mange plus rien.",
+  ];
+  const CONSEQUENCES = [
+    "Et tout le monde trouve ça normal.",
+    "Personne n'a le droit de refuser.",
+    "Et si tu triches, tout le monde le sait.",
+  ];
+  const TRUCAGES = [
+    "Et là, j'ai compris. La corde n'était pas tenue par des gens : elle était attachée à un tracteur.",
+    "Et là, j'ai compris. Ce n'était pas une malédiction, c'était un contrat. Et quelqu'un l'encaissait.",
+    "Et là, j'ai compris. La mairie encaissait l'amende. C'est elle qui gagnait.",
+    "Et là, j'ai compris. Quelqu'un vendait la solution vingt euros. Elle ne marchait pas.",
+  ];
+  const CHUTES = [
+    "Le lendemain, tout le monde avait oublié. Sauf le chien.",
+    "La mairie a répondu : « C'est normal. »",
+    "Il n'a pas dit merci. Il a juste dit : « Hush. »",
+    "Elle a souri. C'était la première fois depuis huit ans.",
+    "Et dans sa bouche, il y avait une autre ville.",
+    "Depuis, je compte les jours. Il m'en reste un.",
+  ];
+  const NOM = pick(NOMS, topic.length);
+  const NOM2 = pick(NOMS, topic.length + 3);
+  const PROCHE = pick(PROCHES, topic.length + 1);
+  const PERTE = pick(PERTES, topic.length + 2);
+  const WV = fenetreJours(topic);
+  const consequence = pick(CONSEQUENCES, topic.length);
+  // le morceau de règle qui revient dans les anecdotes (les 3-5 derniers mots)
+  const rw = topic.replace(/[.?]+$/, "").split(/\s+/).filter(Boolean);
+  let cleN = Math.min(4, rw.length);
+  while (cleN < rw.length && /^(en|avec|de|du|des|à|au|aux|pour|sur|par|dans|et|ou)$/i.test(rw[rw.length - cleN])) cleN++;
+  const cle = rw.slice(-cleN).join(" ").replace(/[.,;:!?]+$/, "");
+
+  // longues durées : une règle répétée (« chaque jour pendant un an ») ou un lieu (« dans cette ville »)
+  const monde = /^(dans ce monde|dans cette ville|chaque |pendant )/i.test(topic);
+  const ville = /^dans cette ville/i.test(topic);
+  const regle = topic.replace(/[.?]+$/, "");
+  const scenes: ScriptScene[] = monde
+    ? [
+        {
+          narration: `${regle}. ${consequence}`,
+          text: "JOUR 1",
+          emoji: pick(style.emojis, 0),
+          mood: "shock",
+        },
+        {
+          narration: `Ici, tout se compte. Il te reste ${WV.fenetre} jours.`,
+          text: `${WV.fenetre} JOURS`,
+          emoji: pick(style.emojis, 1),
+          mood: "think",
+        },
+        {
+          narration: `Moi, c'est ${NOM}. ${PROCHE} ${PERTE}`,
+          text: NOM.toUpperCase(),
+          emoji: pick(style.emojis, 2),
+          mood: "sad",
+        },
+      ]
+    : [
+        { narration: hook, text: pick(TEXTS, 0), emoji: pick(style.emojis, 0), mood: "shock" },
+        {
+          narration: "D'abord, rien. Absolument rien, et c'est exactement ça le problème.",
+          text: "RIEN",
+          emoji: pick(style.emojis, 1),
+          mood: "think",
+        },
+        {
+          narration: `Tout se joue en ${num} secondes, et personne ne le sait encore.`,
+          text: `${num} SECONDES`,
+          emoji: pick(style.emojis, 2),
+          mood: "neutral",
+        },
+      ];
+
+  const turnIndex = Math.max(4, Math.round(n * 0.6));
+  let beat = 3;
+  // règle du monde : l'histoire avance par paliers de temps (jours, mois, années)
+  // durée totale de la règle (« pendant un an », « pendant six mois »…) :
+  // les paliers restent à l'intérieur et grandissent en jours, mois puis années
+  const MOTS: Record<string, number> = { un: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10 };
+  const dm = topic.match(/pendant\s+(\d+|un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\s*(jours?|semaines?|mois|ans?|années?)/i);
+  let totalJours = 365;
+  if (dm) {
+    const q = /^\d+$/.test(dm[1]) ? Number(dm[1]) : MOTS[dm[1].toLowerCase()] || 1;
+    const u = dm[2].toLowerCase();
+    totalJours = q * (u.startsWith("jour") ? 1 : u.startsWith("semaine") ? 7 : u.startsWith("mois") ? 30 : 365);
+  }
+  // La règle peut durer toute une vie, la vidéo n'en montre qu'une tranche :
+  // on garde les premiers mois, et la fin dit que ça a continué.
+  const fenetre = Math.min(totalJours, 120);
+  const suite =
+    totalJours > 120
+      ? `Et ça a continué comme ça pendant ${dm ? dm[1] + " " + dm[2] : "des années"}.`
+      : "Et ça a continué, longtemps après ça.";
+  const timeLabel = (d: number) =>
+    d < 60 ? `JOUR ${Math.max(1, Math.round(d))}` : d < 730 ? `MOIS ${Math.round(d / 30)}` : `AN ${Math.max(1, Math.round(d / 365))}`;
+  // paliers croissants, calés après le jour de la scène 3 et dans la durée totale
+  // deux paliers ne doivent jamais afficher le même repère
+  const JALONS: string[] = [];
+  let dernierJour = num;
+  let dernierLabel = timeLabel(num);
+  for (const f of [0.06, 0.14, 0.25, 0.4, 0.55, 0.7, 0.82, 0.92, 0.98]) {
+    let d = Math.max(dernierJour + 1, Math.round(fenetre * f));
+    let garde = 0;
+    while (timeLabel(d) === dernierLabel && garde++ < 40) d += 1;
+    dernierJour = d;
+    dernierLabel = timeLabel(d);
+    JALONS.push(dernierLabel);
+  }
+  // des détails concrets et drôles : on reste parce qu'on veut voir la vanne suivante
+  const WORLD_BEATS = [
+    "Au début, on en parlait entre voisins. Maintenant, on en parle à la mairie.",
+    `Ma mère a déjà un classeur. Sur la première page : « ${cle} ». Elle note tout, avec des surligneurs de couleur.`,
+    `Mon voisin a imprimé « ${cle} » et l'a collé sur sa porte. Personne ne lui avait rien demandé.`,
+    "La boulangère a fait une affiche. Trois règles, deux fautes d'orthographe. Aucune ne parle du vrai problème.",
+    "Les enfants nés après trouvent ça normal. Ma grand-mère, elle, ne dort plus.",
+    `Un type a vendu une solution à propos de ${cle}. Vingt euros. Elle ne marche pas, il a fait fortune.`,
+    "C'est devenu une mode. Le matin, les gens font la queue avec un ticket.",
+    "Plus personne n'en parle. Et c'est exactement là que ça devient bizarre.",
+  ];
+  let wb = topic.length % WORLD_BEATS.length;
+  // le compteur décroît à chaque scène : la tension vient de la soustraction
+  const beatTotal = Math.max(1, n - 6);
+  const lab = (d: number) =>
+    d < 60 ? `JOUR ${Math.max(1, Math.round(d))}` : d < 730 ? `MOIS ${Math.round(d / 30)}` : `AN ${Math.max(1, Math.round(d / 365))}`;
+  let jourCourant = 0;
+  let labelCourant = lab(1);
+  const prochainJalon = () => {
+    // un palier par beat, réparti sur la fenêtre, sans jamais répéter le même libellé
+    const etape = Math.max(1, Math.round(WV.fenetre / (beatTotal + 1)));
+    let d = Math.min(WV.fenetre, jourCourant + etape);
+    let garde = 0;
+    while (lab(d) === labelCourant && garde++ < 40 && d < WV.fenetre) d += 1;
+    jourCourant = d;
+    labelCourant = lab(d);
+    return { label: labelCourant, reste: Math.max(0, WV.fenetre - d) };
+  };
+  const pushBeat = (moods: string[]) => {
+    if (monde) {
+      // premier beat : le témoin, celui qui a déjà tout perdu
+      const firstBeat = scenes.length === 3;
+      const jalon = firstBeat ? { label: "EUX", reste: WV.fenetre } : prochainJalon();
+      const narration = firstBeat
+        ? `${NOM2}, lui, a déjà tout perdu. Quand on le croise, on lui dit bonjour. Poliment.`
+        : `${WORLD_BEATS[wb % WORLD_BEATS.length]} Il te reste ${jalon.reste} jours.`;
+      scenes.push({
+        narration,
+        text: jalon.label,
+        emoji: pick(style.emojis, wb + 1),
+        mood: firstBeat ? "think" : moods[wb % moods.length],
+      });
+      wb++;
+      beat++;
+      return;
+    }
+    scenes.push({
+      narration: pick(BEATS, topic.length + beat),
+      text: pick(TEXTS, beat),
+      emoji: pick(style.emojis, beat + 1),
+      mood: moods[beat % moods.length],
+    });
+    beat++;
+  };
+
+  // n scènes exactement : 3 d'ouverture, la montée, le retournement, 2 de fin.
+  while (scenes.length < turnIndex) pushBeat(["neutral", "shock"]);
+
+  scenes.push({
+    narration: monde ? pick(TRUCAGES, topic.length) : `Bon… respire. La bonne nouvelle, c'est que tout était écrit en ${num} secondes.`,
+    text: monde ? "LE TRUC" : "RESPIRE",
+    emoji: pick(style.emojis, 3),
+    mood: "think",
+  });
+
+  while (scenes.length < n - 2) pushBeat(["angry", "shock"]);
+
+  scenes.push({
+    narration: monde
+      ? `${suite} Et le pire, c'est que personne ne s'en est jamais plaint.`
+      : "Et le pire, c'est que tout était déjà là, sous tes yeux.",
+    text: monde ? "ET APRÈS ?" : "SOUS TES YEUX",
+    emoji: pick(style.emojis, 4),
+    mood: "neutral",
+  });
+
+  scenes.push({
+    narration: monde ? pick(CHUTES, topic.length + 2) : pick(CHUTES, topic.length + 5),
+    text: "FIN",
+    emoji: pick(style.emojis, 5),
+    mood: "happy",
+  });
+
+  const estimated = estimateSeconds(scenes);
+
+  if (serie) {
+    if (serie.partie > 1) {
+      scenes[0] = {
+        narration: `Partie ${serie.partie}. L'histoire n'était pas finie, et ça recommence cette nuit.`,
+        text: `PARTIE ${serie.partie}`,
+        emoji: pick(style.emojis, 0),
+        mood: "shock",
+      };
+    }
+    if (serie.partie < serie.total) {
+      scenes[scenes.length - 1] = {
+        narration: "Ce n'était pas la fin. Tu veux voir la suite ?",
+        text: `PARTIE ${serie.partie + 1}`,
+        emoji: pick(style.emojis, 2),
+        mood: "think",
+      };
+    }
+  }
+
+  return {
+    title: (serie && serie.total > 1 ? `${title} — Partie ${serie.partie}` : title).slice(0, 90),
+    // le hook affiché doit être la première phrase du film, pas une accroche générique
+    // décorrélée du sujet
+    hook: String(scenes[0]?.narration || hook).slice(0, 120),
+    caption: `${title} — ${style.cta} Tu avais remarqué le détail ?`,
+    hashtags: [...new Set([...style.nicheTags, "#shorts", "#animation"])].slice(0, 5),
+    scenes,
+    source: "offline",
+    provider: "offline",
+    targetSeconds: 0,
+    estimatedSeconds: estimated,
+    algoScore: 0,
+    agents: [],
+  };
+}
+
+/* ---------------- Rapport des agents ---------------- */
+
+function meta(id: AgentId) {
+  return AGENTS.find((a) => a.id === id)!;
+}
+
+function buildRuns(args: {
+  angle: Angle | null;
+  hook: Hook | null;
+  script: Script;
+  algo: ReturnType<typeof auditAlgo>;
+  garde: ReturnType<typeof auditGarde>;
+  offline: boolean;
+}): AgentRun[] {
+  const { angle, hook, script, algo, garde, offline } = args;
+  const hookWords = wordCount(script.hook || script.scenes[0]?.narration || "");
+  const hookOk = hookWords > 0 && hookWords <= 10;
+
+  return [
+    {
+      ...meta("angle"),
+      status: angle ? "ok" : "warn",
+      note: angle
+        ? `${angle.angle}${angle.personnage ? ` · ${angle.personnage}` : ""}${angle.lieu ? `, ${angle.lieu}` : ""}`
+        : offline
+          ? "Mode hors-ligne : angle déduit du sujet, sans IA."
+          : "IA indisponible : angle gardé tel quel.",
+      fixes: [],
+    },
+    {
+      ...meta("hook"),
+      status: hookOk ? "ok" : "warn",
+      note: `« ${script.hook || script.scenes[0]?.narration} » · ${hookWords} mot${hookWords > 1 ? "s" : ""}`,
+      fixes: hookOk ? [] : ["Raccourcis l'accroche à 10 mots maximum."],
+    },
+    {
+      ...meta("plume"),
+      status: "ok",
+      note: `${script.scenes.length} scènes · ~${script.estimatedSeconds} s · ${script.scenes.reduce(
+        (n, s) => n + wordCount(s.narration),
+        0
+      )} mots`,
+      fixes: [],
+    },
+    {
+      ...meta("algo"),
+      status: algo.score >= 80 ? "ok" : algo.score >= 65 ? "warn" : "fix",
+      score: algo.score,
+      note: algo.note + ` · monétisable : ${algo.seconds >= MIN_MONETISABLE_SEC ? "oui" : "non"}`,
+      fixes: algo.fixes,
+    },
+    {
+      ...meta("garde"),
+      status: garde.status,
+      note: garde.note,
+      fixes: garde.fixes,
+    },
+  ];
+}
+
+function audit(script: Script) {
+  return {
+    algo: auditAlgo({
+      title: script.title,
+      hook: script.hook,
+      caption: script.caption,
+      hashtags: script.hashtags,
+      scenes: script.scenes,
+      targetSeconds: script.targetSeconds,
+      estimatedSeconds: script.estimatedSeconds,
+    }),
+    garde: auditGarde({
+      title: script.title,
+      hook: script.hook,
+      caption: script.caption,
+      hashtags: script.hashtags,
+      scenes: script.scenes,
+    }),
+  };
+}
+
+/* ---------------- Entrée principale ---------------- */
+
+/* ---------------- Sujet de test ---------------- */
+
+/**
+ * Sujet de test : un script fixe qui passe en revue tous les décors, tous les rôles
+ * nommés, toutes les humeurs et toutes les actions. On le relance après chaque
+ * changement pour voir d'un seul rendu ce que l'app sait faire.
+ */
+function isTestTopic(topic: string) {
+  return /^test complet\b/i.test(String(topic || "").trim());
+}
+
+function testScript(): Script {
+  const rows: [string, string, string][] = [
+    ["Il dort dans sa chambre quand un bruit bizarre le réveille.", "LA NUIT", "😴"],
+    ["Le gardien ouvre la porte du couloir : « il est trop tard pour sortir ».", "LE GARDIEN", "🚪"],
+    ["Maman prépare la soupe dans la cuisine et elle rit toute seule.", "MAMAN", "🍲"],
+    ["La ville se réveille doucement, les voitures passent dans la rue.", "LA VILLE", "🚗"],
+    ["Le facteur dépose une lettre dans la boîte aux lettres de la rue.", "LE FACTEUR", "✉️"],
+    ["La maîtresse montre la leçon au tableau de la classe.", "LA CLASSE", "📚"],
+    ["Les jumeaux rient devant le tableau de la classe.", "LES JUMEAUX", "😂"],
+    ["Le médecin se lave les mains dans la salle de bain.", "LE MÉDECIN", "🧼"],
+    ["Il court dans la forêt, quelque chose le suit de près.", "LA FORÊT", "🌲"],
+    ["Sa sœur se cache derrière un arbre de la forêt.", "SA SŒUR", "🌳"],
+    ["Le boulanger sort le pain du four de la cuisine.", "LE BOULANGER", "🥖"],
+    ["Le policier lève la main au milieu de la rue.", "LE POLICIER", "🚓"],
+    ["Le voisin frappe à la porte du couloir, personne ne répond.", "LE VOISIN", "🚪"],
+    ["Papa pleure sur le lit de la chambre, la nuit tombe.", "PAPA", "😭"],
+    ["Son frère danse dans la cuisine et la soupe déborde.", "SON FRÈRE", "💃"],
+    ["Le marchand ferme sa boutique dans la rue et regarde au loin.", "LE MARCHAND", "🏪"],
+    ["Son ami l'attend devant l'école, il faut le rejoindre.", "SON AMI", "👋"],
+  ];
+  const moods = ["neutral", "shock", "happy", "neutral", "neutral", "think", "happy", "neutral", "shock", "sad", "happy", "angry", "shock", "sad", "happy", "neutral", "happy"];
+  const scenes: ScriptScene[] = rows.map(([narration, text, emoji], i) => ({
+    narration,
+    text,
+    emoji,
+    mood: MOODS.includes(moods[i]) ? moods[i] : "neutral",
+  }));
+  const script: Script = {
+    title: "LE TEST COMPLET",
+    hook: "Une minute trente pour vérifier toute l'app, décor par décor.",
+    caption: "Le sujet de test du studio : 7 décors, 14 rôles, toutes les actions et toutes les humeurs.",
+    hashtags: ["#test", "#studio", "#histoire"],
+    scenes,
+    source: "offline",
+    provider: "studio",
+    targetSeconds: 90,
+    estimatedSeconds: 0,
+    algoScore: 0,
+    agents: [],
+  };
+  return finish(script, null, null, true);
+}
+
+export async function generateScript(opts: {
+  topic: string;
+  style: Style;
+  lang: string;
+  llm: LlmSettings;
+  sceneCount?: number;
+  targetSeconds?: number;
+  serie?: SerieOpt;
+  /** Consigne de performance venue du plan de publication (heures, niche, rétention). */
+  brief?: string;
+}): Promise<Script> {
+  const { topic, style, lang, llm, serie, brief } = opts;
+  if (isTestTopic(topic)) return testScript();
+  // les consignes s'ajoutent au sujet dans les prompts seulement : elles ne doivent
+  // pas apparaître dans le titre ni dans les scènes
+  const english = String(lang || "").toLowerCase().startsWith("en");
+  const monde = /^(dans ce monde|dans cette ville|chaque |pendant |every |in this |for )/i.test(topic);
+  const hints = [
+    // une « règle du monde » se raconte sur la durée : on avance par paliers de temps
+    monde
+      ? english
+        ? "The topic is a rule that repeats over a long period (days, months, years): state it in one sentence in scene 1, then move the story forward across the whole announced period. Every scene is a later step, and its on-screen text gives the time marker (2 to 3 words, e.g. \"DAY 12\", \"MONTH 3\", \"YEAR 2\"), never going backwards."
+        : "Le sujet est une règle qui se répète sur une longue durée (jours, mois, années) : expose-la en une phrase à la scène 1, puis fais avancer l'histoire sur toute la période annoncée. Chaque scène est une étape plus tardive, et son texte à l'écran donne le repère de temps (2 à 3 mots, ex. « JOUR 12 », « MOIS 3 », « AN 2 »), sans jamais reculer."
+      : "",
+    brief ? `Consigne de performance du compte (à respecter) : ${brief}` : "",
+  ].filter(Boolean);
+  const promptTopic = hints.length ? `${topic}\n\n${hints.join("\n")}` : topic;
+  const budget = sceneBudget(opts.targetSeconds ?? (opts.sceneCount ? opts.sceneCount * 5.8 : 75));
+  const sceneCount = opts.sceneCount
+    ? Math.max(6, Math.min(18, opts.sceneCount))
+    : budget.sceneCount;
+  const targetSeconds = Math.max(MIN_MONETISABLE_SEC, budget.target);
+
+  if (llm.provider === "offline") {
+    const script = offlineScript(topic, style, sceneCount, serie, lang);
+    script.targetSeconds = targetSeconds;
+    return finish(script, null, null, true);
+  }
+
+  // Le fournisseur sans clé n'autorise qu'un appel toutes les 45 s : les trois
+  // agents écrivains travaillent alors dans le même prompt. Avec une clé perso,
+  // chaque agent a son propre appel (et peut donc être corrigé par les contrôleurs).
+  const singleShot = !llm.provider || llm.provider === "free";
+  let angle: Angle | null = null;
+  let hook: Hook | null = null;
+  let script: Script | null = null;
+
+  try {
+    if (singleShot) {
+      const raw = extractJson(await callLlm(buildOneShotPrompt(promptTopic, style, lang, sceneCount, targetSeconds, serie), llm));
+      if (raw?.angle) {
+        angle = {
+          angle: String(raw.angle).trim(),
+          promesse: String(raw.promesse || "").trim(),
+          personnage: String(raw.personnage || "").trim(),
+          lieu: String(raw.lieu || "").trim(),
+        };
+      }
+      const hk = String(raw?.hook || "").trim();
+      if (hk) {
+        hook = {
+          hook: hk,
+          text: String(raw?.hookText || "").trim().toUpperCase().slice(0, 28),
+          emoji: String(raw?.hookEmoji || pick(style.emojis, 0)).slice(0, 6),
+        };
+      }
+      script = normalize(raw, topic, style, llm.provider, sceneCount);
+    } else {
+      // 1. Agent Angle, puis 2. Agent Accroche (l'accroche a besoin de l'angle).
+      angle = await agentAngle(topic, style, lang, llm);
+      hook = await agentHook(topic, angle?.angle || topic, style, lang, llm);
+
+      // 3. Agent Scénariste.
+      const raw = await callLlm(
+        buildPrompt(
+          promptTopic,
+          style,
+          lang,
+          sceneCount,
+          targetSeconds,
+          angle ? `${angle.angle} (${angle.promesse})` : "",
+          hook?.hook || "",
+          serie
+        ),
+        llm
+      );
+      if (!raw || raw.length < 40) throw new Error("réponse IA vide");
+      script = normalize(extractJson(raw), topic, style, llm.provider, sceneCount);
+    }
+  } catch (e: any) {
+    console.warn("Agents écrivains indisponibles, script hors-ligne:", e?.message);
+    return finish(offlineScript(topic, style, sceneCount, undefined, lang), null, null, true);
+  }
+
+  script.targetSeconds = targetSeconds;
+  script.hook = hook?.hook || script.hook;
+  if (serie && serie.total > 1 && !/partie\s+\d/i.test(script.title)) {
+    script.title = `${script.title} — Partie ${serie.partie}`.slice(0, 90);
+  }
+
+  // 4 & 5. Agents Algo et Garde-fou : ils mesurent, puis font réécrire si besoin.
+  const first = audit(script);
+  const needFix = !singleShot && (first.algo.score < 80 || first.garde.fixes.length > 0);
+  if (needFix) {
+    try {
+      const fixes = [...first.algo.fixes, ...first.garde.fixes];
+      const raw = await callLlm(buildFixPrompt(script, fixes, lang), llm);
+      const fixed = normalize(extractJson(raw), topic, style, llm.provider, sceneCount);
+      fixed.targetSeconds = targetSeconds;
+      fixed.hook = hook?.hook || fixed.hook;
+      script = fixed;
+    } catch (e: any) {
+      console.warn("Réécriture impossible, on garde la première version:", e?.message);
+    }
+  }
+
+  return finish(script, angle, hook, false);
+}
+
+function finish(script: Script, angle: Angle | null, hook: Hook | null, offline: boolean): Script {
+  const { algo, garde } = audit(script);
+  script.estimatedSeconds = algo.seconds;
+  script.algoScore = algo.score;
+  script.agents = buildRuns({ angle, hook, script, algo, garde, offline });
+  return script;
+}
+
+/** Suggère des sujets frais à partir du vivier du style et des sujets déjà traités. */
+/** Tire n sujets en répartissant équitablement entre les familles du style. */
+export function suggestTopics(style: Style, used: string[], n = 6): string[] {
+  return suggestTopicGroups(style, used, n).flatMap((g) => g.topics);
+}
+
+/** Les mêmes sujets, mais gardés par famille (Chaque jour / Dans ce monde…). */
+export function suggestTopicGroups(style: Style, used: string[], n = 6): { label: string; topics: string[] }[] {
+  const groups = style.topicGroups?.length ? style.topicGroups : [{ label: "", topics: style.topics }];
+  const per = Math.max(1, Math.floor(n / groups.length));
+  return groups.map((g) => {
+    const fresh = g.topics.filter((t) => !used.includes(t));
+    const pool = fresh.length ? fresh : g.topics;
+    const out: string[] = [];
+    for (let i = 0; i < Math.min(per, pool.length); i++) {
+      out.push(pool[(i * 5 + Math.floor(Math.random() * pool.length)) % pool.length]);
+    }
+    return { label: g.label, topics: [...new Set(out)] };
+  });
+}

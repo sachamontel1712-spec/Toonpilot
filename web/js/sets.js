@@ -1,0 +1,509 @@
+/**
+ * Le lieu de chaque scène, déduit de ce qu'elle raconte.
+ * Un même dessin animé change donc de décor : chambre, couloir, cuisine, rue…
+ */
+
+const RULES = [
+  {
+    id: "street",
+    words: [
+      "rue", "street", "avenue", "route", "road", "trottoir", "sidewalk", "voiture",
+      "boîte aux lettres", "boite aux lettres", "facteur", "factrice", "livraison", "camion", "truck", "taxi",
+      "ville", "town", "city", "dehors", "outside", "pluie", "rain", "marché", "market",
+      "quartier", "neighbourhood", "feu", "traffic", "vélo", "trottoir",
+      "village", "ruelle", "carrefour", "embouteillage", "klaxon", "panneau", "abribus",
+      "quai", "port", "phare", "mairie", "puits", "place", "pont", "kiosque",
+    ],
+  },
+  {
+    id: "elevator",
+    words: [
+      "ascenseur", "elevator", "lift", "cabine", "monte-charge", "bouton d'étage",
+      "étage", "etage", "floor", "rez-de-chaussée", "rez-de-chaussee",
+    ],
+  },
+  {
+    id: "bakery",
+    words: [
+      "boulangerie", "bakery", "boulanger", "boulangère", "boulangere", "pâtisserie", "patisserie",
+      "pain", "bread", "baguette", "croissant", "gâteau", "gateau", "cake", "four", "oven", "levain",
+    ],
+  },
+  {
+    id: "shop",
+    words: [
+      "magasin", "shop", "boutique", "supermarché", "supermarche", "supermarket", "courses",
+      "rayon", "caisse", "client", "produit", "étagère", "etagere", "promotion", "prix",
+      "épicerie", "epicerie", "centre commercial", "caissier", "caissière", "caissiere",
+    ],
+  },
+  {
+    id: "restaurant",
+    words: [
+      "restaurant", "bistrot", "cantine", "café", "cafe", "serveur", "serveuse", "menu",
+      "commande", "terrasse", "table", "repas", "pizzeria", "sandwich", "frites", "burger", "glace", "dessert",
+    ],
+  },
+  {
+    id: "hospital",
+    words: [
+      "hôpital", "hopital", "hospital", "clinique", "médecin", "medecin", "docteur", "doctor",
+      "infirmier", "infirmière", "infirmiere", "urgence", "ambulance", "patient", "pansement", "malade",
+    ],
+  },
+  {
+    id: "office",
+    words: [
+      "bureau", "office", "patron", "collègue", "collegue", "réunion", "reunion", "ordinateur",
+      "computer", "dossier", "entreprise", "open space", "démission", "demission", "contrat",
+    ],
+  },
+  {
+    id: "park",
+    words: [
+      "parc", "park", "jardin", "garden", "banc", "bench", "pelouse", "square", "fontaine",
+      "allée", "pique-nique", "pique nique",
+    ],
+  },
+  {
+    id: "bus",
+    words: [
+      "bus", "car", "métro", "metro", "subway", "train", "gare", "station", "quai", "wagon",
+      "tram", "arrêt de bus", "arret de bus", "conducteur",
+    ],
+  },
+  {
+    id: "library",
+    words: [
+      "bibliothèque", "bibliotheque", "library", "livre", "book", "lecture", "roman",
+      "rayonnage", "bibliothécaire", "bibliothecaire",
+    ],
+  },
+  {
+    id: "gym",
+    words: [
+      "salle de sport", "gym", "musculation", "fitness", "coach", "tapis de course", "haltère",
+      "haltere", "poids", "entraînement", "entrainement", "vestiaire",
+    ],
+  },
+  {
+    id: "classroom",
+    words: [
+      "école", "school", "classe", "class", "classroom", "prof", "teacher", "élève", "student",
+      "tableau", "blackboard", "récré", "cartable", "examen", "devoir", "homework",
+    ],
+  },
+  {
+    id: "kitchen",
+    words: [
+      "cuisine", "kitchen", "frigo", "fridge", "dîner", "dinner", "manger", "eat", "plat", "plate",
+      "assiette", "casserole", "poêle", "poele", "évier", "evier",
+    ],
+  },
+  {
+    id: "bathroom",
+    words: ["salle de bain", "bathroom", "miroir", "mirror", "douche", "shower", "lavabo", "sink", "bain", "bath"],
+  },
+  {
+    id: "hallway",
+    words: [
+      "couloir", "hallway", "corridor", "escalier", "stairs", "porte", "door", "immeuble",
+      "appartement", "apartment", "voisin", "neighbour", "neighbor", "ascenseur", "elevator", "palier",
+    ],
+  },
+  {
+    id: "forest",
+    words: ["forêt", "forest", "bois", "woods", "arbre", "tree", "boue", "mud", "champ", "field", "rivière", "river"],
+  },
+  {
+    id: "bedroom",
+    words: [
+      "chambre", "bedroom", "lit", "bed", "dormir", "sleep", "nuit", "night", "fenêtre", "window",
+      "oreiller", "pillow", "rêve", "dream", "couverture", "blanket", "réveil", "wake", "armoire",
+      // la maison : salon, famille, parents — les histoires de maison
+      "maison", "salon", "canapé", "canape", "famille", "parents", "chez lui", "chez elle", "télévision", "television",
+    ],
+  },
+];
+
+const EMOJI_SETS = {
+  "🚪": "hallway",
+  "🪟": "bedroom",
+  "🌙": "bedroom",
+  "🕯": "bedroom",
+  "🛗": "hallway",
+  "🚌": "street",
+  "🚦": "street",
+  "🏢": "office",
+  "🥐": "bakery",
+  "🍞": "bakery",
+  "🛒": "shop",
+  "🏥": "hospital",
+  "🏫": "classroom",
+  "📚": "library",
+  "🌳": "park",
+  "🚌": "bus",
+  "🏋": "gym",
+  "🏠": "bedroom",
+  "🪞": "bathroom",
+  "🐕": "street",
+  "📱": "bedroom",
+  "🔔": "hallway",
+  "👣": "hallway",
+};
+
+export const SET_SIZE = 5;
+
+const CACHE = new WeakMap();
+
+/** Le décor d'une scène : mot-clé le plus fréquent dans la narration, le texte et l'emoji. */
+export function sceneSet(scene, video, idx = 0) {
+  if (!scene) return "bedroom";
+  const cached = CACHE.get(scene);
+  if (cached) return cached;
+  const id = pickSet(scene, video, idx);
+  CACHE.set(scene, id);
+  return id;
+}
+
+/** Le décor qui correspond le mieux à un texte, ou "" si aucun mot ne parle d'un lieu. */
+function bestRule(hay) {
+  let best = "";
+  let bestScore = 0;
+  for (const rule of RULES) {
+    let score = 0;
+    for (const w of rule.words) {
+      const re = new RegExp(`(^|[^a-zà-ÿ])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-zà-ÿ]|$)`, "g");
+      score += (hay.match(re) || []).length;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      best = rule.id;
+    }
+  }
+  return best;
+}
+
+// Décors de secours quand deux scènes de suite réclament le même lieu.
+// Chaque lieu propose des voisins plausibles : une histoire de rue montre le
+// magasin du coin ou le parc, pas une chambre sans raison.
+const ALT_BY_SET = {
+  street: ["shop", "park", "bus", "hallway"],
+  hallway: ["bedroom", "shop", "park", "street"],
+  bedroom: ["hallway", "kitchen", "street"],
+  kitchen: ["bedroom", "shop", "restaurant", "street"],
+  classroom: ["hallway", "park", "library"],
+  bathroom: ["bedroom", "hallway"],
+  forest: ["park", "street"],
+  elevator: ["hallway", "office", "street"],
+  bakery: ["shop", "street", "restaurant"],
+  shop: ["street", "park", "office"],
+  restaurant: ["kitchen", "street", "shop"],
+  hospital: ["hallway", "street", "office"],
+  office: ["hallway", "street", "shop"],
+  park: ["street", "shop", "forest"],
+  bus: ["street", "park", "hallway"],
+  library: ["classroom", "hallway", "shop"],
+  gym: ["hallway", "park", "shop"],
+  shopfront: ["street", "shop", "park"],
+};
+const ALT_SETS = ["shop", "park", "bus", "hallway"];
+// Une boutique, une boulangerie, un restaurant peuvent se montrer de dehors :
+// la rue, la vitrine et l'enseigne, avec la ville derrière.
+const SHOPFRONT_FOR = new Set(["shop", "bakery", "restaurant"]);
+// Une histoire qui se passe dans une ville reste dans la ville : on ne remplace
+// pas ses rues par une chambre ou un couloir sans rapport avec le sujet.
+const CITY_RE = /\b(ville|city|cite|capitale|metropole|quartier|village|avenue|ruelle|carrefour)\b/;
+
+function isCityStory(video) {
+  const hay = `${video?.title || ""} ${video?.hook || ""}`
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  return CITY_RE.test(hay);
+}
+
+// Ce que chaque vidéo a déjà reçu comme décor, pour éviter les répétitions.
+const ASSIGN = new WeakMap();
+
+/** Le décor que réclame la scène elle-même (sans regarder les voisines). */
+function baseSet(scene, video, idx) {
+  // 1. Ce que raconte la scène décide du décor. Avant, le titre et l'accroche
+  //    étaient fusionnés avec le texte : toutes les scènes héritaient du lieu du
+  //    titre (« la rue »), d'où des scènes identiques et un sujet jamais montré.
+  const own = `${scene.narration || ""} ${scene.text || ""}`.toLowerCase();
+  const mine = bestRule(own);
+  if (mine) return mine;
+
+  // 2. L'emoji de la scène est un indice fort (croissant, lit, bus…).
+  const emoji = String(scene.emoji || "");
+  for (const [e, id] of Object.entries(EMOJI_SETS)) if (emoji.includes(e)) return id;
+
+  // 3. Aucun lieu dans la scène : le titre donne le thème général.
+  const context = `${video?.title || ""} ${video?.hook || ""}`.toLowerCase();
+  const fromTitle = bestRule(context);
+  if (fromTitle) return fromTitle;
+
+  // 4. Vraiment aucun indice : la rue, avec la ville derrière. Une histoire se
+  //    passe dans un quartier, pas dans une chambre choisie au hasard.
+  return "street";
+}
+
+function pickSet(scene, video, idx) {
+  let mine = baseSet(scene, video, idx);
+  // Dans une histoire de ville, une maison, une porte ou un voisin se montrent
+  // depuis la rue : le sujet reste la ville, pas un couloir sans fenêtre.
+  if (isCityStory(video) && (mine === "bedroom" || mine === "hallway")) {
+    const own = `${scene?.narration || ""} ${scene?.text || ""}`.toLowerCase();
+    if (/maison|porte|voisin|dehors|rue|quartier|ville|immeuble/.test(own)) mine = "street";
+  }
+  // Deux scènes voisines dans le même décor = deux fois la même image. Une
+  // histoire qui se passe dans la rue garde la rue une scène sur deux, et
+  // montre un lieu voisin (magasin, parc, couloir…) entre les deux. Un décor
+  // déjà vu deux fois laisse aussi sa place à un voisin : sur 10 scènes, on ne
+  // voit plus 7 fois la même rue.
+  const key = video && typeof video === "object" ? video : null;
+  let m = null;
+  if (key) {
+    m = ASSIGN.get(key);
+    if (!m) ASSIGN.set(key, (m = new Map()));
+  }
+  const at = (i) =>
+    m && m.has(i) ? m.get(i) : key?.scenes?.[i] ? baseSet(key.scenes[i], key, i) : "";
+  const prev = idx > 0 ? at(idx - 1) : "";
+  const counts = new Map();
+  if (m) for (const [i, v] of m) if (i < idx) counts.set(v, (counts.get(v) || 0) + 1);
+  const times = counts.get(mine) || 0;
+
+  let out = mine;
+  // Une boutique peut se montrer de la rue : vitrine, auvent et enseigne, la
+  // ville derrière. Deux scènes de rue de suite alternent avec elle plutôt que
+  // de répéter exactement le même cadre.
+  if (mine === "street" && prev === "street") out = "shopfront";
+  else if (SHOPFRONT_FOR.has(mine) && (prev === mine || times >= 1)) out = "shopfront";
+  // La rue n'est jamais remplacée par un décor voisin (chambre, couloir) :
+  // sinon la ville disparaît de l'image (c'était le cas : 1 scène sur 16 en
+  // rue sur la dernière histoire de la mer).
+  if (out === mine && mine !== "street" && (prev === mine || times >= 2)) {
+    const pool = (ALT_BY_SET[mine] || ALT_SETS).filter((id) => id !== mine && id !== prev);
+    // priorité aux décors pas encore montrés dans cette histoire
+    const fresh = pool.filter((id) => !counts.has(id));
+    const from = fresh.length ? fresh : pool;
+    out = from.length ? from[(idx + times) % from.length] : mine;
+  }
+  if (m) m.set(idx, out);
+  return out;
+}
+
+/* ------------------------------------------------------------------------
+   L'action jouée par le personnage, déduite de ce que raconte la scène.
+   Les références ne font pas que parler : elles regardent au loin, attrapent
+   quelque chose, se cachent, s'asseyent, pleurent, dansent… Chaque action
+   correspond à une pose tenue, pas à une gesticulation.
+   ------------------------------------------------------------------------ */
+
+const ACTION_RULES = [
+  {
+    id: "run",
+    words: ["court", "cours", "courais", "courait", "courent", "couru", "courir", "courrai", "courez", "fuis", "fuit", "s'enfuit", "sprint", "run", "runs", "ran", "chase", "chased"],
+  },
+  {
+    id: "hide",
+    words: ["cache", "caché", "cache-toi", "planque", "buisson", "buissons", "hiding", "hide", "hides", "hid", "bush", "bushes"],
+  },
+  {
+    id: "sit",
+    words: ["assis", "assise", "assoit", "asseoir", "banc", "sit", "sits", "sat", "seated", "bench"],
+  },
+  {
+    id: "sleep",
+    words: ["dort", "dormais", "dormait", "endormi", "endormir", "s'endort", "sleep", "sleeps", "asleep", "nap"],
+  },
+  {
+    id: "cry",
+    words: ["pleure", "pleurait", "pleurent", "pleurs", "larme", "larmes", "sanglote", "cry", "cries", "cried", "crying", "tears"],
+  },
+  {
+    id: "laugh",
+    words: ["rigole", "rigolait", "rit", "rire", "sourit", "sourire", "laugh", "laughs", "smile", "smiles", "giggle"],
+  },
+  {
+    id: "dance",
+    words: ["danse", "dansait", "dansent", "dansez", "dance", "dances", "dancing", "danced"],
+  },
+  {
+    id: "point",
+    words: ["pointe", "montre", "désigne", "point", "points at", "pointed"],
+  },
+  {
+    id: "reach",
+    words: ["attrape", "attrapé", "attraper", "prend", "prends", "saisit", "touche", "grab", "grabs", "grabbed", "take", "takes", "took", "hold", "holds"],
+  },
+  {
+    id: "look",
+    words: ["regarde", "regardais", "regardait", "voit", "observ", "fixe", "cherche", "jumelles", "watch", "look", "stare", "see", "sees"] ,
+  },
+  {
+    id: "fall",
+    words: ["tombe", "tombait", "tombent", "chute", "trébuche", "fall", "falls", "fell"],
+  },
+];
+
+const ACTION_CACHE = new WeakMap();
+
+/** L'action d'une scène : "run", "hide", "look"… ou "" si elle raconte juste. */
+export function sceneAction(scene) {
+  if (!scene) return "";
+  const cached = ACTION_CACHE.get(scene);
+  if (cached !== undefined) return cached;
+  const hay = `${scene.narration || ""} ${scene.text || ""}`.toLowerCase();
+  let best = "";
+  let bestScore = 0;
+  for (const rule of ACTION_RULES) {
+    let score = 0;
+    for (const w of rule.words) {
+      const re = new RegExp(`(^|[^a-zà-ÿ])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-zà-ÿ]|$)`, "g");
+      score += (hay.match(re) || []).length;
+    }
+    // « regarde » est partout et « banc » ne veut pas toujours dire s'asseoir :
+    // les actions racontées fort (courir, se cacher, pleurer, rire) passent devant
+    score *=
+      rule.id === "look" ? 0.5 : rule.id === "sit" ? 0.8 : rule.id === "laugh" || rule.id === "cry" || rule.id === "run" || rule.id === "hide" ? 1.25 : 1;
+    if (score > bestScore) {
+      bestScore = score;
+      best = rule.id;
+    }
+  }
+  ACTION_CACHE.set(scene, best);
+  return best;
+}
+
+/* ------------------------------------------------------------------------
+   Le personnage dont parle la scène : le gardien, le facteur, la sœur…
+   S'il est nommé, il entre dans le champ et reçoit son propre plan.
+   ------------------------------------------------------------------------ */
+
+const GUEST_RULES = [
+  // grand-mère avant « mère » : sinon « grand-mère » était lue comme la maman
+  { role: "grandmere", words: ["grand-mère", "grand-mere", "mamie", "grandma", "grandmother"] },
+  { role: "grandpere", words: ["grand-père", "grand-pere", "papi", "grandpa", "grandfather"] },
+  { role: "gardien", words: ["gardien", "gardienne", "concierge", "guard"] },
+  { role: "facteur", words: ["facteur", "postier", "postière", "mailman", "postman"] },
+  { role: "maman", words: ["maman", "mère", "mom", "mum", "mother"] },
+  { role: "papa", words: ["papa", "père", "dad", "father"] },
+  { role: "soeur", words: ["sœur", "soeur", "sister"] },
+  { role: "frere", words: ["frère", "frere", "brother"] },
+  { role: "prof", words: ["prof", "professeur", "maîtresse", "teacher"] },
+  { role: "voisin", words: ["voisin", "voisine", "neighbour", "neighbor"] },
+  { role: "boulanger", words: ["boulanger", "boulangère", "baker"] },
+  { role: "marchand", words: ["marchand", "vendeur", "vendeuse", "shopkeeper", "clerk"] },
+  { role: "policier", words: ["policier", "policière", "flic", "cop", "police"] },
+  { role: "medecin", words: ["médecin", "docteur", "infirmier", "infirmière", "doctor", "nurse"] },
+  { role: "jumeaux", words: ["jumeaux", "jumelles", "twins", "twin"] },
+  { role: "ami", words: ["ami", "amie", "copain", "copine", "friend"] },
+];
+
+const GUEST_CACHE = new WeakMap();
+
+/** Le rôle secondaire nommé dans la scène, ou "" si elle ne parle que du héros. */
+export function sceneGuest(scene) {
+  if (!scene) return "";
+  const cached = GUEST_CACHE.get(scene);
+  if (cached !== undefined) return cached;
+  const hay = `${scene.narration || ""} ${scene.text || ""}`.toLowerCase();
+  let best = "";
+  for (const rule of GUEST_RULES) {
+    for (const w of rule.words) {
+      const re = new RegExp(`(^|[^a-zà-ÿ])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-zà-ÿ]|$)`, "g");
+      if (re.test(hay)) {
+        best = rule.role;
+        break;
+      }
+    }
+    if (best) break;
+  }
+  GUEST_CACHE.set(scene, best);
+  return best;
+}
+
+/* ------------------------------------------------------------------------
+   L'objet précis nommé par la scène. « Il note chaque plaque dans son carnet
+   rouge » : le carnet doit être à l'image, pas seulement raconté. Chaque
+   scène qui nomme un objet le fait donc entrer en scène et reçoit un plan
+   dessus (voir planShotAt).
+   ------------------------------------------------------------------------ */
+
+const OBJECT_RULES = [
+  { emoji: "\u{1F4D5}", words: ["carnet", "cahier", "bloc-notes", "bloc notes", "calepin", "notebook"] },
+  { emoji: "\u{1F4F7}", words: ["appareil photo", "appareil-photo", "photo", "photos", "photographie", "photographies", "polaroid", "camera"] },
+  { emoji: "\u{1F4EE}", words: ["bo\u00eete aux lettres", "boite aux lettres", "bo\u00eete \u00e0 lettres", "boite a lettres", "mailbox"] },
+  { emoji: "\u{1FAA7}", words: ["panneau", "panneaux", "plaque", "plaques", "\u00e9criteau", "ecriteau", "pancarte", "affiche"] },
+  { emoji: "\u270F\uFE0F", words: ["crayon", "crayons", "stylo", "stylos", "plume", "bic", "pencil", "pen"] },
+  { emoji: "\u2709\uFE0F", words: ["lettre", "lettres", "enveloppe", "enveloppes", "courrier", "letter", "letters", "envelope"] },
+  { emoji: "\u{1FA9E}", words: ["miroir", "miroirs", "mirror"] },
+  { emoji: "\u{1F4F1}", words: ["t\u00e9l\u00e9phone", "telephone", "portable", "smartphone", "phone"] },
+  { emoji: "\u{1F511}", words: ["cl\u00e9", "cl\u00e9s", "clef", "clefs", "key", "keys"] },
+  { emoji: "\u{1F392}", words: ["sac \u00e0 dos", "sac a dos", "cartable", "backpack", "valise", "sac"] },
+  { emoji: "\u{1F4B0}", words: ["argent", "billets", "portefeuille", "money", "wallet"] },
+  { emoji: "\u{1F381}", words: ["cadeau", "cadeaux", "gift"] },
+  { emoji: "\u{1F4BB}", words: ["ordinateur", "laptop", "computer"] },
+  { emoji: "\u26BD", words: ["ballon", "football", "ball"] },
+  { emoji: "\u{1F52A}", words: ["couteau", "knife"] },
+  { emoji: "\u{1F37E}", words: ["bouteille", "bouteilles", "bottle"] },
+];
+
+const OBJECT_CACHE = new WeakMap();
+
+/** L'emoji de l'objet que la scène nomme, ou "" si elle ne nomme rien de précis. */
+export function sceneProp(scene) {
+  if (!scene) return "";
+  const cached = OBJECT_CACHE.get(scene);
+  if (cached !== undefined) return cached;
+  const narration = String(scene.narration || "").toLowerCase();
+  const label = String(scene.text || "").toLowerCase();
+  let best = "";
+  let bestScore = 0;
+  let bestAt = Infinity;
+  for (const rule of OBJECT_RULES) {
+    let score = 0;
+    let at = Infinity;
+    for (const w of rule.words) {
+      const re = new RegExp(`(^|[^a-z\u00e0-\u00ff])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z\u00e0-\u00ff]|$)`, "g");
+      const inNar = (narration.match(re) || []).length;
+      const inLabel = (label.match(re) || []).length;
+      // le texte affiché à l'écran nomme le sujet de la scène : il pèse double
+      score += inNar + inLabel * 2;
+      const pos = label.search(re);
+      if (pos >= 0) at = Math.min(at, pos);
+      else if (inNar) at = Math.min(at, narration.search(re));
+    }
+    if (score > bestScore || (score > 0 && score === bestScore && at < bestAt)) {
+      bestScore = score;
+      bestAt = at;
+      best = rule.emoji;
+    }
+  }
+  OBJECT_CACHE.set(scene, best);
+  return best;
+}
+
+export const SET_LABEL = {
+  shopfront: "Rue · devanture",
+  bedroom: "Chambre",
+  hallway: "Couloir",
+  kitchen: "Cuisine",
+  street: "Rue",
+  classroom: "Salle de classe",
+  bathroom: "Salle de bain",
+  forest: "Forêt",
+  elevator: "Ascenseur",
+  bakery: "Boulangerie",
+  shop: "Magasin",
+  restaurant: "Restaurant",
+  hospital: "Hôpital",
+  office: "Bureau",
+  park: "Parc",
+  bus: "Bus",
+  library: "Bibliothèque",
+  gym: "Salle de sport",
+};

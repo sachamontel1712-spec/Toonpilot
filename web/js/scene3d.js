@@ -1,0 +1,2783 @@
+/**
+ * Scène 3D du style « blocs » (façon jeu de construction) rendue en temps réel
+ * avec WebGL : personnages cubiques articulés, vraie pièce en volume, caméra
+ * de cinéma, lumières et ombres. Aucun serveur, aucun crédit : la scène est
+ * dessinée image par image dans le navigateur puis enregistrée par
+ * MediaRecorder comme le reste.
+ *
+ * Repères : 1 unité ≈ 0,55 m. Un personnage mesure 3,2 unités de haut.
+ */
+
+import * as THREE from "../vendor/three.module.js";
+import { sceneSet, sceneAction, sceneGuest, sceneProp } from "./sets.js";
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const lerp = (a, b, x) => a + (b - a) * clamp(x);
+const rnd = (n) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+function shade(hex, amount) {
+  const h = String(hex).replace("#", "");
+  const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+  const n = parseInt(full, 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) =>
+    Math.round(clamp(v + 255 * amount, 0, 255))
+  );
+  return (c[0] << 16) | (c[1] << 8) | c[2];
+}
+
+/** Pousse la saturation : les couleurs ne doivent pas paraître délavées. */
+function vivid(color, k = 1.34, add = 0.07) {
+  const c = color && color.isColor ? color.clone() : new THREE.Color(color);
+  const hsl = { h: 0, s: 0, l: 0 };
+  c.getHSL(hsl);
+  if (hsl.s > 0.04) c.setHSL(hsl.h, Math.min(1, hsl.s * k + add), Math.min(0.86, hsl.l * 1.02));
+  return c;
+}
+
+/**
+ * Plastique brillant : Phong (et non Lambert) pour que la lumière accroche
+ * les blocs — un reflet net sur l'épaule, le front, le toit des voitures.
+ */
+const MAT = (color, opts = {}) =>
+  new THREE.MeshPhongMaterial({
+    color: vivid(color),
+    specular: new THREE.Color(0x3a3a46),
+    shininess: 34,
+    ...opts,
+  });
+
+/** Peau : mate, jamais laquée, mais saturée (teints variés, du clair au foncé). */
+const SKIN_MAT = (color) =>
+  new THREE.MeshPhongMaterial({
+    // assombri : sous la lumière forte, une peau claire virait au blanc
+    color: new THREE.Color(color).multiplyScalar(0.78),
+    specular: new THREE.Color(0x1a120e),
+    shininess: 10,
+  });
+
+/* ----------------------------------------------------------------------
+   Blocs aux angles adoucis (chanfrein léger au lieu d'arêtes vives).
+   La géométrie est calculée une fois par taille puis réutilisée : le rendu
+   ne coûte pas plus cher, et les blocs gardent leur forme de cube.
+   ---------------------------------------------------------------------- */
+const boxGeoCache = new Map();
+const _v = new THREE.Vector3();
+const _c = new THREE.Vector3();
+
+function roundedBoxGeometry(w, h, d) {
+  const key = `${w.toFixed(2)}|${h.toFixed(2)}|${d.toFixed(2)}`;
+  const hit = boxGeoCache.get(key);
+  if (hit) return hit;
+
+  const thin = Math.min(w, h, d);
+  // les éléments très fins (lignes de trottoir, joints, tiges) restent nets :
+  // un chanfrein les arrondirait jusqu'à les faire disparaître
+  if (thin < 0.09) {
+    const g = new THREE.BoxGeometry(w, h, d);
+    boxGeoCache.set(key, g);
+    return g;
+  }
+
+  const r = Math.min(0.09, thin * 0.28);
+  const g = new THREE.BoxGeometry(w, h, d, 2, 2, 2);
+  const pos = g.attributes.position;
+  const ix = w / 2 - r;
+  const iy = h / 2 - r;
+  const iz = d / 2 - r;
+  for (let i = 0; i < pos.count; i++) {
+    _v.fromBufferAttribute(pos, i);
+    // on rapproche chaque sommet du coeur du bloc, puis on le repousse au rayon r
+    _c.set(clamp(_v.x, -ix, ix), clamp(_v.y, -iy, iy), clamp(_v.z, -iz, iz));
+    _v.sub(_c);
+    const len = _v.length();
+    if (len > 0) _v.multiplyScalar(r / len);
+    pos.setXYZ(i, _c.x + _v.x, _c.y + _v.y, _c.z + _v.z);
+  }
+  pos.needsUpdate = true;
+  g.computeVertexNormals();
+  boxGeoCache.set(key, g);
+  return g;
+}
+
+function box(w, h, d, material, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(roundedBoxGeometry(w, h, d), material);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
+/* ======================================================================
+   Personnage cubique articulé — version détaillée
+   (visage expressif, coiffure, vêtements, mains, chaussures)
+   ====================================================================== */
+
+// le visage doit ressortir du bloc de la tête, sinon il disparaît dedans
+
+function circleMesh(radius, material, segments = 20) {
+  const m = new THREE.Mesh(new THREE.CircleGeometry(radius, segments), material);
+  return m;
+}
+
+/** Tissu imprimé (petites étoiles de pyjama ou rayures) : les références ont des motifs, pas des hauts unis. */
+function patternMat(baseColor, kind) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d");
+  g.fillStyle = String(baseColor);
+  g.fillRect(0, 0, 64, 64);
+  g.fillStyle = "rgba(255,255,255,0.5)";
+  if (kind === "stars") {
+    const spark = (x, y, s) => {
+      g.fillRect(x - s, y - s * 0.3, s * 2, s * 0.6);
+      g.fillRect(x - s * 0.3, y - s, s * 0.6, s * 2);
+    };
+    for (const [x, y, s] of [[10, 14, 2.2], [34, 8, 1.6], [50, 28, 2], [18, 42, 1.6], [42, 50, 2.2], [58, 58, 1.4]]) spark(x, y, s);
+  } else {
+    for (let y = 4; y < 64; y += 14) g.fillRect(0, y, 64, 5);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  // sans espace sRGB, la texture est lue comme du linéaire : le tee-shirt
+  // virait au bleu délavé au lieu de garder sa couleur
+  try {
+    tex.colorSpace = THREE.SRGBColorSpace;
+  } catch {}
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  return new THREE.MeshPhongMaterial({ map: tex, specular: new THREE.Color(0x33333a), shininess: 26 });
+}
+
+/* ----------------------------------------------------------------------
+   Garde-robe : chaque personnage a son teint, sa couleur et sa coupe.
+   Filles : queue de cheval, carré, cheveux longs, chignon, tresses.
+   Garçons : raie de côté, décoiffé, rasé, bouclé.
+   Les rôles (gardien, facteur, médecin…) ont une tenue de métier.
+   ---------------------------------------------------------------------- */
+// Teints volontairement tannés : les peaux très claires viraient au blanc
+// sous la lumière forte, et le visage perdait ses traits.
+const SKINS = ["#e2b487", "#d7a173", "#c88f5e", "#b97d4b", "#a16634", "#8b5526", "#74441c", "#5e3412", "#dfae80", "#bf8557"];
+const SHIRTS = ["#e63329", "#1276d3", "#f7a51f", "#6f3ce0", "#12b26a", "#e01f76", "#2f4fe6", "#f7d117", "#f05a1a", "#00a8a8", "#8fd11f", "#d92fa8"];
+const PANTS = ["#24409a", "#2d2f8c", "#1a5d8f", "#3d2a70", "#6b4326", "#1f6b46", "#4a2f96", "#2c3a4f", "#8a2f4f", "#1c1f2e"];
+// Cheveux par âge : le blanc n'apparaît qu'après 60 ans, et les coupes
+// d'enfant (tresses, queue de cheval) ne se retrouvent pas sur un adulte.
+const HAIR_YOUNG = ["#1d1410", "#33231a", "#57301c", "#7f4a1e", "#b3762a", "#d8b25e", "#ecd08f", "#8c2b24", "#191724", "#9c4420", "#4a2a4f"];
+const HAIR_SENIOR = ["#c9c4c0", "#dedbd6", "#b3b0ac", "#a9a6a4"];
+const CUTS_BY_AGE = {
+  f: { kid: ["braids", "ponytail", "bob"], teen: ["bob", "long"], adult: ["bob", "long", "bun"], senior: ["bun", "bob"] },
+  m: { kid: ["messy", "buzz"], teen: ["side", "messy", "curly"], adult: ["side", "buzz", "curly"], senior: ["side", "buzz"] },
+};
+// L'âge de chaque rôle : une sœur n'a pas la coupe d'une grand-mère.
+const AGE_BY_ROLE = { jumeaux: 9, soeur: 10, frere: 11, ami: 13, prof: 45, maman: 38, papa: 41, gardien: 48, facteur: 47, policier: 42, medecin: 46, boulanger: 52, marchand: 50, voisin: 58, grandmere: 72, grandpere: 74 };
+
+function ageBand(age) {
+  if (age < 12) return "kid";
+  if (age < 18) return "teen";
+  if (age < 60) return "adult";
+  return "senior";
+}
+
+/** Tenue de métier : le gardien n'a pas le sweat d'un ado, le facteur a sa casquette. */
+const ROLE_LOOK = {
+  gardien: { sex: "m", shirt: "#2b4a8f", pants: "#232d52", cut: "buzz", cap: "#1d2b57", vest: "#24407d" },
+  facteur: { sex: "m", shirt: "#2f74d0", pants: "#26315c", cut: "side", cap: "#1d3f8a", bag: "#e0a83a" },
+  policier: { sex: "m", shirt: "#223a75", pants: "#1b2440", cut: "buzz", cap: "#16224a", badge: true },
+  medecin: { sex: "f", shirt: "#f6f8fb", pants: "#eef2f8", cut: "bun", coat: "#ffffff" },
+  boulanger: { sex: "m", shirt: "#2f6fa8", pants: "#4a3a2a", cut: "curly", apron: "#fdfaf2", hat: "#fdfaf2" },
+  marchand: { sex: "m", shirt: "#2f9e6a", pants: "#3a3a42", cut: "side", apron: "#7a4a2a" },
+  prof: { sex: "f", shirt: "#7b4fe0", pants: "#2a2a3a", cut: "bob", cardigan: "#5a35b0" },
+  maman: { sex: "f", shirt: "#e0347a", pants: "#2f3f7a", cut: "long" },
+  papa: { sex: "m", shirt: "#22a5a5", pants: "#39485c", cut: "side" },
+  soeur: { sex: "f", shirt: "#f7a51f", pants: "#7b4fe0", cut: "ponytail" },
+  frere: { sex: "m", shirt: "#12b26a", pants: "#2d2f8c", cut: "messy" },
+  voisin: { sex: "m", shirt: "#8a6a4a", pants: "#2c3a4f", cut: "buzz" },
+  jumeaux: { sex: "f", shirt: "#e63329", pants: "#24409a", cut: "braids" },
+  ami: { sex: "m", shirt: "#f7d117", pants: "#1a5d8f", cut: "curly" },
+  grandmere: { sex: "f", shirt: "#9aa7c0", pants: "#4a4a5a", cut: "bun", cardigan: "#c9a0b8" },
+  grandpere: { sex: "m", shirt: "#8a9a7a", pants: "#4a4038", cut: "buzz", cardigan: "#7a6a5a" },
+};
+
+function wardrobe(seed, over = {}) {
+  const s = Math.abs(Math.floor(seed)) + 1;
+  const pick = (arr, n) => arr[(s * 7 + n * 13) % arr.length];
+  const role = over.role && ROLE_LOOK[over.role] ? ROLE_LOOK[over.role] : null;
+  // la tenue du rôle sert de base, les surcharges explicites gagnent toujours
+  const base = { ...(role || {}), ...over };
+  const sex = base.sex || (s % 2 === 0 ? "f" : "m");
+  const age = Math.max(4, Math.min(95, Number(over.age) || AGE_BY_ROLE[over.role] || 30));
+  const band = ageBand(age);
+  const cuts = CUTS_BY_AGE[sex][band];
+  const hairPool = band === "senior" ? HAIR_SENIOR : HAIR_YOUNG;
+  return {
+    sex,
+    age,
+    band,
+    role: over.role || "",
+    skin: base.skin || SKINS[(s * 5 + 3) % SKINS.length],
+    shirt: base.shirt || pick(SHIRTS, 2),
+    pants: base.pants || pick(PANTS, 3),
+    hair: base.hair || pick(hairPool, 6),
+    cut: base.cut && cuts.includes(base.cut) ? base.cut : pick(cuts, 5),
+    // filles : robe/jupe, sauf en tenue de travail (tablier, blouse)
+    dress: sex === "f" && !base.apron && !base.coat && !base.vest,
+    cap: base.cap || "",
+    hat: base.hat || "",
+    apron: base.apron || "",
+    coat: base.coat || "",
+    vest: base.vest || "",
+    cardigan: base.cardigan || "",
+    badge: !!base.badge,
+    bag: base.bag || "",
+    // pas de motif sur un uniforme : la tenue de métier reste lisible
+    pattern: s % 3 === 0 && !base.cap && !base.apron && !base.coat && !base.vest,
+  };
+}
+
+/* Coiffures : une silhouette franche par coupe. À l'écran, on doit pouvoir
+   nommer la coupe sans hésiter (queue de cheval, carré, chignon, tresses…). */
+function buildHair(head, o) {
+  const { HEAD, halfD, sex, cut, hairM, hairLight } = o;
+  // calotte enveloppante : dessus, côtés et arrière du crâne sont couverts d'un
+  // seul tenant, sinon la peau apparaît entre deux mèches (démarcations)
+  head.add(box(HEAD * 1.05, HEAD * 0.34, HEAD * 0.98, hairM, 0, HEAD * 0.34, -0.02));
+  for (const s of [-1, 1])
+    head.add(box(0.24, HEAD * 0.48, HEAD * 0.9, hairM, s * HEAD * 0.49, HEAD * 0.16, -0.04));
+  head.add(box(HEAD * 1.0, HEAD * 0.52, 0.24, hairM, 0, HEAD * 0.2, -halfD + 0.1));
+  // nuque toujours couverte : de dos, pas de bloc de peau
+  head.add(box(HEAD * 1.0, 0.34, 0.16, hairM, 0, HEAD * 0.16, -halfD + 0.06));
+
+  const fringe = (w = HEAD * 0.86, y = HEAD * 0.33, tilt = 0, x = 0) => {
+    const b = box(w, 0.17, 0.15, hairLight, x, y, halfD - 0.035);
+    b.rotation.z = tilt;
+    head.add(b);
+    return b;
+  };
+
+  if (sex === "f") {
+    if (cut === "ponytail") {
+      // queue de cheval haute, frange sur le côté, mèches devant les oreilles
+      head.add(box(HEAD * 1.04, 0.24, HEAD * 1.0, hairM, 0, HEAD * 0.5, -0.01));
+      fringe(HEAD * 0.78, HEAD * 0.35, -0.14, -HEAD * 0.08);
+      head.add(box(0.2, HEAD * 0.42, 0.12, hairLight, -HEAD * 0.5, HEAD * 0.1, halfD * 0.35));
+      head.add(box(0.2, HEAD * 0.42, 0.12, hairLight, HEAD * 0.5, HEAD * 0.1, halfD * 0.35));
+      head.add(box(0.24, 0.24, 0.24, MAT(0xe0347a), 0, HEAD * 0.44, -halfD - 0.08));
+      const tie = box(0.36, 1.0, 0.28, hairM, 0, HEAD * 0.12, -halfD - 0.26);
+      tie.rotation.x = -0.3;
+      head.add(tie);
+      head.add(box(0.3, 0.44, 0.24, hairLight, 0, -0.32, -halfD - 0.34));
+    } else if (cut === "bob") {
+      // carré au menton : deux panneaux plein, frange droite
+      head.add(box(HEAD * 1.08, 0.26, HEAD * 1.02, hairM, 0, HEAD * 0.47, 0));
+      head.add(box(0.24, HEAD * 0.82, HEAD * 1.0, hairM, -HEAD * 0.54, HEAD * 0.04, -0.01));
+      head.add(box(0.24, HEAD * 0.82, HEAD * 1.0, hairM, HEAD * 0.54, HEAD * 0.04, -0.01));
+      head.add(box(HEAD * 1.1, 0.66, 0.22, hairM, 0, 0.0, -halfD + 0.08));
+      head.add(box(HEAD * 0.92, 0.24, 0.18, hairLight, HEAD * 0.05, HEAD * 0.37, halfD - 0.04));
+    } else if (cut === "long") {
+      // cheveux longs détachés, raie au milieu, jusqu'au buste
+      head.add(box(HEAD * 1.06, 0.28, HEAD * 1.0, hairM, 0, HEAD * 0.48, 0));
+      head.add(box(0.22, HEAD * 1.5, HEAD * 0.86, hairLight, -HEAD * 0.58, -HEAD * 0.32, -0.08));
+      head.add(box(0.22, HEAD * 1.5, HEAD * 0.86, hairLight, HEAD * 0.58, -HEAD * 0.32, -0.08));
+      head.add(box(HEAD * 1.1, HEAD * 1.55, 0.24, hairM, 0, -HEAD * 0.62, -halfD + 0.06));
+      head.add(box(HEAD * 0.4, 0.18, 0.16, hairLight, -HEAD * 0.24, HEAD * 0.36, halfD - 0.04));
+      head.add(box(HEAD * 0.4, 0.18, 0.16, hairLight, HEAD * 0.24, HEAD * 0.36, halfD - 0.04));
+    } else if (cut === "bun") {
+      // chignon haut perché, frange douce, mèches folles
+      head.add(box(HEAD * 1.0, 0.22, HEAD * 0.98, hairM, 0, HEAD * 0.45, -0.01));
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), hairM);
+      bun.position.set(0, HEAD * 0.62, -halfD * 0.55);
+      head.add(bun);
+      const band = box(0.34, 0.1, 0.34, hairLight, 0, HEAD * 0.48, -halfD * 0.5);
+      head.add(band);
+      fringe(HEAD * 0.9, HEAD * 0.33, 0.06);
+      head.add(box(0.12, HEAD * 0.5, 0.1, hairLight, -HEAD * 0.52, HEAD * 0.06, halfD * 0.5));
+      head.add(box(0.12, HEAD * 0.44, 0.1, hairLight, HEAD * 0.52, HEAD * 0.08, halfD * 0.5));
+    } else {
+      // deux tresses : trois boules chacune, qui descendent sur les épaules
+      head.add(box(HEAD * 1.04, 0.26, HEAD * 1.0, hairM, 0, HEAD * 0.47, 0));
+      fringe(HEAD * 0.9, HEAD * 0.35);
+      for (const s of [-1, 1]) {
+        head.add(box(0.18, HEAD * 0.5, HEAD * 0.9, hairM, s * HEAD * 0.54, HEAD * 0.06, -0.02));
+        for (let k = 0; k < 3; k++) {
+          const bead = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), k % 2 ? hairLight : hairM);
+          bead.position.set(s * (HEAD * 0.55 + k * 0.02), -0.18 - k * 0.28, halfD * 0.35);
+          bead.scale.z = 0.85;
+          head.add(bead);
+        }
+        head.add(box(0.1, 0.1, 0.1, MAT(0xe0347a), s * HEAD * 0.55, -0.92, halfD * 0.35));
+      }
+    }
+  } else if (cut === "side") {
+    // raie sur le côté : un côté haut et lissé, l'autre rasé
+    head.add(box(HEAD * 1.02, 0.3, HEAD * 0.99, hairM, 0, HEAD * 0.46, -0.01));
+    const sweep = box(HEAD * 0.78, 0.2, 0.18, hairLight, HEAD * 0.08, HEAD * 0.36, halfD - 0.04);
+    sweep.rotation.z = 0.3;
+    head.add(sweep);
+    head.add(box(0.14, HEAD * 0.3, HEAD * 0.92, hairM, -HEAD * 0.52, HEAD * 0.18, -0.02));
+    head.add(box(0.1, HEAD * 0.18, HEAD * 0.9, hairLight, HEAD * 0.52, HEAD * 0.26, -0.02));
+  } else if (cut === "messy") {
+    // décoiffé : des mèches dressées dans tous les sens
+    head.add(box(HEAD * 1.0, 0.2, HEAD * 0.98, hairM, 0, HEAD * 0.44, -0.01));
+    for (let i = 0; i < 7; i++) {
+      const tuft = box(0.24, 0.3, 0.24, i % 2 ? hairLight : hairM, -0.4 + i * 0.14, HEAD * 0.56, (rnd(i + 3) - 0.5) * 0.4);
+      tuft.rotation.z = (rnd(i + 9) - 0.5) * 0.9;
+      tuft.rotation.x = (rnd(i + 17) - 0.5) * 0.5;
+      head.add(tuft);
+    }
+    const quiff = box(HEAD * 0.55, 0.2, 0.16, hairLight, -HEAD * 0.2, HEAD * 0.38, halfD - 0.04);
+    quiff.rotation.z = -0.24;
+    head.add(quiff);
+  } else if (cut === "buzz") {
+    // rasé : le crâne est presque nu, juste le grain des cheveux courts
+    head.add(box(HEAD * 1.01, 0.16, HEAD * 0.98, hairM, 0, HEAD * 0.47, -0.01));
+    head.add(box(HEAD * 1.0, 0.12, 0.1, hairM, 0, HEAD * 0.39, halfD - 0.03));
+    head.add(box(0.09, HEAD * 0.14, HEAD * 0.9, hairM, -HEAD * 0.51, HEAD * 0.26, -0.02));
+    head.add(box(0.09, HEAD * 0.14, HEAD * 0.9, hairM, HEAD * 0.51, HEAD * 0.26, -0.02));
+  } else {
+    // bouclé : une couronne de petites boules
+    head.add(box(HEAD * 1.02, 0.2, HEAD * 0.99, hairM, 0, HEAD * 0.45, -0.01));
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2;
+      const curl = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), i % 2 ? hairLight : hairM);
+      curl.position.set(Math.cos(a) * HEAD * 0.42, HEAD * 0.4 + Math.sin(a) * 0.12, Math.sin(a) * HEAD * 0.36 - 0.04);
+      head.add(curl);
+    }
+    const bang = box(HEAD * 0.6, 0.16, 0.16, hairLight, -HEAD * 0.16, HEAD * 0.36, halfD - 0.04);
+    bang.rotation.z = -0.12;
+    head.add(bang);
+  }
+}
+
+function makeCharacter(pal, variant = 0, over = {}) {
+  const look = wardrobe(variant, over);
+  const skin = SKIN_MAT(look.skin);
+  const skinDark = SKIN_MAT(shade(look.skin, -0.1));
+  const shirt = MAT(look.shirt);
+  const shirtDark = MAT(shade(look.shirt, -0.22));
+  // pantalons variés : plus de jean identique pour tout le monde
+  const pants = MAT(look.pants);
+  const hairM = MAT(look.hair);
+  const hairLight = MAT(shade(look.hair, 0.16));
+  const shoe = MAT(0xf7f5fa);
+  const sole = MAT(0x8f95a4);
+  const dark = MAT(0x14121a);
+  const white = MAT(0xf4efe6);
+  // une blouse blanche ou un gilet change aussi les manches
+  const sleeve = look.coat ? MAT(look.coat) : look.cardigan ? MAT(look.cardigan) : shirt;
+
+  // proportions des références : grosse tête cubique, buste étroit, bras fins, grosses chaussures
+  const LEG = 0.86;
+  const TORSO_H = 1.0;
+  const TORSO_W = 0.96;
+  const TORSO_D = 0.54;
+  const HEAD = 1.32;
+  const ARM = 0.9;
+  const ARM_W = 0.29;
+
+  const root = new THREE.Group();
+
+  /* ---------------- jambes ---------------- */
+  const legL = new THREE.Group();
+  legL.position.set(-0.33, LEG, 0);
+  // en robe, les jambes sont nues : plus de jean bleu qui dépasse sous la jupe
+  const legKnit = look.dress ? MAT(shade(look.skin, -0.06)) : pants;
+  // sous une robe, la jambe est plus fine qu'un pantalon : c'est ce qui lui
+  // permet de rester dans la jupe quand elle avance.
+  legL.add(box(0.5, LEG * 0.94, look.dress ? 0.42 : 0.5, legKnit, 0, -LEG / 2, 0));
+  // revers du pantalon
+  if (!look.dress) legL.add(box(0.53, 0.1, 0.53, MAT(shade(look.pants, -0.28)), 0, -LEG + 0.13, 0));
+  // chaussure : semelle claire + empeigne + lacets
+  legL.add(box(0.56, 0.09, 0.74, sole, 0, -LEG + 0.015, 0.1));
+  legL.add(box(0.52, 0.16, 0.68, shoe, 0, -LEG + 0.12, 0.1));
+  legL.add(box(0.3, 0.03, 0.3, white, 0, -LEG + 0.2, 0.22));
+  const legR = legL.clone();
+  legR.position.x = 0.33;
+  root.add(legL, legR);
+
+  // filles : robe ou jupe évasée par-dessus les jambes nues
+  let skirt = null;
+  if (look.dress) {
+    // le haut de la robe descend sur les hanches, puis s'évase en jupe
+    root.add(box(1.0, 0.56, 0.6, MAT(look.shirt), 0, LEG + 0.18, 0));
+    root.add(box(1.04, 0.2, 0.64, MAT(shade(look.shirt, -0.32)), 0, LEG + 0.02, 0));
+    // Jupe courte (au genou) et large : les pieds passent SOUS l'ourlet au lieu
+    // de traverser le tissu à chaque pas. Une robe longue jusqu'aux chevilles
+    // faisait sortir les chaussures par le devant.
+    skirt = new THREE.Group();
+    skirt.position.set(0, LEG - 0.02, 0);
+    skirt.add(box(1.22, 0.3, 0.9, MAT(shade(look.shirt, -0.04)), 0, -0.15, 0));
+    skirt.add(box(1.36, 0.22, 1.0, MAT(look.shirt), 0, -0.36, 0));
+    skirt.add(box(1.4, 0.09, 1.04, MAT(shade(look.shirt, -0.18)), 0, -0.47, 0));
+    root.add(skirt);
+  }
+
+  /* ---------------- buste ---------------- */
+  const body = new THREE.Group();
+  body.position.set(0, LEG, 0);
+  root.add(body);
+
+  // une tenue sur trois est imprimée (étoiles de pyjama ou rayures)
+  const torsoMat = look.pattern ? patternMat(look.shirt, "stars") : shirt;
+  const torso = box(TORSO_W, TORSO_H, TORSO_D, torsoMat, 0, TORSO_H / 2, 0);
+  body.add(torso);
+  // bas du haut plus sombre
+  body.add(box(TORSO_W * 1.01, 0.14, TORSO_D * 1.02, shirtDark, 0, TORSO_H * 0.09, 0));
+
+  if (look.coat) {
+    // blouse / veste de travail : longue, boutonnée, avec revers
+    const coatM = MAT(look.coat);
+    body.add(box(TORSO_W * 1.06, 0.56, TORSO_D * 1.06, coatM, 0, TORSO_H * 0.18, 0));
+    body.add(box(0.3, 0.3, 0.05, coatM, -0.24, TORSO_H * 0.72, TORSO_D / 2 + 0.01));
+    body.add(box(0.3, 0.3, 0.05, coatM, 0.24, TORSO_H * 0.72, TORSO_D / 2 + 0.01));
+    for (let i = 0; i < 3; i++) body.add(box(0.07, 0.07, 0.05, MAT(0x2c3e60), 0, TORSO_H * (0.58 - i * 0.16), TORSO_D / 2 + 0.03));
+  } else {
+    // poche kangourou + col
+    body.add(box(0.62, 0.3, 0.06, shirtDark, 0, TORSO_H * 0.24, TORSO_D / 2 + 0.01));
+    body.add(box(0.52, 0.12, 0.44, shirtDark, 0, TORSO_H - 0.02, 0.06));
+    // capuche / col roulé dans le dos
+    body.add(box(0.74, 0.26, 0.2, shirtDark, 0, TORSO_H - 0.04, -TORSO_D / 2 - 0.06));
+  }
+
+  if (look.cardigan) {
+    // gilet ouvert par-dessus la chemise : deux pans à la couleur du gilet
+    const cardM = MAT(look.cardigan);
+    for (const s of [-1, 1]) {
+      const panel = box(0.3, TORSO_H * 0.96, 0.05, cardM, s * 0.34, TORSO_H * 0.5, TORSO_D / 2 + 0.006);
+      panel.rotation.z = s * 0.02;
+      body.add(panel);
+    }
+    body.add(box(TORSO_W * 1.03, 0.1, TORSO_D * 1.03, cardM, 0, TORSO_H * 0.06, 0));
+  }
+
+  if (look.apron) {
+    // tablier de métier noué à la taille
+    const apM = MAT(look.apron);
+    body.add(box(0.7, 0.68, 0.05, apM, 0, TORSO_H * 0.28, TORSO_D / 2 + 0.03));
+    body.add(box(0.72, 0.12, 0.06, MAT(shade(look.apron, -0.18)), 0, TORSO_H * 0.62, TORSO_D / 2 + 0.03));
+    for (const s of [-1, 1]) body.add(box(0.08, 0.3, 0.05, apM, s * 0.3, TORSO_H * 0.72, TORSO_D / 2 + 0.02));
+  }
+
+  if (look.vest) {
+    // gilet de gardien avec bandes réfléchissantes
+    const vM = MAT(look.vest);
+    for (const s of [-1, 1]) body.add(box(0.3, TORSO_H * 0.92, 0.06, vM, s * 0.3, TORSO_H * 0.5, TORSO_D / 2 + 0.01));
+    body.add(box(TORSO_W * 1.02, 0.07, TORSO_D * 1.03, MAT(0xf7e94a), 0, TORSO_H * 0.62, 0));
+    body.add(box(TORSO_W * 1.02, 0.07, TORSO_D * 1.03, MAT(0xf7e94a), 0, TORSO_H * 0.44, 0));
+  }
+  if (look.badge) body.add(box(0.16, 0.12, 0.04, MAT(0xf2c531), -0.28, TORSO_H * 0.66, TORSO_D / 2 + 0.04));
+
+  /* ---------------- bras ---------------- */
+  const armL = new THREE.Group();
+  armL.position.set(-(TORSO_W / 2 + ARM_W / 2), TORSO_H - 0.08, 0);
+  armL.add(box(ARM_W, ARM * 0.62, ARM_W, sleeve, 0, -ARM * 0.31, 0));
+  // manche retroussée
+  armL.add(box(ARM_W * 1.06, 0.12, ARM_W * 1.06, look.coat ? MAT(0xdfe6ef) : shirtDark, 0, -ARM * 0.63, 0));
+  armL.add(box(ARM_W * 0.86, ARM * 0.26, ARM_W * 0.86, skin, 0, -ARM * 0.78, 0));
+  // main + pouce
+  armL.add(box(ARM_W * 0.9, 0.2, ARM_W * 0.9, skin, 0, -ARM + 0.05, 0));
+  armL.add(box(0.1, 0.1, 0.12, skinDark, ARM_W * 0.36, -ARM + 0.06, 0.1));
+  const armR = armL.clone();
+  armR.position.x = TORSO_W / 2 + ARM_W / 2;
+  body.add(armL, armR);
+
+  /* ---------------- cou et tête ---------------- */
+  const neck = new THREE.Group();
+  neck.position.set(0, TORSO_H + 0.04, 0);
+  body.add(neck);
+  neck.add(box(0.36, 0.22, 0.36, skin, 0, 0.02, 0));
+
+  const head = new THREE.Group();
+  head.position.set(0, HEAD * 0.5 + 0.06, 0);
+  neck.add(head);
+  head.add(box(HEAD, HEAD, HEAD * 0.96, skin, 0, 0, 0));
+
+  const halfD = (HEAD * 0.96) / 2;
+  const faceZ = halfD + 0.012;
+
+  // yeux : blanc + iris + reflet, groupés pour pouvoir cligner
+  // yeux des références : petit blanc, pupille en point, presque pas de reflet
+  const eyeL = new THREE.Group();
+  eyeL.position.set(-0.27, 0.08, faceZ);
+  eyeL.add(circleMesh(0.16, white));
+  const pupilL = circleMesh(0.075, dark);
+  pupilL.position.z = 0.004;
+  eyeL.add(pupilL);
+  const glint = circleMesh(0.016, MAT(0xffffff));
+  glint.position.set(-0.028, 0.03, 0.008);
+  eyeL.add(glint);
+  const eyeR = eyeL.clone();
+  eyeR.position.x = 0.27;
+  head.add(eyeL, eyeR);
+  const pupilR = eyeR.children[1];
+
+  // sourcils épais et mobiles : c'est eux qui portent l'expression
+  const browL = box(0.3, 0.09, 0.045, hairM, -0.27, 0.3, faceZ);
+  const browR = box(0.3, 0.09, 0.045, hairM, 0.27, 0.3, faceZ);
+  head.add(browL, browR);
+
+  // joues : deux disques roses qui s'allument quand il est content
+  const blushMat = new THREE.MeshBasicMaterial({ color: 0xe8607a, transparent: true, opacity: 0.5 });
+  const blushL = circleMesh(0.12, blushMat);
+  blushL.position.set(-0.42, -0.1, faceZ - 0.002);
+  const blushR = blushL.clone();
+  blushR.position.x = 0.42;
+  blushL.scale.setScalar(0.001);
+  blushR.scale.setScalar(0.001);
+  head.add(blushL, blushR);
+
+  /* bouche : un arc (sourire ou moue) qui ne s'ouvre que sur une réplique.
+     Une ligne plate qui clapote en permanence faisait poupée articulée. */
+  const mouthPivot = new THREE.Group();
+  mouthPivot.position.set(0, -0.24, faceZ);
+  head.add(mouthPivot);
+  const mouthCurve = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.026, 8, 18, Math.PI), MAT(0x4a1018));
+  mouthCurve.rotation.z = Math.PI;
+  mouthCurve.scale.y = 0.5;
+  mouthPivot.add(mouthCurve);
+  const mouthOpen = box(0.26, 0.2, 0.045, MAT(0x360b16), 0, -0.03, 0.012);
+  mouthOpen.scale.y = 0.001;
+  mouthPivot.add(mouthOpen);
+  const teeth = box(0.2, 0.05, 0.03, white, 0, 0.05, 0.03);
+  teeth.visible = false;
+  mouthPivot.add(teeth);
+
+  /* ---------------- coiffures ---------------- */
+  buildHair(head, { HEAD, halfD, sex: look.sex, cut: look.cut, hairM, hairLight });
+
+  // casquette de métier (gardien, facteur, policier) posée sur les cheveux
+  if (look.cap) {
+    const capM = MAT(look.cap);
+    head.add(box(HEAD * 1.06, 0.3, HEAD * 1.02, capM, 0, HEAD * 0.52, -0.01));
+    head.add(box(HEAD * 0.96, 0.1, 0.44, capM, 0, HEAD * 0.45, halfD + 0.13));
+    head.add(box(0.13, 0.11, 0.05, MAT(0xf2c531), 0, HEAD * 0.55, halfD + 0.03));
+  }
+  // toque du boulanger
+  if (look.hat) {
+    const hatM = MAT(look.hat);
+    const toque = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.36, 16), hatM);
+    toque.position.set(0, HEAD * 0.66, -0.02);
+    head.add(toque);
+    head.add(box(0.82, 0.13, 0.82, hatM, 0, HEAD * 0.5, -0.02));
+  }
+
+  root.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.receiveShadow = true;
+    }
+  });
+
+  return {
+    root, legL, legR, armL, armR, head, neck, body, look,
+    skirt,
+    mouthPivot, mouthCurve, mouthOpen, teeth, blushL, blushR,
+    eyeL, eyeR, pupilL, pupilR, browL, browR,
+    bodyY: LEG,
+    headY: HEAD * 0.5 + 0.06,
+  };
+}
+function poseCharacter(c, o) {
+  const { t, walk = 0, phase = 0, talk = 0, lean = 0, headYaw = 0, jump = 0, gesture = 0, gestureL = 0, mood = "neutral", still = false } = o;
+  // le regard : vers l'autre personnage ou hors champ, jamais dans l'objectif
+  const gaze = o.gaze !== undefined ? o.gaze : headYaw;
+  // un personnage qui n'a rien à dire ne bouge pas : plus de respiration ni de gestes
+  const idleAmp = still ? 0 : 1;
+
+  // ---- jambes : la foulée suit la distance parcourue, les pieds ne patinent pas
+  const stride = 0.9 * walk * (c.look?.dress ? 0.3 : 1);
+  const swing = Math.sin(phase) * stride;
+  c.legL.rotation.x = swing;
+  c.legR.rotation.x = -swing;
+  // la jupe accompagne la marche au lieu de rester plantée (amplitude réduite :
+  // une jupe qui pivote trop découvre les hanches)
+  if (c.skirt) {
+    c.skirt.rotation.z = Math.sin(phase) * walk * 0.04;
+    c.skirt.rotation.x = -walk * 0.03 + Math.sin(phase * 2) * walk * 0.012;
+  }
+
+  // ---- rebond : deux appuis par foulée, comme une marche filmée
+  const bounce = walk * 0.06 * Math.abs(Math.sin(phase));
+  c.root.position.y = jump + bounce;
+  c.body.position.y = c.bodyY + walk * 0.022 * Math.cos(phase * 2);
+  c.body.rotation.y = Math.sin(phase) * walk * 0.12;
+
+  // ---- bras : balancier de marche discret, gestes seulement quand le personnage parle
+  const idle = Math.sin(t * 1.05) * 0.012 * idleAmp;
+  const right = still ? 0 : gesture * (0.34 + Math.sin(t * 2.2) * 0.04);
+  const left = still ? 0 : gestureL * (0.3 + Math.sin(t * 1.7 + 1.1) * 0.03);
+  c.armL.rotation.x = -swing * 0.7 + idle - left;
+  c.armL.rotation.z = 0.05 + gestureL * 0.16 + walk * 0.03;
+  c.armR.rotation.x = swing * 0.7 + idle - right;
+  c.armR.rotation.z = -0.05 - gesture * 0.16 - walk * 0.03;
+
+  // ---- buste : report de poids d'un pied sur l'autre, respiration, élan
+  c.body.rotation.x = lean + Math.sin(t * 1.1) * 0.008 * idleAmp + walk * 0.06;
+  c.body.rotation.z = Math.sin(t * 0.75 + phase * 0.5) * 0.02 * idleAmp + Math.sin(phase) * walk * 0.03;
+
+  // ---- tête : elle suit le regard, encaisse les pas et hoche sur les mots
+  c.head.position.y = c.headY + walk * 0.02 * Math.sin(phase * 2 + 0.6) + Math.sin(t * 1.5) * 0.005 * idleAmp;
+  c.head.rotation.y = gaze + Math.sin(phase) * walk * 0.07 + Math.sin(t * 0.7) * 0.04 * idleAmp;
+  c.head.rotation.z = Math.sin(phase * 2) * walk * 0.02;
+  c.head.rotation.x =
+    (mood === "sad" ? 0.16 : mood === "think" ? -0.08 : mood === "shock" ? -0.12 : 0) +
+    Math.sin(t * 1.7) * 0.012 * idleAmp +
+    talk * 0.05 * Math.sin(t * 6.4);
+
+  // les pupilles suivent le regard et balaient un peu : deux points noirs ne fixent plus la caméra
+  const dart = Math.sin(t * 2.3) * Math.sin(t * 0.7) * idleAmp;
+  const lookSide = Math.max(-0.06, Math.min(0.06, gaze * 0.075 + dart * 0.012));
+  c.pupilL.position.x = lookSide;
+  c.pupilR.position.x = lookSide;
+
+  /* ---- visage : une expression tenue par scène, pas une bouche qui clapote.
+     +1 = sourire (arc en U), 0 = trait, -1 = moue (arc en ∩). */
+  const smile = mood === "happy" ? 1 : mood === "sad" ? -1 : mood === "angry" ? -0.8 : mood === "shock" ? 0.1 : mood === "think" ? 0.4 : 0.55;
+  c.mouthCurve.rotation.z = smile < 0 ? 0 : Math.PI;
+  c.mouthCurve.scale.y = smile < 0 ? 0.72 : 0.28 + 0.6 * smile;
+  c.mouthCurve.scale.x = 1 + 0.14 * Math.max(0, smile);
+  // ouverture : uniquement sur une réplique (talk) ou sur un choc
+  const open = mood === "shock" ? 0.85 : clamp(talk * 1.15);
+  c.mouthCurve.visible = open < 0.22;
+  c.mouthOpen.visible = open > 0.05;
+  c.mouthOpen.scale.y = Math.max(0.001, 0.3 + open * 1.15);
+  c.mouthOpen.scale.x = 1 + open * 0.1;
+  c.teeth.visible = open > 0.28;
+  c.teeth.position.y = 0.05 - open * 0.05;
+
+  // joues roses quand il sourit
+  const blush = mood === "happy" ? 1 : 0.001;
+  c.blushL.scale.setScalar(blush);
+  c.blushR.scale.setScalar(blush);
+
+  // yeux : écarquillés sur un choc, plissés quand il rit, mi-clos quand il doute
+  const wide = mood === "shock" ? 1.18 : 1;
+  const squint = mood === "happy" ? 0.56 : mood === "angry" ? 0.7 : mood === "sad" ? 0.86 : mood === "think" ? 0.8 : 1;
+  const bp = (t * 0.9 + 1.3) % 3.9;
+  const blink = bp > 3.72 ? 1 - Math.abs(0.09 - (bp - 3.72)) * 11 : 0;
+  const ey = (1 - clamp(blink) * 0.92) * squint;
+  c.eyeL.scale.set(wide, ey);
+  c.eyeR.scale.set(wide, ey);
+  c.pupilL.scale.set(mood === "shock" ? 1.3 : 1, ey);
+  c.pupilR.scale.set(mood === "shock" ? 1.3 : 1, ey);
+
+  // sourcils : haussés sur un choc, froncés en colère, affaissés triste
+  const browY = mood === "shock" ? 0.4 : mood === "angry" ? 0.24 : mood === "happy" ? 0.31 : 0.3;
+  c.browL.position.y = browY + (mood === "think" ? 0.07 : 0);
+  c.browR.position.y = browY - (mood === "think" ? 0.03 : 0);
+  const tilt = mood === "angry" ? 0.22 : mood === "sad" ? -0.2 : mood === "think" ? 0.05 : 0;
+  c.browL.rotation.z = -tilt;
+  c.browR.rotation.z = tilt;
+}
+
+/**
+ * L'action racontée par la scène, jouée par-dessus la pose de base :
+ * courir, se cacher, s'asseoir, dormir, pleurer, rire, danser, montrer,
+ * attraper, regarder au loin, tomber. Une pose tenue, pas une gesticulation.
+ */
+function applyAction(c, act, t, q = 0) {
+  if (!act) return;
+  const d = Math.sin(t * 3.2);
+  if (act === "run") {
+    const r = Math.sin(t * 10.5);
+    c.legL.rotation.x = r * 0.95;
+    c.legR.rotation.x = -r * 0.95;
+    c.armL.rotation.x = -r * 0.7;
+    c.armR.rotation.x = r * 0.7;
+    c.body.rotation.x = 0.15 + Math.abs(r) * 0.03;
+    c.root.position.y = Math.abs(r) * 0.05;
+  } else if (act === "hide") {
+    c.root.position.y = -0.32;
+    c.legL.rotation.x = 0.55;
+    c.legR.rotation.x = -0.4;
+    c.body.rotation.x = 0.26;
+    c.head.rotation.x = -0.16;
+    c.armL.rotation.x = -0.45;
+    c.armR.rotation.x = -0.35;
+    c.armL.rotation.z = 0.16;
+  } else if (act === "sit") {
+    c.root.position.y = -0.6;
+    c.legL.rotation.x = -1.4;
+    c.legR.rotation.x = -1.4;
+    c.body.rotation.x = 0.04 + Math.sin(t * 0.9) * 0.01;
+    c.armL.rotation.x = -0.25;
+    c.armR.rotation.x = -0.25;
+  } else if (act === "sleep") {
+    c.root.position.y = -0.5;
+    c.legL.rotation.x = -1.25;
+    c.legR.rotation.x = -1.25;
+    c.body.rotation.x = 0.32;
+    c.head.rotation.x = 0.34;
+    c.armL.rotation.x = -0.3;
+    c.armR.rotation.x = -0.3;
+  } else if (act === "cry") {
+    c.head.rotation.x = 0.26;
+    c.body.rotation.x = 0.1 + Math.sin(t * 9) * 0.015;
+    c.armL.rotation.x = -1.85;
+    c.armR.rotation.x = -1.85;
+    c.armL.rotation.z = 0.3;
+    c.armR.rotation.z = -0.3;
+  } else if (act === "laugh") {
+    c.root.position.y = Math.abs(d) * 0.055;
+    c.body.rotation.x = -0.06 + Math.sin(t * 6.5) * 0.03;
+    c.head.rotation.x = -0.14;
+    c.armL.rotation.x = -0.25;
+    c.armR.rotation.x = -0.2;
+  } else if (act === "dance") {
+    c.root.position.y = Math.abs(d) * 0.11;
+    c.body.rotation.z = d * 0.14;
+    c.head.rotation.z = -d * 0.1;
+    c.armL.rotation.x = -0.9 + d * 0.45;
+    c.armR.rotation.x = -0.9 - d * 0.45;
+    c.armL.rotation.z = 0.3;
+    c.armR.rotation.z = -0.3;
+    c.legL.rotation.x = d * 0.2;
+    c.legR.rotation.x = -d * 0.2;
+  } else if (act === "point") {
+    c.armR.rotation.z = -1.35;
+    c.armR.rotation.x = -0.15 + Math.sin(t * 1.6) * 0.05;
+    c.head.rotation.y += 0.12;
+  } else if (act === "reach") {
+    c.armR.rotation.x = -1.2 + Math.sin(t * 2.2) * 0.12;
+    c.armR.rotation.z = -0.12;
+    c.body.rotation.x = 0.1;
+  } else if (act === "look") {
+    c.armR.rotation.x = -1.55;
+    c.armR.rotation.z = -0.45;
+    c.head.rotation.y += 0.1;
+    c.body.rotation.x = 0.04;
+  } else if (act === "fall") {
+    c.root.position.y = Math.max(-0.18, 0.12 - q * 0.32);
+    c.body.rotation.x = -0.34;
+    c.armL.rotation.x = -1.4;
+    c.armR.rotation.x = -1.4;
+    c.legL.rotation.x = -0.45;
+    c.legR.rotation.x = 0.4;
+  }
+
+  // Une robe ne suit pas une jambe qui part à 70° : courir, s'asseoir ou
+  // s'endormir faisait traverser le tissu par le genou et le pied. Sous une
+  // jupe, la course des jambes est bornée à ce que le vêtement peut couvrir.
+  if (c.skirt) {
+    const max = 0.34;
+    c.legL.rotation.x = Math.max(-max, Math.min(max, c.legL.rotation.x));
+    c.legR.rotation.x = Math.max(-max, Math.min(max, c.legR.rotation.x));
+  }
+}
+
+/* ======================================================================
+   Accessoires 3D (remplacent les emojis du mode 2D)
+   ====================================================================== */
+
+function makeProp(emoji, pal) {
+  const g = new THREE.Group();
+  const wood = MAT(0x8a5a34);
+  const metal = MAT(0xd9c07a);
+  const dark = MAT(0x1a1622);
+  const accent = MAT(pal.accent2);
+  const glass = new THREE.MeshPhongMaterial({ color: 0x9fc6ff, specular: 0xffffff, shininess: 160, transparent: true, opacity: 0.6 });
+  const e = String(emoji || "");
+
+  if (e.includes("🚪")) {
+    g.add(box(1.6, 2.6, 0.18, wood, 0, 1.3, 0));
+    g.add(box(1.72, 2.72, 0.1, MAT(0x2a2130), 0, 1.32, -0.12));
+    g.add(box(0.1, 0.1, 0.1, metal, 0.55, 1.25, 0.14));
+  } else if (e.includes("🗝") || e.includes("🔑")) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.06, 10, 24), metal);
+    ring.rotation.x = Math.PI / 2;
+    g.add(ring);
+    g.add(box(0.5, 0.09, 0.09, metal, 0.44, 0, 0));
+    g.add(box(0.1, 0.16, 0.09, metal, 0.64, -0.1, 0));
+    g.position.y = 0.9;
+  } else if (e.includes("🪑") || e.includes("🛋")) {
+    g.add(box(0.9, 0.12, 0.9, wood, 0, 0.55, 0));
+    g.add(box(0.9, 0.9, 0.12, wood, 0, 1.0, -0.4));
+    for (const [x, z] of [[-0.36, -0.36], [0.36, -0.36], [-0.36, 0.36], [0.36, 0.36]])
+      g.add(box(0.1, 0.55, 0.1, wood, x, 0.28, z));
+  } else if (e.includes("🏠") || e.includes("🏚")) {
+    g.add(box(1.4, 1.1, 1.2, MAT(0xc9b18a), 0, 0.55, 0));
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.15, 0.8, 4), MAT(0x8c3b34));
+    roof.position.y = 1.45;
+    roof.rotation.y = Math.PI / 4;
+    roof.castShadow = true;
+    g.add(roof);
+    g.add(box(0.34, 0.5, 0.05, dark, 0, 0.32, 0.62));
+  } else if (e.includes("🪞") || e.includes("🪟")) {
+    g.add(box(1.0, 1.4, 0.08, metal, 0, 1.2, 0));
+    g.add(box(0.86, 1.26, 0.02, glass, 0, 1.2, 0.06));
+  } else if (e.includes("🕯") || e.includes("🔦")) {
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.6, 16), MAT(0xf1e2c0)));
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), MAT(0xffd27a, { emissive: 0xffaa33 }));
+    flame.position.y = 0.4;
+    g.add(flame);
+    g.position.y = 0.6;
+  } else if (e.includes("🌙")) {
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 24), MAT(0xfff4c4, { emissive: 0x554422 }));
+    moon.position.y = 0.6;
+    g.add(moon);
+  } else if (e.includes("👀")) {
+    for (const s of [-1, 1]) {
+      const eyeball = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 20), MAT(0xffffff));
+      eyeball.position.set(s * 0.3, 0.9, 0);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), dark);
+      pupil.position.set(s * 0.3, 0.9, 0.2);
+      g.add(eyeball, pupil);
+    }
+  } else if (e.includes("👣")) {
+    for (let i = 0; i < 2; i++) g.add(box(0.24, 0.06, 0.42, dark, i * 0.4 - 0.2, 0.05, i * 0.5));
+  } else if (e.includes("🚦")) {
+    g.add(box(0.32, 1.1, 0.3, dark, 0, 1.2, 0));
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 14), MAT(0xff5252)));
+    g.children[1].position.set(0, 1.55, 0.18);
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 14), MAT(0x6ee7a0)));
+    g.children[2].position.set(0, 0.95, 0.18);
+  } else if (e.includes("📕")) {
+    // carnet : couverture rouge, pages crème, élastique — et le crayon qui va avec
+    g.add(box(1.18, 0.17, 0.84, MAT(0xb0302a), 0, 0.09, 0));
+    g.add(box(1.06, 0.15, 0.78, MAT(0xf3e7c8), 0.02, 0.22, 0));
+    g.add(box(1.18, 0.17, 0.84, MAT(0xb0302a), 0, 0.35, 0));
+    g.add(box(0.08, 0.45, 0.86, MAT(0x8d211c), -0.55, 0.22, 0));
+    const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.98, 8), MAT(0xf0b43a));
+    pen.rotation.z = Math.PI / 2;
+    pen.position.set(0.06, 0.53, 0.14);
+    g.add(pen);
+    g.position.y = 0.78;
+  } else if (e.includes("✏")) {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.0, 8), MAT(0xf0b43a));
+    body.rotation.z = Math.PI / 2;
+    g.add(body);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.22, 8), MAT(0xe8d3a8));
+    tip.rotation.z = -Math.PI / 2;
+    tip.position.x = 0.6;
+    g.add(tip);
+    g.add(box(0.16, 0.15, 0.15, MAT(0xd6635a), -0.56, 0, 0));
+    g.position.y = 1.0;
+  } else if (e.includes("📷")) {
+    g.add(box(1.1, 0.68, 0.6, MAT(0x2a2130), 0, 0.4, 0));
+    g.add(box(1.32, 0.16, 0.5, MAT(0x3d3040), 0, 0.75, 0));
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.36, 18), dark);
+    lens.rotation.x = Math.PI / 2;
+    lens.position.set(0.1, 0.4, 0.42);
+    g.add(lens);
+    const optic = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.42, 18), glass);
+    optic.rotation.x = Math.PI / 2;
+    optic.position.set(0.1, 0.4, 0.46);
+    g.add(optic);
+    g.add(box(0.22, 0.13, 0.1, MAT(0xf0d25a), -0.42, 0.78, 0));
+    g.position.y = 0.85;
+  } else if (e.includes("📮")) {
+    // boîte aux lettres sur son poteau
+    g.add(box(0.18, 1.45, 0.18, MAT(0x4a2c1a), 0, 0.72, 0));
+    g.add(box(0.84, 0.62, 1.02, MAT(0x2f6fb2), 0, 1.72, 0));
+    g.add(box(0.9, 0.1, 1.1, MAT(0x1f4d7e), 0, 2.04, 0));
+    g.add(box(0.58, 0.09, 0.05, dark, 0, 1.78, 0.53));
+    g.add(box(0.1, 0.76, 0.1, MAT(0x8a8a92), 0.6, 1.85, 0.1));
+    g.add(box(0.64, 0.46, 0.05, MAT(0xd63a32), 0.94, 2.06, 0.1));
+    g.position.y = 0.12;
+  } else if (e.includes("🪧")) {
+    // panneau de rue : le sujet des histoires de plaques
+    g.add(box(0.16, 2.3, 0.16, MAT(0x8a8a92), 0, 1.15, 0));
+    g.add(box(1.55, 0.72, 0.1, MAT(0x2f6f45), 0.1, 2.14, 0));
+    g.add(box(1.38, 0.58, 0.04, MAT(0xf2f0e6), 0.1, 2.14, 0.07));
+    for (let i = 0; i < 2; i++) g.add(box(1.02, 0.07, 0.03, MAT(0x2f6f45), 0.1, 2.28 - i * 0.24, 0.1));
+    g.position.y = 0.06;
+  } else if (e.includes("✉")) {
+    g.add(box(1.34, 0.9, 0.08, MAT(0xf6f2e4), 0, 0, 0));
+    const flapL = box(0.86, 0.06, 0.1, MAT(0xe0d6bc), -0.3, 0.18, 0.06);
+    flapL.rotation.z = -0.72;
+    const flapR = box(0.86, 0.06, 0.1, MAT(0xe0d6bc), 0.3, 0.18, 0.06);
+    flapR.rotation.z = 0.72;
+    g.add(flapL, flapR);
+    g.add(box(0.32, 0.32, 0.05, MAT(0xd63a32), 0.44, -0.2, 0.07));
+    g.position.y = 1.0;
+  } else if (e.includes("📱")) {
+    g.add(box(0.68, 1.28, 0.1, MAT(0x1a1622), 0, 0, 0));
+    g.add(box(0.58, 1.12, 0.04, MAT(0x8fc9ec, { emissive: 0x123040 }), 0, 0.02, 0.07));
+    g.add(box(0.18, 0.05, 0.03, MAT(0x8a8a92), 0, 0.6, 0.07));
+    g.position.y = 1.15;
+  } else if (e.includes("🎒")) {
+    g.add(box(0.92, 1.08, 0.56, MAT(0xd0603a), 0, 0, 0));
+    g.add(box(0.62, 0.52, 0.18, MAT(0xb84c2e), 0, -0.18, 0.32));
+    g.add(box(0.15, 1.0, 0.12, MAT(0x8d3a22), -0.56, 0, 0));
+    g.add(box(0.15, 1.0, 0.12, MAT(0x8d3a22), 0.56, 0, 0));
+    g.position.y = 1.18;
+  } else if (e.includes("💰")) {
+    for (let i = 0; i < 4; i++) g.add(box(0.92, 0.1, 0.52, MAT(0x6aa88a), (i % 2) * 0.06, i * 0.11, 0));
+    g.add(box(0.26, 0.11, 0.26, MAT(0x4f8a6d), 0.05, 0.46, 0));
+    g.position.y = 1.0;
+  } else if (e.includes("🎁")) {
+    g.add(box(0.92, 0.82, 0.92, MAT(0xd63a32), 0, 0, 0));
+    g.add(box(0.17, 0.88, 0.98, MAT(0xf0d25a), 0, 0.02, 0));
+    g.add(box(0.98, 0.88, 0.17, MAT(0xf0d25a), 0, 0.02, 0));
+    g.add(box(0.24, 0.24, 0.24, MAT(0xf0d25a), 0, 0.5, 0));
+    g.position.y = 1.2;
+  } else if (e.includes("💻")) {
+    g.add(box(1.2, 0.08, 0.82, MAT(0xc9ced6), 0, 0, 0.1));
+    const lid = box(1.2, 0.84, 0.07, MAT(0xb4bac4), 0, 0.42, -0.3);
+    lid.rotation.x = -0.3;
+    g.add(lid);
+    const screen = box(1.06, 0.7, 0.03, MAT(0x8fc9ec, { emissive: 0x123040 }), 0, 0.44, -0.25);
+    screen.rotation.x = -0.3;
+    g.add(screen);
+    g.position.y = 1.05;
+  } else if (e.includes("⚽")) {
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 20), MAT(0xf6f2e4)));
+    for (const [px, py, pz] of [[0, 0.4, 0], [0.3, -0.14, 0.22], [-0.3, -0.14, -0.22], [0.3, -0.14, -0.22], [-0.3, -0.14, 0.22]]) {
+      const patch = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), dark);
+      patch.position.set(px, py, pz);
+      patch.scale.setScalar(0.62);
+      g.add(patch);
+    }
+    g.position.y = 0.48;
+  } else if (e.includes("🔪")) {
+    g.add(box(0.98, 0.2, 0.06, MAT(0xd0d6de), 0.3, 0, 0));
+    g.add(box(0.34, 0.16, 0.12, MAT(0x4a2c1a), -0.36, 0, 0));
+    g.position.y = 1.0;
+  } else if (e.includes("🍾")) {
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.92, 16), MAT(0x2f6f45)));
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.36, 12), MAT(0x2f6f45));
+    neck.position.y = 0.62;
+    g.add(neck);
+    g.add(box(0.2, 0.7, 0.06, MAT(0xf6f2e4), 0, -0.05, 0.19));
+    g.position.y = 1.0;
+  } else {
+    g.add(box(0.7, 0.7, 0.7, accent, 0, 0.55, 0));
+    g.add(box(0.78, 0.1, 0.78, metal, 0, 0.9, 0));
+  }
+  g.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.receiveShadow = true;
+    }
+  });
+  return g;
+}
+
+/* ======================================================================
+   Décor : une pièce en volume, éclairée, avec ses meubles
+   ====================================================================== */
+
+// Couleurs de murs, tapis et canapé : une chambre par vidéo, pas la même
+// pièce bleue à chaque histoire.
+const ROOM_WALLS = [0xdfe7f2, 0xf3e6cc, 0xe8dff0, 0xd9ecdd, 0xf2dddd, 0xe6e2d6];
+const ROOM_RUGS = [0x1c2540, 0x3a2440, 0x203a30, 0x402a20, 0x2a2f4a];
+const ROOM_SOFAS = [0x39507a, 0x7a4a52, 0x4a6a52, 0x6a5a3a, 0x4a4a70];
+
+function buildRoom(pal, variant = 0) {
+  const room = new THREE.Group();
+  const wallHex = ROOM_WALLS[variant % ROOM_WALLS.length];
+  const wall = MAT(wallHex);
+  const wallBack = MAT(shade(wallHex, -0.14));
+  const floorM = MAT(0x6b4527);
+  const trim = MAT(shade(wallHex, -0.34));
+  const rugHex = ROOM_RUGS[variant % ROOM_RUGS.length];
+  const sofaHex = ROOM_SOFAS[variant % ROOM_SOFAS.length];
+
+  const floor = box(18, 0.3, 18, floorM, 0, -0.15, 0);
+  room.add(floor);
+
+  room.add(box(18, 9, 0.4, wallBack, 0, 4.5, -6.2));
+  // murs latéraux arrêtés avant la caméra : sinon ils remplissent les bords du cadre
+  room.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  room.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  room.add(box(18, 0.5, 0.1, trim, 0, 0.25, -5.98));
+  room.add(box(0.1, 0.5, 9, trim, -5.98, 0.25, -1.7));
+  room.add(box(0.1, 0.5, 9, trim, 5.98, 0.25, -1.7));
+
+  // porte au fond (posée devant le mur, sinon elle disparaît dedans)
+  room.add(box(2.1, 4.4, 0.2, MAT(0x2a2130), 3.4, 2.2, -5.94));
+  room.add(box(1.8, 4.1, 0.14, MAT(0x3d2b22), 3.4, 2.05, -5.88));
+  const seam = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.1, 4.0),
+    new THREE.MeshBasicMaterial({ color: 0xffcf8a })
+  );
+  seam.position.set(4.25, 2.05, -5.79);
+  room.add(seam);
+
+  // fenêtre ouverte sur le ciel de jour
+  room.add(box(3.2, 2.6, 0.08, MAT(0xf2f0e6), -4.2, 4.6, -5.96));
+  room.add(box(3.0, 2.4, 0.16, MAT(0x8fc9ec), -4.2, 4.6, -5.9));
+  const sunPatch = new THREE.Mesh(new THREE.CircleGeometry(0.34, 24), new THREE.MeshBasicMaterial({ color: 0xfff8dc }));
+  sunPatch.position.set(-3.6, 5.1, -5.82);
+  room.add(sunPatch);
+
+  // tapis
+  const rug = box(7.6, 0.04, 5.2, MAT(rugHex), 0, 0.02, 0.6);
+  room.add(rug);
+
+  // table + cadre
+  room.add(box(2.6, 0.16, 1.4, MAT(0x7d532e), -4.0, 1.0, 0.8));
+  for (const [x, z] of [[-5.1, 0.3], [-2.9, 0.3], [-5.1, 1.3], [-2.9, 1.3]])
+    room.add(box(0.16, 1.0, 0.16, MAT(0x4a2c1a), x, 0.5, z));
+
+  // étagère à livres contre le mur de gauche
+  room.add(box(0.4, 3.4, 2.6, MAT(0x4a2c1a), -5.9, 1.7, -1.6));
+  for (let i = 0; i < 3; i++) {
+    room.add(box(0.34, 0.06, 2.5, MAT(0x6b4526), -5.86, 0.7 + i * 1.0, -1.6));
+    for (let b = 0; b < 6; b++) {
+      const col = [0xb8564a, 0x4a7ab8, 0xc9a44a, 0x6aa88a][(b + i) % 4];
+      room.add(box(0.24, 0.62, 0.16, MAT(col), -5.8, 1.05 + i * 1.0, -2.6 + b * 0.34));
+    }
+  }
+
+  // canapé
+  room.add(box(2.8, 0.5, 1.2, MAT(sofaHex), 3.9, 0.45, 1.6));
+  room.add(box(2.8, 1.0, 0.35, MAT(shade(sofaHex, -0.16)), 3.9, 0.95, 2.1));
+  room.add(box(0.35, 0.9, 1.2, MAT(shade(sofaHex, -0.16)), 2.55, 0.65, 1.6));
+  room.add(box(0.35, 0.9, 1.2, MAT(shade(sofaHex, -0.16)), 5.25, 0.65, 1.6));
+  // coussins : la pièce a une couleur, pas juste un canapé bleu
+  room.add(box(0.5, 0.5, 0.16, MAT(0xe8b04a), 3.4, 0.78, 1.02));
+  room.add(box(0.5, 0.5, 0.16, MAT(0xd9603a), 4.4, 0.78, 1.02));
+
+  // cadres au mur (décalés de la fenêtre) et plantes vertes : un intérieur habité
+  for (const [x, y, col] of [[1.1, 4.5, 0x37506e], [2.6, 3.7, 0xd9603a]]) {
+    room.add(box(1.4, 1.15, 0.1, MAT(0x2a2130), x, y, -5.96));
+    room.add(box(1.2, 0.95, 0.06, MAT(col), x, y, -5.9));
+  }
+  for (const [x, z, s] of [[-5.2, 2.4, 1.0], [5.3, -1.0, 0.78]]) {
+    room.add(box(0.72 * s, 0.6 * s, 0.72 * s, MAT(0xc4633a), x, 0.3 * s, z));
+    for (let k = 0; k < 5; k++) {
+      const leaf = box(0.12, 1.0 * s, 0.12, MAT(0x2f9e3f), x + (k - 2) * 0.13 * s, (0.95 + (k % 2) * 0.2) * s, z);
+      leaf.rotation.z = (k - 2) * 0.22;
+      room.add(leaf);
+    }
+  }
+
+  // suspension
+  const cord = box(0.05, 1.2, 0.05, MAT(0x14121a), 0, 8.4, 0.4);
+  room.add(cord);
+  const shadeM = new THREE.Mesh(new THREE.ConeGeometry(0.9, 0.6, 18, 1, true), MAT(0x241d2a, { side: THREE.DoubleSide }));
+  shadeM.position.set(0, 7.7, 0.4);
+  shadeM.castShadow = true;
+  room.add(shadeM);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffe6b0 }));
+  bulb.position.set(0, 7.5, 0.4);
+  room.add(bulb);
+
+  // plinthes
+  room.traverse((o) => {
+    if (o.isMesh) {
+      o.receiveShadow = true;
+      if (o.geometry.type !== "PlaneGeometry" && o.geometry.type !== "CircleGeometry") o.castShadow = true;
+    }
+  });
+  return room;
+}
+
+/** Couloir : murs rapprochés, portes, appliques et tapis de course. */
+function buildHallway(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(shade(pal.bg2, 0.62));
+  const back = MAT(shade(pal.bg2, 0.52));
+  const floorM = MAT(0x5a3a24);
+  const dark = MAT(0x241d2c);
+  const trim = MAT(shade(pal.bg2, -0.32));
+
+  g.add(box(18, 0.3, 18, floorM, 0, -0.15, 0));
+  g.add(box(6.4, 9, 0.4, back, 0, 4.5, -6.4));
+  g.add(box(0.4, 9, 11, wall, -3.2, 4.5, -1.0));
+  g.add(box(0.4, 9, 11, wall, 3.2, 4.5, -1.0));
+  g.add(box(6.4, 0.3, 11, MAT(shade(pal.bg2, -0.28)), 0, 8.6, -1.0));
+  g.add(box(3.0, 0.05, 9.6, MAT(0x5a2a34), 0, 0.02, -0.6));
+
+  for (let i = 0; i < 3; i++) {
+    const z = -4.3 + i * 2.9;
+    for (const s of [-1, 1]) {
+      g.add(box(0.2, 3.6, 1.9, MAT(0x3d2b22), s * 3.0, 1.8, z));
+      g.add(box(0.14, 0.14, 0.14, MAT(0xd9c07a), s * 2.84, 1.7, z + 0.7));
+    }
+  }
+  for (let i = 0; i < 3; i++) {
+    const z = -4.0 + i * 3.4;
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffe2b0 }));
+    glow.position.set(0, 7.9, z);
+    g.add(glow, box(0.5, 0.14, 0.5, trim, 0, 8.14, z));
+  }
+
+  g.add(box(2.2, 4.2, 0.2, dark, 0, 2.1, -6.14));
+  g.add(box(1.9, 4.0, 0.12, MAT(0x4a3527), 0.1, 2.0, -6.08));
+  g.add(box(0.16, 0.16, 0.16, MAT(0xd9c07a), 0.7, 2.0, -5.98));
+
+  // cadres le long des murs + plante + petite console : le couloir n'est plus nu
+  for (let i = 0; i < 3; i++) {
+    const z = -4.6 + i * 4.2;
+    for (const s of [-1, 1]) {
+      g.add(box(0.05, 0.95, 1.2, MAT(0x2a2130), s * 2.98, 4.4, z));
+      g.add(box(0.04, 0.75, 1.0, MAT([0xe05a6a, 0x3f8fd6, 0xf0b429][(i + (s > 0 ? 1 : 0)) % 3]), s * 2.94, 4.4, z));
+    }
+  }
+  g.add(box(1.1, 0.14, 0.6, MAT(0x7d532e), 2.4, 1.0, -1.4));
+  g.add(box(0.9, 0.9, 0.2, MAT(0x4a2c1a), 2.4, 0.5, -1.4));
+  g.add(box(0.6, 0.7, 0.6, MAT(0xc4633a), -2.5, 0.35, -2.2));
+  for (let k = 0; k < 5; k++) {
+    const leaf = box(0.1, 0.9, 0.1, MAT(0x2f9e3f), -2.5 + (k - 2) * 0.12, 1.0 + (k % 2) * 0.16, -2.2);
+    leaf.rotation.z = (k - 2) * 0.24;
+    g.add(leaf);
+  }
+  const hallLight = new THREE.PointLight(0xfff2d8, 70, 20, 2);
+  hallLight.position.set(0, 7.4, 0.6);
+  g.add(hallLight);
+  return g;
+}
+
+/** Cuisine : plans de travail, frigo, table et carrelage. */
+function buildKitchen(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(shade(pal.bg2, 0.54));
+  const back = MAT(shade(pal.bg2, 0.44));
+  const tile = MAT(0xe4ded0);
+  const wood = MAT(0x7d532e);
+
+  g.add(box(18, 0.3, 18, tile, 0, -0.15, 0));
+  for (let i = 0; i < 9; i++) g.add(box(18, 0.02, 0.05, MAT(0xa9a294), 0, 0.03, -6 + i * 1.6));
+  g.add(box(18, 9, 0.4, back, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+
+  for (const s of [-1, 1]) {
+    g.add(box(2.6, 3.2, 1.2, MAT(0xe6e0d2), s * 3.7, 1.6, -5.3));
+    g.add(box(2.8, 0.18, 1.3, wood, s * 3.7, 3.3, -5.3));
+    g.add(box(2.0, 0.9, 0.08, MAT(0xcfc8b8), s * 3.7, 5.3, -5.14));
+  }
+  g.add(box(1.9, 4.2, 1.6, MAT(0xe9e6de), 4.2, 2.1, -4.4));
+  g.add(box(0.1, 1.2, 0.1, MAT(0x8a8a8a), 4.78, 2.4, -3.66));
+
+  // table poussée sur le côté : elle était devant le personnage et lui coupait le corps
+  g.add(box(2.8, 0.16, 1.6, wood, -3.0, 1.0, 1.2));
+  for (const [x, z] of [[-4.2, 0.6], [-1.8, 0.6], [-4.2, 1.8], [-1.8, 1.8]])
+    g.add(box(0.14, 1.0, 0.14, MAT(0x4a2c1a), x, 0.5, z));
+  for (const [x, z] of [[-3.8, 1.3], [-2.6, 1.0], [-1.9, 1.5]])
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.12, 14), MAT(0xd8dde8)).translateX(x).translateY(1.12).translateZ(z));
+
+  // casseroles suspendues, horloge et plante aromatique : une cuisine qui vit
+  for (let i = 0; i < 3; i++) {
+    const px = 1.1 + i * 0.7;
+    g.add(box(0.05, 0.55, 0.05, MAT(0x8a8a8a), px, 6.5, -5.94));
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.19, 0.26, 14), MAT([0xc94a4a, 0x4a7ac9, 0xd9a03a][i])).translateX(px).translateY(6.1).translateZ(-5.94));
+  }
+  const kclock = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.08, 18), MAT(0xf6f2e8));
+  kclock.rotation.x = Math.PI / 2;
+  kclock.position.set(-3.2, 6.6, -5.94);
+  g.add(kclock);
+  g.add(box(0.05, 0.24, 0.02, MAT(0x1a1622), -3.2, 6.72, -5.88));
+  g.add(box(0.05, 0.02, 0.18, MAT(0x1a1622), -3.1, 6.6, -5.86));
+  g.add(box(0.46, 0.4, 0.46, MAT(0xc4633a), -3.7, 3.6, -5.05));
+  for (let k = 0; k < 5; k++) {
+    const herb = box(0.09, 0.62, 0.09, MAT(0x2f9e3f), -3.7 + (k - 2) * 0.12, 4.1, -5.05);
+    herb.rotation.z = (k - 2) * 0.2;
+    g.add(herb);
+  }
+
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffe2b0 }));
+  glow.position.set(0, 7.5, 0.6);
+  g.add(glow);
+  return g;
+}
+
+/** Véhicules : chaque type a sa silhouette (berline, van, pick-up, camion, taxi, bus). */
+function vehicleMesh(kind, color) {
+  const g = new THREE.Group();
+  const paint = MAT(color);
+  const paintDark = MAT(shade(color, -0.24));
+  const glass = new THREE.MeshPhongMaterial({ color: 0x9fd6ef, specular: 0xffffff, shininess: 150 });
+  const tyre = MAT(0x1b1b22);
+  const rim = MAT(0xd2d7df);
+  const wheels = [];
+  const wheel = (x, z, r = 0.44, w = 0.32) => {
+    const axle = new THREE.Group();
+    axle.rotation.z = Math.PI / 2;
+    axle.position.set(x, r, z);
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 16), tyre);
+    t.castShadow = true;
+    axle.add(t);
+    axle.add(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.45, r * 0.45, w + 0.03, 12), rim));
+    g.add(axle);
+    wheels.push(t);
+  };
+  const pair = (z, r = 0.44) => {
+    wheel(-1.16, z, r);
+    wheel(1.16, z, r);
+  };
+
+  if (kind === "bus") {
+    g.add(box(8.6, 2.7, 2.7, paint, 0, 1.6, 0));
+    g.add(box(8.64, 0.44, 2.74, MAT(0x2f4fa8), 0, 1.02, 0));
+    g.add(box(8.64, 0.2, 2.74, MAT(0xf2f2f2), 0, 2.9, 0));
+    for (let i = 0; i < 5; i++) g.add(box(1.2, 0.8, 0.1, MAT(0x2a3a4a), -3.3 + i * 1.65, 2.3, 1.4));
+    pair(2.7, 0.6);
+    pair(-2.4, 0.6);
+  } else if (kind === "van") {
+    g.add(box(2.4, 1.9, 5.0, paint, 0, 1.1, 0));
+    g.add(box(2.44, 0.62, 3.6, glass, 0, 1.68, 0.4));
+    g.add(box(2.44, 0.18, 5.02, paintDark, 0, 0.58, 0));
+    g.add(box(2.2, 0.16, 0.1, MAT(0xf2f2f2), 0, 0.9, 2.54));
+    pair(1.6, 0.48);
+    pair(-1.6, 0.48);
+  } else if (kind === "pickup") {
+    g.add(box(2.3, 0.8, 4.8, paint, 0, 0.72, 0));
+    g.add(box(2.24, 0.9, 1.9, paint, 0, 1.5, 0.85));
+    g.add(box(2.18, 0.58, 1.7, glass, 0, 1.56, 0.9));
+    // benne à l'arrière, ridelles basses
+    g.add(box(2.1, 0.5, 0.12, paintDark, 0, 1.22, -2.3));
+    g.add(box(0.12, 0.5, 2.1, paintDark, -1.09, 1.22, -1.2));
+    g.add(box(0.12, 0.5, 2.1, paintDark, 1.09, 1.22, -1.2));
+    pair(1.6, 0.48);
+    pair(-1.7, 0.48);
+  } else if (kind === "truck") {
+    g.add(box(2.4, 1.8, 2.4, paint, 0, 1.1, 1.6));
+    g.add(box(2.36, 0.7, 0.1, glass, 0, 1.55, 2.7));
+    g.add(box(2.5, 2.3, 4.4, MAT(0xe8e4da), 0, 1.35, -1.6));
+    g.add(box(2.54, 0.18, 4.44, paintDark, 0, 0.32, -1.6));
+    pair(2.0, 0.5);
+    pair(-1.2, 0.5);
+    pair(-2.4, 0.5);
+  } else {
+    // berline (et taxi : même caisse + enseigne)
+    g.add(box(2.2, 0.78, 4.3, paint, 0, 0.68, 0));
+    g.add(box(2.0, 0.72, 2.2, paint, 0, 1.28, -0.1));
+    g.add(box(1.9, 0.5, 0.12, glass, 0, 1.32, 1.02));
+    g.add(box(1.9, 0.5, 0.12, glass, 0, 1.32, -1.2));
+    g.add(box(0.14, 0.46, 1.9, glass, 1.0, 1.32, -0.1));
+    g.add(box(0.14, 0.46, 1.9, glass, -1.0, 1.32, -0.1));
+    if (kind === "taxi") {
+      g.add(box(0.6, 0.26, 0.9, MAT(0xf7e94a), 0, 1.72, -0.1));
+      g.add(box(2.24, 0.1, 2.0, MAT(0x1c1c22), 0, 1.02, -0.1));
+    }
+    pair(1.5);
+    pair(-1.5);
+  }
+  g.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.receiveShadow = true;
+    }
+  });
+  return { g, wheels };
+}
+
+/** Rue de jour : gazon, trottoir carrelé, route, maisons, ville au fond, trafic. */
+function buildStreet(pal, variant = 0, theme = {}) {
+  const g = new THREE.Group();
+  const grass = MAT(theme.snow ? 0xeaf2fb : theme.poor ? 0x6f8f52 : 0x4fb03c);
+  const road = MAT(0x3a3d45);
+  const tile = MAT(0xd9cdb8);
+  const grout = MAT(0xc4b7a2);
+  const white = MAT(0xf2f2f2);
+  const poleM = MAT(0x9aa0a8);
+  const trunk = MAT(0x6b4423);
+  const leaf = MAT(0x2f8f34);
+  const leafLight = MAT(0x3fae3f);
+  const glass = theme.night
+    ? new THREE.MeshBasicMaterial({ color: 0xffd98a })
+    : MAT(0x9fd0e8);
+
+  // terrain + pelouse
+  g.add(box(90, 0.2, 90, grass, 0, -0.12, -6));
+
+  // place dallée devant la caméra (comme sur les références)
+  g.add(box(26, 0.22, 9.5, tile, 0, -0.11, 3.6));
+  for (let i = -2; i <= 2; i++) g.add(box(26, 0.012, 0.06, grout, 0, 0.01, 0.9 + i * 1.9));
+  for (let i = -3; i <= 3; i++) g.add(box(0.06, 0.012, 9.5, grout, i * 3.6, 0.01, 3.6));
+
+  // trottoir + bordure
+  g.add(box(64, 0.24, 3.6, MAT(0xe4e0d4), 0, -0.12, -0.9));
+  g.add(box(64, 0.3, 0.4, MAT(0xcfcabb), 0, 0.0, -2.7));
+
+  // route + ligne jaune pointillée + voies blanches + passage piéton
+  g.add(box(64, 0.2, 9.2, road, 0, -0.1, -7.5));
+  for (let i = -10; i <= 10; i++) g.add(box(1.6, 0.02, 0.18, MAT(0xf2cf3a), i * 2.9, 0.02, -7.5));
+  for (let i = -10; i <= 10; i++) {
+    g.add(box(1.8, 0.02, 0.14, white, i * 3.0, 0.02, -5.0));
+    g.add(box(1.8, 0.02, 0.14, white, i * 3.0, 0.02, -10.0));
+  }
+  g.add(box(64, 0.02, 0.12, MAT(0xe8e8e8), 0, 0.02, -4.2));
+  for (let i = 0; i < 6; i++) g.add(box(0.55, 0.02, 8.0, white, -1.6 + i * 0.95, 0.03, -7.5));
+  // flèches et ligne d'arrêt : la rue ressemble à une vraie avenue
+  for (const ax of [-7.5, 7.5]) {
+    g.add(box(0.18, 0.02, 1.5, white, ax, 0.02, -5.0));
+    g.add(box(0.6, 0.02, 0.18, white, ax + 0.2, 0.02, -5.6));
+  }
+  g.add(box(0.4, 0.02, 4.2, white, 3.9, 0.02, -5.0));
+
+  // maisons de banlieue : façade colorée, toit pointu, fenêtres, porte, perron,
+  // cheminée et barrière. Les couleurs tournent avec la graine de la vidéo :
+  // deux histoires de rue n'ont plus les mêmes maisons.
+  const HOUSE_STYLES = [
+    [{ wall: 0xb85a4a, roof: 0x7d3a3a, door: 0x5a4230 }, { wall: 0x8a6a4a, roof: 0x5a3f2e, door: 0x6b3a2a }, { wall: 0x9aa7b8, roof: 0x4a5464, door: 0x2f4a6a }],
+    [{ wall: 0xd6a84a, roof: 0x8a5a2a, door: 0x4a3520 }, { wall: 0x6f9a6a, roof: 0x3f6a3f, door: 0x2f4a2f }, { wall: 0xb87a9a, roof: 0x7a4a6a, door: 0x4a2a3a }],
+    [{ wall: 0x7a8fb8, roof: 0x3f4f7a, door: 0x2a3550 }, { wall: 0xc98a5a, roof: 0x8a5a3a, door: 0x5a3a2a }, { wall: 0x9aa86a, roof: 0x5a6a3a, door: 0x3a4a2a }],
+  ];
+  let style = HOUSE_STYLES[variant % HOUSE_STYLES.length];
+  if (theme.rich) {
+    style = [
+      { wall: 0xf1e6cf, roof: 0x8a6a3a, door: 0x6a4a20 },
+      { wall: 0xe8d9b8, roof: 0x9a7a4a, door: 0x7a5a2a },
+      { wall: 0xf4efe2, roof: 0x6a5a4a, door: 0x4a3a2a },
+    ];
+  } else if (theme.poor) {
+    style = [
+      { wall: 0x8a8078, roof: 0x5a5550, door: 0x4a4038 },
+      { wall: 0x7a6a5a, roof: 0x4a443e, door: 0x3a3028 },
+      { wall: 0x958c80, roof: 0x605a52, door: 0x50463a },
+    ];
+  }
+  // cinq maisons serrées le long de l'avenue, toits plats comme dans les
+  // références (et non plus trois pyramides isolées au milieu du gazon).
+  const houses = [
+    { x: -15.4, w: 5.6, h: 4.8, z: -13.8, ...style[0] },
+    { x: -8.4, w: 5.4, h: 5.4, z: -13.4, ...style[1] },
+    { x: -1.4, w: 5.6, h: 5.2, z: -14.0, ...style[2] },
+    { x: 5.8, w: 5.4, h: 5.6, z: -13.5, ...style[0] },
+    { x: 12.8, w: 5.8, h: 5.0, z: -13.9, ...style[1] },
+  ];
+  // une histoire d'école remplace les trois maisons du milieu par l'école
+  const rows = theme.school ? [houses[0], houses[4]] : theme.shopfront ? [houses[0], houses[1], houses[4]] : houses;
+  for (const ho of rows) {
+    g.add(box(ho.w, ho.h, 5.2, MAT(ho.wall), ho.x, ho.h / 2, ho.z));
+    // toit plat avec acrotère : la silhouette basse des villes des références
+    g.add(box(ho.w * 1.08, 0.34, 5.7, MAT(ho.roof), ho.x, ho.h + 0.17, ho.z));
+    g.add(box(ho.w * 1.08, 0.34, 0.26, MAT(shade(ho.roof, -0.18)), ho.x, ho.h + 0.4, ho.z + 2.8));
+    if (theme.snow) g.add(box(ho.w * 1.12, 0.12, 5.78, MAT(0xf4f8ff), ho.x, ho.h + 0.4, ho.z));
+    for (let r = 0; r < 2; r++)
+      for (let c = 0; c < 2; c++) {
+        const wx = ho.x - ho.w * 0.22 + c * ho.w * 0.44;
+        const wy = 1.7 + r * 1.7;
+        g.add(box(1.16, 1.26, 0.08, white, wx, wy, ho.z + 2.58));
+        g.add(box(1.0, 1.1, 0.12, glass, wx, wy, ho.z + 2.64));
+        // croisillons et volets : les fenêtres ressemblent à celles des références
+        g.add(box(0.07, 1.1, 0.14, white, wx, wy, ho.z + 2.66));
+        g.add(box(1.0, 0.07, 0.14, white, wx, wy, ho.z + 2.66));
+        for (const s of [-1, 1]) g.add(box(0.2, 1.2, 0.1, MAT(shade(ho.wall, -0.24)), wx + s * 0.7, wy, ho.z + 2.66));
+        if (r === 0 && c === 0) g.add(box(1.24, 0.16, 0.24, MAT(0x7a5a3a), wx, wy - 0.66, ho.z + 2.66));
+      }
+    g.add(box(1.1, 2.2, 0.14, MAT(ho.door), ho.x, 1.1, ho.z + 2.64));
+    g.add(box(0.12, 0.12, 0.1, MAT(0xd9c07a), ho.x + 0.34, 1.05, ho.z + 2.72));
+    g.add(box(0.5, 0.4, 0.08, white, ho.x - 0.62, 2.5, ho.z + 2.7));
+    // perron, auvent sur deux poteaux et marche
+    g.add(box(1.7, 0.18, 0.9, MAT(0xb0a796), ho.x, 0.09, ho.z + 3.15));
+    g.add(box(1.9, 0.16, 1.05, MAT(ho.roof), ho.x, 2.95, ho.z + 3.1));
+    for (const s of [-1, 1]) g.add(box(0.12, 2.9, 0.12, white, ho.x + s * 0.78, 1.45, ho.z + 3.5));
+    // cheminée
+    g.add(box(0.7, 1.1, 0.7, MAT(shade(ho.roof, -0.18)), ho.x + ho.w * 0.26, ho.h + 0.72, ho.z - 0.6));
+    // barrière blanche et haie basse devant le jardin
+    for (let k = 0; k < 7; k++) g.add(box(0.1, 0.75, 0.1, white, ho.x - ho.w * 0.42 + k * ho.w * 0.14, 0.38, ho.z + 3.6));
+    g.add(box(ho.w * 0.92, 0.1, 0.1, white, ho.x, 0.6, ho.z + 3.6));
+    g.add(box(ho.w * 0.92, 0.1, 0.1, white, ho.x, 0.25, ho.z + 3.6));
+    for (const s of [-1, 1]) g.add(box(1.1, 0.8, 3.0, MAT(0x2f7f3a), ho.x + s * ho.w * 0.6, 0.4, ho.z + 2.1));
+    // allée et boîte aux lettres
+    g.add(box(ho.w * 0.42, 0.05, 2.5, MAT(0xb9b2a4), ho.x + ho.w * 0.4, 0.03, ho.z + 4.0));
+    g.add(box(0.14, 1.0, 0.14, MAT(0x4a4a52), ho.x + ho.w * 0.4, 0.5, ho.z + 4.0));
+    g.add(box(0.4, 0.3, 0.6, MAT(0x2f4a6a), ho.x + ho.w * 0.4, 1.1, ho.z + 4.0));
+  }
+
+  // école : grande façade de brique avec colonnes, horloge et marches, à la
+  // place des trois maisons du milieu quand l'histoire se passe à l'école.
+  if (theme.school) {
+    const sx = 0;
+    const sz = -14.0;
+    g.add(box(15, 7.4, 5.0, MAT(0x9a4a3a), sx, 3.7, sz));
+    g.add(box(15.6, 0.6, 5.4, MAT(0x6a3428), sx, 7.7, sz));
+    g.add(box(15.2, 0.18, 5.1, MAT(0xe8ded0), sx, 7.35, sz));
+    g.add(box(4.4, 1.1, 0.3, MAT(0xf2ead6), sx, 6.4, sz + 2.55));
+    const clock = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.12, 18), MAT(0xf6f2e8));
+    clock.rotation.x = Math.PI / 2;
+    clock.position.set(sx, 8.1, sz + 2.6);
+    g.add(clock);
+    g.add(box(0.06, 0.34, 0.04, MAT(0x1a1622), sx, 8.02, sz + 2.66));
+    g.add(box(0.34, 0.06, 0.04, MAT(0x1a1622), sx + 0.15, 8.1, sz + 2.66));
+    // colonnes, portes bleues, marches et bandeau jaune
+    for (let i = 0; i < 5; i++) g.add(box(0.5, 5.6, 0.5, MAT(0xf2ead6), sx - 6 + i * 3, 2.8, sz + 2.45));
+    g.add(box(3.4, 2.8, 0.2, MAT(0x2f5fae), sx, 1.4, sz + 2.5));
+    g.add(box(4.6, 0.2, 1.3, MAT(0xd8d0c4), sx, 0.1, sz + 3.05));
+    g.add(box(5.2, 0.55, 0.14, MAT(0xf2c531), sx, 3.5, sz + 2.52));
+  }
+
+  
+
+  // devanture : la boutique vue depuis la rue — vitrine, auvent rayé, enseigne
+  // et la ville dèrrière. Une scène de boutique ne s'enferme plus forcément.
+  if (theme.shopfront) {
+    const sx = 3.6;
+    const sz = -13.6;
+    const w = 10.4;
+    g.add(box(w, 5.6, 5.2, MAT(0xe6dcc8), sx, 2.8, sz));
+    g.add(box(w + 0.6, 0.46, 5.5, MAT(0x8a3a30), sx, 5.72, sz));
+    // soubassement + vitrine
+    g.add(box(w + 0.2, 0.9, 0.2, MAT(0x8a3a30), sx, 0.45, sz + 2.62));
+    g.add(box(6.6, 2.7, 0.18, MAT(0xf4efe2), sx - 1.1, 2.35, sz + 2.66));
+    g.add(box(6.1, 2.3, 0.1, MAT(0x9fd0e8), sx - 1.1, 2.35, sz + 2.74));
+    // produits en vitrine
+    for (let i = 0; i < 4; i++)
+      g.add(box(0.7, 0.7, 0.24, MAT([0xd9603a, 0xc9a44a, 0x4a7ab8, 0x6aa88a][i]), sx - 3.2 + i * 1.45, 1.5, sz + 2.86));
+    // porte vitrée, poignée, marche
+    g.add(box(1.9, 3.1, 0.16, MAT(0x2f4a6a), sx + 3.3, 1.55, sz + 2.68));
+    g.add(box(1.35, 1.9, 0.08, MAT(0x9fd0e8), sx + 3.3, 2.0, sz + 2.78));
+    g.add(box(0.1, 0.5, 0.1, MAT(0xd9c07a), sx + 2.85, 1.5, sz + 2.82));
+    g.add(box(2.4, 0.16, 1.1, MAT(0xb0a796), sx + 3.3, 0.08, sz + 3.0));
+    // auvent rayé au-dessus de la vitrine
+    for (let i = 0; i < 11; i++) {
+      const stripe = box(0.98, 0.14, 2.8, MAT(i % 2 ? 0xf4efe2 : 0xd63a32), sx - 4.9 + i * 0.98, 3.95, sz + 3.95);
+      stripe.rotation.x = 0.26;
+      g.add(stripe);
+    }
+    // enseigne : panneau sombre, bordure dorée, lettres en relief
+    g.add(box(8.8, 1.5, 0.26, MAT(0x1f2733), sx - 0.6, 5.05, sz + 2.75));
+    g.add(box(9.0, 0.12, 0.3, MAT(0xd9c07a), sx - 0.6, 5.75, sz + 2.78));
+    g.add(box(9.0, 0.12, 0.3, MAT(0xd9c07a), sx - 0.6, 4.35, sz + 2.78));
+    for (let i = 0; i < 7; i++) g.add(box(0.62, 0.72, 0.12, MAT(0xf4efe2), sx - 3.5 + i * 0.95, 5.05, sz + 2.92));
+    // deux pots de fleurs devant la vitrine
+    for (const px of [sx - 4.6, sx + 4.2]) {
+      g.add(box(0.7, 0.7, 0.7, MAT(0xc4633a), px, 0.35, sz + 3.2));
+      for (let k = 0; k < 4; k++)
+        g.add(box(0.12, 0.9, 0.12, MAT(0x2f9e3f), px + (k - 1.5) * 0.13, 1.0 + (k % 2) * 0.18, sz + 3.2));
+    }
+  }
+
+  // fanions de fête entre les lampadaires
+  if (theme.party) {
+    const flags = [0xe23b2f, 0xf2c531, 0x2fae5a, 0x2f7fd0, 0xd94a9a];
+    g.add(box(30, 0.04, 0.04, MAT(0x4a4a52), 0, 5.55, -2.2));
+    for (let i = 0; i < 22; i++)
+      g.add(box(0.55, 0.55, 0.06, MAT(flags[i % flags.length]), -14 + i * 1.35, 5.3 + Math.sin(i * 0.6) * 0.12, -2.2));
+  }
+
+  // neige : bonhomme et congères devant les maisons
+  if (theme.snow) {
+    for (const [x, z] of [[-10.6, -10.4], [9.4, -10.6]]) {
+      g.add(box(0.9, 0.8, 0.9, MAT(0xf7fbff), x, 0.4, z));
+      g.add(box(0.68, 0.62, 0.68, MAT(0xf7fbff), x, 1.1, z));
+      g.add(box(0.5, 0.5, 0.5, MAT(0xf7fbff), x, 1.65, z));
+      g.add(box(0.09, 0.09, 0.09, MAT(0x1a1a1a), x - 0.11, 1.74, z + 0.26));
+      g.add(box(0.09, 0.09, 0.09, MAT(0x1a1a1a), x + 0.11, 1.74, z + 0.26));
+      g.add(box(0.16, 0.16, 0.3, MAT(0xe8853a), x, 1.66, z + 0.32));
+      g.add(box(0.95, 0.12, 0.95, MAT(0x2f4a8a), x, 1.4, z));
+      g.add(box(0.95, 0.1, 0.95, MAT(0xf7fbff), x, 0.14, z));
+    }
+  }
+
+  // quartier riche : fontaine sur la pelouse
+  if (theme.rich) {
+    g.add(box(4.4, 0.5, 4.4, MAT(0xe8e2d4), 8.6, 0.25, -9.8));
+    g.add(box(3.8, 0.2, 3.8, MAT(0x8fd0e8), 8.6, 0.52, -9.8));
+    g.add(box(0.7, 1.8, 0.7, MAT(0xe8e2d4), 8.6, 1.3, -9.8));
+    g.add(box(1.7, 0.3, 1.7, MAT(0xe8e2d4), 8.6, 2.2, -9.8));
+  }
+
+  // arbres : tronc + boules de feuillage
+  const trees = [[-13, -11], [-4.6, -10.4], [3.2, -10.8], [11.5, -11.2], [-6.4, -1.6], [8.4, -1.4]]
+    // pas d'arbre devant la vitrine : l'enseigne et l'auvent doivent rester lisibles
+    .filter(([x]) => !(theme.shopfront && x > 0 && x < 7));
+  for (const [x, z] of trees) {
+    const h = 2.4 + rnd(x + z) * 1.2;
+    g.add(box(0.55, h, 0.55, trunk, x, h / 2, z));
+    for (let k = 0; k < 3; k++) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(1.05 - k * 0.16, 12, 10), k % 2 ? leafLight : leaf);
+      b.position.set(x + (rnd(x + k) - 0.5) * 1.1, h + 0.35 + k * 0.62, z + (rnd(z + k) - 0.5) * 1.1);
+      b.castShadow = true;
+      g.add(b);
+    }
+  }
+
+  // la ville au fond : immeubles, fenêtres, collines et nuages — un vrai quartier
+  const CITY = [0x6f7fb0, 0x8f7fae, 0x5f8fa8, 0xa8735f, 0x7f9a6f, 0x9a7f9f, 0x5f7fa0];
+  for (let i = 0; i < 9; i++) {
+    const w = 4.2 + rnd(i + 41) * 4.4;
+    const h = 8 + rnd(i + 53) * 13;
+    const x = -31 + i * 7.6 + rnd(i + 7) * 1.6;
+    const z = -30 - rnd(i + 3) * 9;
+    g.add(box(w, h, 5, MAT(CITY[i % CITY.length]), x, h / 2, z));
+    g.add(box(w * 0.7, 0.9, 5.2, MAT(shade(CITY[i % CITY.length], -0.2)), x, h + 0.45, z));
+    for (let r = 0; r < 3; r++)
+      for (let c = 0; c < 2; c++)
+        g.add(box(0.9, 1.1, 0.12, MAT(0x2f4a5a), x - w * 0.22 + c * w * 0.44, 3 + r * (h * 0.2), z + 2.55));
+  }
+  for (const [x, z, r] of [[-26, -58, 22], [8, -62, 26], [-4, -52, 16]]) {
+    const hill = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), MAT(0x2f8f3c));
+    hill.position.set(x, -r * 0.7, z);
+    hill.scale.y = 0.55;
+    g.add(hill);
+  }
+  for (let i = 0; i < 5; i++) {
+    const cx = -20 + i * 11 + rnd(i + 61) * 4;
+    const cy = 17 + rnd(i + 71) * 5;
+    for (let k = 0; k < 3; k++) {
+      const cloud = new THREE.Mesh(new THREE.SphereGeometry(1.6 + k * 0.5, 10, 8), MAT(0xffffff));
+      cloud.position.set(cx + (k - 1) * 1.9, cy + (k % 2) * 0.5, -44 - rnd(i + k) * 6);
+      cloud.scale.y = 0.6;
+      g.add(cloud);
+    }
+  }
+
+  // lampadaires (reculés contre la bordure : les piétons passent devant)
+  for (const x of [-6.8, 4.2, 13.0]) {
+    g.add(box(0.18, 5.2, 0.18, poleM, x, 2.6, -2.62));
+    g.add(box(1.1, 0.14, 0.5, poleM, x + 0.45, 5.15, -2.62));
+    const head = new THREE.Mesh(roundedBoxGeometry(0.6, 0.16, 0.34), new THREE.MeshBasicMaterial({ color: 0xfff6d8 }));
+    head.position.set(x + 0.9, 5.05, -2.62);
+    g.add(head);
+  }
+
+  // feu tricolore au passage piéton
+  g.add(box(0.16, 4.4, 0.16, poleM, -4.6, 2.2, -3.0));
+  g.add(box(0.46, 1.15, 0.3, MAT(0x22262e), -4.6, 4.6, -3.0));
+  for (let i = 0; i < 3; i++)
+    g.add(box(0.2, 0.2, 0.06, MAT([0xe23b2f, 0xf2c531, 0x2fae5a][i]), -4.6, 4.92 - i * 0.3, -2.83));
+
+  // arrêt de bus : abri, toit, banc et panneau — un vrai coin de rue
+  const shelterX = 16.2;
+  for (const s of [-1, 1]) g.add(box(0.14, 2.6, 0.14, poleM, shelterX + s * 1.5, 1.3, -1.9));
+  g.add(box(3.4, 0.16, 1.9, MAT(0x39507a), shelterX, 2.62, -1.9));
+  g.add(box(3.2, 0.1, 1.7, MAT(0x9fd0e8), shelterX, 2.5, -1.9));
+  g.add(box(3.2, 0.18, 0.5, MAT(0x7a5a3a), shelterX, 0.62, -1.5));
+  g.add(box(0.14, 0.9, 0.14, poleM, shelterX - 2.2, 2.1, -1.6));
+  g.add(box(0.7, 0.5, 0.1, MAT(0x2f7fd0), shelterX - 2.2, 3.0, -1.6));
+  // banc sur la place
+  g.add(box(2.0, 0.16, 0.6, MAT(0x7a5a3a), -7.5, 0.55, 1.1));
+  for (const s of [-1, 1]) g.add(box(0.16, 0.55, 0.5, MAT(0x4a4a52), -7.5 + s * 0.8, 0.27, 1.1));
+
+  // deux voitures garées le long du trottoir (la rue n'est pas qu'un flux)
+  for (const [px, col] of [[-12.2, 0xcfd6e0], [10.4, 0x2f5f9a]]) {
+    const { g: parked } = vehicleMesh("sedan", col);
+    parked.position.set(px, 0, -3.7);
+    parked.rotation.y = Math.PI / 2;
+    g.add(parked);
+  }
+
+  // circulation variée dans les deux sens : berlines, taxi, van, pick-up, camion, bus
+  const cars = [];
+  const traffic = [
+    ["sedan", 0xd9342f, -5.2, 1, 8.2],
+    ["taxi", 0xf2c531, -5.2, 1, 6.4],
+    ["van", 0xf4f2ec, -5.2, 1, 7.0],
+    ["pickup", 0x2f6fd0, -5.2, 1, 7.6],
+    ["truck", 0x2f7f4a, -8.9, -1, 5.2],
+    ["bus", 0xf2c531, -8.9, -1, 4.6],
+    ["sedan", 0x22a5a5, -8.9, -1, 7.4],
+    ["van", 0x8f4fd0, -8.9, -1, 6.0],
+  ];
+  // une seule vitesse par voie : sinon une voiture rattrape l'autre et la traverse.
+  // Les départs sont répartis à distance égale, donc l'écart ne bouge jamais.
+  const lanes = new Map();
+  for (let i = 0; i < traffic.length; i++) {
+    const [kind, col, z, dir, sp] = traffic[i];
+    const { g: car, wheels } = vehicleMesh(kind, col);
+    car.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+    g.add(car);
+    const lane = lanes.get(z) || { z, dir, speed: 0, list: [] };
+    lane.list.push({ car, wheels });
+    lane.speed = Math.max(lane.speed, sp);
+    lanes.set(z, lane);
+  }
+  for (const lane of lanes.values()) {
+    const step = 68 / lane.list.length;
+    lane.list.forEach((it, j) => {
+      const x = -34 + j * step;
+      it.car.position.set(x, 0, lane.z);
+      cars.push({ car: it.car, speed: lane.dir * lane.speed, start: x, wheels: it.wheels });
+    });
+  }
+  g.userData.cars = cars;
+
+  // jardinières fleuries, borne à incendie et boîte aux lettres : la rue est décorée
+  for (const [x, z] of [[-8.8, -3.2], [6.6, -3.2], [-14.0, -3.2], [12.4, -3.2]]) {
+    g.add(box(1.5, 0.5, 0.9, MAT(0xa8623a), x, 0.26, z));
+    for (let k = 0; k < 6; k++) {
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 8), MAT([0xe8452f, 0xf0b429, 0xe06aa8][k % 3]));
+      bloom.position.set(x - 0.6 + k * 0.24, 0.62 + (k % 2) * 0.1, z);
+      g.add(bloom);
+    }
+    for (let k = 0; k < 5; k++) {
+      const blade = box(0.07, 0.42, 0.07, MAT(0x2f9e3f), x - 0.5 + k * 0.25, 0.5, z - 0.2);
+      blade.rotation.z = (k - 2) * 0.16;
+      g.add(blade);
+    }
+  }
+  const hydrant = new THREE.Group();
+  hydrant.add(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.72, 12), MAT(0xd93b2f)).translateY(0.36));
+  hydrant.add(new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 10), MAT(0xd93b2f)).translateY(0.74));
+  hydrant.position.set(2.9, 0, -2.3);
+  g.add(hydrant);
+  g.add(box(0.42, 0.7, 0.42, MAT(0x3f6fbf), -5.2, 0.95, -2.3));
+  g.add(box(0.5, 0.08, 0.5, MAT(0x2f4f8f), -5.2, 1.34, -2.3));
+  for (let i = 0; i < 6; i++) {
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 8), MAT(i % 2 ? 0x2f8f34 : 0x3fae3f));
+    bush.position.set(-11 + i * 4.4, 0.42, -10.3);
+    bush.scale.y = 0.8;
+    g.add(bush);
+  }
+
+  // clôture blanche devant les maisons
+  for (let i = 0; i < 26; i++) g.add(box(0.12, 0.95, 0.12, white, -12 + i * 1.0, 0.48, -10.0));
+  g.add(box(26, 0.1, 0.1, white, 0.5, 0.82, -10.0));
+
+  return g;
+}
+
+/** Salle de classe : tableau, bureaux, horloge. */
+function buildClassroom(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(shade(pal.bg2, 0.62));
+  const back = MAT(shade(pal.bg2, 0.5));
+  const wood = MAT(0x8a5a34);
+
+  g.add(box(18, 0.3, 18, MAT(0x6b4527), 0, -0.15, 0));
+  g.add(box(18, 9, 0.4, back, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+
+  // tableau + craie
+  g.add(box(6.2, 3.2, 0.16, MAT(0x2f4a38), 0, 4.4, -5.96));
+  g.add(box(6.5, 0.16, 0.24, wood, 0, 2.75, -5.92));
+  for (let i = 0; i < 4; i++) g.add(box(1.1, 0.06, 0.02, MAT(0xdfe7df), -2.2 + i * 1.5, 4.7 - (i % 2) * 0.6, -5.86));
+
+  // bureaux
+  for (let row = 0; row < 2; row++)
+    for (let col = 0; col < 3; col++) {
+      const x = -2.6 + col * 2.6;
+      // les bureaux restent derrière le personnage : devant, ils lui cachaient le torse
+      const z = -2.6 + row * 1.7;
+      g.add(box(1.8, 0.12, 0.9, wood, x, 1.0, z));
+      g.add(box(1.7, 0.9, 0.12, MAT(0x4a2c1a), x, 0.5, z - 0.3));
+      g.add(box(0.9, 0.9, 0.1, MAT(0x4a2c1a), x, 1.5, z + 0.45));
+    }
+
+  // horloge + fenêtre
+  const clock = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.08, 20), MAT(0xf2f0e8));
+  clock.rotation.x = Math.PI / 2;
+  clock.position.set(4.4, 6.6, -5.98);
+  g.add(clock);
+  g.add(box(0.05, 0.28, 0.02, MAT(0x1a1622), 4.4, 6.74, -5.9));
+  g.add(box(0.05, 0.02, 0.22, MAT(0x1a1622), 4.5, 6.6, -5.88));
+
+  // affiches colorées, plante et globe : une classe où l'on a vécu
+  const POSTERS = [0xe05a4a, 0x3f8fd6, 0xf0b429, 0x3fb06a];
+  for (let i = 0; i < 4; i++) {
+    const z = -4.4 + i * 2.0;
+    g.add(box(0.05, 1.25, 0.95, MAT(0xf6f2e8), -5.94, 4.6, z));
+    g.add(box(0.04, 1.05, 0.76, MAT(POSTERS[i]), -5.9, 4.6, z));
+  }
+  g.add(box(0.7, 0.62, 0.7, MAT(0xc4633a), 5.0, 0.31, -4.6));
+  for (let k = 0; k < 6; k++) {
+    const leaf = box(0.11, 1.1, 0.11, MAT(0x2f9e3f), 5.0 + (k - 2.5) * 0.12, 1.0 + (k % 2) * 0.2, -4.6);
+    leaf.rotation.z = (k - 2.5) * 0.2;
+    g.add(leaf);
+  }
+  const globe = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), MAT(0x2f8fd6));
+  globe.position.set(4.6, 1.55, -5.4);
+  g.add(globe, box(0.1, 0.5, 0.1, MAT(0x8a5a34), 4.6, 1.1, -5.4));
+
+  const classLight = new THREE.PointLight(0xfff6e0, 90, 24, 2);
+  classLight.position.set(0, 7.2, 0.8);
+  g.add(classLight);
+  return g;
+}
+
+/** Salle de bain : carrelage, miroir, lavabo, baignoire. */
+function buildBathroom(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(shade(pal.bg2, 0.64));
+  const tile = MAT(0xe8f1f4);
+  const porcelain = MAT(0xffffff);
+
+  g.add(box(18, 0.3, 18, tile, 0, -0.15, 0));
+  g.add(box(18, 9, 0.4, MAT(0xb9ccd4), 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  for (let i = 0; i < 10; i++) g.add(box(18, 0.02, 0.05, MAT(0xa9bcc4), 0, 0.03, -6 + i * 1.5));
+
+  // meuble + lavabo
+  g.add(box(3.0, 1.8, 1.2, MAT(0x6d5b4b), 0.4, 0.9, -5.4));
+  g.add(box(2.6, 0.4, 1.0, porcelain, 0.4, 1.95, -5.35));
+  g.add(box(0.1, 0.5, 0.1, MAT(0xbfc7cc), 0.4, 2.3, -5.9));
+  // miroir
+  g.add(box(2.8, 2.4, 0.08, MAT(0x9fc7d6), 0.4, 4.2, -5.98));
+  g.add(box(3.0, 2.6, 0.06, MAT(0x6b7b84), 0.4, 4.2, -6.03));
+  // baignoire
+  g.add(box(3.4, 1.2, 1.9, porcelain, -4.0, 0.6, -3.4));
+  g.add(box(2.9, 0.3, 1.5, MAT(0xcfe6ee), -4.0, 1.15, -3.4));
+  // serviettes
+  g.add(box(0.8, 0.12, 0.5, MAT(0xe0a0ac), 2.9, 3.4, -5.9));
+  g.add(box(0.8, 0.12, 0.5, MAT(0x9fc7d6), 2.9, 3.1, -5.9));
+
+  // étagère à produits, plante et tapis de bain : la pièce n'est plus vide
+  g.add(box(2.0, 0.08, 0.4, MAT(0xf2f0e8), -2.2, 5.4, -5.92));
+  for (let i = 0; i < 4; i++) {
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.26, 10), MAT([0xe06aa8, 0x5ac9e0, 0xf0b429, 0x7fd07f][i])).translateX(-2.9 + i * 0.42).translateY(5.58).translateZ(-5.92));
+  }
+  g.add(box(1.6, 0.05, 1.0, MAT(0x3f8fd6), -4.0, 0.03, -1.4));
+  g.add(box(0.6, 0.66, 0.6, MAT(0xc4633a), 4.6, 0.33, -3.6));
+  for (let k = 0; k < 5; k++) {
+    const leaf = box(0.1, 0.95, 0.1, MAT(0x2f9e3f), 4.6 + (k - 2) * 0.12, 1.0 + (k % 2) * 0.18, -3.6);
+    leaf.rotation.z = (k - 2) * 0.24;
+    g.add(leaf);
+  }
+  return g;
+}
+
+/** Forêt de nuit : troncs, feuillage, chemin de terre, lune. */
+function buildForest(pal) {
+  const g = new THREE.Group();
+  g.add(box(60, 0.3, 60, MAT(0x4aa83c), 0, -0.15, -4));
+  g.add(box(6, 0.05, 18, MAT(0x9a8460), 0, 0.03, -1.0));
+
+  const trunk = MAT(0x6b4423);
+  const leaf = MAT(0x2f8f34);
+  // forêt dense : sans ça, trois arbres perdus et un fond vide
+  for (let i = 0; i < 34; i++) {
+    const x = -17 + rnd(i) * 34;
+    const z = -15 + rnd(i + 5) * 18;
+    if (Math.abs(x) < 2.0 && z > -4) continue;
+    const h = 6 + rnd(i + 2) * 5;
+    g.add(box(0.7, h, 0.7, trunk, x, h / 2, z));
+    for (let k = 0; k < 3; k++) {
+      const blob = new THREE.Mesh(new THREE.SphereGeometry(1.7 + rnd(i + k) * 1.1, 10, 10), leaf);
+      blob.position.set(x + (rnd(i * 3 + k) - 0.5) * 2.2, h - 1 + k * 1.1, z + (rnd(i * 7 + k) - 0.5) * 2.2);
+      blob.scale.y = 0.7;
+      g.add(blob);
+    }
+  }
+
+  // sous-bois : champignons, fleurs, rochers et buissons, sans surcharger
+  for (let i = 0; i < 12; i++) {
+    const x = -9 + rnd(i * 3.7) * 18;
+    const z = -7 + rnd(i * 5.3) * 11;
+    if (Math.abs(x) < 2.2) continue;
+    if (i % 3 === 0) {
+      g.add(box(0.1, 0.26, 0.1, MAT(0xf0e6d0), x, 0.13, z));
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), MAT(0xd94a3a));
+      cap.scale.y = 0.6;
+      cap.position.set(x, 0.3, z);
+      g.add(cap);
+    } else if (i % 3 === 1) {
+      for (let k = 0; k < 3; k++)
+        g.add(new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), MAT([0xf0b429, 0xe8452f, 0xb86ad9][k])).translateX(x + (k - 1) * 0.18).translateY(0.22).translateZ(z));
+    } else {
+      const rock = new THREE.Mesh(new THREE.SphereGeometry(0.34, 8, 6), MAT(0x8a8f96));
+      rock.scale.y = 0.6;
+      rock.position.set(x, 0.16, z);
+      g.add(rock);
+    }
+  }
+  for (let i = 0; i < 8; i++) {
+    const side = i % 2 ? 1 : -1;
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(0.7, 10, 8), MAT(i % 4 < 2 ? 0x37a83a : 0x2f8f34));
+    bush.position.set(side * (3.2 + rnd(i) * 1.4), 0.5, -8 + i * 1.5);
+    bush.scale.y = 0.8;
+    g.add(bush);
+  }
+  return g;
+}
+
+/** Ascenseur : cabine étroite, portes coulissantes, boutons lumineux. */
+function buildElevator(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(shade(pal.bg2, 0.5));
+  const steel = MAT(0x9aa4b2);
+  const steelDark = MAT(0x6b7482);
+  g.add(box(9, 0.3, 9, MAT(0x2b2f38), 0, -0.15, 0));
+  g.add(box(9, 9, 0.4, wall, 0, 4.5, -3.4));
+  g.add(box(0.4, 9, 8, steel, -4.0, 4.5, -0.2));
+  g.add(box(0.4, 9, 8, steel, 4.0, 4.5, -0.2));
+  g.add(box(9, 0.3, 8, MAT(shade(pal.bg2, 0.32)), 0, 8.4, -0.2));
+  // portes coulissantes au fond
+  g.add(box(1.12, 3.6, 0.08, steelDark, -0.58, 1.8, -3.16));
+  g.add(box(1.12, 3.6, 0.08, steelDark, 0.58, 1.8, -3.16));
+  g.add(box(0.05, 3.6, 0.06, MAT(0x2b2f38), 0, 1.8, -3.1));
+  // panneau de boutons
+  g.add(box(0.52, 1.7, 0.1, MAT(0x3a3f4a), 3.55, 3.4, -3.12));
+  for (let i = 0; i < 6; i++) {
+    const b = new THREE.Mesh(new THREE.CircleGeometry(0.08, 12), new THREE.MeshBasicMaterial({ color: i === 2 ? 0xffd23f : 0xd8dde8 }));
+    b.position.set(3.55, 4.05 - i * 0.24, -3.06);
+    g.add(b);
+  }
+  // main courante, miroir, plafonnier
+  g.add(box(0.12, 0.12, 6.4, steel, -3.72, 3.3, -0.3));
+  g.add(box(0.12, 0.12, 6.4, steel, 3.72, 3.3, -0.3));
+  g.add(box(2.2, 4.4, 0.08, MAT(0xb8c4d2), 0, 3.6, -3.2));
+  g.add(box(1.2, 0.1, 0.9, MAT(0xfff4c8), 0, 8.22, -0.6));
+  const l = new THREE.PointLight(0xfff2cc, 48, 13, 2);
+  l.position.set(0, 7.5, 0.2);
+  g.add(l);
+  return g;
+}
+
+/** Boulangerie : comptoir vitré, pains, four et ardoise. */
+function buildBakery(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(shade(pal.bg2, 0.62));
+  const wood = MAT(0x8a5a2e);
+  const bread = MAT(0xc98a3c);
+  g.add(box(18, 0.3, 18, MAT(0xd8c6a8), 0, -0.15, 0));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  // comptoir + vitrine pleine de pains
+  g.add(box(6.4, 1.2, 1.4, wood, 0, 0.6, -4.4));
+  g.add(box(6.4, 1.1, 1.2, MAT(0xcfe7f2), 0, 1.75, -4.4));
+  g.add(box(6.4, 0.16, 1.5, MAT(0xf3e6cf), 0, 1.18, -4.4));
+  for (let i = 0; i < 7; i++) {
+    const b = box(0.5 + (i % 2) * 0.2, 0.22, 0.3, bread, -2.4 + i * 0.8, 1.32, -4.4);
+    b.rotation.z = (i % 2 ? 1 : -1) * 0.2;
+    g.add(b);
+  }
+  // étagères de baguettes
+  for (let r = 0; r < 3; r++) {
+    g.add(box(5.2, 0.1, 0.6, wood, 3.0, 3.2 + r * 0.9, -5.9));
+    for (let i = 0; i < 6; i++) {
+      const bag = box(0.16, 0.5, 0.16, bread, 1.2 + i * 0.6, 3.5 + r * 0.9, -5.9);
+      bag.rotation.z = 0.3;
+      g.add(bag);
+    }
+  }
+  // four + ardoise du jour
+  g.add(box(2.2, 3.0, 1.8, MAT(0x4a4f5a), -4.6, 1.5, -4.8));
+  g.add(box(1.2, 0.9, 0.1, MAT(0xffb347), -4.6, 1.7, -3.88));
+  g.add(box(2.4, 1.6, 0.08, MAT(0x22303a), 3.6, 5.4, -6.0));
+  g.add(box(2.1, 1.3, 0.05, MAT(0x2f3f4a), 3.6, 5.4, -5.94));
+  const l = new THREE.PointLight(0xffe6b8, 72, 18, 2);
+  l.position.set(0, 7.2, 0.4);
+  g.add(l);
+  return g;
+}
+
+/** Magasin : rayons colorés, chariot et caisse. */
+function buildShop(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(shade(pal.bg2, 0.6));
+  const metal = MAT(0xc9ced6);
+  const col = [0xe04a3a, 0x3f8fd6, 0xf0b429, 0x3fb06a, 0x8a5bd6, 0xe85a9a, 0xf07a2a, 0x2fc9c0];
+  g.add(box(18, 0.3, 18, MAT(0xdfe3e8), 0, -0.15, 0));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  // trois rayonnages derrière le personnage
+  for (let s = 0; s < 3; s++) {
+    const x = -5.2 + s * 5.2;
+    g.add(box(4.4, 4.4, 0.5, metal, x, 2.2, -5.6));
+    for (let r = 0; r < 4; r++) {
+      g.add(box(4.3, 0.08, 0.6, MAT(0x9aa0a8), x, 0.7 + r * 0.95, -5.6));
+      for (let i = 0; i < 7; i++) g.add(box(0.34, 0.42, 0.3, MAT(col[(i + r + s) % col.length]), x - 1.8 + i * 0.58, 0.95 + r * 0.95, -5.62));
+    }
+  }
+  // caisse + chariot + panier
+  g.add(box(3.2, 1.1, 1.2, MAT(0xd94a3a), 4.2, 0.55, -1.6));
+  g.add(box(1.4, 0.5, 0.9, MAT(0x2b2f38), 4.2, 1.35, -1.7));
+  g.add(box(0.9, 0.5, 1.4, metal, -3.6, 0.55, 1.6));
+  for (const [x, z] of [[-3.95, 1.05], [-3.25, 1.05], [-3.95, 2.15], [-3.25, 2.15]]) g.add(box(0.1, 0.1, 0.1, MAT(0x1b1b22), x, 0.12, z));
+  const l = new THREE.PointLight(0xffffff, 62, 20, 2);
+  l.position.set(0, 7.6, 0.6);
+  g.add(l);
+  return g;
+}
+
+/** Restaurant : tables, chaises, comptoir et suspensions. */
+function buildRestaurant(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(shade(pal.bg2, 0.58));
+  const wood = MAT(0x7d4a28);
+  const dark = MAT(0x3a2a22);
+  g.add(box(18, 0.3, 18, MAT(0x6b4527), 0, -0.15, 0));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  // deux tables dressées, de chaque côté pour ne pas cacher le personnage
+  for (const [x, z] of [[-3.6, -1.4], [3.6, -2.2]]) {
+    g.add(box(2.4, 0.12, 1.5, wood, x, 1.15, z));
+    g.add(box(0.16, 1.15, 0.16, dark, x, 0.58, z));
+    g.add(box(2.6, 0.03, 1.7, MAT(0xf2ead8), x, 1.23, z));
+    for (const s of [-1, 1]) g.add(box(0.5, 1.0, 0.5, dark, x + s * 1.7, 0.5, z));
+    g.add(box(0.3, 0.34, 0.3, MAT(0xe04a3a), x, 1.42, z));
+  }
+  // comptoir et banquettes
+  g.add(box(7.0, 1.4, 1.3, wood, 0, 0.7, -5.2));
+  g.add(box(7.0, 0.14, 1.5, MAT(0xc9a44a), 0, 1.44, -5.2));
+  g.add(box(7.0, 2.2, 0.5, MAT(0x8a2f38), 0, 1.4, -5.9));
+  // suspensions
+  for (let i = 0; i < 3; i++) {
+    const x = -2.4 + i * 2.4;
+    g.add(box(0.05, 1.4, 0.05, dark, x, 7.3, -1.6));
+    const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.42, 14, 1, true), MAT(0x2f3f4a, { side: THREE.DoubleSide }));
+    lampShade.position.set(x, 6.5, -1.6);
+    g.add(lampShade);
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffdc9a })).translateX(x).translateY(6.36).translateZ(-1.6));
+  }
+  const l = new THREE.PointLight(0xffd9a0, 60, 18, 2);
+  l.position.set(0, 6.2, 0.2);
+  g.add(l);
+  return g;
+}
+
+/** Hôpital : lit, perfusion, croix et rideau. */
+function buildHospital(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(shade(pal.bg2, 0.72));
+  const white = MAT(0xf4f7fa);
+  const metal = MAT(0xaeb6c0);
+  g.add(box(18, 0.3, 18, MAT(0xdfe6ec), 0, -0.15, 0));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  for (let i = 0; i < 7; i++) g.add(box(18, 0.02, 0.04, MAT(0xcfd8e0), 0, 0.03, -5 + i * 1.7));
+  // lit médicalisé
+  g.add(box(4.4, 0.4, 2.0, metal, 3.6, 0.9, -2.6));
+  g.add(box(4.2, 0.36, 1.9, white, 3.6, 1.2, -2.6));
+  g.add(box(4.2, 0.22, 1.9, MAT(0x9fc7d6), 3.6, 1.46, -2.8));
+  g.add(box(3.0, 0.7, 0.2, white, 3.6, 1.9, -3.45));
+  for (const [x, z] of [[1.5, -1.7], [5.7, -1.7], [1.5, -3.5], [5.7, -3.5]]) g.add(box(0.14, 0.9, 0.14, metal, x, 0.45, z));
+  // perfusion + croix + rideau
+  g.add(box(0.1, 3.4, 0.1, metal, 1.1, 1.7, -0.6));
+  g.add(box(1.0, 0.1, 0.1, metal, 1.5, 3.3, -0.6));
+  g.add(box(0.34, 0.7, 0.28, MAT(0xe8f4fb), 1.85, 2.9, -0.6));
+  g.add(box(2.6, 2.2, 0.1, MAT(0x2e8fd0), -5.2, 4.6, -6.0));
+  g.add(box(0.9, 0.3, 0.06, MAT(0xffffff), -5.2, 4.6, -5.93));
+  g.add(box(0.3, 0.9, 0.06, MAT(0xffffff), -5.2, 4.6, -5.93));
+  for (let i = 0; i < 8; i++) g.add(box(0.08, 4.6, 1.4, MAT(i % 2 ? 0xbfe3f2 : 0xe8f6fb), -4.6, 2.3, -4.6 + i * 1.35));
+  const l = new THREE.PointLight(0xf4faff, 70, 20, 2);
+  l.position.set(0, 7.4, 0.8);
+  g.add(l);
+  return g;
+}
+
+/** Bureau : deux postes, écrans, tableau blanc et plante. */
+function buildOffice(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(shade(pal.bg2, 0.66));
+  const wood = MAT(0x9a7a56);
+  const dark = MAT(0x2a2e36);
+  g.add(box(18, 0.3, 18, MAT(0x3f4650), 0, -0.15, 0));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  // tableau blanc
+  g.add(box(5.0, 2.6, 0.08, MAT(0xf4f7fa), 0, 5.2, -5.98));
+  g.add(box(5.3, 2.9, 0.05, MAT(0x8a929c), 0, 5.2, -6.04));
+  for (let i = 0; i < 4; i++) g.add(box(1.2 + (i % 2) * 0.7, 0.05, 0.02, MAT([0x3f8fd6, 0xe04a3a, 0x3fb06a, 0x2b2f38][i]), -1.4 + i * 0.9, 5.9 - i * 0.5, -5.92));
+  // deux bureaux
+  for (const [x, z, r] of [[-3.6, -1.4, 0.18], [3.6, -2.0, -0.22]]) {
+    g.add(box(3.0, 0.14, 1.5, wood, x, 1.15, z));
+    for (const [dx, dz] of [[-1.3, -0.6], [1.3, -0.6], [-1.3, 0.6], [1.3, 0.6]]) g.add(box(0.12, 1.1, 0.12, dark, x + dx, 0.55, z + dz));
+    const screen = box(1.5, 0.9, 0.08, dark, x, 1.75, z - 0.4);
+    screen.rotation.y = r;
+    g.add(screen);
+    g.add(box(1.36, 0.76, 0.02, MAT(0x5aa9e6), x, 1.75, z - 0.35));
+    g.add(box(0.5, 0.5, 0.5, dark, x, 0.5, z + 0.8));
+  }
+  // plante + corbeille
+  g.add(box(0.8, 0.7, 0.8, MAT(0xc4633a), 5.4, 0.35, 0.4));
+  for (let k = 0; k < 5; k++) {
+    const leaf = box(0.12, 1.1, 0.12, MAT(0x2f9e3f), 5.4 + (k - 2) * 0.13, 1.1 + (k % 2) * 0.2, 0.4);
+    leaf.rotation.z = (k - 2) * 0.24;
+    g.add(leaf);
+  }
+  const l = new THREE.PointLight(0xffffff, 60, 20, 2);
+  l.position.set(0, 7.6, 1.0);
+  g.add(l);
+  return g;
+}
+
+/** Parc : pelouse, allée, arbres, banc et lampadaire. */
+function buildPark(pal) {
+  const g = new THREE.Group();
+  g.add(box(60, 0.3, 60, MAT(0x5fb84a), 0, -0.15, -6));
+  g.add(box(7.0, 0.05, 26, MAT(0xc9b78a), 0, 0.03, -4));
+  for (let i = 0; i < 12; i++) {
+    const x = i % 2 ? 7 + rnd(i) * 9 : -7 - rnd(i) * 9;
+    const z = -10 + rnd(i + 4) * 12;
+    const h = 4.4 + rnd(i + 2) * 3.4;
+    g.add(box(0.6, h, 0.6, MAT(0x6b4423), x, h / 2, z));
+    for (let k = 0; k < 3; k++) {
+      const blob = new THREE.Mesh(new THREE.SphereGeometry(1.5 + rnd(i + k) * 0.9, 10, 9), MAT(k % 2 ? 0x37a83a : 0x2f8f34));
+      blob.position.set(x + (rnd(i * 3 + k) - 0.5) * 1.8, h - 0.6 + k * 0.9, z + (rnd(i * 7 + k) - 0.5) * 1.8);
+      blob.scale.y = 0.8;
+      g.add(blob);
+    }
+  }
+  // banc + lampadaire + buissons
+  g.add(box(2.8, 0.16, 0.9, MAT(0x8a5a2e), -3.6, 0.85, 0.6));
+  g.add(box(2.8, 0.7, 0.14, MAT(0x8a5a2e), -3.6, 1.2, 1.0));
+  for (const x of [-4.7, -2.5]) g.add(box(0.14, 0.85, 0.8, MAT(0x4a4f5a), x, 0.42, 0.6));
+  g.add(box(0.16, 4.6, 0.16, MAT(0x2b2f38), 4.2, 2.3, -1.2));
+  g.add(box(0.9, 0.12, 0.9, MAT(0x2b2f38), 4.2, 4.6, -1.2));
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfff2b0 })).translateX(4.2).translateY(4.4).translateZ(-1.2));
+  for (let i = 0; i < 6; i++) {
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(0.65, 10, 8), MAT(0x2f8f34));
+    bush.position.set(-5 + i * 2.1, 0.4, -3.4 - (i % 2) * 0.8);
+    bush.scale.y = 0.75;
+    g.add(bush);
+  }
+  const l = new THREE.PointLight(0xfff6dc, 66, 22, 2);
+  l.position.set(0, 8.0, 2.0);
+  g.add(l);
+  return g;
+}
+
+/** Bus : intérieur, banquettes, vitres et barres. */
+function buildBus(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(0xa9b3bd);
+  const seat = MAT(0x2f4f8f);
+  const dark = MAT(0x2b2f38);
+  g.add(box(18, 0.3, 22, MAT(0x3a3f48), 0, -0.15, -2));
+  g.add(box(9, 9, 0.4, wall, 0, 4.5, -6.4));
+  g.add(box(0.4, 9, 12, wall, -4.0, 4.5, -1.4));
+  g.add(box(0.4, 9, 12, wall, 4.0, 4.5, -1.4));
+  g.add(box(9, 0.3, 12, MAT(0xdfe3e8), 0, 8.4, -1.4));
+  // vitres latérales
+  for (let i = 0; i < 5; i++) {
+    const z = -5.2 + i * 2.2;
+    for (const s of [-1, 1]) g.add(box(0.06, 2.6, 1.8, MAT(0x9fd6ef), s * 3.78, 4.4, z));
+  }
+  // banquettes
+  for (let i = 0; i < 4; i++) {
+    const z = -4.6 + i * 2.1;
+    for (const s of [-1, 1]) {
+      g.add(box(1.5, 0.35, 1.5, seat, s * 2.4, 0.9, z));
+      g.add(box(1.5, 1.2, 0.25, seat, s * 2.4, 1.7, z - 0.62));
+    }
+  }
+  // barres + boîte de tickets + plafonniers
+  for (let i = 0; i < 4; i++) g.add(box(0.09, 3.2, 0.09, MAT(0xd8dde8), -1.3, 2.6, -4.6 + i * 2.1));
+  g.add(box(0.6, 0.5, 0.4, dark, 3.2, 2.6, -5.6));
+  for (let i = 0; i < 3; i++) g.add(box(4.6, 0.1, 0.5, MAT(0xfff4c8), 0, 8.22, -4.4 + i * 2.6));
+  const l = new THREE.PointLight(0xfff8e0, 58, 18, 2);
+  l.position.set(0, 7.4, 0.4);
+  g.add(l);
+  return g;
+}
+
+/** Bibliothèque : rayonnages pleins, table de lecture et lampe. */
+function buildLibrary(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(shade(pal.bg2, 0.6));
+  const wood = MAT(0x6b4526);
+  const books = [0xb8564a, 0x4a7ab8, 0xc9a44a, 0x6aa88a, 0x8a5bd6, 0xe07a3a];
+  g.add(box(18, 0.3, 18, MAT(0x8a5a34), 0, -0.15, 0));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  for (let s = 0; s < 3; s++) {
+    const x = -4.6 + s * 4.4;
+    g.add(box(3.8, 5.4, 0.8, wood, x, 2.7, -5.6));
+    for (let r = 0; r < 5; r++) {
+      for (let i = 0; i < 11; i++) {
+        const h = 0.5 + rnd(s * 7 + r * 3 + i) * 0.3;
+        g.add(box(0.24, h, 0.4, MAT(books[(i + r + s) % books.length]), x - 1.6 + i * 0.3, 0.9 + r * 1.0 + h / 2 - 0.2, -5.55));
+      }
+    }
+  }
+  // table de lecture + lampe
+  g.add(box(3.4, 0.14, 1.8, wood, 0, 1.05, 0.2));
+  for (const [x, z] of [[-1.5, -0.6], [1.5, -0.6], [-1.5, 1.0], [1.5, 1.0]]) g.add(box(0.14, 1.0, 0.14, MAT(0x4a2c1a), x, 0.5, z));
+  g.add(box(0.7, 0.08, 0.5, MAT(0xe8e2d4), -0.7, 1.16, 0.2));
+  g.add(box(0.16, 0.5, 0.16, MAT(0xc9a44a), 1.0, 1.35, 0.2));
+  g.add(box(0.5, 0.3, 0.5, MAT(0x3fb06a), 1.0, 1.7, 0.2));
+  const l = new THREE.PointLight(0xffe9c4, 66, 18, 2);
+  l.position.set(0, 6.6, 1.0);
+  g.add(l);
+  return g;
+}
+
+/** Salle de sport : miroirs, haltères, tapis de course et tapis. */
+function buildGym(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(shade(pal.bg2, 0.48));
+  const metal = MAT(0x5a6270);
+  const dark = MAT(0x2b2f38);
+  g.add(box(18, 0.3, 18, MAT(0x3a3f48), 0, -0.15, 0));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  // miroirs du fond et du côté
+  g.add(box(10, 5.6, 0.08, MAT(0xbcd8e4), 0, 3.6, -5.98));
+  g.add(box(0.08, 5.6, 5.0, MAT(0xbcd8e4), 5.96, 3.6, -2.6));
+  for (let i = 0; i < 5; i++) g.add(box(0.05, 5.6, 0.05, MAT(0x8a929c), -4.8 + i * 2.4, 3.6, -5.92));
+  // rack d'haltères
+  g.add(box(3.6, 0.16, 0.7, metal, -3.2, 0.8, -1.2));
+  g.add(box(3.6, 0.16, 0.7, metal, -3.2, 1.5, -1.2));
+  for (let i = 0; i < 4; i++) {
+    for (const y of [0.95, 1.65]) {
+      g.add(box(0.16, 0.32, 0.16, dark, -4.6 + i * 0.9, y, -1.2));
+      g.add(box(0.34, 0.34, 0.34, MAT(0xcfd6df), -4.6 + i * 0.9, y + 0.2, -1.2));
+    }
+  }
+  // tapis de course + tapis de sol
+  g.add(box(2.2, 0.35, 3.8, dark, 3.4, 0.2, -2.2));
+  g.add(box(1.7, 0.1, 3.2, MAT(0x555b66), 3.4, 0.42, -2.2));
+  g.add(box(0.14, 1.5, 0.14, metal, 3.4, 1.2, -4.0));
+  g.add(box(1.5, 0.4, 0.14, dark, 3.4, 1.85, -4.0));
+  g.add(box(4.0, 0.05, 2.4, MAT(0x2f8f6a), 0, 0.03, 0.9));
+  const l = new THREE.PointLight(0xeaf4ff, 56, 20, 2);
+  l.position.set(0, 7.6, 1.2);
+  g.add(l);
+  return g;
+}
+
+/** La rue vue depuis une devanture : vitrine, auvent, enseigne et ville au fond. */
+function buildShopFront(pal, variant = 0, theme = {}) {
+  return buildStreet(pal, variant, { ...theme, shopfront: true });
+}
+
+const SET_BUILDERS = {
+  shopfront: buildShopFront,
+  bedroom: buildRoom,
+  hallway: buildHallway,
+  kitchen: buildKitchen,
+  street: buildStreet,
+  classroom: buildClassroom,
+  bathroom: buildBathroom,
+  forest: buildForest,
+  elevator: buildElevator,
+  bakery: buildBakery,
+  shop: buildShop,
+  restaurant: buildRestaurant,
+  hospital: buildHospital,
+  office: buildOffice,
+  park: buildPark,
+  bus: buildBus,
+  library: buildLibrary,
+  gym: buildGym,
+};
+
+/* ======================================================================
+   Mise en scène
+   ====================================================================== */
+
+const KIND_BY_MOOD = ["wide", "medium", "two", "close", "insert"];
+const CAM_MOVES = ["pushIn", "panRight", "pullOut", "panLeft", "drift", "pushIn"];
+
+function planShot(scene, i, seed, total) {
+  const mood = scene.mood || "neutral";
+  let kind;
+  if (i === 0) kind = "close";
+  else if (mood === "shock") kind = i % 3 === 2 ? "medium" : "close";
+  else if (mood === "happy") kind = "two";
+  else kind = KIND_BY_MOOD[(i * 3 + seed) % KIND_BY_MOOD.length];
+  if (kind === "insert" && !sceneProp(scene) && !scene.emoji) kind = "medium";
+  if (i === total - 1) kind = "two";
+  return { kind, cam: CAM_MOVES[(i + seed * 3) % CAM_MOVES.length], shake: mood === "shock" ? 1 : 0, seed: seed + i * 13 };
+}
+
+/* Découpage en plans de ~2 s : le rythme des références (1 à 2,3 s/plan). */
+const PLAN_SECONDS = 2.1;
+const PLAN_KINDS = ["medium", "close", "insert", "wide", "close", "two"];
+
+function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId = "") {
+  const mood = scene.mood || "neutral";
+  let kind;
+  if (idx === 0 && pi === 0 && !hasGuest) kind = "close";
+  // le personnage dont parle la scène a droit à son plan
+  else if (hasGuest && count >= 2 && pi === Math.max(1, Math.floor(count / 2))) kind = "guest";
+  else if (hasGuest && count === 1) kind = "two";
+  // au moins un plan large par scène : on voit le lieu, comme dans les références
+  else if (pi === 1 && count >= 2 && setId !== "street" && setId !== "shopfront") kind = "wide";
+  // dehors : un plan très large de la ville, pour situer l'histoire dans un vrai quartier
+  else if ((setId === "street" || setId === "shopfront") && count >= 3 && pi === count - 2) kind = "city";
+  else if (mood === "shock") kind = pi % 2 ? "close" : "medium";
+  else if (mood === "happy" && pi === count - 1 && count > 1) kind = "two";
+  else kind = PLAN_KINDS[(idx * 3 + pi * 2 + seed) % PLAN_KINDS.length];
+  if (kind === "insert" && !sceneProp(scene) && !scene.emoji) kind = "medium";
+  if (kind === "two" && pi === 0) kind = "wide";
+  if (kind !== "guest" && kind !== "city" && idx === total - 1 && pi === count - 1) kind = "two";
+  // la scène nomme un objet précis (le carnet, la plaque, le miroir…) : on le
+  // montre au moins une fois, en plan serré sur lui, même si le plan tombait
+  // sur un gros plan du personnage.
+  if (sceneProp(scene)) {
+    const at = idx === 0 ? Math.min(1, count - 1) : 0;
+    if (pi === at) kind = "insert";
+  }
+  return { kind, cam: CAM_MOVES[(idx + pi * 3 + seed) % CAM_MOVES.length], shake: mood === "shock" ? 1 : 0, seed: seed + idx * 13 + pi * 29, index: pi, count };
+}
+
+function plansOfScene(scene, seed, total) {
+  const dur = scene?.dur || 3;
+  const count = Math.max(1, Math.min(6, Math.round(dur / PLAN_SECONDS)));
+  const each = dur / count;
+  return { count, dur: each, at: (local) => Math.min(count - 1, Math.max(0, Math.floor(local / each))) };
+}
+
+function wordSchedule(narration, dur) {
+  const ws = (narration || "").split(/\s+/).filter(Boolean);
+  const weights = ws.map((w) => w.length + 1 + (/[,.;:!?…]$/.test(w) ? 4 : 0));
+  const total = weights.reduce((a, b) => a + b, 0) || 1;
+  let acc = 0;
+  return ws.map((w, i) => {
+    const start = (acc / total) * dur;
+    acc += weights[i];
+    return { w, start, end: (acc / total) * dur };
+  });
+}
+
+/** L'âge du héros d'après l'histoire : une histoire d'école a un enfant. */
+function storyAge(video) {
+  const hay = `${video?.title || ""} ${video?.hook || ""} ${(video?.scenes || []).map((s) => s.narration || "").join(" ")}`
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  if (/\b(lycee|adolescent|adolescente|ado|teen|teenager|college)\b/.test(hay)) return 14;
+  if (/\b(ecole|classe|prof|devoir|cartable|recre|cantine|eleve|school|class|teacher|homework|bully|harceleur|anniversaire)\b/.test(hay)) return 10;
+  return 27;
+}
+
+/**
+ * La ville se construit d'après l'histoire : une école remplace les maisons du
+ * milieu, un quartier riche a des villas et une fontaine, une histoire de neige
+ * couvre les toits, une fête accroche des fanions, etc.
+ */
+function cityTheme(video) {
+  const hay = `${video?.title || ""} ${video?.hook || ""} ${(video?.scenes || [])
+    .map((s) => `${s.narration || ""} ${s.text || ""}`)
+    .join(" ")}`
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  const has = (re) => re.test(hay);
+  return {
+    snow: has(/\b(neige|neigeux|enneige|hiver|noel|sapin|gel|glace|froid|bonhomme de neige)\b/),
+    rich: has(/\b(riche|richesse|manoir|villa|luxe|chateau|fortune|milliardaire|princesse|prince|roi|reine)\b/),
+    poor: has(/\b(pauvre|pauvrete|ruelle|bidonville|abandonne|detruit|cassee?|misere)\b/),
+    party: has(/\b(fete|anniversaire|carnaval|parade|festival|guirlande|ballon|mariage)\b/),
+    school: has(/\b(ecole|college|lycee|classe|prof|eleve|cantine|cartable|examen|recre)\b/),
+    night: has(/\b(nuit|minuit|soir|obscur|tenebres)\b/),
+  };
+}
+
+function mouthAt(sched, local) {
+  if (!sched.length || local < 0 || local > sched[sched.length - 1].end + 0.1) return 0;
+  for (const w of sched) {
+    if (local >= w.start && local < w.end) {
+      const p = (local - w.start) / Math.max(0.001, w.end - w.start);
+      const vowels = (w.w.match(/[aeiouyàâäéèêëîïôöûü]/gi) || []).length || 1;
+      return 0.25 + 0.55 * Math.abs(Math.sin(p * Math.PI * vowels * 1.3));
+    }
+  }
+  return 0;
+}
+
+export function createStage3D(W, H, style, video, timeline) {
+  const pal = style.palette;
+  // le décor urbain dépend de l'histoire (école, neige, quartier riche…)
+  const city = cityTheme(video);
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    preserveDrawingBuffer: true,
+    alpha: false,
+    powerPreference: "high-performance",
+  });
+  renderer.setPixelRatio(1);
+  renderer.setSize(W, H, false);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // rendu de jour : lumière franche, ombres nettes, couleurs saturées (référence 3D)
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.16;
+  renderer.setClearColor(new THREE.Color(0xcfe7ff), 1);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xcfe7ff);
+  scene.fog = new THREE.Fog(new THREE.Color(0xdcefff), 34, 74);
+
+  // ciel en dégradé (bleu en haut, presque blanc à l'horizon)
+  const skyGeo = new THREE.SphereGeometry(72, 24, 16);
+  {
+    const pos = skyGeo.attributes.position;
+    const cols = [];
+    const top = new THREE.Color(0x1c7ed6);
+    const mid = new THREE.Color(0x8ecdf5);
+    const bot = new THREE.Color(0xe8f6ff);
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i) / 72;
+      const c = y > 0 ? mid.clone().lerp(top, Math.min(1, y * 1.25)) : bot.clone().lerp(mid, Math.min(1, -y * 1.8));
+      cols.push(c.r, c.g, c.b);
+    }
+    skyGeo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+  }
+  const sky = new THREE.Mesh(
+    skyGeo,
+    new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })
+  );
+  scene.add(sky);
+
+  const camera = new THREE.PerspectiveCamera(46, W / H, 0.1, 120);
+  camera.position.set(0, 2.6, 7);
+  camera.lookAt(0, 2.2, 0);
+
+  // moins de lumière ambiante = des couleurs qui restent franches au lieu de laver la scène
+  const hemi = new THREE.HemisphereLight(0xd9efff, 0x8aa864, 1.6);
+  scene.add(hemi);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.26));
+  const key = new THREE.DirectionalLight(0xfff6e2, 3.5);
+  key.position.set(7, 15, 9);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -14;
+  key.shadow.camera.right = 14;
+  key.shadow.camera.top = 16;
+  key.shadow.camera.bottom = -8;
+  key.shadow.bias = -0.0012;
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0xbfe0ff, 0.9);
+  fill.position.set(-9, 7, 5);
+  scene.add(fill);
+  const lamp = new THREE.PointLight(0xffe6c0, 5, 16, 2);
+  lamp.position.set(0, 7.4, 0.4);
+  scene.add(lamp);
+  const rim = new THREE.PointLight(pal.accent, 7, 14, 2);
+  rim.position.set(-3.2, 4.4, -5.4);
+  scene.add(rim);
+  // histoire de nuit : ciel sombre et lumières douces, fenêtres allumées
+  if (city.night) {
+    const night = new THREE.Color(0x1b2444);
+    scene.background = night;
+    scene.fog = new THREE.Fog(night, 28, 72);
+    renderer.setClearColor(night, 1);
+    sky.visible = false;
+    hemi.intensity = 1.0;
+    key.intensity = 2.3;
+    scene.add(new THREE.AmbientLight(0x8fa4d8, 0.22));
+  }
+
+  // ---- foule : quelques figurants en blocs pour les plans larges de rue
+  const crowdGroup = new THREE.Group();
+  crowdGroup.visible = false;
+  scene.add(crowdGroup);
+  const crowd = [];
+  const CROWD_SHIRTS = [0xd94a3d, 0x27a89a, 0xe8b93a, 0x8a5bd6, 0x3f7ae8, 0xd94a78];
+  const CROWD_HAIR = ["#3a2a22", "#241c18", "#c9a44a", "#8a4a2a"];
+  // trois files de trottoir, deux figurants par file, toujours séparés d'une demi-
+  // boucle : deux figurants ne peuvent plus se traverser ni se rentrer dedans
+  // les figurants marchent derrière le personnage, jamais à son épaule
+  const CROWD_LANES = [-1.5, -2.0, -2.45];
+  const CROWD_SPAN = 15;
+  function buildCrowd() {
+    if (crowd.length) return;
+    for (let i = 0; i < 6; i++) {
+      const lane = i % 3;
+      const slot = Math.floor(i / 3);
+      const dir = lane % 2 ? -1 : 1;
+      const speed = 0.52 + rnd(lane + 21) * 0.34;
+      const base = -7.5 + ((lane * 2.4 + slot * (CROWD_SPAN / 2) + rnd(lane + 11) * 1.2) % CROWD_SPAN);
+      const c = makeCharacter(pal, i + 2, {
+        shirt: "#" + CROWD_SHIRTS[i % CROWD_SHIRTS.length].toString(16).padStart(6, "0"),
+        hair: CROWD_HAIR[i % CROWD_HAIR.length],
+        sex: i % 2 ? "f" : "m",
+        age: 22 + (i % 4) * 9,
+        skin: SKINS[(i * 3 + 2) % SKINS.length],
+      });
+      c.root.scale.setScalar(0.94 + rnd(i) * 0.08);
+      c.root.position.set(base, 0, CROWD_LANES[lane]);
+      c.root.rotation.y = dir > 0 ? 1.15 : -1.15;
+      crowdGroup.add(c.root);
+      crowd.push({ c, ph: rnd(i + 7) * 6, base, z: CROWD_LANES[lane], dir, speed });
+    }
+  }
+
+  // ---- décors : un lieu différent selon ce que raconte la scène
+  const setHolder = new THREE.Group();
+  scene.add(setHolder);
+  const sets = new Map();
+  let currentSet = "";
+  function applySet(id) {
+    if (!id || id === currentSet) return;
+    currentSet = id;
+    for (const [key, group] of sets) group.visible = key === id;
+    if (!sets.has(id)) {
+      // la graine de la vidéo colore le décor : deux vidéos de rue ne se
+      // ressemblent plus (maisons, murs, meubles différents).
+      const build = SET_BUILDERS[id] || buildRoom;
+      const group = build(pal, seedBase, city);
+      group.visible = true;
+      setHolder.add(group);
+      sets.set(id, group);
+    }
+  }
+
+  // coiffures et tenues varient d'une vidéo à l'autre (jamais les mêmes têtes).
+  // L'identifiant de la vidéo donne une graine stable : avant, deux titres de
+  // même longueur recevaient exactement le même personnage principal.
+  let hSeed = 0;
+  const castKey = `${video.id || ""}|${video.title || "x"}`;
+  for (const ch of castKey) hSeed = (hSeed * 31 + ch.charCodeAt(0)) % 100003;
+  const seedBase = hSeed % 60;
+  const heroAge = storyAge(video);
+  const hero = makeCharacter(pal, seedBase, { sex: seedBase % 2 ? "f" : "m", age: heroAge });
+  const partner = makeCharacter(pal, seedBase + 1, { sex: seedBase % 2 ? "m" : "f", age: Math.max(9, heroAge - 1) });
+  scene.add(hero.root, partner.root);
+
+  // le personnage dont parle la scène (le gardien, le facteur, la sœur…) existe
+  // vraiment : il entre dans le champ dès qu'il est nommé
+  const guestCast = new Map();
+  function guestFor(role) {
+    let g = guestCast.get(role);
+    if (g) return g;
+    const v = seedBase + (guestCast.size + 3) * 4 + 2;
+    // tenue du métier + teint varié d'un rôle à l'autre
+    g = makeCharacter(pal, v, {
+      role,
+      skin: SKINS[(guestCast.size * 3 + role.length * 5 + 1) % SKINS.length],
+    });
+    g.root.visible = false;
+    scene.add(g.root);
+    guestCast.set(role, g);
+    return g;
+  }
+
+  const props = new Map();
+  const propHolder = new THREE.Group();
+  scene.add(propHolder);
+  let currentProp = null;
+
+  // seuls les vrais objets entrent en scène : plus d'yeux ni d'empreintes flottantes
+  const PROP_OK = /[🚪🗝🔑🪑🛋🏠🏚🪞🪟🕯🔦🌙🚦📕✏📮🪧📷✉📱🎒💰🎁💻⚽🔪🍾]/;
+  function setProp(emoji, visible) {
+    if (currentProp) {
+      propHolder.remove(currentProp);
+      currentProp = null;
+    }
+    if (!visible || !emoji || !PROP_OK.test(emoji)) return;
+    let g = props.get(emoji);
+    if (!g) {
+      g = makeProp(emoji, pal);
+      props.set(emoji, g);
+    }
+    currentProp = g;
+    propHolder.add(g);
+  }
+
+  function draw(t) {
+    const endZone = t >= timeline.endStart;
+    const lastScene = timeline.scenes[timeline.scenes.length - 1];
+    const cur = endZone ? lastScene : timeline.scenes.find((s) => t >= s.start && t < s.start + s.dur + 0.3) || lastScene;
+    const idx = timeline.scenes.indexOf(cur);
+    const local = endZone ? cur.dur : Math.max(0, t - cur.start);
+    // décor de la scène : chambre, couloir, cuisine, rue, salle de classe…
+    const setId = api.forceSet || sceneSet(cur, video, idx);
+    applySet(setId);
+    const shot = planShot(cur, idx, seedBase, timeline.scenes.length);
+    const plans = plansOfScene(cur, seedBase, timeline.scenes.length);
+    const pi = endZone ? 0 : plans.at(local);
+    const planLocal = endZone ? local : Math.max(0, local - pi * plans.dur);
+    // le personnage secondaire nommé dans la scène a droit à son propre plan
+    const role = endZone ? "" : sceneGuest(cur);
+    const planShotCur = endZone
+      ? shot
+      : planShotAt(cur, idx, pi, plans.count, seedBase, timeline.scenes.length, !!role, setId);
+    const q = clamp(planLocal / Math.max(0.5, plans.dur));
+    // ce que la scène raconte : courir, se cacher, s'asseoir, pleurer…
+    const act = endZone || api.poster ? "" : sceneAction(cur);
+    const dir = api.poster ? 1 : (planShotCur.index + idx) % 2 ? 1 : -1;
+    // position du personnage secondaire dans les plans qui le montrent
+    let guestX = -0.78 * dir;
+
+    // ---- caméra
+    let camPos;
+    let target;
+    let fov = 46;
+    if (planShotCur.kind === "close") {
+      camPos = new THREE.Vector3(0, 2.9, lerp(8.0, 7.3, ease(q)));
+      target = new THREE.Vector3(0, 2.35, 0.3);
+      fov = 36;
+    } else if (planShotCur.kind === "two") {
+      camPos = new THREE.Vector3(lerp(-0.3, 0.3, ease(q)), 2.75, 7.2);
+      target = new THREE.Vector3(0, 1.9, 0);
+      fov = 56;
+    } else if (planShotCur.kind === "wide") {
+      // plan d'ensemble : le décor compte autant que le personnage
+      camPos = new THREE.Vector3(lerp(2.4, -0.8, ease(q)), 4.4, lerp(13.6, 12.4, ease(q)));
+      target = new THREE.Vector3(0, 1.45, 0);
+      fov = 60;
+    } else if (planShotCur.kind === "guest") {
+      // plan sur le second personnage : c'est lui que la scène raconte
+      camPos = new THREE.Vector3(guestX * 0.4 + dir * 0.35, 2.55, lerp(6.5, 5.9, ease(q)));
+      target = new THREE.Vector3(guestX, 1.95, 0.12);
+      fov = 40;
+    } else if (planShotCur.kind === "city") {
+      // plan d'ensemble façon référence : l'avenue vue de haut, maisons alignées
+      // de part et d'autre, ville au fond.
+      camPos = new THREE.Vector3(lerp(-2.4, 2.2, ease(q)), 10.5, lerp(27, 23.5, ease(q)));
+      target = new THREE.Vector3(0, 2.2, -14);
+      fov = 56;
+    } else if (planShotCur.kind === "insert") {
+      camPos = new THREE.Vector3(2.8, 1.7, 5.2);
+      target = new THREE.Vector3(1.45, 0.95, 0);
+      fov = 44;
+    } else {
+      // léger trois-quarts : la caméra ne reste plus plantée face au personnage
+      camPos = new THREE.Vector3(0.55 + 0.45 * dir, 2.8, lerp(6.5, 5.9, ease(q)));
+      target = new THREE.Vector3(0, 1.85, 0);
+      fov = 50;
+    }
+
+    if (api.override) {
+      camPos.fromArray(api.override.pos);
+      target.fromArray(api.override.target);
+      fov = api.override.fov || fov;
+    }
+
+    if (planShotCur.cam === "panLeft" && planShotCur.kind !== "close") camPos.x = lerp(0.9, -0.9, ease(q));
+    if (planShotCur.cam === "panRight" && planShotCur.kind !== "close") camPos.x = lerp(-0.9, 0.9, ease(q));
+    if (planShotCur.cam === "pullOut" && planShotCur.kind !== "close") camPos.z = lerp(5.6, 7.2, ease(q));
+
+    // Plus de secousse ni de saut latéral au changement de plan : la caméra
+    // glisse d'un cadre à l'autre sans à-coup (les références restent stables).
+    camera.position.copy(camPos);
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+    camera.lookAt(target);
+
+    // ---- mise en scène : chaque plan est un vrai déplacement, jamais une pose
+    const planDur = Math.max(0.6, plans.dur);
+    const pq = endZone ? 0 : clamp(planLocal / planDur);
+    const smooth = pq * pq * (3 - 2 * pq); // démarre, marche, ralentit
+    const close = planShotCur.kind === "close";
+    const isTwo = planShotCur.kind === "two" || planShotCur.kind === "wide";
+    const insert = planShotCur.kind === "insert";
+
+    // quand le personnage secondaire nommé est à l'image, l'ami s'efface :
+    // dans les plans larges ils occupaient la même place
+    const guestInShot = !!role && (planShotCur.kind === "guest" || planShotCur.kind === "wide");
+    let x0 = 0;
+    let x1 = 0;
+    let zHero = 0.05;
+    if (close) {
+      x0 = 0.05 * dir;
+      x1 = 0.14 * dir;
+      zHero = 0.45;
+    } else if (isTwo) {
+      x0 = 2.0 * dir;
+      x1 = 1.3 * dir;
+    } else if (insert) {
+      // plan sur l'objet : le héros reste hors champ, sinon il se tenait dans l'accessoire
+      x0 = 3.4 * dir;
+      x1 = 3.0 * dir;
+      zHero = 0.3;
+    } else if (planShotCur.kind === "guest") {
+      // le héros s'efface : la caméra est sur l'autre personnage
+      x0 = 2.35 * dir;
+      x1 = 1.95 * dir;
+    } else if (planShotCur.kind === "city") {
+      // il reste au premier plan, petit dans la ville
+      x0 = 0.6 * dir;
+      x1 = 0.35 * dir;
+      zHero = 0.5;
+    } else {
+      x0 = 2.15 * dir;
+      x1 = -0.3 * dir;
+    }
+    if (api.poster) {
+      // pose de couverture : les deux personnages côte à côte, sans déplacement,
+      // centrés pour qu'aucun ne soit coupé par le bord de l'image
+      x0 = x1 = 0.6;
+      guestX = -1.3;
+      zHero = 0.05;
+    }
+    // certaines actions se jouent sur place : on réduit le déplacement
+    const actMove = act === "sit" || act === "sleep" ? 0.2 : act === "hide" ? 0.55 : act === "run" ? 1.1 : 1;
+    const heroX = endZone ? 0.1 : lerp(x0, x0 + (x1 - x0) * actMove, smooth);
+    // dérivée de la courbe : la vitesse réelle commande l'amplitude de la foulée
+    const speed = endZone ? 0 : (Math.abs(x1 - x0) * (6 * pq * (1 - pq))) / planDur;
+    const walkAmt = clamp(speed / 1.15);
+    const stridePhase = (heroX - x0) * 9.2;
+
+    hero.root.position.x = heroX;
+    hero.root.position.z = zHero;
+
+    // la caméra accompagne le personnage : il ne sort jamais du cadre
+    if (!api.override && planShotCur.kind !== "close" && planShotCur.kind !== "guest" && planShotCur.kind !== "city") {
+      target.x += (heroX - target.x) * 0.42;
+      camera.lookAt(target);
+    }
+
+    const showPartner = (api.poster || isTwo || planShotCur.kind === "medium") && !guestInShot;
+    partner.root.visible = showPartner;
+    let partnerWalk = 0;
+    let partnerX = 0;
+    if (showPartner) {
+      // l'autre personnage reste toujours du côté opposé : jamais l'un dans l'autre
+      partnerX = isTwo ? lerp(-2.2, -1.15, smooth) * dir : -1.75 * dir;
+      // garde-fou : deux personnages ne partagent jamais la même place (une jupe
+      // fait 1,4 de large, pas 1,0)
+      if (Math.abs(partnerX - heroX) < 1.5) partnerX = heroX + (partnerX >= heroX ? 1.5 : -1.5);
+      partnerWalk = isTwo ? clamp((1.05 * (6 * pq * (1 - pq))) / planDur / 1.15) : 0;
+      partner.root.position.set(partnerX, 0, 0.12);
+      partner.root.rotation.y = 0.55 * dir;
+    }
+
+    // ---- regard : vers l'autre, vers l'accessoire, ou de côté — jamais dans l'objectif
+    const lookX = planShotCur.kind === "guest" ? guestX : showPartner ? partnerX : insert ? 1.5 : 3.2;
+    const yaw = endZone
+      ? -0.35 + Math.sin(t * 0.6) * 0.06
+      : clamp(Math.atan2(lookX - heroX, 2.9) * 2.0 + dir * 0.16, -0.85, 0.85);
+    const bodyYaw = endZone ? -0.15 : clamp(yaw * 0.5, -0.5, 0.5);
+    hero.root.rotation.y = bodyYaw;
+
+    // ---- animation des personnages
+    const sched = cur ? wordSchedule(cur.narration, cur.dur) : [];
+    // la bouche ne s'ouvre que sur une vraie réplique entre guillemets :
+    // la narration est une voix off, le personnage n'a pas à mâcher pendant 90 s
+    const quoted = /[«"]/.test(cur?.narration || "");
+    const talk = endZone || !quoted ? 0 : mouthAt(sched, local);
+    // le personnage ne saute plus à chaque changement de scène : il continue
+    // simplement de marcher et de parler.
+    const jump = 0;
+
+    const speaking = talk > 0.02;
+    poseCharacter(hero, {
+      t,
+      walk: walkAmt,
+      phase: stridePhase,
+      talk,
+      // les mains ne bougent que sur les mots : plus de gesticulation gratuite
+      gesture: endZone ? 0.2 + Math.sin(t * 1.6) * 0.05 : talk * 0.5,
+      gestureL: endZone ? 0.14 : talk * 0.22,
+      lean: walkAmt * 0.08 + (speaking ? Math.sin(t * 0.9) * 0.018 : 0),
+      gaze: yaw - bodyYaw,
+      jump,
+      mood: endZone ? "happy" : cur?.mood || "neutral",
+      still: !endZone && !speaking,
+    });
+    applyAction(hero, act, t, pq);
+
+    // le second personnage nommé entre dans le champ : plan sur lui, ou plan large
+    if (role) {
+      const g = guestFor(role);
+      const showGuest = planShotCur.kind === "guest" || planShotCur.kind === "wide";
+      for (const [id, cast] of guestCast) cast.root.visible = showGuest && id === role;
+      if (showGuest) {
+        g.root.position.set(guestX, 0, -0.15);
+        g.root.rotation.y = 1.1 * dir;
+        // il ne parle que si la scène lui donne une réplique entre guillemets
+        poseCharacter(g, {
+          t,
+          walk: 0,
+          phase: 0,
+          talk: quoted ? talk : 0,
+          gesture: 0,
+          gestureL: 0,
+          lean: 0,
+          gaze: 0.05,
+          mood: cur?.mood || "neutral",
+          still: !quoted,
+        });
+      }
+    } else if (guestCast.size) {
+      for (const [, cast] of guestCast) cast.root.visible = false;
+    }
+
+    // foule de figurants dans la rue : les plans larges doivent être habités
+    if (currentSet === "street" || currentSet === "shopfront") {
+      buildCrowd();
+      crowdGroup.visible = planShotCur.kind !== "close";
+      if (crowdGroup.visible) {
+        for (let i = 0; i < crowd.length; i++) {
+          const p = crowd[i];
+          const span = 15;
+          const x = -7.5 + ((((p.base + t * p.speed * p.dir) + 7.5) % span) + span) % span;
+          p.c.root.position.set(x, 0, p.z);
+          p.c.root.rotation.y = p.dir > 0 ? 1.15 : -1.15;
+          poseCharacter(p.c, {
+            t: t + p.ph,
+            walk: 0.8,
+            phase: x * 9.2 * (p.dir > 0 ? 1 : -1),
+            talk: 0,
+            gesture: 0,
+            gestureL: 0,
+            lean: 0,
+            gaze: p.dir > 0 ? 0.5 : -0.5,
+            mood: "neutral",
+            still: true,
+          });
+        }
+      }
+      // voitures : la rue vit derrière le personnage
+      const cars = sets.get(currentSet)?.userData.cars || [];
+      for (const { car, speed: cs, start, wheels } of cars) {
+        car.position.x = -34 + ((((start + t * cs) + 34) % 68) + 68) % 68;
+        // les roues tournent à la vitesse réelle de la voiture
+        const spin = (t * cs) / 0.46;
+        for (const w of wheels) w.rotation.y = spin;
+      }
+    } else {
+      crowdGroup.visible = false;
+    }
+
+    if (isTwo) {
+      const partnerYaw = 0.12 * dir;
+      // il écoute : il ne parle pas, donc il ne bouge pas
+      poseCharacter(partner, {
+        t,
+        walk: partnerWalk,
+        phase: -stridePhase + 1.6,
+        talk: 0,
+        gesture: 0,
+        gestureL: 0,
+        lean: 0,
+        gaze: partnerYaw,
+        mood: cur?.mood === "happy" ? "happy" : cur?.mood === "sad" ? "sad" : "neutral",
+        still: true,
+      });
+    }
+
+    // ---- accessoire : l'objet nommé par la scène passe avant l'emoji générique
+    const propEmoji = endZone ? "" : sceneProp(cur) || cur?.emoji;
+    if (!endZone && planShotCur.kind === "insert") {
+      setProp(propEmoji, true);
+      propHolder.position.set(1.35, 0, 0);
+      propHolder.scale.setScalar(1.35);
+    } else if (!endZone && (planShotCur.kind === "medium" || planShotCur.kind === "wide")) {
+      setProp(propEmoji, true);
+      propHolder.position.set(2.1, 0, -0.6);
+      propHolder.scale.setScalar(0.9 + Math.sin(t * 1.7) * 0.01);
+    } else {
+      setProp(null, false);
+    }
+    if (currentProp) {
+      currentProp.rotation.y = Math.sin(t * 0.8) * 0.18;
+      currentProp.position.y = Math.sin(t * 1.6) * 0.03;
+    }
+
+    // ---- lumière qui vit un peu
+    lamp.intensity = 4 + Math.sin(t * 2.3) * 1.2;
+    rim.intensity = 3 + Math.sin(t * 1.1 + 2) * 0.8;
+
+    renderer.render(scene, camera);
+  }
+
+  function dispose() {
+    scene.traverse((o) => {
+      if (o.isMesh) {
+        o.geometry?.dispose?.();
+        if (Array.isArray(o.material)) o.material.forEach((m) => m.dispose());
+        else o.material?.dispose?.();
+      }
+    });
+    renderer.dispose();
+    try {
+      renderer.forceContextLoss();
+    } catch {}
+  }
+
+  // cast : les deux personnages principaux + les rôles secondaires entrés en
+  // scène (le gardien, la grand-mère…), utile pour la couverture et les tests.
+  const api = { canvas, draw, dispose, override: null, forceSet: "", city, cast: { hero, partner, guests: guestCast } };
+  return api;
+}
+
+/** Vignette 3D pour la galerie de styles (une seule image). */
+export function renderStyleFrame3D(W, H, style, video, timeline, t) {
+  const stage = createStage3D(W, H, style, video, timeline);
+  // cadrage fixe et lisible pour les vignettes de la galerie
+  stage.override = { pos: [0, 2.5, 8.4], target: [0, 1.45, 0], fov: 52 };
+  stage.draw(t);
+  const out = document.createElement("canvas");
+  out.width = W;
+  out.height = H;
+  out.getContext("2d").drawImage(stage.canvas, 0, 0, W, H);
+  stage.dispose();
+  return out;
+}

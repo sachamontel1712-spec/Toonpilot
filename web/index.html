@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr" data-theme="noir">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Autotoons — ta chaîne s'anime et poste toute seule</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>" />
+  <link rel="stylesheet" href="/app.css" />
+  <script>
+    try {
+      var t = localStorage.getItem("autotoons.theme");
+      if (t === "nuit" || t === "noir") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail" id="sidebar"></aside>
+    <div class="content">
+      <header class="topbar" id="topbar"></header>
+      <main class="main" id="main">
+        <div id="view" class="view"></div>
+      </main>
+    </div>
+  </div>
+  <div id="toasts" class="toasts"></div>
+  <div id="modal-root"></div>
+  <div id="render-pill" class="render-pill" hidden>
+    <div class="render-pill-dot"></div>
+    <span id="render-pill-text">Rendu en cours…</span>
+    <div class="render-pill-bar"><i id="render-pill-bar"></i></div>
+  </div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

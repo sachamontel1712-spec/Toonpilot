@@ -1,0 +1,460 @@
+import { api } from "../api.js";
+import { esc, toast, modal } from "../ui.js";
+import { channelIdeas } from "../names.js";
+
+export default {
+  async mount(root, ctx) {
+    const s = ctx.state;
+    const st = s.settings;
+    const { tracks } = await api("/api/music").catch(() => ({ tracks: [] }));
+
+    root.innerHTML = `
+      <div class="page-head">
+        <div><h1 class="page-title">Réglages</h1>
+        <p class="page-sub">Tout est stocké sur ton ordinateur, dans le dossier <span class="mono">data/</span> du projet.</p></div>
+      </div>
+
+      <div class="grid c2" style="align-items:start">
+        <div class="stack">
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Identité</div></div></div>
+            <div class="field"><label class="label">Nom de la chaîne (publication uniquement)</label>
+              <input class="input" id="channel" value="${esc(st.channelName)}" placeholder="ma_chaine" />
+              <div class="row" style="margin-top:8px;flex-wrap:wrap">
+                <button class="btn btn-sm btn-ghost" id="name-gen">🎲 Générer un nom</button>
+                <span class="hint" style="margin:0">ou choisis une proposition</span>
+              </div>
+              <div class="row" id="name-ideas" style="margin-top:8px;flex-wrap:wrap"></div></div>
+            <div class="field" style="margin-top:12px"><label class="label">Langue des vidéos</label>
+              <select class="select" id="lang">
+                <option value="fr" ${st.lang === "fr" ? "selected" : ""}>Français</option>
+                <option value="en" ${st.lang !== "fr" ? "selected" : ""}>English (voix, script et sous-titres)</option>
+              </select>
+              <div class="hint">Change la langue du script, de la voix et des sous-titres. L'interface reste en français.</div></div>
+            <div class="row" style="margin-top:14px"><button class="btn btn-primary" id="save-identity">Enregistrer</button></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Cerveau (écriture des scripts)</div>
+            <div class="card-sub">${esc(s.profiles[st.llm.provider] || "")}</div></div></div>
+            <div class="field"><label class="label">Fournisseur</label>
+              <select class="select" id="provider">
+                ${Object.entries(s.profiles)
+                  .map(([id, label]) => `<option value="${id}" ${st.llm.provider === id ? "selected" : ""}>${esc(label)}</option>`)
+                  .join("")}
+              </select></div>
+            ${st.llm.provider !== "free" && st.llm.provider !== "offline" && st.llm.provider !== "ollama"
+              ? `<div class="field" style="margin-top:10px"><label class="label">Clé API</label>
+                 <input class="input" id="apikey" type="password" value="${esc(st.llm.apiKey)}" placeholder="clé…" /></div>`
+              : ""}
+            ${st.llm.provider === "ollama"
+              ? `<div class="field" style="margin-top:10px"><label class="label">URL Ollama</label>
+                 <input class="input" id="ollama" value="${esc(st.llm.ollamaUrl)}" /></div>`
+              : ""}
+            ${st.llm.provider !== "free" && st.llm.provider !== "offline"
+              ? `<div class="field" style="margin-top:10px"><label class="label">Modèle (optionnel)</label>
+                 <input class="input" id="model" value="${esc(st.llm.model)}" placeholder="ex : gemini-2.0-flash / llama-3.3-70b-versatile" /></div>`
+              : ""}
+            <div class="row" style="margin-top:12px">
+              <button class="btn btn-primary" id="save-llm">Enregistrer</button>
+              <button class="btn btn-ghost" id="test-llm">Tester l'écriture</button>
+            </div>
+            <div class="hint" style="margin-top:10px">
+              « IA gratuite » fonctionne sans clé. Gemini (AI Studio) et Groq offrent aussi un quota gratuit.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Rendu</div><div class="card-sub">Fait sur ta machine, en temps réel</div></div></div>
+            <div class="grid c2">
+              <div class="field"><label class="label">Résolution</label>
+                <select class="select" id="res">
+                  <option value="1080x1920" ${st.render.width === 1080 ? "selected" : ""}>1080 × 1920 (qualité max)</option>
+                  <option value="720x1280" ${st.render.width === 720 ? "selected" : ""}>720 × 1280 (plus rapide)</option>
+                </select></div>
+              <div class="field"><label class="label">Images / s</label>
+                <select class="select" id="fps">
+                  <option value="30" ${st.render.fps === 30 ? "selected" : ""}>30 fps</option>
+                  <option value="24" ${st.render.fps === 24 ? "selected" : ""}>24 fps</option>
+                </select></div>
+            </div>
+            <div class="field" style="margin-top:10px"><label class="label">Qualité vidéo</label>
+              <select class="select" id="bitrate">
+                <option value="12000000" ${st.render.bitrate >= 12000000 ? "selected" : ""}>12 Mbps (max)</option>
+                <option value="8000000" ${st.render.bitrate === 8000000 ? "selected" : ""}>8 Mbps (conseillé)</option>
+                <option value="5000000" ${st.render.bitrate <= 5000000 ? "selected" : ""}>5 Mbps (léger)</option>
+              </select></div>
+            <div class="row" style="margin-top:12px">
+              <div class="switch ${st.render.music ? "on" : ""}" id="music"></div>
+              <div><div style="font-weight:650;font-size:13px">Musique de fond</div>
+              <div class="dim small">Dépose des .mp3 libres de droits dans data/music</div></div>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <div class="switch ${st.render.sfx !== false ? "on" : ""}" id="sfx"></div>
+              <div><div style="font-weight:650;font-size:13px">Effets sonores</div>
+              <div class="dim small">Whoosh sur les coupes, alerte sur l'accroche, frappe sur les moments chocs (data/sfx)</div></div>
+            </div>
+            ${tracks.length
+              ? `<div class="field" style="margin-top:10px"><label class="label">Piste utilisée</label>
+                 <select class="select" id="musicfile">
+                   <option value="">Automatique (selon le style)</option>
+                   ${tracks.map((t) => `<option value="${t}" ${st.render.musicFile === t ? "selected" : ""}>${esc(t.replace("/music/", ""))}</option>`).join("")}
+                 </select></div>`
+              : `<div class="hint" style="margin-top:8px">Aucune piste pour l'instant — <button class="btn btn-sm btn-ghost" id="openmusic">Ouvrir le dossier musique</button></div>`}
+            <div class="hint" style="margin-top:6px">6 pistes libres de droits (CC0) sont fournies : 2 par style, choisies automatiquement selon le style de la vidéo.</div>
+            <div class="row" style="margin-top:14px"><button class="btn btn-primary" id="save-render">Enregistrer</button></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <div><div class="card-title">Comptes</div><div class="card-sub">Chaque compte garde sa chaîne et ses connexions. Change de compte en un clic.</div></div>
+              <button class="btn btn-sm btn-primary" id="new-compte">＋ Nouveau</button>
+            </div>
+            <div class="stack" style="gap:8px">
+              ${(s.comptes || [])
+                .map(
+                  (c) => `<div class="row" style="justify-content:space-between;padding:10px;border:1px solid ${c.active ? "rgba(139,125,255,.5)" : "rgba(255,255,255,.08)"};border-radius:12px">
+                    <div class="row" style="gap:10px;flex-wrap:nowrap">
+                      <span class="compte-avatar">${esc((c.name || "?").trim().charAt(0).toUpperCase())}</span>
+                      <div style="min-width:0">
+                        <div style="font-weight:650">${esc(c.name)} ${c.active ? '<span class="badge ready">actif</span>' : ""}</div>
+                        <div class="small dim">@${esc(c.channelName)} · ${c.connected} réseau${c.connected > 1 ? "x" : ""}</div>
+                      </div>
+                    </div>
+                    <div class="row" style="gap:6px">
+                      ${!c.active ? `<button class="btn btn-sm" data-sw="${c.id}">Utiliser</button>` : ""}
+                      <button class="btn btn-sm btn-ghost" data-ren="${c.id}">Renommer</button>
+                      ${(s.comptes || []).length > 1 ? `<button class="btn btn-sm btn-ghost" data-del="${c.id}">✕</button>` : ""}
+                    </div>
+                  </div>`
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Comptes de publication</div>
+            <div class="card-sub">Avec une app développeur, ou sans clé en mode navigateur (l'app prépare tout, tu valides en 1 clic)</div></div></div>
+
+            <div style="padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:12px">
+              <div class="row" style="justify-content:space-between">
+                <div><div style="font-weight:700">YouTube Shorts</div>
+                <div class="small ${s.accounts.youtube.connected ? "good" : s.accounts.youtube.browser ? "warn" : "dim"}">${s.accounts.youtube.connected ? "Connecté : " + esc(s.accounts.youtube.channel || "") : s.accounts.youtube.browser ? "Mode navigateur — l'app prépare tout, tu valides" : "Non connecté — export assisté possible"}</div></div>
+                ${s.accounts.youtube.connected
+                  ? `<button class="btn btn-sm btn-danger" id="yt-off">Déconnecter</button>`
+                  : `<button class="btn btn-sm btn-primary" id="yt-on">Connecter</button>`}
+              </div>
+              ${!s.accounts.youtube.connected
+                ? `<div class="row" style="margin-top:8px">
+                    ${s.accounts.youtube.browser
+                      ? `<span class="badge ready">mode navigateur</span><button class="btn btn-sm btn-ghost" id="yt-browser-off">Désactiver</button>`
+                      : `<button class="btn btn-sm btn-ghost" id="yt-browser">Utiliser sans clé (mode navigateur)</button>`}
+                  </div>`
+                : ""}
+              ${!s.accounts.youtube.connected && !s.accounts.youtube.browser ? `
+              <div class="stack" style="margin-top:10px">
+                <div class="field"><label class="label">ID client Google</label><input class="input" id="yt-id" value="${esc(st.publish.youtube.clientId)}" /></div>
+                <div class="field"><label class="label">Secret client</label><input class="input" id="yt-secret" type="password" value="${esc(st.publish.youtube.clientSecret)}" /></div>
+                <div class="hint">Google Cloud Console → API YouTube Data v3 → identifiants OAuth (type « application de bureau »). Ajoute <span class="mono">http://127.0.0.1:4399/api/auth/youtube/callback</span> comme URI de redirection. Plafond gratuit : ~6 uploads/jour.</div>
+              </div>` : ""}
+            </div>
+
+            <div style="padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:12px;margin-top:10px">
+              <div class="row" style="justify-content:space-between">
+                <div><div style="font-weight:700">TikTok</div>
+                <div class="small ${s.accounts.tiktok.connected ? "good" : s.accounts.tiktok.browser ? "warn" : "dim"}">${s.accounts.tiktok.connected ? "Connecté" : s.accounts.tiktok.browser ? "Mode navigateur — l'app prépare tout, tu valides" : "Non connecté — export assisté possible"}</div></div>
+                ${s.accounts.tiktok.connected ? `<button class="btn btn-sm btn-danger" id="tt-off">Déconnecter</button>` : `<button class="btn btn-sm" id="tt-on">Coller un token</button>`}
+              </div>
+              <div class="row" style="margin-top:8px">
+                ${s.accounts.tiktok.browser
+                  ? `<span class="badge ready">mode navigateur</span><button class="btn btn-sm btn-ghost" id="tt-browser-off">Désactiver</button>`
+                  : `<button class="btn btn-sm btn-ghost" id="tt-browser">Utiliser sans clé (mode navigateur)</button>`}
+              </div>
+              <div class="hint" style="margin-top:6px">Depuis developers.tiktok.com : création d'app + scope <span class="mono">video.upload</span> → l'app envoie la vidéo dans ta boîte de réception TikTok (tu valides en 1 tap).</div>
+            </div>
+
+            <div style="padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:12px;margin-top:10px">
+              <div class="row" style="justify-content:space-between">
+                <div><div style="font-weight:700">Instagram Reels</div>
+                <div class="small dim">${s.accounts.instagram.connected ? "Profil : " + esc(s.accounts.instagram.username) : "Export assisté (Meta exige une URL publique)"}</div></div>
+                <button class="btn btn-sm" id="ig-on">Nom du profil</button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top:14px"><label class="label">Clé API YouTube (pour l'analyse des stats)</label>
+              <input class="input" id="ytkey" value="${esc(st.analyze.youtubeApiKey)}" placeholder="AIza…" />
+              <div class="hint">Gratuite, sans OAuth. Elle lit les vues de tes vidéos pour nourrir l'analyse de l'algo.</div></div>
+            <div class="row" style="margin-top:10px"><button class="btn btn-primary" id="save-accounts">Enregistrer</button></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Données</div></div></div>
+            <div class="row">
+              <button class="btn btn-sm" id="openmedia">Ouvrir le dossier vidéos</button>
+              <button class="btn btn-sm" id="openmusic2">Ouvrir le dossier musique</button>
+            </div>
+            <div class="hint" style="margin-top:10px">Chaque rendu reste sur ton disque. Rien n'est envoyé ailleurs que vers la voix et l'IA que tu choisis.</div>
+          </div>
+        </div>
+      </div>`;
+
+    const save = async (patch, silent = true) => {
+      try {
+        await api("/api/settings", { method: "PATCH", body: patch });
+        await ctx.refresh();
+        if (!silent) toast("Enregistré.", "ok");
+      } catch (e) {
+        toast(e.message, "err");
+      }
+    };
+
+    // Générateur de nom de chaîne : quatre propositions à chaque clic, le nom
+    // choisi remplit le champ, il ne reste qu'à enregistrer.
+    const channelInput = root.querySelector("#channel");
+    const nameIdeas = root.querySelector("#name-ideas");
+    const showNameIdeas = () => {
+      nameIdeas.innerHTML = channelIdeas(4, channelInput.value)
+        .map((n) => `<button class="chip" data-name="${esc(n)}">${esc(n)}</button>`)
+        .join("");
+      nameIdeas.querySelectorAll("[data-name]").forEach((b) => {
+        b.onclick = () => {
+          channelInput.value = b.dataset.name;
+          showNameIdeas();
+        };
+      });
+    };
+    root.querySelector("#name-gen").onclick = () => {
+      channelInput.value = channelIdeas(1, channelInput.value)[0] || channelInput.value;
+      showNameIdeas();
+    };
+    root.querySelector("#save-identity").onclick = () =>
+      save({ channelName: channelInput.value.trim() || "ma_chaine" }, false);
+    showNameIdeas();
+
+    root.querySelector("#save-llm").onclick = async () => {
+      await save({
+        channelName: root.querySelector("#channel").value,
+        llm: {
+          provider: root.querySelector("#provider").value,
+          apiKey: root.querySelector("#apikey")?.value ?? st.llm.apiKey,
+          model: root.querySelector("#model")?.value ?? st.llm.model,
+          ollamaUrl: root.querySelector("#ollama")?.value ?? st.llm.ollamaUrl,
+        },
+      }, false);
+      ctx.go("settings");
+      setTimeout(() => ctx.go("settings"), 120);
+    };
+
+    root.querySelector("#provider").onchange = () => {
+      save({ llm: { provider: root.querySelector("#provider").value } }, true).then(() => {
+        ctx.go("settings");
+        setTimeout(() => ctx.go("settings"), 120);
+      });
+    };
+
+    root.querySelector("#test-llm").onclick = async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="loader"></span> Test…`;
+      try {
+        const res = await api("/api/script", {
+          method: "POST",
+          body: { styleId: "cartoon2d", topic: "pourquoi tu procrastines", sceneCount: 4 },
+        });
+        modal(`<div class="card-head"><div class="card-title">Réponse de l'IA</div></div>
+          <div class="small muted">Source : <b>${esc(res.script.source)}</b> (${esc(res.script.provider)}) en ${(res.ms / 1000).toFixed(1)} s</div>
+          <div style="margin-top:12px;font-weight:700">${esc(res.script.title)}</div>
+          <div class="small" style="margin-top:6px">${esc(res.script.hook)}</div>
+          <div class="stack" style="margin-top:12px">${res.script.scenes
+            .map((s) => `<div class="small"><span style="opacity:.6">${esc(s.emoji)}</span> ${esc(s.narration)}</div>`)
+            .join("")}</div>`);
+      } catch (err) {
+        toast(err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Tester l'écriture";
+      }
+    };
+
+    const res = root.querySelector("#res");
+    const fps = root.querySelector("#fps");
+    const br = root.querySelector("#bitrate");
+    const music = root.querySelector("#music");
+    const mf = root.querySelector("#musicfile");
+    const sfx = root.querySelector("#sfx");
+    music.onclick = () => music.classList.toggle("on");
+    sfx.onclick = () => sfx.classList.toggle("on");
+    root.querySelector("#lang").onchange = (e) => save({ lang: e.currentTarget.value }, false);
+    root.querySelector("#save-render").onclick = async () => {
+      const [w, h] = res.value.split("x").map(Number);
+      await save({
+        render: {
+          width: w,
+          height: h,
+          fps: Number(fps.value),
+          bitrate: Number(br.value),
+          music: music.classList.contains("on"),
+          musicFile: mf ? mf.value : st.render.musicFile,
+          sfx: sfx.classList.contains("on"),
+        },
+      }, false);
+    };
+    root.querySelector("#openmusic")?.addEventListener("click", () => api("/api/open-folder", { method: "POST", body: { which: "music" } }));
+    root.querySelector("#openmusic2").onclick = () => api("/api/open-folder", { method: "POST", body: { which: "music" } });
+    root.querySelector("#openmedia").onclick = () => api("/api/open-folder", { method: "POST", body: {} });
+
+    root.querySelector("#yt-on")?.addEventListener("click", async () => {
+      const clientId = root.querySelector("#yt-id").value.trim();
+      const clientSecret = root.querySelector("#yt-secret").value.trim();
+      if (!clientId || !clientSecret) return toast("Renseigne l'ID client et le secret Google.", "err");
+      await save({ publish: { youtube: { enabled: true, clientId, clientSecret } } });
+      try {
+        const { url } = await api("/api/accounts/youtube/connect");
+        window.open(url, "_blank");
+        toast("Autorise l'accès dans l'onglet Google, puis reviens ici.", "ok");
+      } catch (e) {
+        toast(e.message, "err");
+      }
+    });
+    root.querySelector("#yt-off")?.addEventListener("click", async () => {
+      await api("/api/accounts/youtube/disconnect", { method: "POST", body: {} });
+      await ctx.refresh();
+      ctx.go("settings");
+      setTimeout(() => ctx.go("settings"), 120);
+    });
+
+    root.querySelector("#tt-on")?.addEventListener("click", () => {
+      modal(`<div class="card-head"><div class="card-title">Token TikTok</div></div>
+        <div class="field" style="margin-top:10px"><label class="label">Access token</label>
+        <input class="input" id="tt-token" placeholder="act.…" /></div>
+        <div class="hint" style="margin-top:8px">OAuth TikTok → scope video.upload → colle l'access_token ici.</div>
+        <div class="row end" style="margin-top:14px"><button class="btn btn-primary" id="tt-save">Enregistrer</button></div>`,
+        {
+          onMount(el, close) {
+            el.querySelector("#tt-save").onclick = async () => {
+              try {
+                await api("/api/accounts/tiktok", { method: "POST", body: { accessToken: el.querySelector("#tt-token").value } });
+                toast("TikTok connecté.", "ok");
+                close();
+                await ctx.refresh();
+                ctx.go("settings");
+                setTimeout(() => ctx.go("settings"), 120);
+              } catch (e) {
+                toast(e.message, "err");
+              }
+            };
+          },
+        });
+    });
+    const setBrowserMode = async (platform, enabled) => {
+      try {
+        await api("/api/accounts/browser", { method: "POST", body: { platform, enabled } });
+        toast(enabled ? "Mode navigateur activé." : "Mode navigateur désactivé.", "ok");
+        await reloadSettings();
+      } catch (e) {
+        toast(e.message, "err");
+      }
+    };
+    root.querySelector("#yt-browser")?.addEventListener("click", () => setBrowserMode("youtube", true));
+    root.querySelector("#yt-browser-off")?.addEventListener("click", () => setBrowserMode("youtube", false));
+    root.querySelector("#tt-browser")?.addEventListener("click", () => setBrowserMode("tiktok", true));
+    root.querySelector("#tt-browser-off")?.addEventListener("click", () => setBrowserMode("tiktok", false));
+
+    root.querySelector("#tt-off")?.addEventListener("click", async () => {
+      await api("/api/accounts/tiktok/disconnect", { method: "POST", body: {} });
+      await ctx.refresh();
+      ctx.go("settings");
+      setTimeout(() => ctx.go("settings"), 120);
+    });
+    root.querySelector("#ig-on")?.addEventListener("click", () => {
+      modal(`<div class="card-head"><div class="card-title">Profil Instagram</div></div>
+        <div class="field" style="margin-top:10px"><label class="label">@pseudo</label>
+        <input class="input" id="ig-user" value="${esc(s.accounts.instagram.username || "")}" /></div>
+        <div class="hint" style="margin-top:8px">Instagram ne permet pas d'upload sans URL publique : l'app prépare le fichier + la description, tu colles en 20 secondes.</div>
+        <div class="row end" style="margin-top:14px"><button class="btn btn-primary" id="ig-save">Enregistrer</button></div>`,
+        {
+          onMount(el, close) {
+            el.querySelector("#ig-save").onclick = async () => {
+              await api("/api/accounts/instagram", { method: "POST", body: { username: el.querySelector("#ig-user").value } });
+              close();
+              await ctx.refresh();
+              ctx.go("settings");
+              setTimeout(() => ctx.go("settings"), 120);
+            };
+          },
+        });
+    });
+    root.querySelector("#save-accounts").onclick = () =>
+      save({ analyze: { youtubeApiKey: root.querySelector("#ytkey").value } }, false);
+
+    const reloadSettings = async () => {
+      await ctx.refresh();
+      ctx.go("settings");
+      setTimeout(() => ctx.go("settings"), 120);
+    };
+    const askName = (title, initial, onOk) =>
+      modal(
+        `<div class="card-head"><div class="card-title">${esc(title)}</div></div>
+         <div class="field" style="margin-top:10px"><label class="label">Nom du compte</label>
+         <input class="input" id="cname" value="${esc(initial)}" /></div>
+         <div class="row end" style="margin-top:16px"><button class="btn" id="ccancel">Annuler</button><button class="btn btn-primary" id="cok">Valider</button></div>`,
+        {
+          onMount(el, close) {
+            const input = el.querySelector("#cname");
+            input.focus();
+            input.select();
+            el.querySelector("#ccancel").onclick = close;
+            el.querySelector("#cok").onclick = async () => {
+              const name = input.value.trim();
+              if (!name) return toast("Donne un nom au compte.", "err");
+              try {
+                await onOk(name);
+                close();
+              } catch (e) {
+                toast(e.message, "err");
+              }
+            };
+          },
+        }
+      );
+
+    root.querySelector("#new-compte")?.addEventListener("click", () => {
+      askName("Nouveau compte", "", async (name) => {
+        await api("/api/comptes", { method: "POST", body: { name } });
+        toast("Compte créé.", "ok");
+        await reloadSettings();
+      });
+    });
+    root.querySelectorAll("[data-sw]").forEach((b) => {
+      b.onclick = async () => {
+        try {
+          await api("/api/comptes/switch", { method: "POST", body: { id: b.dataset.sw } });
+          await reloadSettings();
+        } catch (e) {
+          toast(e.message, "err");
+        }
+      };
+    });
+    root.querySelectorAll("[data-ren]").forEach((b) => {
+      b.onclick = () => {
+        const c = (s.comptes || []).find((x) => x.id === b.dataset.ren);
+        askName("Renommer le compte", c?.name || "", async (name) => {
+          await api(`/api/comptes/${b.dataset.ren}/rename`, { method: "POST", body: { name } });
+          await reloadSettings();
+        });
+      };
+    });
+    root.querySelectorAll("[data-del]").forEach((b) => {
+      b.onclick = async () => {
+        try {
+          await api(`/api/comptes/${b.dataset.del}`, { method: "DELETE" });
+          await reloadSettings();
+        } catch (e) {
+          toast(e.message, "err");
+        }
+      };
+    });
+  },
+};

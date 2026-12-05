@@ -1,0 +1,395 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { STYLES, isStyleId } from "./styles";
+
+export const ROOT = join(import.meta.dir, "..");
+export const DATA_DIR = join(ROOT, "data");
+export const MEDIA_DIR = join(DATA_DIR, "media");
+export const MUSIC_DIR = join(DATA_DIR, "music");
+export const SFX_DIR = join(DATA_DIR, "sfx");
+const DB_FILE = join(DATA_DIR, "db.json");
+
+for (const dir of [DATA_DIR, MEDIA_DIR, MUSIC_DIR, SFX_DIR]) {
+  if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
+}
+
+export type Scene = {
+  narration: string;
+  text: string;
+  emoji: string;
+  mood: string;
+  audio?: string;
+  dur?: number;
+};
+
+export type VideoStatus = "draft" | "needs_render" | "rendering" | "ready" | "published" | "failed";
+
+export type Video = {
+  id: string;
+  title: string;
+  hook: string;
+  caption: string;
+  hashtags: string[];
+  styleId: string;
+  voiceId: string;
+  scenes: Scene[];
+  status: VideoStatus;
+  source: "ai" | "offline" | "manual";
+  createdAt: string;
+  updatedAt: string;
+  scheduledAt?: string;
+  publishedAt?: string;
+  platforms: string[];
+  durationMs?: number;
+  videoFile?: string;
+  audioFiles?: string[];
+  error?: string;
+  publishedUrls?: Record<string, string>;
+  stats?: PostStats;
+  /** Suite en plusieurs parties : la même histoire découpée (1/3, 2/3, 3/3). */
+  serie?: SerieInfo;
+};
+
+export type SerieInfo = {
+  /** Identifiant commun aux parties. */
+  id: string;
+  titre: string;
+  /** Numéro de cette partie (1, 2, 3…). */
+  partie: number;
+  /** Nombre total de parties prévues. */
+  total: number;
+};
+
+export type PostStats = {
+  views: number;
+  likes?: number;
+  comments?: number;
+  shares?: number;
+  followers?: number;
+  avgWatchMs?: number;
+  retention?: number;
+  fetchedAt?: string;
+};
+
+/** A normalised post row, from our own videos or from an imported CSV. */
+export type Post = {
+  id: string;
+  title: string;
+  platform: string;
+  at: string; // ISO date-time of publication
+  views: number;
+  likes?: number;
+  comments?: number;
+  shares?: number;
+  durationSec?: number;
+  styleId?: string;
+  videoId?: string;
+  origin: "app" | "import" | "sync";
+};
+
+export type Settings = {
+  channelName: string;
+  lang: string;
+  timezone: string;
+  llm: { provider: string; apiKey: string; model: string; ollamaUrl: string };
+  voice: {
+    provider: string;
+    voiceId: string;
+    speed: number;
+    elevenKey: string;
+    elevenVoice: string;
+    elevenModel?: string;
+  };
+  render: {
+    width: number;
+    height: number;
+    fps: number;
+    bitrate: number;
+    music: boolean;
+    musicFile?: string;
+    musicByStyle?: Record<string, string>;
+    /** Effets sonores sur les coupes et les moments forts. */
+    sfx: boolean;
+    sfxVolume?: number;
+  };
+  tweaks: { captions: boolean; character: boolean; progress: boolean };
+  autopilot: {
+    enabled: boolean;
+    videosPerDay: number;
+    hours: number[];
+    days: number[];
+    styleIds: string[];
+    autoPublish: boolean;
+    platforms: string[];
+  };
+  analyze: { youtubeApiKey: string };
+  setup: { voiceChosen: boolean };
+  publish: {
+    youtube: { enabled: boolean; clientId: string; clientSecret: string };
+    tiktok: { enabled: boolean };
+    instagram: { enabled: boolean };
+  };
+};
+
+export type Accounts = {
+  youtube?: {
+    accessToken?: string;
+    refreshToken?: string;
+    expiresAt?: number;
+    channelTitle?: string;
+    channelId?: string;
+    connectedAt?: string;
+    /** Publication depuis le navigateur (sans clé développeur). */
+    browserMode?: boolean;
+  };
+  tiktok?: { accessToken?: string; refreshToken?: string; openId?: string; connectedAt?: string; browserMode?: boolean };
+  instagram?: { username?: string; connectedAt?: string };
+};
+
+export type LogEntry = { at: string; level: "info" | "warn" | "error"; msg: string };
+
+/** Un compte = une identité de chaîne + ses connexions aux réseaux. */
+export type Compte = {
+  id: string;
+  name: string;
+  channelName: string;
+  accounts: Accounts;
+  createdAt: string;
+};
+
+export type DB = {
+  settings: Settings;
+  videos: Video[];
+  posts: Post[];
+  accounts: Accounts;
+  comptes: Compte[];
+  activeCompteId?: string;
+  logs: LogEntry[];
+  topicsUsed: string[];
+  /** Dernier plan de publication calculé (heures, niches, sujets). */
+  strategy?: import("./strategy").StrategyPlan;
+};
+
+export const DEFAULT_SETTINGS: Settings = {
+  channelName: "ma_chaine",
+  lang: "en",
+  timezone: "Europe/Paris",
+  llm: { provider: "free", apiKey: "", model: "", ollamaUrl: "http://127.0.0.1:11434" },
+  voice: {
+    provider: "eleven",
+    voiceId: "en-homme",
+    speed: 1.1,
+    elevenKey: "",
+    elevenVoice: "UgBBYS2sOqTuMpoF3BR0",
+    elevenModel: "eleven_flash_v2_5",
+  },
+  // pas de musique de fond par défaut : elle faisait « journal télévisé »
+  render: { width: 1080, height: 1920, fps: 30, bitrate: 8_000_000, music: false, sfx: true, sfxVolume: 0.45 },
+  tweaks: { captions: true, character: true, progress: true },
+  autopilot: {
+    enabled: false,
+    videosPerDay: 2,
+    hours: [9, 18],
+    days: [1, 2, 3, 4, 5, 6, 0],
+    styleIds: [STYLES[0].id],
+    autoPublish: true,
+    platforms: ["youtube"],
+  },
+  analyze: { youtubeApiKey: "" },
+  setup: { voiceChosen: false },
+  publish: {
+    youtube: { enabled: false, clientId: "", clientSecret: "" },
+    tiktok: { enabled: false },
+    instagram: { enabled: false },
+  },
+};
+
+const EMPTY: DB = {
+  settings: DEFAULT_SETTINGS,
+  videos: [],
+  posts: [],
+  accounts: {},
+  comptes: [],
+  logs: [],
+  topicsUsed: [],
+};
+
+function deepMerge<T>(base: T, patch: any): T {
+  if (Array.isArray(base)) return (Array.isArray(patch) ? patch : base) as T;
+  if (base && typeof base === "object" && patch && typeof patch === "object") {
+    const out: any = { ...base };
+    for (const k of Object.keys(patch)) {
+      out[k] = k in (base as any) ? deepMerge((base as any)[k], patch[k]) : patch[k];
+    }
+    return out;
+  }
+  return patch === undefined ? base : (patch as T);
+}
+
+let db: DB = load();
+
+function load(): DB {
+  if (!existsSync(DB_FILE)) return structuredClone(EMPTY);
+  try {
+    const raw = JSON.parse(readFileSync(DB_FILE, "utf8"));
+    const merged = deepMerge(structuredClone(EMPTY), raw);
+    if (!merged.videos) merged.videos = [];
+    if (!merged.posts) merged.posts = [];
+    // les identifiants de styles ont changé : on ne garde que ceux qui existent encore
+    const ids = (merged.settings.autopilot.styleIds || []).filter((id: string) => isStyleId(id));
+    merged.settings.autopilot.styleIds = ids.length ? ids : [STYLES[0].id];
+
+    // migration : un premier compte reprend la chaîne et les connexions existantes
+    if (!Array.isArray(merged.comptes) || !merged.comptes.length) {
+      const id = "c_" + Date.now().toString(36);
+      merged.comptes = [
+        {
+          id,
+          name: merged.settings.channelName || "Mon compte",
+          channelName: merged.settings.channelName || "ma_chaine",
+          accounts: merged.accounts || {},
+          createdAt: new Date().toISOString(),
+        },
+      ];
+      merged.activeCompteId = id;
+    }
+    if (!merged.activeCompteId || !merged.comptes.some((c: Compte) => c.id === merged.activeCompteId)) {
+      merged.activeCompteId = merged.comptes[0].id;
+    }
+    return merged;
+  } catch (e) {
+    console.error("db.json illisible, remise à zéro", e);
+    return structuredClone(EMPTY);
+  }
+}
+
+let saveTimer: any = null;
+export function save() {
+  if (saveTimer) return;
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    try {
+      writeFileSync(DB_FILE, JSON.stringify(db, null, 2), "utf8");
+    } catch (e) {
+      console.error("écriture db.json impossible", e);
+    }
+  }, 120);
+}
+
+export function getDB(): DB {
+  return db;
+}
+
+export function setSettings(patch: any) {
+  db.settings = deepMerge(db.settings, patch);
+  if (patch?.channelName) {
+    const c = activeCompte();
+    if (c) c.channelName = db.settings.channelName;
+  }
+  save();
+  return db.settings;
+}
+
+/* ---------------- comptes ---------------- */
+
+export function activeCompte(): Compte | undefined {
+  return db.comptes.find((c) => c.id === db.activeCompteId) || db.comptes[0];
+}
+
+/** Enregistre l'état courant (chaîne + connexions) dans le compte actif. */
+export function persistActiveCompte() {
+  const c = activeCompte();
+  if (!c) return;
+  c.channelName = db.settings.channelName;
+  c.accounts = structuredClone(db.accounts);
+}
+
+export function switchCompte(id: string): Compte | undefined {
+  const target = db.comptes.find((c) => c.id === id);
+  if (!target) return undefined;
+  persistActiveCompte();
+  db.activeCompteId = target.id;
+  db.accounts = structuredClone(target.accounts || {});
+  db.settings.channelName = target.channelName || target.name;
+  save();
+  return target;
+}
+
+export function addCompte(name: string): Compte {
+  persistActiveCompte();
+  const c: Compte = {
+    id: "c_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    name,
+    channelName: name.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "") || "ma_chaine",
+    accounts: {},
+    createdAt: new Date().toISOString(),
+  };
+  db.comptes.push(c);
+  switchCompte(c.id);
+  return c;
+}
+
+export function removeCompte(id: string): boolean {
+  if (db.comptes.length <= 1) return false;
+  const idx = db.comptes.findIndex((c) => c.id === id);
+  if (idx < 0) return false;
+  const wasActive = db.comptes[idx].id === db.activeCompteId;
+  db.comptes.splice(idx, 1);
+  if (wasActive) {
+    // ne pas réécrire le compte supprimé dans le suivant : on applique directement le nouveau
+    const next = db.comptes[0];
+    db.activeCompteId = next.id;
+    db.accounts = structuredClone(next.accounts || {});
+    db.settings.channelName = next.channelName || next.name;
+  }
+  save();
+  return true;
+}
+
+export function log(level: LogEntry["level"], msg: string) {
+  db.logs.unshift({ at: new Date().toISOString(), level, msg });
+  db.logs = db.logs.slice(0, 300);
+  save();
+  console.log(`[${level}] ${msg}`);
+}
+
+export function newId(prefix = ""): string {
+  return (
+    (prefix ? prefix + "_" : "") +
+    Date.now().toString(36) +
+    Math.random().toString(36).slice(2, 7)
+  );
+}
+
+export function addPost(p: Post) {
+  const existing = db.posts.findIndex((x) => x.id === p.id);
+  if (existing >= 0) db.posts[existing] = p;
+  else db.posts.push(p);
+  db.posts.sort((a, b) => a.at.localeCompare(b.at));
+  save();
+}
+
+export function syncPostsFromVideos() {
+  for (const v of db.videos) {
+    if (!v.publishedAt || !v.stats) continue;
+    const at = v.publishedAt;
+    const durationSec = v.durationMs ? Math.round(v.durationMs / 1000) : undefined;
+    for (const platform of v.platforms.length ? v.platforms : ["app"]) {
+      const id = `vid_${v.id}_${platform}`;
+      addPost({
+        id,
+        title: v.title,
+        platform,
+        at,
+        views: v.stats.views || 0,
+        likes: v.stats.likes,
+        comments: v.stats.comments,
+        shares: v.stats.shares,
+        durationSec,
+        styleId: v.styleId,
+        videoId: v.id,
+        origin: "app",
+      });
+    }
+  }
+}

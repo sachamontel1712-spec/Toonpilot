@@ -1,0 +1,595 @@
+import { existsSync } from "node:fs";
+import { join, normalize, sep } from "node:path";
+import type { Video } from "./db";
+import {
+  MEDIA_DIR,
+  MUSIC_DIR,
+  SFX_DIR,
+  ROOT,
+  addCompte,
+  getDB,
+  log,
+  persistActiveCompte,
+  removeCompte,
+  save,
+  setSettings,
+  switchCompte,
+  syncPostsFromVideos,
+} from "./db";
+import { STYLES, getStyle } from "./styles";
+import { generateScript, suggestTopicGroups, suggestTopics } from "./llm";
+import { AGENTS } from "./agents";
+import { VOICES, elevenUsage, getVoice, synthesize } from "./tts";
+import { topicGroupsFor, topicsFor } from "./topicsEn";
+import { importCsv, insights, syncYouTube } from "./insights";
+import { publishVideo, youtubeAuthUrl, youtubeExchange } from "./publish";
+import { createAutoVideo, startScheduler, synthesizeScenes, tick } from "./scheduler";
+import { applyStrategy, getStrategy } from "./strategy";
+
+const PORT = Number(process.env.AUTOTOONS_PORT) || Number(process.env.PORT) || 4399;
+const HOST = "127.0.0.1";
+const ORIGIN = `http://${HOST}:${PORT}`;
+const WEB_DIR = join(ROOT, "web");
+
+const MIME: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".mp3": "audio/mpeg",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
+  ".mjs": "text/javascript; charset=utf-8",
+};
+
+function mimeOf(path: string): string {
+  const i = path.lastIndexOf(".");
+  return MIME[path.slice(i).toLowerCase()] || "application/octet-stream";
+}
+
+async function serveFile(path: string): Promise<Response> {
+  const file = Bun.file(path);
+  if (!(await file.exists())) return new Response("Fichier introuvable", { status: 404 });
+  return new Response(file, { headers: { "Content-Type": mimeOf(path), "Cache-Control": "no-cache" } });
+}
+
+function json(data: unknown, status = 200) {
+  return Response.json(data as any, { status, headers: { "Cache-Control": "no-store" } });
+}
+function fail(message: string, status = 400) {
+  return json({ error: message }, status);
+}
+
+function publicAccounts() {
+  const db = getDB();
+  return {
+    youtube: {
+      connected: !!db.accounts.youtube?.refreshToken,
+      browser: !!db.accounts.youtube?.browserMode,
+      channel: db.accounts.youtube?.channelTitle || null,
+    },
+    tiktok: { connected: !!db.accounts.tiktok?.accessToken, browser: !!db.accounts.tiktok?.browserMode },
+    instagram: { connected: !!db.accounts.instagram?.username, username: db.accounts.instagram?.username || null },
+  };
+}
+
+function compteList() {
+  const db = getDB();
+  return db.comptes.map((c) => {
+    const a = c.id === db.activeCompteId ? db.accounts : c.accounts;
+    const connected = [
+      a.youtube?.refreshToken || a.youtube?.browserMode,
+      a.tiktok?.accessToken || a.tiktok?.browserMode,
+      a.instagram?.username,
+    ].filter(Boolean).length;
+    return { id: c.id, name: c.name, channelName: c.channelName, connected, active: c.id === db.activeCompteId };
+  });
+}
+
+function statePayload() {
+  const db = getDB();
+  const counts = {
+    total: db.videos.length,
+    ready: db.videos.filter((v) => v.status === "ready").length,
+    published: db.videos.filter((v) => v.status === "published").length,
+    queue: db.videos.filter((v) => v.status === "needs_render").length,
+    drafts: db.videos.filter((v) => v.status === "draft" || v.status === "failed").length,
+  };
+  const profiles = {
+    free: "IA gratuite (sans clé) — Pollinations",
+    gemini: "Google Gemini — clé gratuite (AI Studio)",
+    groq: "Groq — clé gratuite",
+    openrouter: "OpenRouter — modèles :free",
+    ollama: "Ollama — 100 % local, hors-ligne",
+    offline: "Hors-ligne (modèles de scripts intégrés)",
+  };
+  return {
+    settings: db.settings,
+    videos: db.videos,
+    // les sujets affichés suivent la langue choisie pour les vidéos
+    styles: STYLES.map((st) => ({
+      ...st,
+      topics: topicsFor(st, db.settings.lang),
+      topicGroups: topicGroupsFor(st, db.settings.lang),
+    })),
+    voices: VOICES,
+    accounts: publicAccounts(),
+    comptes: compteList(),
+    activeCompteId: db.activeCompteId,
+    counts,
+    profiles,
+    logs: db.logs.slice(0, 40),
+    topicsUsed: db.topicsUsed.length,
+    port: PORT,
+  };
+}
+
+async function api(req: Request, url: URL): Promise<Response> {
+  const db = getDB();
+  const p = url.pathname;
+  const method = req.method;
+
+  // ---------- état ----------
+  if (p === "/api/state" && method === "GET") return json(statePayload());
+  if (p === "/api/health") return json({ ok: true, port: PORT });
+
+  if (p === "/api/settings" && method === "PATCH") {
+    const patch = await req.json();
+    setSettings(patch);
+    return json({ settings: getDB().settings });
+  }
+
+  // ---------- studio : les 5 agents ----------
+  if (p === "/api/agents" && method === "GET") return json({ agents: AGENTS });
+
+  // ---------- styles / sujets ----------
+  if (p === "/api/topics" && method === "GET") {
+    const style = getStyle(url.searchParams.get("styleId") || "roblox");
+    // deux familles séparées : « chaque jour, sur la durée » et « dans ce monde / cette ville »
+    const lang = getDB().settings.lang;
+    const scoped = { ...style, topics: topicsFor(style, lang), topicGroups: topicGroupsFor(style, lang) };
+    const groups = suggestTopicGroups(scoped, getDB().topicsUsed, 6);
+    return json({ topics: groups.flatMap((g) => g.topics), groups });
+  }
+
+  // ---------- plan de publication ----------
+  if (p === "/api/strategy" && method === "GET") return json({ plan: getStrategy(db) });
+  if (p === "/api/strategy/apply" && method === "POST") {
+    const plan = applyStrategy(db);
+    return json({ plan, settings: getDB().settings });
+  }
+
+  // ---------- scripts ----------
+  if (p === "/api/script" && method === "POST") {
+    const body: any = await req.json();
+    const style = getStyle(body.styleId || "roblox");
+    const topic = String(body.topic || "").trim();
+    if (!topic) return fail("Donne un sujet (ou clique sur un sujet suggéré)");
+    const t0 = Date.now();
+    const script = await generateScript({
+      topic,
+      style,
+      lang: db.settings.lang,
+      llm: db.settings.llm,
+      // durée fixe : 1 min 30 par vidéo, quel que soit le client
+      targetSeconds: 90,
+      sceneCount: body.sceneCount ? Number(body.sceneCount) : undefined,
+      serie: body.serie
+        ? {
+            titre: String(body.serie.titre || topic),
+            partie: Math.max(1, Number(body.serie.partie) || 1),
+            total: Math.max(1, Number(body.serie.total) || 3),
+          }
+        : undefined,
+    });
+    log("info", `Script généré via ${script.provider} en ${((Date.now() - t0) / 1000).toFixed(1)}s : ${topic}`);
+    return json({ script, styleId: style.id, topic, ms: Date.now() - t0 });
+  }
+
+  // ---------- vidéos ----------
+  if (p === "/api/videos" && method === "GET") {
+    return json({ videos: db.videos });
+  }
+
+  if (p === "/api/videos" && method === "POST") {
+    const body: any = await req.json();
+    const style = getStyle(body.styleId || "roblox");
+    const now = new Date().toISOString();
+    const video: Video = {
+      id: "v_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      title: String(body.title || body.topic || "Nouvelle vidéo").slice(0, 120),
+      hook: String(body.hook || ""),
+      caption: String(body.caption || ""),
+      hashtags: Array.isArray(body.hashtags) ? body.hashtags : [],
+      styleId: style.id,
+      voiceId: body.voiceId || style.voice,
+      scenes: (body.scenes || []).map((s: any) => ({
+        narration: String(s.narration || "").trim(),
+        text: String(s.text || "").trim(),
+        emoji: String(s.emoji || style.emoji),
+        mood: String(s.mood || "neutral"),
+      })),
+      serie: body.serie
+        ? {
+            id: String(body.serie.id || "s_" + Date.now().toString(36)),
+            titre: String(body.serie.titre || body.title || "Série").slice(0, 90),
+            partie: Math.max(1, Number(body.serie.partie) || 1),
+            total: Math.max(1, Number(body.serie.total) || 3),
+          }
+        : undefined,
+      status: "draft",
+      source: body.source === "offline" ? "offline" : "ai",
+      createdAt: now,
+      updatedAt: now,
+      platforms: [],
+      scheduledAt: body.scheduledAt,
+    };
+    if (!video.scenes.length) return fail("Aucune scène");
+    db.videos.unshift(video);
+    save();
+    return json({ video });
+  }
+
+  const vMatch = p.match(/^\/api\/videos\/([\w-]+)(?:\/(voice|file|thumb|publish|render|duplicate|reset))?$/);
+  if (vMatch) {
+    const video = db.videos.find((v) => v.id === vMatch[1]);
+    if (!video) return fail("Vidéo introuvable", 404);
+    const action = vMatch[2];
+
+    if (!action && method === "GET") return json({ video });
+    if (!action && method === "PATCH") {
+      const body: any = await req.json();
+      const allowed = ["title", "hook", "caption", "hashtags", "scenes", "voiceId", "styleId", "scheduledAt", "status", "durationMs", "serie"];
+      for (const k of allowed) if (k in body) (video as any)[k] = body[k];
+      video.updatedAt = new Date().toISOString();
+      save();
+      return json({ video });
+    }
+    if (!action && method === "DELETE") {
+      db.videos = db.videos.filter((v) => v.id !== video.id);
+      save();
+      return json({ ok: true });
+    }
+    if (action === "duplicate" && method === "POST") {
+      const copy: Video = {
+        ...structuredClone(video),
+        id: "v_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        status: "draft",
+        publishedAt: undefined,
+        videoFile: undefined,
+        publishedUrls: {},
+        platforms: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      db.videos.unshift(copy);
+      save();
+      return json({ video: copy });
+    }
+    if (action === "reset" && method === "POST") {
+      video.status = "needs_render";
+      video.error = undefined;
+      save();
+      return json({ video });
+    }
+    if (action === "voice" && method === "POST") {
+      const res = await synthesizeScenes(video.id);
+      // la vidéo a sa voix : elle entre dans la file de montage, visible dans « À rendre »
+      if (video.status === "draft" || video.status === "failed") {
+        video.status = "needs_render";
+        video.error = undefined;
+        video.updatedAt = new Date().toISOString();
+        save();
+      }
+      return json({ ok: true, ...res, video });
+    }
+    if (action === "file" && method === "POST") {
+      const ext = (url.searchParams.get("ext") || "mp4").replace(/[^a-z0-9]/g, "");
+      const buf = await req.arrayBuffer();
+      if (buf.byteLength < 2000) return fail("Fichier vidéo trop petit");
+      const name = `${video.id}.${ext}`;
+      await Bun.write(join(MEDIA_DIR, name), buf);
+      video.videoFile = name;
+      const dur = Number(req.headers.get("x-duration-ms") || 0);
+      if (dur > 0) video.durationMs = dur;
+      video.status = "ready";
+      video.error = undefined;
+      video.updatedAt = new Date().toISOString();
+      save();
+      log("info", `Vidéo rendue : ${name} (${(buf.byteLength / 1048576).toFixed(1)} Mo)`);
+      return json({ ok: true, videoFile: name, size: buf.byteLength });
+    }
+    if (action === "thumb" && method === "POST") {
+      const buf = await req.arrayBuffer();
+      await Bun.write(join(MEDIA_DIR, `${video.id}.jpg`), buf);
+      // l'horodatage sert de version à l'URL de la couverture : sans lui, le
+      // navigateur gardait l'ancienne image en cache après une recomposition.
+      video.updatedAt = new Date().toISOString();
+      save();
+      return json({ ok: true, updatedAt: video.updatedAt });
+    }
+    if (action === "publish" && method === "POST") {
+      const body: any = await req.json().catch(() => ({}));
+      const platforms: string[] = body.platforms?.length ? body.platforms : ["youtube"];
+      if (!video.videoFile) return fail("Rends la vidéo avant de publier");
+      const results = await publishVideo(db, video, platforms);
+      if (results.some((r) => r.ok && !r.assisted)) syncPostsFromVideos();
+      return json({ results, video });
+    }
+  }
+
+  // ---------- file de rendu ----------
+  if (p === "/api/queue" && method === "GET") {
+    const queue = db.videos.filter((v) => v.status === "needs_render");
+    return json({ queue });
+  }
+
+  // ---------- voix ----------
+  if (p === "/api/voices/preview" && method === "POST") {
+    const body: any = await req.json();
+    // l'extrait d'essai parle la langue de la voix : français pour une voix
+    // française, anglais pour une voix anglaise.
+    const vLang = getVoice(String(body.voiceId || "")).tl;
+    const sample =
+      vLang === "en"
+        ? "This is the voice of your channel. It can tell a whole story in under a minute."
+        : "Voici la voix de ta chaîne. Elle peut raconter toute une histoire en moins d'une minute.";
+    const text = String(body.text || sample).slice(0, 300);
+    const audio = await synthesize(text, db.settings, body.voiceId, { noFallback: true });
+    return new Response(audio, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store" } });
+  }
+
+  // ---------- analytics ----------
+  if (p === "/api/analytics/insights" && method === "GET") {
+    syncPostsFromVideos();
+    return json({ insights: insights(db), posts: db.posts.length });
+  }
+  if (p === "/api/analytics/import" && method === "POST") {
+    const body: any = await req.json();
+    const csv = String(body.csv || "");
+    if (!csv.trim()) return fail("CSV vide");
+    const res = importCsv(csv, String(body.platform || "import"));
+    return json({ ok: true, ...res, insights: insights(getDB()) });
+  }
+  if (p === "/api/analytics/sync" && method === "POST") {
+    const res = await syncYouTube(db.settings.analyze.youtubeApiKey, db.settings.channelName || "ma_chaine");
+    syncPostsFromVideos();
+    return json({ ok: true, ...res });
+  }
+  if (p === "/api/analytics/reset" && method === "POST") {
+    db.posts = [];
+    save();
+    return json({ ok: true });
+  }
+
+  // ---------- comptes ----------
+  if (p === "/api/accounts/youtube/connect" && method === "GET") {
+    const redirect = `${ORIGIN}/api/auth/youtube/callback`;
+    return json({ url: youtubeAuthUrl(db, redirect), redirect });
+  }
+  if (p === "/api/auth/youtube/callback" && method === "GET") {
+    const code = url.searchParams.get("code");
+    const error = url.searchParams.get("error");
+    const redirect = `${ORIGIN}/api/auth/youtube/callback`;
+    if (error) return new Response(page("Connexion refusée", error), { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    if (!code) return new Response(page("Code manquant", "Aucun code Google reçu."), { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    try {
+      const acc = await youtubeExchange(db, code, redirect);
+      persistActiveCompte();
+      log("info", `YouTube connecté : ${acc.channelTitle || ""}`);
+      return new Response(page("YouTube connecté ✅", `Chaîne : ${acc.channelTitle || "OK"} — tu peux fermer cet onglet et revenir à l'app.`), {
+        headers: { "Content-Type": "text/html; charset=utf-8" },
+      });
+    } catch (e: any) {
+      return new Response(page("Échec", e.message), { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    }
+  }
+  // ---------- comptes ----------
+  if (p === "/api/comptes" && method === "GET") return json({ comptes: compteList() });
+  if (p === "/api/comptes" && method === "POST") {
+    const body: any = await req.json();
+    const name = String(body.name || "").trim();
+    if (!name) return fail("Donne un nom au compte");
+    const compte = addCompte(name.slice(0, 40));
+    log("info", `Compte ajouté : ${compte.name}`);
+    return json({ compte, comptes: compteList(), settings: getDB().settings, accounts: publicAccounts() });
+  }
+  if (p === "/api/comptes/switch" && method === "POST") {
+    const body: any = await req.json();
+    const compte = switchCompte(String(body.id || ""));
+    if (!compte) return fail("Compte introuvable", 404);
+    log("info", `Compte actif : ${compte.name}`);
+    return json({ compte, comptes: compteList(), settings: getDB().settings, accounts: publicAccounts() });
+  }
+  const cMatch = p.match(/^\/api\/comptes\/([\w-]+)(?:\/(rename))?$/);
+  if (cMatch) {
+    const compte = db.comptes.find((c) => c.id === cMatch[1]);
+    if (!compte) return fail("Compte introuvable", 404);
+    if (cMatch[2] === "rename" && method === "POST") {
+      const body: any = await req.json();
+      const name = String(body.name || "").trim();
+      if (!name) return fail("Nom vide");
+      compte.name = name.slice(0, 40);
+      save();
+      return json({ compte, comptes: compteList() });
+    }
+    if (!cMatch[2] && method === "DELETE") {
+      if (!removeCompte(compte.id)) return fail("Garde au moins un compte");
+      return json({ ok: true, comptes: compteList(), settings: getDB().settings, accounts: publicAccounts() });
+    }
+  }
+
+  if (p === "/api/accounts/browser" && method === "POST") {
+    const body: any = await req.json();
+    const platform = String(body.platform || "");
+    if (!["youtube", "tiktok", "instagram"].includes(platform)) return fail("Plateforme inconnue");
+    const enabled = !!body.enabled;
+    const current: any = (db.accounts as any)[platform] || {};
+    if (enabled) {
+      (db.accounts as any)[platform] = { ...current, browserMode: true, connectedAt: new Date().toISOString() };
+      log("info", `Mode navigateur activé pour ${platform}`);
+    } else if (current.accessToken || current.refreshToken || current.username) {
+      (db.accounts as any)[platform] = { ...current, browserMode: false };
+    } else {
+      delete (db.accounts as any)[platform];
+    }
+    persistActiveCompte();
+    save();
+    return json({ ok: true, accounts: publicAccounts() });
+  }
+
+  if (p === "/api/accounts/tiktok" && method === "POST") {
+    const body: any = await req.json();
+    const token = String(body.accessToken || "").trim();
+    if (!token) return fail("Token vide");
+    db.accounts.tiktok = { accessToken: token, connectedAt: new Date().toISOString() };
+    db.settings.publish.tiktok.enabled = true;
+    persistActiveCompte();
+    save();
+    log("info", "TikTok connecté (token)");
+    return json({ ok: true, accounts: publicAccounts() });
+  }
+  if (p === "/api/accounts/instagram" && method === "POST") {
+    const body: any = await req.json();
+    db.accounts.instagram = { username: String(body.username || ""), connectedAt: new Date().toISOString() };
+    persistActiveCompte();
+    save();
+    return json({ ok: true, accounts: publicAccounts() });
+  }
+  if (p.startsWith("/api/accounts/") && p.endsWith("/disconnect") && method === "POST") {
+    const platform = p.split("/")[3];
+    if (platform === "youtube") {
+      delete db.accounts.youtube;
+      db.settings.publish.youtube.enabled = false;
+    }
+    if (platform === "tiktok") {
+      delete db.accounts.tiktok;
+      db.settings.publish.tiktok.enabled = false;
+    }
+    if (platform === "instagram") delete db.accounts.instagram;
+    persistActiveCompte();
+    save();
+    return json({ ok: true, accounts: publicAccounts() });
+  }
+
+  // ---------- autopilote ----------
+  if (p === "/api/autopilot/run" && method === "POST") {
+    const body: any = await req.json().catch(() => ({}));
+    const video = await createAutoVideo({ styleId: body.styleId, topic: body.topic, scheduledAt: new Date() });
+    return json({ video });
+  }
+  if (p === "/api/autopilot/tick" && method === "POST") {
+    await tick();
+    return json({ ok: true });
+  }
+
+  // ---------- divers ----------
+  if (p === "/api/music" && method === "GET") {
+    const files = [...new Bun.Glob("*.mp3").scanSync({ cwd: MUSIC_DIR })];
+    return json({ tracks: files.map((f) => `/music/${f}`) });
+  }
+  if (p === "/api/sfx" && method === "GET") {
+    const files = [...new Bun.Glob("*.mp3").scanSync({ cwd: SFX_DIR })];
+    return json({ effects: files.map((f) => f.replace(/\.mp3$/i, "")) });
+  }
+  if (p === "/api/voices/eleven-usage" && method === "GET") {
+    try {
+      const key = getDB().settings.voice.elevenKey;
+      if (!key) return fail("Ajoute ta clé ElevenLabs dans Voix.");
+      return json(await elevenUsage(key));
+    } catch (e: any) {
+      return fail(e.message);
+    }
+  }
+  if (p === "/api/open-folder" && method === "POST") {
+    const body: any = await req.json().catch(() => ({}));
+    const target = body.which === "music" ? MUSIC_DIR : body.which === "sfx" ? SFX_DIR : MEDIA_DIR;
+    try {
+      const cmd = process.platform === "win32" ? ["explorer", target] : ["open", target];
+      Bun.spawn(cmd, { stdout: "ignore", stderr: "ignore" });
+      return json({ ok: true, path: target });
+    } catch (e: any) {
+      return fail(e.message);
+    }
+  }
+  if (p === "/api/logs" && method === "GET") return json({ logs: db.logs });
+  if (p === "/api/logs" && method === "DELETE") {
+    db.logs = [];
+    save();
+    return json({ ok: true });
+  }
+  if (p === "/api/system/prompt" && method === "POST") {
+    const body: any = await req.json();
+    return json({ prompt: buildPrompt(body.topic || "test", getStyle(body.styleId), db.settings.lang, 5) });
+  }
+
+  return fail("Route inconnue : " + p, 404);
+}
+
+function page(title: string, msg: string): string {
+  return `<!doctype html><html lang="fr"><meta charset="utf-8"><title>${title}</title>
+  <body style="font-family:system-ui;background:#0b0b12;color:#f5f5ff;display:grid;place-items:center;height:100vh;margin:0">
+  <div style="text-align:center;max-width:520px;padding:32px">
+  <h1 style="font-size:22px;margin:0 0 12px">${title}</h1>
+  <p style="opacity:.75;line-height:1.6">${msg}</p>
+  <p style="margin-top:24px"><a href="/" style="color:#8b7dff">Retour à l'application</a></p>
+  </div></body></html>`;
+}
+
+async function serveStatic(pathname: string): Promise<Response> {
+  let rel = decodeURIComponent(pathname);
+  if (rel === "/" || rel === "") rel = "/index.html";
+  const full = normalize(join(WEB_DIR, rel));
+  if (!full.startsWith(WEB_DIR + sep) && full !== join(WEB_DIR, "index.html")) {
+    return new Response("Interdit", { status: 403 });
+  }
+  let res = await serveFile(full);
+  if (res.status === 404) res = await serveFile(join(WEB_DIR, "index.html"));
+  return res;
+}
+
+Bun.serve({
+  port: PORT,
+  hostname: HOST,
+  idleTimeout: 255,
+  maxRequestBodySize: 512 * 1024 * 1024,
+  async fetch(req) {
+    const url = new URL(req.url);
+    const p = url.pathname;
+    try {
+      if (p.startsWith("/api/")) return await api(req, url);
+      if (p.startsWith("/media/")) {
+        const name = decodeURIComponent(p.slice(7));
+        const full = normalize(join(MEDIA_DIR, name));
+        if (!full.startsWith(MEDIA_DIR)) return new Response("Interdit", { status: 403 });
+        return serveFile(full);
+      }
+      if (p.startsWith("/music/")) {
+        const name = decodeURIComponent(p.slice(7));
+        const full = normalize(join(MUSIC_DIR, name));
+        if (!full.startsWith(MUSIC_DIR)) return new Response("Interdit", { status: 403 });
+        return serveFile(full);
+      }
+      if (p.startsWith("/sfx/")) {
+        const name = decodeURIComponent(p.slice(5));
+        const full = normalize(join(SFX_DIR, name));
+        if (!full.startsWith(SFX_DIR)) return new Response("Interdit", { status: 403 });
+        return serveFile(full);
+      }
+      return serveStatic(p);
+    } catch (e: any) {
+      console.error("Erreur requête", p, e);
+      return fail(e?.message || "Erreur serveur", 500);
+    }
+  },
+});
+
+startScheduler();
+console.log(`\n  Autotoons — http://${HOST}:${PORT}\n`);
