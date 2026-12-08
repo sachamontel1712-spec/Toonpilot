@@ -641,13 +641,15 @@ function poseCharacter(c, o) {
   const open = mood === "shock" ? 0.85 : clamp(talk * 1.15);
   c.mouthCurve.visible = open < 0.22;
   c.mouthOpen.visible = open > 0.05;
-  c.mouthOpen.scale.y = Math.max(0.001, 0.3 + open * 1.15);
-  c.mouthOpen.scale.x = 1 + open * 0.1;
+  // le choc ouvre un vrai « O » rond ; une réplique ouvre un ovale haut
+  c.mouthOpen.scale.y = Math.max(0.001, mood === "shock" ? 1.05 : 0.3 + open * 1.15);
+  c.mouthOpen.scale.x = mood === "shock" ? 0.74 : 1 + open * 0.1;
   c.teeth.visible = open > 0.28;
   c.teeth.position.y = 0.05 - open * 0.05;
 
-  // joues roses quand il sourit
-  const blush = mood === "happy" ? 1 : 0.001;
+  // joues : franchement roses quand il sourit, toujours un peu colorées sinon
+  // (un visage tout plat ne se lit pas à 60 % de la hauteur de l'image)
+  const blush = mood === "happy" ? 1 : mood === "shock" ? 0.72 : mood === "angry" ? 0.6 : 0.44;
   c.blushL.scale.setScalar(blush);
   c.blushR.scale.setScalar(blush);
 
@@ -663,9 +665,13 @@ function poseCharacter(c, o) {
   c.pupilR.scale.set(mood === "shock" ? 1.3 : 1, ey);
 
   // sourcils : haussés sur un choc, froncés en colère, affaissés triste
+  // les sourcils montent sur chaque syllabe d'une réplique : le visage vit
   const browY = mood === "shock" ? 0.4 : mood === "angry" ? 0.24 : mood === "happy" ? 0.31 : 0.3;
-  c.browL.position.y = browY + (mood === "think" ? 0.07 : 0);
-  c.browR.position.y = browY - (mood === "think" ? 0.03 : 0);
+  const browTalk = talk * 0.045 * Math.sin(t * 7.3);
+  c.browL.position.y = browY + (mood === "think" ? 0.07 : 0) + browTalk;
+  c.browR.position.y = browY - (mood === "think" ? 0.03 : 0) + browTalk * 0.7;
+  c.browL.position.x = -0.27 - (mood === "shock" ? 0.03 : 0);
+  c.browR.position.x = 0.27 + (mood === "shock" ? 0.03 : 0);
   const tilt = mood === "angry" ? 0.22 : mood === "sad" ? -0.2 : mood === "think" ? 0.05 : 0;
   c.browL.rotation.z = -tilt;
   c.browR.rotation.z = tilt;
@@ -1847,14 +1853,15 @@ function buildShop(pal) {
   const wall = MAT(shade(pal.bg2, 0.6));
   const metal = MAT(0xc9ced6);
   const col = [0xe04a3a, 0x3f8fd6, 0xf0b429, 0x3fb06a, 0x8a5bd6, 0xe85a9a, 0xf07a2a, 0x2fc9c0];
-  g.add(box(18, 0.3, 18, MAT(0xdfe3e8), 0, -0.15, 0));
+  // sol et murs un peu plus soutenus : le magasin ne vire plus au blanc
+  g.add(box(18, 0.3, 18, MAT(0xc2c9d3), 0, -0.15, 0));
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
   g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
   // trois rayonnages derrière le personnage
   for (let s = 0; s < 3; s++) {
     const x = -5.2 + s * 5.2;
-    g.add(box(4.4, 4.4, 0.5, metal, x, 2.2, -5.6));
+    g.add(box(4.4, 4.4, 0.5, MAT(0x9aa3b0), x, 2.2, -5.6));
     for (let r = 0; r < 4; r++) {
       g.add(box(4.3, 0.08, 0.6, MAT(0x9aa0a8), x, 0.7 + r * 0.95, -5.6));
       for (let i = 0; i < 7; i++) g.add(box(0.34, 0.42, 0.3, MAT(col[(i + r + s) % col.length]), x - 1.8 + i * 0.58, 0.95 + r * 0.95, -5.62));
@@ -2118,6 +2125,306 @@ function buildShopFront(pal, variant = 0, theme = {}) {
   return buildStreet(pal, variant, { ...theme, shopfront: true });
 }
 
+/* ======================================================================
+   Le monde unique de l'histoire : UNE ville dense, filmée sous plusieurs
+   angles, au lieu d'un décor différent toutes les deux secondes. Montagnes
+   au fond, ciel peint, palmiers, maisons, rue, terrain, bâtiment-clé et
+   panneaux lisibles.
+   ====================================================================== */
+
+/** Panneau peint : le texte est une texture, donc lisible à l'écran. */
+function signTexture(text, bg = "#f7c531", fg = "#2a1a08") {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 128;
+  const g = c.getContext("2d");
+  g.fillStyle = bg;
+  g.fillRect(0, 0, 512, 128);
+  g.strokeStyle = "rgba(0,0,0,0.32)";
+  g.lineWidth = 9;
+  g.strokeRect(5, 5, 502, 118);
+  g.fillStyle = fg;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  let size = 68;
+  g.font = `900 ${size}px "Arial Black",Arial,sans-serif`;
+  while (g.measureText(text).width > 470 && size > 26) {
+    size -= 2;
+    g.font = `900 ${size}px "Arial Black",Arial,sans-serif`;
+  }
+  g.fillText(text, 256, 66);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+function signMesh(text, w, h, opts = {}) {
+  const mat = new THREE.MeshBasicMaterial({ map: signTexture(text, opts.bg, opts.fg) });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  m.userData.signMat = mat;
+  return m;
+}
+
+function buildWorld(pal, variant = 0, theme = {}) {
+  const g = new THREE.Group();
+  const metal = MAT(0x9aa0a8);
+  const gold = MAT(0xe8c24a);
+  const nightMats = [];
+  const garlands = [];
+  const lampGlobes = [];
+  const signMats = [];
+
+  /* ---------------- terrain, collines, montagnes ---------------- */
+  g.add(box(180, 0.2, 200, MAT(0x49ad3a), 0, -0.14, -24));
+  for (const [x, z, sx, sy, sz, col] of [
+    [-36, -48, 30, 7, 18, 0x4f9b3d],
+    [34, -54, 34, 9, 20, 0x45933a],
+    [-8, -70, 40, 12, 24, 0x3f8a3a],
+  ]) {
+    const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), MAT(col));
+    hill.position.set(x, -1.5, z);
+    hill.scale.set(sx, sy, sz);
+    g.add(hill);
+  }
+  // montagnes : cônes irréguliers, chapeau de neige sur les plus hautes
+  for (let i = 0; i < 7; i++) {
+    const x = -84 + i * 28 + rnd(i + 3) * 10;
+    const h = 20 + rnd(i * 2 + 1) * 16;
+    const r = 13 + rnd(i * 5) * 7;
+    const z = -86 - rnd(i) * 14;
+    const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), MAT(i % 2 ? 0x6b8a9e : 0x5f7f92));
+    m.position.set(x, h / 2 - 1, z);
+    g.add(m);
+    const snow = new THREE.Mesh(new THREE.ConeGeometry(r * 0.32, h * 0.28, 7), MAT(0xf2f8ff));
+    snow.position.set(x, h - 1 - h * 0.13, z);
+    g.add(snow);
+  }
+
+  /* ---------------- la rue, les trottoirs, la place ---------------- */
+  const road = MAT(0x3b3e46);
+  g.add(box(8.4, 0.18, 130, road, 0, -0.02, -38));
+  for (const sx of [-1, 1]) {
+    g.add(box(3.6, 0.28, 130, MAT(0xe6e1d4), sx * 6.6, 0.05, -38));
+    g.add(box(0.42, 0.34, 130, MAT(0xcfc9ba), sx * 4.75, 0.06, -38));
+  }
+  for (let i = -18; i < 14; i++) g.add(box(0.24, 0.03, 2.6, MAT(0xf2cf3a), 0, 0.1, i * 3.4));
+  for (let i = 0; i < 7; i++) g.add(box(7.6, 0.03, 0.5, MAT(0xf4f4f4), 0, 0.11, 3.0 + i * 0.98));
+  // place dallée devant la caméra : c'est le premier plan des plans larges
+  g.add(box(30, 0.22, 13, MAT(0xd9cdb8), 0, 0.02, 10.4));
+  for (let i = -3; i <= 3; i++) g.add(box(30, 0.02, 0.07, MAT(0xc4b7a2), 0, 0.14, 5.4 + i * 1.7));
+  for (let i = -4; i <= 4; i++) g.add(box(0.07, 0.02, 13, MAT(0xc4b7a2), i * 3.4, 0.14, 10.4));
+
+  /* ---------------- les maisons, des deux côtés ---------------- */
+  const WALLS = [0xb85a4a, 0xd6a84a, 0x6f9a6a, 0x9aa7b8, 0xb87a9a, 0xe0c46a];
+  const ROOFS = [0x7d3a3a, 0x8a5a2a, 0x3f6a3f, 0x4a5464, 0x7a4a6a, 0x8a6a2a];
+  const SHOP_SIGNS = ["BOULANGERIE", "PIZZA", "CAFÉ", "FLEURS", "ÉPICERIE", "HÔTEL"];
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 6; i++) {
+      const z = 0.5 - i * 6.4;
+      const x = side * (10.2 + rnd(i + side * 5) * 1.4);
+      const w = 5.2 + rnd(i * 3 + side) * 1.4;
+      const h = 5.2 + rnd(i * 7 + side * 2) * 4.4;
+      const wall = WALLS[(i + variant + (side > 0 ? 2 : 0)) % WALLS.length];
+      const roof = ROOFS[(i + variant + 1) % ROOFS.length];
+      g.add(box(w, h, 5.6, MAT(wall), x, h / 2, z));
+      g.add(box(w * 1.09, 0.36, 5.9, MAT(roof), x, h + 0.18, z));
+      g.add(box(w * 1.06, 0.14, 5.75, MAT(shade(roof, 0.12)), x, h + 0.43, z));
+      // fenêtres : elles s'allument le soir
+      const rows = h > 7.4 ? 3 : 2;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < 2; c++) {
+          const wy = 1.7 + r * 1.95;
+          if (wy > h - 1.1) continue;
+          const wx = x - w * 0.22 + c * w * 0.44;
+          const wm = new THREE.MeshPhongMaterial({
+            color: 0x9fd0e8, emissive: 0xffcf7a, emissiveIntensity: 0, specular: 0xffffff, shininess: 140,
+          });
+          const pane = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.15, 0.1), wm);
+          pane.position.set(wx, wy, z + 2.86);
+          g.add(pane);
+          nightMats.push({ mat: wm, day: new THREE.Color(0x9fd0e8), night: new THREE.Color(0xffd98a) });
+          g.add(box(1.16, 0.1, 0.08, MAT(0xf4f1e8), wx, wy + 0.6, z + 2.9));
+          g.add(box(1.16, 0.1, 0.08, MAT(0xf4f1e8), wx, wy - 0.6, z + 2.9));
+          g.add(box(0.1, 1.2, 0.08, MAT(0xf4f1e8), wx - 0.53, wy, z + 2.9));
+          g.add(box(0.1, 1.2, 0.08, MAT(0xf4f1e8), wx + 0.53, wy, z + 2.9));
+          // rebord et volets
+          g.add(box(1.28, 0.14, 0.24, MAT(0x7a5a3a), wx, wy - 0.68, z + 2.92));
+        }
+      }
+      // porte, auvent rayé, perron
+      g.add(box(1.25, 2.35, 0.14, MAT(0x5a4230), x + w * 0.27, 1.17, z + 2.88));
+      for (let k = 0; k < 5; k++) {
+        g.add(box(w * 0.16, 0.1, 1.5, MAT(k % 2 ? 0xf4f2ec : 0xd94a3d), x - w * 0.32 + k * w * 0.16, 3.05, z + 3.15));
+      }
+      g.add(box(1.8, 0.18, 1.0, MAT(0xb0a796), x + w * 0.27, 0.1, z + 3.35));
+      // enseigne peinte sur la façade : le texte se lit à l'image
+      if (i % 2 === 0) {
+        const sign = signMesh(SHOP_SIGNS[(i + variant) % SHOP_SIGNS.length], 3.4, 0.85, {
+          bg: ["#f7c531", "#e8553f", "#2f9e6a"][i % 3],
+          fg: i % 3 === 1 ? "#fff8e0" : "#2a1a08",
+        });
+        sign.position.set(x, 4.3, z + 2.95);
+        g.add(sign);
+        signMats.push({ mat: sign.material, c: 0xffffff });
+        // potence + lanterne d'enseigne
+        g.add(box(0.12, 0.12, 0.9, MAT(0x2a2a30), x - 1.3, 4.9, z + 3.3));
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0x444444 }));
+        bulb.position.set(x - 1.3, 4.78, z + 3.7);
+        g.add(bulb);
+        lampGlobes.push({ mat: bulb.material, c: 0xffe0a0 });
+      }
+    }
+  }
+
+  /* ---------------- bâtiment-clé au bout de la rue ---------------- */
+  const keyName = theme.school ? "ÉCOLE" : theme.rich ? "HÔTEL DE VILLE" : "MAIRIE";
+  g.add(box(19, 10.5, 7.5, MAT(0xf0e6d2), 0, 5.25, -40));
+  g.add(box(20, 0.7, 8.1, MAT(0xd8c9a8), 0, 10.7, -40));
+  // fronton triangulaire (prisme à trois faces)
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.001, 10.2, 2.8, 3), MAT(0xe6d6b8));
+  ped.rotation.y = Math.PI / 2;
+  ped.position.set(0, 12.3, -40);
+  g.add(ped);
+  const keySign = signMesh(keyName, 10, 2.3, { bg: "#2f5fae", fg: "#f8f2e2" });
+  keySign.position.set(0, 8.0, -36.2);
+  g.add(keySign);
+  for (let i = 0; i < 6; i++) g.add(box(0.62, 6.4, 0.62, MAT(0xf8f0dc), -7.5 + i * 3, 2.7, -36.1));
+  g.add(box(3.6, 3.2, 0.24, MAT(0x2f5fae), 0, 1.6, -36.0));
+  for (let i = 0; i < 3; i++) g.add(box(9 + i * 1.2, 0.24, 1.2, MAT(0xd8d0c4), 0, 0.12 + i * 0.22, -35.2 + i * 0.5));
+  // horloge et drapeaux : le bâtiment se reconnaît de loin
+  const clock = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.16, 20), MAT(0xf8f4ea));
+  clock.rotation.x = Math.PI / 2;
+  clock.position.set(0, 12.1, -37.6);
+  g.add(clock);
+  g.add(box(0.09, 0.62, 0.05, MAT(0x1a1622), 0, 12.0, -37.5));
+  g.add(box(0.55, 0.09, 0.05, MAT(0x1a1622), 0.2, 12.15, -37.5));
+  for (const s of [-1, 1]) {
+    g.add(box(0.1, 4.2, 0.1, MAT(0xf2f2f2), s * 8.6, 9.4, -38.5));
+    g.add(box(0.06, 1.5, 2.2, MAT(s < 0 ? 0x2f5fae : 0xd94a3d), s * 8.6, 10.4, -39.6));
+  }
+
+  /* ---------------- palmiers ---------------- */
+  function palm(x, z, s = 1) {
+    const p = new THREE.Group();
+    p.position.set(x, 0, z);
+    for (let i = 0; i < 6; i++) {
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.24 - i * 0.014, 0.28 - i * 0.014, 1.15, 10), MAT(0x8a6a3e));
+      seg.position.set(Math.sin(i * 0.55) * 0.22, 0.57 + i * 1.06, 0);
+      seg.rotation.z = 0.06;
+      p.add(seg);
+    }
+    const top = new THREE.Group();
+    top.position.set(Math.sin(2.75) * 0.22, 6.5, 0);
+    p.add(top);
+    for (let k = 0; k < 9; k++) {
+      const arm = new THREE.Group();
+      arm.rotation.y = (k / 9) * Math.PI * 2;
+      const leaf = box(0.5, 0.14, 2.9, MAT(k % 2 ? 0x2f9e3f : 0x46c052), 0, 0, 1.4);
+      leaf.rotation.x = -0.3 - (k % 3) * 0.06;
+      arm.add(leaf);
+      top.add(arm);
+    }
+    for (let k = 0; k < 3; k++) {
+      const coco = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), MAT(0x7a5a2a));
+      coco.position.set(Math.cos(k * 2.1) * 0.4, -0.22, Math.sin(k * 2.1) * 0.4);
+      top.add(coco);
+    }
+    p.scale.setScalar(s);
+    return p;
+  }
+  let pi = 0;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      g.add(palm(side * (5.8 + (i % 2) * 0.5), 1.5 - i * 7.5, 0.95 + rnd(pi++) * 0.25));
+    }
+  }
+
+  /* ---------------- mobilier de rue ---------------- */
+  for (let z = 4; z >= -30; z -= 5.5) {
+    for (const sx of [-1, 1]) {
+      g.add(box(0.14, 4.6, 0.14, metal, sx * 5.1, 2.3, z));
+      g.add(box(0.52, 0.14, 0.52, metal, sx * 5.1, 4.66, z));
+      const globe = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      globe.position.set(sx * 5.1, 4.84, z);
+      g.add(globe);
+      lampGlobes.push({ mat: globe.material, c: 0xfff0c0 });
+    }
+  }
+  // bancs, poubelles, bacs à plantes, borne à incendie
+  for (const [x, z] of [[-5.4, -2.4], [5.4, -12.4], [-5.4, -22.4]]) {
+    g.add(box(1.5, 0.12, 0.5, MAT(0x8a5a34), x, 0.58, z));
+    g.add(box(1.5, 0.5, 0.1, MAT(0x8a5a34), x, 0.86, z - 0.22));
+    for (const d of [-0.55, 0.55]) g.add(box(0.12, 0.56, 0.4, metal, x + d, 0.28, z));
+  }
+  for (const [x, z] of [[5.6, 4.2], [-5.6, -16.4], [5.6, -26.4]]) {
+    g.add(box(0.44, 0.78, 0.44, MAT(0x2f6b4a), x, 0.39, z));
+    g.add(box(0.52, 0.08, 0.52, MAT(0x24513a), x, 0.82, z));
+  }
+  for (const [x, z, s] of [[-3.4, 6.6, 1], [3.4, 6.6, 1], [-3.9, 12.6, 1.15], [3.9, 12.6, 1.15]]) {
+    g.add(box(0.8 * s, 0.5 * s, 0.8 * s, MAT(0xc4633a), x, 0.25 * s, z));
+    for (let k = 0; k < 4; k++) {
+      const lf = box(0.55 * s, 0.34 * s, 0.55 * s, MAT(0x2f9e3f), x + (k % 2 ? 0.16 : -0.16) * s, 0.55 * s + k * 0.18 * s, z + (k > 1 ? 0.12 : -0.12) * s);
+      lf.rotation.y = k * 0.7;
+      g.add(lf);
+    }
+  }
+  g.add(box(0.5, 0.9, 0.5, MAT(0xd4382c), -4.6, 0.45, 2.2));
+  g.add(box(0.6, 0.16, 0.6, MAT(0xb02a20), -4.6, 0.92, 2.2));
+
+  /* ---------------- étals de marché : le premier plan est habité ---------------- */
+  for (const sx of [-1, 1]) {
+    const st = new THREE.Group();
+    st.position.set(sx * 7.0, 0, 5.2);
+    st.add(box(3.4, 1.0, 1.7, MAT(0x8a5a34), 0, 0.5, 0));
+    for (let k = 0; k < 4; k++) st.add(box(0.86, 0.12, 1.8, MAT(k % 2 ? 0xf6f2e8 : 0xd94a3d), -1.28 + k * 0.85, 1.06, 0));
+    for (const s2 of [-1, 1]) st.add(box(0.1, 2.5, 0.1, metal, s2 * 1.55, 1.25, 0.75));
+    st.add(box(3.5, 0.16, 2.0, MAT(0x2f8f5a), 0, 2.5, 0));
+    for (let k = 0; k < 12; k++) {
+      const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.12 + rnd(k) * 0.06, 8, 6), MAT([0xe33b2f, 0xf2a01e, 0x8fd11f][k % 3]));
+      fruit.position.set(-1.2 + (k % 6) * 0.46, 1.2, -0.4 + Math.floor(k / 6) * 0.55);
+      st.add(fruit);
+    }
+    g.add(st);
+  }
+
+  /* ---------------- panneau d'entrée et guirlandes ---------------- */
+  const board = signMesh("DANS CETTE VILLE", 7.2, 1.8, { bg: "#f7c531", fg: "#22160a" });
+  board.position.set(-8.6, 3.6, 13.2);
+  board.rotation.y = 0.28;
+  g.add(board);
+  for (const d of [-2.6, 2.6]) g.add(box(0.16, 4.4, 0.16, metal, -8.6 + d * Math.cos(0.28), 2.2, 13.2 - d * Math.sin(0.28)));
+  signMats.push({ mat: board.material, c: 0xffffff });
+
+  for (let z = -3; z >= -27; z -= 6) {
+    g.add(box(17, 0.05, 0.05, MAT(0x2a2a30), 0, 5.3, z));
+    for (let k = 0; k < 17; k++) {
+      const x = -8 + k * 1.0;
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), new THREE.MeshBasicMaterial({ color: 0x333333 }));
+      bulb.position.set(x, 5.15 - Math.sin((k / 16) * Math.PI) * 0.55, z);
+      g.add(bulb);
+      garlands.push({ mat: bulb.material, c: new THREE.Color([0xffd23f, 0xff6b6b, 0x6bffb0, 0x7ab8ff][k % 4]) });
+    }
+  }
+
+  /* ---------------- voitures : la rue vit ---------------- */
+  const cars = [];
+  for (let i = 0; i < 2; i++) {
+    const { g: car, wheels } = vehicleMesh("car", [0xd94a3d, 0x2f7ae8][i]);
+    car.rotation.y = Math.PI / 2;
+    car.position.set(i ? 2.2 : -2.2, 0, -12 - i * 16);
+    g.add(car);
+    cars.push({ car, wheels, speed: 4.5 + i * 2.5, start: i * 34, axis: "z", lane: i ? 2.2 : -2.2 });
+  }
+
+  g.userData.nightMats = nightMats;
+  g.userData.garlands = garlands;
+  g.userData.lampGlobes = lampGlobes;
+  g.userData.signMats = signMats;
+  g.userData.cars = cars;
+  return g;
+}
+
 const SET_BUILDERS = {
   shopfront: buildShopFront,
   bedroom: buildRoom,
@@ -2137,6 +2444,7 @@ const SET_BUILDERS = {
   bus: buildBus,
   library: buildLibrary,
   gym: buildGym,
+  world: buildWorld,
 };
 
 /* ======================================================================
@@ -2153,17 +2461,35 @@ function planShot(scene, i, seed, total) {
   else if (mood === "shock") kind = i % 3 === 2 ? "medium" : "close";
   else if (mood === "happy") kind = "two";
   else kind = KIND_BY_MOOD[(i * 3 + seed) % KIND_BY_MOOD.length];
-  if (kind === "insert" && !sceneProp(scene) && !scene.emoji) kind = "medium";
+  // un insert ne vaut que si un objet précis est réellement modélisé et montré
+  if (kind === "insert" && !sceneProp(scene)) kind = "medium";
   if (i === total - 1) kind = "two";
   return { kind, cam: CAM_MOVES[(i + seed * 3) % CAM_MOVES.length], shake: mood === "shock" ? 1 : 0, seed: seed + i * 13 };
 }
 
 /* Découpage en plans de ~2 s : le rythme des références (1 à 2,3 s/plan). */
 const PLAN_SECONDS = 2.1;
+// rythme mesuré sur les références : des plans de 1,2 à 3,3 s, jamais tous pareils
+const PLAN_TARGETS = [1.25, 1.7, 2.3, 3.3];
 const PLAN_KINDS = ["medium", "close", "insert", "wide", "close", "two"];
 
 function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId = "") {
   const mood = scene.mood || "neutral";
+  // Le monde unique ne change plus de décor : c'est la caméra qui change.
+  // Une bague d'angles tourne d'une scène à l'autre, avec au moins un plan
+  // large ou aérien par scène pour situer le lieu.
+  if (setId === "world") {
+    const RING = ["walk", "wide", "crowd", "medium", "face", "top", "wide", "aerial"];
+    let kind;
+    if (hasGuest && count >= 2 && pi === Math.max(1, Math.floor(count / 2))) kind = "guest";
+    else if (hasGuest && count === 1) kind = "two";
+    else if (count >= 3 && pi === 1) kind = ["wide", "crowd", "aerial"][idx % 3];
+    else if (count >= 4 && pi === 2) kind = "aerial";
+    else kind = RING[(idx * 3 + pi * 2 + seed) % RING.length];
+    if (kind === "insert" && !sceneProp(scene)) kind = "medium";
+    if (sceneProp(scene) && count >= 2 && pi === count - 1) kind = "insert";
+    return { kind, cam: CAM_MOVES[(idx + pi * 3 + seed) % CAM_MOVES.length], shake: mood === "shock" ? 1 : 0, seed: seed + idx * 13 + pi * 29, index: pi, count };
+  }
   let kind;
   if (idx === 0 && pi === 0 && !hasGuest) kind = "close";
   // le personnage dont parle la scène a droit à son plan
@@ -2176,7 +2502,8 @@ function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId 
   else if (mood === "shock") kind = pi % 2 ? "close" : "medium";
   else if (mood === "happy" && pi === count - 1 && count > 1) kind = "two";
   else kind = PLAN_KINDS[(idx * 3 + pi * 2 + seed) % PLAN_KINDS.length];
-  if (kind === "insert" && !sceneProp(scene) && !scene.emoji) kind = "medium";
+  // un insert ne vaut que si un objet précis est réellement modélisé et montré
+  if (kind === "insert" && !sceneProp(scene)) kind = "medium";
   if (kind === "two" && pi === 0) kind = "wide";
   if (kind !== "guest" && kind !== "city" && idx === total - 1 && pi === count - 1) kind = "two";
   // la scène nomme un objet précis (le carnet, la plaque, le miroir…) : on le
@@ -2189,9 +2516,10 @@ function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId 
   return { kind, cam: CAM_MOVES[(idx + pi * 3 + seed) % CAM_MOVES.length], shake: mood === "shock" ? 1 : 0, seed: seed + idx * 13 + pi * 29, index: pi, count };
 }
 
-function plansOfScene(scene, seed, total) {
+function plansOfScene(scene, seed, total, idx = 0) {
   const dur = scene?.dur || 3;
-  const count = Math.max(1, Math.min(6, Math.round(dur / PLAN_SECONDS)));
+  const target = PLAN_TARGETS[(seed + idx * 7 + 2) % PLAN_TARGETS.length];
+  const count = Math.max(1, Math.min(6, Math.round(dur / target)));
   const each = dur / count;
   return { count, dur: each, at: (local) => Math.min(count - 1, Math.max(0, Math.floor(local / each))) };
 }
@@ -2275,43 +2603,78 @@ export function createStage3D(W, H, style, video, timeline) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   // rendu de jour : lumière franche, ombres nettes, couleurs saturées (référence 3D)
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.16;
+  // exposition plus basse : les murs clairs ne viraient au blanc et les couleurs
+  // restaient saturées comme sur les références
+  renderer.toneMappingExposure = 1.04;
   renderer.setClearColor(new THREE.Color(0xcfe7ff), 1);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xcfe7ff);
   scene.fog = new THREE.Fog(new THREE.Color(0xdcefff), 34, 74);
 
-  // ciel en dégradé (bleu en haut, presque blanc à l'horizon)
-  const skyGeo = new THREE.SphereGeometry(72, 24, 16);
-  {
-    const pos = skyGeo.attributes.position;
-    const cols = [];
-    const top = new THREE.Color(0x1c7ed6);
-    const mid = new THREE.Color(0x8ecdf5);
-    const bot = new THREE.Color(0xe8f6ff);
-    for (let i = 0; i < pos.count; i++) {
-      const y = pos.getY(i) / 72;
-      const c = y > 0 ? mid.clone().lerp(top, Math.min(1, y * 1.25)) : bot.clone().lerp(mid, Math.min(1, -y * 1.8));
-      cols.push(c.r, c.g, c.b);
-    }
-    skyGeo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
-  }
+  // ---- ciel peint : le dégradé change avec l'heure de l'histoire (jour →
+  // couchant → nuit étoilée). Une texture redessinée par palier suffit.
+  const skyCanvas = document.createElement("canvas");
+  skyCanvas.width = 4;
+  skyCanvas.height = 256;
+  const skyCtx = skyCanvas.getContext("2d");
+  const skyTex = new THREE.CanvasTexture(skyCanvas);
+  skyTex.colorSpace = THREE.SRGBColorSpace;
   const sky = new THREE.Mesh(
-    skyGeo,
-    new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })
+    new THREE.SphereGeometry(90, 32, 24),
+    new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false })
   );
   scene.add(sky);
+  const skyHex = (n) => "#" + n.toString(16).padStart(6, "0");
+  let skyKey = "";
+  function paintSky(top, mid, bot) {
+    const key = top + "|" + mid + "|" + bot;
+    if (key === skyKey) return;
+    skyKey = key;
+    const grad = skyCtx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, skyHex(top));
+    grad.addColorStop(0.52, skyHex(mid));
+    grad.addColorStop(1, skyHex(bot));
+    skyCtx.fillStyle = grad;
+    skyCtx.fillRect(0, 0, 4, 256);
+    skyTex.needsUpdate = true;
+  }
+
+  // ---- étoiles : invisibles le jour, elles s'allument à la nuit tombée
+  const starGeo = new THREE.BufferGeometry();
+  {
+    const pts = [];
+    for (let i = 0; i < 520; i++) {
+      const th = rnd(i * 3 + 1) * Math.PI * 2;
+      const ph = Math.acos(0.1 + rnd(i * 7 + 2) * 0.9);
+      const r = 84;
+      pts.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th));
+    }
+    starGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  }
+  const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.55, transparent: true, opacity: 0, fog: false, depthWrite: false });
+  const stars = new THREE.Points(starGeo, starMat);
+  scene.add(stars);
+  // lune et soleil : un disque qui glisse dans le ciel
+  const sunMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4, fog: false });
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(3.2, 20, 16), sunMat);
+  sun.position.set(20, 34, -60);
+  scene.add(sun);
+  const glowMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4, transparent: true, opacity: 0.22, fog: false, depthWrite: false });
+  const sunGlow = new THREE.Mesh(new THREE.SphereGeometry(6.2, 20, 16), glowMat);
+  sunGlow.position.copy(sun.position);
+  scene.add(sunGlow);
 
   const camera = new THREE.PerspectiveCamera(46, W / H, 0.1, 120);
   camera.position.set(0, 2.6, 7);
   camera.lookAt(0, 2.2, 0);
 
   // moins de lumière ambiante = des couleurs qui restent franches au lieu de laver la scène
-  const hemi = new THREE.HemisphereLight(0xd9efff, 0x8aa864, 1.6);
+  const hemi = new THREE.HemisphereLight(0xd9efff, 0x8aa864, 1.22);
   scene.add(hemi);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.26));
-  const key = new THREE.DirectionalLight(0xfff6e2, 3.5);
+  const amb = new THREE.AmbientLight(0xffffff, 0.2);
+  scene.add(amb);
+  const key = new THREE.DirectionalLight(0xfff6e2, 3.2);
   key.position.set(7, 15, 9);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -2330,43 +2693,107 @@ export function createStage3D(W, H, style, video, timeline) {
   const rim = new THREE.PointLight(pal.accent, 7, 14, 2);
   rim.position.set(-3.2, 4.4, -5.4);
   scene.add(rim);
-  // histoire de nuit : ciel sombre et lumières douces, fenêtres allumées
-  if (city.night) {
-    const night = new THREE.Color(0x1b2444);
-    scene.background = night;
-    scene.fog = new THREE.Fog(night, 28, 72);
-    renderer.setClearColor(night, 1);
-    sky.visible = false;
-    hemi.intensity = 1.0;
-    key.intensity = 2.3;
-    scene.add(new THREE.AmbientLight(0x8fa4d8, 0.22));
+  /* ---------------------------------------------------------------------
+     Cycle jour/nuit : l'histoire commence en plein jour et se termine en
+     nuit étoilée, guirlandes allumées. L'heure suit la progression du film.
+     --------------------------------------------------------------------- */
+  const TIME = {
+    day: { top: 0x0f6fd6, mid: 0x63b8f2, bot: 0xe9f7ff, hemiSky: 0xd9efff, hemiGround: 0x8aa864, hemi: 1.22, keyCol: 0xfff6e2, key: 3.2, amb: 0.2, fog: 0xdcefff, fogNear: 34, fogFar: 96, exp: 1.04, sun: 0xfff6d0, sunY: 34, sunX: 20 },
+    dusk: { top: 0x2b2f7c, mid: 0xe0663f, bot: 0xffcf94, hemiSky: 0xffb27a, hemiGround: 0x6a5a44, hemi: 0.95, keyCol: 0xff9d5a, key: 2.1, amb: 0.18, fog: 0xf0b48a, fogNear: 28, fogFar: 84, exp: 1.0, sun: 0xff8a3a, sunY: 8, sunX: 40 },
+    night: { top: 0x04081e, mid: 0x0b1436, bot: 0x1d2450, hemiSky: 0x5a6ea8, hemiGround: 0x2a3040, hemi: 0.55, keyCol: 0x9fb4ff, key: 0.8, amb: 0.14, fog: 0x101838, fogNear: 24, fogFar: 74, exp: 0.98, sun: 0xdfe8ff, sunY: 30, sunX: -34 },
+  };
+  const _c1 = new THREE.Color();
+  const _c2 = new THREE.Color();
+  const mixC = (a, b, k, out) => out.copy(_c1.set(a)).lerp(_c2.set(b), k);
+  let timePhase = -1;
+  function applyTime(phase) {
+    const p = clamp(phase);
+    if (Math.abs(p - timePhase) < 0.004) return;
+    timePhase = p;
+    // 0 → 0,5 plein jour ; 0,5 → 0,8 couchant ; 0,8 → 1 nuit
+    let a = TIME.day;
+    let b = TIME.day;
+    let k = 0;
+    if (p <= 0.5) { a = TIME.day; b = TIME.day; k = 0; }
+    else if (p <= 0.8) { a = TIME.day; b = TIME.dusk; k = (p - 0.5) / 0.3; }
+    else { a = TIME.dusk; b = TIME.night; k = (p - 0.8) / 0.2; }
+    paintSky(
+      mixC(a.top, b.top, k, _c1).getHex(),
+      mixC(a.mid, b.mid, k, _c1).getHex(),
+      mixC(a.bot, b.bot, k, _c1).getHex()
+    );
+    hemi.color.copy(mixC(a.hemiSky, b.hemiSky, k, _c1));
+    hemi.groundColor.copy(mixC(a.hemiGround, b.hemiGround, k, _c1));
+    hemi.intensity = lerp(a.hemi, b.hemi, k);
+    key.color.copy(mixC(a.keyCol, b.keyCol, k, _c1));
+    key.intensity = lerp(a.key, b.key, k);
+    amb.intensity = lerp(a.amb, b.amb, k);
+    const fogC = mixC(a.fog, b.fog, k, _c1);
+    scene.background = fogC.clone();
+    scene.fog.color.copy(fogC);
+    scene.fog.near = lerp(a.fogNear, b.fogNear, k);
+    scene.fog.far = lerp(a.fogFar, b.fogFar, k);
+    renderer.setClearColor(fogC, 1);
+    renderer.toneMappingExposure = lerp(a.exp, b.exp, k);
+    // le soleil descend et rougit, la lune prend sa place
+    sunMat.color.copy(mixC(a.sun, b.sun, k, _c1));
+    glowMat.color.copy(sunMat.color);
+    sun.position.y = lerp(a.sunY, b.sunY, k);
+    sun.position.x = lerp(a.sunX, b.sunX, k);
+    sunGlow.position.copy(sun.position);
+    // étoiles : 0 le jour, pleines la nuit
+    const nf = clamp((p - 0.74) / 0.2);
+    starMat.opacity = nf;
+    stars.visible = nf > 0.02;
+    // fenêtres, enseignes et guirlandes s'allument ensemble
+    const world = sets.get("world");
+    if (world?.userData) {
+      for (const it of world.userData.nightMats || []) {
+        it.mat.emissive.copy(it.night);
+        it.mat.emissiveIntensity = nf * 0.95;
+        it.mat.color.copy(it.day).lerp(it.night, nf * 0.35);
+      }
+      for (const it of world.userData.garlands || []) {
+        it.mat.color.copy(it.c).multiplyScalar(0.25 + nf * 0.95);
+      }
+      for (const it of world.userData.lampGlobes || []) {
+        it.mat.color.set(it.c).multiplyScalar(0.35 + nf * 1.1);
+      }
+      for (const it of world.userData.signMats || []) {
+        it.mat.color.set(it.c).multiplyScalar(0.72 + nf * 0.5);
+      }
+    }
   }
+  // première lumière : plein jour saturé
+  paintSky(TIME.day.top, TIME.day.mid, TIME.day.bot);
 
   // ---- foule : quelques figurants en blocs pour les plans larges de rue
   const crowdGroup = new THREE.Group();
   crowdGroup.visible = false;
   scene.add(crowdGroup);
   const crowd = [];
-  const CROWD_SHIRTS = [0xd94a3d, 0x27a89a, 0xe8b93a, 0x8a5bd6, 0x3f7ae8, 0xd94a78];
+  const CROWD_SHIRTS = [0xd94a3d, 0x27a89a, 0xe8b93a, 0x8a5bd6, 0x3f7ae8, 0xd94a78, 0x00b86b, 0xff6b1a, 0x1ec8e0, 0xc426c4, 0x7fd41f, 0xf07a9a];
   const CROWD_HAIR = ["#3a2a22", "#241c18", "#c9a44a", "#8a4a2a"];
   // trois files de trottoir, deux figurants par file, toujours séparés d'une demi-
   // boucle : deux figurants ne peuvent plus se traverser ni se rentrer dedans
   // les figurants marchent derrière le personnage, jamais à son épaule
-  const CROWD_LANES = [-1.5, -2.0, -2.45];
-  const CROWD_SPAN = 15;
+  // 14 figurants colorés, répartis sur quatre files : les plans larges et
+  // l'aérien sont habités, jamais une rue vide.
+  const CROWD_LANES = [-1.9, -2.6, -3.3, -4.1];
+  const CROWD_SPAN = 26;
   function buildCrowd() {
     if (crowd.length) return;
-    for (let i = 0; i < 6; i++) {
-      const lane = i % 3;
-      const slot = Math.floor(i / 3);
+    for (let i = 0; i < 14; i++) {
+      const lane = i % 4;
+      const slot = Math.floor(i / 4);
       const dir = lane % 2 ? -1 : 1;
       const speed = 0.52 + rnd(lane + 21) * 0.34;
-      const base = -7.5 + ((lane * 2.4 + slot * (CROWD_SPAN / 2) + rnd(lane + 11) * 1.2) % CROWD_SPAN);
+      const base = -11 + ((lane * 2.6 + slot * (CROWD_SPAN / 3) + rnd(lane + 11) * 1.4) % CROWD_SPAN);
       const c = makeCharacter(pal, i + 2, {
         shirt: "#" + CROWD_SHIRTS[i % CROWD_SHIRTS.length].toString(16).padStart(6, "0"),
         hair: CROWD_HAIR[i % CROWD_HAIR.length],
         sex: i % 2 ? "f" : "m",
-        age: 22 + (i % 4) * 9,
+        age: 12 + (i % 6) * 8,
         skin: SKINS[(i * 3 + 2) % SKINS.length],
       });
       c.root.scale.setScalar(0.94 + rnd(i) * 0.08);
@@ -2382,6 +2809,91 @@ export function createStage3D(W, H, style, video, timeline) {
   scene.add(setHolder);
   const sets = new Map();
   let currentSet = "";
+  /**
+   * Habillage de premier plan : les références ne montrent jamais un fond vide
+   * derrière le personnage. On pose donc, devant le décor, une lampe, un banc,
+   * des bacs à plantes, un panneau… qui remplissent le cadre et donnent du relief.
+   */
+  function dressSet(group, id, seed) {
+    if (group.userData.dressed) return;
+    group.userData.dressed = true;
+    const g = new THREE.Group();
+    const wood = MAT(0x8a5a34);
+    const metal = MAT(0x3c4250);
+    const leaf = MAT(0x2f9e3f);
+    const pot = MAT(0xc4633a);
+    const outdoor = id === "street" || id === "shopfront" || id === "park" || id === "forest";
+
+    if (outdoor) {
+      // lampadaires, banc, poubelle, bacs à plantes : la rue est meublée, mais
+      // toujours en retrait (z ≤ -2,6) et sur les côtés, sinon ils masquaient
+      // le personnage au lieu de l'accompagner.
+      for (const [x, z] of [[-2.6, -2.9], [2.8, -3.4]]) {
+        g.add(box(0.14, 4.2, 0.14, metal, x, 2.1, z));
+        g.add(box(0.5, 0.14, 0.5, metal, x, 4.24, z));
+        const globe = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), new THREE.MeshBasicMaterial({ color: 0xfff2c4 }));
+        globe.position.set(x, 4.4, z);
+        g.add(globe);
+      }
+      // banc (plus bas et plus loin : il ne barrait plus le cadre)
+      g.add(box(1.25, 0.1, 0.42, wood, -2.7, 0.52, -3.6));
+      g.add(box(1.25, 0.42, 0.08, wood, -2.7, 0.8, -3.78));
+      for (const dx of [-0.48, 0.48]) g.add(box(0.1, 0.5, 0.36, metal, -2.7 + dx, 0.25, -3.6));
+      // poubelle
+      g.add(box(0.38, 0.66, 0.38, MAT(0x2f6b4a), 2.85, 0.33, -2.75));
+      g.add(box(0.44, 0.07, 0.44, MAT(0x24513a), 2.85, 0.7, -2.75));
+      // bacs à plantes + buissons en retrait
+      for (const [x, z, s] of [[-2.35, -2.65, 1], [2.55, -2.2, 0.85], [-3.1, -4.1, 1.2]]) {
+        g.add(box(0.6 * s, 0.4 * s, 0.6 * s, pot, x, 0.2 * s, z));
+        for (let k = 0; k < 4; k++) {
+          const lf = box(0.46 * s, 0.3 * s, 0.46 * s, leaf, x + (k % 2 ? 0.14 : -0.14) * s, 0.45 * s + k * 0.14 * s, z + (k > 1 ? 0.1 : -0.1) * s);
+          lf.rotation.y = k * 0.7;
+          g.add(lf);
+        }
+      }
+      // arbre et haie : de la profondeur derrière le sujet
+      g.add(box(0.34, 2.4, 0.34, wood, 3.4, 1.2, -4.6));
+      for (let k = 0; k < 3; k++) {
+        const crown = new THREE.Mesh(new THREE.SphereGeometry(1.1 - k * 0.16, 14, 12), leaf);
+        crown.position.set(3.4, 2.9 + k * 0.55, -4.6);
+        crown.castShadow = true;
+        g.add(crown);
+      }
+      g.add(box(3.2, 0.9, 0.7, MAT(0x2a7a3c), -3.6, 0.45, -4.4));
+      // panneau / affiche de trottoir, à côté et non devant
+      g.add(box(0.08, 1.0, 0.08, metal, 2.3, 0.5, -2.5));
+      g.add(box(0.8, 0.6, 0.07, MAT(0xf2c531), 2.3, 1.2, -2.5));
+      g.add(box(0.8, 0.6, 0.07, MAT(0xffffff), 2.3, 1.2, -2.56));
+    } else {
+      // intérieur : lampadaire, plante, commode, cadres près du sujet
+      const lampBase = new THREE.Vector3(-2.0, 0, -1.15);
+      g.add(box(0.5, 0.1, 0.5, metal, lampBase.x, 0.05, lampBase.z));
+      g.add(box(0.1, 2.1, 0.1, metal, lampBase.x, 1.1, lampBase.z));
+      const shade = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.56, 16, 1, true), MAT(0xf2c6a0, { side: THREE.DoubleSide }));
+      shade.position.set(lampBase.x, 2.2, lampBase.z);
+      shade.castShadow = true;
+      g.add(shade);
+      // plante haute
+      g.add(box(0.7, 0.56, 0.7, pot, 2.05, 0.28, -1.25));
+      for (let k = 0; k < 6; k++) {
+        const lf = box(0.14, 1.5, 0.14, leaf, 2.05 + (k - 2.5) * 0.12, 1.15, -1.25);
+        lf.rotation.z = (k - 2.5) * 0.2;
+        g.add(lf);
+      }
+      // commode basse derrière le personnage
+      g.add(box(1.8, 0.9, 0.5, MAT(0x8a5a34), -0.1, 0.45, -1.5));
+      for (let k = 0; k < 3; k++) g.add(box(0.5, 0.06, 0.06, MAT(0xd9c07a), 0, 0.7 - k * 0.24, -1.24));
+    }
+
+    g.traverse((o) => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+      }
+    });
+    group.add(g);
+  }
+
   function applySet(id) {
     if (!id || id === currentSet) return;
     currentSet = id;
@@ -2391,6 +2903,7 @@ export function createStage3D(W, H, style, video, timeline) {
       // ressemblent plus (maisons, murs, meubles différents).
       const build = SET_BUILDERS[id] || buildRoom;
       const group = build(pal, seedBase, city);
+      dressSet(group, id, seedBase);
       group.visible = true;
       setHolder.add(group);
       sets.set(id, group);
@@ -2449,17 +2962,90 @@ export function createStage3D(W, H, style, video, timeline) {
     propHolder.add(g);
   }
 
+  /* ------------------------------------------------------------------
+     Éléments à l'écran, déclenchés par ce que raconte la scène :
+     pièces « +1 € », confettis, éclats d'or. Tout est déterministe (calculé
+     à partir de t), donc le rendu hors temps réel est identique au direct.
+     ------------------------------------------------------------------ */
+  const fxGroup = new THREE.Group();
+  scene.add(fxGroup);
+  let fx = null;
+  function buildFx() {
+    if (fx) return fx;
+    const tex = (draw2, w = 256, h = 128) => {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      draw2(c.getContext("2d"), w, h);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    };
+    const coinTex = tex((g) => {
+      g.clearRect(0, 0, 256, 128);
+      g.font = '900 84px "Arial Black",Arial,sans-serif';
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.lineJoin = "round";
+      g.lineWidth = 18;
+      g.strokeStyle = "rgba(64,34,0,0.95)";
+      g.strokeText("+1 €", 128, 66);
+      g.fillStyle = "#ffd23f";
+      g.fillText("+1 €", 128, 66);
+    });
+    const coins = [];
+    for (let i = 0; i < 8; i++) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: coinTex, transparent: true, depthWrite: false, depthTest: false }));
+      s.scale.set(1.15, 0.58, 1);
+      s.visible = false;
+      fxGroup.add(s);
+      coins.push(s);
+    }
+    const confetti = [];
+    const CCOL = [0xff4d6d, 0xffd23f, 0x3ddc84, 0x4da3ff, 0xff9f1c, 0xff7ae0];
+    for (let i = 0; i < 40; i++) {
+      const p = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.15, 0.24),
+        new THREE.MeshBasicMaterial({ color: CCOL[i % CCOL.length], side: THREE.DoubleSide, transparent: true })
+      );
+      p.visible = false;
+      fxGroup.add(p);
+      confetti.push(p);
+    }
+    const sparkTex = tex((g, w, h) => {
+      const gr = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, h / 2);
+      gr.addColorStop(0, "rgba(255,255,236,1)");
+      gr.addColorStop(0.35, "rgba(255,214,90,0.9)");
+      gr.addColorStop(1, "rgba(255,180,40,0)");
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+    });
+    const sparks = [];
+    for (let i = 0; i < 28; i++) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex, transparent: true, depthWrite: false, depthTest: false }));
+      s.scale.set(0.34, 0.34, 1);
+      s.visible = false;
+      fxGroup.add(s);
+      sparks.push(s);
+    }
+    fx = { coins, confetti, sparks };
+    return fx;
+  }
+
   function draw(t) {
+    // l'heure suit la progression de l'histoire : plein jour → couchant → nuit
+    applyTime(t / Math.max(0.001, timeline.total));
     const endZone = t >= timeline.endStart;
     const lastScene = timeline.scenes[timeline.scenes.length - 1];
     const cur = endZone ? lastScene : timeline.scenes.find((s) => t >= s.start && t < s.start + s.dur + 0.3) || lastScene;
     const idx = timeline.scenes.indexOf(cur);
     const local = endZone ? cur.dur : Math.max(0, t - cur.start);
-    // décor de la scène : chambre, couloir, cuisine, rue, salle de classe…
-    const setId = api.forceSet || sceneSet(cur, video, idx);
+    // Un seul monde pour toute l'histoire : les scènes se filment sous des
+    // angles différents, elles ne changent plus de décor.
+    const setId = api.forceSet || "world";
     applySet(setId);
     const shot = planShot(cur, idx, seedBase, timeline.scenes.length);
-    const plans = plansOfScene(cur, seedBase, timeline.scenes.length);
+    const plans = plansOfScene(cur, seedBase, timeline.scenes.length, idx);
     const pi = endZone ? 0 : plans.at(local);
     const planLocal = endZone ? local : Math.max(0, local - pi * plans.dur);
     // le personnage secondaire nommé dans la scène a droit à son propre plan
@@ -2479,21 +3065,22 @@ export function createStage3D(W, H, style, video, timeline) {
     let target;
     let fov = 46;
     if (planShotCur.kind === "close") {
-      camPos = new THREE.Vector3(0, 2.9, lerp(8.0, 7.3, ease(q)));
-      target = new THREE.Vector3(0, 2.35, 0.3);
+      // gros plan : la tête occupe ~40 % de la hauteur, comme les références
+      camPos = new THREE.Vector3(0, 2.72, lerp(5.5, 4.9, ease(q)));
+      target = new THREE.Vector3(0, 2.5, 0.3);
       fov = 36;
     } else if (planShotCur.kind === "two") {
-      camPos = new THREE.Vector3(lerp(-0.3, 0.3, ease(q)), 2.75, 7.2);
+      camPos = new THREE.Vector3(lerp(-0.3, 0.3, ease(q)), 2.7, 6.4);
       target = new THREE.Vector3(0, 1.9, 0);
-      fov = 56;
+      fov = 52;
     } else if (planShotCur.kind === "wide") {
       // plan d'ensemble : le décor compte autant que le personnage
-      camPos = new THREE.Vector3(lerp(2.4, -0.8, ease(q)), 4.4, lerp(13.6, 12.4, ease(q)));
-      target = new THREE.Vector3(0, 1.45, 0);
+      camPos = new THREE.Vector3(lerp(2.4, -0.8, ease(q)), 4.2, lerp(12.2, 11.2, ease(q)));
+      target = new THREE.Vector3(0, 1.5, 0);
       fov = 60;
     } else if (planShotCur.kind === "guest") {
       // plan sur le second personnage : c'est lui que la scène raconte
-      camPos = new THREE.Vector3(guestX * 0.4 + dir * 0.35, 2.55, lerp(6.5, 5.9, ease(q)));
+      camPos = new THREE.Vector3(guestX * 0.4 + dir * 0.35, 2.55, lerp(6.0, 5.4, ease(q)));
       target = new THREE.Vector3(guestX, 1.95, 0.12);
       fov = 40;
     } else if (planShotCur.kind === "city") {
@@ -2502,15 +3089,47 @@ export function createStage3D(W, H, style, video, timeline) {
       camPos = new THREE.Vector3(lerp(-2.4, 2.2, ease(q)), 10.5, lerp(27, 23.5, ease(q)));
       target = new THREE.Vector3(0, 2.2, -14);
       fov = 56;
-    } else if (planShotCur.kind === "insert") {
-      camPos = new THREE.Vector3(2.8, 1.7, 5.2);
-      target = new THREE.Vector3(1.45, 0.95, 0);
+    } else if (planShotCur.kind === "face") {
+      // gros plan visage : on doit lire l'émotion (sourcils, yeux, bouche)
+      // à 3 unités d'un visage de 1,3 de large, on ne voyait qu'une joue :
+      // on recule pour garder la tête entière et lire l'expression
+      camPos = new THREE.Vector3(0.06, 3.28, lerp(9.6, 9.0, ease(q)));
+      target = new THREE.Vector3(0, 2.34, 0.3);
+      fov = 26;
+    } else if (planShotCur.kind === "walk") {
+      // le héros marche vers la caméra : il vient à nous dans la rue
+      camPos = new THREE.Vector3(0, 2.1, 6.1);
+      target = new THREE.Vector3(0, 1.9, -1.2);
       fov = 44;
+    } else if (planShotCur.kind === "crowd") {
+      // plan large : la foule passe derrière le personnage
+      camPos = new THREE.Vector3(lerp(2.1, -1.3, ease(q)), 3.2, 9.4);
+      target = new THREE.Vector3(0, 1.9, -2.6);
+      fov = 56;
+    } else if (planShotCur.kind === "top") {
+      // plongée franche : le sol, les passants, l'ombre du héros
+      camPos = new THREE.Vector3(lerp(0.9, -0.5, ease(q)), 8.8, 4.6);
+      target = new THREE.Vector3(0, 0.9, -0.4);
+      fov = 54;
+    } else if (planShotCur.kind === "aerial") {
+      // vue aérienne : la ville entière, les toits et les montagnes
+      camPos = new THREE.Vector3(lerp(-3.6, 3.4, ease(q)), lerp(25, 21.5, ease(q)), lerp(21, 16.5, ease(q)));
+      target = new THREE.Vector3(0, 2, -17);
+      fov = 52;
+    } else if (planShotCur.kind === "insert") {
+      // plan « objet + réaction » : l'objet est cadré au premier plan, le
+      // personnage reste visible à côté. La caméra ne s'enfonce plus dans le
+      // décor (murs, vitrines) et l'objet est toujours dans l'image.
+      // recul suffisant : un accessoire fait jusqu'à 2,6 unités de haut, collé
+      // à 3,6 il remplissait tout l'écran (le sac bouchait l'image)
+      camPos = new THREE.Vector3(0, 1.5, 5.6);
+      target = new THREE.Vector3(0.6, 1.15, 0);
+      fov = 36;
     } else {
       // léger trois-quarts : la caméra ne reste plus plantée face au personnage
-      camPos = new THREE.Vector3(0.55 + 0.45 * dir, 2.8, lerp(6.5, 5.9, ease(q)));
+      camPos = new THREE.Vector3(0.5 + 0.4 * dir, 2.75, lerp(5.8, 5.2, ease(q)));
       target = new THREE.Vector3(0, 1.85, 0);
-      fov = 50;
+      fov = 46;
     }
 
     if (api.override) {
@@ -2519,9 +3138,13 @@ export function createStage3D(W, H, style, video, timeline) {
       fov = api.override.fov || fov;
     }
 
-    if (planShotCur.cam === "panLeft" && planShotCur.kind !== "close") camPos.x = lerp(0.9, -0.9, ease(q));
-    if (planShotCur.cam === "panRight" && planShotCur.kind !== "close") camPos.x = lerp(-0.9, 0.9, ease(q));
-    if (planShotCur.cam === "pullOut" && planShotCur.kind !== "close") camPos.z = lerp(5.6, 7.2, ease(q));
+    // les cadres du monde (visage, marche, foule, plongée, aérien) ont leur
+    // propre mouvement : un panoramique ne vient pas déplacer leur caméra
+    const isWorldCam = planShotCur.kind === "face" || planShotCur.kind === "walk" ||
+      planShotCur.kind === "crowd" || planShotCur.kind === "top" || planShotCur.kind === "aerial";
+    if (planShotCur.cam === "panLeft" && planShotCur.kind !== "close" && !isWorldCam) camPos.x = lerp(0.9, -0.9, ease(q));
+    if (planShotCur.cam === "panRight" && planShotCur.kind !== "close" && !isWorldCam) camPos.x = lerp(-0.9, 0.9, ease(q));
+    if (planShotCur.cam === "pullOut" && planShotCur.kind !== "close" && !isWorldCam) camPos.z = lerp(5.6, 7.2, ease(q));
 
     // Plus de secousse ni de saut latéral au changement de plan : la caméra
     // glisse d'un cadre à l'autre sans à-coup (les références restent stables).
@@ -2543,19 +3166,22 @@ export function createStage3D(W, H, style, video, timeline) {
     const guestInShot = !!role && (planShotCur.kind === "guest" || planShotCur.kind === "wide");
     let x0 = 0;
     let x1 = 0;
-    let zHero = 0.05;
+    // z0 → z1 : le personnage ne se déplace plus seulement de gauche à droite,
+    // il avance aussi dans la profondeur (marche vers la caméra, traversée).
+    let z0 = 0.05;
+    let z1 = 0.05;
     if (close) {
       x0 = 0.05 * dir;
       x1 = 0.14 * dir;
-      zHero = 0.45;
+      z0 = z1 = 0.45;
     } else if (isTwo) {
       x0 = 2.0 * dir;
       x1 = 1.3 * dir;
     } else if (insert) {
-      // plan sur l'objet : le héros reste hors champ, sinon il se tenait dans l'accessoire
-      x0 = 3.4 * dir;
-      x1 = 3.0 * dir;
-      zHero = 0.3;
+      // le héros se tient à côté de l'objet, face à lui
+      x0 = -1.55 * dir;
+      x1 = -1.4 * dir;
+      z0 = z1 = 0.25;
     } else if (planShotCur.kind === "guest") {
       // le héros s'efface : la caméra est sur l'autre personnage
       x0 = 2.35 * dir;
@@ -2564,36 +3190,66 @@ export function createStage3D(W, H, style, video, timeline) {
       // il reste au premier plan, petit dans la ville
       x0 = 0.6 * dir;
       x1 = 0.35 * dir;
-      zHero = 0.5;
+      z0 = z1 = 0.5;
+    } else if (planShotCur.kind === "face") {
+      // visage cadré de près : il avance à peine, le cadre tient sa tête
+      x0 = 0.06 * dir;
+      x1 = 0.1 * dir;
+      z0 = z1 = 0.45;
+    } else if (planShotCur.kind === "walk") {
+      // il arrive de loin et vient vers la caméra, sur toute la profondeur
+      x0 = 0.15 * dir;
+      x1 = -0.05 * dir;
+      z0 = -3.6;
+      z1 = 0.6;
+    } else if (planShotCur.kind === "aerial") {
+      // vu de très haut : il traverse la place, petit dans l'image
+      x0 = 1.3 * dir;
+      x1 = 0.4 * dir;
+      z0 = z1 = 1.3;
+    } else if (planShotCur.kind === "top") {
+      x0 = 0.5 * dir;
+      x1 = -0.2 * dir;
+      z0 = z1 = 1.5;
+    } else if (planShotCur.kind === "crowd") {
+      x0 = 0.8 * dir;
+      x1 = 0.2 * dir;
+      z0 = z1 = 2.4;
     } else {
-      x0 = 2.15 * dir;
-      x1 = -0.3 * dir;
+      // déplacement plus court : le personnage marche dans le cadre sans aller
+      // s'écraser contre le bord (c'était la cause des personnages coupés)
+      x0 = 1.15 * dir;
+      x1 = -0.25 * dir;
     }
     if (api.poster) {
       // pose de couverture : les deux personnages côte à côte, sans déplacement,
       // centrés pour qu'aucun ne soit coupé par le bord de l'image
       x0 = x1 = 0.6;
       guestX = -1.3;
-      zHero = 0.05;
+      z0 = z1 = 0.05;
     }
     // certaines actions se jouent sur place : on réduit le déplacement
     const actMove = act === "sit" || act === "sleep" ? 0.2 : act === "hide" ? 0.55 : act === "run" ? 1.1 : 1;
     const heroX = endZone ? 0.1 : lerp(x0, x0 + (x1 - x0) * actMove, smooth);
+    const heroZ = endZone ? 0.05 : lerp(z0, z1, smooth);
     // dérivée de la courbe : la vitesse réelle commande l'amplitude de la foulée
-    const speed = endZone ? 0 : (Math.abs(x1 - x0) * (6 * pq * (1 - pq))) / planDur;
+    const speed = endZone ? 0 : (Math.hypot(x1 - x0, z1 - z0) * (6 * pq * (1 - pq))) / planDur;
     const walkAmt = clamp(speed / 1.15);
-    const stridePhase = (heroX - x0) * 9.2;
+    // la foulée suit le chemin réellement parcouru, pas seulement l'axe X
+    const stridePhase = (heroX - x0 + (heroZ - z0)) * 9.2;
 
     hero.root.position.x = heroX;
-    hero.root.position.z = zHero;
+    hero.root.position.z = heroZ;
 
     // la caméra accompagne le personnage : il ne sort jamais du cadre
-    if (!api.override && planShotCur.kind !== "close" && planShotCur.kind !== "guest" && planShotCur.kind !== "city") {
+    if (!api.override && planShotCur.kind !== "close" && planShotCur.kind !== "guest" && planShotCur.kind !== "city" && !isWorldCam) {
       target.x += (heroX - target.x) * 0.42;
       camera.lookAt(target);
     }
 
-    const showPartner = (api.poster || isTwo || planShotCur.kind === "medium") && !guestInShot;
+    // le second personnage n'apparaît que dans les plans qui le contiennent
+    // entièrement (large / duo) : en plan moyen, il était coupé par le bord
+    const showPartner = (api.poster || isTwo) && !guestInShot;
     partner.root.visible = showPartner;
     let partnerWalk = 0;
     let partnerX = 0;
@@ -2610,10 +3266,16 @@ export function createStage3D(W, H, style, video, timeline) {
 
     // ---- regard : vers l'autre, vers l'accessoire, ou de côté — jamais dans l'objectif
     const lookX = planShotCur.kind === "guest" ? guestX : showPartner ? partnerX : insert ? 1.5 : 3.2;
+    // ces trois cadres sont frontaux : s'il regardait ailleurs, la caméra ne
+    // verrait que sa joue (le visage était tourné à 70° en gros plan)
+    const facingCam = planShotCur.kind === "face" || planShotCur.kind === "walk" || planShotCur.kind === "crowd";
     const yaw = endZone
       ? -0.35 + Math.sin(t * 0.6) * 0.06
-      : clamp(Math.atan2(lookX - heroX, 2.9) * 2.0 + dir * 0.16, -0.85, 0.85);
-    const bodyYaw = endZone ? -0.15 : clamp(yaw * 0.5, -0.5, 0.5);
+      : facingCam
+        ? 0.05 * dir
+        : clamp(Math.atan2(lookX - heroX, 2.9) * 2.0 + dir * 0.16, -0.85, 0.85);
+    // en plan « marche vers nous », il vient de face : pas de trois-quarts
+    const bodyYaw = facingCam ? 0.03 * dir : endZone ? -0.15 : clamp(yaw * 0.5, -0.5, 0.5);
     hero.root.rotation.y = bodyYaw;
 
     // ---- animation des personnages
@@ -2670,14 +3332,19 @@ export function createStage3D(W, H, style, video, timeline) {
     }
 
     // foule de figurants dans la rue : les plans larges doivent être habités
-    if (currentSet === "street" || currentSet === "shopfront") {
+    if (currentSet === "street" || currentSet === "shopfront" || currentSet === "world") {
       buildCrowd();
-      crowdGroup.visible = planShotCur.kind !== "close";
+      // jamais de figurant dans un insert, un visage ou un plan serré : il
+      // passait devant l'objet et se faisait couper en deux
+      const crowdKinds = ["wide", "crowd", "aerial", "top", "city", "medium"];
+      crowdGroup.visible = crowdKinds.includes(planShotCur.kind);
       if (crowdGroup.visible) {
         for (let i = 0; i < crowd.length; i++) {
           const p = crowd[i];
-          const span = 15;
-          const x = -7.5 + ((((p.base + t * p.speed * p.dir) + 7.5) % span) + span) % span;
+          p.c.root.visible = true;
+          // les figurants parcourent toute la rue, pas un petit tronçon
+          const span = CROWD_SPAN;
+          const x = -13 + ((((p.base + t * p.speed * p.dir) + 13) % span) + span) % span;
           p.c.root.position.set(x, 0, p.z);
           p.c.root.rotation.y = p.dir > 0 ? 1.15 : -1.15;
           poseCharacter(p.c, {
@@ -2706,6 +3373,54 @@ export function createStage3D(W, H, style, video, timeline) {
       crowdGroup.visible = false;
     }
 
+    // ---- un insert montre l'objet : le héros sort du champ au lieu de remplir
+    // l'objectif de sa tête (c'était le cas des « SAC VIDE » et « PHOTO FLOUE »)
+    const insertPlan = !endZone && planShotCur.kind === "insert" && !!sceneProp(cur);
+    hero.root.visible = !insertPlan;
+    if (insertPlan) partner.root.visible = false;
+
+    // ---- garde-fou de cadrage : le personnage reste TOUJOURS entier dans l'image
+    // (plus de tête ni d'épaule tranchée par le bord droit)
+    if (!api.override && !insertPlan) {
+      const fovRad = (camera.fov * Math.PI) / 360;
+      const camRight = new THREE.Vector3();
+      const camUp = new THREE.Vector3();
+      const camFwd = new THREE.Vector3();
+      const ndcOf = (x, y) => {
+        camera.updateMatrixWorld();
+        camRight.setFromMatrixColumn(camera.matrixWorld, 0);
+        camUp.setFromMatrixColumn(camera.matrixWorld, 1);
+        camFwd.setFromMatrixColumn(camera.matrixWorld, 2).negate();
+        const d = new THREE.Vector3(x, y, heroZ).sub(camera.position);
+        const z = Math.max(0.2, d.dot(camFwd));
+        const th = Math.tan(fovRad) * z;
+        return { x: d.dot(camRight) / (th * (W / H)), y: d.dot(camUp) / th, z: th };
+      };
+      // 3,32 = haut du crâne nu ; les cheveux, la casquette et la toque
+      // montaient plus haut et se faisaient tondre par le bord de l'image
+      const headTopWorld = 3.66;
+      const halfBody = 0.72;
+      // on ne translate pas caméra + cible ensemble (ça ne changeait rien à
+      // l'image) : on réoriente la visée, ce qui recentre vraiment le sujet.
+      const marginX = planShotCur.kind === "close" ? 0.9 : 0.84;
+      for (let guard = 0; guard < 5; guard++) {
+        const l = ndcOf(heroX - halfBody, 1.7);
+        const r = ndcOf(heroX + halfBody, 1.7);
+        if (r.x <= marginX && l.x >= -marginX) break;
+        const shift = (r.x + l.x) / 2;
+        const halfW = (Math.tan(fovRad) * Math.max(1, camera.position.distanceTo(new THREE.Vector3(heroX, 1.7, heroZ)))) * (W / H);
+        target.x += shift * halfW;
+        camera.lookAt(target);
+      }
+      // la tête ne touche jamais le bord haut
+      for (let guard = 0; guard < 4; guard++) {
+        const top = ndcOf(heroX, headTopWorld);
+        if (top.y <= 0.88) break;
+        target.y += (top.y - 0.82) * top.z;
+        camera.lookAt(target);
+      }
+    }
+
     if (isTwo) {
       const partnerYaw = 0.12 * dir;
       // il écoute : il ne parle pas, donc il ne bouge pas
@@ -2727,12 +3442,13 @@ export function createStage3D(W, H, style, video, timeline) {
     const propEmoji = endZone ? "" : sceneProp(cur) || cur?.emoji;
     if (!endZone && planShotCur.kind === "insert") {
       setProp(propEmoji, true);
-      propHolder.position.set(1.35, 0, 0);
-      propHolder.scale.setScalar(1.35);
+      propHolder.position.set(0.95, 0, -0.2);
+      propHolder.scale.setScalar(0.8);
     } else if (!endZone && (planShotCur.kind === "medium" || planShotCur.kind === "wide")) {
       setProp(propEmoji, true);
-      propHolder.position.set(2.1, 0, -0.6);
-      propHolder.scale.setScalar(0.9 + Math.sin(t * 1.7) * 0.01);
+      // plus loin et plus petit : au premier plan il coupait le personnage
+      propHolder.position.set(2.05, 0, -1.5);
+      propHolder.scale.setScalar(0.72 + Math.sin(t * 1.7) * 0.008);
     } else {
       setProp(null, false);
     }
@@ -2741,11 +3457,68 @@ export function createStage3D(W, H, style, video, timeline) {
       currentProp.position.y = Math.sin(t * 1.6) * 0.03;
     }
 
+    // ---- éléments à l'écran, déclenchés par ce que raconte la scène :
+    // pièces « +1 € » qui montent, confettis qui tombent, éclats d'or.
+    if (!fx) buildFx();
+    const hay = `${cur?.narration || ""} ${cur?.text || ""}`
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    const coinCue = !endZone && /\b(gagne|gagnee?|gagner|argent|euros?|piece|pieces|richesse|paie|paye|somme|banque)\b/.test(hay);
+    const partyCue = !endZone && /\b(fete|anniversaire|victoire|bravo|hourra|joie|applaudi|célébr|celebr|confetti)\b/.test(hay);
+    const sparkCue = !endZone && /\b(magie|magique|brille|brillant|etincel|tresor|or|plaque|miroir|diamant)\b/.test(hay);
+    for (let i = 0; i < fx.coins.length; i++) {
+      const s = fx.coins[i];
+      s.visible = coinCue && !api.poster;
+      if (!s.visible) continue;
+      const ph = (local * 0.75 + i / fx.coins.length) % 1;
+      s.position.set(
+        heroX + Math.sin(i * 2.1 + t * 0.9) * 1.15,
+        2.15 + ph * 1.9,
+        heroZ + 0.95 + Math.cos(i * 1.7) * 0.35
+      );
+      s.material.opacity = Math.sin(ph * Math.PI) * 0.98;
+      // petites pièces : à 1,15 elles passaient devant les sous-titres
+      const k = 0.45 * (1 - ph * 0.2);
+      s.scale.set(k, k * 0.5, 1);
+    }
+    for (let i = 0; i < fx.confetti.length; i++) {
+      const p = fx.confetti[i];
+      p.visible = partyCue && !api.poster;
+      if (!p.visible) continue;
+      const ph = (local * 0.42 + i * 0.137) % 1;
+      const ang = i * 1.7;
+      p.position.set(
+        heroX + Math.cos(ang) * (1.3 + (i % 5) * 0.3),
+        5.6 - ph * 4.3,
+        heroZ + Math.sin(ang) * 0.9 - 0.15
+      );
+      p.rotation.set(ph * 9 + i, ph * 6 + i * 0.7, ph * 4);
+      p.material.opacity = (1 - Math.pow(ph, 3)) * 0.95;
+    }
+    for (let i = 0; i < fx.sparks.length; i++) {
+      const s = fx.sparks[i];
+      s.visible = sparkCue && !api.poster;
+      if (!s.visible) continue;
+      const ph = (local * 1.1 + i * 0.071) % 1;
+      const ang = i * 2.399;
+      const r = 0.5 + ph * 1.6;
+      s.position.set(
+        heroX + Math.cos(ang) * r,
+        1.15 + Math.sin(ang * 1.7) * 0.45 + ph * 0.75,
+        heroZ + Math.sin(ang) * 0.8
+      );
+      s.material.opacity = Math.sin(ph * Math.PI) * 0.95;
+      s.scale.setScalar(0.34 * (0.7 + ph * 0.8));
+    }
+
     // ---- lumière qui vit un peu
     lamp.intensity = 4 + Math.sin(t * 2.3) * 1.2;
     rim.intensity = 3 + Math.sin(t * 1.1 + 2) * 0.8;
 
     renderer.render(scene, camera);
+    // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
+    api.last = { setId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, prop: endZone ? "" : sceneProp(cur) || cur?.emoji || "", propShown: !!currentProp };
   }
 
   function dispose() {
@@ -2764,7 +3537,7 @@ export function createStage3D(W, H, style, video, timeline) {
 
   // cast : les deux personnages principaux + les rôles secondaires entrés en
   // scène (le gardien, la grand-mère…), utile pour la couverture et les tests.
-  const api = { canvas, draw, dispose, override: null, forceSet: "", city, cast: { hero, partner, guests: guestCast } };
+  const api = { canvas, draw, dispose, override: null, forceSet: "", city, last: null, cast: { hero, partner, guests: guestCast } };
   return api;
 }
 

@@ -21,7 +21,11 @@ const DISPLAY = '"Arial Black","Arial Bold","Segoe UI Black",Impact,sans-serif';
 const UI = '"Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
 const EMOJI_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 
-const GAP = 0.3;
+// Plus de blanc entre deux scènes : la voix des références est continue.
+// Un GAP négatif fait démarrer la scène suivante AVANT la fin de la précédente :
+// les deux voix se chevauchent de ~0,1 s, ce qui soude les phrases au lieu de
+// les hacher. La musique et les effets gardent leur place.
+const GAP = -0.22;
 const END_CARD = 1.6;
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -1277,8 +1281,8 @@ function planShot(scene, i, seed, total) {
   else if (mood === "happy") kind = "two";
   else kind = SHOT_KINDS[(i * 3 + seed) % SHOT_KINDS.length];
 
-  // pas d'insert sans accessoire à montrer
-  if (kind === "insert" && !sceneProp(scene) && !scene.emoji) kind = "medium";
+  // pas d'insert sans accessoire réellement montrable
+  if (kind === "insert" && !sceneProp(scene)) kind = "medium";
   if (i === total - 1) kind = "two";
 
   const cam = CAM_MOVES[(i + seed * 3) % CAM_MOVES.length];
@@ -1302,8 +1306,13 @@ function planShot(scene, i, seed, total) {
  * seule image fixe par scène de 8 à 10 s.
  */
 const PLAN_SECONDS = 2.1;
-function planCount(dur) {
-  return Math.max(1, Math.min(6, Math.round((dur || 0) / PLAN_SECONDS)));
+// Mesuré sur les références : les plans ne font pas tous la même longueur.
+// Un plan sur deux tient 1,2-1,7 s, les autres 2,3 s et parfois 3,3 s : c'est
+// cette variété qui donne le rythme, pas une durée unique répétée.
+const PLAN_TARGETS = [1.25, 1.7, 2.3, 3.3];
+function planCount(dur, seed = 0) {
+  const target = PLAN_TARGETS[(seed + 2) % PLAN_TARGETS.length];
+  return Math.max(1, Math.min(6, Math.round((dur || 0) / target)));
 }
 
 const PLAN_KINDS = ["medium", "close", "insert", "wide", "close", "two"];
@@ -1315,8 +1324,8 @@ function planShotAt(scene, idx, pi, count, seed, total) {
   else if (mood === "shock") kind = pi % 2 ? "close" : "medium";
   else if (mood === "happy" && pi === count - 1 && count > 1) kind = "two";
   else kind = PLAN_KINDS[(idx * 3 + pi * 2 + seed) % PLAN_KINDS.length];
-  // pas d'insert sans accessoire à montrer, pas de duo pour ouvrir une scène
-  if (kind === "insert" && !sceneProp(scene) && !scene.emoji) kind = "medium";
+  // pas d'insert sans accessoire réellement montrable, pas de duo pour ouvrir une scène
+  if (kind === "insert" && !sceneProp(scene)) kind = "medium";
   if (kind === "two" && pi === 0) kind = "wide";
   if (idx === total - 1 && pi === count - 1) kind = "two";
   // la scène nomme un objet précis : un plan le montre, comme en 3D
@@ -1341,7 +1350,7 @@ function planShotAt(scene, idx, pi, count, seed, total) {
 
 /** Découpe une scène en plans de ~2 s. */
 function plansOf(scene, idx, seed, total) {
-  const count = planCount(scene.dur);
+  const count = planCount(scene.dur, seed + idx * 7);
   const dur = scene.dur / count;
   return { count, dur, at: (local) => Math.min(count - 1, Math.max(0, Math.floor(local / dur))) };
 }
@@ -1437,12 +1446,14 @@ function drawProp(ctx, W, H, scene, p, local, alpha, big) {
 function drawTitle(ctx, W, H, text, p, local, alpha) {
   if (!text) return;
   const maxW = W * 0.9;
-  const { size, lines } = fitText(ctx, text, maxW, W * 0.1, "900", DISPLAY, 2);
+  // les références affichent le mot-clé en petit (6-7 % de la largeur), pas en
+  // bandeau géant : le gros titre écrasait la scène et coupait le visage.
+  const { size, lines } = fitText(ctx, text, maxW, W * 0.068, "900", DISPLAY, 2);
   ctx.font = `900 ${size}px ${DISPLAY}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const lineH = size * 1.06;
-  const startY = H * 0.185 - ((lines.length - 1) * lineH) / 2;
+  const startY = H * 0.115 - ((lines.length - 1) * lineH) / 2;
   lines.forEach((line, i) => {
     const pop = ease((local - 0.06 - i * 0.06) / 0.32);
     if (pop <= 0) return;
@@ -1451,8 +1462,8 @@ function drawTitle(ctx, W, H, text, p, local, alpha) {
     const sc = 0.88 + 0.12 * pop + Math.sin(local * 2.5) * 0.006;
     ctx.scale(sc, sc);
     ctx.globalAlpha = alpha * pop;
-    ctx.lineWidth = size * 0.17;
-    ctx.strokeStyle = "rgba(0,0,0,0.85)";
+    ctx.lineWidth = size * 0.22;
+    ctx.strokeStyle = "rgba(0,0,0,0.9)";
     ctx.lineJoin = "round";
     ctx.strokeText(line, 0, 0);
     ctx.fillStyle = i === lines.length - 1 && lines.length > 1 ? p.accent : "#ffffff";
@@ -1461,109 +1472,87 @@ function drawTitle(ctx, W, H, text, p, local, alpha) {
   });
 }
 
-const CAPTION_INK = "#ffffff";
+const CAPTION_INK = "#d4f23a";
 
-/** Sous-titres façon référence : 2-3 mots, blanc gras, gros contour noir, bas de cadre. */
-function drawCaptions(ctx, W, H, scene, local, alpha, look = "toon") {
+/**
+ * Sous-titres des références : UN seul mot à la fois, centré, à 60 % de la
+ * hauteur, jaune-vert vif, très gras, contour sombre épais, petit rebond à
+ * l'apparition. Les groupes de mots et le mot-clé coloré ont disparu : un mot
+ * par battement se lit d'un coup d'œil, même en scrollant.
+ */
+function drawCaptions(ctx, W, H, scene, local, alpha) {
   const sched = wordSchedule(scene.narration, scene.dur);
   if (!sched.length) return;
-  // dessin animé : la phrase entière à l'écran, en majuscules, le mot en cours en
-  // jaune — la typo des références (et on lit sans suivre le karaoké)
-  if (look === "toon") return drawCaptionsToon(ctx, W, H, sched, local, alpha);
-
-  let at = 0;
+  // le mot en cours (le dernier commencé) : un seul à l'écran
+  let at = -1;
   for (let i = 0; i < sched.length; i++) if (local >= sched[i].start) at = i;
-  const groupSize = 3;
-  const gStart = Math.floor(at / groupSize) * groupSize;
-  const chunk = sched.slice(gStart, gStart + groupSize);
-  if (!chunk.length) return;
+  if (at < 0) return;
+  const item = sched[at];
+  const word = String(item.w || "").trim();
+  if (!word) return;
 
-  const maxW = W * 0.88;
-  let size = W * 0.058;
-  ctx.font = `800 ${size}px ${UI}`;
-  const spaceW = () => ctx.measureText(" ").width;
-  let total = chunk.reduce((s, c) => s + ctx.measureText(c.w).width, 0) + spaceW() * (chunk.length - 1);
-  if (total > maxW) {
-    size *= maxW / total;
-    ctx.font = `800 ${size}px ${UI}`;
-    total = chunk.reduce((s, c) => s + ctx.measureText(c.w).width, 0) + spaceW() * (chunk.length - 1);
+  // taille : un mot court ne devient pas une bannière, un mot long rétrécit
+  const maxW = W * 0.86;
+  let size = W * 0.175;
+  ctx.font = `900 ${size}px ${DISPLAY}`;
+  const w0 = ctx.measureText(word).width;
+  if (w0 > maxW) {
+    size *= maxW / Math.max(1, w0);
+    ctx.font = `900 ${size}px ${DISPLAY}`;
   }
 
-  const y = H * 0.845;
-  const pop = 0.92 + 0.08 * ease(Math.min(1, (local - sched[gStart].start) / 0.16));
+  // rebond : le mot arrive petit, dépasse sa taille d'un cheveu, puis se pose
+  const age = Math.max(0, local - item.start);
+  const pop = clamp(age / 0.22);
+  const sc = 0.7 + 0.3 * easeBack(pop);
+  const y = H * 0.6 - size * 0.05 * (1 - pop);
+
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.textAlign = "left";
+  ctx.translate(W / 2, y);
+  ctx.scale(sc, sc);
+  ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
-  ctx.lineWidth = size * 0.24;
-  ctx.strokeStyle = "rgba(0,0,0,0.95)";
+  ctx.lineCap = "round";
+  // contour sombre très épais (deux passes : le galbe, puis le bord net)
+  ctx.strokeStyle = "rgba(8,12,3,0.97)";
+  ctx.lineWidth = size * 0.34;
+  ctx.strokeText(word, 0, 0);
+  ctx.strokeStyle = "rgba(30,44,6,0.92)";
+  ctx.lineWidth = size * 0.17;
+  ctx.strokeText(word, 0, 0);
   ctx.fillStyle = CAPTION_INK;
-  ctx.translate(W / 2, y);
-  ctx.scale(pop, pop);
-  let x = -total / 2;
-  for (const item of chunk) {
-    const w = ctx.measureText(item.w).width;
-    const active = local >= item.start && local < item.end;
-    ctx.save();
-    ctx.translate(x + w / 2, 0);
-    if (active) ctx.scale(1.06, 1.06);
-    ctx.strokeText(item.w, -w / 2, 0);
-    ctx.fillText(item.w, -w / 2, 0);
-    ctx.restore();
-    x += w + spaceW();
-  }
+  ctx.fillText(word, 0, 0);
   ctx.restore();
 }
 
+/* Lignes de vitesse : elles partent du bord et laissent le visage et le mot
+   lisibles au centre. Déclenchées par les scènes de course. */
+const SPEED_RE = /\b(court|cours|courait|courent|fuit|fuyait|file|vite|rapide|fonce|fonçait|sprint|poursui|poursuit|rattrape|course|speed)\b/i;
 
-function drawCaptionsToon(ctx, W, H, sched, local, alpha) {
-  let at = 0;
-  for (let i = 0; i < sched.length; i++) if (local >= sched[i].start) at = i;
-  const words = sched.map((s) => String(s.w).toUpperCase());
-  const maxW = W * 0.9;
-  let size = W * 0.056;
-  let lines = [];
-  for (let guard = 0; guard < 20; guard++) {
-    ctx.font = `900 ${size}px ${UI}`;
-    lines = [];
-    let line = "";
-    let from = 0;
-    for (let i = 0; i < words.length; i++) {
-      const test = line ? line + " " + words[i] : words[i];
-      if (line && ctx.measureText(test).width > maxW) {
-        lines.push({ words: line.split(" "), from });
-        line = words[i];
-        from = i;
-      } else line = test;
-    }
-    if (line) lines.push({ words: line.split(" "), from });
-    if (lines.length <= 3) break;
-    size *= 0.9;
-  }
-
-  const lh = size * 1.16;
-  const baseY = H * 0.905 - (lines.length - 1) * lh;
+function drawSpeedLines(ctx, W, H, scene, local, alpha) {
+  if (!SPEED_RE.test(String(scene?.narration || ""))) return;
+  // une bouffée au début de chaque plan, puis plus rien : des lignes fixes
+  const ph = local % 1.9;
+  const k = ph < 0.6 ? 1 - ph / 0.6 : 0;
+  if (k <= 0.03) return;
   ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  ctx.lineJoin = "round";
-  ctx.lineWidth = size * 0.28;
-  ctx.strokeStyle = "rgba(0,0,0,0.96)";
-  lines.forEach((ln, li) => {
-    const space = ctx.measureText(" ").width;
-    const widths = ln.words.map((w) => ctx.measureText(w).width);
-    const total = widths.reduce((a, b) => a + b, 0) + space * (ln.words.length - 1);
-    let x = W / 2 - total / 2;
-    const y = baseY + li * lh;
-    for (let k = 0; k < ln.words.length; k++) {
-      ctx.fillStyle = ln.from + k === at ? "#ffd23f" : "#ffffff";
-      ctx.strokeText(ln.words[k], x, y);
-      ctx.fillText(ln.words[k], x, y);
-      x += widths[k] + space;
-    }
-  });
+  ctx.globalAlpha = alpha * 0.5 * k;
+  ctx.strokeStyle = "rgba(255,255,255,0.95)";
+  ctx.lineWidth = W * 0.006;
+  ctx.lineCap = "round";
+  const cx = W / 2;
+  const cy = H * 0.44;
+  for (let i = 0; i < 22; i++) {
+    const ang = (i / 22) * Math.PI * 2 + 0.15;
+    const r0 = W * (0.36 + rnd(i * 7 + 3) * 0.14);
+    const r1 = r0 + W * (0.12 + rnd(i * 3 + 1) * 0.2) * k;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0 * 1.35);
+    ctx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1 * 1.35);
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -1690,7 +1679,8 @@ function drawScene(ctx, W, H, style, scene, idx, total, local, alpha, cam, tGlob
 
   // pendant la présentation des personnages, pas de gros titre de scène par-dessus
   if (!settings._introHidden) drawTitle(ctx, W, H, (scene.text || "").toUpperCase(), p, local, alpha);
-  if (settings.tweaks?.captions !== false && scene.narration) drawCaptions(ctx, W, H, scene, local, alpha, look);
+  if (settings.tweaks?.captions !== false && scene.narration) drawCaptions(ctx, W, H, scene, local, alpha);
+  drawSpeedLines(ctx, W, H, scene, local, alpha);
 }
 
 /* ======================================================================
@@ -1706,7 +1696,7 @@ export function drawFrame(ctx, W, H, style, video, timeline, settings, t) {
   settings._introHidden = !settings.preview && !settings.poster && t < INTRO_SEC;
 
   const cur =
-    timeline.scenes.find((s) => t >= s.start && t < s.start + s.dur + GAP) || null;
+    timeline.scenes.find((s) => t >= s.start && t < s.start + s.dur + Math.max(0, GAP)) || null;
   const endZone = t >= timeline.endStart;
 
   if (endZone) {
@@ -1741,13 +1731,13 @@ export function drawFrame(ctx, W, H, style, video, timeline, settings, t) {
   // gros plan : c'est la caméra qui serre le visage, le personnage garde ses proportions
   if (shot.kind === "close") cam = { ...cam, zoom: cam.zoom * 1.42, y: cam.y + H * 0.16 };
   const appear = 1;
-  const leave = local > cur.dur ? 1 - ease((local - cur.dur) / GAP) : 1;
+  const leave = local > cur.dur ? 1 - ease((local - cur.dur) / Math.max(0.001, GAP)) : 1;
   const alpha = Math.min(appear, leave);
 
   drawBackground(ctx, W, H, p, look, seed, cam, sceneSet(cur, video, idx));
 
   // bascule horizontale pendant l'inter-scène (whip pan)
-  const transT = (local - cur.dur) / GAP;
+  const transT = (local - cur.dur) / Math.max(0.001, GAP);
   const sliding = transT > 0 && transT < 1 + 0.001;
   if (sliding) {
     const k = ease(transT);
@@ -1895,17 +1885,18 @@ function drawEndText(ctx, W, H, style, settings, remaining, video) {
 export function drawOverlay(ctx, W, H, style, video, timeline, settings, t) {
   const p = style.palette;
   const look = style.look || "toon";
-  const cur = timeline.scenes.find((s) => t >= s.start && t < s.start + s.dur + GAP) || null;
+  const cur = timeline.scenes.find((s) => t >= s.start && t < s.start + s.dur + Math.max(0, GAP)) || null;
   const endZone = t >= timeline.endStart;
 
   if (endZone) {
     drawEndText(ctx, W, H, style, settings, timeline.total - t, video);
   } else if (cur) {
     const local = t - cur.start;
-    const alpha = local > cur.dur ? 1 - ease((local - cur.dur) / GAP) : 1;
+    const alpha = local > cur.dur ? 1 - ease((local - cur.dur) / Math.max(0.001, GAP)) : 1;
     // pendant la carte de présentation, on n'affiche pas le titre de scène
     if (!settings._introHidden) drawTitle(ctx, W, H, (cur.text || "").toUpperCase(), p, local, alpha);
-    if (settings.tweaks?.captions !== false && cur.narration) drawCaptions(ctx, W, H, cur, local, alpha, look);
+    if (settings.tweaks?.captions !== false && cur.narration) drawCaptions(ctx, W, H, cur, local, alpha);
+    drawSpeedLines(ctx, W, H, cur, local, alpha);
   }
 
   if (!settings.preview) drawIntro(ctx, W, H, style, video, timeline, t);

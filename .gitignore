@@ -1,25 +1,33 @@
-data/
+# Dépendances
 node_modules/
+
+# Données locales : base, vidéos rendues, voix, logs
+data/
 scratch/
+vidéo_exemple/
+vidéo_app/
+effets/
+
+# Médias lourds (vidéos, sons, images)
+*.mp4
+*.mp3
+*.wav
+*.jpg
+*.jpeg
+
+# Secrets et configuration locale
+.env
+.env*
+!.env.example
+
+# Divers
 *.log
 .DS_Store
-
-node_modules/
-.env
-.env.*
-!.env.example
-.expo/
 dist/
 build/
 __pycache__/
 .venv/
 venv/
-*.log
+.expo/
 *.keystore
 *.jks
-
-vid*_exemple/
-vid*_app/
-effets/
-*.mp4
-*.mp3

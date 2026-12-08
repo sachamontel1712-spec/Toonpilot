@@ -197,6 +197,9 @@ Règles de rétention (agent Algo) :
 - Le chiffre annoncé au début revient au retournement et à la fin.
 
 Règles d'écriture :
+- Narration : 8 à 14 mots par scène, une seule idée par phrase, pas de subordonnées empilées. La voix doit respirer entre deux scènes.
+- Si le sujet commence par « Dans cette ville » / « Dans ce monde », l'accroche reprend ces mots exacts, comme les références.
+- Chaque scène décrit UNE action visible que le moteur sait animer : il court, il montre, il attrape, il tombe, il se cache, il s'assoit, il pleure, il rit, il danse, il regarde. Rien d'important ne se passe hors champ.
 - "text" : 1 à 4 mots en MAJUSCULES, différents de la narration, c'est le mot qui compte.
 - "emoji" : un seul emoji par scène. "mood" parmi : neutral, shock, happy, think, angry, sad.
 - Titre : 20 à 60 caractères, il donne envie sans raconter la fin.
@@ -244,6 +247,9 @@ ${serie ? serieBlock(serie) + "\n" : ""}
 4) Agents Algo et Garde-fou : avant de répondre, vérifie que la durée dépasse 61 s, que chaque scène finit sur une micro-tension, que le décor ou l'émotion change toutes les 2 scènes, qu'aucune marque, aucun jeu, aucune plateforme n'est cité, et que les chiffres sont exacts.
 
 Règles d'écriture :
+- Narration : 8 à 14 mots par scène, une seule idée par phrase, pas de subordonnées empilées. La voix respire entre deux scènes.
+- Si le sujet commence par « Dans cette ville » / « Dans ce monde », l'accroche reprend ces mots exacts.
+- Chaque scène décrit UNE action visible que le moteur sait animer (courir, montrer, attraper, tomber, se cacher, s'asseoir, pleurer, rire, danser, regarder).
 - "text" : 1 à 4 mots en MAJUSCULES, différents de la narration. "emoji" : un seul. "mood" parmi neutral, shock, happy, think, angry, sad.
 - Titre : 20 à 60 caractères. "caption" : ce que les gens tapent dans la recherche, puis une vraie question.
 - "hashtags" : 5 maximum, 3 de niche + 2 de sujet. Jamais #fyp, #viral, #pourtoi.
