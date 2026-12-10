@@ -14,7 +14,7 @@
  */
 
 import { createStage3D, renderStyleFrame3D } from "./scene3d.js";
-import { sceneSet, sceneGuest, sceneProp } from "./sets.js";
+import { sceneSet, sceneGuest, sceneProp, sceneAction } from "./sets.js";
 import { canEncodeMp4, encodeMp4 } from "./mp4.js";
 
 const DISPLAY = '"Arial Black","Arial Bold","Segoe UI Black",Impact,sans-serif';
@@ -52,25 +52,53 @@ export function estimateDur(text) {
   return Math.max(1.8, Math.min(6, words / 2.6 + 0.5));
 }
 
+/**
+ * Silence utile : une voix peut commencer et finir par du souffle (-50 dB).
+ * On rogne tout ce qui reste sous -40 dB, avec 20 ms de marge pour ne pas
+ * couper l'attaque d'une consonne. Sans ce rognage, chaque phrase traînait
+ * 200 à 400 ms de vide et les scènes semblaient s'arrêter.
+ */
+export function trimSilence(buffer) {
+  if (!buffer || !buffer.length) return buffer;
+  const th = Math.pow(10, -40 / 20);
+  const data = buffer.getChannelData(0);
+  let a = 0;
+  while (a < data.length && Math.abs(data[a]) < th) a++;
+  let b = data.length - 1;
+  while (b > a && Math.abs(data[b]) < th) b--;
+  if (a >= b) return buffer;
+  const margin = Math.round(buffer.sampleRate * 0.02);
+  const start = Math.max(0, a - margin);
+  const end = Math.min(buffer.length, b + margin);
+  if (end - start >= buffer.length - 2) return buffer;
+  const out = new AudioBuffer({
+    length: end - start,
+    numberOfChannels: buffer.numberOfChannels,
+    sampleRate: buffer.sampleRate,
+  });
+  for (let c = 0; c < buffer.numberOfChannels; c++) out.copyToChannel(buffer.getChannelData(c).subarray(start, end), c);
+  return out;
+}
+
+/**
+ * La durée du film vient de la voix, jamais d'une cible : aucune pause n'est
+ * ajoutée pour atteindre une durée. `TAIL` compense le GAP négatif, si bien
+ * que la phrase suivante démarre exactement quand la précédente se termine
+ * (zéro silence entre deux répliques). Un script trop court se règle côté
+ * écriture (plus de scènes, plus de mots), pas dans le montage.
+ */
+const TAIL = -GAP;
+
 export function buildTimeline(video, buffers, rate = 1, targetSeconds = 0) {
-  // durée réelle de chaque scène : c'est la voix qui décide
   const bases = (video.scenes || []).map((s, i) => {
     const raw = buffers?.[i]?.duration;
     const audioDur = raw ? raw / Math.max(0.5, rate) : undefined;
-    return audioDur ? audioDur + 0.12 : estimateDur(s.narration);
+    return audioDur || estimateDur(s.narration);
   });
-  // la voix est souvent plus rapide que l'estimation : on remet le temps manquant
-  // en respirations réparties, sinon un script de 90 s sort en 52 s
-  let pad = 0;
-  const target = Number(targetSeconds) || 0;
-  if (target > 0 && bases.length) {
-    const filled = bases.reduce((a, b) => a + b, 0) + Math.max(0, bases.length - 1) * GAP + END_CARD;
-    if (filled < target) pad = (target - filled) / bases.length;
-  }
   let t = 0;
   const scenes = video.scenes.map((s, i) => {
     const audioDur = bases[i];
-    const dur = audioDur + pad;
+    const dur = audioDur + TAIL;
     const item = { ...s, start: t, dur, audioDur };
     t += dur + GAP;
     return item;
@@ -1443,34 +1471,9 @@ function drawProp(ctx, W, H, scene, p, local, alpha, big) {
   ctx.restore();
 }
 
-function drawTitle(ctx, W, H, text, p, local, alpha) {
-  if (!text) return;
-  const maxW = W * 0.9;
-  // les références affichent le mot-clé en petit (6-7 % de la largeur), pas en
-  // bandeau géant : le gros titre écrasait la scène et coupait le visage.
-  const { size, lines } = fitText(ctx, text, maxW, W * 0.068, "900", DISPLAY, 2);
-  ctx.font = `900 ${size}px ${DISPLAY}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const lineH = size * 1.06;
-  const startY = H * 0.115 - ((lines.length - 1) * lineH) / 2;
-  lines.forEach((line, i) => {
-    const pop = ease((local - 0.06 - i * 0.06) / 0.32);
-    if (pop <= 0) return;
-    ctx.save();
-    ctx.translate(W / 2, startY + i * lineH);
-    const sc = 0.88 + 0.12 * pop + Math.sin(local * 2.5) * 0.006;
-    ctx.scale(sc, sc);
-    ctx.globalAlpha = alpha * pop;
-    ctx.lineWidth = size * 0.22;
-    ctx.strokeStyle = "rgba(0,0,0,0.9)";
-    ctx.lineJoin = "round";
-    ctx.strokeText(line, 0, 0);
-    ctx.fillStyle = i === lines.length - 1 && lines.length > 1 ? p.accent : "#ffffff";
-    ctx.fillText(line, 0, 0);
-    ctx.restore();
-  });
-}
+/* Plus de titre fixe en haut de l'écran : les références n'en ont pas, et il
+   chevauchait le début de l'intro. Le mot-clé de la scène reste disponible
+   dans les données, mais ne s'affiche plus dans le film. */
 
 const CAPTION_INK = "#d4f23a";
 
@@ -1492,8 +1495,9 @@ function drawCaptions(ctx, W, H, scene, local, alpha) {
   if (!word) return;
 
   // taille : un mot court ne devient pas une bannière, un mot long rétrécit
+  // (30 % plus petit qu'avant : il ne mange plus la moitié de l'image)
   const maxW = W * 0.86;
-  let size = W * 0.175;
+  let size = W * 0.1225;
   ctx.font = `900 ${size}px ${DISPLAY}`;
   const w0 = ctx.measureText(word).width;
   if (w0 > maxW) {
@@ -1528,29 +1532,35 @@ function drawCaptions(ctx, W, H, scene, local, alpha) {
 }
 
 /* Lignes de vitesse : elles partent du bord et laissent le visage et le mot
-   lisibles au centre. Déclenchées par les scènes de course. */
-const SPEED_RE = /\b(court|cours|courait|courent|fuit|fuyait|file|vite|rapide|fonce|fonçait|sprint|poursui|poursuit|rattrape|course|speed)\b/i;
-
+   lisibles au centre. Elles ne servent QUE la course et la chute : sur un plan
+   calme (parler, regarder, se tenir debout) c'étaient des rayures blanches
+   plantées dans l'image, présentes sur presque tous les plans. */
 function drawSpeedLines(ctx, W, H, scene, local, alpha) {
-  if (!SPEED_RE.test(String(scene?.narration || ""))) return;
+  const act = sceneAction(scene);
+  if (act !== "run" && act !== "fall") return;
   // une bouffée au début de chaque plan, puis plus rien : des lignes fixes
   const ph = local % 1.9;
   const k = ph < 0.6 ? 1 - ph / 0.6 : 0;
   if (k <= 0.03) return;
   ctx.save();
-  ctx.globalAlpha = alpha * 0.5 * k;
+  // ellipse de sécurité autour du visage : en portrait, un rayon calculé sur
+  // la largeur passait en plein sur la tête (des traits blancs sur la figure)
+  ctx.globalAlpha = alpha * 0.3 * k;
   ctx.strokeStyle = "rgba(255,255,255,0.95)";
-  ctx.lineWidth = W * 0.006;
+  ctx.lineWidth = W * 0.0045;
   ctx.lineCap = "round";
   const cx = W / 2;
-  const cy = H * 0.44;
-  for (let i = 0; i < 22; i++) {
-    const ang = (i / 22) * Math.PI * 2 + 0.15;
-    const r0 = W * (0.36 + rnd(i * 7 + 3) * 0.14);
-    const r1 = r0 + W * (0.12 + rnd(i * 3 + 1) * 0.2) * k;
+  const cy = H * 0.46;
+  for (let i = 0; i < 16; i++) {
+    const ang = (i / 16) * Math.PI * 2 + 0.15;
+    const sx = Math.cos(ang);
+    const sy = Math.sin(ang);
+    const r0x = W * (0.36 + rnd(i * 7 + 3) * 0.1);
+    const r0y = H * (0.22 + rnd(i * 5 + 2) * 0.06);
+    const ext = 0.16 * k;
     ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0 * 1.35);
-    ctx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1 * 1.35);
+    ctx.moveTo(cx + sx * r0x, cy + sy * r0y);
+    ctx.lineTo(cx + sx * W * (0.36 + ext), cy + sy * H * (0.22 + ext * 1.3));
     ctx.stroke();
   }
   ctx.restore();
@@ -1645,40 +1655,26 @@ function drawScene(ctx, W, H, style, scene, idx, total, local, alpha, cam, tGlob
     drawActor(ctx, { ...hero, x: W * 0.84 + drift * 0.5, ground: groundY, h: H * 0.42, facing: -1, talk: 0, gest: 0.15, alpha: alpha * 0.85 });
     drawProp(ctx, W, H, scene, p, local, alpha, true);
   } else {
+    // plan moyen : le héros est entier, pieds dans le cadre, et 40 % de décor
+    // reste visible (20 % au-dessus de la tête, 20 % sous les pieds).
+    const roomy = shot.kind !== "close";
     drawActor(ctx, {
       ...hero,
       x: W * 0.5 + drift + (walkIn ? -enter * W * 0.45 : 0),
-      ground: groundY,
-      h: look === "toon" ? (shot.kind === "close" ? H * 0.54 : H * 0.52) : shot.kind === "close" ? H * 0.64 : H * 0.62,
+      ground: roomy ? groundY - H * 0.02 : groundY,
+      h: look === "toon" ? (roomy ? H * 0.7 : H * 0.54) : roomy ? H * 0.74 : H * 0.64,
       facing: 1,
       lean: (scene.mood === "shock" ? -0.035 : 0.018) + Math.sin(tGlobal * 0.8) * 0.012,
     });
     drawProp(ctx, W, H, scene, p, local, alpha * 0.95, false);
   }
 
-  // lignes de vitesse sur les chocs
-  if (scene.mood === "shock" && planLocal < 0.5) {
-    const a = 1 - planLocal / 0.5;
-    ctx.save();
-    ctx.globalAlpha = alpha * a * 0.55;
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = W * 0.004;
-    for (let i = 0; i < 14; i++) {
-      const ang = (i / 14) * Math.PI * 2 + 0.2;
-      const r0 = W * (0.28 + rnd(i + seed) * 0.1);
-      const r1 = r0 + W * 0.16;
-      ctx.beginPath();
-      ctx.moveTo(W / 2 + Math.cos(ang) * r0, H * 0.45 + Math.sin(ang) * r0);
-      ctx.lineTo(W / 2 + Math.cos(ang) * r1, H * 0.45 + Math.sin(ang) * r1);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
+  // plus d'éclat de lignes blanches sur les plans « choc » : le héros y est
+  // souvent immobile, et ces traits passaient pour des rayures à l'écran.
+  // Les seules lignes de vitesse sont celles de drawSpeedLines (course, chute).
 
   ctx.restore();
 
-  // pendant la présentation des personnages, pas de gros titre de scène par-dessus
-  if (!settings._introHidden) drawTitle(ctx, W, H, (scene.text || "").toUpperCase(), p, local, alpha);
   if (settings.tweaks?.captions !== false && scene.narration) drawCaptions(ctx, W, H, scene, local, alpha);
   drawSpeedLines(ctx, W, H, scene, local, alpha);
 }
@@ -1692,11 +1688,9 @@ export function drawFrame(ctx, W, H, style, video, timeline, settings, t) {
   const look = style.look || "toon";
   const seed = hash(video.title || "") % 97;
   const preview = !!settings.preview;
-  // la présentation des personnages occupe le début : aucun titre de scène dessous
-  settings._introHidden = !settings.preview && !settings.poster && t < INTRO_SEC;
 
-  const cur =
-    timeline.scenes.find((s) => t >= s.start && t < s.start + s.dur + Math.max(0, GAP)) || null;
+  // la scène s'arrête quand la suivante démarre : plus de sous-titre en retard
+  const cur = timeline.scenes.find((s, i) => t >= s.start && t < (timeline.scenes[i + 1]?.start ?? s.start + s.dur)) || null;
   const endZone = t >= timeline.endStart;
 
   if (endZone) {
@@ -1758,7 +1752,6 @@ export function drawFrame(ctx, W, H, style, video, timeline, settings, t) {
 
   const drawAlpha = alpha;
   drawScene(ctx, W, H, style, cur, idx, timeline.scenes.length, Math.min(local, cur.dur + 0.001), drawAlpha, cam, t, video, settings, shot, plan);
-  if (!settings.preview && !settings.poster) drawIntro(ctx, W, H, style, video, timeline, t);
 }
 
 
@@ -1771,90 +1764,8 @@ export function drawFrame(ctx, W, H, style, video, timeline, settings, t) {
  * l'image reste et une seule ligne s'affiche — « PARTIE 2 ? » — pour que les
  * gens répondent en commentaire et attendent la suite.
  */
-const INTRO_SEC = 1.6;
-
-const ROLE_LABEL = {
-  gardien: "le gardien", facteur: "le facteur", policier: "le policier", medecin: "le médecin",
-  boulanger: "le boulanger", marchand: "le marchand", prof: "le prof", maman: "la maman",
-  papa: "le papa", soeur: "la sœur", frere: "le frère", voisin: "le voisin", jumeaux: "les jumeaux",
-  ami: "l'ami", grandmere: "la grand-mère", grandpere: "le grand-père",
-};
-
-/** Le héros et les rôles secondaires réellement nommés dans les scènes. */
-function introCast(timeline) {
-  const seen = new Set();
-  const out = ["toi"];
-  for (const s of timeline?.scenes || []) {
-    const role = sceneGuest(s);
-    if (!role || seen.has(role)) continue;
-    seen.add(role);
-    const label = ROLE_LABEL[role];
-    if (label) out.push(label);
-    if (out.length === 3) break;
-  }
-  return out;
-}
-
-/**
- * Présentation courte (1,6 s) : le titre et les personnages principaux, en
- * petits cartouches. Pas de carte longue : la voix et l'action continuent.
- */
-function drawIntro(ctx, W, H, style, video, timeline, t) {
-  if (t >= INTRO_SEC) return;
-  const p = style.palette || {};
-  const accent = p.accent || "#ffd23f";
-  const a = clamp(Math.min(t / 0.18, (INTRO_SEC - t) / 0.3));
-  if (a <= 0) return;
-  const pad = W * 0.055;
-  const left = pad + W * 0.035;
-  const maxW = W - pad * 2 - W * 0.07;
-
-  ctx.save();
-  ctx.globalAlpha = a;
-  ctx.textAlign = "left";
-  ctx.textBaseline = "top";
-
-  // titre sur une ou deux lignes, sans panneau qui mange l'image
-  const title = String(video.title || "").toUpperCase();
-  let size = W * 0.06;
-  ctx.font = `900 ${size}px ${DISPLAY}`;
-  let lines = wrapAll(ctx, title, maxW);
-  for (let guard = 0; guard < 8 && lines.length > 2; guard++) {
-    size *= 0.88;
-    ctx.font = `900 ${size}px ${DISPLAY}`;
-    lines = wrapAll(ctx, title, maxW);
-  }
-  let y = H * 0.1;
-  ctx.lineJoin = "round";
-  ctx.lineWidth = size * 0.2;
-  ctx.strokeStyle = "rgba(0,0,0,0.9)";
-  for (const line of lines.slice(0, 2)) {
-    ctx.strokeText(line, left, y);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(line, left, y);
-    y += size * 1.04;
-  }
-
-  // les personnages, en un seul cartouche discret
-  const cast = introCast(timeline);
-  const listed = cast.length > 1 ? `${cast.slice(0, -1).join(", ")} et ${cast[cast.length - 1]}` : cast[0];
-  const text = `Avec ${listed}`;
-  ctx.font = `700 ${W * 0.033}px ${UI}`;
-  ctx.textBaseline = "middle";
-  const tw = ctx.measureText(text).width;
-  const bh = W * 0.07;
-  const by = y + H * 0.012;
-  ctx.beginPath();
-  ctx.roundRect(left, by, tw + W * 0.05, bh, bh / 2);
-  ctx.fillStyle = "rgba(9,11,18,0.74)";
-  ctx.fill();
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = Math.max(2, W * 0.003);
-  ctx.stroke();
-  ctx.fillStyle = "#ffffff";
-  ctx.fillText(text, left + W * 0.025, by + bh / 2 + W * 0.002);
-  ctx.restore();
-}
+/* La carte d'intro (titre + « Avec … ») a disparu : les références attaquent
+   directement sur l'action et la voix. */
 
 function drawEndText(ctx, W, H, style, settings, remaining, video) {
   const serie = video.serie;
@@ -1885,7 +1796,7 @@ function drawEndText(ctx, W, H, style, settings, remaining, video) {
 export function drawOverlay(ctx, W, H, style, video, timeline, settings, t) {
   const p = style.palette;
   const look = style.look || "toon";
-  const cur = timeline.scenes.find((s) => t >= s.start && t < s.start + s.dur + Math.max(0, GAP)) || null;
+  const cur = timeline.scenes.find((s, i) => t >= s.start && t < (timeline.scenes[i + 1]?.start ?? s.start + s.dur)) || null;
   const endZone = t >= timeline.endStart;
 
   if (endZone) {
@@ -1893,14 +1804,9 @@ export function drawOverlay(ctx, W, H, style, video, timeline, settings, t) {
   } else if (cur) {
     const local = t - cur.start;
     const alpha = local > cur.dur ? 1 - ease((local - cur.dur) / Math.max(0.001, GAP)) : 1;
-    // pendant la carte de présentation, on n'affiche pas le titre de scène
-    if (!settings._introHidden) drawTitle(ctx, W, H, (cur.text || "").toUpperCase(), p, local, alpha);
     if (settings.tweaks?.captions !== false && cur.narration) drawCaptions(ctx, W, H, cur, local, alpha);
     drawSpeedLines(ctx, W, H, cur, local, alpha);
   }
-
-  if (!settings.preview) drawIntro(ctx, W, H, style, video, timeline, t);
-  if (settings.preview) return;
 }
 
 /* ======================================================================
@@ -2408,7 +2314,7 @@ export async function renderVideo({ video, style, settings, onProgress, onThumb 
   onProgress?.(0.05, "Chargement de la voix…");
   const buffers = [];
   for (const s of video.scenes) {
-    if (s.audio) buffers.push(await toBuffer("/media/" + s.audio, audioCtx));
+    if (s.audio) buffers.push(trimSilence(await toBuffer("/media/" + s.audio, audioCtx)));
     else buffers.push(null);
   }
 

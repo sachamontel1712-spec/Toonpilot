@@ -194,6 +194,8 @@ const ROLE_LOOK = {
   soeur: { sex: "f", shirt: "#f7a51f", pants: "#7b4fe0", cut: "ponytail" },
   frere: { sex: "m", shirt: "#12b26a", pants: "#2d2f8c", cut: "messy" },
   voisin: { sex: "m", shirt: "#8a6a4a", pants: "#2c3a4f", cut: "buzz" },
+  maire: { sex: "m", shirt: "#2f3a6a", pants: "#20263f", cut: "side", coat: "#3a2f5a", badge: true },
+  enfant: { sex: "f", shirt: "#f2c531", pants: "#2f6bd0", cut: "ponytail" },
   jumeaux: { sex: "f", shirt: "#e63329", pants: "#24409a", cut: "braids" },
   ami: { sex: "m", shirt: "#f7d117", pants: "#1a5d8f", cut: "curly" },
   grandmere: { sex: "f", shirt: "#9aa7c0", pants: "#4a4a5a", cut: "bun", cardigan: "#c9a0b8" },
@@ -2209,7 +2211,9 @@ function buildWorld(pal, variant = 0, theme = {}) {
     g.add(box(0.42, 0.34, 130, MAT(0xcfc9ba), sx * 4.75, 0.06, -38));
   }
   for (let i = -18; i < 14; i++) g.add(box(0.24, 0.03, 2.6, MAT(0xf2cf3a), 0, 0.1, i * 3.4));
-  for (let i = 0; i < 7; i++) g.add(box(7.6, 0.03, 0.5, MAT(0xf4f4f4), 0, 0.11, 3.0 + i * 0.98));
+  // passage piéton : quatre bandes LARGES. Sept rayures de 0,5 m collées les
+  // unes aux autres scintillaient (moiré) dès que la caméra bougeait.
+  for (let i = 0; i < 4; i++) g.add(box(7.6, 0.02, 1.15, MAT(0xf4f4f4), 0, 0.09, 3.6 + i * 2.05));
   // place dallée devant la caméra : c'est le premier plan des plans larges
   g.add(box(30, 0.22, 13, MAT(0xd9cdb8), 0, 0.02, 10.4));
   for (let i = -3; i <= 3; i++) g.add(box(30, 0.02, 0.07, MAT(0xc4b7a2), 0, 0.14, 5.4 + i * 1.7));
@@ -2340,6 +2344,84 @@ function buildWorld(pal, variant = 0, theme = {}) {
     }
   }
 
+  /* ---------------- le terrain de sport, à l'est de la rue ---------------- */
+  // Cinquième lieu du monde : une pelouse tondue, deux buts, des arbres. Sans
+  // lui, le plan « terrain » tombait sur une étendue d'herbe vide.
+  {
+    const FX = 24, FZ = 2;
+    g.add(box(19, 0.05, 23, MAT(0x63c247), FX, 0.02, FZ));
+    const line = MAT(0xf6f6f0);
+    g.add(box(19, 0.02, 0.22, line, FX, 0.07, FZ - 11.4));
+    g.add(box(19, 0.02, 0.22, line, FX, 0.07, FZ + 11.4));
+    g.add(box(0.22, 0.02, 23, line, FX - 9.4, 0.07, FZ));
+    g.add(box(0.22, 0.02, 23, line, FX + 9.4, 0.07, FZ));
+    g.add(box(0.22, 0.02, 23, line, FX, 0.07, FZ));
+    for (const s of [-1, 1]) {
+      const gz = FZ + s * 9.6;
+      for (const dx of [-2.4, 2.4]) g.add(box(0.18, 2.2, 0.18, MAT(0xf2f2f2), FX + dx, 1.1, gz));
+      g.add(box(5.0, 0.18, 0.18, MAT(0xf2f2f2), FX, 2.2, gz));
+    }
+    for (const [tx, tz] of [[15.5, -9.5], [32.5, -9.5], [15.5, 13.5], [32.5, 13.5], [24, -12.5]]) {
+      g.add(box(0.5, 3.2, 0.5, MAT(0x6b4423), tx, 1.6, tz));
+      for (let k = 0; k < 3; k++) {
+        const crown = new THREE.Mesh(new THREE.SphereGeometry(1.5 - k * 0.22, 14, 12), MAT(k % 2 ? 0x2f8f34 : 0x3fae3f));
+        crown.position.set(tx, 3.4 + k * 0.6, tz);
+        crown.castShadow = true;
+        g.add(crown);
+      }
+    }
+  }
+
+  /* ---------------- l'intérieur de la mairie ---------------- */
+  // Le seul lieu fermé : une salle avec comptoir, tables, cadres, horloge et
+  // fenêtres. La caméra est à l'intérieur, le plafond coupe le ciel.
+  {
+    const IX = 48, IZ = 4;
+    const wallM = MAT(0xe8dcc4);
+    const metal = MAT(0x3c4250);
+    g.add(box(14, 0.12, 19, MAT(0xb98a5a), IX, 0.06, IZ + 0.5));
+    g.add(box(14, 0.26, 19, MAT(0xf2ece0), IX, 4.6, IZ + 0.5));
+    g.add(box(14, 4.6, 0.3, wallM, IX, 2.3, IZ - 9));
+    for (const s of [-1, 1]) g.add(box(0.3, 4.6, 19, wallM, IX + s * 7, 2.3, IZ + 0.5));
+    g.add(box(14, 4.6, 0.3, wallM, IX, 2.3, IZ + 10));
+    // comptoir, bocaux, horloge au fond
+    g.add(box(6.4, 1.15, 0.9, MAT(0x8a5a34), IX, 0.58, IZ - 8.1));
+    g.add(box(6.8, 0.12, 1.1, MAT(0xd9c07a), IX, 1.18, IZ - 8.1));
+    for (let k = 0; k < 5; k++) g.add(box(0.5, 0.9, 0.4, MAT([0x2f6b4a, 0xb85a4a, 0x2f5fae, 0xe0c46a, 0x8a5bd6][k]), IX - 2.6 + k * 1.3, 1.7, IZ - 8.35));
+    const iClock = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.1, 20), MAT(0xf8f4ea));
+    iClock.rotation.x = Math.PI / 2;
+    iClock.position.set(IX, 3.4, IZ - 8.3);
+    g.add(iClock);
+    // deux tables et leurs chaises
+    for (const s of [-1, 1]) {
+      const tx = IX + s * 3.2, tz = IZ - 2.4;
+      g.add(box(2.2, 0.14, 1.3, MAT(0xf2ece0), tx, 0.78, tz));
+      for (const [dx, dz] of [[-0.9, -0.5], [0.9, -0.5], [-0.9, 0.5], [0.9, 0.5]]) g.add(box(0.12, 0.78, 0.12, metal, tx + dx, 0.39, tz + dz));
+      for (const dz of [-1.0, 1.0]) {
+        g.add(box(0.5, 0.1, 0.5, MAT(0x8a5a34), tx, 0.45, tz + dz));
+        g.add(box(0.5, 0.55, 0.1, MAT(0x8a5a34), tx, 0.72, tz + dz + (dz > 0 ? 0.2 : -0.2)));
+      }
+    }
+    // fenêtres lumineuses sur le mur de gauche + cadres au fond
+    for (const wz of [IZ - 4, IZ + 1]) {
+      g.add(box(0.12, 2.2, 2.6, new THREE.MeshBasicMaterial({ color: 0xcfe9ff }), IX - 6.9, 2.5, wz));
+      g.add(box(0.16, 0.12, 2.8, MAT(0xf8f4ea), IX - 6.86, 3.65, wz));
+      g.add(box(0.16, 0.12, 2.8, MAT(0xf8f4ea), IX - 6.86, 1.35, wz));
+    }
+    for (const [fx, fy] of [[-2.4, 3.0], [0, 3.0], [2.4, 3.0]]) {
+      g.add(box(1.5, 1.1, 0.1, MAT(0x2f5fae), IX + fx, fy, IZ - 8.8));
+      g.add(box(1.7, 1.3, 0.06, MAT(0xd9c07a), IX + fx, fy, IZ - 8.86));
+    }
+    // lampe de plafond : la lumière du soleil n'entre pas dans une salle fermée
+    const pendant = new THREE.Mesh(new THREE.ConeGeometry(0.6, 0.5, 16, 1, true), MAT(0xf2c6a0, { side: THREE.DoubleSide }));
+    pendant.position.set(IX, 3.9, IZ - 1);
+    g.add(pendant);
+    g.add(box(0.08, 0.7, 0.08, metal, IX, 4.3, IZ - 1));
+    const roomLight = new THREE.PointLight(0xffe9c8, 26, 26, 2);
+    roomLight.position.set(IX, 3.5, IZ - 1);
+    g.add(roomLight);
+  }
+
   /* ---------------- mobilier de rue ---------------- */
   for (let z = 4; z >= -30; z -= 5.5) {
     for (const sx of [-1, 1]) {
@@ -2417,6 +2499,52 @@ function buildWorld(pal, variant = 0, theme = {}) {
     cars.push({ car, wheels, speed: 4.5 + i * 2.5, start: i * 34, axis: "z", lane: i ? 2.2 : -2.2 });
   }
 
+  /* ---------------- accessoires dorés : le monde brille ---------------- */
+  // Sept objets en or ou très colorés, un par lieu : coffre du marché, panneau
+  // lumineux de la rue, ballon doré du terrain, plaque de la mairie, trophée
+  // du bureau, ballons de la place, caisse du vendeur.
+  const goldM = new THREE.MeshPhongMaterial({ color: 0xffcf3a, emissive: 0x6a4400, emissiveIntensity: 0.45, specular: 0xffffff, shininess: 130 });
+  const glowMat2 = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
+  const chest = new THREE.Group();
+  chest.add(box(1.5, 0.95, 0.95, goldM, 0, 0.48, 0));
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 1.5, 12, 1, false, 0, Math.PI), goldM);
+  lid.rotation.z = Math.PI / 2;
+  lid.position.set(0, 0.95, 0);
+  chest.add(lid);
+  chest.add(box(0.22, 0.24, 0.1, MAT(0x8a5a34), 0, 0.55, 0.5));
+  chest.position.set(7.4, 0, 12.2);
+  chest.rotation.y = -0.35;
+  g.add(chest);
+  // panneau lumineux de la rue
+  g.add(box(2.4, 1.0, 0.16, glowMat2, 8.2, 4.3, 1.4));
+  g.add(box(2.6, 1.2, 0.1, MAT(0x2a2a30), 8.2, 4.3, 1.3));
+  // ballon doré sur le terrain
+  const goldBall = new THREE.Mesh(new THREE.SphereGeometry(0.5, 18, 14), goldM);
+  goldBall.position.set(24.6, 0.55, 6.4);
+  goldBall.castShadow = true;
+  g.add(goldBall);
+  // plaque dorée de la mairie
+  g.add(box(5.2, 0.9, 0.12, goldM, 0, 3.3, -35.85));
+  // trophée du bureau
+  const cup = new THREE.Group();
+  cup.add(box(0.6, 0.12, 0.6, goldM, 0, 0.06, 0));
+  cup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.5, 12), goldM));
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.2, 0.55, 14, 1, true), goldM);
+  bowl.position.y = 0.8;
+  cup.add(bowl);
+  cup.position.set(49.4, 1.24, -4.0);
+  g.add(cup);
+  // ballons colorés de la place
+  for (let b = 0; b < 3; b++) {
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 12), MAT([0xff4d6d, 0x3ddc84, 0x4da3ff][b]));
+    ball.position.set(14.8 + b * 0.5, 2.9 + (b % 2) * 0.35, 8.0);
+    g.add(ball);
+    g.add(box(0.04, 1.5, 0.04, MAT(0xf2f2f2), 14.8 + b * 0.5, 2.1 + (b % 2) * 0.35, 8.0));
+  }
+  // caisse dorée du vendeur, sur la place
+  g.add(box(1.1, 0.8, 0.9, goldM, -7.2, 0.4, 9.4));
+  g.add(box(1.16, 0.1, 0.96, MAT(0x8a5a34), -7.2, 0.84, 9.4));
+
   g.userData.nightMats = nightMats;
   g.userData.garlands = garlands;
   g.userData.lampGlobes = lampGlobes;
@@ -2454,6 +2582,39 @@ const SET_BUILDERS = {
 const KIND_BY_MOOD = ["wide", "medium", "two", "close", "insert"];
 const CAM_MOVES = ["pushIn", "panRight", "pullOut", "panLeft", "drift", "pushIn"];
 
+/*
+ * Un seul monde, mais six lieux filmés : la rue, la place du marché, le
+ * terrain de sport, le bâtiment-clé (la mairie), l'intérieur de la mairie et
+ * la vue aérienne de la ville. Le lieu change toutes les deux scènes, comme
+ * les références qui passent d'un coin de rue à la place sans changer de
+ * ville. Le personnage et la caméra se déplacent ensemble dans le décor.
+ */
+const PLACES = {
+  street: { x: 0, z: 0, label: "rue" },
+  square: { x: 0, z: 9.6, label: "place" },
+  field: { x: 24, z: 2, label: "terrain" },
+  hall: { x: 0, z: -31, label: "mairie" },
+  interior: { x: 48, z: 4, label: "intérieur" },
+  aerial: { x: 0, z: 2, label: "vue aérienne" },
+};
+const PLACE_ORDER = ["street", "square", "field", "hall", "interior", "aerial"];
+
+/**
+ * Lieu d'une scène : les six lieux se partagent l'histoire à parts égales,
+ * dans l'ordre rue → place → terrain → mairie → intérieur → aérien. Une
+ * histoire de 12 scènes change donc de lieu toutes les 2 scènes, une histoire
+ * de 13 toutes les 2 ou 3 : les six lieux sont toujours filmés.
+ */
+function placeAt(idx, total) {
+  const n = Math.max(1, total || 1);
+  const i = Math.min(PLACE_ORDER.length - 1, Math.floor((idx * PLACE_ORDER.length) / n));
+  return PLACE_ORDER[i];
+}
+
+/* Angles impossibles dans un lieu fermé : pas de plongée à travers le
+   plafond, pas d'aérien au milieu du salon. */
+const OUTDOOR_ONLY = new Set(["aerial", "city", "top", "crowd"]);
+
 function planShot(scene, i, seed, total) {
   const mood = scene.mood || "neutral";
   let kind;
@@ -2473,7 +2634,7 @@ const PLAN_SECONDS = 2.1;
 const PLAN_TARGETS = [1.25, 1.7, 2.3, 3.3];
 const PLAN_KINDS = ["medium", "close", "insert", "wide", "close", "two"];
 
-function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId = "") {
+function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId = "", placeId = "street") {
   const mood = scene.mood || "neutral";
   // Le monde unique ne change plus de décor : c'est la caméra qui change.
   // Une bague d'angles tourne d'une scène à l'autre, avec au moins un plan
@@ -2487,7 +2648,19 @@ function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId 
     else if (count >= 4 && pi === 2) kind = "aerial";
     else kind = RING[(idx * 3 + pi * 2 + seed) % RING.length];
     if (kind === "insert" && !sceneProp(scene)) kind = "medium";
-    if (sceneProp(scene) && count >= 2 && pi === count - 1) kind = "insert";
+    // l'accessoire nommé a droit à son plan, mais jamais en insert dehors :
+    // la caméra reculée entrait dans les haies du terrain et le héros passait
+    // derrière le décor (deux plans vides à 13,3 s et 15,9 s). Un plan moyen
+    // montre l'objet ET le personnage en action.
+    if (sceneProp(scene) && count >= 2 && pi === count - 1) kind = "medium";
+    // le lieu contraint les angles : en intérieur, on reste dans la pièce ;
+    // en aérien, toute la scène est vue du ciel.
+    // en intérieur : ni plongée à travers le plafond, ni insert d'objet (les
+    // accessoires sont trop rustiques pour un gros plan dans une pièce)
+    if (placeId === "interior" && (OUTDOOR_ONLY.has(kind) || kind === "insert")) kind = pi % 2 ? "face" : "medium";
+    // en aérien, on alterne ciel et ville vue de haut — et on décale d'une
+    // scène à l'autre : deux scènes d'affilée donnaient 5 s de la même image.
+    if (placeId === "aerial") kind = (pi + idx) % 2 ? "city" : "aerial";
     return { kind, cam: CAM_MOVES[(idx + pi * 3 + seed) % CAM_MOVES.length], shake: mood === "shock" ? 1 : 0, seed: seed + idx * 13 + pi * 29, index: pi, count };
   }
   let kind;
@@ -2516,10 +2689,14 @@ function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId 
   return { kind, cam: CAM_MOVES[(idx + pi * 3 + seed) % CAM_MOVES.length], shake: mood === "shock" ? 1 : 0, seed: seed + idx * 13 + pi * 29, index: pi, count };
 }
 
+// aucun plan de plus de 3,2 s : la référence coupe avant que la pose ne tienne
+const MAX_PLAN = 3.2;
+
 function plansOfScene(scene, seed, total, idx = 0) {
   const dur = scene?.dur || 3;
   const target = PLAN_TARGETS[(seed + idx * 7 + 2) % PLAN_TARGETS.length];
-  const count = Math.max(1, Math.min(6, Math.round(dur / target)));
+  let count = Math.max(1, Math.min(6, Math.round(dur / target)));
+  while (dur / count > MAX_PLAN && count < 8) count++;
   const each = dur / count;
   return { count, dur: each, at: (local) => Math.min(count - 1, Math.max(0, Math.floor(local / each))) };
 }
@@ -2699,8 +2876,10 @@ export function createStage3D(W, H, style, video, timeline) {
      --------------------------------------------------------------------- */
   const TIME = {
     day: { top: 0x0f6fd6, mid: 0x63b8f2, bot: 0xe9f7ff, hemiSky: 0xd9efff, hemiGround: 0x8aa864, hemi: 1.22, keyCol: 0xfff6e2, key: 3.2, amb: 0.2, fog: 0xdcefff, fogNear: 34, fogFar: 96, exp: 1.04, sun: 0xfff6d0, sunY: 34, sunX: 20 },
-    dusk: { top: 0x2b2f7c, mid: 0xe0663f, bot: 0xffcf94, hemiSky: 0xffb27a, hemiGround: 0x6a5a44, hemi: 0.95, keyCol: 0xff9d5a, key: 2.1, amb: 0.18, fog: 0xf0b48a, fogNear: 28, fogFar: 84, exp: 1.0, sun: 0xff8a3a, sunY: 8, sunX: 40 },
-    night: { top: 0x04081e, mid: 0x0b1436, bot: 0x1d2450, hemiSky: 0x5a6ea8, hemiGround: 0x2a3040, hemi: 0.55, keyCol: 0x9fb4ff, key: 0.8, amb: 0.14, fog: 0x101838, fogNear: 24, fogFar: 74, exp: 0.98, sun: 0xdfe8ff, sunY: 30, sunX: -34 },
+    // crépuscule : ciel VIOLET saturé, horizon orange, contraste fort (peu
+    // d'ambiante, soleil rasant) — plus de brume laiteuse qui délavait tout.
+    dusk: { top: 0x3b1566, mid: 0x7d2a8a, bot: 0xff8a45, hemiSky: 0xff9a62, hemiGround: 0x4a3560, hemi: 0.55, keyCol: 0xff8a4a, key: 2.6, amb: 0.1, fog: 0x6a2a72, fogNear: 40, fogFar: 140, exp: 1.02, sun: 0xff6a24, sunY: 7, sunX: 42 },
+    night: { top: 0x06021a, mid: 0x1a0a38, bot: 0x2a1250, hemiSky: 0x7a6ad0, hemiGround: 0x2a2440, hemi: 0.42, keyCol: 0xb8c0ff, key: 1.15, amb: 0.1, fog: 0x120a26, fogNear: 36, fogFar: 150, exp: 1.02, sun: 0xdfe8ff, sunY: 30, sunX: -34 },
   };
   const _c1 = new THREE.Color();
   const _c2 = new THREE.Color();
@@ -2710,13 +2889,15 @@ export function createStage3D(W, H, style, video, timeline) {
     const p = clamp(phase);
     if (Math.abs(p - timePhase) < 0.004) return;
     timePhase = p;
-    // 0 → 0,5 plein jour ; 0,5 → 0,8 couchant ; 0,8 → 1 nuit
+    // 0 → 0,38 plein jour ; crépuscule atteint vers 50 % ; nuit sur le dernier
+    // quart, étoiles comprises. C'est le rythme des références.
     let a = TIME.day;
     let b = TIME.day;
     let k = 0;
-    if (p <= 0.5) { a = TIME.day; b = TIME.day; k = 0; }
-    else if (p <= 0.8) { a = TIME.day; b = TIME.dusk; k = (p - 0.5) / 0.3; }
-    else { a = TIME.dusk; b = TIME.night; k = (p - 0.8) / 0.2; }
+    if (p <= 0.38) { a = TIME.day; b = TIME.day; k = 0; }
+    else if (p <= 0.56) { a = TIME.day; b = TIME.dusk; k = (p - 0.38) / 0.18; }
+    else if (p <= 0.74) { a = TIME.dusk; b = TIME.dusk; k = 0; }
+    else { a = TIME.dusk; b = TIME.night; k = (p - 0.74) / 0.26; }
     paintSky(
       mixC(a.top, b.top, k, _c1).getHex(),
       mixC(a.mid, b.mid, k, _c1).getHex(),
@@ -2741,8 +2922,8 @@ export function createStage3D(W, H, style, video, timeline) {
     sun.position.y = lerp(a.sunY, b.sunY, k);
     sun.position.x = lerp(a.sunX, b.sunX, k);
     sunGlow.position.copy(sun.position);
-    // étoiles : 0 le jour, pleines la nuit
-    const nf = clamp((p - 0.74) / 0.2);
+    // étoiles : 0 le jour, pleines sur le dernier cinquième
+    const nf = clamp((p - 0.78) / 0.18);
     starMat.opacity = nf;
     stars.visible = nf > 0.02;
     // fenêtres, enseignes et guirlandes s'allument ensemble
@@ -2772,7 +2953,9 @@ export function createStage3D(W, H, style, video, timeline) {
   crowdGroup.visible = false;
   scene.add(crowdGroup);
   const crowd = [];
-  const CROWD_SHIRTS = [0xd94a3d, 0x27a89a, 0xe8b93a, 0x8a5bd6, 0x3f7ae8, 0xd94a78, 0x00b86b, 0xff6b1a, 0x1ec8e0, 0xc426c4, 0x7fd41f, 0xf07a9a];
+  // figurants : violet, vert, rouge, bleu, rose… jamais l'orange vif du héros
+  // et jamais un gris qui se confond avec la rue.
+  const CROWD_SHIRTS = [0xd94a3d, 0x27a89a, 0xe8b93a, 0x8a5bd6, 0x3f7ae8, 0xd94a78, 0x00b86b, 0xc426c4, 0x1ec8e0, 0x7fd41f, 0xf07a9a, 0x5b3df0];
   const CROWD_HAIR = ["#3a2a22", "#241c18", "#c9a44a", "#8a4a2a"];
   // trois files de trottoir, deux figurants par file, toujours séparés d'une demi-
   // boucle : deux figurants ne peuvent plus se traverser ni se rentrer dedans
@@ -2918,8 +3101,11 @@ export function createStage3D(W, H, style, video, timeline) {
   for (const ch of castKey) hSeed = (hSeed * 31 + ch.charCodeAt(0)) % 100003;
   const seedBase = hSeed % 60;
   const heroAge = storyAge(video);
-  const hero = makeCharacter(pal, seedBase, { sex: seedBase % 2 ? "f" : "m", age: heroAge });
-  const partner = makeCharacter(pal, seedBase + 1, { sex: seedBase % 2 ? "m" : "f", age: Math.max(9, heroAge - 1) });
+  // Le héros garde une tenue TRÈS contrastée : orange vif sur un pantalon
+  // bleu nuit, quelle que soit la palette du style. Il se repère d'un coup
+  // d'œil au milieu des figurants colorés.
+  const hero = makeCharacter(pal, seedBase, { sex: seedBase % 2 ? "f" : "m", age: heroAge, shirt: "#ff6a12", pants: "#1e2b4a" });
+  const partner = makeCharacter(pal, seedBase + 1, { sex: seedBase % 2 ? "m" : "f", age: Math.max(9, heroAge - 1), shirt: "#2f8fe0", pants: "#242a3a" });
   scene.add(hero.root, partner.root);
 
   // le personnage dont parle la scène (le gardien, le facteur, la sœur…) existe
@@ -3037,13 +3223,28 @@ export function createStage3D(W, H, style, video, timeline) {
     applyTime(t / Math.max(0.001, timeline.total));
     const endZone = t >= timeline.endStart;
     const lastScene = timeline.scenes[timeline.scenes.length - 1];
-    const cur = endZone ? lastScene : timeline.scenes.find((s) => t >= s.start && t < s.start + s.dur + 0.3) || lastScene;
+    // une scène s'arrête quand la suivante commence : la marge de 0,3 s
+    // faisait dessiner la scène précédente 0,2 s de trop, sous-titre compris.
+    const cur = endZone
+      ? lastScene
+      : timeline.scenes.find((s, i) => t >= s.start && t < (timeline.scenes[i + 1]?.start ?? s.start + s.dur)) || lastScene;
     const idx = timeline.scenes.indexOf(cur);
     const local = endZone ? cur.dur : Math.max(0, t - cur.start);
     // Un seul monde pour toute l'histoire : les scènes se filment sous des
     // angles différents, elles ne changent plus de décor.
     const setId = api.forceSet || "world";
     applySet(setId);
+    // le lieu de la scène : rue, place, terrain, mairie, intérieur, aérien
+    const placeId = api.forceSet ? "street" : placeAt(idx, timeline.scenes.length);
+    const place = PLACES[placeId] || PLACES.street;
+    // la brume de rue délavait la vue aérienne : on l'écarte selon le lieu
+    if (placeId === "aerial") {
+      scene.fog.near = 160;
+      scene.fog.far = 560;
+    } else if (placeId === "interior") {
+      scene.fog.near = 80;
+      scene.fog.far = 180;
+    }
     const shot = planShot(cur, idx, seedBase, timeline.scenes.length);
     const plans = plansOfScene(cur, seedBase, timeline.scenes.length, idx);
     const pi = endZone ? 0 : plans.at(local);
@@ -3052,7 +3253,7 @@ export function createStage3D(W, H, style, video, timeline) {
     const role = endZone ? "" : sceneGuest(cur);
     const planShotCur = endZone
       ? shot
-      : planShotAt(cur, idx, pi, plans.count, seedBase, timeline.scenes.length, !!role, setId);
+      : planShotAt(cur, idx, pi, plans.count, seedBase, timeline.scenes.length, !!role, setId, placeId);
     const q = clamp(planLocal / Math.max(0.5, plans.dur));
     // ce que la scène raconte : courir, se cacher, s'asseoir, pleurer…
     const act = endZone || api.poster ? "" : sceneAction(cur);
@@ -3065,14 +3266,18 @@ export function createStage3D(W, H, style, video, timeline) {
     let target;
     let fov = 46;
     if (planShotCur.kind === "close") {
-      // gros plan : la tête occupe ~40 % de la hauteur, comme les références
-      camPos = new THREE.Vector3(0, 2.72, lerp(5.5, 4.9, ease(q)));
-      target = new THREE.Vector3(0, 2.5, 0.3);
-      fov = 36;
+      // gros plan : la tête occupe ~40 % de la LARGEUR (une tête fait 1,32 :
+      // il faut 3,3 unités de champ), et le torse reste dans l'image. Plafond
+      // dur : jamais plus de 50 % de la largeur.
+      camPos = new THREE.Vector3(0, 2.95, lerp(9.9, 9.1, ease(q)));
+      target = new THREE.Vector3(0, 2.3, 0.2);
+      fov = 34;
     } else if (planShotCur.kind === "two") {
-      camPos = new THREE.Vector3(lerp(-0.3, 0.3, ease(q)), 2.7, 6.4);
+      // cadre PORTRAIT : à 6,4 le héros poussé à 2 unités sortait par le bord
+      // et la scène ne montrait plus qu'un mur.
+      camPos = new THREE.Vector3(lerp(-0.3, 0.3, ease(q)), 2.75, 8.4);
       target = new THREE.Vector3(0, 1.9, 0);
-      fov = 52;
+      fov = 58;
     } else if (planShotCur.kind === "wide") {
       // plan d'ensemble : le décor compte autant que le personnage
       camPos = new THREE.Vector3(lerp(2.4, -0.8, ease(q)), 4.2, lerp(12.2, 11.2, ease(q)));
@@ -3080,9 +3285,9 @@ export function createStage3D(W, H, style, video, timeline) {
       fov = 60;
     } else if (planShotCur.kind === "guest") {
       // plan sur le second personnage : c'est lui que la scène raconte
-      camPos = new THREE.Vector3(guestX * 0.4 + dir * 0.35, 2.55, lerp(6.0, 5.4, ease(q)));
+      camPos = new THREE.Vector3(guestX * 0.4 + dir * 0.35, 2.6, lerp(7.7, 7.0, ease(q)));
       target = new THREE.Vector3(guestX, 1.95, 0.12);
-      fov = 40;
+      fov = 47;
     } else if (planShotCur.kind === "city") {
       // plan d'ensemble façon référence : l'avenue vue de haut, maisons alignées
       // de part et d'autre, ville au fond.
@@ -3090,12 +3295,11 @@ export function createStage3D(W, H, style, video, timeline) {
       target = new THREE.Vector3(0, 2.2, -14);
       fov = 56;
     } else if (planShotCur.kind === "face") {
-      // gros plan visage : on doit lire l'émotion (sourcils, yeux, bouche)
-      // à 3 unités d'un visage de 1,3 de large, on ne voyait qu'une joue :
-      // on recule pour garder la tête entière et lire l'expression
-      camPos = new THREE.Vector3(0.06, 3.28, lerp(9.6, 9.0, ease(q)));
-      target = new THREE.Vector3(0, 2.34, 0.3);
-      fov = 26;
+      // visage : tête 43 à 48 % de la largeur (plafond 50 %), torse visible
+      // pour lire l'émotion ET la posture, comme les références.
+      camPos = new THREE.Vector3(0.06, 2.98, lerp(9.6, 8.8, ease(q)));
+      target = new THREE.Vector3(0, 2.28, 0.25);
+      fov = 33;
     } else if (planShotCur.kind === "walk") {
       // le héros marche vers la caméra : il vient à nous dans la rue
       camPos = new THREE.Vector3(0, 2.1, 6.1);
@@ -3107,28 +3311,35 @@ export function createStage3D(W, H, style, video, timeline) {
       target = new THREE.Vector3(0, 1.9, -2.6);
       fov = 56;
     } else if (planShotCur.kind === "top") {
-      // plongée franche : le sol, les passants, l'ombre du héros
-      camPos = new THREE.Vector3(lerp(0.9, -0.5, ease(q)), 8.8, 4.6);
-      target = new THREE.Vector3(0, 0.9, -0.4);
-      fov = 54;
+      // plongée à ~45° : assez haute pour voir le sol et la foule, assez
+      // inclinée pour que les corps se lisent debout (vue à la verticale, les
+      // personnages semblaient couchés sur le côté).
+      camPos = new THREE.Vector3(lerp(1.4, -0.8, ease(q)), 7.4, 10.6);
+      target = new THREE.Vector3(0, 1.15, 0.6);
+      fov = 55;
     } else if (planShotCur.kind === "aerial") {
-      // vue aérienne : la ville entière, les toits et les montagnes
-      camPos = new THREE.Vector3(lerp(-3.6, 3.4, ease(q)), lerp(25, 21.5, ease(q)), lerp(21, 16.5, ease(q)));
-      target = new THREE.Vector3(0, 2, -17);
-      fov = 52;
+      // plongée haute MAIS cadrée sur le héros : avant, la caméra visait un
+      // point fixe de la ville et le personnage sortait du cadre (terrain vide)
+      camPos = new THREE.Vector3(lerp(-4.4, 3.8, ease(q)), lerp(17, 14.5, ease(q)), lerp(13.5, 11, ease(q)));
+      target = new THREE.Vector3(0, 1.3, 0.5);
+      fov = 58;
     } else if (planShotCur.kind === "insert") {
       // plan « objet + réaction » : l'objet est cadré au premier plan, le
       // personnage reste visible à côté. La caméra ne s'enfonce plus dans le
       // décor (murs, vitrines) et l'objet est toujours dans l'image.
       // recul suffisant : un accessoire fait jusqu'à 2,6 unités de haut, collé
       // à 3,6 il remplissait tout l'écran (le sac bouchait l'image)
-      camPos = new THREE.Vector3(0, 1.5, 5.6);
-      target = new THREE.Vector3(0.6, 1.15, 0);
-      fov = 36;
+      // le cadre portrait ne laissait pas entrer le héros à côté de l'objet :
+      // on recule et on élargit pour que les deux tiennent dans l'image.
+      camPos = new THREE.Vector3(0.15, 1.65, 8.4);
+      target = new THREE.Vector3(0.45, 1.2, 0);
+      fov = 46;
     } else {
-      // léger trois-quarts : la caméra ne reste plus plantée face au personnage
-      camPos = new THREE.Vector3(0.5 + 0.4 * dir, 2.75, lerp(5.8, 5.2, ease(q)));
-      target = new THREE.Vector3(0, 1.85, 0);
+      // plan moyen : le héros est cadré entier, pieds compris, et il laisse
+      // 40 % de décor (20 % au-dessus de la tête, 20 % sous les pieds). À 5,8
+      // avec une visée à 1,85 les bottes sortaient par le bas du cadre.
+      camPos = new THREE.Vector3(0.5 + 0.4 * dir, 2.15, lerp(7.1, 6.6, ease(q)));
+      target = new THREE.Vector3(0, 1.6, 0);
       fov = 46;
     }
 
@@ -3138,13 +3349,31 @@ export function createStage3D(W, H, style, video, timeline) {
       fov = api.override.fov || fov;
     }
 
+    // ---- le lieu : la caméra et le personnage se déplacent dans le même
+    // décor. En intérieur, la pièce impose son propre cadrage (plafond bas).
+    if (!api.override) {
+      if (placeId === "interior") {
+        const tight = planShotCur.kind === "face" || planShotCur.kind === "close";
+        // recul suffisant pour que le comptoir et les tables entrent dans le
+        // cadre : à 5,6 le plan moyen ne montrait qu'un mur et le sol.
+        camPos = new THREE.Vector3(place.x + 0.25, 2.85, place.z + (tight ? lerp(9.6, 8.8, ease(q)) : lerp(9.8, 9.0, ease(q))));
+        target = new THREE.Vector3(place.x, tight ? 2.28 : 2.0, place.z);
+        fov = tight ? 34 : 57;
+      } else if (placeId !== "aerial") {
+        camPos.x += place.x;
+        camPos.z += place.z;
+        target.x += place.x;
+        target.z += place.z;
+      }
+    }
+
     // les cadres du monde (visage, marche, foule, plongée, aérien) ont leur
     // propre mouvement : un panoramique ne vient pas déplacer leur caméra
     const isWorldCam = planShotCur.kind === "face" || planShotCur.kind === "walk" ||
       planShotCur.kind === "crowd" || planShotCur.kind === "top" || planShotCur.kind === "aerial";
-    if (planShotCur.cam === "panLeft" && planShotCur.kind !== "close" && !isWorldCam) camPos.x = lerp(0.9, -0.9, ease(q));
-    if (planShotCur.cam === "panRight" && planShotCur.kind !== "close" && !isWorldCam) camPos.x = lerp(-0.9, 0.9, ease(q));
-    if (planShotCur.cam === "pullOut" && planShotCur.kind !== "close" && !isWorldCam) camPos.z = lerp(5.6, 7.2, ease(q));
+    if (planShotCur.cam === "panLeft" && planShotCur.kind !== "close" && !isWorldCam) camPos.x = place.x + lerp(0.9, -0.9, ease(q));
+    if (planShotCur.cam === "panRight" && planShotCur.kind !== "close" && !isWorldCam) camPos.x = place.x + lerp(-0.9, 0.9, ease(q));
+    if (planShotCur.cam === "pullOut" && planShotCur.kind !== "close" && !isWorldCam) camPos.z = place.z + lerp(5.6, 7.2, ease(q));
 
     // Plus de secousse ni de saut latéral au changement de plan : la caméra
     // glisse d'un cadre à l'autre sans à-coup (les références restent stables).
@@ -3175,17 +3404,18 @@ export function createStage3D(W, H, style, video, timeline) {
       x1 = 0.14 * dir;
       z0 = z1 = 0.45;
     } else if (isTwo) {
-      x0 = 2.0 * dir;
-      x1 = 1.3 * dir;
+      x0 = 1.5 * dir;
+      x1 = 1.0 * dir;
     } else if (insert) {
-      // le héros se tient à côté de l'objet, face à lui
-      x0 = -1.55 * dir;
-      x1 = -1.4 * dir;
+      // le héros se tient à côté de l'objet, face à lui, dans le cadre portrait
+      x0 = -1.2 * dir;
+      x1 = -1.05 * dir;
       z0 = z1 = 0.25;
     } else if (planShotCur.kind === "guest") {
-      // le héros s'efface : la caméra est sur l'autre personnage
-      x0 = 2.35 * dir;
-      x1 = 1.95 * dir;
+      // le héros s'efface : la caméra est sur l'autre personnage (et il reste
+      // dans le cadre portrait, sinon la scène se jouait hors champ)
+      x0 = 1.6 * dir;
+      x1 = 1.45 * dir;
     } else if (planShotCur.kind === "city") {
       // il reste au premier plan, petit dans la ville
       x0 = 0.6 * dir;
@@ -3204,9 +3434,9 @@ export function createStage3D(W, H, style, video, timeline) {
       z1 = 0.6;
     } else if (planShotCur.kind === "aerial") {
       // vu de très haut : il traverse la place, petit dans l'image
-      x0 = 1.3 * dir;
-      x1 = 0.4 * dir;
-      z0 = z1 = 1.3;
+      x0 = 0.9 * dir;
+      x1 = 0.3 * dir;
+      z0 = z1 = 0.9;
     } else if (planShotCur.kind === "top") {
       x0 = 0.5 * dir;
       x1 = -0.2 * dir;
@@ -3238,8 +3468,11 @@ export function createStage3D(W, H, style, video, timeline) {
     // la foulée suit le chemin réellement parcouru, pas seulement l'axe X
     const stridePhase = (heroX - x0 + (heroZ - z0)) * 9.2;
 
-    hero.root.position.x = heroX;
-    hero.root.position.z = heroZ;
+    hero.root.position.x = heroX + place.x;
+    hero.root.position.z = heroZ + place.z;
+    // positions monde : les garde-fous de cadrage raisonnent dans le lieu
+    const heroWX = heroX + place.x;
+    const heroWZ = heroZ + place.z;
 
     // la caméra accompagne le personnage : il ne sort jamais du cadre
     if (!api.override && planShotCur.kind !== "close" && planShotCur.kind !== "guest" && planShotCur.kind !== "city" && !isWorldCam) {
@@ -3260,7 +3493,7 @@ export function createStage3D(W, H, style, video, timeline) {
       // fait 1,4 de large, pas 1,0)
       if (Math.abs(partnerX - heroX) < 1.5) partnerX = heroX + (partnerX >= heroX ? 1.5 : -1.5);
       partnerWalk = isTwo ? clamp((1.05 * (6 * pq * (1 - pq))) / planDur / 1.15) : 0;
-      partner.root.position.set(partnerX, 0, 0.12);
+      partner.root.position.set(partnerX + place.x, 0, 0.12 + place.z);
       partner.root.rotation.y = 0.55 * dir;
     }
 
@@ -3276,7 +3509,11 @@ export function createStage3D(W, H, style, video, timeline) {
         : clamp(Math.atan2(lookX - heroX, 2.9) * 2.0 + dir * 0.16, -0.85, 0.85);
     // en plan « marche vers nous », il vient de face : pas de trois-quarts
     const bodyYaw = facingCam ? 0.03 * dir : endZone ? -0.15 : clamp(yaw * 0.5, -0.5, 0.5);
-    hero.root.rotation.y = bodyYaw;
+    // Aucun plan ne laisse le héros immobile face caméra plus de 1,2 s : passé
+    // ce délai il pivote en trois-quarts et repart, comme dans les références.
+    const restless = !endZone && facingCam && planLocal > 1.2;
+    const turnK = restless ? clamp((planLocal - 1.2) / 0.35) : 0;
+    hero.root.rotation.y = bodyYaw + turnK * 0.62 * dir;
 
     // ---- animation des personnages
     const sched = cur ? wordSchedule(cur.narration, cur.dur) : [];
@@ -3291,17 +3528,19 @@ export function createStage3D(W, H, style, video, timeline) {
     const speaking = talk > 0.02;
     poseCharacter(hero, {
       t,
-      walk: walkAmt,
-      phase: stridePhase,
+      // le corps ne s'arrête jamais : une action de scène fait marcher, courir
+      // ou sauter ; sinon il garde une foulée vivante
+      walk: clamp(walkAmt + (restless ? 0.5 : 0) + (act ? 0.18 : 0)),
+      phase: stridePhase + (restless ? t * 2.4 : 0),
       talk,
       // les mains ne bougent que sur les mots : plus de gesticulation gratuite
-      gesture: endZone ? 0.2 + Math.sin(t * 1.6) * 0.05 : talk * 0.5,
+      gesture: endZone ? 0.2 + Math.sin(t * 1.6) * 0.05 : talk * 0.5 + (restless ? 0.18 : 0),
       gestureL: endZone ? 0.14 : talk * 0.22,
-      lean: walkAmt * 0.08 + (speaking ? Math.sin(t * 0.9) * 0.018 : 0),
-      gaze: yaw - bodyYaw,
+      lean: walkAmt * 0.08 + (speaking ? Math.sin(t * 0.9) * 0.018 : 0) + (restless ? 0.05 : 0),
+      gaze: yaw - bodyYaw - turnK * 0.5 * dir,
       jump,
       mood: endZone ? "happy" : cur?.mood || "neutral",
-      still: !endZone && !speaking,
+      still: !endZone && !speaking && !act && !restless,
     });
     applyAction(hero, act, t, pq);
 
@@ -3311,20 +3550,23 @@ export function createStage3D(W, H, style, video, timeline) {
       const showGuest = planShotCur.kind === "guest" || planShotCur.kind === "wide";
       for (const [id, cast] of guestCast) cast.root.visible = showGuest && id === role;
       if (showGuest) {
-        g.root.position.set(guestX, 0, -0.15);
-        g.root.rotation.y = 1.1 * dir;
-        // il ne parle que si la scène lui donne une réplique entre guillemets
+        // le second personnage se tourne VRAIMENT vers le héros, avance d'un
+        // pas et répond : deux personnages qui se font face, pas deux statues
+        const gx = guestX + 0.22 * smooth * dir;
+        g.root.position.set(gx + place.x, 0, -0.15 + place.z);
+        const faceYaw = Math.atan2(heroX + place.x - (gx + place.x), Math.max(0.25, heroZ + 0.15));
+        g.root.rotation.y = clamp(faceYaw, -1.2, 1.2);
         poseCharacter(g, {
-          t,
-          walk: 0,
-          phase: 0,
+          t: t + 0.7,
+          walk: 0.28 + (quoted ? 0.12 : 0),
+          phase: t * 3.1,
           talk: quoted ? talk : 0,
-          gesture: 0,
-          gestureL: 0,
-          lean: 0,
-          gaze: 0.05,
-          mood: cur?.mood || "neutral",
-          still: !quoted,
+          gesture: quoted ? 0.55 + Math.sin(t * 3.4) * 0.22 : 0.12,
+          gestureL: quoted ? 0.3 : 0,
+          lean: 0.03,
+          gaze: -0.1,
+          mood: cur?.mood === "happy" ? "happy" : cur?.mood === "shock" ? "shock" : "neutral",
+          still: false,
         });
       }
     } else if (guestCast.size) {
@@ -3334,10 +3576,12 @@ export function createStage3D(W, H, style, video, timeline) {
     // foule de figurants dans la rue : les plans larges doivent être habités
     if (currentSet === "street" || currentSet === "shopfront" || currentSet === "world") {
       buildCrowd();
+      // la foule suit le lieu : elle marche devant la mairie ou sur le terrain
+      crowdGroup.position.set(place.x, 0, place.z);
       // jamais de figurant dans un insert, un visage ou un plan serré : il
       // passait devant l'objet et se faisait couper en deux
       const crowdKinds = ["wide", "crowd", "aerial", "top", "city", "medium"];
-      crowdGroup.visible = crowdKinds.includes(planShotCur.kind);
+      crowdGroup.visible = crowdKinds.includes(planShotCur.kind) && placeId !== "interior";
       if (crowdGroup.visible) {
         for (let i = 0; i < crowd.length; i++) {
           const p = crowd[i];
@@ -3375,8 +3619,10 @@ export function createStage3D(W, H, style, video, timeline) {
 
     // ---- un insert montre l'objet : le héros sort du champ au lieu de remplir
     // l'objectif de sa tête (c'était le cas des « SAC VIDE » et « PHOTO FLOUE »)
+    // l'objet accompagne l'action : il n'y a plus de plan « objet seul » où le
+    // héros disparaît (c'était un plan mort, sans personnage à l'image).
     const insertPlan = !endZone && planShotCur.kind === "insert" && !!sceneProp(cur);
-    hero.root.visible = !insertPlan;
+    hero.root.visible = true;
     if (insertPlan) partner.root.visible = false;
 
     // ---- garde-fou de cadrage : le personnage reste TOUJOURS entier dans l'image
@@ -3391,7 +3637,7 @@ export function createStage3D(W, H, style, video, timeline) {
         camRight.setFromMatrixColumn(camera.matrixWorld, 0);
         camUp.setFromMatrixColumn(camera.matrixWorld, 1);
         camFwd.setFromMatrixColumn(camera.matrixWorld, 2).negate();
-        const d = new THREE.Vector3(x, y, heroZ).sub(camera.position);
+        const d = new THREE.Vector3(x, y, heroWZ).sub(camera.position);
         const z = Math.max(0.2, d.dot(camFwd));
         const th = Math.tan(fovRad) * z;
         return { x: d.dot(camRight) / (th * (W / H)), y: d.dot(camUp) / th, z: th };
@@ -3404,17 +3650,17 @@ export function createStage3D(W, H, style, video, timeline) {
       // l'image) : on réoriente la visée, ce qui recentre vraiment le sujet.
       const marginX = planShotCur.kind === "close" ? 0.9 : 0.84;
       for (let guard = 0; guard < 5; guard++) {
-        const l = ndcOf(heroX - halfBody, 1.7);
-        const r = ndcOf(heroX + halfBody, 1.7);
+        const l = ndcOf(heroWX - halfBody, 1.7);
+        const r = ndcOf(heroWX + halfBody, 1.7);
         if (r.x <= marginX && l.x >= -marginX) break;
         const shift = (r.x + l.x) / 2;
-        const halfW = (Math.tan(fovRad) * Math.max(1, camera.position.distanceTo(new THREE.Vector3(heroX, 1.7, heroZ)))) * (W / H);
+        const halfW = (Math.tan(fovRad) * Math.max(1, camera.position.distanceTo(new THREE.Vector3(heroWX, 1.7, heroWZ)))) * (W / H);
         target.x += shift * halfW;
         camera.lookAt(target);
       }
       // la tête ne touche jamais le bord haut
       for (let guard = 0; guard < 4; guard++) {
-        const top = ndcOf(heroX, headTopWorld);
+        const top = ndcOf(heroWX, headTopWorld);
         if (top.y <= 0.88) break;
         target.y += (top.y - 0.82) * top.z;
         camera.lookAt(target);
@@ -3442,12 +3688,13 @@ export function createStage3D(W, H, style, video, timeline) {
     const propEmoji = endZone ? "" : sceneProp(cur) || cur?.emoji;
     if (!endZone && planShotCur.kind === "insert") {
       setProp(propEmoji, true);
-      propHolder.position.set(0.95, 0, -0.2);
-      propHolder.scale.setScalar(0.8);
+      // à côté du héros, plus petit : il ne bouchait plus ni la poitrine ni la rue
+      propHolder.position.set(1.45 + place.x, 0, -0.35 + place.z);
+      propHolder.scale.setScalar(0.58);
     } else if (!endZone && (planShotCur.kind === "medium" || planShotCur.kind === "wide")) {
       setProp(propEmoji, true);
       // plus loin et plus petit : au premier plan il coupait le personnage
-      propHolder.position.set(2.05, 0, -1.5);
+      propHolder.position.set(2.05 + place.x, 0, -1.5 + place.z);
       propHolder.scale.setScalar(0.72 + Math.sin(t * 1.7) * 0.008);
     } else {
       setProp(null, false);
@@ -3464,22 +3711,29 @@ export function createStage3D(W, H, style, video, timeline) {
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "");
-    const coinCue = !endZone && /\b(gagne|gagnee?|gagner|argent|euros?|piece|pieces|richesse|paie|paye|somme|banque)\b/.test(hay);
-    const partyCue = !endZone && /\b(fete|anniversaire|victoire|bravo|hourra|joie|applaudi|célébr|celebr|confetti)\b/.test(hay);
-    const sparkCue = !endZone && /\b(magie|magique|brille|brillant|etincel|tresor|or|plaque|miroir|diamant)\b/.test(hay);
+    // effets déclenchés par la narration : pièces, confettis, éclats d'or.
+    // Plus généreux qu'avant : un euro, un prix, une pièce ou un rire suffisent.
+    const coinCue = !endZone && /\b(gagne|gagnee?|gagner|argent|euros?|piece|pieces|richesse|paie|paies|paye|payes|somme|banque|prix|cout|coute|coutent)\b/.test(hay);
+    const partyCue = !endZone && /\b(fete|anniversaire|victoire|bravo|hourra|joie|applaudi|celebr|confetti|rit|rire|lance|crie|marche|ville)\b/.test(hay);
+    const sparkCue = !endZone && /\b(magie|magique|brille|brillant|etincel|tresor|or|dore|doree|plaque|miroir|diamant|ballon|trophee|coffre|registre)\b/.test(hay);
     for (let i = 0; i < fx.coins.length; i++) {
       const s = fx.coins[i];
       s.visible = coinCue && !api.poster;
       if (!s.visible) continue;
       const ph = (local * 0.75 + i / fx.coins.length) % 1;
+      // les pièces montent SUR LES CÔTÉS : |écart| ≥ 1,55 pour une tête de
+      // 1,32 de large, donc jamais devant le visage ni devant le sous-titre
+      const side = i % 2 ? 1 : -1;
+      // 1,05 à 1,41 du héros : la tête fait 0,66 de demi-largeur, les pièces
+      // passent donc à côté du visage, et restent dans le cadre d'un plan moyen
+      const off = 1.05 + (i % 4) * 0.12;
       s.position.set(
-        heroX + Math.sin(i * 2.1 + t * 0.9) * 1.15,
-        2.15 + ph * 1.9,
-        heroZ + 0.95 + Math.cos(i * 1.7) * 0.35
+        heroX + place.x + side * off + Math.sin(t * 0.9 + i) * 0.08,
+        1.45 + ph * 1.35,
+        heroZ + place.z + 0.4 + Math.cos(i * 1.7) * 0.2
       );
       s.material.opacity = Math.sin(ph * Math.PI) * 0.98;
-      // petites pièces : à 1,15 elles passaient devant les sous-titres
-      const k = 0.45 * (1 - ph * 0.2);
+      const k = 0.4 * (1 - ph * 0.2);
       s.scale.set(k, k * 0.5, 1);
     }
     for (let i = 0; i < fx.confetti.length; i++) {
@@ -3489,9 +3743,9 @@ export function createStage3D(W, H, style, video, timeline) {
       const ph = (local * 0.42 + i * 0.137) % 1;
       const ang = i * 1.7;
       p.position.set(
-        heroX + Math.cos(ang) * (1.3 + (i % 5) * 0.3),
+        heroX + place.x + Math.cos(ang) * (1.3 + (i % 5) * 0.3),
         5.6 - ph * 4.3,
-        heroZ + Math.sin(ang) * 0.9 - 0.15
+        heroZ + place.z + Math.sin(ang) * 0.9 - 0.15
       );
       p.rotation.set(ph * 9 + i, ph * 6 + i * 0.7, ph * 4);
       p.material.opacity = (1 - Math.pow(ph, 3)) * 0.95;
@@ -3504,9 +3758,9 @@ export function createStage3D(W, H, style, video, timeline) {
       const ang = i * 2.399;
       const r = 0.5 + ph * 1.6;
       s.position.set(
-        heroX + Math.cos(ang) * r,
+        heroX + place.x + Math.cos(ang) * r,
         1.15 + Math.sin(ang * 1.7) * 0.45 + ph * 0.75,
-        heroZ + Math.sin(ang) * 0.8
+        heroZ + place.z + Math.sin(ang) * 0.8
       );
       s.material.opacity = Math.sin(ph * Math.PI) * 0.95;
       s.scale.setScalar(0.34 * (0.7 + ph * 0.8));
@@ -3518,7 +3772,7 @@ export function createStage3D(W, H, style, video, timeline) {
 
     renderer.render(scene, camera);
     // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
-    api.last = { setId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, prop: endZone ? "" : sceneProp(cur) || cur?.emoji || "", propShown: !!currentProp };
+    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, prop: endZone ? "" : sceneProp(cur) || cur?.emoji || "", propShown: !!currentProp };
   }
 
   function dispose() {
@@ -3539,6 +3793,23 @@ export function createStage3D(W, H, style, video, timeline) {
   // scène (le gardien, la grand-mère…), utile pour la couverture et les tests.
   const api = { canvas, draw, dispose, override: null, forceSet: "", city, last: null, cast: { hero, partner, guests: guestCast } };
   return api;
+}
+
+/**
+ * Résumé des plans d'un film (diagnostic) : nombre, durée, lieu. Sert à
+ * vérifier qu'aucun plan ne dépasse 3,2 s et que les six lieux sont filmés.
+ * Les comptes sont calculés avec la même graine que le rendu.
+ */
+export function planSummary(video, timeline) {
+  let h = 0;
+  const key = `${video?.id || ""}|${video?.title || "x"}`;
+  for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) % 100003;
+  const seedBase = h % 60;
+  const scenes = timeline?.scenes || [];
+  return scenes.map((s, i) => {
+    const n = plansOfScene(s, seedBase, scenes.length, i);
+    return { idx: i, place: placeAt(i, scenes.length), count: n.count, dur: +n.dur.toFixed(2), sceneDur: +s.dur.toFixed(2) };
+  });
 }
 
 /** Vignette 3D pour la galerie de styles (une seule image). */

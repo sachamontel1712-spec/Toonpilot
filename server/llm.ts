@@ -108,7 +108,7 @@ const HOUSE_RULES = `Règles du studio :
 - Un personnage-témoin qui montre les deux autres cas de la règle (celui qui a tout perdu, celui qui triche).
 - Un trucage à découvrir : le monde triche, le héros finit par le prouver.
 - La fin est une chute d'UNE ligne, drôle ou noire. Jamais de morale, jamais « et toi ? ».
-- La vidéo doit durer plus d'une minute : la longueur vient de l'histoire, jamais du remplissage.`;
+- La DURÉE vient de la voix, pas d'un montage : environ 2,6 mots par seconde. Si l'histoire est trop courte, ajoute des scènes (ou des mots), jamais des pauses ni des silences.`;
 
 const LANG_LABEL: Record<string, string> = {
   fr: "français",
@@ -192,14 +192,16 @@ ${dateRule(topic)}
 Règles de rétention (agent Algo) :
 - Chaque scène se termine sur une micro-tension : on doit vouloir la suivante.
 - Toutes les 2 scènes, change d'émotion ou de décor (relance de l'attention).
-- Chaque scène montre un lieu ou une action DIFFÉRENTE de la précédente : interdit de réutiliser le même décor deux scènes de suite et interdit de redire la même chose avec d'autres mots. Varie les lieux (rue, magasin, parc, bus, couloir, cuisine, école…).
+- Un seul monde pour toute l'histoire, mais six lieux filmés : la rue, la place, le terrain de sport, le bâtiment-clé (mairie), l'intérieur de ce bâtiment, et une vue aérienne de la ville. Le lieu change toutes les 2 scènes, jamais de ville en ville.
+- Interdit de redire la même chose avec d'autres mots : chaque scène apporte un fait nouveau, dans un des six lieux.
 - Aucune scène de transition vide (« les jours passent »), aucun récapitulatif.
 - Le chiffre annoncé au début revient au retournement et à la fin.
 
 Règles d'écriture :
 - Narration : 8 à 14 mots par scène, une seule idée par phrase, pas de subordonnées empilées. La voix doit respirer entre deux scènes.
 - Si le sujet commence par « Dans cette ville » / « Dans ce monde », l'accroche reprend ces mots exacts, comme les références.
-- Chaque scène décrit UNE action visible que le moteur sait animer : il court, il montre, il attrape, il tombe, il se cache, il s'assoit, il pleure, il rit, il danse, il regarde. Rien d'important ne se passe hors champ.
+- Chaque scène est une ACTION de corps entier, tirée du texte : il court, il tombe, il montre du doigt, il attrape, il se cache, il danse, il pleure, il rit. Jamais une scène où il reste planté face caméra : le moteur n'anime que ce qui est écrit.
+- Un SECOND PERSONNAGE NOMMÉ (son ami Malo, le vendeur, le maire, le voisin) entre dans une scène sur deux et répond entre guillemets (« un euro ») : ils se tournent l'un vers l'autre, réagissent, se déplacent. Sans personnage nommé, la scène est un monologue.
 - "text" : 1 à 4 mots en MAJUSCULES, différents de la narration, c'est le mot qui compte.
 - "emoji" : un seul emoji par scène. "mood" parmi : neutral, shock, happy, think, angry, sad.
 - Titre : 20 à 60 caractères, il donne envie sans raconter la fin.
@@ -249,7 +251,8 @@ ${serie ? serieBlock(serie) + "\n" : ""}
 Règles d'écriture :
 - Narration : 8 à 14 mots par scène, une seule idée par phrase, pas de subordonnées empilées. La voix respire entre deux scènes.
 - Si le sujet commence par « Dans cette ville » / « Dans ce monde », l'accroche reprend ces mots exacts.
-- Chaque scène décrit UNE action visible que le moteur sait animer (courir, montrer, attraper, tomber, se cacher, s'asseoir, pleurer, rire, danser, regarder).
+- Chaque scène est une ACTION de corps entier (courir, montrer du doigt, attraper, tomber, se cacher, danser, pleurer, rire) : jamais une pose face caméra.
+- Un second personnage NOMMÉ (son ami Malo, le vendeur, le maire, le voisin) intervient une scène sur deux avec une réplique entre guillemets (« un euro »).
 - "text" : 1 à 4 mots en MAJUSCULES, différents de la narration. "emoji" : un seul. "mood" parmi neutral, shock, happy, think, angry, sad.
 - Titre : 20 à 60 caractères. "caption" : ce que les gens tapent dans la recherche, puis une vraie question.
 - "hashtags" : 5 maximum, 3 de niche + 2 de sujet. Jamais #fyp, #viral, #pourtoi.
@@ -268,7 +271,7 @@ ${JSON.stringify({ title: script.title, hook: script.hook, caption: script.capti
 Corrections demandées :
 ${fixes.map((f, i) => `${i + 1}. ${f}`).join("\n")}
 
-Réécris le script corrigé : garde exactement ${script.scenes.length} scènes, la même histoire et le même ordre, mais applique chaque correction. La durée doit rester au-dessus de ${MIN_MONETISABLE_SEC} secondes.
+Réécris le script corrigé : garde exactement ${script.scenes.length} scènes, la même histoire et le même ordre, mais applique chaque correction. La durée doit rester au-dessus de ${MIN_MONETISABLE_SEC} secondes. Elle vient de la voix (environ 2,6 mots par seconde) : pour rallonger, ajoute des mots dans les scènes, jamais des pauses.
 Langue : ${langLabel(lang)}.
 Réponds UNIQUEMENT avec le JSON complet, même format, sans markdown :
 {"title":"...","hook":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral"}]}`;

@@ -395,6 +395,8 @@ const GUEST_RULES = [
   { role: "frere", words: ["frère", "frere", "brother"] },
   { role: "prof", words: ["prof", "professeur", "maîtresse", "teacher"] },
   { role: "voisin", words: ["voisin", "voisine", "neighbour", "neighbor"] },
+  { role: "maire", words: ["maire", "édile", "edile", "mayor"] },
+  { role: "enfant", words: ["enfants", "enfant", "gamin", "gamins", "kid", "kids", "child"] },
   { role: "boulanger", words: ["boulanger", "boulangère", "baker"] },
   { role: "marchand", words: ["marchand", "vendeur", "vendeuse", "shopkeeper", "clerk"] },
   { role: "policier", words: ["policier", "policière", "flic", "cop", "police"] },
