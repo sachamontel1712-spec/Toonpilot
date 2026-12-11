@@ -278,28 +278,35 @@ Réponds UNIQUEMENT avec le JSON complet, même format, sans markdown :
 }
 
 /**
- * Rallongement : le script est écrit, la voix est mesurée trop courte.
- * On garde la même histoire et les mêmes scènes, on ajoute des faits.
+ * Rapprochement de la durée : le script est écrit, la voix est mesurée trop
+ * courte ou trop longue. On garde la même histoire et les mêmes scènes, seuls
+ * les mots changent.
  */
-export function buildLengthenPrompt(
+export function buildResizePrompt(
   script: Script,
   lang: string,
   targetSeconds: number,
   currentSeconds: number,
-  extraWords: number
+  aimWords: number,
+  direction: "longer" | "shorter"
 ): string {
   const n = script.scenes.length || 12;
-  const per = Math.max(1, Math.round(extraWords / n));
   const spoken = script.scenes.reduce((k, s) => k + wordCount(s.narration), 0);
-  const aim = spoken + extraWords;
+  const gap = Math.abs(targetSeconds - Math.round(currentSeconds));
+  const per = Math.max(1, Math.round(Math.abs(aimWords - spoken) / n));
+  const move =
+    direction === "longer"
+      ? `Rallonge-le : il manque ${gap} s. Le script fait ${spoken} mots ; vise environ ${aimWords} mots AU TOTAL, pas plus.
+- Ajoute environ ${per} mots par scène (2 de plus ou de moins, jamais le double) : un fait concret de plus (un objet, un geste, une réplique entre guillemets), jamais une répétition, jamais une phrase qui annonce qu'il ne se passe rien.`
+      : `Raccourcis-le : il dépasse la cible de ${gap} s. Le script fait ${spoken} mots ; vise environ ${aimWords} mots AU TOTAL, pas moins.
+- Retire environ ${per} mots par scène (2 de plus ou de moins, jamais le double) : coupe les adjectifs en trop et les détails qui ne servent pas l'histoire. N'ajoute aucun fait nouveau et garde chaque scène qui compte.`;
   return `Tu es l'agent Scénariste. La voix du script ci-dessous dure ${Math.round(currentSeconds)} s. La cible est ${targetSeconds} s.
 
 Script :
 ${JSON.stringify({ title: script.title, hook: script.hook, caption: script.caption, hashtags: script.hashtags, scenes: script.scenes })}
 
-Rallonge-le : il manque ${targetSeconds - Math.round(currentSeconds)} s. Le script fait ${spoken} mots ; vise environ ${aim} mots AU TOTAL, pas plus.
+${move}
 - Garde EXACTEMENT ${n} scènes, le même ordre, la même histoire, le même personnage et le même chiffre.
-- Ajoute environ ${per} mots par scène (2 de plus ou de moins, jamais le double) : un fait concret de plus (un objet, un geste, une réplique entre guillemets), jamais une répétition, jamais une phrase qui annonce qu'il ne se passe rien.
 - Ne mets pas de virgule dans la narration : elle sera lue d'une traite.
 - Chaque scène reste une action de corps entier, avec un texte à l'écran de 1 à 4 mots en MAJUSCULES.
 - Garde exactement le même titre, la même accroche, la même description et les mêmes hashtags.
@@ -310,25 +317,26 @@ Réponds UNIQUEMENT avec ce JSON, sans markdown et sans texte autour :
 }
 
 /**
- * Deuxième écriture quand la voix mesurée est trop courte : renvoie la version
- * rallongée, ou null si l'IA ne répond pas.
+ * Deuxième écriture quand la voix mesurée sort de la tolérance : renvoie la
+ * version rallongée (ou raccourcie), ou null si l'IA ne répond pas.
  */
-export async function lengthenScript(opts: {
+export async function resizeScript(opts: {
   script: Script;
   style: Style;
   lang: string;
   llm: LlmSettings;
   targetSeconds: number;
   currentSeconds: number;
+  direction: "longer" | "shorter";
 }): Promise<Script | null> {
-  const { script, style, lang, llm, targetSeconds, currentSeconds } = opts;
+  const { script, style, lang, llm, targetSeconds, currentSeconds, direction } = opts;
   const spoken = script.scenes.reduce((n, s) => n + wordCount(s.narration), 0);
-  // vitesse réelle mesurée sur cette voix : c'est elle qui dit combien de mots ajouter
+  // vitesse réelle mesurée sur cette voix : c'est elle qui dit combien de mots changer
   const wps = currentSeconds > 1 && spoken ? spoken / currentSeconds : WORDS_PER_SEC;
-  const extraWords = Math.max(12, Math.ceil((targetSeconds - currentSeconds) * wps));
+  const aimWords = Math.max(20, Math.round(spoken + (targetSeconds - currentSeconds) * wps));
   try {
     const raw = extractJson(
-      await callLlm(buildLengthenPrompt(script, lang, targetSeconds, currentSeconds, extraWords), llm)
+      await callLlm(buildResizePrompt(script, lang, targetSeconds, currentSeconds, aimWords, direction), llm)
     );
     const next = normalize(raw, script.title, style, llm.provider, script.scenes.length);
     if (next.scenes.length < 3) return null;
@@ -340,7 +348,7 @@ export async function lengthenScript(opts: {
     next.targetSeconds = targetSeconds;
     return next;
   } catch (e: any) {
-    console.warn("Rallongement impossible :", e?.message);
+    console.warn(direction === "longer" ? "Rallongement impossible :" : "Raccourcissement impossible :", e?.message);
     return null;
   }
 }

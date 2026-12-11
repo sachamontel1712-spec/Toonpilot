@@ -268,3 +268,26 @@ Sept types d'angle différents en 30 s, aucun cadrage répété plus de trois fo
 4. **Mesures de découpage** : le détecteur automatique sature sur cette référence (mouvement permanent). Le rendu a été vérifié à l'œil sur les 24 images, pas par le détecteur.
 5. **Le rendu a été produit en Chrome headless** (GPU, ANGLE/D3D11), pas dans l'app : même code, mais la vidéo n'a pas été relue image par image, seulement la planche des 24 images.
 
+
+## 13. Durée visée : cible, tolérance, journal des essais
+
+La durée vient de la voix, pas du montage : un script court donne une vidéo courte,
+quels que soient les plans. Le script est donc écrit puis la voix est synthétisée et
+**mesurée** (bout à bout des MP3, en-têtes de trames via `mp3Seconds`, jamais une
+estimation par mots : la voix réelle tourne autour de 3,5 mots/s, pas 2,6).
+
+- **Cible** : 90 s (plan de publication, `targetSeconds`).
+- **Tolérance** : ±8 %, soit **83 à 97 s**. La mesure porte sur la durée *attendue de la
+  vidéo*, **carte de fin comprise** (`END_CARD = 1,6 s`) :
+  `(voix MP3 − 0,48 s × 2 × scènes) / débit + 1,6 s`. La carte de fin est incluse parce
+  que le spectateur la voit et qu'elle compte dans la durée publiée.
+- **Trop court** : jusqu'à deux rallongements par l'IA (même histoire, mêmes scènes, plus
+  de mots). **Trop long** : un seul raccourcissement (« vise environ X mots, pas plus »).
+- Un essai n'est gardé que s'il rapproche la durée de la cible de plus de 2 s ; sinon la
+  version la plus proche reste en place et ses MP3 sont conservés, ceux de l'essai écarté
+  supprimés. Chaque essai a ses propres fichiers MP3 (`…_s3_a2.mp3`), donc une version
+  écartée ne casse pas la version gardée.
+- **Journal** : une ligne par essai, dans le log de l'app et dans `video.durationLog` —
+  mots lus, voix MP3 mesurée, durée vidéo attendue, version gardée ou écartée.
+- L'IA gratuite n'accepte qu'un appel toutes les 45 s : `waitFreeSlot()` attend 46 s entre
+  deux appels, sinon le deuxième essai reçoit un 402 et le script retombe en hors-ligne.

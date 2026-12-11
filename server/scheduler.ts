@@ -1,7 +1,9 @@
+import { unlinkSync } from "node:fs";
 import { join } from "node:path";
+import { wordCount } from "./agents";
 import type { Video } from "./db";
 import { MEDIA_DIR, getDB, log, newId, save, syncPostsFromVideos } from "./db";
-import { generateScript, lengthenScript } from "./llm";
+import { generateScript, resizeScript } from "./llm";
 import { STYLES, getStyle } from "./styles";
 import { topicsFor } from "./topicsEn";
 import { mp3Seconds, synthesize } from "./tts";
@@ -105,7 +107,8 @@ export async function createAutoVideo(opts: {
   try {
     await synthesizeScenes(video.id);
     // La durée réelle vient de la voix : on la mesure au lieu de l'estimer.
-    // Script trop court = on redemande à l'IA de le rallonger (2 essais max).
+    // Trop court = on redemande à l'IA de rallonger (2 essais), trop long = un
+    // raccourcissement. La version la plus proche de la cible est gardée.
     await fitToTarget(video, script, style, plan.format.targetSeconds);
     video.status = "needs_render";
   } catch (e: any) {
@@ -140,47 +143,119 @@ function expectedVideoSeconds(speech: number, scenes: number, rate: number): num
   return Math.max(0, speech - edge) / Math.max(0.5, rate) + 1.6;
 }
 
+/** Tolérance de durée autour de la cible : ±8 % (83 à 97 s pour 90 s visés). */
+const FIT_TOLERANCE = 0.08;
+/** Deux rallongements au maximum, un seul raccourcissement. */
+const MAX_LONGER = 2;
+const MAX_SHORTER = 1;
+
+/** Mots que la voix lit vraiment (la narration, pas le texte à l'écran). */
+function spokenWords(video: Video): number {
+  return video.scenes.reduce((n, s) => n + wordCount(s.narration || ""), 0);
+}
+
+/** Supprime les MP3 d'une version écartée : ils ne servent plus à rien. */
+function dropAudio(files: string[] | undefined, keep: string[]) {
+  for (const name of files || []) {
+    if (keep.includes(name)) continue;
+    try {
+      unlinkSync(join(MEDIA_DIR, name));
+    } catch {}
+  }
+}
+
 /**
- * Rapproche la durée de la cible : si la voix mesurée est trop courte, on
- * redemande le script à l'IA (2 essais), puis on refait la voix. Chaque essai
- * n'est gardé que s'il allonge vraiment.
+ * Rapproche la durée de la cible dans les deux sens. La voix est mesurée (MP3),
+ * puis on redemande le script à l'IA : 2 rallongements si c'est trop court, 1
+ * raccourcissement si c'est trop long. Un essai n'est gardé que s'il rapproche
+ * la durée de la cible de plus de 2 s ; sinon on revient à la version d'avant.
+ * Chaque essai laisse une ligne dans le journal (`durationLog`).
  */
 async function fitToTarget(video: Video, script: any, style: ReturnType<typeof getStyle>, targetSeconds: number) {
   const db = getDB();
   const target = Math.max(60, Math.min(95, Math.round(targetSeconds || 90)));
   const rate = Number(db.settings.voice.speed) || 1;
+  const low = target * (1 - FIT_TOLERANCE);
+  const high = target * (1 + FIT_TOLERANCE);
   let speech = await speechSeconds(video);
   if (!speech) return;
   let seconds = expectedVideoSeconds(speech, video.scenes.length, rate);
-  for (let attempt = 1; attempt <= 2 && seconds < target - 6; attempt++) {
-    log(
-      "info",
-      `Vidéo ${video.id} : ${Math.round(seconds)} s attendues pour ${target} s visés, rallongement ${attempt}/2`
-    );
-    const longer = await lengthenScript({
+
+  const journal: string[] = [];
+  const note = (move: string, kept: boolean) => {
+    const line =
+      `essai ${journal.length + 1} · ${move} · ${spokenWords(video)} mots · ` +
+      `voix ${speech.toFixed(1)} s · vidéo ${seconds.toFixed(1)} s · ` +
+      (kept ? "gardée" : "écartée, version la plus proche gardée");
+    journal.push(line);
+    log("info", `Durée ${video.id} : ${line} (cible ${target} s, ${Math.round(low)} à ${Math.round(high)} s)`);
+  };
+
+  const fits = () => seconds >= low && seconds <= high;
+  note("départ", fits());
+
+  let longer = 0;
+  let shorter = 0;
+  for (let step = 0; step < MAX_LONGER + MAX_SHORTER; step++) {
+    if (fits()) break;
+    const direction = seconds < low ? "longer" : "shorter";
+    if (direction === "longer" && longer >= MAX_LONGER) break;
+    if (direction === "shorter" && shorter >= MAX_SHORTER) break;
+    if (direction === "longer") longer++;
+    else shorter++;
+
+    const before = Math.abs(seconds - target);
+    const prevScenes = video.scenes;
+    const prevAudio = [...(video.audioFiles || [])];
+    const next = await resizeScript({
       script: { ...script, scenes: video.scenes },
       style,
       lang: db.settings.lang,
       llm: db.settings.llm,
       targetSeconds: target,
       currentSeconds: seconds,
+      direction,
     });
-    if (!longer) break;
-    video.scenes = longer.scenes;
-    script.scenes = longer.scenes;
+    if (!next) {
+      // IA muette : on garde la version courante, elle est la plus proche vue
+      note(direction === "longer" ? "rallonge demandée, IA muette" : "raccourci demandé, IA muette", false);
+      break;
+    }
+    // Chaque essai écrit ses MP3 sous un autre nom : la version d'avant reste
+    // intacte si le nouvel essai est écarté.
+    const tag = `_a${journal.length + 1}`;
+    video.scenes = next.scenes;
+    script.scenes = next.scenes;
     save();
-    await synthesizeScenes(video.id);
-    const next = await speechSeconds(video);
-    const nextSeconds = expectedVideoSeconds(next, video.scenes.length, rate);
-    log("info", `Vidéo ${video.id} : ${Math.round(seconds)} s → ${Math.round(nextSeconds)} s attendues`);
-    if (next <= speech + 2) break; // l'IA n'a rien ajouté d'utile
-    speech = next;
-    seconds = nextSeconds;
+    await synthesizeScenes(video.id, tag);
+    const nextSpeech = await speechSeconds(video);
+    const nextSeconds = expectedVideoSeconds(nextSpeech, video.scenes.length, rate);
+    const moved = direction === "longer" ? nextSpeech > speech + 2 : nextSpeech < speech - 2;
+    const closer = Math.abs(nextSeconds - target) < before;
+    if (moved && closer) {
+      dropAudio(prevAudio, video.audioFiles || []);
+      speech = nextSpeech;
+      seconds = nextSeconds;
+      note(direction === "longer" ? "rallonge" : "raccourci", true);
+    } else {
+      dropAudio(video.audioFiles, prevAudio);
+      video.scenes = prevScenes;
+      video.audioFiles = prevAudio;
+      save();
+      note(direction === "longer" ? "rallonge sans effet" : "raccourci sans effet", false);
+      break;
+    }
   }
+
+  video.durationLog = journal;
+  save();
 }
 
 /** Génère un MP3 par scène (une requête par scène = timings précis côté client). */
-export async function synthesizeScenes(videoId: string): Promise<{ count: number; files: string[] }> {
+export async function synthesizeScenes(
+  videoId: string,
+  tag = ""
+): Promise<{ count: number; files: string[] }> {
   const db = getDB();
   const video = db.videos.find((v) => v.id === videoId);
   if (!video) throw new Error("Vidéo introuvable");
@@ -189,7 +264,7 @@ export async function synthesizeScenes(videoId: string): Promise<{ count: number
     const scene = video.scenes[i];
     if (!scene.narration?.trim()) continue;
     const audio = await synthesize(scene.narration, db.settings, video.voiceId);
-    const name = `${video.id}_s${i}.mp3`;
+    const name = `${video.id}_s${i}${tag}.mp3`;
     await Bun.write(join(MEDIA_DIR, name), audio);
     scene.audio = name;
     files.push(name);

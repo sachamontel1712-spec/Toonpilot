@@ -43,6 +43,8 @@ export type Video = {
   durationMs?: number;
   videoFile?: string;
   audioFiles?: string[];
+  /** Une ligne par essai de durée : mots, voix mesurée, version gardée. */
+  durationLog?: string[];
   error?: string;
   publishedUrls?: Record<string, string>;
   stats?: PostStats;
