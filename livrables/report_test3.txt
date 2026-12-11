@@ -1,0 +1,85 @@
+RAPPORT — TEST 3 : autopilote, une seule génération (aucune relance manuelle)
+Date : 2026-12-11
+Sujet demandé : « Dans cette ville, les objets que tu perds reviennent la nuit »
+Vidéo : v_mxjl458t0gy7y · style : roblox (blocs) · voix : fr-homme · statut : ready
+Titre écrit par l'IA : « Les objets perdus reviennent la nuit »
+
+1. DURÉE
+Cible 90 s, tolérance ±8 % = 83 à 97 s de vidéo attendue,
+carte de fin comprise (1,6 s, voir STYLE.md §13).
+
+Journal des essais (une ligne par essai : mots lus, voix MP3 mesurée, durée vidéo attendue, version gardée) :
+  - essai 1 · départ · 194 mots · voix 73.1 s · vidéo 51.8 s · écartée, version la plus proche gardée
+  - essai 2 · rallonge · 379 mots · voix 136.7 s · vidéo 107.1 s · gardée
+  - essai 3 · raccourci · 364 mots · voix 131.0 s · vidéo 102.2 s · gardée
+
+Durée réelle du MP4 rendu : 94,40 s (94398 ms)
+Écart à la cible : 4,40 s (4,9 %)
+Dans la tolérance : OUI
+
+Écart entre l'estimation du contrôle et le vrai MP4 : le contrôle a travaillé sur
+102,2 s attendues (hors tolérance) alors que le MP4 rendu fait 94,40 s
+(dans la tolérance). L'estimation — 0,48 s rognées par bout et par scène, débit 1,15 —
+surestime donc ici de 7,8 s. Le journal dit ce que le contrôle a décidé,
+pas la mesure du fichier final : la seule vraie durée est celle du MP4.
+
+2. SCÈNES ET VOIX
+| scène | mots | MP3 (s) | fichier |
+|---|---|---|---|
+| 1 | 23 | 8,47 | v_mxjl458t0gy7y_s0_a3.mp3 |
+| 2 | 25 | 9,07 | v_mxjl458t0gy7y_s1_a3.mp3 |
+| 3 | 25 | 9,00 | v_mxjl458t0gy7y_s2_a3.mp3 |
+| 4 | 23 | 7,63 | v_mxjl458t0gy7y_s3_a3.mp3 |
+| 5 | 21 | 8,40 | v_mxjl458t0gy7y_s4_a3.mp3 |
+| 6 | 23 | 7,85 | v_mxjl458t0gy7y_s5_a3.mp3 |
+| 7 | 23 | 8,26 | v_mxjl458t0gy7y_s6_a3.mp3 |
+| 8 | 24 | 7,94 | v_mxjl458t0gy7y_s7_a3.mp3 |
+| 9 | 24 | 8,59 | v_mxjl458t0gy7y_s8_a3.mp3 |
+| 10 | 23 | 8,04 | v_mxjl458t0gy7y_s9_a3.mp3 |
+| 11 | 24 | 8,83 | v_mxjl458t0gy7y_s10_a3.mp3 |
+| 12 | 19 | 6,94 | v_mxjl458t0gy7y_s11_a3.mp3 |
+| 13 | 19 | 6,65 | v_mxjl458t0gy7y_s12_a3.mp3 |
+| 14 | 22 | 8,16 | v_mxjl458t0gy7y_s13_a3.mp3 |
+| 15 | 22 | 8,35 | v_mxjl458t0gy7y_s14_a3.mp3 |
+| 16 | 24 | 8,83 | v_mxjl458t0gy7y_s15_a3.mp3 |
+| total | 364 | 131,02 | 16 scènes |
+
+Durée totale des MP3 : 131,02 s pour 364 mots (2,78 mots/s).
+Durée réelle de la vidéo rendue : 94,40 s (fin de la dernière scène à 92,80 s, carte de fin jusqu'à 94,40 s).
+
+3. FICHIERS
+Vidéo : data/media/v_mxjl458t0gy7y.mp4 — 65.4 Mo
+Silences : livrables/silences_test3.txt
+Script : livrables/script_test3.txt
+Planche : livrables/planche_test3.jpg (16 images, S1 à S16)
+Images plein cadre 720 px : livrables/still_debut.jpg, still_25.jpg, still_60.jpg, still_fin.jpg
+Version légère : livrables/test3_leger.mp4 (480 px, 15 i/s)
+
+4. SILENCES MESURÉS SUR LA PISTE AUDIO DU MP4
+(-40 dB, ≥ 0,15 s) : 1 silence(s), 1,01 s au total
+(-35 dB, ≥ 0,25 s) : 1 silence(s), 1,01 s au total
+Détail dans silences_test3.txt.
+
+5. CONTRÔLE DE MARQUE (recherche dans le code et dans la vidéo)
+- web/js/sets.js (les décors) : 0 occurrence de roblox, tiktok, youtube, instagram,
+  facebook, snapchat, twitch. 0 occurrence de « logo », « watermark », « @ » ou d'URL.
+- Titre, accroche, description, hashtags et les 32 textes de scène du test 3 :
+  0 nom de marque, 0 pseudo, 0 lien. Hashtags réels : #histoireverticale #animation3D
+  #storytimefrançais #objetsperdus #mystère.
+- STYLE.md : une seule occurrence de « Roblox » (ligne 80), et c'est le nom du style
+  visuel de l'app, pas un nom de créateur. Aucun pseudo, aucun lien.
+- Les vidéos d'exemple du dossier ne portent que des hashtags dans leur nom de fichier
+  (#roblox, #robloxstories) : aucun nom de créateur n'existe sur le poste, donc rien
+  de tel à reprendre.
+- À SIGNALER : server/styles.ts:105-106 et server/topicsEn.ts:41 contiennent deux sujets
+  du catalogue qui reprennent l'idée de deux vidéos d'exemple (« le soleil se gagne au
+  tir à la corde », « la bouche d'un crocodile géant »), reformulée sans nom ni marque.
+  Ce sont des sujets proposés à l'IA, pas des textes de scène. Le test 3 n'en utilise aucun.
+
+6. MÉTHODE DES PREUVES
+- planche_test3.jpg et les 4 images plein cadre sont extraites du MP4 final (élément
+  <video>, seek, drawImage) dans Chromium headless, pas du canvas du moteur : ce sont
+  les images réellement encodées.
+- silences_test3.txt vient de la piste audio du MP4 (decodeAudioData, RMS par 10 ms).
+- test3_leger.mp4 : 480 × 854, 15 i/s, 94,67 s, 11,4 Mo, piste audio mp4a présente
+  (vérifié en lisant les boîtes MP4 : avc1 + mp4a, pas d'audio muet).

@@ -1,0 +1,22 @@
+SILENCES — TEST 3 (v_mxjl458t0gy7y)
+
+Piste audio du MP4 final (94.67 s décodées), pas les MP3 séparés.
+`ffmpeg` n'est pas installé sur ce poste : la mesure est refaite dans Chromium
+(`decodeAudioData` puis RMS sur des fenêtres de 10 ms, seuil en dB, runs de durée mini),
+et sortie au format de `ffmpeg -af silencedetect` pour rester comparable.
+Un silence est un run où le niveau RMS reste sous le seuil.
+
+Durée de la vidéo : 94.40 s · carte de fin à 92.80 s
+
+--- (-40 dB, ≥ 0,15 s) ---
+# silence_start / silence_end, seuil -40 dB, durée mini 0,15s
+[silencedetect @ 0x55d1a0000000] silence_start: 93.65
+[silencedetect @ 0x55d1a0000000] silence_end: 94.66 | silence_duration: 1.01
+# 1 silence(s) ≥ 0,15s, 1.01 s au total
+
+--- (-35 dB, ≥ 0,25 s) ---
+# silence_start / silence_end, seuil -35 dB, durée mini 0,25s
+[silencedetect @ 0x55d1a0000000] silence_start: 93.65
+[silencedetect @ 0x55d1a0000000] silence_end: 94.66 | silence_duration: 1.01
+# 1 silence(s) ≥ 0,25s, 1.01 s au total
+

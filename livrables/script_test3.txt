@@ -1,0 +1,90 @@
+SCRIPT — TEST 3
+Sujet : « Dans cette ville, les objets que tu perds reviennent la nuit »
+Vidéo : v_mxjl458t0gy7y · style : roblox · voix : fr-homme
+Titre : Les objets perdus reviennent la nuit
+Accroche : Dans cette ville, tes objets perdus reviennent la nuit.
+Description : Pourquoi les objets perdus reviennent-ils la nuit dans cette ville ? Tu suivrais une clé jusqu’à sa porte ?
+Hashtags : #histoireverticale #animation3D #storytimefrançais #objetsperdus #mystère
+
+Chaque scène : narration affichée à l'écran, puis texte exactement envoyé à la voix.
+Le texte envoyé à la voix n'a plus de virgule (voir speechText dans server/tts.ts).
+
+--- Scène 1 — 23 mots — 8,47 s — v_mxjl458t0gy7y_s0_a3.mp3
+narration affichée : Dans cette ville les objets perdus reviennent chaque nuit et tu les retrouves devant ta porte. Au matin une étiquette apparaît sur chacun.
+texte voix        : Dans cette ville les objets perdus reviennent chaque nuit et tu les retrouves devant ta porte. Au matin une étiquette apparaît sur chacun.
+texte à l'écran   : LA RÈGLE 🚪 (think)
+
+--- Scène 2 — 25 mots — 9,07 s — v_mxjl458t0gy7y_s1_a3.mp3
+narration affichée : Lina court dehors : son parapluie trempé bloque sa porte. Elle le pousse de tout son poids et découvre une étiquette cousue dans la toile.
+texte voix        : Lina court dehors : son parapluie trempé bloque sa porte. Elle le pousse de tout son poids et découvre une étiquette cousue dans la toile.
+texte à l'écran   : PARAPLUIE ☂️ (shock)
+
+--- Scène 3 — 25 mots — 9,00 s — v_mxjl458t0gy7y_s2_a3.mp3
+narration affichée : Au marché Malo ramasse sept clés attachées à une chaussette jaune. Il les soulève au-dessus de sa tête et demande qui les a déposées là.
+texte voix        : Au marché Malo ramasse sept clés attachées à une chaussette jaune. Il les soulève au-dessus de sa tête et demande qui les a déposées là.
+texte à l'écran   : SEPT CLÉS 🧦 (think)
+
+--- Scène 4 — 23 mots — 7,63 s — v_mxjl458t0gy7y_s3_a3.mp3
+narration affichée : Le vendeur recule : « Cette chaussette paie l’étal ? » Puis il tire son auvent pour protéger les clés de la pluie.
+texte voix        : Le vendeur recule : « Cette chaussette paie l’étal ? » Puis il tire son auvent pour protéger les clés de la pluie.
+texte à l'écran   : ÉTAL BLOQUÉ 😳 (happy)
+
+--- Scène 5 — 21 mots — 8,40 s — v_mxjl458t0gy7y_s4_a3.mp3
+narration affichée : Lina traverse le parc tandis que son cerf-volant perdu rase les bancs. Elle court derrière lui et manque un arrosoir renversé.
+texte voix        : Lina traverse le parc tandis que son cerf-volant perdu rase les bancs. Elle court derrière lui et manque un arrosoir renversé.
+texte à l'écran   : CERF-VOLANT 🪁 (neutral)
+
+--- Scène 6 — 23 mots — 7,85 s — v_mxjl458t0gy7y_s5_a3.mp3
+narration affichée : Malo plonge sous un banc : « Mes clés sentent le cornichon. » Il les renifle puis essuie ses mains sur son manteau.
+texte voix        : Malo plonge sous un banc : « Mes clés sentent le cornichon. » Il les renifle puis essuie ses mains sur son manteau.
+texte à l'écran   : ODEUR BIZARRE 🥒 (happy)
+
+--- Scène 7 — 23 mots — 8,26 s — v_mxjl458t0gy7y_s6_a3.mp3
+narration affichée : Dans le bus Lina montre sept traces de boue sur les sièges. Elle avance dans l’allée en pointant les empreintes avec son parapluie.
+texte voix        : Dans le bus Lina montre sept traces de boue sur les sièges. Elle avance dans l’allée en pointant les empreintes avec son parapluie.
+texte à l'écran   : SIÈGES SALES 🚌 (shock)
+
+--- Scène 8 — 24 mots — 7,94 s — v_mxjl458t0gy7y_s7_a3.mp3
+narration affichée : Le chauffeur freine : « Personne ne monte avec une mare. » Il ouvre la porte et pose un panneau jaune près du trottoir.
+texte voix        : Le chauffeur freine : « Personne ne monte avec une mare. » Il ouvre la porte et pose un panneau jaune près du trottoir.
+texte à l'écran   : MARE MOBILE 💦 (angry)
+
+--- Scène 9 — 24 mots — 8,59 s — v_mxjl458t0gy7y_s8_a3.mp3
+narration affichée : Dans le couloir Lina voit les sept clés glisser seules vers une porte. Elle s’accroupit et les suit du regard sans lâcher son sac.
+texte voix        : Dans le couloir Lina voit les sept clés glisser seules vers une porte. Elle s’accroupit et les suit du regard sans lâcher son sac.
+texte à l'écran   : CLÉS FUGITIVES 🔑 (think)
+
+--- Scène 10 — 23 mots — 8,04 s — v_mxjl458t0gy7y_s9_a3.mp3
+narration affichée : Malo bloque la porte : « Sept clés mais aucune serrure. » Il s’appuie dessus des deux mains tandis que le battant tremble.
+texte voix        : Malo bloque la porte : « Sept clés mais aucune serrure. » Il s’appuie dessus des deux mains tandis que le battant tremble.
+texte à l'écran   : PORTE TRICHE 🚪 (shock)
+
+--- Scène 11 — 24 mots — 8,83 s — v_mxjl458t0gy7y_s10_a3.mp3
+narration affichée : Dans la cuisine Lina attache une ficelle aux clés et tire fort. Une chaise racle le sol derrière elle quand la ficelle se tend.
+texte voix        : Dans la cuisine Lina attache une ficelle aux clés et tire fort. Une chaise racle le sol derrière elle quand la ficelle se tend.
+texte à l'écran   : FICELLE TENDUE 🧵 (neutral)
+
+--- Scène 12 — 19 mots — 6,94 s — v_mxjl458t0gy7y_s11_a3.mp3
+narration affichée : Malo suit la ficelle jusqu’au mur où une fente l’avale. Il s’agenouille et colle son oreille contre le plâtre.
+texte voix        : Malo suit la ficelle jusqu’au mur où une fente l’avale. Il s’agenouille et colle son oreille contre le plâtre.
+texte à l'écran   : FENTE CACHÉE 🕳️ (think)
+
+--- Scène 13 — 19 mots — 6,65 s — v_mxjl458t0gy7y_s12_a3.mp3
+narration affichée : À l’école Lina glisse une craie dans la fente puis attend. Elle recule jusqu’au tableau et fixe le mur.
+texte voix        : À l’école Lina glisse une craie dans la fente puis attend. Elle recule jusqu’au tableau et fixe le mur.
+texte à l'écran   : CRAIE PIÉGÉE ✏️ (neutral)
+
+--- Scène 14 — 22 mots — 8,16 s — v_mxjl458t0gy7y_s13_a3.mp3
+narration affichée : Malo pousse un chariot : sept craies ressortent avec des étiquettes neuves. Il en attrape une avant qu’elle roule sous le bureau.
+texte voix        : Malo pousse un chariot : sept craies ressortent avec des étiquettes neuves. Il en attrape une avant qu’elle roule sous le bureau.
+texte à l'écran   : ÉTIQUETTES NEUVES 🏷️ (shock)
+
+--- Scène 15 — 22 mots — 8,35 s — v_mxjl458t0gy7y_s14_a3.mp3
+narration affichée : Devant la mairie Lina filme la fente qui recrache chaque objet. Elle tourne son téléphone vers les passants pour capturer leurs réactions.
+texte voix        : Devant la mairie Lina filme la fente qui recrache chaque objet. Elle tourne son téléphone vers les passants pour capturer leurs réactions.
+texte à l'écran   : PREUVE FILMÉE 📹 (happy)
+
+--- Scène 16 — 24 mots — 8,83 s — v_mxjl458t0gy7y_s15_a3.mp3
+narration affichée : Malo agite la chaussette : « La porte garde juste les étiquettes. » Lina lui tend son parapluie et ils rentrent avant la nuit.
+texte voix        : Malo agite la chaussette : « La porte garde juste les étiquettes. » Lina lui tend son parapluie et ils rentrent avant la nuit.
+texte à l'écran   : CHAUSSETTE GAGNANTE 🧦 (happy)
