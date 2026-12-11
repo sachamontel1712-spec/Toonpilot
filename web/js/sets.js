@@ -251,11 +251,13 @@ function baseSet(scene, video, idx) {
 
 function pickSet(scene, video, idx) {
   let mine = baseSet(scene, video, idx);
-  // Dans une histoire de ville, une maison, une porte ou un voisin se montrent
-  // depuis la rue : le sujet reste la ville, pas un couloir sans fenêtre.
+  // Dans une histoire de ville, un trottoir, un voisin, un immeuble se montrent
+  // depuis la rue : le sujet reste la ville, pas un couloir sans fenêtre. Une
+  // maison, une porte ou un appartement restent à l'intérieur (c'est là que
+  // l'histoire se passe : la cuisine, le couloir, la chambre).
   if (isCityStory(video) && (mine === "bedroom" || mine === "hallway")) {
     const own = `${scene?.narration || ""} ${scene?.text || ""}`.toLowerCase();
-    if (/maison|porte|voisin|dehors|rue|quartier|ville|immeuble/.test(own)) mine = "street";
+    if (/voisin|dehors|rue|quartier|ville|immeuble|trottoir/.test(own)) mine = "street";
   }
   // Deux scènes voisines dans le même décor = deux fois la même image. Une
   // histoire qui se passe dans la rue garde la rue une scène sur deux, et
@@ -271,6 +273,9 @@ function pickSet(scene, video, idx) {
   const at = (i) =>
     m && m.has(i) ? m.get(i) : key?.scenes?.[i] ? baseSet(key.scenes[i], key, i) : "";
   const prev = idx > 0 ? at(idx - 1) : "";
+  // trois fois le même décor d'affilée = trois fois la même image : on regarde
+  // aussi l'avant-dernière scène
+  const prev2 = idx > 1 ? at(idx - 2) : "";
   const counts = new Map();
   if (m) for (const [i, v] of m) if (i < idx) counts.set(v, (counts.get(v) || 0) + 1);
   const times = counts.get(mine) || 0;
@@ -284,7 +289,10 @@ function pickSet(scene, video, idx) {
   // La rue n'est jamais remplacée par un décor voisin (chambre, couloir) :
   // sinon la ville disparaît de l'image (c'était le cas : 1 scène sur 16 en
   // rue sur la dernière histoire de la mer).
-  if (out === mine && mine !== "street" && (prev === mine || times >= 2)) {
+  // Un lieu ne tient jamais trois scènes de suite : dès que la scène d'avant et
+  // celle d'avant-avant sont déjà ce lieu-là, on impose un voisin.
+  const repeat3 = !!mine && prev === mine && prev2 === mine;
+  if (out === mine && (repeat3 || (mine !== "street" && (prev === mine || times >= 2)))) {
     const pool = (ALT_BY_SET[mine] || ALT_SETS).filter((id) => id !== mine && id !== prev);
     // priorité aux décors pas encore montrés dans cette histoire
     const fresh = pool.filter((id) => !counts.has(id));
@@ -407,6 +415,50 @@ const GUEST_RULES = [
 
 const GUEST_CACHE = new WeakMap();
 
+// Mots capitalisés qui ne sont pas des prénoms : débuts de phrase, lieux,
+// objets. Sans cette liste, « Dans » ou « Puis » devenaient des personnages.
+const NAME_STOP = new Set([
+  "dans", "puis", "et", "mais", "elle", "il", "ils", "elles", "je", "tu", "on", "nous", "vous",
+  "le", "la", "les", "ce", "cette", "ces", "cet", "mon", "ma", "mes", "ton", "ta", "tes",
+  "son", "sa", "ses", "notre", "votre", "leur", "leurs", "un", "une", "des", "du", "de",
+  "au", "aux", "en", "pour", "avec", "sur", "par", "sans", "quand", "comme", "alors",
+  "soudain", "chaque", "tout", "tous", "toute", "toutes", "personne", "rien", "encore",
+  "après", "apres", "avant", "depuis", "pendant", "aujourd", "hier", "demain", "ici", "la-bas",
+  "ville", "village", "mairie", "école", "ecole", "marché", "marche", "bus", "parc", "cuisine",
+  "couloir", "rue", "maison", "porte", "magasin", "boulangerie", "restaurant", "hôpital", "hopital",
+  "classe", "salle", "place", "gare", "jardin", "quartier", "immeuble", "appartement",
+  "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche",
+  "jour", "jours", "mois", "an", "ans", "nuit", "matin", "soir", "sept", "cent", "mille",
+  "mais", "donc", "or", "ni", "car", "si", "oui", "non", "merci", "attention",
+]);
+
+/**
+ * Le prénom d'un second personnage : un mot capitalisé suivi de minuscules,
+ * hors liste de faux amis. On préfère un prénom au milieu d'une phrase (un
+ * premier mot est capitalisé par la grammaire) ; s'il n'y en a pas, on accepte
+ * le premier mot quand il ressemble vraiment à un prénom (« Malo bloque la
+ * porte »). Le texte affiché à l'écran n'est pas lu : « SAC VIDE » est une
+ * étiquette, pas une personne.
+ */
+function namedGuest(narration) {
+  const text = String(narration || "");
+  if (!text) return "";
+  const NAME_RE = /^[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'’-]{2,}$/;
+  const sentences = text.split(/(?<=[.!?…])\s+/);
+  let firstWord = "";
+  for (const sentence of sentences) {
+    const words = sentence.split(/[^A-Za-zÀ-ÖØ-Þà-öø-ÿ'’-]+/).filter(Boolean);
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      if (!NAME_RE.test(w)) continue;
+      if (NAME_STOP.has(w.toLowerCase())) continue;
+      if (i > 0) return w;
+      if (!firstWord) firstWord = w;
+    }
+  }
+  return firstWord;
+}
+
 /** Le rôle secondaire nommé dans la scène, ou "" si elle ne parle que du héros. */
 export function sceneGuest(scene) {
   if (!scene) return "";
@@ -423,6 +475,12 @@ export function sceneGuest(scene) {
       }
     }
     if (best) break;
+  }
+  // les rôles génériques passent devant ; un prénom seul suffit aussi, avec
+  // une clé par prénom pour que le personnage garde la même apparence
+  if (!best) {
+    const name = namedGuest(scene.narration);
+    if (name) best = "nom:" + name.toLowerCase();
   }
   GUEST_CACHE.set(scene, best);
   return best;
@@ -445,7 +503,16 @@ const OBJECT_RULES = [
   { emoji: "\u{1FA9E}", words: ["miroir", "miroirs", "mirror"] },
   { emoji: "\u{1F4F1}", words: ["t\u00e9l\u00e9phone", "telephone", "portable", "smartphone", "phone"] },
   { emoji: "\u{1F511}", words: ["cl\u00e9", "cl\u00e9s", "clef", "clefs", "key", "keys"] },
-  { emoji: "\u{1F392}", words: ["sac \u00e0 dos", "sac a dos", "cartable", "backpack", "valise", "sac"] },
+  // les objets que les histoires nomment vraiment : chacun a son modèle en blocs
+  // (la valise a sa propre règle AVANT le sac, sinon « valise » sortait en sac)
+  { emoji: "\u{1F9F3}", words: ["valise", "valises", "suitcase"] },
+  { emoji: "\u{1F392}", words: ["sac \u00e0 dos", "sac a dos", "cartable", "backpack", "sac"] },
+  { emoji: "\u2602\uFE0F", words: ["parapluie", "parapluies", "umbrella"] },
+  { emoji: "\u{1F9E6}", words: ["chaussette", "chaussettes", "sock", "socks"] },
+  { emoji: "\u{1FA81}", words: ["cerf-volant", "cerfs-volants", "cerf volant", "kite"] },
+  { emoji: "\u{1F58D}\uFE0F", words: ["craie", "craies", "chalk"] },
+  { emoji: "\u{1F3F7}\uFE0F", words: ["\u00e9tiquette", "etiquette", "\u00e9tiquettes", "etiquettes", "label"] },
+  { emoji: "\u{1F3A9}", words: ["chapeau", "chapeaux", "hat"] },
   { emoji: "\u{1F4B0}", words: ["argent", "billets", "portefeuille", "money", "wallet"] },
   { emoji: "\u{1F381}", words: ["cadeau", "cadeaux", "gift"] },
   { emoji: "\u{1F4BB}", words: ["ordinateur", "laptop", "computer"] },

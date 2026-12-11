@@ -1,0 +1,62 @@
+RAPPORT — TEST4 : même sujet que le test 3, histoire et image retravaillées
+Date : 2026-12-12
+Sujet demandé : « Dans cette ville, les objets que tu perds reviennent la nuit »
+Vidéo : v_mxjlxrb8djoas · style : roblox (blocs) · voix : fr-homme · statut : ready
+Titre écrit par l'IA : « Mes objets perdus reviennent la nuit »
+Accroche : Dans cette ville, mes objets perdus reviennent la nuit et me volent mes clés.
+
+1. DURÉE
+Cible 90 s, tolérance ±8 % = 83 à 97 s, carte de fin comprise (STYLE.md §13).
+Journal des essais :
+  - essai 1 · départ · 149 mots · voix 56.8 s · vidéo 40.1 s · écartée, version la plus proche gardée
+  - essai 2 · rallonge · 385 mots · voix 139.3 s · vidéo 111.9 s · gardée
+  - essai 3 · raccourci · 363 mots · voix 131.1 s · vidéo 104.8 s · gardée
+
+Durée réelle du MP4 : 96,61 s (96606 ms)
+Écart à la cible : 6,61 s (7,3 %)
+Dans la tolérance : OUI
+Le contrôle de durée a travaillé sur 104,8 s attendues (estimation depuis les MP3).
+
+2. SCÈNES, LIEU ET OBJET
+Lieu lu dans le texte de la scène (sceneSet), objet lu dans le texte (sceneProp).
+« Dessiné » = l'objet apparaît au moins une fois dans la scène, vérifié en appelant le
+moteur 3D sur huit instants de chaque scène.
+
+| scène | mots | MP3 (s) | lieu choisi | objet nommé | dessiné | cadres vus |
+|---|---|---|---|---|---|---|
+| 1 | 28 | 10,08 | Rue | 🔑 | oui | close insert city |
+| 2 | 28 | 9,34 | Rue · devanture | 🔑 | oui | insert medium close guest city |
+| 3 | 27 | 9,96 | Parc | 🏷️ | oui | insert medium wide close |
+| 4 | 27 | 10,06 | Cuisine | 🔑 | oui | medium close guest |
+| 5 | 30 | 10,06 | Salle de classe | 🔑 | oui | medium wide guest |
+| 6 | 29 | 10,34 | Rue | 🔑 | oui | insert close medium guest city |
+| 7 | 27 | 9,77 | Bus | 🔑 | oui | insert medium guest close |
+| 8 | 25 | 8,64 | Rue | 🖨️ (emoji de scène) | non | medium close city |
+| 9 | 26 | 11,59 | Chambre | 📱 | oui | medium close wide |
+| 10 | 28 | 10,18 | Couloir | 🔑 | oui | close wide medium guest |
+| 11 | 31 | 11,30 | Hôpital | 🏥 (emoji de scène) | non | wide medium guest close |
+| 12 | 27 | 10,01 | Couloir | 🔑 | oui | medium close guest |
+| 13 | 30 | 9,82 | Magasin | 🔑 | oui | medium close wide guest two |
+| total | 363 | 131,14 | 13 scènes | | | |
+
+Durée totale des MP3 : 131,14 s pour 363 mots (2,77 mots/s).
+Durée de la vidéo : 96,61 s, carte de fin à 95,01 s.
+Décors différents : 10 — Rue, Rue · devanture, Parc, Cuisine, Salle de classe, Bus, Chambre, Couloir, Hôpital, Magasin.
+Même décor d'affilée au maximum : 1 scène(s).
+Objets nommés : 11 scène(s) · objet réellement dessiné : 11 scène(s).
+
+3. FICHIERS
+Vidéo : data/media/v_mxjlxrb8djoas.mp4 — 70.9 Mo
+Silences : livrables/silences_test4.txt
+Énergie audio : livrables/audio_test4.txt
+Script : livrables/script_test4.txt
+Planche : livrables/planche_test4.png (13 images, S1 à S13)
+Images plein cadre : livrables/still_test4_debut.png, still_test4_25.png, still_test4_60.png, still_test4_fin.png
+Version légère : livrables/test4_leger.mp4
+
+4. SILENCES ET ÉNERGIE SUR LA PISTE DU MP4
+(-40 dB, ≥ 0,15 s) : 1 silence(s), 1,01 s au total
+(-35 dB, ≥ 0,25 s) : 1 silence(s), 1,01 s au total
+Énergie toutes les 0,5 s : minimum -180 dB, moyenne -14.6 dB,
+maximum -7.4 dB · 1 fenêtre(s) sous -40 dB · 0 fenêtre(s) au-dessus de -1 dB.
+

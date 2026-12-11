@@ -1,0 +1,87 @@
+SCRIPT — TEST4
+Sujet : « Dans cette ville, les objets que tu perds reviennent la nuit »
+Vidéo : v_mxjlxrb8djoas · style : roblox · voix : fr-homme
+Titre : Mes objets perdus reviennent la nuit
+Accroche : Dans cette ville, mes objets perdus reviennent la nuit et me volent mes clés.
+Description : Pourquoi mes objets perdus reviennent-ils la nuit dans cette ville ?
+Hashtags : #histoireverticale #storytimefr #mystereurbain #objetsperdus #villemysterieuse
+
+Chaque scène : narration affichée, texte exactement envoyé à la voix, lieu, objet, cadres.
+
+--- Scène 1 — 28 mots — 10,08 s — v_mxjlxrb8djoas_s0_a3.mp3
+narration affichée : Dans cette ville mes objets perdus reviennent la nuit et me volent mes clés. Chaque matin une trace marque ma serrure. Je n'ai donné mon adresse à personne.
+texte voix        : Dans cette ville mes objets perdus reviennent la nuit et me volent mes clés. Chaque matin une trace marque ma serrure. Je n'ai donné mon adresse à personne.
+texte à l'écran   : SEPT CLÉS 😱 (shock)
+lieu / objet      : Rue · 🔑 · cadres : close, insert, city
+
+--- Scène 2 — 28 mots — 9,34 s — v_mxjlxrb8djoas_s1_a3.mp3
+narration affichée : Au marché je perds sept clés près des pommes. Le soir elles reviennent dans mon panier sous un ticket froissé. Le vendeur dit que personne n'y a touché.
+texte voix        : Au marché je perds sept clés près des pommes. Le soir elles reviennent dans mon panier sous un ticket froissé. Le vendeur dit que personne n'y a touché.
+texte à l'écran   : MON PANIER 🗝️ (think)
+lieu / objet      : Rue · devanture · 🔑 · cadres : insert, medium, close, guest, city
+
+--- Scène 3 — 27 mots — 9,96 s — v_mxjlxrb8djoas_s2_a3.mp3
+narration affichée : Au parc sept clés réapparaissent dans ma poche avec une étiquette rouge. Mon prénom est écrit dessus à l'encre humide. Le banc garde une empreinte de boue.
+texte voix        : Au parc sept clés réapparaissent dans ma poche avec une étiquette rouge. Mon prénom est écrit dessus à l'encre humide. Le banc garde une empreinte de boue.
+texte à l'écran   : ÉTIQUETTE ROUGE 🏷️ (shock)
+lieu / objet      : Parc · 🏷️ · cadres : insert, medium, wide, close
+
+--- Scène 4 — 27 mots — 10,06 s — v_mxjlxrb8djoas_s3_a3.mp3
+narration affichée : Dans la cuisine ma cuillère perdue revient près de l'évier. Les sept clés disparaissent mais une goutte reste sur la table. J'entends trois coups derrière le mur.
+texte voix        : Dans la cuisine ma cuillère perdue revient près de l'évier. Les sept clés disparaissent mais une goutte reste sur la table. J'entends trois coups derrière le mur.
+texte à l'écran   : CUILLÈRE FANTÔME 🥄 (shock)
+lieu / objet      : Cuisine · 🔑 · cadres : medium, close, guest
+
+--- Scène 5 — 30 mots — 10,06 s — v_mxjlxrb8djoas_s4_a3.mp3
+narration affichée : À l'école je retrouve sept clés dans ma boîte à goûter. Une pomme porte une marque de serrure. Mon amie murmure : « Elles étaient dans ton casier hier. »
+texte voix        : À l'école je retrouve sept clés dans ma boîte à goûter. Une pomme porte une marque de serrure. Mon amie murmure : « Elles étaient dans ton casier hier. »
+texte à l'écran   : GOÛTER SURPRISE 🍎 (think)
+lieu / objet      : Salle de classe · 🔑 · cadres : medium, wide, guest
+
+--- Scène 6 — 29 mots — 10,34 s — v_mxjlxrb8djoas_s5_a3.mp3
+narration affichée : À la mairie Malo murmure : « Ces clés portent ton nom. » Il sort un registre taché de café. Sept lignes indiquent chacune une heure différente cette nuit.
+texte voix        : À la mairie Malo murmure : « Ces clés portent ton nom. » Il sort un registre taché de café. Sept lignes indiquent chacune une heure différente cette nuit.
+texte à l'écran   : MON NOM 📄 (shock)
+lieu / objet      : Rue · 🔑 · cadres : insert, close, medium, guest, city
+
+--- Scène 7 — 27 mots — 9,77 s — v_mxjlxrb8djoas_s6_a3.mp3
+narration affichée : À la gare mon reçu prouve que sept clés sont copiées. La date est demain et le paiement porte mon numéro. Derrière le comptoir une machine s'arrête.
+texte voix        : À la gare mon reçu prouve que sept clés sont copiées. La date est demain et le paiement porte mon numéro. Derrière le comptoir une machine s'arrête.
+texte à l'écran   : COPIE FRAÎCHE 🚉 (shock)
+lieu / objet      : Bus · 🔑 · cadres : insert, medium, guest, close
+
+--- Scène 8 — 25 mots — 8,64 s — v_mxjlxrb8djoas_s7_a3.mp3
+narration affichée : Dans l'imprimerie le reçu relie chaque copie à ma porte. Une carte de mon immeuble est sous la presse. Au dos quelqu'un a noté minuit.
+texte voix        : Dans l'imprimerie le reçu relie chaque copie à ma porte. Une carte de mon immeuble est sous la presse. Au dos quelqu'un a noté minuit.
+texte à l'écran   : PORTE CIBLÉE 🖨️ (think)
+lieu / objet      : Rue · aucun objet nommé · cadres : medium, close, city
+
+--- Scène 9 — 26 mots — 11,59 s — v_mxjlxrb8djoas_s8_a3.mp3
+narration affichée : Au commissariat je montre le reçu et l'employé disparaît derrière le guichet. Son badge reste près du téléphone décroché. Dans l'écouteur une voix répète mon adresse.
+texte voix        : Au commissariat je montre le reçu et l'employé disparaît derrière le guichet. Son badge reste près du téléphone décroché. Dans l'écouteur une voix répète mon adresse.
+texte à l'écran   : GUICHET VIDE 🚨 (shock)
+lieu / objet      : Chambre · 📱 · cadres : medium, close, wide
+
+--- Scène 10 — 28 mots — 10,18 s — v_mxjlxrb8djoas_s9_a3.mp3
+narration affichée : Dans le tunnel mes sept clés ouvrent une armoire pleine de reçus. Chacun porte une date future et le nom d'un objet perdu. Au fond une serrure claque.
+texte voix        : Dans le tunnel mes sept clés ouvrent une armoire pleine de reçus. Chacun porte une date future et le nom d'un objet perdu. Au fond une serrure claque.
+texte à l'écran   : ARMOIRE PLEINE 🔓 (shock)
+lieu / objet      : Couloir · 🔑 · cadres : close, wide, medium, guest
+
+--- Scène 11 — 31 mots — 11,30 s — v_mxjlxrb8djoas_s10_a3.mp3
+narration affichée : À l'hôpital les reçus prouvent que mes objets déclenchent les verrous. Une infirmière reconnaît la signature de mon dossier. Elle dit : « Votre chambre est fermée depuis sept nuits. »
+texte voix        : À l'hôpital les reçus prouvent que mes objets déclenchent les verrous. Une infirmière reconnaît la signature de mon dossier. Elle dit : « Votre chambre est fermée depuis sept nuits. »
+texte à l'écran   : VERROUS LIÉS 🏥 (angry)
+lieu / objet      : Hôpital · aucun objet nommé · cadres : wide, medium, guest, close
+
+--- Scène 12 — 27 mots — 10,01 s — v_mxjlxrb8djoas_s11_a3.mp3
+narration affichée : Chez moi je jette sept clés dans la poubelle. Ma porte se verrouille aussitôt et le reçu glisse sous le paillasson. Il annonce une copie demain soir.
+texte voix        : Chez moi je jette sept clés dans la poubelle. Ma porte se verrouille aussitôt et le reçu glisse sous le paillasson. Il annonce une copie demain soir.
+texte à l'écran   : PORTE FERMÉE 🔒 (sad)
+lieu / objet      : Couloir · 🔑 · cadres : medium, close, guest
+
+--- Scène 13 — 30 mots — 9,82 s — v_mxjlxrb8djoas_s12_a3.mp3
+narration affichée : La nuit revient et mes sept clés tintent derrière la porte. Une clé froide apparaît dans ta poche avec mon adresse. Combien de clés sont déjà dans ta poche ?
+texte voix        : La nuit revient et mes sept clés tintent derrière la porte. Une clé froide apparaît dans ta poche avec mon adresse. Combien de clés sont déjà dans ta poche ?
+texte à l'écran   : À TON TOUR 🗝️ (think)
+lieu / objet      : Magasin · 🔑 · cadres : medium, close, wide, guest, two

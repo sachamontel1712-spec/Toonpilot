@@ -157,9 +157,32 @@ export function tightenSilence(buffer, maxSilence = 0.12) {
   return out;
 }
 
+// Un sous-titre montre UN mot : un signe de ponctuation isolé ne s'affiche
+// jamais seul. Les signes fermants (», ., ?, …) restent collés au mot d'avant,
+// les signes ouvrants («, () au mot d'après.
+const PUNCT_ONLY = /^[,.;:!?…«»()\-–—'’"%]+$/;
+const PUNCT_CLOSING = /^[,.;:!?…»)\-–—%]+$/;
+
 function wordSchedule(narration, dur) {
-  const ws = (narration || "").split(/\s+/).filter(Boolean);
-  const weights = ws.map((w) => w.length + 1 + (/[,.;:!?…]$/.test(w) ? 4 : 0));
+  const raw = (narration || "").split(/\s+/).filter(Boolean);
+  // 1. on recolle les signes isolés sur le mot voisin
+  const ws = [];
+  let prefix = "";
+  for (const tok of raw) {
+    if (PUNCT_ONLY.test(tok)) {
+      if (ws.length && PUNCT_CLOSING.test(tok)) ws[ws.length - 1] += tok;
+      else prefix += tok;
+      continue;
+    }
+    ws.push(prefix + tok);
+    prefix = "";
+  }
+  // un signe resté en fin de phrase rejoint le dernier mot disponible
+  if (prefix) {
+    if (ws.length) ws[ws.length - 1] += prefix;
+    else ws.push(prefix);
+  }
+  const weights = ws.map((w) => w.length + 1 + (/[,.;:!?…]$/.test(w) ? 2 : 0));
   const total = weights.reduce((a, b) => a + b, 0) || 1;
   let acc = 0;
   return ws.map((w, i) => {

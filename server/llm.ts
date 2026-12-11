@@ -98,16 +98,21 @@ function pick<T>(arr: T[], i: number): T {
 
 const HOUSE_RULES = `Règles du studio :
 - Le style décrit UNIQUEMENT le dessin : ne cite aucun jeu vidéo, aucune plateforme, aucune marque, aucun moteur.
-- Langue : français, au présent, en t'adressant au spectateur avec « tu ».
-- Une idée par phrase, 6 à 10 mots par phrase, aucun mot abstrait.
+- Langue : français, au présent. Le héros raconte à la première personne (« je ») ou on lui parle (« tu »). Jamais un narrateur qui décrit un personnage à la troisième personne.
+- Phrases de 8 à 12 mots, jamais plus. Une idée par phrase, aucun mot abstrait.
+- La narration raconte ce qui ARRIVE : la cause, la conséquence, ce que la règle fait au héros. Elle ne décrit pas ce qu'un personnage fait dans l'image.
+  • Interdit (description d'écran) : « Lina court dehors, elle pousse la porte. »
+  • Attendu (ce qui arrive) : « Je pousse la porte et elle refuse de s'ouvrir. »
+- Aucun geste de mise en scène : s'accroupit, s'agenouille, pointe du doigt, agite, renifle, essuie ses mains, colle son oreille, tire un auvent.
+- Le héros VIT la règle : elle tombe sur lui, il la subit, il essaie de la contourner.
+- Une règle absurde et une conséquence concrète pour le héros : il perd quelque chose, il doit payer, il ne peut plus sortir.
+- UN objet ou UN chiffre concret revient dans au moins quatre scènes (« sept clés », « la chaussette jaune »). C'est le fil de l'histoire.
+- Un détail drôle ou absurde toutes les deux scènes : une file d'attente, un voisin, une étiquette. Jamais une vanne expliquée.
+- Deux personnages nommés au maximum : le héros et UN ami. L'ami garde toujours le même prénom et parle au plus deux fois dans toute l'histoire.
 - Jamais « salut », « aujourd'hui on va voir », « abonne-toi », « like », « partage ».
-- Ton : léger, drôle, absurde. On rit d'un détail concret (une file d'attente, un voisin, une étiquette), jamais d'une vanne expliquée.
-- Un détail drôle ou absurde toutes les deux scènes. Pas de mystère gratuit : du concret, des gens, des objets.
-- Un chiffre concret qui revient d'une scène à l'autre (sept portes, trois lettres, quarante euros).
 - Une date seulement si le sujet est une règle qui dure dans le temps (jours, mois, années) ; sinon l'histoire avance par les faits, jamais par le calendrier.
-- Un personnage-témoin qui montre les deux autres cas de la règle (celui qui a tout perdu, celui qui triche).
 - Un trucage à découvrir : le monde triche, le héros finit par le prouver.
-- La fin est une chute d'UNE ligne, drôle ou noire. Jamais de morale, jamais « et toi ? ».
+- La fin est une chute d'UNE ligne, 12 mots maximum, drôle ou noire, qui reprend un mot de l'accroche. Jamais de morale, jamais « et toi ? ».
 - La DURÉE vient de la voix, pas d'un montage : environ 2,6 mots par seconde. Si l'histoire est trop courte, ajoute des scènes (ou des mots), jamais des pauses ni des silences.`;
 
 const LANG_LABEL: Record<string, string> = {
@@ -127,8 +132,8 @@ function langLabel(lang: string): string {
 function houseRules(lang: string): string {
   if (String(lang || "").toLowerCase().startsWith("en")) {
     return HOUSE_RULES.replace(
-      "- Langue : français, au présent, en t'adressant au spectateur avec « tu ».",
-      '- Language: English, present tense, speaking straight to the viewer with "you".'
+      "- Langue : français, au présent. Le héros raconte à la première personne (« je ») ou on lui parle (« tu »). Jamais un narrateur qui décrit un personnage à la troisième personne.",
+      '- Language: English, present tense. The hero speaks in the first person ("I") or the viewer is addressed ("you"). Never a narrator describing a character in the third person.'
     );
   }
   return HOUSE_RULES;
@@ -181,27 +186,26 @@ Objectif de durée : ${targetSeconds} secondes (minimum ${MIN_MONETISABLE_SEC} s
 ${serie ? serieBlock(serie) + "\n" : ""}Découpe EXACTEMENT ${n} scènes, ${budget.wordsPerScene} mots de narration par scène (±2). Une scène courte ne dure pas assez, une scène longue fait fuir.
 
 Structure imposée sur ${n} scènes :
-- Scène 1 : l'accroche SEULE, une phrase, 10 mots maximum : une question directe au spectateur (« Et si … ? ») ou la règle du monde avec sa conséquence sur lui. Rien d'autre : l'effet sur le personnage commence à la scène 2.
-- Scène 2 : le premier effet, immédiat et concret : quelque chose a déjà changé pour le personnage. Interdit d'annoncer qu'il ne se passe rien (« rien ne bouge », « comme d'habitude »).
-- Scènes 3 à ${turn - 1} : la montée, 3 paliers de plus en plus forts ; pose UN chiffre ou UN objet concret qui reviendra. Jamais une date, jamais un repère de temps.
-- Scène ${turn} : le retournement (vers 60 %), du type « Bon… respire. La bonne nouvelle, c'est que… » et rappelle le chiffre.
-- Scènes ${turn + 1} à ${n - 1} : les conséquences, la preuve, le détail qui change tout ; chaque scène répond à une question laissée par la précédente.
-- Scène ${n} : la fin boucle sur un mot de l'accroche et pose une question directe au spectateur.
+- Scène 1 : la règle absurde ET sa conséquence directe sur le héros, en une phrase de 12 mots maximum (« Dans cette ville, … donc … »). Le héros dit « je », ou on lui dit « tu ». Rien d'autre.
+- Scènes 2 à ${turn - 1} : l'escalade en 3 paliers, chacun plus fort que le précédent. Pose ici UN objet ou UN chiffre concret (« sept clés », « la chaussette jaune ») et fais-le revenir à chaque palier : c'est le fil de l'histoire.
+- Scène ${turn} : le retournement (vers 60 %) : le héros comprend que le monde triche, et il rappelle l'objet ou le chiffre.
+- Scènes ${turn + 1} à ${n - 1} : la preuve et la conséquence pour le héros ; chaque scène répond à la question laissée par la précédente.
+- Scène ${n} : la chute, UNE ligne de 12 mots maximum, qui reprend un mot de l'accroche.
 ${dateRule(topic)}
 
 Règles de rétention (agent Algo) :
 - Chaque scène se termine sur une micro-tension : on doit vouloir la suivante.
 - Toutes les 2 scènes, change d'émotion ou de décor (relance de l'attention).
-- Un seul monde pour toute l'histoire, mais six lieux filmés : la rue, la place, le terrain de sport, le bâtiment-clé (mairie), l'intérieur de ce bâtiment, et une vue aérienne de la ville. Le lieu change toutes les 2 scènes, jamais de ville en ville.
-- Interdit de redire la même chose avec d'autres mots : chaque scène apporte un fait nouveau, dans un des six lieux.
+- Le décor suit ce que raconte la scène : marché, parc, bus, couloir, cuisine, école, mairie, maison. Nomme le lieu dans le texte (« au marché », « dans le bus ») sans le décrire. Jamais de ville en ville.
+- Interdit de redire la même chose avec d'autres mots : chaque scène apporte un fait nouveau, dans un lieu différent de la précédente.
 - Aucune scène de transition vide (« les jours passent »), aucun récapitulatif.
 - Le chiffre annoncé au début revient au retournement et à la fin.
 
 Règles d'écriture :
-- Narration : 8 à 14 mots par scène, une seule idée par phrase, pas de subordonnées empilées. La voix doit respirer entre deux scènes.
+- Narration : 8 à 12 mots par phrase, jamais plus. Une seule idée par phrase, pas de subordonnées empilées. La voix doit respirer entre deux scènes.
 - Si le sujet commence par « Dans cette ville » / « Dans ce monde », l'accroche reprend ces mots exacts, comme les références.
-- Chaque scène est une ACTION de corps entier, tirée du texte : il court, il tombe, il montre du doigt, il attrape, il se cache, il danse, il pleure, il rit. Jamais une scène où il reste planté face caméra : le moteur n'anime que ce qui est écrit.
-- Un SECOND PERSONNAGE NOMMÉ (son ami Malo, le vendeur, le maire, le voisin) entre dans une scène sur deux et répond entre guillemets (« un euro ») : ils se tournent l'un vers l'autre, réagissent, se déplacent. Sans personnage nommé, la scène est un monologue.
+- Le héros peut courir, tomber ou attraper : le moteur anime ces mots. Mais la phrase dit POURQUOI et CE QUI ARRIVE, jamais la mise en scène. « Je cours vers la porte et elle est déjà fermée » est bon ; « Lina court dehors, elle s'accroupit » ne l'est pas.
+- UN SEUL AMI NOMMÉ (toujours le même prénom : Malo), deux répliques au maximum dans toute l'histoire, entre guillemets (« un euro »). Pas de dialogue ping-pong. Sans lui, la scène est un monologue du héros.
 - "text" : 1 à 4 mots en MAJUSCULES, différents de la narration, c'est le mot qui compte.
 - "emoji" : un seul emoji par scène. "mood" parmi : neutral, shock, happy, think, angry, sad.
 - Titre : 20 à 60 caractères, il donne envie sans raconter la fin.
@@ -237,22 +241,21 @@ Sujet : "${topic}".
 Objectif de durée : ${targetSeconds} secondes (plus d'une minute pour être monétisable), environ ${totalWords} mots de narration.
 ${serie ? serieBlock(serie) + "\n" : ""}
 1) Agent Angle : trouve l'angle le plus fort — une promesse concrète, un personnage, un lieu, un enjeu. Pas de morale, pas de résumé.
-2) Agent Accroche : écris la scène 1, une seule phrase de 10 mots maximum : question directe au spectateur (« Et si … ? ») ou règle du monde suivie de sa conséquence sur lui. Le reste de l'action commence à la scène 2. Aucun « salut », aucune description de décor, aucun « rien ne bouge » (on annonce ce qui arrive).
+2) Agent Accroche : écris la scène 1, une seule phrase de 12 mots maximum : la règle absurde et sa conséquence directe sur le héros. Le héros dit « je », ou on lui dit « tu ». Aucun « salut », aucune description de décor, aucun « rien ne bouge » (on annonce ce qui arrive).
 3) Agent Scénariste : découpe EXACTEMENT ${n} scènes de ${budget.wordsPerScene} mots chacune (±2).
-   - Scène 2 : le premier effet, concret et immédiat : quelque chose a déjà changé pour le personnage. Jamais « rien ne bouge » ni « comme d'habitude ».
-   - Scènes 3 à ${turn - 1} : la montée en 3 paliers ; pose UN chiffre ou UN objet qui reviendra. Jamais une date, jamais un repère de temps.
-   - Scène ${turn} : le retournement vers 60 %, qui rappelle ce chiffre.
-   - Scènes ${turn + 1} à ${n - 1} : les conséquences et la preuve, chaque scène répond à la précédente.
-   - Scène ${n} : reprend un mot de l'accroche et finit par une question au spectateur.
-   - Chaque scène change de lieu ou d'action par rapport à la précédente (rue, magasin, parc, bus, couloir, cuisine, école…) et ne redit jamais la scène d'avant avec d'autres mots.
+   - Scènes 2 à ${turn - 1} : l'escalade en 3 paliers, chacun plus fort. Pose UN objet ou UN chiffre concret et fais-le revenir à chaque palier (« sept clés », « la chaussette jaune »). Jamais une date, jamais un repère de temps.
+   - Scène ${turn} : le retournement vers 60 % : le monde triche, et le héros rappelle l'objet ou le chiffre.
+   - Scènes ${turn + 1} à ${n - 1} : la preuve et la conséquence pour le héros, chaque scène répond à la précédente.
+   - Scène ${n} : la chute, une seule ligne de 12 mots maximum, qui reprend un mot de l'accroche.
+   - Chaque scène se passe dans un lieu différent nommé par le texte (marché, parc, bus, couloir, cuisine, école, mairie, maison) et ne redit jamais la scène d'avant avec d'autres mots.
    ${dateRule(topic)}
 4) Agents Algo et Garde-fou : avant de répondre, vérifie que la durée dépasse 61 s, que chaque scène finit sur une micro-tension, que le décor ou l'émotion change toutes les 2 scènes, qu'aucune marque, aucun jeu, aucune plateforme n'est cité, et que les chiffres sont exacts.
 
 Règles d'écriture :
-- Narration : 8 à 14 mots par scène, une seule idée par phrase, pas de subordonnées empilées. La voix respire entre deux scènes.
+- Narration : 8 à 12 mots par phrase, jamais plus. Une seule idée par phrase, pas de subordonnées empilées. La voix respire entre deux scènes.
 - Si le sujet commence par « Dans cette ville » / « Dans ce monde », l'accroche reprend ces mots exacts.
-- Chaque scène est une ACTION de corps entier (courir, montrer du doigt, attraper, tomber, se cacher, danser, pleurer, rire) : jamais une pose face caméra.
-- Un second personnage NOMMÉ (son ami Malo, le vendeur, le maire, le voisin) intervient une scène sur deux avec une réplique entre guillemets (« un euro »).
+- Le héros peut courir, tomber ou attraper (le moteur anime ces mots), mais la phrase dit POURQUOI et CE QUI ARRIVE, jamais la mise en scène : ni « elle s'accroupit », ni « il pointe du doigt ».
+- UN SEUL AMI NOMMÉ, toujours le même prénom (Malo), deux répliques au maximum dans toute l'histoire, entre guillemets (« un euro »).
 - "text" : 1 à 4 mots en MAJUSCULES, différents de la narration. "emoji" : un seul. "mood" parmi neutral, shock, happy, think, angry, sad.
 - Titre : 20 à 60 caractères. "caption" : ce que les gens tapent dans la recherche, puis une vraie question.
 - "hashtags" : 5 maximum, 3 de niche + 2 de sujet. Jamais #fyp, #viral, #pourtoi.
@@ -272,6 +275,7 @@ Corrections demandées :
 ${fixes.map((f, i) => `${i + 1}. ${f}`).join("\n")}
 
 Réécris le script corrigé : garde exactement ${script.scenes.length} scènes, la même histoire et le même ordre, mais applique chaque correction. La durée doit rester au-dessus de ${MIN_MONETISABLE_SEC} secondes. Elle vient de la voix (environ 2,6 mots par seconde) : pour rallonger, ajoute des mots dans les scènes, jamais des pauses.
+Garde la première personne (« je ») ou le « tu », 8 à 12 mots par phrase, et une narration qui raconte ce qui arrive, jamais ce que le personnage fait dans l'image.
 Langue : ${langLabel(lang)}.
 Réponds UNIQUEMENT avec le JSON complet, même format, sans markdown :
 {"title":"...","hook":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral"}]}`;
@@ -307,8 +311,10 @@ ${JSON.stringify({ title: script.title, hook: script.hook, caption: script.capti
 
 ${move}
 - Garde EXACTEMENT ${n} scènes, le même ordre, la même histoire, le même personnage et le même chiffre.
+- Garde la première personne (« je ») ou le « tu », 8 à 12 mots par phrase, et l'objet ou le chiffre qui revient.
+- La narration raconte ce qui arrive, jamais ce que le personnage fait dans l'image : ni « elle s'accroupit », ni « il pointe du doigt ».
 - Ne mets pas de virgule dans la narration : elle sera lue d'une traite.
-- Chaque scène reste une action de corps entier, avec un texte à l'écran de 1 à 4 mots en MAJUSCULES.
+- Chaque scène reste une scène jouée par le héros, avec un texte à l'écran de 1 à 4 mots en MAJUSCULES.
 - Garde exactement le même titre, la même accroche, la même description et les mêmes hashtags.
 - Langue : ${langLabel(lang)}.
 

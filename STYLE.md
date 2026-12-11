@@ -291,3 +291,18 @@ estimation par mots : la voix réelle tourne autour de 3,5 mots/s, pas 2,6).
   mots lus, voix MP3 mesurée, durée vidéo attendue, version gardée ou écartée.
 - L'IA gratuite n'accepte qu'un appel toutes les 45 s : `waitFreeSlot()` attend 46 s entre
   deux appels, sinon le deuxième essai reçoit un 402 et le script retombe en hors-ligne.
+
+## 14. Preuves : `livrables/` est versionné
+
+Chaque rendu de contrôle dépose ses preuves dans `livrables/`, commité sur `main`.
+
+- **Textes** : `report_<test>.txt`, `script_<test>.txt`, `silences_<test>.txt`,
+  `audio_<test>.txt` (niveau RMS de la piste du MP4 toutes les 0,5 s, en dB).
+- **Images** : `planche_<test>.png` (une image par scène, numérotée) et
+  `still_<test>_{debut,25,60,fin}.png` à 720 px de large.
+- **Vidéo légère** : `test<N>_leger.mp4`, 480 px, 15 i/s, moins de 15 Mo. `*.mp4` est
+  ignoré : on l'ajoute avec `git add -f`. C'est un rendu de notre moteur, jamais un
+  fichier d'exemple.
+- Chaque fichier reste **sous 6 Mo** : une planche trop lourde se réduit (grille plus
+  petite) plutôt que de sortir du dépôt. Jamais de `data/`, de clé ni de capture d'une
+  vidéo d'exemple.
