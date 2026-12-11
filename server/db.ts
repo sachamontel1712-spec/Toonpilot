@@ -119,6 +119,8 @@ export type Settings = {
     hours: number[];
     days: number[];
     styleIds: string[];
+    /** Voix des vidéos de l'autopilote ; vide = la voix du style. */
+    voiceId?: string;
     autoPublish: boolean;
     platforms: string[];
   };
@@ -192,6 +194,7 @@ export const DEFAULT_SETTINGS: Settings = {
     hours: [9, 18],
     days: [1, 2, 3, 4, 5, 6, 0],
     styleIds: [STYLES[0].id],
+    voiceId: "",
     autoPublish: true,
     platforms: ["youtube"],
   },

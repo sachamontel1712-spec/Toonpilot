@@ -61,6 +61,20 @@ export default {
           </div>
 
           <div class="card">
+            <div class="card-head"><div><div class="card-title">Voix de l'autopilote</div>
+              <div class="card-sub">Celle que « Générer maintenant » utilise. Par défaut : celle du style (Roblox = voix d'homme).</div></div></div>
+            <div class="row" style="flex-wrap:wrap;gap:6px">
+              <button class="chip ${!(s.settings.autopilot.voiceId) ? "on" : ""}" data-autovoice="">Selon le style</button>
+              ${s.voices
+                .filter((v) => v.provider === "google")
+                .map(
+                  (v) => `<button class="chip ${s.settings.autopilot.voiceId === v.id ? "on" : ""}" data-autovoice="${v.id}">${esc(v.label)}</button>`
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <div class="card">
             <div class="card-head"><div><div class="card-title">Utilisation ElevenLabs</div><div class="card-sub">Crédits du compte lié à ta clé, remis à zéro chaque mois</div></div></div>
             <div id="eu-body"><div class="small muted">Chargement…</div></div>
           </div>
@@ -172,6 +186,20 @@ export default {
       });
       toast("Réglages de voix enregistrés.", "ok");
     };
+
+    root.querySelectorAll("[data-autovoice]").forEach((b) => {
+      b.onclick = async () => {
+        try {
+          await api("/api/settings", { method: "PATCH", body: { autopilot: { voiceId: b.dataset.autovoice } } });
+          await ctx.refresh();
+          toast(b.dataset.autovoice ? "Voix de l'autopilote enregistrée." : "L'autopilote suivra la voix du style.", "ok");
+          ctx.go("voices");
+          setTimeout(() => ctx.go("voices"), 120);
+        } catch (e) {
+          toast(e.message, "err");
+        }
+      };
+    });
 
     root.querySelectorAll("[data-pick]").forEach((b) => {
       b.onclick = async () => {

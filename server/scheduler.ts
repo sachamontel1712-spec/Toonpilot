@@ -1,10 +1,10 @@
 import { join } from "node:path";
 import type { Video } from "./db";
 import { MEDIA_DIR, getDB, log, newId, save, syncPostsFromVideos } from "./db";
-import { generateScript } from "./llm";
+import { generateScript, lengthenScript } from "./llm";
 import { STYLES, getStyle } from "./styles";
 import { topicsFor } from "./topicsEn";
-import { synthesize } from "./tts";
+import { mp3Seconds, synthesize } from "./tts";
 import { publishVideo } from "./publish";
 import { applyStrategy, getStrategy, pickStyleFromPlan, strategy } from "./strategy";
 
@@ -88,7 +88,8 @@ export async function createAutoVideo(opts: {
     caption: script.caption,
     hashtags: script.hashtags,
     styleId,
-    voiceId: voiceForLang(style.voice, db.settings.lang),
+    // voix choisie dans les réglages, sinon celle du style (Roblox = voix d'homme)
+    voiceId: voiceForLang(db.settings.autopilot.voiceId || style.voice, db.settings.lang),
     scenes: script.scenes,
     status: "draft",
     source: script.source,
@@ -103,6 +104,9 @@ export async function createAutoVideo(opts: {
 
   try {
     await synthesizeScenes(video.id);
+    // La durée réelle vient de la voix : on la mesure au lieu de l'estimer.
+    // Script trop court = on redemande à l'IA de le rallonger (2 essais max).
+    await fitToTarget(video, script, style, plan.format.targetSeconds);
     video.status = "needs_render";
   } catch (e: any) {
     video.status = "failed";
@@ -112,6 +116,67 @@ export async function createAutoVideo(opts: {
   video.updatedAt = new Date().toISOString();
   save();
   return video;
+}
+
+/** Durée de voix réelle d'une vidéo (somme des MP3 de ses scènes). */
+async function speechSeconds(video: Video): Promise<number> {
+  let total = 0;
+  for (const name of video.audioFiles || []) {
+    try {
+      const bytes = new Uint8Array(await Bun.file(join(MEDIA_DIR, name)).arrayBuffer());
+      total += mp3Seconds(bytes);
+    } catch {}
+  }
+  return total;
+}
+
+/**
+ * Durée de la vidéo attendue, calculée depuis les MP3 : le rendu rogne le
+ * silence de tête et de queue de chaque fichier (≈0,48 s de chaque côté,
+ * mesuré sur les rendus), puis lit la voix au débit des réglages.
+ */
+function expectedVideoSeconds(speech: number, scenes: number, rate: number): number {
+  const edge = 0.48 * 2 * scenes;
+  return Math.max(0, speech - edge) / Math.max(0.5, rate) + 1.6;
+}
+
+/**
+ * Rapproche la durée de la cible : si la voix mesurée est trop courte, on
+ * redemande le script à l'IA (2 essais), puis on refait la voix. Chaque essai
+ * n'est gardé que s'il allonge vraiment.
+ */
+async function fitToTarget(video: Video, script: any, style: ReturnType<typeof getStyle>, targetSeconds: number) {
+  const db = getDB();
+  const target = Math.max(60, Math.min(95, Math.round(targetSeconds || 90)));
+  const rate = Number(db.settings.voice.speed) || 1;
+  let speech = await speechSeconds(video);
+  if (!speech) return;
+  let seconds = expectedVideoSeconds(speech, video.scenes.length, rate);
+  for (let attempt = 1; attempt <= 2 && seconds < target - 6; attempt++) {
+    log(
+      "info",
+      `Vidéo ${video.id} : ${Math.round(seconds)} s attendues pour ${target} s visés, rallongement ${attempt}/2`
+    );
+    const longer = await lengthenScript({
+      script: { ...script, scenes: video.scenes },
+      style,
+      lang: db.settings.lang,
+      llm: db.settings.llm,
+      targetSeconds: target,
+      currentSeconds: seconds,
+    });
+    if (!longer) break;
+    video.scenes = longer.scenes;
+    script.scenes = longer.scenes;
+    save();
+    await synthesizeScenes(video.id);
+    const next = await speechSeconds(video);
+    const nextSeconds = expectedVideoSeconds(next, video.scenes.length, rate);
+    log("info", `Vidéo ${video.id} : ${Math.round(seconds)} s → ${Math.round(nextSeconds)} s attendues`);
+    if (next <= speech + 2) break; // l'IA n'a rien ajouté d'utile
+    speech = next;
+    seconds = nextSeconds;
+  }
 }
 
 /** Génère un MP3 par scène (une requête par scène = timings précis côté client). */
@@ -148,7 +213,7 @@ export async function tick() {
     // les horaires et la niche suivent les nouvelles stats sans intervention.
     const stale = !db.strategy || Date.now() - new Date(db.strategy.generatedAt).getTime() > 6 * 3600_000;
     if (stale) {
-      if (db.strategy?.applied.matches) applyStrategy(db, { keepEnabled: true });
+      if (db.strategy?.applied.matches) applyStrategy(db, { keepEnabled: true, keepStyles: true });
       else strategy(db);
     }
 

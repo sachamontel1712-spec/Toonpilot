@@ -47,6 +47,72 @@ export function getVoice(id: string): VoiceDef {
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
+/**
+ * Le texte vraiment envoyé à la voix : sans virgule. Une virgule fait marquer
+ * une pause à la synthèse, et quinze scènes de pauses hachées cassent le récit.
+ * La narration affichée garde ses virgules : seul le texte lu est nettoyé.
+ */
+export function speechText(text: string): string {
+  return String(text || "")
+    .replace(/\s*,\s*/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Durée réelle d'un MP3, en secondes : on lit les en-têtes de frames.
+ * Sert à mesurer la voix obtenue pour savoir si le script tient la durée visée
+ * (aucun ffmpeg sur le poste, et on ne veut pas dépendre d'un décodeur).
+ */
+export function mp3Seconds(bytes: Uint8Array): number {
+  const rates: Record<number, number[]> = { 1: [44100, 48000, 32000], 2: [22050, 24000, 16000], 25: [11025, 12000, 8000] };
+  const bitrates: Record<number, number[]> = {
+    1: [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320],
+    2: [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160],
+  };
+  let i = 0;
+  // étiquette ID3v2 en tête de fichier
+  if (bytes.length > 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+    const size = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
+    i = 10 + size + (bytes[5] & 0x10 ? 10 : 0);
+  }
+  let seconds = 0;
+  let frames = 0;
+  while (i + 4 <= bytes.length) {
+    if (bytes[i] !== 0xff || (bytes[i + 1] & 0xe0) !== 0xe0) {
+      i++;
+      continue;
+    }
+    const version = (bytes[i + 1] >> 3) & 0x03;
+    const layer = (bytes[i + 1] >> 1) & 0x03;
+    const brIndex = (bytes[i + 2] >> 4) & 0x0f;
+    const srIndex = (bytes[i + 2] >> 2) & 0x03;
+    const pad = (bytes[i + 2] >> 1) & 0x01;
+    // Layer III uniquement (ce que renvoie la voix) et indices valides
+    if (layer !== 0x01 || !brIndex || brIndex === 15 || srIndex === 3) {
+      i++;
+      continue;
+    }
+    const mpeg = version === 0x03 ? 1 : version === 0x02 ? 2 : version === 0x00 ? 25 : 0;
+    if (!mpeg) {
+      i++;
+      continue;
+    }
+    const sampleRate = rates[mpeg][srIndex];
+    const bitrate = bitrates[mpeg === 1 ? 1 : 2][brIndex] * 1000;
+    const samples = mpeg === 1 ? 1152 : 576;
+    const length = Math.floor((samples / 8) * bitrate / sampleRate) + pad;
+    if (length < 24) {
+      i++;
+      continue;
+    }
+    seconds += samples / sampleRate;
+    frames++;
+    i += length;
+  }
+  return frames ? seconds : 0;
+}
+
 /** Découpe un texte en morceaux <= max caractères, sur des frontières de phrase puis de mot. */
 export function chunkText(text: string, max = 170): string[] {
   const clean = text.replace(/\s+/g, " ").trim();
@@ -200,6 +266,8 @@ export async function synthesize(
   voiceOverride?: string,
   opts: { noFallback?: boolean } = {}
 ): Promise<Uint8Array> {
+  // virgules retirées : la voix doit être continue, sans micro-pauses
+  text = speechText(text);
   const asked = getVoice(voiceOverride || settings.voice.voiceId);
   const english = String(settings.lang || "").toLowerCase().startsWith("en");
   // une vidéo anglaise ne doit jamais tomber sur une voix française

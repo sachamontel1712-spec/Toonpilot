@@ -277,6 +277,74 @@ Réponds UNIQUEMENT avec le JSON complet, même format, sans markdown :
 {"title":"...","hook":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral"}]}`;
 }
 
+/**
+ * Rallongement : le script est écrit, la voix est mesurée trop courte.
+ * On garde la même histoire et les mêmes scènes, on ajoute des faits.
+ */
+export function buildLengthenPrompt(
+  script: Script,
+  lang: string,
+  targetSeconds: number,
+  currentSeconds: number,
+  extraWords: number
+): string {
+  const n = script.scenes.length || 12;
+  const per = Math.max(1, Math.round(extraWords / n));
+  const spoken = script.scenes.reduce((k, s) => k + wordCount(s.narration), 0);
+  const aim = spoken + extraWords;
+  return `Tu es l'agent Scénariste. La voix du script ci-dessous dure ${Math.round(currentSeconds)} s. La cible est ${targetSeconds} s.
+
+Script :
+${JSON.stringify({ title: script.title, hook: script.hook, caption: script.caption, hashtags: script.hashtags, scenes: script.scenes })}
+
+Rallonge-le : il manque ${targetSeconds - Math.round(currentSeconds)} s. Le script fait ${spoken} mots ; vise environ ${aim} mots AU TOTAL, pas plus.
+- Garde EXACTEMENT ${n} scènes, le même ordre, la même histoire, le même personnage et le même chiffre.
+- Ajoute environ ${per} mots par scène (2 de plus ou de moins, jamais le double) : un fait concret de plus (un objet, un geste, une réplique entre guillemets), jamais une répétition, jamais une phrase qui annonce qu'il ne se passe rien.
+- Ne mets pas de virgule dans la narration : elle sera lue d'une traite.
+- Chaque scène reste une action de corps entier, avec un texte à l'écran de 1 à 4 mots en MAJUSCULES.
+- Garde exactement le même titre, la même accroche, la même description et les mêmes hashtags.
+- Langue : ${langLabel(lang)}.
+
+Réponds UNIQUEMENT avec ce JSON, sans markdown et sans texte autour :
+{"title":"...","hook":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral"}]}`;
+}
+
+/**
+ * Deuxième écriture quand la voix mesurée est trop courte : renvoie la version
+ * rallongée, ou null si l'IA ne répond pas.
+ */
+export async function lengthenScript(opts: {
+  script: Script;
+  style: Style;
+  lang: string;
+  llm: LlmSettings;
+  targetSeconds: number;
+  currentSeconds: number;
+}): Promise<Script | null> {
+  const { script, style, lang, llm, targetSeconds, currentSeconds } = opts;
+  const spoken = script.scenes.reduce((n, s) => n + wordCount(s.narration), 0);
+  // vitesse réelle mesurée sur cette voix : c'est elle qui dit combien de mots ajouter
+  const wps = currentSeconds > 1 && spoken ? spoken / currentSeconds : WORDS_PER_SEC;
+  const extraWords = Math.max(12, Math.ceil((targetSeconds - currentSeconds) * wps));
+  try {
+    const raw = extractJson(
+      await callLlm(buildLengthenPrompt(script, lang, targetSeconds, currentSeconds, extraWords), llm)
+    );
+    const next = normalize(raw, script.title, style, llm.provider, script.scenes.length);
+    if (next.scenes.length < 3) return null;
+    // le titre, l'accroche et la description de la première version sont gardés
+    next.title = script.title;
+    next.hook = script.hook;
+    next.caption = script.caption;
+    next.hashtags = script.hashtags;
+    next.targetSeconds = targetSeconds;
+    return next;
+  } catch (e: any) {
+    console.warn("Rallongement impossible :", e?.message);
+    return null;
+  }
+}
+
 /* ---------------- Normalisation ---------------- */
 
 function extractJson(raw: string): any {
@@ -401,7 +469,22 @@ export function normalize(raw: any, topic: string, style: Style, provider: strin
 
 /* ---------------- Fournisseurs ---------------- */
 
+/**
+ * L'IA gratuite n'accepte qu'une génération toutes les 45 s. On respecte ce
+ * délai nous-mêmes : sans lui, un deuxième appel (rallongement du script)
+ * recevait un 402 et tout le script retombait en mode hors-ligne.
+ */
+const FREE_GAP_MS = 46_000;
+let lastFreeCall = 0;
+
+async function waitFreeSlot() {
+  const wait = lastFreeCall + FREE_GAP_MS - Date.now();
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  lastFreeCall = Date.now();
+}
+
 async function callFree(prompt: string): Promise<string> {
+  await waitFreeSlot();
   // Route POST : pas de limite de longueur d'URL pour les prompts longs.
   const res = await fetch("https://text.pollinations.ai/openai", {
     method: "POST",

@@ -248,13 +248,22 @@ export function strategy(db: DB): StrategyPlan {
   return db.strategy;
 }
 
-export function applyStrategy(db: DB, opts: { keepEnabled?: boolean } = {}): StrategyPlan & { changed: boolean } {
+export function applyStrategy(
+  db: DB,
+  opts: { keepEnabled?: boolean; keepStyles?: boolean } = {}
+): StrategyPlan & { changed: boolean } {
   const plan = buildStrategy(db);
   const ap = db.settings.autopilot;
   const hours = [...plan.hours].sort((a, b) => a - b);
-  const changed = JSON.stringify(ap.hours) !== JSON.stringify(hours) || ap.styleIds[0] !== plan.focusStyleId;
+  const changed =
+    JSON.stringify(ap.hours) !== JSON.stringify(hours) ||
+    (!opts.keepStyles && ap.styleIds[0] !== plan.focusStyleId);
   ap.hours = hours;
-  ap.styleIds = [plan.focusStyleId, ...plan.styles.slice(1, 3).map((s) => s.styleId)];
+  // Un recalcul automatique ne doit pas effacer les styles choisis dans les
+  // réglages : sinon l'autopilote revient sur un autre style sans prévenir.
+  if (!opts.keepStyles || !ap.styleIds.length) {
+    ap.styleIds = [plan.focusStyleId, ...plan.styles.slice(1, 3).map((s) => s.styleId)];
+  }
   ap.days = plan.days;
   // clic explicite de l'utilisateur = on arme l'autopilote ; recalcul auto = on ne touche pas
   if (!ap.enabled && !opts.keepEnabled) ap.enabled = true;

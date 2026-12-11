@@ -482,7 +482,10 @@ async function api(req: Request, url: URL): Promise<Response> {
   // ---------- autopilote ----------
   if (p === "/api/autopilot/run" && method === "POST") {
     const body: any = await req.json().catch(() => ({}));
-    const video = await createAutoVideo({ styleId: body.styleId, topic: body.topic, scheduledAt: new Date() });
+    // Sans style demandé, le bouton suit le premier style autorisé dans les
+    // réglages (Roblox par défaut), au lieu d'un tirage qui changeait d'un clic à l'autre.
+    const styleId = body.styleId || db.settings.autopilot.styleIds[0];
+    const video = await createAutoVideo({ styleId, topic: body.topic, scheduledAt: new Date() });
     return json({ video });
   }
   if (p === "/api/autopilot/tick" && method === "POST") {

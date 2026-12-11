@@ -106,6 +106,57 @@ export function buildTimeline(video, buffers, rate = 1, targetSeconds = 0) {
   return { scenes, total: t + END_CARD, endStart: t };
 }
 
+/**
+ * Rognage interne : la voix de synthèse laisse des blancs à chaque virgule ou
+ * changement de phrase. On garde 60 ms pour que la voix respire, et on coupe
+ * le reste. Sans ce passage, quinze scènes font quinze fois 0,2 à 0,4 s de vide
+ * et l'histoire semble s'arrêter entre deux répliques.
+ */
+export function tightenSilence(buffer, maxSilence = 0.12) {
+  if (!buffer || !buffer.length) return buffer;
+  const th = Math.pow(10, -40 / 20);
+  const sr = buffer.sampleRate;
+  const win = Math.max(16, Math.round(sr * 0.01));
+  const data = buffer.getChannelData(0);
+  const silent = [];
+  for (let i = 0; i < data.length; i += win) {
+    const end = Math.min(data.length, i + win);
+    let s = 0;
+    for (let j = i; j < end; j++) s += data[j] * data[j];
+    silent.push(Math.sqrt(s / Math.max(1, end - i)) < th);
+  }
+  const keep = Math.round(sr * 0.06);
+  const runs = [];
+  for (let i = 0; i < silent.length; i++) {
+    if (!silent[i]) continue;
+    let j = i;
+    while (j + 1 < silent.length && silent[j + 1]) j++;
+    const start = i * win;
+    const end = Math.min(data.length, (j + 1) * win);
+    if (end - start > sr * maxSilence) runs.push([start, end]);
+    i = j;
+  }
+  if (!runs.length) return buffer;
+  let length = data.length;
+  for (const [a, b] of runs) length -= Math.max(0, b - a - keep);
+  if (length < sr * 0.3) return buffer;
+  const out = new AudioBuffer({ length, numberOfChannels: buffer.numberOfChannels, sampleRate: sr });
+  for (let c = 0; c < buffer.numberOfChannels; c++) {
+    const src = buffer.getChannelData(c);
+    const dst = out.getChannelData(c);
+    let read = 0;
+    let write = 0;
+    for (const [a, b] of runs) {
+      const cutFrom = a + keep;
+      dst.set(src.subarray(read, cutFrom), write);
+      write += cutFrom - read;
+      read = b;
+    }
+    dst.set(src.subarray(read), write);
+  }
+  return out;
+}
+
 function wordSchedule(narration, dur) {
   const ws = (narration || "").split(/\s+/).filter(Boolean);
   const weights = ws.map((w) => w.length + 1 + (/[,.;:!?…]$/.test(w) ? 4 : 0));
@@ -2314,7 +2365,7 @@ export async function renderVideo({ video, style, settings, onProgress, onThumb 
   onProgress?.(0.05, "Chargement de la voix…");
   const buffers = [];
   for (const s of video.scenes) {
-    if (s.audio) buffers.push(trimSilence(await toBuffer("/media/" + s.audio, audioCtx)));
+    if (s.audio) buffers.push(tightenSilence(trimSilence(await toBuffer("/media/" + s.audio, audioCtx))));
     else buffers.push(null);
   }
 
