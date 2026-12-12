@@ -221,13 +221,20 @@ export function checkStory(script: { title?: string; scenes: Scene[] }, topic: s
   // La phrase du sujet elle-même (« le voisin mort ») n'est pas du remplissage :
   // le héros doit pouvoir la répéter. Seules les formules qui ne sont pas faites
   // uniquement de mots du titre comptent comme répétition à corriger.
-  const keySet = new Set(keys);
+  const keySet = new Set(keys.map(stem));
+  // La durée écrite dans le sujet (« vingt-quatre heures ») est la fenêtre de
+  // l'histoire : elle DOIT revenir (règle 1 quater), donc elle n'est pas une
+  // formule de remplissage.
+  const isDurationPhrase = (gram: string) => /^(24|vingt) (quatre )?heures?$/.test(gram);
   const isSubjectPhrase = (gram: string) => {
+    // Une formule qui nomme le personnage du titre (« le mort pâle ») n'est pas
+    // du remplissage : c'est le sujet. On l'accepte dès qu'elle contient un mot
+    // du sujet ; une formule vide (« sept pièces ») reste signalée.
     const full = gram.split(" ").filter((w) => !STOP.has(w) && w.length > 3);
-    return full.length > 0 && full.every((w) => keySet.has(w));
+    return full.length > 0 && full.some((w) => keySet.has(stem(w)));
   };
   const repeated = [...counts.entries()]
-    .filter(([gram, set]) => set.size > 3 && !isSubjectPhrase(gram))
+    .filter(([gram, set]) => set.size > 3 && !isSubjectPhrase(gram) && !isDurationPhrase(gram))
     .sort((a, b) => b[1].size - a[1].size)
     .map(([gram, set]) => `${gram} (${set.size} scènes)`);
   if (repeated.length) {

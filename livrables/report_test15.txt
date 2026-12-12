@@ -1,0 +1,128 @@
+RAPPORT — TEST15 : doubles, cadres et lieux
+Date : 2026-12-12
+Sujet demandé : « Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts. »
+Vidéo : v_mxke72f1n28tv · style : roblox (blocs) · voix : fr-homme
+Héros choisi avec la voix : sexe « m » (video.heroSex, lu par le moteur 3D)
+statut : ready
+Titre écrit par l'IA : « Le mort revient chaque mois dans le quartier »
+Accroche : Chaque mois, un mort revient vingt-quatre heures et monopolise le quartier.
+
+1. DURÉE
+Cible 90 s, tolerance ±4,5 % = 86 à 94 s, carte de fin comprise (STYLE.md §13).
+Journal des essais :
+  - essai 1 · départ · 333 mots · voix 101.4 s · vidéo 72.3 s · écartée, version la plus proche gardée
+  - essai 2 · rallonge · 400 mots · voix 117.8 s · vidéo 86.5 s · gardée
+  - essai 3 · rallonge · 421 mots · voix 124.0 s · vidéo 91.9 s · gardée
+
+Durée réelle du MP4 : 88,53 s (88533 ms)
+Écart à la cible : -1,47 s (-1,6 %)
+Dans la tolérance : OUI
+Le contrôle de durée attendait 91,9 s (formule Edge : 1,06 s de blanc rogné par phrase, 19 phrases mesurées sur quatre rendus réels).
+Écart de l'estimation à la mesure réelle : 3,3 s.
+
+2. SCÈNES, LIEU, OBJET, ACTION, EXPRESSION
+Lieu lu dans le texte de la scène (sceneSet), objet lu dans le texte (sceneProp),
+action (sceneAction, ou « reach » quand un objet nommé n'a pas de verbe),
+humeur (mots de la scène, sinon rotation). Vérifié en appelant le moteur 3D sur huit
+instants de chaque scène.
+
+| scène | mots | MP3 (s) | lieu choisi | objet nommé | dessiné | action | humeur | déplacement | cadres vus |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 22 | 6,77 | Rue | 📕 | oui | reach | happy | 1,17 | wide top close |
+| 2 | 21 | 6,05 | Boulangerie | 🥖 | oui | look | think | 3,07 | wide medium |
+| 3 | 22 | 6,96 | Rue | 🥖 | oui | walk | neutral | 1,61 | aerial insert |
+| 4 | 24 | 6,67 | Bus | 🪧 | oui | jump | angry | 1,76 | wide insert top |
+| 5 | 22 | 7,25 | Magasin | 🪧 | oui | reach | happy | 2,69 | wide medium |
+| 6 | 25 | 6,98 | Marché | 🧾 | oui | dance | sad | 1,29 | aerial insert |
+| 7 | 23 | 6,77 | Marché | 🎒 | oui | walk | happy | 1,26 | wide insert |
+| 8 | 22 | 6,82 | Magasin | 🏷 (emoji de scène) | oui | dance | think | 2,91 | wide guest track |
+| 9 | 25 | 7,25 | Mairie | ✏️ | oui | reach | neutral | 3,29 | wide guest medium |
+| 10 | 25 | 7,22 | Parc | ⚽ (emoji de scène) | oui | carry | angry | 2,07 | wide medium |
+| 11 | 22 | 6,55 | Mairie | 📜 (emoji de scène) | oui | point | happy | 2,07 | wide medium |
+| 12 | 24 | 6,58 | Bureau | ☂️ | oui | hide | think | 2,35 | wide medium track |
+| 13 | 23 | 6,74 | Restaurant | 🥖 | oui | reach | happy | 2,69 | wide medium |
+| 14 | 25 | 7,03 | Restaurant | 🥖 | oui | dance | think | 3,69 | wide medium |
+| 15 | 22 | 5,64 | Boulangerie | 🥖 | oui | walk | neutral | 2,70 | wide medium |
+| 16 | 25 | 7,34 | Cuisine | ✏️ | oui | carry | angry | 0,84 | wide medium track |
+| 17 | 24 | 7,15 | Parc | ⚽ (emoji de scène) | oui | walk | happy | 3,19 | wide guest medium |
+| 18 | 25 | 8,18 | Bus | 🧾 | oui | walk | sad | 1,65 | aerial insert |
+| total | 421 | 123,96 | 18 scènes | | 18/14 | | 5 humeurs | |
+
+Durée totale des MP3 : 123,96 s pour 421 mots (3,40 mots/s).
+Mots par scène : 23,4 (cible ~20 ; le prompt demande 21 à 23, le modèle écrit ~77 % de la demande).
+Durée de la vidéo : 88,53 s, carte de fin à 86,93 s.
+Décors différents : 10 — Rue, Boulangerie, Bus, Magasin, Marché, Mairie, Parc, Bureau, Restaurant, Cuisine.
+Même décor d'affilée au maximum : 2 scène(s).
+Objets nommés : 14 scène(s) · objet réellement dessiné : 18 scène(s).
+Scènes avec une action tirée du texte : 18/18 · actions : reach, look, walk, jump, dance, carry, point, hide.
+Humeurs du héros : 5 différentes — happy, think, neutral, angry, sad.
+Cadres différents vus : 8 — wide, top, close, medium, aerial, insert, guest, track.
+Même cadre d'affilée au maximum : 1 plan(s) (règle : jamais 3).
+Plans au total : 43 sur 18 scènes.
+Héros en déplacement (x varie de 0,5 unité ou plus entre 3 instants) : 18/18 scènes · déplacement moyen 2,24 unités.
+
+3. FICHIERS
+Vidéo : data/media/v_mxke72f1n28tv.mp4 — 85.0 Mo
+Silences : livrables/silences_test15.txt
+Énergie audio : livrables/audio_test15.txt
+Script : livrables/script_test15.txt
+Planche : livrables/planche_test15.png (54 cases, trois instants par scène : S1, S1.2, S1.3 … S18.3)
+Images plein cadre : livrables/still_test15_debut.png, still_test15_25.png, still_test15_60.png, still_test15_fin.png
+Version légère : test15_leger.mp4, gardée en local avec le MP4 source, plus versionnée (livrables/ ne contient que rapport, script, silences, audio, planche et stills).
+
+4. SILENCES ET ÉNERGIE SUR LA PISTE DU MP4
+(-40 dB, ≥ 0,15 s) : 1 silence(s), 1,00 s au total
+(-35 dB, ≥ 0,25 s) : 1 silence(s), 1,01 s au total
+Énergie toutes les 0,5 s : minimum -180 dB, moyenne -18 dB,
+maximum -12.1 dB · 1 fenêtre(s) sous -40 dB · 0 fenêtre(s) au-dessus de -1 dB.
+
+
+2. CALIBRATION DU MODÈLE DE DURÉE (voix Edge)
+Ancienne formule : 2,1 s de blanc rogné par scène → test 13 estimé 102,4 s pour 88,0 s réels (14 s d'erreur).
+Mesure sur les rendus réels : le rendu rogne ~1,06 s de blanc par PHRASE, pas par scène.
+  test 11 : voix 137,5 s · 36 phrases · blanc rogné 37,0 s (1,03 s/phrase) · rendu 89,02 s
+  test 12 : voix 137,7 s · 36 phrases · blanc rogné 39,1 s (1,08 s/phrase) · rendu 87,33 s
+  test 13 : voix 147,4 s · 45 phrases · blanc rogné 48,1 s (1,07 s/phrase) · rendu 87,99 s
+  test 14 : voix 145,5 s · 36 phrases · blanc rogné 38,8 s (1,08 s/phrase) · rendu 94,36 s (hors fenêtre, recalage suivant)
+Nouvelle formule : (voix − 1,06 × phrases) / vitesse + 1,6 s.
+Erreur sur ces quatre rendus : −1,1 / +0,8 / +0,3 / +0,5 s (contre 14 s avant).
+Fenêtre d'acceptation du cadrage : cible ± 2 s (88 à 92 s estimées), 3 rallongements maximum.
+
+3. CRÉATION 100 % AUTOMATIQUE (aucune réécriture manuelle)
+POST /api/autopilot/run, style roblox, sujet exact, aucun texte retouché ensuite.
+Le cadrage a fait trois essais seul : 72,3 s écartée → 86,5 s gardée → 91,9 s gardée.
+Durée réelle du MP4 : 88,53 s. L'estimation à l'essai retenu était 91,9 s, soit 3,3 s d'écart
+(plus grand que sur les quatre rendus de calibration : ce script compte 19 phrases, la voix en
+détache un peu plus). Résultat : dans la fenêtre 86–94 s, sans recalage manuel.
+
+4. VOIX ET HÉROS
+Voix fr-homme (Edge, gratuite), heroSex « m ». F0 médiane mesurée : 114 / 121 / 114 / 122 Hz
+sur les scènes 1, 7, 13, 18 → voix masculine, cohérente avec le héros.
+
+5. CONTRÔLE D'HISTOIRE (server/storycheck.ts)
+18 scènes · 16 scènes avec un mot du sujet (89 %) · aucune formule répétée · aucune étiquette de
+temps incohérente (MOIS 1 à MOIS 8, croissantes) · durée « 24 h » rappelée · verdict OK.
+Deux exceptions ajoutées : une formule qui nomme le personnage du sujet (« le mort pâle ») et la
+durée du sujet (« vingt-quatre heures ») ne comptent plus comme du remplissage.
+
+6. DÉCORS
+10 décors différents pour 18 scènes, 2 scènes maximum par décor :
+street 2, bakery 2, bus 2, shop 2, market 2, townhall 2, park 2, restaurant 2, office 1, kitchen 1.
+Règles de reconnaissance (web/js/sets.js + scene3d.js) :
+  café → restaurant (comptoir + tabourets + présentoir) ; fontaine → parc (bassin + jet + bancs) ;
+  épicerie → magasin (étals + cagettes + caisse) ; statue → musée (statue sur socle, agrandie) et
+  mairie (statue + drapeaux) ; salon → maison.
+
+7. LE REVENANT
+Le fantôme est pâle, translucide, avec halo. Il est placé selon le cadre : plan serré z = 0,95,
+plan moyen 1,5, plan large 2,2 — toujours côté caméra, décalé en x, jamais derrière le héros.
+Il apparaît dans 8 des 20 vignettes de la planche (vignettes 2, 10, 12, 13, 17, 18, 19, 20),
+toujours à côté du héros et devant lui.
+
+8. POIDS DU DÉPÔT
+Voir livrables/depot_poids.txt (.git 715 Mo, 10 plus gros blobs de l'historique listés, rien supprimé).
+
+9. FICHIERS DE CE TEST
+report_test15.txt · script_test15.txt · audio_test15.txt · silences_test15.txt · planche_test15.png ·
+planche_test15_numerotee.png · still_test15_debut.png · still_test15_25.png · still_test15_60.png ·
+still_test15_fin.png · depot_poids.txt. Aucun MP4 versionné.

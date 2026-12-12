@@ -1,0 +1,153 @@
+SCRIPT — TEST15
+Sujet : « Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts. »
+Vidéo : v_mxke72f1n28tv · style : roblox · voix : fr-homme · héros : m
+Titre : Le mort revient chaque mois dans le quartier
+Accroche : Chaque mois, un mort revient vingt-quatre heures et monopolise le quartier.
+Description : Dans ce quartier, le mort pâle revient chaque mois pendant vingt-quatre heures. Tu garderais ta place dans la file ?
+Hashtags : #histoirecourte #animationverticale #quartierabsurde #mortvivant #revenant
+
+Chaque scène : narration affichée, texte exactement envoyé à la voix, lieu, objet, action, cadres.
+
+--- Scène 1 — 22 mots — 6,77 s — v_mxke72f1n28tv_s0_a3.mp3
+narration affichée : Chaque mois le mort pâle au bonnet vert revient vingt-quatre heures et monopolise tout le quartier avec son carnet de réservations tamponné.
+texte voix        : Chaque mois le mort pâle au bonnet vert revient vingt-quatre heures et monopolise tout le quartier avec son carnet de réservations tamponné.
+texte à l'écran   : RETOUR MENSUEL 💀 (shock)
+lieu / objet      : Rue · 📕 · cadres : wide, top, close
+objet montré      : 📕 (dessiné)
+action / humeur   : reach · happy
+
+--- Scène 2 — 21 mots — 6,05 s — v_mxke72f1n28tv_s1_a3.mp3
+narration affichée : Ce mois-ci à la boulangerie le mort pâle vend des pains funéraires pendant que six pigeons attendent près du four tiède.
+texte voix        : Ce mois-ci à la boulangerie le mort pâle vend des pains funéraires pendant que six pigeons attendent près du four tiède.
+texte à l'écran   : MOIS 1 🥖 (neutral)
+lieu / objet      : Boulangerie · 🥖 · cadres : wide, medium
+objet montré      : 🥖 (dessiné)
+action / humeur   : look · think
+
+--- Scène 3 — 22 mots — 6,96 s — v_mxke72f1n28tv_s2_a3.mp3
+narration affichée : Dans le quartier son bonnet vert devient célèbre ; les voisins réclament des miettes gratuites avec leurs sacs vides et reçus froissés.
+texte voix        : Dans le quartier son bonnet vert devient célèbre ; les voisins réclament des miettes gratuites avec leurs sacs vides et reçus froissés.
+texte à l'écran   : PAINS MORTUAIRES 🛍️ (happy)
+lieu / objet      : Rue · 🥖 · cadres : aerial, insert
+objet montré      : 🥖 (dessiné)
+action / humeur   : walk · neutral
+
+--- Scène 4 — 24 mots — 6,67 s — v_mxke72f1n28tv_s3_a3.mp3
+narration affichée : Au deuxième mois le mort pâle bloque le bus avec sa pancarte « arrêt éternel » et je rate mon trajet pour le travail.
+texte voix        : Au deuxième mois le mort pâle bloque le bus avec sa pancarte « arrêt éternel » et je rate mon trajet pour le travail.
+texte à l'écran   : MOIS 2 🚌 (angry)
+lieu / objet      : Bus · 🪧 · cadres : wide, insert, top
+objet montré      : 🪧 (dessiné)
+action / humeur   : jump · angry
+
+--- Scène 5 — 22 mots — 7,25 s — v_mxke72f1n28tv_s4_a3.mp3
+narration affichée : Pendant ses vingt-quatre heures le chauffeur ouvre les portes ; quatre passagers lisent la pancarte à l’envers et applaudissent le terminus désert.
+texte voix        : Pendant ses vingt-quatre heures le chauffeur ouvre les portes ; quatre passagers lisent la pancarte à l’envers et applaudissent le terminus désert.
+texte à l'écran   : ARRÊT ÉTERNEL 🔄 (think)
+lieu / objet      : Magasin · 🪧 · cadres : wide, medium
+objet montré      : 🪧 (dessiné)
+action / humeur   : reach · happy
+
+--- Scène 6 — 25 mots — 6,98 s — v_mxke72f1n28tv_s5_a3.mp3
+narration affichée : Au marché du quartier le bonnet vert attire les clients ; je repars avec une betterave en forme de crâne et un ticket gagnant froissé.
+texte voix        : Au marché du quartier le bonnet vert attire les clients ; je repars avec une betterave en forme de crâne et un ticket gagnant froissé.
+texte à l'écran   : MOIS 3 🥬 (neutral)
+lieu / objet      : Marché · 🧾 · cadres : aerial, insert
+objet montré      : 🧾 (dessiné)
+action / humeur   : dance · sad
+
+--- Scène 7 — 23 mots — 6,77 s — v_mxke72f1n28tv_s6_a3.mp3
+narration affichée : Le mort pâle inspire le marchand qui propose la betterave contre trois soupirs et une carotte ; j’ajoute un sac en papier rayé.
+texte voix        : Le mort pâle inspire le marchand qui propose la betterave contre trois soupirs et une carotte ; j’ajoute un sac en papier rayé.
+texte à l'écran   : PRIX SPÉCIAL 🥕 (happy)
+lieu / objet      : Marché · 🎒 · cadres : wide, insert
+objet montré      : 🎒 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 8 — 22 mots — 6,82 s — v_mxke72f1n28tv_s7_a3.mp3
+narration affichée : Au quatrième mois le revenant vole la vedette aux enfants qui réclament des autographes sur leurs pommes avec des feutres lavables parfumés.
+texte voix        : Au quatrième mois le revenant vole la vedette aux enfants qui réclament des autographes sur leurs pommes avec des feutres lavables parfumés.
+texte à l'écran   : MOIS 4 🍎 (happy)
+lieu / objet      : Magasin · aucun objet nommé · cadres : wide, guest, track
+objet montré      : 🏷 (dessiné)
+action / humeur   : dance · think
+
+--- Scène 9 — 25 mots — 7,25 s — v_mxke72f1n28tv_s8_a3.mp3
+narration affichée : Je tends ma pomme au mort pâle ; il signe « à demain » avec une écriture parfaitement lisible et une plume empruntée au maire.
+texte voix        : Je tends ma pomme au mort pâle ; il signe « à demain » avec une écriture parfaitement lisible et une plume empruntée au maire.
+texte à l'écran   : SIGNATURE FRAÎCHE ✍️ (think)
+lieu / objet      : Mairie · ✏️ · cadres : wide, guest, medium
+objet montré      : ✏️ (dessiné)
+action / humeur   : reach · neutral
+
+--- Scène 10 — 25 mots — 7,22 s — v_mxke72f1n28tv_s9_a3.mp3
+narration affichée : Dans le parc du quartier les voisins réservent un banc au mort ; je m’assois sur une citrouille décorative qui grince doucement sous mon manteau.
+texte voix        : Dans le parc du quartier les voisins réservent un banc au mort ; je m’assois sur une citrouille décorative qui grince doucement sous mon manteau.
+texte à l'écran   : MOIS 5 🎃 (neutral)
+lieu / objet      : Parc · aucun objet nommé · cadres : wide, medium
+objet montré      : ⚽ (dessiné)
+action / humeur   : carry · angry
+
+--- Scène 11 — 22 mots — 6,55 s — v_mxke72f1n28tv_s10_a3.mp3
+narration affichée : À la mairie je découvre sous la statue une minuterie réglée sur les vingt-quatre heures du revenant et son mode silencieux poussiéreux.
+texte voix        : À la mairie je découvre sous la statue une minuterie réglée sur les vingt-quatre heures du revenant et son mode silencieux poussiéreux.
+texte à l'écran   : MINUTERIE SECRÈTE ⏲️ (shock)
+lieu / objet      : Mairie · aucun objet nommé · cadres : wide, medium
+objet montré      : 📜 (dessiné)
+action / humeur   : point · happy
+
+--- Scène 12 — 24 mots — 6,58 s — v_mxke72f1n28tv_s11_a3.mp3
+narration affichée : Le bonnet vert du mort cache le bouton ; le maire repart avec de la poussière blanche sur sa manche et son parapluie troué.
+texte voix        : Le bonnet vert du mort cache le bouton ; le maire repart avec de la poussière blanche sur sa manche et son parapluie troué.
+texte à l'écran   : MOIS 6 🧥 (think)
+lieu / objet      : Bureau · ☂️ · cadres : wide, medium, track
+objet montré      : ☂️ (dessiné)
+action / humeur   : hide · think
+
+--- Scène 13 — 23 mots — 6,74 s — v_mxke72f1n28tv_s12_a3.mp3
+narration affichée : Dans la salle des fêtes la minuterie sonne après vingt-quatre heures ; le mort disparaît mais son pain reste chaud sur l’assiette fendue.
+texte voix        : Dans la salle des fêtes la minuterie sonne après vingt-quatre heures ; le mort disparaît mais son pain reste chaud sur l’assiette fendue.
+texte à l'écran   : VINGT-QUATRE HEURES 🔔 (sad)
+lieu / objet      : Restaurant · 🥖 · cadres : wide, medium
+objet montré      : 🥖 (dessiné)
+action / humeur   : reach · happy
+
+--- Scène 14 — 25 mots — 7,03 s — v_mxke72f1n28tv_s13_a3.mp3
+narration affichée : Au septième mois les voisins commandent encore les pains du mort ; le serveur sort une nappe noire et un menu plastifié couvert de miettes.
+texte voix        : Au septième mois les voisins commandent encore les pains du mort ; le serveur sort une nappe noire et un menu plastifié couvert de miettes.
+texte à l'écran   : MOIS 7 ☕ (neutral)
+lieu / objet      : Restaurant · 🥖 · cadres : wide, medium
+objet montré      : 🥖 (dessiné)
+action / humeur   : dance · think
+
+--- Scène 15 — 22 mots — 5,64 s — v_mxke72f1n28tv_s14_a3.mp3
+narration affichée : Je demande un croissant au mort pâle mais la file me tend une miette ornée d’un drapeau noir et d’un cure-dent doré.
+texte voix        : Je demande un croissant au mort pâle mais la file me tend une miette ornée d’un drapeau noir et d’un cure-dent doré.
+texte à l'écran   : FILE ÉTERNELLE 🥐 (angry)
+lieu / objet      : Boulangerie · 🥖 · cadres : wide, medium
+objet montré      : 🥖 (dessiné)
+action / humeur   : walk · neutral
+
+--- Scène 16 — 25 mots — 7,34 s — v_mxke72f1n28tv_s15_a3.mp3
+narration affichée : Dans ma cuisine la miette roule sous le frigo ; le calendrier du quartier annonce déjà le prochain mois avec une clochette dessinée au crayon.
+texte voix        : Dans ma cuisine la miette roule sous le frigo ; le calendrier du quartier annonce déjà le prochain mois avec une clochette dessinée au crayon.
+texte à l'écran   : MOIS 8 🗓️ (think)
+lieu / objet      : Cuisine · ✏️ · cadres : wide, medium, track
+objet montré      : ✏️ (dessiné)
+action / humeur   : carry · angry
+
+--- Scène 17 — 24 mots — 7,15 s — v_mxke72f1n28tv_s16_a3.mp3
+narration affichée : Le voisin garde le bonnet vert du mort et réserve sa place devant la boulangerie pour son prochain retour avec un tabouret pliant grinçant.
+texte voix        : Le voisin garde le bonnet vert du mort et réserve sa place devant la boulangerie pour son prochain retour avec un tabouret pliant grinçant.
+texte à l'écran   : PROCHAIN RETOUR 🧢 (neutral)
+lieu / objet      : Parc · aucun objet nommé · cadres : wide, guest, medium
+objet montré      : ⚽ (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 18 — 25 mots — 8,18 s — v_mxke72f1n28tv_s17_a3.mp3
+narration affichée : Le mort pâle repart après vingt-quatre heures ; la file du quartier reste éternelle. Tu gardes ta place ou tu prends un ticket numéroté ?
+texte voix        : Le mort pâle repart après vingt-quatre heures ; la file du quartier reste éternelle. Tu gardes ta place ou tu prends un ticket numéroté ?
+texte à l'écran   : FILE ÉTERNELLE 🚶 (happy)
+lieu / objet      : Bus · 🧾 · cadres : aerial, insert
+objet montré      : 🧾 (dessiné)
+action / humeur   : walk · sad

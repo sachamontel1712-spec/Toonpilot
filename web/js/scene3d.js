@@ -2116,6 +2116,12 @@ function buildShop(pal) {
       for (let i = 0; i < 7; i++) g.add(box(0.34, 0.42, 0.3, MAT(col[(i + r + s) % col.length]), x - 1.8 + i * 0.58, 0.95 + r * 0.95, -5.62));
     }
   }
+  // étals garnis à l'avant : le magasin se lit même en gros plan
+  for (const sx of [-3.7, 3.7]) {
+    g.add(box(2.6, 0.9, 1.0, MAT(0x8a5a34), sx, 0.45, 0.7));
+    g.add(box(2.7, 0.1, 1.1, MAT(0xb07a48), sx, 0.95, 0.7));
+    for (let i = 0; i < 5; i++) g.add(box(0.3, 0.3, 0.3, MAT(col[(i + 2) % col.length]), sx - 1.0 + i * 0.5, 1.15, 0.7));
+  }
   // caisse + chariot + panier
   g.add(box(3.2, 1.1, 1.2, MAT(0xd94a3a), 4.2, 0.55, -1.6));
   g.add(box(1.4, 0.5, 0.9, MAT(0x2b2f38), 4.2, 1.35, -1.7));
@@ -2149,6 +2155,15 @@ function buildRestaurant(pal) {
   g.add(box(7.0, 1.4, 1.3, wood, 0, 0.7, -5.2));
   g.add(box(7.0, 0.14, 1.5, MAT(0xc9a44a), 0, 1.44, -5.2));
   g.add(box(7.0, 2.2, 0.5, MAT(0x8a2f38), 0, 1.4, -5.9));
+  // tasses et machine à café sur le comptoir du fond : on lit « café »
+  for (const [cx, cc] of [[-1.8, 0xf6f1e2], [-1.1, 0xf6f1e2], [1.2, 0xe8dcc0]]) g.add(box(0.26, 0.22, 0.26, MAT(cc), cx, 1.62, -5.2));
+  g.add(box(1.2, 1.0, 0.8, MAT(0x2f3f4a), 2.3, 2.0, -5.2));
+  g.add(box(0.9, 0.12, 0.6, MAT(0xc9ced6), 2.3, 2.56, -5.2));
+  // comptoir de service à l'avant : visible même en gros plan
+  g.add(box(3.4, 1.1, 0.9, wood, -3.9, 0.55, 0.1));
+  g.add(box(3.6, 0.14, 1.1, MAT(0xc9a44a), -3.9, 1.17, 0.1));
+  for (const cx of [-4.5, -3.9, -3.3]) g.add(box(0.24, 0.2, 0.24, MAT(0xf6f1e2), cx, 1.34, 0.1));
+  g.add(box(0.8, 0.9, 0.6, MAT(0x2f3f4a), -5.3, 1.7, 0.1));
   // suspensions
   for (let i = 0; i < 3; i++) {
     const x = -2.4 + i * 2.4;
@@ -2249,6 +2264,14 @@ function buildPark(pal) {
       g.add(blob);
     }
   }
+  // bassin de fontaine : anneau de pierre, eau plate et jet
+  const basinRim = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.72, 0.5, 22), MAT(0xc9c2b0));
+  basinRim.position.set(3.5, 0.25, -1.0);
+  g.add(basinRim);
+  const basinWater = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.38, 0.08, 22), MAT(0x5ec8e8));
+  basinWater.position.set(3.5, 0.52, -1.0);
+  g.add(basinWater);
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 1.5, 12), MAT(0xd8d2c0)).translateX(3.5).translateY(1.25).translateZ(-1.0));
   // banc + lampadaire + buissons
   g.add(box(2.8, 0.16, 0.9, MAT(0x8a5a2e), -3.6, 0.85, 0.6));
   g.add(box(2.8, 0.7, 0.14, MAT(0x8a5a2e), -3.6, 1.2, 1.0));
@@ -2476,13 +2499,14 @@ function buildMuseum(pal) {
     g.add(box(2.06, 1.66, 0.06, MAT(ART[i]), x, 4.8, -5.9));
     g.add(box(1.0, 0.6, 0.05, MAT(0xf6f2e4), x + 0.2, 4.5, -5.84));
   }
-  // statue sur socle, protégée par un cordon
-  g.add(box(1.7, 1.2, 1.7, MAT(0xe4dccb), 2.9, 0.6, -3.4));
-  g.add(box(1.7, 0.2, 1.7, MAT(0xc9bfa6), 2.9, 1.3, -3.4));
-  g.add(box(0.7, 1.5, 0.6, MAT(0xf2eee2), 2.9, 2.1, -3.4));
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 14), MAT(0xf2eee2));
-  head.position.set(2.9, 3.1, -3.4);
+  // statue sur socle, protégée par un cordon : plus grande et plus proche
+  g.add(box(2.1, 1.4, 2.1, MAT(0xe4dccb), 2.9, 0.7, -2.6));
+  g.add(box(2.1, 0.22, 2.1, MAT(0xc9bfa6), 2.9, 1.5, -2.6));
+  g.add(box(0.95, 2.0, 0.8, MAT(0xf2eee2), 2.9, 2.6, -2.6));
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 14), MAT(0xf2eee2));
+  head.position.set(2.9, 3.95, -2.6);
   g.add(head);
+  g.add(box(0.7, 0.4, 0.5, MAT(0xf2eee2), 3.6, 2.9, -2.6));
   for (const x of [-0.1, 2.9]) g.add(box(0.1, 0.9, 0.1, MAT(0xc9a44a), x, 0.45, -2.2));
   g.add(box(3.1, 0.05, 0.05, MAT(0xb02a3a), 1.4, 0.9, -2.2));
   // vitrine et banc
@@ -2518,6 +2542,12 @@ function buildTownhall(pal) {
   g.add(face);
   g.add(box(0.9, 0.5, 0.05, MAT(0x2a2a3a), 0, 4.5, -5.78));
   g.add(box(3.2, 0.6, 0.1, MAT(0xd9c07a), 0, 2.6, -5.92));
+  // statue sur socle : la mairie a son monument, visible en fond de cadre
+  g.add(box(1.5, 1.1, 1.5, MAT(0xe4dccb), -3.7, 0.55, -2.6));
+  g.add(box(0.75, 1.9, 0.6, MAT(0xf6f1e2), -3.7, 2.05, -2.6));
+  const townStatue = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 12), MAT(0xf6f1e2));
+  townStatue.position.set(-3.7, 3.25, -2.6);
+  g.add(townStatue);
   // grand bureau + fauteuil + dossiers
   g.add(box(4.2, 0.2, 1.8, MAT(0x7d532e), 0, 1.15, -1.2));
   for (const x of [-1.8, 1.8]) g.add(box(0.3, 1.15, 1.6, MAT(0x5e3d22), x, 0.57, -1.2));
@@ -4945,10 +4975,13 @@ export function createStage3D(W, H, style, video, timeline) {
       if (wantGhost) {
         const g = ghostFor();
         const side = role ? 1 : -1;
-        // Devant le héros et plus large : dans les plans serrés, un fantôme
-        // placé derrière lui disparaissait complètement (vu au test 13).
-        const gx = (role ? 2.6 : 2.3) * side * dir + place.x;
-        const gz = role ? 0.35 : 0.55;
+        // Toujours côté caméra (z positif : jamais derrière le héros) et à une
+        // distance qui suit le cadre. Un gros plan rapproche la caméra : à 2,3
+        // d'écart, le fantôme sortait du champ. 2,2 large · 1,5 moyen · 0,95 serré.
+        const kind = planShotCur?.kind || "medium";
+        const dist = kind === "close" ? 0.95 : kind === "medium" || kind === "two" || kind === "track" ? 1.5 : 2.2;
+        const gx = dist * side * dir + place.x;
+        const gz = kind === "close" ? 0.95 : 0.55;
         g.root.position.set(gx, 0.12 + Math.sin(t * 1.7) * 0.05, gz + place.z);
         g.root.rotation.y = Math.atan2(heroX + place.x - gx, 0.6);
         g.root.visible = true;

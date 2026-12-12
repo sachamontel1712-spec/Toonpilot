@@ -1,0 +1,36 @@
+POIDS DU DÉPÔT GIT — 2026-12-12 13:12
+
+Mesure seulement : aucune suppression, aucune réécriture d'historique.
+
+Taille du dossier .git :
+  715M (disque, objets compressés)
+
+Commandes utilisées :
+  du -sh .git
+  git rev-list --objects --all | git cat-file --batch-check='%(objecttype) %(objectname) %(objectsize) %(rest)' | awk '$1=="blob"{print $3, $4}' | sort -rn | head -10
+  git ls-tree -r -l HEAD
+
+10 plus gros fichiers de tout l'historique (toutes branches) :
+    12279351 octets    11.7 Mo  livrables/test4_leger.mp4
+    12186047 octets    11.6 Mo  livrables/test6_leger.mp4
+    12059397 octets    11.5 Mo  livrables/test5_leger.mp4
+    11550424 octets    11.0 Mo  livrables/test8_leger.mp4
+    10924244 octets    10.4 Mo  livrables/sacha_derniere_video_leger.mp4
+    10663067 octets    10.2 Mo  livrables/test7_leger.mp4
+     5170760 octets     4.9 Mo  livrables/planche_test3.png
+     3113924 octets     3.0 Mo  livrables/planche_test12.png
+     3111608 octets     3.0 Mo  livrables/planche_test10.png
+     2936637 octets     2.8 Mo  livrables/planche_test8.png
+
+Poids total des blobs de l'historique (non compressés) :
+  242 blobs, 142932729 octets (136 Mo)
+
+Poids de l'arbre courant (HEAD, fichiers suivis) :
+  158 fichiers, 64914611 octets (62 Mo)
+
+Fichiers .mp4 versionnés dans HEAD : 0
+Fichiers .mp4 présents sur le disque dans livrables/ (non versionnés) : 7
+
+Les plus gros blobs de l'historique sont les anciens MP4 de livrables/ :
+ils sont sortis de l'index mais restent dans les anciens commits. Rien n'a été
+supprimé ni réécrit, comme demandé.

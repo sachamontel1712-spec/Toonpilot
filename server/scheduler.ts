@@ -88,7 +88,10 @@ export async function createAutoVideo(opts: {
   // seconde. Une voix imposée dans les réglages commande le sexe ; sinon le
   // sujet décide, par une graine stable : le même sujet donne le même héros.
   const heroSex: "f" | "m" = (() => {
-    const asked = db.settings.autopilot.voiceId;
+    // La voix choisie dans les réglages de l'app commande aussi l'autopilote :
+    // sans cela, une création automatique tirait un sexe au hasard et pouvait
+    // doubler un héros masculin avec fr-femme, à l'inverse du choix de Sacha.
+    const asked = db.settings.autopilot.voiceId || db.settings.voice.voiceId;
     if (asked) return /femme/i.test(asked) ? "f" : "m";
     let h = 0;
     for (const ch of topic) h = (h * 31 + ch.charCodeAt(0)) % 100003;
@@ -163,7 +166,25 @@ async function speechSeconds(video: Video): Promise<number> {
  * contrôle vise alors une vidéo un peu courte plutôt qu'un dépassement, et
  * l'erreur reste dans la tolérance de ±8 %.
  */
-function expectedVideoSeconds(speech: number, scenes: number, rate: number, provider = "google"): number {
+function expectedVideoSeconds(
+  speech: number,
+  scenes: number,
+  rate: number,
+  provider = "google",
+  sentences = 0,
+): number {
+  // Voix Edge : le rendu rogne le blanc que la synthèse laisse à chaque fin de
+  // phrase, pas un nombre fixe par scène. Mesures sur quatre rendus réels :
+  //   test 11 : 36 phrases · 37,0 s de blanc rogné (1,03 s par phrase) ;
+  //   test 12 : 36 phrases · 39,1 s (1,08 s) ;
+  //   test 13 : 45 phrases · 48,1 s (1,07 s) ;
+  //   test 14 : 36 phrases · 38,8 s (1,08 s).
+  // On retient 1,06 s par phrase : l'erreur d'estimation tombe à ±1,1 s sur les
+  // quatre, au lieu de 14 s avec l'ancienne formule (2,1 s par scène).
+  if (provider === "edge") {
+    const pause = 1.06 * Math.max(0, sentences);
+    return Math.max(0, speech - pause) / Math.max(0.5, rate) + 1.6;
+  }
   // Le rendu rogne les blancs de chaque MP3 et coupe les silences internes. Le
   // blanc retiré dépend du fournisseur de voix :
   //   - Google (voix lente, blancs courts) : 0,65 s perdu par bout, soit 1,3 s
@@ -189,7 +210,7 @@ const FIT_TOLERANCE = 0.045;
  * rendu reste au-dessus de la tolérance : on autorise un second essai, borné et
  * soumis au même test (il n'est gardé que s'il rapproche de la cible).
  */
-const MAX_LONGER = 2;
+const MAX_LONGER = 3;
 const MAX_SHORTER = 2;
 
 /** Mots que la voix lit vraiment (la narration, pas le texte à l'écran). */
@@ -222,15 +243,21 @@ export async function fitToTarget(video: Video, script: any, style: ReturnType<t
   // L'estimation est basse de 1 à 3,5 s : le rendu réel est plus long que
   // `expectedVideoSeconds` (mesures : +2,0 s rendu 7, +1,3 rendu 8a, +3,3
   // rendu 8c). On vise donc 86 à 88,5 s estimées, soit 88 à 92 s à l'écran.
-  // Le rendu réel sort 0,8 s plus court que `expectedVideoSeconds` (mesures des
-  // tests 11 et 12 : 90,1 estimé → 89,0 rendu ; 88,9 → 88,1). La borne basse
-  // passe donc à -3,2 s : une estimation de 86,8 s donne une vidéo de 86,0 s.
-  const low = target - 3.2;
-  const high = target - 1.5;
+  // L'estimation vise maintenant la durée RÉELLE attendue (plus l'ancienne
+  // sous-estimation de 1 à 3,5 s). On accepte 2 s de marge de chaque côté de la
+  // cible, ce qui donne 88 à 92 s estimées pour une cible de 90 s.
+  const low = target - 2;
+  const high = target + 2;
   const provider = getVoice(video.voiceId).provider;
+  // Phrase = fin de phrase dans la narration (les virgules sont déjà retirées
+  // avant la synthèse). C'est ce que la voix transforme en blanc.
+  const sentences = video.scenes.reduce(
+    (n, s) => n + (String(s.narration || "").match(/[.!?…]/g) || []).length,
+    0,
+  );
   let speech = await speechSeconds(video);
   if (!speech) return;
-  let seconds = expectedVideoSeconds(speech, video.scenes.length, rate, provider);
+  let seconds = expectedVideoSeconds(speech, video.scenes.length, rate, provider, sentences);
 
   const journal: string[] = [];
   const note = (move: string, kept: boolean) => {
@@ -280,7 +307,11 @@ export async function fitToTarget(video: Video, script: any, style: ReturnType<t
     save();
     await synthesizeScenes(video.id, tag);
     const nextSpeech = await speechSeconds(video);
-    const nextSeconds = expectedVideoSeconds(nextSpeech, video.scenes.length, rate, provider);
+    const nextSentences = video.scenes.reduce(
+      (n, s) => n + (String(s.narration || "").match(/[.!?…]/g) || []).length,
+      0,
+    );
+    const nextSeconds = expectedVideoSeconds(nextSpeech, video.scenes.length, rate, provider, nextSentences);
     const moved = direction === "longer" ? nextSpeech > speech + 2 : nextSpeech < speech - 2;
     const closer = Math.abs(nextSeconds - target) < before;
     if (moved && closer) {
