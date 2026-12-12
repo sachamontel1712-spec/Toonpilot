@@ -115,8 +115,12 @@ export function estimateSeconds(scenes: { narration: string }[]): number {
  */
 export function sceneBudget(targetSeconds: number) {
   const target = Math.max(60, Math.min(95, Math.round(targetSeconds || 90)));
-  const sceneCount = Math.max(12, Math.min(18, Math.round(target / 5)));
-  const wordsPerScene = 22;
+  // Mesures : quand on demande 22 mots par scène, le modèle en écrit 15 à 16.
+  // Il écrit environ 77 % de la demande. 23 demandés × 18 scènes donnent donc
+  // ~325 mots, soit 90 s de voix : une première passe dans la cible, sans
+  // rallonge (les rallonges de l'IA dépassent souvent de 10 s).
+  const sceneCount = Math.max(12, Math.min(20, Math.round(target / 5)));
+  const wordsPerScene = 23;
   return { target, sceneCount, wordsPerScene, totalWords: sceneCount * wordsPerScene };
 }
 

@@ -168,8 +168,12 @@ function expectedVideoSeconds(speech: number, scenes: number, rate: number): num
   return Math.max(0, speech - edge) / Math.max(0.5, rate) + 1.6;
 }
 
-/** Tolérance de durée autour de la cible : ±8 % (83 à 97 s pour 90 s visés). */
-const FIT_TOLERANCE = 0.08;
+/**
+ * Tolérance de durée autour de la cible : la zone de travail est 86 à 88,5 s
+ * estimées (≈ 88 à 92 s rendues). Une vidéo de 83 s ou de 95 s ne passe plus
+ * pour « dans la cible ».
+ */
+const FIT_TOLERANCE = 0.045;
 /**
  * Deux rallongements au maximum. Pour le raccourcissement, un essai suffisait
  * avec 13 scènes ; avec 18 scènes courtes, l'IA ne retire souvent que 4 s et le
@@ -204,9 +208,13 @@ function dropAudio(files: string[] | undefined, keep: string[]) {
 async function fitToTarget(video: Video, script: any, style: ReturnType<typeof getStyle>, targetSeconds: number) {
   const db = getDB();
   const target = Math.max(60, Math.min(95, Math.round(targetSeconds || 90)));
+  // on vise 88-92 s : la borne basse du contrôle est 86 s, la haute 94 s
   const rate = Number(db.settings.voice.speed) || 1;
-  const low = target * (1 - FIT_TOLERANCE);
-  const high = target * (1 + FIT_TOLERANCE);
+  // L'estimation est basse de 1 à 3,5 s : le rendu réel est plus long que
+  // `expectedVideoSeconds` (mesures : +2,0 s rendu 7, +1,3 rendu 8a, +3,3
+  // rendu 8c). On vise donc 86 à 88,5 s estimées, soit 88 à 92 s à l'écran.
+  const low = target - 4.0;
+  const high = target - 1.5;
   let speech = await speechSeconds(video);
   if (!speech) return;
   let seconds = expectedVideoSeconds(speech, video.scenes.length, rate);

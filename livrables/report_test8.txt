@@ -1,0 +1,77 @@
+RAPPORT — TEST8 : mouvement, cadres et lieux
+Date : 2026-12-12
+Sujet demandé : « Dans cette ville, les ombres rentrent plus tard que leurs propriétaires »
+Vidéo : v_mxjxc1zp5yhjz · style : roblox (blocs) · voix : fr-homme
+Héros choisi avec la voix : sexe « m » (video.heroSex, lu par le moteur 3D)
+statut : ready
+Titre écrit par l'IA : « Ma facture d’ombre arrive après moi »
+Accroche : Dans cette ville, mon ombre rentre après moi et me facture le dîner.
+
+1. DURÉE
+Cible 90 s, tolerance ±4,5 % = 86 à 94 s, carte de fin comprise (STYLE.md §13).
+Journal des essais :
+  - essai 1 · départ · 354 mots · voix 128.1 s · vidéo 92.7 s · écartée, version la plus proche gardée
+  - essai 2 · raccourci sans effet · 354 mots · voix 128.1 s · vidéo 92.7 s · écartée, version la plus proche gardée
+
+Durée réelle du MP4 : 90,40 s (90397 ms)
+Écart à la cible : 0,40 s (0,4 %)
+Dans la tolérance : OUI
+Le contrôle de durée attendait 86,1 s (formule : 0,65 s rognées par bout de scène, mesuré sur quatre rendus).
+Écart de l'estimation à la mesure réelle : -4,3 s.
+
+2. SCÈNES, LIEU, OBJET, ACTION, EXPRESSION
+Lieu lu dans le texte de la scène (sceneSet), objet lu dans le texte (sceneProp),
+action (sceneAction, ou « reach » quand un objet nommé n'a pas de verbe),
+humeur (mots de la scène, sinon rotation). Vérifié en appelant le moteur 3D sur huit
+instants de chaque scène.
+
+| scène | mots | MP3 (s) | lieu choisi | objet nommé | dessiné | action | humeur | déplacement | cadres vus |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 19 | 7,34 | Cuisine | 🧾 | oui | reach | happy | 2,08 | close wide medium |
+| 2 | 17 | 6,34 | Marché | 🏷 (emoji de scène) | oui | walk | think | 2,34 | wide medium guest |
+| 3 | 19 | 6,62 | Bus | 🧾 | oui | walk | neutral | 1,25 | insert wide medium top |
+| 4 | 19 | 6,62 | Parc | ⚽ (emoji de scène) | oui | sit | angry | 2,35 | aerial wide guest two |
+| 5 | 19 | 6,53 | Boulangerie | 🥖 | oui | walk | happy | 2,23 | medium wide guest |
+| 6 | 18 | 6,10 | Salle de classe | ✏ (emoji de scène) | oui | jump | sad | 2,28 | wide medium guest |
+| 7 | 18 | 6,70 | Ascenseur | 🎒 (emoji de scène) | oui | walk | happy | 1,63 | close wide guest track |
+| 8 | 20 | 7,66 | Piscine | 🥽 (emoji de scène) | oui | walk | think | 2,68 | wide medium track two |
+| 9 | 18 | 6,26 | Bus | 🧦 | oui | reach | neutral | 1,02 | insert wide medium |
+| 10 | 17 | 6,86 | Cinéma | 🎟 (emoji de scène) | oui | walk | angry | 2,74 | wide medium |
+| 11 | 21 | 8,02 | Sous-sol | 🧾 | oui | walk | happy | 1,30 | medium wide guest track |
+| 12 | 19 | 6,46 | Cuisine | 🥄 (emoji de scène) | oui | jump | sad | 3,27 | wide medium guest two |
+| 13 | 18 | 6,62 | Couloir | 👟 | oui | carry | happy | 1,94 | medium wide |
+| 14 | 20 | 7,10 | Toit | 🪁 (emoji de scène) | oui | jump | think | 2,28 | wide medium guest |
+| 15 | 19 | 6,55 | Mairie | 🔑 | oui | walk | neutral | 0,41 | medium wide track |
+| 16 | 20 | 6,12 | Chambre | 🧦 | oui | carry | angry | 1,71 | medium wide track two |
+| 17 | 19 | 7,49 | Restaurant | 🧾 | oui | throw | happy | 3,14 | medium wide |
+| 18 | 17 | 5,18 | Chambre | 🧾 | oui | walk | sad | 2,53 | medium wide two |
+| total | 337 | 120,58 | 18 scènes | | 18/10 | | 5 humeurs | |
+
+Durée totale des MP3 : 120,58 s pour 337 mots (2,79 mots/s).
+Mots par scène : 18,7 (cible ~20 ; le prompt demande 21 à 23, le modèle écrit ~77 % de la demande).
+Durée de la vidéo : 90,40 s, carte de fin à 88,80 s.
+Décors différents : 15 — Cuisine, Marché, Bus, Parc, Boulangerie, Salle de classe, Ascenseur, Piscine, Cinéma, Sous-sol, Couloir, Toit, Mairie, Chambre, Restaurant.
+Même décor d'affilée au maximum : 1 scène(s).
+Objets nommés : 10 scène(s) · objet réellement dessiné : 18 scène(s).
+Scènes avec une action tirée du texte : 18/18 · actions : reach, walk, sit, jump, carry, throw.
+Humeurs du héros : 5 différentes — happy, think, neutral, angry, sad.
+Cadres différents vus : 9 — close, wide, medium, guest, insert, top, aerial, two, track.
+Même cadre d'affilée au maximum : 2 plan(s) (règle : jamais 3).
+Plans au total : 58 sur 18 scènes.
+Héros en déplacement (x varie de 0,5 unité ou plus entre 3 instants) : 17/18 scènes · déplacement moyen 2,07 unités.
+
+3. FICHIERS
+Vidéo : data/media/v_mxjxc1zp5yhjz.mp4 — 86.6 Mo
+Silences : livrables/silences_test8.txt
+Énergie audio : livrables/audio_test8.txt
+Script : livrables/script_test8.txt
+Planche : livrables/planche_test8.png (54 cases, trois instants par scène : S1, S1.2, S1.3 … S18.3)
+Images plein cadre : livrables/still_test8_debut.png, still_test8_25.png, still_test8_60.png, still_test8_fin.png
+Version légère : livrables/test8_leger.mp4
+
+4. SILENCES ET ÉNERGIE SUR LA PISTE DU MP4
+(-40 dB, ≥ 0,15 s) : 1 silence(s), 1,00 s au total
+(-35 dB, ≥ 0,25 s) : 1 silence(s), 1,00 s au total
+Énergie toutes les 0,5 s : minimum -180 dB, moyenne -14.5 dB,
+maximum -8.7 dB · 1 fenêtre(s) sous -40 dB · 0 fenêtre(s) au-dessus de -1 dB.
+

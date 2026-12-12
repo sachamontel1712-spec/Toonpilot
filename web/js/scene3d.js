@@ -2711,6 +2711,222 @@ function buildGarage(pal) {
   return g;
 }
 
+/** Bureau de poste : guichet à grille, casiers, colis et balance. */
+function buildPostOffice(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(0xe8e2d4);
+  const yellow = MAT(0xf2c531);
+  g.add(box(18, 0.3, 18, MAT(0xd9d2c2), 0, -0.15, 0));
+  for (let i = 0; i < 9; i++) g.add(box(18, 0.02, 0.05, MAT(0xbfb8a8), 0, 0.02, -6 + i * 1.5));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  // guichet : comptoir, vitre à grille, employé derrière
+  g.add(box(7.0, 1.3, 1.2, MAT(0x8a5a34), 0, 0.65, -3.4));
+  g.add(box(7.2, 0.16, 1.3, MAT(0x7d532e), 0, 1.34, -3.4));
+  g.add(box(7.0, 2.6, 0.12, new THREE.MeshPhongMaterial({ color: 0xbfe0f0, transparent: true, opacity: 0.35 }), 0, 2.8, -4.0));
+  for (let i = 0; i < 12; i++) g.add(box(0.06, 2.6, 0.06, MAT(0x8a8a92), -3.3 + i * 0.6, 2.8, -3.95));
+  // casiers jaunes au mur
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {
+    g.add(box(0.9, 0.7, 0.3, yellow, -4.6 + c * 1.0, 3.9 + r * 0.8, -5.98));
+    g.add(box(0.2, 0.06, 0.05, MAT(0x2a2130), -4.6 + c * 1.0, 3.98 + r * 0.8, -5.8));
+  }
+  // colis empilés et balance
+  for (const [x, y, z, s] of [[3.6, 0.35, -2.6, 1], [4.4, 0.3, -1.8, 0.85], [4.0, 0.95, -2.4, 0.8]]) {
+    g.add(box(1.0 * s, 0.7 * s, 0.8 * s, MAT(0xc9a06a), x, y, z));
+    g.add(box(1.04 * s, 0.08, 0.14, MAT(0xf6f2e4), x, y + 0.2 * s, z + 0.42 * s));
+  }
+  g.add(box(1.0, 0.3, 0.8, MAT(0x3c4250), -3.6, 1.55, -3.4));
+  g.add(box(0.6, 0.1, 0.5, MAT(0x9fc6ff), -3.6, 1.75, -3.4));
+  // affiche tarifs + plante
+  g.add(box(3.0, 2.0, 0.1, yellow, 4.4, 5.6, -6.0));
+  for (let i = 0; i < 4; i++) g.add(box(2.2, 0.12, 0.05, MAT(0x2a2130), 4.4, 6.2 - i * 0.36, -5.94));
+  g.add(box(0.7, 0.6, 0.7, MAT(0xc4633a), 5.2, 0.3, 1.4));
+  for (let k = 0; k < 5; k++) {
+    const leaf = box(0.12, 1.1, 0.12, MAT(0x2f9e3f), 5.2 + (k - 2) * 0.13, 1.05 + (k % 2) * 0.2, 1.4);
+    leaf.rotation.z = (k - 2) * 0.22;
+    g.add(leaf);
+  }
+  const l = new THREE.PointLight(0xfff6e2, 78, 22, 2);
+  l.position.set(0, 7.2, 1.2);
+  g.add(l);
+  return g;
+}
+
+/** Marché : étals à rayures, cageots, poissonnerie et guirlande d'ampoules. */
+function buildMarket(pal) {
+  const g = new THREE.Group();
+  g.add(box(50, 0.3, 50, MAT(0xc9b78a), 0, -0.15, -4));
+  for (let i = 0; i < 12; i++) g.add(box(50, 0.02, 0.07, MAT(0xa99668), 0, 0.02, -10 + i * 1.6));
+  const AWN = [0xd63a52, 0x2f6fb2, 0x2f9e6a, 0xf2c531];
+  const stalls = [[-3.6, -3.0, 0], [3.6, -3.0, 1], [-2.2, 1.6, 2], [3.0, 2.0, 3]];
+  stalls.forEach(([x, z, k], si) => {
+    // comptoir + pieds
+    g.add(box(2.6, 0.18, 1.3, MAT(0x8a5a34), x, 1.0, z));
+    for (const dx of [-1.1, 1.1]) g.add(box(0.14, 1.0, 1.1, MAT(0x6b4526), x + dx, 0.5, z));
+    // auvent rayé
+    g.add(box(2.9, 0.12, 1.8, MAT(AWN[k]), x, 2.5, z));
+    for (let s = 0; s < 4; s++) g.add(box(0.36, 0.13, 1.82, MAT(0xf6f2e4), x - 1.1 + s * 0.75, 2.51, z));
+    for (const dx of [-1.3, 1.3]) g.add(box(0.1, 2.6, 0.1, MAT(0x6a6a78), x + dx, 1.3, z - 0.5));
+    // marchandise : cageots et fruits
+    for (let c = 0; c < 3; c++) {
+      const cx = x - 0.8 + c * 0.8;
+      g.add(box(0.7, 0.28, 0.7, MAT(0xb88a4a), cx, 1.2, z + 0.1));
+      for (let f = 0; f < 5; f++) {
+        const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), MAT([0xe0453a, 0xf0a020, 0x6aa83a, 0xf2d34a, 0xc93a8a][(f + si) % 5]));
+        fruit.position.set(cx + (f % 3 - 1) * 0.18, 1.4, z + 0.1 + (f > 2 ? 0.16 : 0));
+        g.add(fruit);
+      }
+    }
+    // caisse et balance
+    g.add(box(0.8, 0.6, 0.6, MAT(0x6b4526), x + 1.3, 0.3, z + 1.0));
+    g.add(box(0.5, 0.8, 0.4, MAT(0x3c4250), x + 1.4, 1.4, z - 0.2));
+  });
+  // enseigne peinte au fond
+  g.add(box(9.0, 1.2, 0.14, MAT(0xf2c531), 0, 4.2, -7.0));
+  for (let i = 0; i < 6; i++) g.add(box(0.5, 0.16, 0.06, MAT(0x6b4526), -3.4 + i * 1.3, 4.2, -6.92));
+  // guirlande d'ampoules
+  for (let i = 0; i < 9; i++) {
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfff2c4 }));
+    bulb.position.set(-4.4 + i * 1.1, 3.5 + Math.sin(i) * 0.25, -1.0);
+    g.add(bulb);
+  }
+  const l = new THREE.PointLight(0xfff4dc, 70, 26, 2);
+  l.position.set(0, 6.4, 2.0);
+  g.add(l);
+  return g;
+}
+
+/** Toit : garde-corps, cheminées, antennes, château d'eau et vue sur la ville. */
+function buildRooftop(pal) {
+  const g = new THREE.Group();
+  g.add(box(18, 0.3, 18, MAT(0x9a9a92), 0, -0.15, 0));
+  for (let i = 0; i < 6; i++) g.add(box(18, 0.02, 0.06, MAT(0x7a7a74), 0, 0.02, -5 + i * 2));
+  // garde-corps sur trois côtés
+  for (const [x, z, w, d] of [[0, -5.6, 16, 0.2], [-5.6, 0, 0.2, 12], [5.6, 0, 0.2, 12]]) {
+    g.add(box(w, 0.14, d, MAT(0x6a6a62), x, 1.3, z));
+    for (let i = 0; i < 6; i++) {
+      const p = w > d ? [x - w / 2 + 0.6 + i * (w / 6), z] : [x, z - d / 2 + 0.6 + i * (d / 6)];
+      g.add(box(0.1, 1.3, 0.1, MAT(0x6a6a62), p[0], 0.65, p[1]));
+    }
+  }
+  // cheminées et antennes
+  for (const [x, z, h] of [[-3.2, -4.0, 2.4], [3.6, -3.4, 3.0], [-4.4, 2.6, 1.8]]) {
+    g.add(box(1.3, h, 1.3, MAT(0xb8785a), x, h / 2, z));
+    g.add(box(1.5, 0.2, 1.5, MAT(0x8a5a44), x, h, z));
+    g.add(box(0.7, 0.3, 0.7, MAT(0x2a2a30), x, h + 0.2, z));
+  }
+  for (const x of [1.4, 4.6]) {
+    g.add(box(0.08, 3.4, 0.08, MAT(0x5a5f66), x, 1.7, -1.2));
+    g.add(box(1.2, 0.06, 0.06, MAT(0x5a5f66), x, 3.2, -1.2));
+    g.add(box(0.06, 0.06, 0.5, MAT(0x5a5f66), x, 2.9, -1.2));
+  }
+  // château d'eau : derrière le héros, sinon il bouchait tout le cadre
+  const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1.2, 16), MAT(0x8a9aa4));
+  tank.position.set(4.4, 2.4, -4.2);
+  g.add(tank);
+  g.add(box(0.12, 1.8, 0.12, MAT(0x5a5f66), 3.8, 0.9, -4.2));
+  g.add(box(0.12, 1.8, 0.12, MAT(0x5a5f66), 5.0, 0.9, -4.2));
+  for (const [x, z] of [[2.4, 3.2], [3.4, 2.4], [-2.6, 3.4]]) {
+    g.add(box(0.6, 0.5, 0.6, MAT(0xc4633a), x, 0.25, z));
+    for (let k = 0; k < 4; k++) g.add(box(0.1, 0.8, 0.1, MAT(0x2f9e3f), x + (k - 1.5) * 0.12, 0.7, z));
+  }
+  // ville au loin
+  for (let i = 0; i < 9; i++) {
+    const h = 3 + rnd(i + 31) * 5;
+    g.add(box(2.2 + rnd(i) * 1.4, h, 2.0, MAT([0xc9d2dc, 0xb8c0c8, 0xd9cdb8][i % 3]), -18 + i * 4.4, h / 2 - 3, -16 - rnd(i + 4) * 6));
+  }
+  const l = new THREE.PointLight(0xfff4e0, 66, 24, 2);
+  l.position.set(0, 6.6, 2.0);
+  g.add(l);
+  return g;
+}
+
+/** Sous-sol : murs de béton, tuyaux, chaudière, étagères et ampoule nue. */
+function buildBasement(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(0x8a8d88);
+  g.add(box(18, 0.3, 18, MAT(0x6a6d68), 0, -0.15, 0));
+  for (let i = 0; i < 8; i++) g.add(box(18, 0.02, 0.06, MAT(0x55585a), 0, 0.02, -6 + i * 1.7));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  // tuyaux au plafond et le long du mur
+  for (const y of [7.4, 8.0]) g.add(box(18, 0.22, 0.22, MAT(0x7a7f86), 0, y, -2.4));
+  for (const x of [-3.4, 1.8]) g.add(box(0.22, 6.8, 0.22, MAT(0x7a7f86), x, 3.4, -6.0));
+  // chaudière et compteurs
+  g.add(box(2.2, 3.2, 1.6, MAT(0xb8543a), 4.2, 1.6, -4.6));
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.5, 14), MAT(0x8a8a92)).translateX(4.2).translateY(3.5).translateZ(-4.6));
+  for (let i = 0; i < 3; i++) g.add(box(0.5, 0.5, 0.2, MAT(0x3c4250), -4.8 + i * 0.7, 3.0, -5.98));
+  // étagères de cartons et bocaux
+  for (let s = 0; s < 2; s++) {
+    g.add(box(4.0, 0.12, 0.8, MAT(0x8a5a34), -3.6, 1.4 + s * 1.2, -5.4));
+    for (let i = 0; i < 4; i++) g.add(box(0.7, 0.8, 0.6, MAT(0xc9a06a), -5.1 + i * 0.95, 1.85 + s * 1.2, -5.4));
+  }
+  // marche d'escalier et porte
+  g.add(box(2.4, 0.3, 1.2, MAT(0x9a9a92), -4.2, 0.15, 1.6));
+  g.add(box(2.4, 0.6, 1.2, MAT(0x9a9a92), -4.2, 0.45, 0.6));
+  g.add(box(1.8, 3.4, 0.2, MAT(0x3d2b22), 2.4, 1.7, -6.0));
+  g.add(box(0.14, 0.14, 0.14, MAT(0xd9c07a), 3.0, 1.7, -5.86));
+  // ampoule nue
+  g.add(box(0.05, 1.6, 0.05, MAT(0x241d2c), 0, 7.6, 1.0));
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffe6b0 }));
+  bulb.position.set(0, 6.8, 1.0);
+  g.add(bulb);
+  const l = new THREE.PointLight(0xffe0b0, 60, 18, 2);
+  l.position.set(0, 6.4, 1.2);
+  g.add(l);
+  return g;
+}
+
+/** Atelier : établi, outils au mur, planches et scie. */
+function buildWorkshop(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(0xcfc6b4);
+  const wood = MAT(0x8a5a34);
+  g.add(box(18, 0.3, 18, MAT(0xa98455), 0, -0.15, 0));
+  for (let i = 0; i < 9; i++) g.add(box(18, 0.02, 0.05, MAT(0x8a6a44), 0, 0.02, -6 + i * 1.5));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  // établi au centre-droite, avec étau et copeaux
+  g.add(box(4.6, 0.2, 1.6, MAT(0x9a6a3a), 2.6, 1.05, -2.6));
+  for (const x of [1.0, 4.2]) g.add(box(0.24, 1.0, 1.4, MAT(0x6b4526), x, 0.5, -2.6));
+  g.add(box(0.7, 0.5, 0.4, MAT(0x3c4250), 4.0, 1.35, -2.6));
+  g.add(box(0.5, 0.12, 0.3, MAT(0xc9ced6), 4.4, 1.35, -2.6));
+  for (let i = 0; i < 5; i++) g.add(box(0.3, 0.03, 0.2, MAT(0xd9b45c), 1.4 + i * 0.5, 1.17, -2.2));
+  // mur d'outils
+  g.add(box(7.2, 3.2, 0.14, MAT(0xb8a888), -2.6, 4.6, -6.1));
+  const TOOL = [0xc9ced6, 0xd9a03a, 0xc93a32, 0x8a8a92, 0x3c4250];
+  for (let i = 0; i < 6; i++) {
+    const x = -5.6 + i * 1.1;
+    g.add(box(0.09, 0.9, 0.09, MAT(0x5a5f66), x, 4.3, -6.02));
+    g.add(box(0.26, 0.4, 0.12, MAT(TOOL[i % TOOL.length]), x, 4.5, -5.96));
+  }
+  for (let i = 0; i < 3; i++) g.add(box(1.6, 0.12, 0.5, MAT(0x9a6a3a), -4.4, 1.5 + i * 0.7, -5.4));
+  // planches appuyées et scie sur chevalet
+  for (let i = 0; i < 3; i++) {
+    const board = box(0.24, 3.6, 0.9, MAT(0xc9a06a), 5.4 - i * 0.3, 1.8, -5.2);
+    board.rotation.z = 0.12 + i * 0.05;
+    g.add(board);
+  }
+  g.add(box(1.8, 0.16, 0.7, MAT(0x8a5a34), -2.4, 0.95, 1.6));
+  g.add(box(0.16, 0.9, 0.6, MAT(0x6b4526), -3.1, 0.45, 1.6));
+  g.add(box(0.16, 0.9, 0.6, MAT(0x6b4526), -1.7, 0.45, 1.6));
+  g.add(box(1.4, 0.06, 0.5, MAT(0xc9ced6), -2.4, 1.12, 1.6));
+  // fenêtre et lampe de chantier
+  g.add(box(2.6, 2.0, 0.08, MAT(0xbfe0f0), 3.4, 5.6, -6.0));
+  g.add(box(2.8, 0.14, 0.2, MAT(0x6b4526), 3.4, 4.6, -5.96));
+  g.add(box(0.06, 1.2, 0.06, MAT(0x3c4250), -0.4, 7.4, 1.2));
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.42, 14, 1, true), MAT(0x3c4250, { side: THREE.DoubleSide }));
+  shade.position.set(-0.4, 6.7, 1.2);
+  g.add(shade);
+  const l = new THREE.PointLight(0xffe9c0, 74, 20, 2);
+  l.position.set(-0.2, 6.2, 1.0);
+  g.add(l);
+  return g;
+}
+
 /** La rue vue depuis une devanture : vitrine, auvent, enseigne et ville au fond. */
 function buildShopFront(pal, variant = 0, theme = {}) {
   return buildStreet(pal, variant, { ...theme, shopfront: true });
@@ -3143,6 +3359,11 @@ function buildWorld(pal, variant = 0, theme = {}) {
 }
 
 const SET_BUILDERS = {
+  postoffice: buildPostOffice,
+  market: buildMarket,
+  rooftop: buildRooftop,
+  basement: buildBasement,
+  workshop: buildWorkshop,
   cinema: buildCinema,
   pool: buildPool,
   museum: buildMuseum,

@@ -5,6 +5,42 @@
 
 const RULES = [
   {
+    id: "postoffice",
+    words: [
+      "poste", "bureau de poste", "postier", "postière", "postiere", "factrice", "facteur", "colis",
+      "timbre", "timbres", "courrier", "guichet postal", "boîte aux lettres", "boite aux lettres", "envoi recommandé",
+    ],
+  },
+  {
+    id: "market",
+    words: [
+      "marché", "marché de", "étals", "etals", "étal", "etal", "poissonnier", "poissonnière",
+      "poissonniere", "poissonnerie", "primeur", "cagette", "cageot", "balance", "marchand", "vendeuse",
+      "fruits", "légumes", "legumes", "étalage", "etalage",
+    ],
+  },
+  {
+    id: "rooftop",
+    words: [
+      "toit", "toits", "terrasse", "cheminée", "cheminee", "cheminées", "antenne", "gouttière", "gouttiere",
+      "panneaux solaires", "sur les toits", "au sommet de l'immeuble",
+    ],
+  },
+  {
+    id: "basement",
+    words: [
+      "sous-sol", "sous sol", "cave", "caveau", "cave à vin", "cave a vin", "chaudière", "chaudiere",
+      "parking souterrain", "souterrain", "cellier",
+    ],
+  },
+  {
+    id: "workshop",
+    words: [
+      "atelier", "établi", "etabli", "bricolage", "menuiserie", "marteau", "scie", "visser", "visse",
+      "rabot", "tournevis", "perceuse", "étagère à outils", "etagere a outils",
+    ],
+  },
+  {
     id: "cinema",
     words: [
       "cinéma", "cinema", "ciné", "cine", "film", "films", "séance", "seance", "écran", "ecran",
@@ -45,6 +81,7 @@ const RULES = [
     words: [
       "garage", "mécanicien", "mecanicien", "mécanicienne", "mécanique", "mecanique", "moteur", "pneu",
       "pneus", "capot", "carrosserie", "réparation", "reparation", "outils", "voiture en panne", "dépannage",
+      "établi du garage", "etabli du garage",
     ],
   },
   {
@@ -59,11 +96,11 @@ const RULES = [
     id: "street",
     words: [
       "rue", "street", "avenue", "route", "road", "trottoir", "sidewalk", "voiture",
-      "boîte aux lettres", "boite aux lettres", "facteur", "factrice", "livraison", "camion", "truck", "taxi",
-      "ville", "town", "city", "dehors", "outside", "pluie", "rain", "marché", "market",
+      "livraison", "camion", "truck", "taxi",
+      "ville", "town", "city", "dehors", "outside", "pluie", "rain",
       "quartier", "neighbourhood", "feu", "traffic", "vélo", "trottoir",
       "village", "ruelle", "carrefour", "embouteillage", "klaxon", "panneau", "abribus",
-      "quai", "port", "phare", "puits", "place", "pont", "kiosque",
+      "port", "phare", "puits", "place", "pont", "kiosque",
     ],
   },
   {
@@ -92,7 +129,7 @@ const RULES = [
     id: "restaurant",
     words: [
       "restaurant", "bistrot", "cantine", "café", "cafe", "serveur", "serveuse", "menu",
-      "commande", "terrasse", "repas", "pizzeria", "sandwich", "frites", "burger", "glace", "dessert",
+      "commande", "repas", "pizzeria", "sandwich", "frites", "burger", "glace", "dessert",
       "salle des fêtes", "salle des fetes", "banquet", "réception", "reception", "buffet",
     ],
   },
@@ -201,6 +238,15 @@ const EMOJI_SETS = {
   "🏛": "townhall",
   "🧺": "laundry",
   "🧼": "laundry",
+  "📮": "postoffice",
+  "✉": "postoffice",
+  "🏪": "market",
+  "🥕": "market",
+  "🏙": "rooftop",
+  "🏚": "basement",
+  "🗄": "basement",
+  "🪚": "workshop",
+  "🔨": "workshop",
   "🔧": "garage",
   "🚗": "garage",
   "🪜": "attic",
@@ -241,6 +287,7 @@ export function sceneSet(scene, video, idx = 0) {
 const SET_WEIGHT = {
   classroom: 1.4, kitchen: 1.35, townhall: 1.25, cinema: 1.25, pool: 1.25,
   museum: 1.25, laundry: 1.25, garage: 1.25, attic: 1.25, landing: 1.25,
+  postoffice: 1.3, market: 1.3, rooftop: 1.25, basement: 1.3, workshop: 1.3,
   bakery: 1.15, library: 0.8, restaurant: 0.95, street: 0.85, shop: 0.9,
   bedroom: 0.95, hallway: 0.95,
 };
@@ -268,6 +315,11 @@ function bestRule(hay) {
 // Chaque lieu propose des voisins plausibles : une histoire de rue montre le
 // magasin du coin ou le parc, pas une chambre sans raison.
 const ALT_BY_SET = {
+  postoffice: ["street", "hallway", "shop"],
+  market: ["street", "shop", "park"],
+  rooftop: ["street", "park", "hallway"],
+  basement: ["garage", "attic", "hallway"],
+  workshop: ["garage", "attic", "hallway"],
   cinema: ["street", "shopfront", "restaurant"],
   pool: ["gym", "park", "hallway"],
   museum: ["townhall", "library", "park"],
@@ -690,7 +742,7 @@ export function sceneProp(scene) {
 const INDOOR_SETS = new Set([
   "bedroom", "hallway", "kitchen", "classroom", "bathroom", "office", "shop", "bakery",
   "restaurant", "library", "gym", "hospital", "elevator", "cinema", "pool", "museum",
-  "townhall", "landing", "attic", "laundry", "garage",
+  "townhall", "landing", "attic", "laundry", "garage", "postoffice", "basement", "workshop",
 ]);
 
 export function isIndoorSet(id) {
@@ -725,6 +777,11 @@ const SET_OBJECT = {
   restaurant: "🥄",
   shop: "🏷",
   bathroom: "🪞",
+  postoffice: "✉",
+  market: "🏷",
+  rooftop: "🪁",
+  basement: "🔦",
+  workshop: "🔧",
   forest: "🌙",
   bus: "🎒",
 };
@@ -761,4 +818,9 @@ export const SET_LABEL = {
   attic: "Grenier",
   laundry: "Laverie",
   garage: "Garage",
+  postoffice: "Bureau de poste",
+  market: "Marché",
+  rooftop: "Toit",
+  basement: "Sous-sol",
+  workshop: "Atelier",
 };

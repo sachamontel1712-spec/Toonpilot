@@ -102,7 +102,7 @@ const HOUSE_RULES = `Règles du studio :
 - Ton : léger, drôle, absurde, concret. Le héros subit la règle avec humour, et chaque scène apporte un petit gag ou un détail ridicule.
 - Le gag vient d'un détail concret : une file d'attente, un voisin, une étiquette collée de travers, un prix affiché. Jamais une vanne expliquée.
 - Phrases de 8 à 12 mots, jamais plus. Une idée par phrase, aucun mot abstrait.
-- Une scène = une idée : 18 à 22 mots par scène, jamais 25. Si l'histoire a besoin de plus, on ajoute une scène.
+- Une scène = une idée : 21 à 23 mots par scène, jamais 25. Si l'histoire a besoin de plus, on ajoute une scène.
 - Interdit, sauf si le sujet parle de police ou d'hôpital : enquête, commissariat, registre, reçu, dossier, badge, preuve, hôpital, « prouvent que », « déclenchent ».
 - Aucun raisonnement abstrait : on ne relie pas une cause à une preuve (« les reçus prouvent que mes objets déclenchent les verrous »). On raconte ce qui arrive au héros, avec un chiffre et un objet qu'on voit.
 - La narration raconte ce qui ARRIVE : la cause, la conséquence, ce que la règle fait au héros. Elle ne décrit pas ce qu'un personnage fait dans l'image.
@@ -111,7 +111,9 @@ const HOUSE_RULES = `Règles du studio :
 - Aucun geste de mise en scène : s'accroupit, s'agenouille, pointe du doigt, agite, renifle, essuie ses mains, colle son oreille, tire un auvent.
 - Le héros VIT la règle : elle tombe sur lui, il la subit, il essaie de la contourner.
 - Une règle absurde et une conséquence concrète pour le héros : il perd quelque chose, il doit payer, il ne peut plus sortir.
-- UN objet ou UN chiffre concret revient dans au moins quatre scènes (« sept clés », « la chaussette jaune »). C'est le fil de l'histoire.
+- Un objet ou un chiffre concret peut revenir deux ou trois fois (« la chaussette jaune »), jamais dans chaque scène : sinon toutes les scènes se ressemblent.
+- Chaque scène montre un événement absurde DIFFÉRENT, dans un lieu différent, avec un gag visuel neuf. Interdit de répéter la structure « À X, sept … » d'une scène à l'autre, et interdit de remettre le même nombre dans chaque scène.
+- Un personnage secondaire (voisin, facteur, marchand) réagit dans plusieurs scènes : il hausse les épaules, ferme son rideau, tend un objet.
 - Un petit gag par scène, pris dans le concret : une file d'attente, un voisin, une étiquette. Jamais une vanne expliquée.
 - Deux personnages nommés au maximum : le héros et UN ami. L'ami garde toujours le même prénom et parle au plus deux fois dans toute l'histoire.
 - Jamais « salut », « aujourd'hui on va voir », « abonne-toi », « like », « partage ».
@@ -188,11 +190,12 @@ ${angle ? `Angle imposé par l'agent Angle : ${angle}` : ""}
 ${hook ? `Accroche imposée par l'agent Accroche (scène 1, ne la change pas) : "${hook}"` : ""}
 
 Objectif de durée : ${targetSeconds} secondes (minimum ${MIN_MONETISABLE_SEC} s pour être monétisable), soit environ ${totalWords} mots de narration au total.
-${serie ? serieBlock(serie) + "\n" : ""}Découpe EXACTEMENT ${n} scènes, ${budget.wordsPerScene} mots de narration par scène (±2, jamais plus de 24). Une scène = une idée : une scène courte ne dure pas assez, une scène de 25 mots fait fuir.
+${serie ? serieBlock(serie) + "\n" : ""}Découpe EXACTEMENT ${n} scènes, ${budget.wordsPerScene} mots de narration par scène (±1, jamais plus de 24). Une scène = une idée : une scène courte ne dure pas assez, une scène de 25 mots fait fuir.
 
 Structure imposée sur ${n} scènes :
 - Scène 1 : la règle absurde ET sa conséquence concrète et drôle pour le héros, 12 mots maximum (« Dans cette ville, … donc … »). Le héros dit « je », ou on lui dit « tu ». Rien d'autre.
-- Scènes 2 à ${turn - 1} : trois gags qui grossissent, chacun plus fort que le précédent. Pose ici UN objet ou UN chiffre concret (« sept clés », « la chaussette jaune ») et fais-le revenir à chaque palier : c'est le fil de l'histoire.
+- Scènes 2 à ${turn - 1} : trois gags qui grossissent, chacun plus fort que le précédent, chacun dans un lieu différent. Un objet ou un chiffre concret peut revenir deux ou trois fois, jamais à chaque scène.
+- Varie les attaques de phrase : pas deux scènes de suite qui commencent par « À … » ou « Dans … », et pas le même nombre partout.
 - Scène ${turn} : le retournement (vers 60 %) : le héros découvre le trucage, une explication concrète et bête, et il rappelle l'objet ou le chiffre.
 - Scènes ${turn + 1} à ${n - 1} : ce que la règle fait encore au héros, avec un petit gag par scène ; chaque scène répond à la précédente.
 - Scène ${n} : la chute, UNE ligne de 12 mots maximum, drôle ou noire, qui reprend un mot de l'accroche.
@@ -282,7 +285,7 @@ Corrections demandées :
 ${fixes.map((f, i) => `${i + 1}. ${f}`).join("\n")}
 
 Réécris le script corrigé : garde exactement ${script.scenes.length} scènes, la même histoire et le même ordre, mais applique chaque correction. La durée doit rester au-dessus de ${MIN_MONETISABLE_SEC} secondes. Elle vient de la voix (environ 2,6 mots par seconde) : pour rallonger, ajoute des mots dans les scènes, jamais des pauses.
-Garde la première personne (« je ») ou le « tu », 8 à 12 mots par phrase, une narration qui raconte ce qui arrive, jamais ce que le personnage fait dans l'image, le ton léger et absurde (un petit gag par scène) et 18 à 22 mots par scène, jamais 25.
+Garde la première personne (« je ») ou le « tu », 8 à 12 mots par phrase, une narration qui raconte ce qui arrive, jamais ce que le personnage fait dans l'image, le ton léger et absurde (un petit gag par scène) et 21 à 23 mots par scène, jamais 25.
 Langue : ${langLabel(lang)}.
 Réponds UNIQUEMENT avec le JSON complet, même format, sans markdown :
 {"title":"...","hook":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral"}]}`;
@@ -321,7 +324,7 @@ ${move}
 - Garde la première personne (« je ») ou le « tu », 8 à 12 mots par phrase, et l'objet ou le chiffre qui revient.
 - La narration raconte ce qui arrive, jamais ce que le personnage fait dans l'image : ni « elle s'accroupit », ni « il pointe du doigt ».
 - Ne mets pas de virgule dans la narration : elle sera lue d'une traite.
-- Garde le ton léger et absurde, 18 à 22 mots par scène, jamais 25, et un petit gag par scène.
+- Garde le ton léger et absurde, 21 à 23 mots par scène, jamais 25, et un petit gag par scène.
 - Chaque scène reste une scène jouée par le héros, avec un texte à l'écran de 1 à 4 mots en MAJUSCULES.
 - Garde exactement le même titre, la même accroche, la même description et les mêmes hashtags.
 - Langue : ${langLabel(lang)}.
@@ -665,7 +668,7 @@ async function agentHook(
 /* ---------------- Générateur hors-ligne ---------------- */
 
 // Même squelette que « La Recette », mais calibré pour dépasser 1 minute :
-// 12 à 17 scènes de ~14 mots, un chiffre qui revient, un retournement à 60 %.
+// 18 à 20 scènes de ~20 mots, un gag visuel par scène, un retournement à 60 %.
 // Chaque accroche a sa phrase de boucle : la fin reprend un mot du début.
 const HOOKS: { hook: string; echo: string }[] = [
   { hook: "Tu crois connaître la fin. Tu te trompes.", echo: "Cette fin était écrite depuis le début, tu la voyais ?" },

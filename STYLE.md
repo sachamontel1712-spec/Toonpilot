@@ -276,8 +276,9 @@ quels que soient les plans. Le script est donc écrit puis la voix est synthéti
 **mesurée** (bout à bout des MP3, en-têtes de trames via `mp3Seconds`, jamais une
 estimation par mots : la voix réelle tourne autour de 3,5 mots/s, pas 2,6).
 
-- **Cible** : 90 s (plan de publication, `targetSeconds`).
-- **Tolérance** : ±8 %, soit **83 à 97 s**. La mesure porte sur la durée *attendue de la
+- **Cible** : 90 s (plan de publication, `targetSeconds`), visée 88 à 92 s.
+- **Tolérance** : ±4,5 %, soit **86 à 94 s**. Une première passe sous 86 s déclenche
+  une rallonge (puis une seconde si besoin). La mesure porte sur la durée *attendue de la
   vidéo*, **carte de fin comprise** (`END_CARD = 1,6 s`) :
   `(voix MP3 − 0,65 s × 2 × scènes) / débit + 1,6 s`. La carte de fin est incluse parce
   que le spectateur la voit et qu'elle compte dans la durée publiée. Le **0,65 s** vient
@@ -342,12 +343,17 @@ reconnaissent.
   (il recule la caméra jusqu'à ce que le crâne tienne dans 45 % de la largeur).
   `aerial` sert d'ouverture de lieu dehors et `city` de plan large dans la rue,
   toujours sous la règle « jamais trois cadres identiques d'affilée ».
-- **Lieux** : le texte choisit le décor parmi 29 (`SET_LABEL`), dont école, cuisine,
-  salon, imprimerie, salle des fêtes, gare/quai, cinéma, piscine, musée, mairie,
-  palier, grenier, laverie, garage, parc, bus… Les lieux dits explicitement
-  (« à l'école », « dans la cuisine ») pèsent plus que les mots vagues (« livre »,
-  « table ») : `SET_WEIGHT`. Rue et devanture passent en dernier recours, et une
-  scène sans indice prend un lieu du quotidien par rotation.
+- **Lieux** : le texte choisit le décor parmi 34 (`SET_LABEL`), dont école, cuisine,
+  salon, imprimerie, salle des fêtes, gare/quai, bureau de poste, marché, toit,
+  sous-sol, atelier, cinéma, piscine, musée, mairie, palier, grenier, laverie,
+  garage, parc, bus… Les lieux dits explicitement (« à l'école », « dans la
+  cuisine », « à la poste ») pèsent plus que les mots vagues (« livre », « table ») :
+  `SET_WEIGHT`. Rue et devanture passent en dernier recours, et une scène sans
+  indice prend un lieu du quotidien par rotation.
+- **Preuve de mouvement** : la planche montre **trois instants par scène**
+  (20 %, 50 %, 80 %). Le diagnostic relève la position du héros aux trois instants :
+  `moved` = amplitude en unités. Le rapport compte les scènes où il se déplace
+  vraiment (≥ 0,5 unité).
 - **Objets courants** : pain, baguette, chaussure, four, étiquette, enveloppe… ont
   leur modèle 3D (`🥖`, `👟`, `🔥`, `🏷`, `✉`) et sortent en nombre si le texte dit
   « sept ». L'emoji de scène ne remplace plus un objet nommé.

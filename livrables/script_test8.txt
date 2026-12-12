@@ -1,0 +1,153 @@
+SCRIPT — TEST8
+Sujet : « Dans cette ville, les ombres rentrent plus tard que leurs propriétaires »
+Vidéo : v_mxjxc1zp5yhjz · style : roblox · voix : fr-homme · héros : m
+Titre : Ma facture d’ombre arrive après moi
+Accroche : Dans cette ville, mon ombre rentre après moi et me facture le dîner.
+Description : Pourquoi les ombres rentrent-elles si tard dans cette ville ? La tienne ferait quoi ?
+Hashtags : #animationverticale #storytimefrançais #gagvisuel #ombres #villeabsurde
+
+Chaque scène : narration affichée, texte exactement envoyé à la voix, lieu, objet, action, cadres.
+
+--- Scène 1 — 19 mots — 7,34 s — v_mxjxc1zp5yhjz_s0_c1.mp3
+narration affichée : Chaque année les ombres rentrent après leurs propriétaires. La mienne me facture déjà le dîner et réclame un reçu.
+texte voix        : Chaque année les ombres rentrent après leurs propriétaires. La mienne me facture déjà le dîner et réclame un reçu.
+texte à l'écran   : RÈGLE ANNUELLE 🌇 (shock)
+lieu / objet      : Cuisine · 🧾 · cadres : close, wide, medium
+objet montré      : 🧾 (dessiné)
+action / humeur   : reach · happy
+
+--- Scène 2 — 17 mots — 6,34 s — v_mxjxc1zp5yhjz_s1_c1.mp3
+narration affichée : Au marché mon ombre arrive après la fermeture. Le marchand me vend une tomate molle étiquetée demain.
+texte voix        : Au marché mon ombre arrive après la fermeture. Le marchand me vend une tomate molle étiquetée demain.
+texte à l'écran   : MARCHÉ FERMÉ 🍅 (sad)
+lieu / objet      : Marché · aucun objet nommé · cadres : wide, medium, guest
+objet montré      : 🏷 (dessiné)
+action / humeur   : walk · think
+
+--- Scène 3 — 19 mots — 6,62 s — v_mxjxc1zp5yhjz_s2_c1.mp3
+narration affichée : À l’arrêt du bus je monte sans elle. Le chauffeur réclame deux tickets et garde mon parapluie en caution.
+texte voix        : À l’arrêt du bus je monte sans elle. Le chauffeur réclame deux tickets et garde mon parapluie en caution.
+texte à l'écran   : DEUX TICKETS 🚌 (angry)
+lieu / objet      : Bus · 🧾 · cadres : insert, wide, medium, top
+objet montré      : 🧾 (dessiné)
+action / humeur   : walk · neutral
+
+--- Scène 4 — 19 mots — 6,62 s — v_mxjxc1zp5yhjz_s3_c1.mp3
+narration affichée : Au parc mon ombre rate le banc réservé. Mon voisin lui laisse une place contre trois miettes de biscuit.
+texte voix        : Au parc mon ombre rate le banc réservé. Mon voisin lui laisse une place contre trois miettes de biscuit.
+texte à l'écran   : BANC RÉSERVÉ 🪑 (neutral)
+lieu / objet      : Parc · aucun objet nommé · cadres : aerial, wide, guest, two
+objet montré      : ⚽ (dessiné)
+action / humeur   : sit · angry
+
+--- Scène 5 — 19 mots — 6,53 s — v_mxjxc1zp5yhjz_s4_c1.mp3
+narration affichée : À la boulangerie ma silhouette arrive après le pain. La vendeuse glisse une baguette dans son sac déjà plein.
+texte voix        : À la boulangerie ma silhouette arrive après le pain. La vendeuse glisse une baguette dans son sac déjà plein.
+texte à l'écran   : PAIN PERDU 🥖 (sad)
+lieu / objet      : Boulangerie · 🥖 · cadres : medium, wide, guest
+objet montré      : 🥖 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 6 — 18 mots — 6,10 s — v_mxjxc1zp5yhjz_s5_c1.mp3
+narration affichée : À l’école mon ombre entre après la sonnerie. La maîtresse lui donne un bonnet d’âne à pompon carré.
+texte voix        : À l’école mon ombre entre après la sonnerie. La maîtresse lui donne un bonnet d’âne à pompon carré.
+texte à l'écran   : SONNERIE PASSÉE 🔔 (happy)
+lieu / objet      : Salle de classe · aucun objet nommé · cadres : wide, medium, guest
+objet montré      : ✏ (dessiné)
+action / humeur   : jump · sad
+
+--- Scène 7 — 18 mots — 6,70 s — v_mxjxc1zp5yhjz_s6_c1.mp3
+narration affichée : Dans l’ascenseur je monte seul jusqu’au huitième. Mon voisin descend avec mon ombre et mon panier de linge.
+texte voix        : Dans l’ascenseur je monte seul jusqu’au huitième. Mon voisin descend avec mon ombre et mon panier de linge.
+texte à l'écran   : HUITIÈME ÉTAGE 🧺 (think)
+lieu / objet      : Ascenseur · aucun objet nommé · cadres : close, wide, guest, track
+objet montré      : 🎒 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 8 — 20 mots — 7,66 s — v_mxjxc1zp5yhjz_s7_c1.mp3
+narration affichée : À la piscine mon ombre arrive après la fermeture. Le maître nageur lui prête une bouée facturée au centimètre carré.
+texte voix        : À la piscine mon ombre arrive après la fermeture. Le maître nageur lui prête une bouée facturée au centimètre carré.
+texte à l'écran   : PISCINE CLOSE 🛟 (angry)
+lieu / objet      : Piscine · aucun objet nommé · cadres : wide, medium, track, two
+objet montré      : 🥽 (dessiné)
+action / humeur   : walk · think
+
+--- Scène 9 — 18 mots — 6,26 s — v_mxjxc1zp5yhjz_s8_c1.mp3
+narration affichée : Dans le tram mon ombre manque son arrêt. Le contrôleur lui donne une amende en forme de chaussette.
+texte voix        : Dans le tram mon ombre manque son arrêt. Le contrôleur lui donne une amende en forme de chaussette.
+texte à l'écran   : ARRÊT MANQUÉ 🧦 (sad)
+lieu / objet      : Bus · 🧦 · cadres : insert, wide, medium
+objet montré      : 🧦 (dessiné)
+action / humeur   : reach · neutral
+
+--- Scène 10 — 17 mots — 6,86 s — v_mxjxc1zp5yhjz_s9_c1.mp3
+narration affichée : Au cinéma ma silhouette arrive après le générique. Le guichetier lui réserve une chaise devant l’écran éteint.
+texte voix        : Au cinéma ma silhouette arrive après le générique. Le guichetier lui réserve une chaise devant l’écran éteint.
+texte à l'écran   : SÉANCE FINIE 🎬 (neutral)
+lieu / objet      : Cinéma · aucun objet nommé · cadres : wide, medium
+objet montré      : 🎟 (dessiné)
+action / humeur   : walk · angry
+
+--- Scène 11 — 21 mots — 8,02 s — v_mxjxc1zp5yhjz_s10_c1.mp3
+narration affichée : Dans la cave je découvre le trucage : mon voisin garde les ombres sous une lampe chauffante. Mes deux tickets fondent.
+texte voix        : Dans la cave je découvre le trucage : mon voisin garde les ombres sous une lampe chauffante. Mes deux tickets fondent.
+texte à l'écran   : LAMPE CHAUFFANTE 💡 (shock)
+lieu / objet      : Sous-sol · 🧾 · cadres : medium, wide, guest, track
+objet montré      : 🧾 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 12 — 19 mots — 6,46 s — v_mxjxc1zp5yhjz_s11_c1.mp3
+narration affichée : Dans sa cuisine mon voisin rend mon ombre avec un tablier. Elle réclame ma soupe puis prend la louche.
+texte voix        : Dans sa cuisine mon voisin rend mon ombre avec un tablier. Elle réclame ma soupe puis prend la louche.
+texte à l'écran   : SOUPE PARTAGÉE 🍲 (angry)
+lieu / objet      : Cuisine · aucun objet nommé · cadres : wide, medium, guest, two
+objet montré      : 🥄 (dessiné)
+action / humeur   : jump · sad
+
+--- Scène 13 — 18 mots — 6,62 s — v_mxjxc1zp5yhjz_s12_c1.mp3
+narration affichée : Dans le couloir je cours devant elle. Ma porte reconnaît son retard et laisse entrer seulement ses chaussures.
+texte voix        : Dans le couloir je cours devant elle. Ma porte reconnaît son retard et laisse entrer seulement ses chaussures.
+texte à l'écran   : PORTE BLOQUÉE 🚪 (think)
+lieu / objet      : Couloir · 👟 · cadres : medium, wide
+objet montré      : 👟 (dessiné)
+action / humeur   : carry · happy
+
+--- Scène 14 — 20 mots — 7,10 s — v_mxjxc1zp5yhjz_s13_c1.mp3
+narration affichée : Sur le toit mon ombre réclame son coin de soleil. Le voisin lui tend un parasol troué comme un fromage.
+texte voix        : Sur le toit mon ombre réclame son coin de soleil. Le voisin lui tend un parasol troué comme un fromage.
+texte à l'écran   : SOLEIL PRIVÉ 🧀 (happy)
+lieu / objet      : Toit · aucun objet nommé · cadres : wide, medium, guest
+objet montré      : 🪁 (dessiné)
+action / humeur   : jump · think
+
+--- Scène 15 — 19 mots — 6,55 s — v_mxjxc1zp5yhjz_s14_c1.mp3
+narration affichée : À la mairie je demande une clé pour rentrer seul. Le guichet me tend une clé minuscule étiquetée ombre.
+texte voix        : À la mairie je demande une clé pour rentrer seul. Le guichet me tend une clé minuscule étiquetée ombre.
+texte à l'écran   : CLÉ MINUSCULE 🔑 (neutral)
+lieu / objet      : Mairie · 🔑 · cadres : medium, wide, track
+objet montré      : 🔑 (dessiné)
+action / humeur   : walk · neutral
+
+--- Scène 16 — 20 mots — 6,12 s — v_mxjxc1zp5yhjz_s15_c1.mp3
+narration affichée : Dans ma chambre mon ombre arrive enfin mais prend le lit. Je dors sur le tapis près de ses chaussettes.
+texte voix        : Dans ma chambre mon ombre arrive enfin mais prend le lit. Je dors sur le tapis près de ses chaussettes.
+texte à l'écran   : LIT OCCUPÉ 🛏️ (sad)
+lieu / objet      : Chambre · 🧦 · cadres : medium, wide, track, two
+objet montré      : 🧦 (dessiné)
+action / humeur   : carry · angry
+
+--- Scène 17 — 19 mots — 7,49 s — v_mxjxc1zp5yhjz_s16_c1.mp3
+narration affichée : Au restaurant mon ombre commande avant moi. Le serveur pose deux assiettes puis m’envoie la facture sous la table.
+texte voix        : Au restaurant mon ombre commande avant moi. Le serveur pose deux assiettes puis m’envoie la facture sous la table.
+texte à l'écran   : FACTURE DOUBLE 🍽️ (angry)
+lieu / objet      : Restaurant · 🧾 · cadres : medium, wide
+objet montré      : 🧾 (dessiné)
+action / humeur   : throw · happy
+
+--- Scène 18 — 17 mots — 5,18 s — v_mxjxc1zp5yhjz_s17_c1.mp3
+narration affichée : Mon ombre rentre encore après moi. Tu lui laisses le lit ou tu gardes la facture ?
+texte voix        : Mon ombre rentre encore après moi. Tu lui laisses le lit ou tu gardes la facture ?
+texte à l'écran   : ET TOI ? 🌑 (think)
+lieu / objet      : Chambre · 🧾 · cadres : medium, wide, two
+objet montré      : 🧾 (dessiné)
+action / humeur   : walk · sad
