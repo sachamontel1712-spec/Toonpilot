@@ -32,6 +32,8 @@ export type Video = {
   hashtags: string[];
   styleId: string;
   voiceId: string;
+  /** Sexe du héros, choisi avec la voix. */
+  heroSex?: "f" | "m";
   scenes: Scene[];
   status: VideoStatus;
   source: "ai" | "offline" | "manual";

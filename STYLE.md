@@ -279,10 +279,19 @@ estimation par mots : la voix réelle tourne autour de 3,5 mots/s, pas 2,6).
 - **Cible** : 90 s (plan de publication, `targetSeconds`).
 - **Tolérance** : ±8 %, soit **83 à 97 s**. La mesure porte sur la durée *attendue de la
   vidéo*, **carte de fin comprise** (`END_CARD = 1,6 s`) :
-  `(voix MP3 − 0,48 s × 2 × scènes) / débit + 1,6 s`. La carte de fin est incluse parce
-  que le spectateur la voit et qu'elle compte dans la durée publiée.
+  `(voix MP3 − 0,65 s × 2 × scènes) / débit + 1,6 s`. La carte de fin est incluse parce
+  que le spectateur la voit et qu'elle compte dans la durée publiée. Le **0,65 s** vient
+  de quatre rendus mesurés : test 3 (131,02 s de voix, 16 scènes → 94,4 s), test 4
+  (131,14 s, 13 scènes → 96,6 s), test 5 (141,10 s, 18 scènes → 103,0 s) et test 6
+  (135,70 s, 18 scènes → 100,1 s), soit 0,62 à 0,84 s perdues par bout selon les blancs
+  internes. La constante est volontairement un peu plus haute que la perte réelle :
+  l'estimation est basse, donc la vidéo sort un peu courte plutôt que trop longue, et
+  reste dans la tolérance. L'ancien 0,48 s, lui, ne comptait pas les blancs internes que
+  `tightenSilence` coupe et surestimait de 8 s.
 - **Trop court** : jusqu'à deux rallongements par l'IA (même histoire, mêmes scènes, plus
-  de mots). **Trop long** : un seul raccourcissement (« vise environ X mots, pas plus »).
+  de mots). **Trop long** : jusqu'à deux raccourcissements (« vise environ X mots, pas
+  plus »), le second seulement si le premier essai laisse encore la vidéo hors
+  tolérance.
 - Un essai n'est gardé que s'il rapproche la durée de la cible de plus de 2 s ; sinon la
   version la plus proche reste en place et ses MP3 sont conservés, ceux de l'essai écarté
   supprimés. Chaque essai a ses propres fichiers MP3 (`…_s3_a2.mp3`), donc une version
@@ -297,7 +306,9 @@ estimation par mots : la voix réelle tourne autour de 3,5 mots/s, pas 2,6).
 Chaque rendu de contrôle dépose ses preuves dans `livrables/`, commité sur `main`.
 
 - **Textes** : `report_<test>.txt`, `script_<test>.txt`, `silences_<test>.txt`,
-  `audio_<test>.txt` (niveau RMS de la piste du MP4 toutes les 0,5 s, en dB).
+  `audio_<test>.txt` (niveau RMS de la piste du MP4 toutes les 0,5 s, en dB). Le rapport
+  donne, scène par scène, le lieu choisi, l'objet nommé, l'objet réellement dessiné,
+  l'action et l'humeur du héros, et les cadres vus.
 - **Images** : `planche_<test>.png` (une image par scène, numérotée) et
   `still_<test>_{debut,25,60,fin}.png` à 720 px de large.
 - **Vidéo légère** : `test<N>_leger.mp4`, 480 px, 15 i/s, moins de 15 Mo. `*.mp4` est

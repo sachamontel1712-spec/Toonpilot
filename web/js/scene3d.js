@@ -949,6 +949,72 @@ function makeProp(emoji, pal) {
     g.add(neck);
     g.add(box(0.2, 0.7, 0.06, MAT(0xf6f2e4), 0, -0.05, 0.19));
     g.position.y = 1.0;
+  } else if (e.includes("🧾")) {
+    // reçu : feuille claire, lignes de texte, coin plié
+    const paper = box(0.9, 1.15, 0.04, MAT(0xf6f2e4), 0, 0, 0);
+    paper.rotation.z = 0.07;
+    g.add(paper);
+    for (let k = 0; k < 4; k++) g.add(box(0.62 - k * 0.1, 0.06, 0.05, MAT(0x8a8a92), -0.06, 0.34 - k * 0.22, 0.04));
+    g.add(box(0.3, 0.08, 0.05, MAT(0xd63a32), -0.2, -0.44, 0.04));
+    g.position.y = 1.05;
+  } else if (e.includes("🖨")) {
+    // imprimante : caisse sombre, bac à papier, feuille qui sort
+    g.add(box(1.5, 0.9, 1.1, MAT(0x3d3040), 0, 0.45, 0));
+    g.add(box(1.56, 0.12, 1.16, MAT(0x24202c), 0, 0.9, 0));
+    g.add(box(1.0, 0.5, 0.7, MAT(0x6a6a78), 0, 1.16, -0.1));
+    const sheet = box(0.8, 0.6, 0.02, MAT(0xf6f2e4), 0, 1.35, 0.3);
+    sheet.rotation.x = -0.5;
+    g.add(sheet);
+    g.add(box(0.2, 0.12, 0.05, MAT(0x3ddc84), 0.6, 0.82, 0.57));
+  } else if (e.includes("🥄")) {
+    // cuillère : manche et cuiller
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.1, 8), MAT(0xd0d6de));
+    handle.rotation.z = Math.PI / 2;
+    g.add(handle);
+    const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), MAT(0xd0d6de));
+    bowl.scale.set(1, 0.45, 0.8);
+    bowl.position.x = 0.68;
+    g.add(bowl);
+    g.position.y = 1.05;
+  } else if (e.includes("🏥")) {
+    // hôpital : bâtiment clair avec une croix rouge
+    g.add(box(2.2, 2.6, 1.8, MAT(0xe9eef5), 0, 1.3, 0));
+    g.add(box(2.3, 0.16, 1.9, MAT(0xc9d3e0), 0, 2.62, 0));
+    g.add(box(0.8, 0.8, 0.06, MAT(0xd63a32), 0, 1.9, 0.92));
+    g.add(box(0.24, 0.6, 0.07, MAT(0xf6f2e4), 0, 1.9, 0.95));
+    g.add(box(0.6, 0.24, 0.07, MAT(0xf6f2e4), 0, 1.9, 0.95));
+    for (const x of [-0.6, 0, 0.6]) g.add(box(0.42, 0.5, 0.06, MAT(0x8fc9ec), x, 0.85, 0.92));
+  } else if (e.includes("🥾")) {
+    // botte : tige souple et semelle épaisse
+    g.add(box(0.55, 0.9, 0.5, MAT(0x6b4a2f), 0, 0.55, 0.1));
+    g.add(box(0.6, 0.22, 1.1, MAT(0x3a2a1c), 0, 0.12, -0.2));
+    g.add(box(0.5, 0.18, 0.75, MAT(0x6b4a2f), 0, 0.28, -0.3));
+  } else if (e.includes("🧹")) {
+    // balai : manche et brosse
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.9, 8), MAT(0xc9a06a));
+    stick.position.y = 1.15;
+    g.add(stick);
+    g.add(box(0.75, 0.55, 0.3, MAT(0xd9b45c), 0, 0.3, 0));
+    g.add(box(0.85, 0.18, 0.34, MAT(0xb8893c), 0, 0.06, 0));
+  } else if (e.includes("🍲")) {
+    // casserole : métal clair, couvercle et deux anses
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.68, 0.6, 18), MAT(0xc9d2dc));
+    pot.position.y = 0.4;
+    g.add(pot);
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.1, 18), MAT(0xaeb8c4));
+    lid.position.y = 0.74;
+    g.add(lid);
+    g.add(box(0.24, 0.12, 0.24, MAT(0x6a6a78), 0, 0.86, 0));
+    for (const s of [-1, 1]) g.add(box(0.2, 0.12, 0.34, MAT(0xaeb8c4), s * 0.82, 0.5, 0));
+  } else if (e.includes("💡")) {
+    // ampoule : verre chaud et douille
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), MAT(0xffe9a3, { emissive: 0x7a6414 }));
+    bulb.scale.set(1, 1.15, 1);
+    g.add(bulb);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.3, 10), MAT(0xb8c0c8));
+    base.position.y = -0.4;
+    g.add(base);
+    g.position.y = 1.05;
   } else if (e.includes("☂")) {
     // parapluie ouvert : manche, toile en cône, poignée en crochet
     g.add(box(0.07, 2.0, 0.07, MAT(0x4a3324), 0, 1.0, 0));
@@ -2646,6 +2712,33 @@ const CAM_MOVES = ["pushIn", "panRight", "pullOut", "panLeft", "drift", "pushIn"
  * les références qui passent d'un coin de rue à la place sans changer de
  * ville. Le personnage et la caméra se déplacent ensemble dans le décor.
  */
+/**
+ * L'expression du héros suit ce qu'il raconte, sinon elle tourne d'une scène à
+ * l'autre. Avant, presque toutes les scènes sortaient en « shock » : bouche
+ * ouverte et sourcils hauts du début à la fin.
+ */
+const MOOD_CYCLE = ["happy", "think", "neutral", "angry", "happy", "sad"];
+const MOOD_WORDS = [
+  [/rire|\brit\b|souri|content|joie|gagne|rigole|laugh/, "happy"],
+  [/pleure|triste|larme|cry/, "sad"],
+  [/crie|rage|col[èe]re|f[âa]ch|furieux|angry/, "angry"],
+  [/inquiet|peur|panique|cache|tremble|crisp/, "think"],
+];
+function sceneMood(scene, idx) {
+  const hay = `${scene?.narration || ""} ${scene?.text || ""}`.toLowerCase();
+  for (const [re, m] of MOOD_WORDS) if (re.test(hay)) return m;
+  return MOOD_CYCLE[Math.abs(idx) % MOOD_CYCLE.length];
+}
+
+/** Combien de fois l'objet est nommé : « sept clés » en montre sept. */
+function propCount(scene) {
+  const t = String(scene?.narration || "").toLowerCase();
+  const MOTS = { deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9 };
+  for (const [w, n] of Object.entries(MOTS)) if (new RegExp(`\\b${w}\\b`).test(t)) return n;
+  const d = t.match(/\b([2-9])\b/);
+  return d ? Number(d[1]) : 1;
+}
+
 const PLACES = {
   street: { x: 0, z: 0, label: "rue" },
   square: { x: 0, z: 9.6, label: "place" },
@@ -3005,6 +3098,14 @@ export function createStage3D(W, H, style, video, timeline) {
         it.mat.color.set(it.c).multiplyScalar(0.72 + nf * 0.5);
       }
     }
+    // Un intérieur reste lisible la nuit : la lampe et les murs ne s'éteignent
+    // pas, sinon la chambre devenait une boîte noire au dernier tiers.
+    if (currentIndoor) {
+      hemi.intensity = Math.max(hemi.intensity, 0.95);
+      key.intensity = Math.max(key.intensity, 2.6);
+      amb.intensity = Math.max(amb.intensity, 0.24);
+      if (renderer.toneMappingExposure < 1.12) renderer.toneMappingExposure = 1.12;
+    }
   }
   // première lumière : plein jour saturé
   paintSky(TIME.day.top, TIME.day.mid, TIME.day.bot);
@@ -3053,6 +3154,8 @@ export function createStage3D(W, H, style, video, timeline) {
   scene.add(setHolder);
   const sets = new Map();
   let currentSet = "";
+  // un intérieur ne s'éteint pas la nuit (voir applyTime)
+  let currentIndoor = false;
   /**
    * Habillage de premier plan : les références ne montrent jamais un fond vide
    * derrière le personnage. On pose donc, devant le décor, une lampe, un banc,
@@ -3141,6 +3244,7 @@ export function createStage3D(W, H, style, video, timeline) {
   function applySet(id) {
     if (!id || id === currentSet) return;
     currentSet = id;
+    currentIndoor = /^(bedroom|hallway|kitchen|classroom|bathroom|office|shop|bakery|restaurant|library|gym|hospital|elevator)$/.test(id);
     for (const [key, group] of sets) group.visible = key === id;
     if (!sets.has(id)) {
       // la graine de la vidéo colore le décor : deux vidéos de rue ne se
@@ -3165,8 +3269,12 @@ export function createStage3D(W, H, style, video, timeline) {
   // Le héros garde une tenue TRÈS contrastée : orange vif sur un pantalon
   // bleu nuit, quelle que soit la palette du style. Il se repère d'un coup
   // d'œil au milieu des figurants colorés.
-  const hero = makeCharacter(pal, seedBase, { sex: seedBase % 2 ? "f" : "m", age: heroAge, shirt: "#ff6a12", pants: "#1e2b4a" });
-  const partner = makeCharacter(pal, seedBase + 1, { sex: seedBase % 2 ? "m" : "f", age: Math.max(9, heroAge - 1), shirt: "#2f8fe0", pants: "#242a3a" });
+  // Le sexe du héros est choisi par le serveur en même temps que la voix
+  // (video.heroSex) : une héroïne a une voix de femme, un héros une voix
+  // d'homme. Sans ce champ (vieille vidéo), la graine décide, comme avant.
+  const heroSex = video.heroSex === "f" ? "f" : video.heroSex === "m" ? "m" : seedBase % 2 ? "f" : "m";
+  const hero = makeCharacter(pal, seedBase, { sex: heroSex, age: heroAge, shirt: "#ff6a12", pants: "#1e2b4a" });
+  const partner = makeCharacter(pal, seedBase + 1, { sex: heroSex === "f" ? "m" : "f", age: Math.max(9, heroAge - 1), shirt: "#2f8fe0", pants: "#242a3a" });
   scene.add(hero.root, partner.root);
 
   // le personnage dont parle la scène (le gardien, le facteur, la sœur…) existe
@@ -3195,6 +3303,13 @@ export function createStage3D(W, H, style, video, timeline) {
   }
 
   const props = new Map();
+  // Une seule lumière dorée pour l'objet, créée une fois et jamais retirée de la
+  // scène : ajouter ou enlever une lumière force three.js à recompiler tous les
+  // shaders (2,6 s par image mesurées). Éteinte à intensité 0, elle ne coûte rien.
+  const propGlow = new THREE.PointLight(0xffd27a, 0, 3.6, 2);
+  propGlow.position.set(0, 1.6, 0);
+  propGlow.name = "propGlow";
+  scene.add(propGlow);
   const propHolder = new THREE.Group();
   scene.add(propHolder);
   let currentProp = null;
@@ -3206,9 +3321,9 @@ export function createStage3D(W, H, style, video, timeline) {
   // une expression régulière sur des émojis compare des demi-octets UTF-16 et
   // acceptait n'importe quel émoji, d'où un cube gris pour l'imprimante ou
   // l'hôpital, qui n'ont pas de modèle.
-  const PROP_SET = new Set(["🚪", "🗝", "🔑", "🪑", "🛋", "🏠", "🏚", "🪞", "🪟", "🕯", "🔦", "🌙", "🚦", "📕", "✏", "📮", "🪧", "📷", "✉", "📱", "🎒", "💰", "🎁", "💻", "⚽", "🔪", "🍾", "☂", "🧦", "🪁", "🖍", "🏷", "🎩", "🧳"]);
+  const PROP_SET = new Set(["🚪", "🗝", "🔑", "🪑", "🛋", "🏠", "🏚", "🪞", "🪟", "🕯", "🔦", "🌙", "🚦", "📕", "✏", "📮", "🪧", "📷", "✉", "📱", "🎒", "💰", "🎁", "💻", "⚽", "🔪", "🍾", "☂", "🧦", "🪁", "🖍", "🏷", "🎩", "🧳", "🧾", "🖨", "🥄", "🏥", "🥾", "🧹", "🍲", "💡"]);
   const hasPropModel = (emoji) => [...String(emoji || "").replace(/\uFE0F/g, "")].some((c) => PROP_SET.has(c));
-  function setProp(emoji, visible) {
+  function setProp(emoji, visible, count = 1) {
     if (currentProp) {
       propHolder.remove(currentProp);
       currentProp = null;
@@ -3217,10 +3332,35 @@ export function createStage3D(W, H, style, video, timeline) {
     let g = props.get(emoji);
     if (!g) {
       g = makeProp(emoji, pal);
+      // reflet doré : un anneau au sol et une petite lumière chaude sur l'objet
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.05, 8, 28), MAT(0xffd23f, { emissive: 0x8a6a00 }));
+      halo.rotation.x = Math.PI / 2;
+      halo.position.y = 0.03;
+      halo.name = "halo";
+      g.add(halo);
       props.set(emoji, g);
     }
     currentProp = g;
     propHolder.add(g);
+    // « sept clés » : le texte compte, l'image aussi. Les copies se placent en
+    // cercle autour de la première, sans refaire de lumière. Elles sont
+    // construites une fois par nombre : setProp tourne à chaque image.
+    const n = Math.min(7, Math.max(1, count || 1));
+    if (g.userData.copies !== n) {
+      for (const c of g.userData.clones || []) g.remove(c);
+      const clones = [];
+      for (let k = 1; k < n; k++) {
+        const c = g.clone(true);
+        const a = (k / n) * Math.PI * 2;
+        c.position.set(Math.cos(a) * 1.7, 0, Math.sin(a) * 1.7);
+        c.rotation.y = -a;
+        c.traverse((o) => { if (o.isLight) o.visible = false; });
+        g.add(c);
+        clones.push(c);
+      }
+      g.userData.clones = clones;
+      g.userData.copies = n;
+    }
   }
 
   /* ------------------------------------------------------------------
@@ -3344,7 +3484,10 @@ export function createStage3D(W, H, style, video, timeline) {
     }
     const q = clamp(planLocal / Math.max(0.5, plans.dur));
     // ce que la scène raconte : courir, se cacher, s'asseoir, pleurer…
-    const act = endZone || api.poster ? "" : sceneAction(cur);
+    // L'action vient du texte. Un objet nommé sans verbe se tend vers la caméra :
+    // le héros ne reste jamais planté, les mains vides, face à l'objectif.
+    const namedProp = endZone || api.poster ? "" : sceneProp(cur);
+    const act = endZone || api.poster ? "" : sceneAction(cur) || (namedProp ? "reach" : "");
     const dir = api.poster ? 1 : (planShotCur.index + idx) % 2 ? 1 : -1;
     // position du personnage secondaire dans les plans qui le montrent
     let guestX = -0.78 * dir;
@@ -3632,7 +3775,7 @@ export function createStage3D(W, H, style, video, timeline) {
       lean: walkAmt * 0.08 + (speaking ? Math.sin(t * 0.9) * 0.018 : 0) + (restless ? 0.05 : 0),
       gaze: yaw - bodyYaw - turnK * 0.5 * dir,
       jump,
-      mood: endZone ? "happy" : cur?.mood || "neutral",
+      mood: endZone ? "happy" : sceneMood(cur, idx),
       still: !endZone && !speaking && !act && !restless,
     });
     applyAction(hero, act, t, pq);
@@ -3659,7 +3802,7 @@ export function createStage3D(W, H, style, video, timeline) {
           gestureL: quoted ? 0.3 : 0,
           lean: 0.03,
           gaze: -0.1,
-          mood: cur?.mood === "happy" ? "happy" : cur?.mood === "shock" ? "shock" : "neutral",
+          mood: sceneMood(cur, idx + 3),
           still: false,
         });
       }
@@ -3788,7 +3931,7 @@ export function createStage3D(W, H, style, video, timeline) {
         gestureL: 0,
         lean: 0,
         gaze: partnerYaw,
-        mood: cur?.mood === "happy" ? "happy" : cur?.mood === "sad" ? "sad" : "neutral",
+        mood: sceneMood(cur, idx + 1),
         still: true,
       });
     }
@@ -3798,23 +3941,33 @@ export function createStage3D(W, H, style, video, timeline) {
     // Un objet tenu dans la main se pose à hauteur de main, près du héros ; un
     // objet encombrant (valise, maison) reste au sol, à côté de lui.
     const HAND_PROP = /[🗝🔑✏🖍🏷🧦📱☂]/;
+    const copies = propCount(cur);
     if (!endZone && planShotCur.kind === "insert") {
-      setProp(propEmoji, true);
-      // à côté du héros, plus petit : il ne bouchait plus ni la poitrine ni la rue
+      setProp(propEmoji, true, copies);
+      // à côté du héros, et 3 fois plus gros qu'avant : l'objet se lit d'un coup
       propHolder.position.set(1.2 + place.x, 0, -0.2 + place.z);
-      propHolder.scale.setScalar(0.6);
+      propHolder.scale.setScalar(1.9);
     } else if (!endZone && (planShotCur.kind === "medium" || planShotCur.kind === "wide" || planShotCur.kind === "two")) {
-      setProp(propEmoji, true);
+      setProp(propEmoji, true, copies);
       // l'objet nommé est TOUJOURS près du héros (ou dans sa main), jamais
       // relégué dans un coin du décor où personne ne le voit.
       const hand = HAND_PROP.test(propEmoji);
       propHolder.position.set(heroX + 0.82 * dir + place.x, hand ? 0.66 : 0, heroZ + 0.3 + place.z);
-      propHolder.scale.setScalar((hand ? 0.4 : 0.58) + Math.sin(t * 1.7) * 0.006);
+      propHolder.scale.setScalar((hand ? 1.28 : 1.85) + Math.sin(t * 1.7) * 0.02);
     } else {
       setProp(null, false);
     }
+    // la lumière dorée suit l'objet visible ; sans objet elle s'éteint sans
+    // quitter la scène (voir propGlow)
     if (currentProp) {
-      currentProp.rotation.y = Math.sin(t * 0.8) * 0.18;
+      propGlow.position.set(propHolder.position.x, propHolder.position.y + 0.9, propHolder.position.z + 0.3);
+      propGlow.intensity = 2.4;
+    } else {
+      propGlow.intensity = 0;
+    }
+    if (currentProp) {
+      // un objet seul pivote doucement ; un cercle de copies reste posé
+      if (copies === 1) currentProp.rotation.y = Math.sin(t * 0.8) * 0.18;
       currentProp.position.y = Math.sin(t * 1.6) * 0.03;
     }
 
@@ -3888,7 +4041,7 @@ export function createStage3D(W, H, style, video, timeline) {
 
     renderer.render(scene, camera);
     // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
-    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, prop: endZone ? "" : sceneProp(cur) || cur?.emoji || "", propShown: !!currentProp };
+    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : sceneProp(cur) || cur?.emoji || "", propShown: !!currentProp };
   }
 
   function dispose() {

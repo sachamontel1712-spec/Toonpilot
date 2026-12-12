@@ -1,0 +1,135 @@
+SCRIPT — TEST5
+Sujet : « Dans cette ville, les objets que tu perds reviennent la nuit »
+Vidéo : v_mxjobc78dxmch · style : roblox · voix : fr-femme · héros : f
+Titre : La ville qui rend tout ce que je perds
+Accroche : Dans cette ville, mes objets perdus reviennent la nuit et bloquent ma porte.
+Description : Pourquoi mes objets perdus reviennent-ils la nuit ? Qu’est-ce qui les ramène ?
+Hashtags : #storytimefr #dessinanime #gagsvisuels #objetsperdus #villemysterieuse
+
+Chaque scène : narration affichée, texte exactement envoyé à la voix, lieu, objet, action, cadres.
+
+--- Scène 1 — 19 mots — 7,13 s — v_mxjobc78dxmch_s0_a3.mp3
+narration affichée : Dans cette ville mes objets perdus reviennent la nuit et bloquent ma porte. La poignée sonne comme une cloche.
+texte voix        : Dans cette ville mes objets perdus reviennent la nuit et bloquent ma porte. La poignée sonne comme une cloche.
+texte à l'écran   : PORTE BLOQUÉE 🚪 (shock)
+lieu / objet      : Rue · aucun objet nommé · cadres : close, medium
+action / humeur   : — · happy
+
+--- Scène 2 — 17 mots — 6,79 s — v_mxjobc78dxmch_s1_a3.mp3
+narration affichée : Au marché ma chaussette jaune revient dans mon panier sous trois navets. Le marchand réclame un ticket.
+texte voix        : Au marché ma chaussette jaune revient dans mon panier sous trois navets. Le marchand réclame un ticket.
+texte à l'écran   : NAVETS MOUS 🧦 (neutral)
+lieu / objet      : Rue · devanture · 🧦 · cadres : insert, medium, guest
+action / humeur   : reach · think
+
+--- Scène 3 — 18 mots — 7,08 s — v_mxjobc78dxmch_s2_a3.mp3
+narration affichée : Au parc ma chaussette jaune pend au toboggan pendant qu’un pigeon garde ma place. Il exige des graines.
+texte voix        : Au parc ma chaussette jaune pend au toboggan pendant qu’un pigeon garde ma place. Il exige des graines.
+texte à l'écran   : PLACE GARDÉE 🕊️ (think)
+lieu / objet      : Rue · 🧦 · cadres : insert, medium, city, two
+action / humeur   : reach · neutral
+
+--- Scène 4 — 18 mots — 6,67 s — v_mxjobc78dxmch_s3_a3.mp3
+narration affichée : Dans le bus ma chaussette jaune revient sur mon siège avec deux tickets. Le chauffeur valide le tout.
+texte voix        : Dans le bus ma chaussette jaune revient sur mon siège avec deux tickets. Le chauffeur valide le tout.
+texte à l'écran   : SIÈGE OCCUPÉ 🚌 (neutral)
+lieu / objet      : Bus · 🧦 · cadres : insert, wide, close
+action / humeur   : reach · angry
+
+--- Scène 5 — 16 mots — 6,38 s — v_mxjobc78dxmch_s4_a3.mp3
+narration affichée : À l’école ma chaussette jaune sort de mon casier coiffée d’un bonnet rouge. La cloche applaudit.
+texte voix        : À l’école ma chaussette jaune sort de mon casier coiffée d’un bonnet rouge. La cloche applaudit.
+texte à l'écran   : BONNET ROUGE 🎓 (happy)
+lieu / objet      : Salle de classe · 🧦 · cadres : medium, close, wide
+action / humeur   : reach · happy
+
+--- Scène 6 — 18 mots — 7,08 s — v_mxjobc78dxmch_s5_a3.mp3
+narration affichée : À la boulangerie ma chaussette jaune revient dans mon sac parfumée au pain. Le boulanger demande une baguette.
+texte voix        : À la boulangerie ma chaussette jaune revient dans mon sac parfumée au pain. Le boulanger demande une baguette.
+texte à l'écran   : PAIN CHAUD 🥖 (neutral)
+lieu / objet      : Boulangerie · 🧦 · cadres : medium, close, guest
+action / humeur   : reach · sad
+
+--- Scène 7 — 19 mots — 7,80 s — v_mxjobc78dxmch_s6_a3.mp3
+narration affichée : Au cinéma ma chaussette jaune bloque mon fauteuil tandis que le voisin réclame son pop-corn. Il négocie avec elle.
+texte voix        : Au cinéma ma chaussette jaune bloque mon fauteuil tandis que le voisin réclame son pop-corn. Il négocie avec elle.
+texte à l'écran   : FAUTEUIL BLOQUÉ 🍿 (angry)
+lieu / objet      : Rue · 🧦 · cadres : insert, wide, guest, close
+action / humeur   : reach · happy
+
+--- Scène 8 — 17 mots — 6,91 s — v_mxjobc78dxmch_s7_a3.mp3
+narration affichée : À la piscine ma chaussette jaune flotte dans le bassin avec mon bonnet. Le maître-nageur siffle doucement.
+texte voix        : À la piscine ma chaussette jaune flotte dans le bassin avec mon bonnet. Le maître-nageur siffle doucement.
+texte à l'écran   : BONNET FLOTTANT 🏊 (think)
+lieu / objet      : Rue · devanture · 🧦 · cadres : insert, medium, city, close
+action / humeur   : reach · think
+
+--- Scène 9 — 19 mots — 7,85 s — v_mxjobc78dxmch_s8_a3.mp3
+narration affichée : Au musée ma chaussette jaune repose sous une cloche étiquetée « trésor humide ». Les visiteurs prennent des notes.
+texte voix        : Au musée ma chaussette jaune repose sous une cloche étiquetée « trésor humide ». Les visiteurs prennent des notes.
+texte à l'écran   : TRÉSOR HUMIDE 🏛️ (happy)
+lieu / objet      : Rue · 🧦 · cadres : insert, medium, two
+action / humeur   : reach · neutral
+
+--- Scène 10 — 19 mots — 7,54 s — v_mxjobc78dxmch_s9_a3.mp3
+narration affichée : À la mairie ma chaussette jaune revient sur mon formulaire tamponnée trois fois « linge ». Le guichet ferme.
+texte voix        : À la mairie ma chaussette jaune revient sur mon formulaire tamponnée trois fois « linge ». Le guichet ferme.
+texte à l'écran   : TAMPON LINGE 📄 (angry)
+lieu / objet      : Rue · devanture · 🧦 · cadres : insert, medium, close
+action / humeur   : reach · angry
+
+--- Scène 11 — 21 mots — 7,85 s — v_mxjobc78dxmch_s10_a3.mp3
+narration affichée : À la laverie je découvre un conduit reliant les paniers à ma porte avec ma chaussette jaune coincée. Un bouton clignote.
+texte voix        : À la laverie je découvre un conduit reliant les paniers à ma porte avec ma chaussette jaune coincée. Un bouton clignote.
+texte à l'écran   : CONDUIT SECRET 🧺 (shock)
+lieu / objet      : Couloir · 🧦 · cadres : medium, close, wide
+action / humeur   : reach · happy
+
+--- Scène 12 — 18 mots — 7,78 s — v_mxjobc78dxmch_s11_a3.mp3
+narration affichée : Dans l’arrière-boutique le conduit avale mes pièces puis recrache ma chaussette jaune sur des torchons. Le tiroir applaudit.
+texte voix        : Dans l’arrière-boutique le conduit avale mes pièces puis recrache ma chaussette jaune sur des torchons. Le tiroir applaudit.
+texte à l'écran   : PIÈCES AVALÉES 🪙 (sad)
+lieu / objet      : Magasin · 🧦 · cadres : medium, wide, insert, close
+action / humeur   : reach · sad
+
+--- Scène 13 — 18 mots — 6,84 s — v_mxjobc78dxmch_s12_a3.mp3
+narration affichée : Au garage je bouche le conduit avec une botte mais ma porte reçoit trois casseroles. Ça fait fanfare.
+texte voix        : Au garage je bouche le conduit avec une botte mais ma porte reçoit trois casseroles. Ça fait fanfare.
+texte à l'écran   : BOTTÉE DE TRAVERS 🥾 (angry)
+lieu / objet      : Couloir · aucun objet nommé · cadres : close, medium, wide
+action / humeur   : — · angry
+
+--- Scène 14 — 17 mots — 7,80 s — v_mxjobc78dxmch_s13_a3.mp3
+narration affichée : Dans l’escalier les casseroles roulent jusqu’à mon étage poursuivies par un balai sans manche. Il réclame l’ascenseur.
+texte voix        : Dans l’escalier les casseroles roulent jusqu’à mon étage poursuivies par un balai sans manche. Il réclame l’ascenseur.
+texte à l'écran   : ÇA DÉVALE 🧹 (shock)
+lieu / objet      : Ascenseur · aucun objet nommé · cadres : medium, close, wide
+action / humeur   : — · think
+
+--- Scène 15 — 21 mots — 7,34 s — v_mxjobc78dxmch_s14_a3.mp3
+narration affichée : Sur le palier je garde mes chaussures mais ma chaussette jaune rentre dans ma boîte aux lettres. Le facteur la salue.
+texte voix        : Sur le palier je garde mes chaussures mais ma chaussette jaune rentre dans ma boîte aux lettres. Le facteur la salue.
+texte à l'écran   : COURRIER LAINEUX 📬 (think)
+lieu / objet      : Rue · ✉️ · cadres : insert, medium, guest, two
+action / humeur   : reach · neutral
+
+--- Scène 16 — 19 mots — 7,42 s — v_mxjobc78dxmch_s15_a3.mp3
+narration affichée : Dans ma cuisine le conduit recrache mon éplucheur pendant que la soupe colle au plafond. La louche demande secours.
+texte voix        : Dans ma cuisine le conduit recrache mon éplucheur pendant que la soupe colle au plafond. La louche demande secours.
+texte à l'écran   : SOUPE AU PLAFOND 🍲 (sad)
+lieu / objet      : Cuisine · aucun objet nommé · cadres : close, wide, medium
+action / humeur   : — · angry
+
+--- Scène 17 — 19 mots — 6,67 s — v_mxjobc78dxmch_s16_a3.mp3
+narration affichée : Dans mon grenier je bouche la sortie avec un matelas mais ma lampe revient dans le grille-pain. Elle s’allume.
+texte voix        : Dans mon grenier je bouche la sortie avec un matelas mais ma lampe revient dans le grille-pain. Elle s’allume.
+texte à l'écran   : LAMPE GRILLÉE 💡 (neutral)
+lieu / objet      : Rue · devanture · aucun objet nommé · cadres : close, medium, wide
+action / humeur   : — · happy
+
+--- Scène 18 — 19 mots — 6,96 s — v_mxjobc78dxmch_s17_a3.mp3
+narration affichée : Dans ma chambre je perds mon sommeil et demain ma chaussette jaune revient comme oreiller. Elle ronfle avant moi.
+texte voix        : Dans ma chambre je perds mon sommeil et demain ma chaussette jaune revient comme oreiller. Elle ronfle avant moi.
+texte à l'écran   : OREILLER JAUNE 🛏️ (happy)
+lieu / objet      : Chambre · 🧦 · cadres : medium, close, two
+action / humeur   : reach · sad

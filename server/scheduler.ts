@@ -83,6 +83,19 @@ export async function createAutoVideo(opts: {
   });
 
   const now = new Date().toISOString();
+  // Le héros et la voix se choisissent ensemble : une apparence féminine doublée
+  // par une voix d'homme (ou l'inverse) casse l'histoire dès la première
+  // seconde. Une voix imposée dans les réglages commande le sexe ; sinon le
+  // sujet décide, par une graine stable : le même sujet donne le même héros.
+  const heroSex: "f" | "m" = (() => {
+    const asked = db.settings.autopilot.voiceId;
+    if (asked) return /femme/i.test(asked) ? "f" : "m";
+    let h = 0;
+    for (const ch of topic) h = (h * 31 + ch.charCodeAt(0)) % 100003;
+    return h % 2 ? "f" : "m";
+  })();
+  const en = /^en/i.test(String(db.settings.lang || ""));
+  const voiceBase = (en ? "en-" : "fr-") + (heroSex === "f" ? "femme" : "homme");
   const video: Video = {
     id: newId("v"),
     title: script.title,
@@ -90,8 +103,9 @@ export async function createAutoVideo(opts: {
     caption: script.caption,
     hashtags: script.hashtags,
     styleId,
-    // voix choisie dans les réglages, sinon celle du style (Roblox = voix d'homme)
-    voiceId: voiceForLang(db.settings.autopilot.voiceId || style.voice, db.settings.lang),
+    // voix choisie dans les réglages, sinon celle qui va avec le héros
+    voiceId: voiceForLang(db.settings.autopilot.voiceId || voiceBase, db.settings.lang),
+    heroSex,
     scenes: script.scenes,
     status: "draft",
     source: script.source,
@@ -103,6 +117,7 @@ export async function createAutoVideo(opts: {
   db.videos.unshift(video);
   save();
   log("info", `Vidéo créée (${style.name}) : ${video.title}`);
+  log("info", `Vidéo ${video.id} : héros ${heroSex}, voix ${video.voiceId}`);
 
   try {
     await synthesizeScenes(video.id);
@@ -134,20 +149,35 @@ async function speechSeconds(video: Video): Promise<number> {
 }
 
 /**
- * Durée de la vidéo attendue, calculée depuis les MP3 : le rendu rogne le
- * silence de tête et de queue de chaque fichier (≈0,48 s de chaque côté,
- * mesuré sur les rendus), puis lit la voix au débit des réglages.
+ * Durée de la vidéo attendue, calculée depuis les MP3. Le rendu ne lit pas le
+ * fichier entier : il rogne 0,48 s de silence au début et à la fin de chaque
+ * MP3, et `tightenSilence` coupe encore les blancs internes. Deux rendus
+ * mesurés donnent le vrai facteur :
+ *   - test 3 : voix 131,02 s sur 16 scènes, MP4 réel 94,40 s ;
+ *   - test 4 : voix 131,14 s sur 13 scènes, MP4 réel 96,61 s ;
+ *   - test 5 : voix 141,10 s sur 18 scènes, MP4 réel 103,02 s (0,68 s) ;
+ *   - test 6 : voix 135,70 s sur 18 scènes, MP4 réel 100,10 s (0,62 s).
+ * Le silence perdu va de 0,62 à 0,84 s par bout selon les blancs internes que
+ * `tightenSilence` coupe (ça dépend du texte, donc du sujet). On prend 0,65 s :
+ * un peu plus que la perte réelle, donc une estimation un peu BASSE. Le
+ * contrôle vise alors une vidéo un peu courte plutôt qu'un dépassement, et
+ * l'erreur reste dans la tolérance de ±8 %.
  */
 function expectedVideoSeconds(speech: number, scenes: number, rate: number): number {
-  const edge = 0.48 * 2 * scenes;
+  const edge = 0.65 * 2 * scenes;
   return Math.max(0, speech - edge) / Math.max(0.5, rate) + 1.6;
 }
 
 /** Tolérance de durée autour de la cible : ±8 % (83 à 97 s pour 90 s visés). */
 const FIT_TOLERANCE = 0.08;
-/** Deux rallongements au maximum, un seul raccourcissement. */
+/**
+ * Deux rallongements au maximum. Pour le raccourcissement, un essai suffisait
+ * avec 13 scènes ; avec 18 scènes courtes, l'IA ne retire souvent que 4 s et le
+ * rendu reste au-dessus de la tolérance : on autorise un second essai, borné et
+ * soumis au même test (il n'est gardé que s'il rapproche de la cible).
+ */
 const MAX_LONGER = 2;
-const MAX_SHORTER = 1;
+const MAX_SHORTER = 2;
 
 /** Mots que la voix lit vraiment (la narration, pas le texte à l'écran). */
 function spokenWords(video: Video): number {

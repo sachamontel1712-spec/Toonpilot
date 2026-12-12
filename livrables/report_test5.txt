@@ -1,0 +1,74 @@
+RAPPORT — TEST5 : ton léger, action du héros, objet lisible
+Date : 2026-12-12
+Sujet demandé : « Dans cette ville, les objets que tu perds reviennent la nuit »
+Vidéo : v_mxjobc78dxmch · style : roblox (blocs) · voix : fr-femme
+Héros choisi avec la voix : sexe « f » (video.heroSex, lu par le moteur 3D)
+statut : ready
+Titre écrit par l'IA : « La ville qui rend tout ce que je perds »
+Accroche : Dans cette ville, mes objets perdus reviennent la nuit et bloquent ma porte.
+
+1. DURÉE
+Cible 90 s, tolérance ±8 % = 83 à 97 s, carte de fin comprise (STYLE.md §13).
+Journal des essais :
+  - essai 1 · départ · 271 mots · voix 102.7 s · vidéo 70.6 s · écartée, version la plus proche gardée
+  - essai 2 · rallonge · 341 mots · voix 133.4 s · vidéo 97.2 s · gardée
+  - essai 3 · raccourci · 332 mots · voix 129.9 s · vidéo 94.2 s · gardée
+
+Durée réelle du MP4 : 94,87 s (94871 ms)
+Écart à la cible : 4,87 s (5,4 %)
+Dans la tolérance : OUI
+Le contrôle de durée attendait 94,2 s (formule : 0,65 s rognées par bout de scène, mesuré sur quatre rendus).
+Écart de l'estimation à la mesure réelle : -0,7 s.
+
+2. SCÈNES, LIEU, OBJET, ACTION, EXPRESSION
+Lieu lu dans le texte de la scène (sceneSet), objet lu dans le texte (sceneProp),
+action (sceneAction, ou « reach » quand un objet nommé n'a pas de verbe),
+humeur (mots de la scène, sinon rotation). Vérifié en appelant le moteur 3D sur huit
+instants de chaque scène.
+
+| scène | mots | MP3 (s) | lieu choisi | objet nommé | dessiné | action | humeur | cadres vus |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 19 | 7,13 | Rue | 🚪 (emoji de scène) | oui | — | happy | close medium |
+| 2 | 17 | 6,79 | Rue · devanture | 🧦 | oui | reach | think | insert medium guest |
+| 3 | 18 | 7,08 | Rue | 🧦 | oui | reach | neutral | insert medium city two |
+| 4 | 18 | 6,67 | Bus | 🧦 | oui | reach | angry | insert wide close |
+| 5 | 16 | 6,38 | Salle de classe | 🧦 | oui | reach | happy | medium close wide |
+| 6 | 18 | 7,08 | Boulangerie | 🧦 | oui | reach | sad | medium close guest |
+| 7 | 19 | 7,80 | Rue | 🧦 | oui | reach | happy | insert wide guest close |
+| 8 | 17 | 6,91 | Rue · devanture | 🧦 | oui | reach | think | insert medium city close |
+| 9 | 19 | 7,85 | Rue | 🧦 | oui | reach | neutral | insert medium two |
+| 10 | 19 | 7,54 | Rue · devanture | 🧦 | oui | reach | angry | insert medium close |
+| 11 | 21 | 7,85 | Couloir | 🧦 | oui | reach | happy | medium close wide |
+| 12 | 18 | 7,78 | Magasin | 🧦 | oui | reach | sad | medium wide insert close |
+| 13 | 18 | 6,84 | Couloir | 🥾 (emoji de scène) | oui | — | angry | close medium wide |
+| 14 | 17 | 7,80 | Ascenseur | 🧹 (emoji de scène) | oui | — | think | medium close wide |
+| 15 | 21 | 7,34 | Rue | ✉️ | oui | reach | neutral | insert medium guest two |
+| 16 | 19 | 7,42 | Cuisine | 🍲 (emoji de scène) | oui | — | angry | close wide medium |
+| 17 | 19 | 6,67 | Rue · devanture | 💡 (emoji de scène) | oui | — | happy | close medium wide |
+| 18 | 19 | 6,96 | Chambre | 🧦 | oui | reach | sad | medium close two |
+| total | 332 | 129,89 | 18 scènes | | 18/13 | | 5 humeurs | |
+
+Durée totale des MP3 : 129,89 s pour 332 mots (2,56 mots/s).
+Mots par scène : 18,4 (cible 14 à 20).
+Durée de la vidéo : 94,87 s, carte de fin à 93,27 s.
+Décors différents : 10 — Rue, Rue · devanture, Bus, Salle de classe, Boulangerie, Couloir, Magasin, Ascenseur, Cuisine, Chambre.
+Même décor d'affilée au maximum : 1 scène(s).
+Objets nommés : 13 scène(s) · objet réellement dessiné : 18 scène(s).
+Scènes avec une action tirée du texte : 13/18 · actions : reach.
+Humeurs du héros : 5 différentes — happy, think, neutral, angry, sad.
+
+3. FICHIERS
+Vidéo : data/media/v_mxjobc78dxmch.mp4 — 69.3 Mo
+Silences : livrables/silences_test5.txt
+Énergie audio : livrables/audio_test5.txt
+Script : livrables/script_test5.txt
+Planche : livrables/planche_test5.png (18 images, S1 à S18)
+Images plein cadre : livrables/still_test5_debut.png, still_test5_25.png, still_test5_60.png, still_test5_fin.png
+Version légère : livrables/test5_leger.mp4
+
+4. SILENCES ET ÉNERGIE SUR LA PISTE DU MP4
+(-40 dB, ≥ 0,15 s) : 1 silence(s), 1,01 s au total
+(-35 dB, ≥ 0,25 s) : 1 silence(s), 1,01 s au total
+Énergie toutes les 0,5 s : minimum -180 dB, moyenne -14.7 dB,
+maximum -8.6 dB · 1 fenêtre(s) sous -40 dB · 0 fenêtre(s) au-dessus de -1 dB.
+

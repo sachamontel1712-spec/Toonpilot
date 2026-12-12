@@ -107,11 +107,16 @@ export function estimateSeconds(scenes: { narration: string }[]): number {
   return Math.round(speech + scenes.length * GAP_SEC + INTRO_SEC);
 }
 
-/** Combien de scènes et de mots pour tenir une durée cible. */
+/**
+ * Combien de scènes et de mots pour tenir une durée cible. Des scènes courtes
+ * (une idée, 14 à 20 mots) tiennent mieux l'attention que 13 scènes de 28 mots.
+ * Chaque scène coûte en plus le silence rogné à ses deux bouts : à 18 scènes il
+ * faut donc viser le haut de la fourchette (20 mots) pour tenir 90 s.
+ */
 export function sceneBudget(targetSeconds: number) {
   const target = Math.max(60, Math.min(95, Math.round(targetSeconds || 90)));
-  const sceneCount = Math.max(10, Math.min(18, Math.round(target / 5.75)));
-  const wordsPerScene = 14;
+  const sceneCount = Math.max(12, Math.min(18, Math.round(target / 5)));
+  const wordsPerScene = 20;
   return { target, sceneCount, wordsPerScene, totalWords: sceneCount * wordsPerScene };
 }
 
