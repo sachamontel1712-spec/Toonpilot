@@ -1,0 +1,174 @@
+SACHA — DERNIÈRE VIDÉO FABRIQUÉE DANS L'APP
+Fiche de diagnostic. Aucun code modifié, aucune nouvelle génération.
+
+Le fichier léger joint : livrables/sacha_derniere_video_leger.mp4
+  720×1280 (au lieu de 1080×1920), 10 924 244 octets (10,4 Mo), 100,26 s,
+  vidéo H.264 780 kb/s + son AAC 96 kb/s. Son d'origine conservé.
+  Même durée, même contenu. Format prêt à envoyer à Claude.
+
+------------------------------------------------------------------
+1. IDENTIFICATION
+------------------------------------------------------------------
+Identifiant        : v_mxk9syylh7wy
+Fichier source     : data/media/v_mxk9syylh7wy.mp4
+Titre              : Mon voisin mort loue ma porte chaque mois
+Accroche (hook)    : Chaque mois, un mort revient vingt-quatre heures et me loue ma porte.
+Légende            : histoire drôle de voisin revenu d'entre les morts : tu paierais pour rentrer chez toi ?
+Mots-clés          : #storytimefr #animationbloc #gagvisuel #voisin #mortvivant
+Style              : roblox
+Source             : ai
+Créée              : 2026-12-12 10:26:58 (UTC), dernière écriture 10:29:57
+État               : ready, aucun réseau coché (platforms vide), rien publié
+Scènes             : 17
+Fichiers audio     : 16 MP3 (s0 à s15) + la piste du montage
+
+Durée              : 100,26 s (champ durationMs = 100008 ms)
+Taille             : 100 799 056 octets (96,1 Mo)
+Image              : H.264, 1080×1920, 30 images/s, 7,93 Mb/s, 3000 images
+Son                : AAC, 44,1 kHz, 2 canaux, 128 kb/s
+
+------------------------------------------------------------------
+2. RÉGLAGES UTILISÉS
+------------------------------------------------------------------
+Voix demandée      : fr-homme — « Français · voix d'homme », étiquette gratuite
+                     (champ voiceId de la vidéo = fr-homme, réglage global = fr-homme)
+Fournisseur voix   : google (gratuit, sans clé)
+Vitesse de voix    : 1,15 (réglage global)
+Style              : roblox (Histoires Roblox)
+Rendu              : 1080×1920, 30 images/s, 8 Mb/s, musique non, effets sonores oui
+Sous-titres        : activés (tweaks.captions = true)
+
+------------------------------------------------------------------
+3. SCRIPT RÉELLEMENT LU (les 17 scènes, dans l'ordre)
+------------------------------------------------------------------
+ 1. Chaque mois, un voisin mort revient vingt-quatre heures et me loue ma porte.
+ 2. Au marché, René revient et réclame sept pièces pour mon paillasson. La vendeuse me tend une tomate en guise de monnaie.
+ 3. Au parc, sept pièces achètent une place sur mon banc. René garde l'ombre, tandis qu'un pigeon prend mon sandwich sans payer.
+ 4. Dans le bus, sept pièces ouvrent seulement la porte arrière. René s'installe devant, avec mon parapluie plié comme ticket ridicule.
+ 5. À l'école, René loue mon casier pour sept pièces. Une étiquette indique « chaussettes nobles », et mes chaussures restent dehors.
+ 6. Dans la boulangerie, sept pièces achètent mon tour dans la file. René reçoit une baguette, et le boulanger me tend une miette.
+ 7. Au lavoir, sept pièces donnent à René ma machine préférée. Une chaussette jaune ressort avec une petite couronne en papier.
+ 8. Dans le couloir, sept pièces me laissent dormir devant ma porte. René accroche un rideau, marqué « suite royale », au placard voisin.
+ 9. À la mairie, sept pièces réservent mon banc à René. Le voisin hausse les épaules, puis demande si les fantômes acceptent les coupons.
+10. Dans la cuisine, sept pièces achètent mon frigo pour vingt-quatre heures. René choisit un yaourt, déjà coiffé d'un minuscule chapeau.
+11. Au sous-sol, je découvre sept pièces collées au vieux mannequin de René. Un tuyau souffle sous sa veste, juste derrière ma porte.
+12. Dans l'escalier, le tuyau coupe son souffle et René tombe en chaussons. Le voisin referme son rideau, avec une pelle à poussière.
+13. Dans le parc, je récupère mon banc, mais René loue l'arbre voisin. Un écureuil réclame son reçu avec une noisette fendue.
+14. Dans le bus, je garde la porte avant cette fois. René monte par la fenêtre, coincé avec son parapluie et trois tickets.
+15. À la boulangerie, le voisin glisse une étiquette « mannequin » sur René. La file avance, mais personne ne veut sa baguette froide.
+16. Dans ma cuisine, je récupère enfin mon frigo. Le yaourt à chapeau reste là, et René réclame un loyer pour l'étagère.
+17. Devant ma porte, René revient encore. Je lui loue le paillasson : sept pièces, payables en tomates.
+
+------------------------------------------------------------------
+4. DÉFAUT 1 — BUGS D'AFFICHAGE
+------------------------------------------------------------------
+Symptômes vus sur les images du MP4 (une image toutes les 5 s) :
+- Un seul mot s'affiche par scène, jamais la phrase : « heures », « tend »,
+  « l'ombre, », « arrière. », « casier », « tomate », « sept »… Le spectateur
+  ne peut pas lire l'histoire.
+- Ce mot unique est posé au milieu de l'image, à 60 % de la hauteur : il cache
+  le torse et le visage du héros.
+- La ponctuation reste collée au mot (« boulangerie, », « rideau, », « pièces, »).
+- Décor : plafond noir dans le couloir (scène 8), murs nus dans la boulangerie
+  (scène 6), objets flottants (lampes, cageots, bananes) sans support.
+- Le héros semble flotter au-dessus du banc (marché, scène 2) ou assis dans les
+  marches (scène 12).
+- Le double sombre du héros est gros et décalé : on dirait un second
+  personnage, pas une ombre (couloir, scène 8).
+
+Où c'est dans le code (sans correction) :
+- web/js/render.js, fonction drawCaptions (ligne 1486 et suite) :
+  le commentaire ligne 1489 dit « le mot en cours (le dernier commencé) : un
+  seul à l'écran ». Le mot est calculé par wordSchedule, la taille ligne 1500
+  (W * 0.1225), la position ligne 1512 (y = H * 0.6). Le texte est découpé mot
+  à mot, d'où la ponctuation qui reste attachée.
+- web/js/render.js, capture de la vidéo (ligne 2368 et suivantes) : la page est
+  filmée en temps réel avec MediaRecorder, à 8 Mb/s. Ce n'est pas la cause des
+  mots isolés, mais cela explique le poids énorme du fichier.
+- web/js/scene3d.js : positions des objets et du héros par décor, fonction
+  shadowDouble pour le double sombre et planShotAt pour le cadrage. Les objets
+  flottants et le plafond noir viennent de là.
+- web/js/sets.js : description des décors (murs, sols, meubles) par lieu.
+
+------------------------------------------------------------------
+5. DÉFAUT 2 — LE SUJET RACONTE N'IMPORTE QUOI
+------------------------------------------------------------------
+Ce que je lis dans le script :
+- La promesse du titre (« mon voisin mort loue ma porte chaque mois ») n'est
+  tenue qu'aux scènes 1 et 17. Les 15 scènes du milieu parlent d'autre chose :
+  marché, parc, bus, école, boulangerie, lavoir, couloir, mairie, cuisine,
+  sous-sol, escalier, puis les mêmes lieux une deuxième fois.
+- « sept pièces » revient dans 12 scènes sur 17, presque toujours en début de
+  phrase. C'est une formule, pas une histoire : le chiffre ne change jamais.
+- Le mot « pièces » est ambigu : des pièces de monnaie, ou des pièces d'un
+  logement ? Le gag repose sur ce double sens, mais la voix dit toujours la même
+  chose, donc le spectateur entend « sept pièces » comme un loyer fixe.
+- La chronologie se contredit : le titre annonce « chaque mois », les étiquettes
+  des scènes disent MOIS 1, 4, 7, 10, 13, 19, 22, mais la narration ne suit pas
+  ces mois. Le héros récupère son banc, puis le reperd ; il paie un loyer, puis
+  il en réclame un.
+- Le « mort » du titre ne sert qu'une fois (le mannequin au sous-sol, scène 11).
+  Le reste du temps, René est un voisin ordinaire qui prend les objets du héros.
+- Deux lieux reviennent deux fois (parc, bus, boulangerie) sans progression, ce
+  qui donne une impression de remplissage.
+
+Où c'est dans le code (sans correction) :
+- server/llm.ts, constante HOUSE_RULES (ligne 99 et suite). La règle ligne 115
+  interdit justement la formule « À X, sept … » d'une scène à l'autre et le même
+  nombre partout. Le modèle gratuit ne la respecte pas.
+- server/llm.ts, buildPrompt (ligne 169) : le sujet et l'angle sont envoyés au
+  modèle, mais rien ne vérifie que chaque scène reste sur le sujet.
+- server/agents.ts, sceneBudget : nombre de scènes et mots par scène (23) sont
+  imposés pour atteindre la durée. Le modèle remplit avec des variantes du même
+  gag pour tenir le volume.
+- server/scheduler.ts : quand la durée estimée sort de la cible, le texte est
+  rallongé ou raccourci automatiquement. Cela ajoute ou retire des scènes sans
+  regarder si l'histoire tient encore debout.
+
+------------------------------------------------------------------
+6. DÉFAUT 3 — VOIX DE FEMME AU LIEU DE VOIX D'HOMME
+------------------------------------------------------------------
+Ce qui est enregistré : la vidéo demande bien fr-homme (voiceId = "fr-homme"),
+et le réglage global est aussi fr-homme. L'app n'a donc pas changé la voix
+choisie. Le défaut est dans la voix elle-même.
+
+Ce qui est vraiment entendu : une voix de femme.
+- Les deux options gratuites françaises, fr-homme et fr-femme, utilisent le
+  même service : Google Traduction (translate_tts). Ce service n'a qu'UNE voix
+  française, une voix de femme. Les deux options ne changent que le domaine
+  (tld com ou fr) et la vitesse.
+- Mesure sur les fichiers audio de cette vidéo (estimation de la fréquence
+  grave de la voix) : médiane 165 à 178 Hz sur les scènes 1, 4, 10 et 16. Une
+  voix d'homme se situe vers 90 à 150 Hz, une voix de femme vers 165 à 255 Hz.
+  La voix est donc féminine, même sur l'option « voix d'homme ».
+- En plus, la vitesse calculée pour fr-homme est de 0,92 divisé par le réglage
+  1,15, soit 0,80 : la voix est ralentie, ce qui la rend plus grave sans la
+  rendre masculine.
+
+Où c'est dans le code (sans correction) :
+- server/tts.ts, ligne 35 : fr-homme, libellé « voix d'homme », fournisseur
+  google, tld "com", vitesse 0,92.
+- server/tts.ts, ligne 36 : fr-femme, même fournisseur google, tld "fr".
+  Le libellé est le seul écart entre les deux.
+- server/tts.ts, googleChunk (ligne 149) et synthGoogle (ligne 162) : l'URL
+  translate_tts ne prend qu'une langue (tl=fr) et un tld. Aucun paramètre de
+  sexe de voix n'existe.
+- server/tts.ts, ligne 169 : vitesse = vitesse de la voix / vitesse globale,
+  plafonnée à 1 ; c'est ce qui donne 0,80 pour fr-homme.
+- server/tts.ts, ligne 295 : la synthèse passe par synthGoogle dès que la voix
+  choisie est une voix gratuite. ElevenLabs n'est utilisé que si la voix
+  choisie est une voix ElevenLabs.
+
+Pour avoir une vraie voix d'homme, il faut un fournisseur qui propose des voix
+masculines (ElevenLabs, ou une autre banque de voix). Ce n'est pas un réglage :
+le code actuel ne peut pas produire de voix d'homme en gratuit.
+
+------------------------------------------------------------------
+7. CE QUE J'AI FAIT
+------------------------------------------------------------------
+- Lu la base (data/db.json) et les fichiers audio de la vidéo.
+- Mesuré le MP4 avec ffprobe : durée, taille, codecs, images.
+- Regardé une image toutes les 5 secondes et quatre images en pleine taille.
+- Mesuré la fréquence de la voix sur quatre scènes.
+- Fabriqué la version légère : 720×1280, 10,4 Mo, son conservé.
+Aucune génération, aucun changement de code, aucune publication.
