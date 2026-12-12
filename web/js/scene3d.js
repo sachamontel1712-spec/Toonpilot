@@ -2311,29 +2311,33 @@ function buildBus(pal) {
   const seat = MAT(0x2f4f8f);
   const dark = MAT(0x2b2f38);
   g.add(box(18, 0.3, 22, MAT(0x3a3f48), 0, -0.15, -2));
-  g.add(box(9, 9, 0.4, wall, 0, 4.5, -6.4));
-  g.add(box(0.4, 9, 12, wall, -4.0, 4.5, -1.4));
-  g.add(box(0.4, 9, 12, wall, 4.0, 4.5, -1.4));
-  g.add(box(9, 0.3, 12, MAT(0xdfe3e8), 0, 8.4, -1.4));
+  // Plafond haut : à 8,4 il tombait juste dans le haut du cadre et faisait une
+  // bande grise au-dessus de la scène. Le toit passe à 12, hors champ.
+  const ROOF = 12;
+  g.add(box(9, ROOF, 0.4, wall, 0, ROOF / 2, -6.4));
+  g.add(box(0.4, ROOF, 12, wall, -4.0, ROOF / 2, -1.4));
+  g.add(box(0.4, ROOF, 12, wall, 4.0, ROOF / 2, -1.4));
+  g.add(box(9, 0.3, 12, MAT(0xdfe3e8), 0, ROOF - 0.15, -1.4));
   // vitres latérales
   for (let i = 0; i < 5; i++) {
     const z = -5.2 + i * 2.2;
     for (const s of [-1, 1]) g.add(box(0.06, 2.6, 1.8, MAT(0x9fd6ef), s * 3.78, 4.4, z));
   }
-  // banquettes
+  // banquettes, collées à la paroi : à ±2,4 le héros marchait DANS le banc et
+  // le dossier lui coupait le torse (31 images au balayage).
   for (let i = 0; i < 4; i++) {
     const z = -4.6 + i * 2.1;
     for (const s of [-1, 1]) {
-      g.add(box(1.5, 0.35, 1.5, seat, s * 2.4, 0.9, z));
-      g.add(box(1.5, 1.2, 0.25, seat, s * 2.4, 1.7, z - 0.62));
+      g.add(box(1.2, 0.35, 1.5, seat, s * 3.3, 0.9, z));
+      g.add(box(1.2, 1.2, 0.25, seat, s * 3.3, 1.7, z - 0.62));
     }
   }
   // barres + boîte de tickets + plafonniers
   for (let i = 0; i < 4; i++) g.add(box(0.09, 3.2, 0.09, MAT(0xd8dde8), -1.3, 2.6, -4.6 + i * 2.1));
   g.add(box(0.6, 0.5, 0.4, dark, 3.2, 2.6, -5.6));
-  for (let i = 0; i < 3; i++) g.add(box(4.6, 0.1, 0.5, MAT(0xfff4c8), 0, 8.22, -4.4 + i * 2.6));
-  const l = new THREE.PointLight(0xfff8e0, 58, 18, 2);
-  l.position.set(0, 7.4, 0.4);
+  for (let i = 0; i < 3; i++) g.add(box(4.6, 0.1, 0.5, MAT(0xfff4c8), 0, ROOF - 0.32, -4.4 + i * 2.6));
+  const l = new THREE.PointLight(0xfff8e0, 58, 20, 2);
+  l.position.set(0, ROOF - 1.2, 0.4);
   g.add(l);
   return g;
 }
@@ -4664,6 +4668,11 @@ export function createStage3D(W, H, style, video, timeline) {
     return "objet";
   }
   function blockersNow(heroWX, heroWZ) {
+    // Les personnages viennent d'être placés : sans cette mise à jour, le rayon
+    // testait leur position de l'image PRÉCÉDENTE. Le revenant était donc
+    // déclaré « devant » le héros alors qu'il était déjà à côté, et le
+    // contrôle corrigeait un défaut qui n'existait plus (204 images sur 2726).
+    scene.updateMatrixWorld(true);
     const list = [...occludersOf(currentSet)];
     if (propHolder.children.length) list.push(propHolder);
     const heroDist = camera.position.distanceTo(new THREE.Vector3(heroWX, 2.15, heroWZ));
@@ -4687,7 +4696,7 @@ export function createStage3D(W, H, style, video, timeline) {
       for (const hit of occRay.intersectObjects(list, true)) {
         const m = hit.object.material;
         if (m && m.transparent && (m.opacity ?? 1) < 0.35) continue;
-        out.push({ obj: hit.object, family: familyOf(hit.object), y, dx, dist: hit.distance });
+        out.push({ obj: hit.object, family: familyOf(hit.object), y, dx, dist: hit.distance, pt: hit.point.clone() });
         break;
       }
     }
@@ -4704,12 +4713,31 @@ export function createStage3D(W, H, style, video, timeline) {
   }
   /** Résout les obstacles : rend la liste de ce qui a été corrigé. */
   const whereTmp = new THREE.Vector3();
+  const scaleTmp = new THREE.Vector3();
   /** Description lisible d'un obstacle : sa famille, sa forme et sa place. */
   function fmtBlocker(b) {
     b.obj.getWorldPosition(whereTmp);
     const g = b.obj.geometry?.type || "?";
-    return `${b.family}:${g}@${whereTmp.x.toFixed(1)},${whereTmp.y.toFixed(1)},${whereTmp.z.toFixed(1)} pt(${b.y};${b.dx}) d${b.dist.toFixed(1)}`;
+    b.obj.getWorldScale(scaleTmp);
+    const nm = `${b.obj.name || "-"}<${b.obj.parent?.name || "-"}>x${scaleTmp.x.toFixed(1)}`;
+    return `${b.family}:${g}:${nm}@${whereTmp.x.toFixed(1)},${whereTmp.y.toFixed(1)},${whereTmp.z.toFixed(1)} pt(${b.y};${b.dx}) d${b.dist.toFixed(1)} hit@${b.pt ? b.pt.toArray().map((v) => v.toFixed(1)).join(",") : "?"}`;
   }
+  /**
+   * Perpendiculaire horizontale à l'axe caméra → héros, orientée vers le côté
+   * opposé au décalage de la caméra. Sert à poser un personnage À CÔTÉ du héros
+   * sans jamais couper la ligne de visée, quel que soit l'angle du plan.
+   */
+  function offAxisFrom(hx, hz) {
+    const dx = hx - camera.position.x;
+    const dz = hz - camera.position.z;
+    const len = Math.hypot(dx, dz) || 1;
+    return {
+      px: dz / len,
+      pz: -dx / len,
+      sign: camera.position.x - hx > 0 ? -1 : 1,
+    };
+  }
+
   function resolveOcclusion(heroWX, heroWZ, targetRef, ghostRef) {
     let occ = blockersNow(heroWX, heroWZ);
     const blocked = [...new Set(occ.map(fmtBlocker))];
@@ -4735,11 +4763,14 @@ export function createStage3D(W, H, style, video, timeline) {
     if (reallyHidden(occ) && occ.some((b) => b.family === "revenant") && ghostRef) {
       const g = ghostRef;
       const back = g.root.position.clone();
+      // Le décalage se prend sur la perpendiculaire à l'axe caméra → héros :
+      // en x du monde, il ne sortait pas de l'axe sur un plan de trois quarts.
+      const off = offAxisFrom(heroWX, heroWZ);
       let clear = false;
-      for (const side of [-2.3, 2.3, -1.7, 1.7, -3.0, 3.0]) {
+      for (const d of [1.6, 2.2, 3.0]) {
         if (clear) break;
-        for (const dz of [0, 0.4]) {
-          g.root.position.set(heroWX + side, back.y, back.z + dz);
+        for (const s of [off.sign, -off.sign]) {
+          g.root.position.set(heroWX + off.px * d * s, back.y, heroWZ + off.pz * d * s);
           const next = blockersNow(heroWX, heroWZ);
           if (!next.some((b) => b.family === "revenant")) {
             occ = next;
@@ -5317,15 +5348,19 @@ export function createStage3D(W, H, style, video, timeline) {
         // était à 0,95 m DEVANT le héros, donc plus près de la caméra que lui :
         // la perspective le rendait énorme et recouvrait le héros.
         const kind = planShotCur?.kind || "medium";
-        const dist = kind === "close" || kind === "face" ? 1.2 : kind === "wide" ? 1.9 : 1.6;
+        const dist = kind === "close" || kind === "face" ? 1.35 : kind === "wide" ? 2.3 : 1.85;
         // Le revenant se place À CÔTÉ DU HÉROS, jamais autour de l'origine :
         // sans heroX il restait planté au milieu du décor, et quand le héros
         // marchait vers lui, les deux corps se superposaient (le revenant
         // cachait le visage du héros à 26 s et à 62 s).
-        const gx = heroX + dist * side * dir + place.x;
-        const gz = Math.min(0.1, Math.max(-0.1, heroZ));
-        g.root.position.set(gx, 0.06 + Math.sin(t * 1.7) * 0.03, gz + place.z);
-        g.root.rotation.y = Math.atan2(heroX + place.x - gx, 0.6);
+        // Le décalage se fait sur la perpendiculaire à l'axe caméra → héros, à
+        // la même profondeur : un décalage en x du monde le laissait devant le
+        // héros sur les plans de trois quarts (132 images au balayage).
+        const off = offAxisFrom(heroX + place.x, heroZ + place.z);
+        const gx = heroX + place.x + off.px * dist * off.sign;
+        const gz = heroZ + place.z + off.pz * dist * off.sign;
+        g.root.position.set(gx, 0.06 + Math.sin(t * 1.7) * 0.03, gz);
+        g.root.rotation.y = Math.atan2(heroX + place.x - gx, heroZ + place.z - gz);
         g.root.visible = true;
         const halo = g.root.getObjectByName("ghostHalo");
         if (halo) halo.rotation.y = t * 0.6;
@@ -5620,7 +5655,7 @@ export function createStage3D(W, H, style, video, timeline) {
 
     renderer.render(scene, camera);
     // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
-    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, occlLeft: occ.left, occlBlocked: occ.blocked, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)] };
+    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, occlLeft: occ.left, occlBlocked: occ.blocked, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)], ghostAt: ghost?.root.visible ? [ghost.root.position.x, ghost.root.position.z].map((v) => +v.toFixed(1)) : null };
   }
 
   function dispose() {
