@@ -72,12 +72,12 @@ faites, et je dis laquelle a produit chaque phrase :
     parallèle, chacun sur deux vidéos. Ce suivi a produit la chronologie
     et les listes complètes.
   - ma relecture des images qui portent les règles (partie A) et les
-    conseils (partie B) : 22 images relues en grand, dont 8 textes
+    conseils (partie B) : 26 images relues par moi, dont 17 textes
     vérifiés mot pour mot.
 Quand les deux lectures se contredisaient, j'ai relu l'image et j'ai
 gardé l'image. C'est ce qui a produit les corrections du chapitre 8.
-Les vidéos 09 et 10 ont été suivies une image sur deux : le décor et la
-mise en page ne changent pas d'une seconde à l'autre.
+Chaque vidéo a été suivie de la première à la dernière image ; les
+images qui ne portent que du décor ont été lues vite.
 
 Limite de méthode, à dire clairement : je ne vais pas écrire « j'ai
 regardé les 368 images une par une ». Les 368 sont sur le disque, toutes
@@ -808,9 +808,10 @@ Ce qui n'a pas été fait :
    testés. Rien ne confirme qu'ils fonctionnent, ni qu'ils sont sans
    risque.
  - Les chiffres de la vidéo 10 ne sont pas vérifiés et se contredisent.
- - Les vidéos 09 et 10 ont été suivies une image sur deux. La mise en
-   page ne change pas d'une seconde à l'autre, mais un mot affiché moins
-   d'une seconde a pu échapper.
+ - Un mot peut avoir échappé : les sous-titres défilent à un mot par
+   seconde, et deux lectures du même passage peuvent donner deux
+   fragments différents. C'est arrivé sur la vidéo 10, où deux nombres
+   d'étoiles ne concordent pas.
  - Un des cinq lecteurs a écrit et poussé la version 1 de ce rapport
    alors que sa tâche était de rendre un compte rendu sans écrire. C'est
    l'origine des erreurs du chapitre 8. Le dépôt n'a pas été abîmé (un
