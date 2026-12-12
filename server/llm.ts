@@ -243,9 +243,9 @@ Sujet : "${topic}".
 ${houseRules(lang)}
 Le plan tient sur un élément concret du titre (l'objet, la règle ou le personnage qui le porte) et le garde du début à la fin. ${sceneCount} scènes seront écrites ensuite, une par étape du plan.
 - element : l'élément du titre, en 2 à 4 mots.
-- personnage : le héros et le personnage récurrent, en 3 mots maximum.
+- personnage : le héros et le personnage-clé du titre (celui qui porte le sujet : un mort, un fantôme, un voisin, une machine…), en 3 mots maximum, suivi du trait visible qui le rend reconnaissable d'une scène à l'autre (couleur pâle, halo blanc, vêtement, objet tenu).
 - accroche : la règle absurde et sa conséquence, 12 mots maximum.
-- escalades : trois faits qui grossissent, chacun plus fort que le précédent, dans l'ordre.
+- escalades : trois gags DIFFÉRENTS autour du personnage-clé, chacun plus fort, avec un verbe d'action différent (vendre, bloquer, voler, inonder…). Interdit de répéter la même action trois fois (« il loue X », « il loue Y »).
 - retournement : le trucage découvert, concret et bête.
 - chute : une ligne drôle qui reprend un mot de l'accroche, 12 mots maximum.
 - motsCles : 3 à 5 mots du sujet qui doivent apparaître dans les scènes.
@@ -281,6 +281,7 @@ ${serie ? serieBlock(serie) + "\n" : ""}${
 ${(plan.escalades || []).map((e, i) => `- Escalade ${i + 1} : ${e}`).join("\n")}
 - Retournement (vers 60 %) : ${plan.retournement || "?"}
 - Chute : ${plan.chute || "?"}
+Le personnage-clé du titre apparaît dans au moins la moitié des scènes et garde son trait visible. Chaque escalade emploie un verbe d'action différent : jamais trois scènes qui répètent « il loue X ».
 Les scènes 2 à ${turn - 1} jouent les escalades dans cet ordre, la scène ${turn} joue le retournement, la dernière joue la chute. Chaque scène reste sur l'élément du titre : jamais une simple visite d'un lieu.
 `
       : ""

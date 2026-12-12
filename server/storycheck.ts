@@ -142,6 +142,21 @@ export function checkStory(script: { title?: string; scenes: Scene[] }, topic: s
     );
   }
 
+  // 1 bis. Le personnage-clé du titre reste à l'écran : la moitié des scènes
+  // au moins doit le nommer, sinon l'histoire parle d'autre chose.
+  if (plan?.personnage) {
+    const who = words(plan.personnage).filter((w) => w.length > 3 && !STOP.has(w));
+    if (who.length) {
+      const seen = hay.filter((h) => who.some((w) => h.includes(w))).length;
+      if (total >= 6 && seen / total < 0.5) {
+        issues.push(
+          `Le personnage-clé « ${plan.personnage} » n'apparaît que dans ${seen} scènes sur ${total}. ` +
+            `Il doit être nommé dans au moins la moitié des scènes, et chaque gag tourne autour de lui.`,
+        );
+      }
+    }
+  }
+
   // 2. Aucune formule de 3 mots ou plus dans plus de 3 scènes.
   const counts = new Map<string, Set<number>>();
   hay.forEach((h, i) => {

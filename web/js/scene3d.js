@@ -372,7 +372,10 @@ function makeCharacter(pal, variant = 0, over = {}) {
   // proportions des références : grosse tête cubique, buste étroit, bras fins, grosses chaussures
   const LEG = 0.86;
   const TORSO_H = 1.0;
-  const TORSO_W = 0.96;
+  // Épaules : un personnage masculin a le buste plus large et plus carré,
+  // un personnage féminin plus fin. La silhouette doit se lire de loin, même
+  // quand on ne voit pas les cheveux. Les bras suivent (TORSO_W / 2).
+  const TORSO_W = look.sex === "m" ? 1.04 : 0.88;
   const TORSO_D = 0.54;
   const HEAD = 1.32;
   const ARM = 0.9;
@@ -4149,7 +4152,15 @@ export function createStage3D(W, H, style, video, timeline) {
   // Le sexe du héros est choisi par le serveur en même temps que la voix
   // (video.heroSex) : une héroïne a une voix de femme, un héros une voix
   // d'homme. Sans ce champ (vieille vidéo), la graine décide, comme avant.
-  const heroSex = video.heroSex === "f" ? "f" : video.heroSex === "m" ? "m" : seedBase % 2 ? "f" : "m";
+  // Toujours « m » ou « f », jamais vide : le champ du serveur d'abord, puis la
+  // voix choisie (homme/femme), puis la graine pour les très vieilles vidéos.
+  const heroSex = video.heroSex === "f" || video.heroSex === "m"
+    ? video.heroSex
+    : /femme|woman|female/i.test(video.voiceId || "")
+      ? "f"
+      : /homme|man|male/i.test(video.voiceId || "")
+        ? "m"
+        : seedBase % 2 ? "f" : "m";
   const hero = makeCharacter(pal, seedBase, { sex: heroSex, age: heroAge, shirt: "#ff6a12", pants: "#1e2b4a" });
   const partner = makeCharacter(pal, seedBase + 1, { sex: heroSex === "f" ? "m" : "f", age: Math.max(9, heroAge - 1), shirt: "#2f8fe0", pants: "#242a3a" });
   scene.add(hero.root, partner.root);
@@ -4158,11 +4169,34 @@ export function createStage3D(W, H, style, video, timeline) {
   // suit le héros avec un petit décalage (elle le précède aussi, selon le
   // côté). Elle n'apparaît que si l'histoire parle d'ombre, de reflet ou de
   // double : sinon la scène n'en a pas besoin.
-  const DOUBLE_TEXT = `${video.title || ""} ${video.hook || ""} ${(video.scenes || []).map((s) => s.narration || "").join(" ")}`
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+  const foldText = (t) =>
+    String(t || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  const sceneNarr = (video.scenes || []).map((s) => foldText(s.narration || ""));
+  const DOUBLE_TEXT = foldText(`${video.title || ""} ${video.hook || ""} ${(video.scenes || []).map((s) => s.narration || "").join(" ")}`);
   const hasDouble = /\b(ombres?|reflets?|silhouettes?|doubles?|jumea?u|jumelle|clones?)\b/.test(DOUBLE_TEXT);
+
+  // ---- le personnage-clé du titre : si l'histoire parle d'un mort, d'un
+  // fantôme, d'un esprit ou d'un revenant, il existe vraiment dans l'image et
+  // il revient au moins une scène sur deux, même quand son nom n'est pas écrit.
+  const GHOST_RE = /\b(morts?|mortes?|fantomes?|fantome|esprits?|revenants?|spectres?|ghosts?|dead|spirits?)\b/;
+  const hasGhost = GHOST_RE.test(DOUBLE_TEXT);
+  const ghostScenes = (() => {
+    const out = new Set();
+    if (!hasGhost) return out;
+    const n = sceneNarr.length;
+    if (!n) return out;
+    sceneNarr.forEach((t, i) => {
+      if (GHOST_RE.test(t)) out.add(i);
+    });
+    // complète une scène sur deux, en partant du début, sans toucher aux scènes
+    // qui le nomment déjà
+    const need = Math.ceil(n / 2);
+    for (let i = 0; out.size < need && i < n; i++) out.add(i);
+    return out;
+  })();
   // une vraie silhouette découpée (tête, épaules, bras, jambes), pas un rectangle
   const silCanvas = document.createElement("canvas");
   silCanvas.width = 64;
@@ -4198,13 +4232,21 @@ export function createStage3D(W, H, style, video, timeline) {
   // pour que l'image soit la même quel que soit l'instant demandé.
   const sceneSets = (() => {
     const list = timeline.scenes || [];
-    const cap = Math.max(2, Math.ceil(list.length / 3));
+    // Deux scènes par décor au maximum, quel que soit le nombre de scènes : sur
+    // 17 scènes, le Couloir revenait 5 fois et la vidéo tournait en rond.
+    const cap = 2;
     const used = new Map();
     return list.map((s, i) => {
       let id = sceneSet(s, video, i);
       if ((used.get(id) || 0) >= cap) {
         const alts = altSetsFor(id);
-        const pick = alts.find((a) => (used.get(a) || 0) < cap);
+        // d'abord un décor de remplacement encore libre
+        let pick = alts.find((a) => (used.get(a) || 0) < cap);
+        // sinon le moins utilisé : on ne dépasse jamais 2 si un autre décor
+        // existe, et on ne quitte pas le décor nommé par le texte
+        if (!pick && alts.length) {
+          pick = alts.slice().sort((a, b) => (used.get(a) || 0) - (used.get(b) || 0))[0];
+        }
         if (pick) id = pick;
       }
       used.set(id, (used.get(id) || 0) + 1);
@@ -4244,6 +4286,57 @@ export function createStage3D(W, H, style, video, timeline) {
     g.root.visible = false;
     scene.add(g.root);
     guestCast.set(role, g);
+    return g;
+  }
+
+  // Le mort / fantôme du titre : une seule instance, construite à la demande et
+  // réutilisée d'une scène à l'autre. Corps pâle et translucide (blanc-bleuté,
+  // opacité 0,66) + halo blanc au-dessus de la tête, nommé « ghostHalo » pour
+  // ne pas le confondre avec l'anneau doré qui entoure un objet.
+  let ghost = null;
+  function ghostFor() {
+    if (ghost) return ghost;
+    const g = makeCharacter(pal, seedBase + 7, {
+      sex: "m",
+      age: 46,
+      shirt: "#e8eefc",
+      pants: "#d6dcef",
+      cut: "side",
+      hair: "#eef4ff",
+    });
+    // une seule matière pour tout le corps : le fantôme reste pâle même quand
+    // il passe devant un mur de couleur
+    const ghostMat = new THREE.MeshStandardMaterial({
+      color: 0xeaf2ff,
+      emissive: 0x86addd,
+      emissiveIntensity: 0.45,
+      roughness: 0.9,
+      metalness: 0,
+      transparent: true,
+      opacity: 0.66,
+    });
+    g.root.traverse((o) => {
+      if (o.isMesh) o.material = ghostMat;
+    });
+    const halo = new THREE.Group();
+    halo.name = "ghostHalo";
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.46, 0.06, 10, 30),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.92 })
+    );
+    ring.rotation.x = Math.PI / 2;
+    halo.add(ring);
+    const glow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.6, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false })
+    );
+    halo.add(glow);
+    // au-dessus de la tête : le personnage mesure environ 3,2 unités
+    halo.position.y = 3.42;
+    g.root.add(halo);
+    g.root.visible = false;
+    scene.add(g.root);
+    ghost = g;
     return g;
   }
 
@@ -4843,6 +4936,37 @@ export function createStage3D(W, H, style, video, timeline) {
       }
     } else if (guestCast.size) {
       for (const [, cast] of guestCast) cast.root.visible = false;
+    }
+
+    // le fantôme du titre : une scène sur deux au moins, même si son nom n'est
+    // pas écrit. Il flotte légèrement et se tient du côté opposé au figurant.
+    if (ghostScenes.size) {
+      const wantGhost = !endZone && !api.poster && ghostScenes.has(idx);
+      if (wantGhost) {
+        const g = ghostFor();
+        const side = role ? 1 : -1;
+        const gx = (role ? 2.2 : 1.9) * side * dir + place.x;
+        const gz = role ? -0.5 : -0.35;
+        g.root.position.set(gx, 0.12 + Math.sin(t * 1.7) * 0.05, gz + place.z);
+        g.root.rotation.y = Math.atan2(heroX + place.x - gx, 0.6);
+        g.root.visible = true;
+        const halo = g.root.getObjectByName("ghostHalo");
+        if (halo) halo.rotation.y = t * 0.6;
+        poseCharacter(g, {
+          t: t + 1.3,
+          walk: 0.16,
+          phase: t * 2.1,
+          talk: 0,
+          gesture: 0.18 + Math.sin(t * 1.4) * 0.1,
+          gestureL: 0.1,
+          lean: 0.02,
+          gaze: -0.15,
+          mood: "neutral",
+          still: false,
+        });
+      } else if (ghost) {
+        ghost.root.visible = false;
+      }
     }
 
     // foule de figurants dans la rue : les plans larges doivent être habités

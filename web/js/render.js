@@ -1573,10 +1573,10 @@ function drawCaptions(ctx, W, H, scene, local, alpha) {
     .replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, "");
   if (!word) return;
 
-  // taille : un mot court ne devient pas une bannière, un mot long rétrécit
-  // (30 % plus petit qu'avant : il ne mange plus la moitié de l'image)
+  // taille : un mot court ne devient pas une bannière, un mot long rétrécit.
+  // 10 % de la largeur : lisible sur un téléphone sans manger l'image.
   const maxW = W * 0.86;
-  let size = W * 0.085;
+  let size = W * 0.1;
   ctx.font = `900 ${size}px ${DISPLAY}`;
   const w0 = ctx.measureText(word).width;
   if (w0 > maxW) {
@@ -1588,7 +1588,7 @@ function drawCaptions(ctx, W, H, scene, local, alpha) {
   const age = Math.max(0, local - item.start);
   const pop = clamp(age / 0.22);
   const sc = 0.7 + 0.3 * easeBack(pop);
-  const y = H * 0.735 - size * 0.05 * (1 - pop);
+  const y = H * 0.72 - size * 0.05 * (1 - pop);
 
   ctx.save();
   ctx.globalAlpha = alpha;

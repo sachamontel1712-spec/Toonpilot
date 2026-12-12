@@ -226,6 +226,10 @@ async function api(req: Request, url: URL): Promise<Response> {
       hashtags: Array.isArray(body.hashtags) ? body.hashtags : [],
       styleId: style.id,
       voiceId: body.voiceId || style.voice,
+      // le sexe du héros suit TOUJOURS la voix choisie : un héros féminin avec
+      // une voix d'homme (ou l'inverse) casse l'histoire dès la première
+      // seconde. Avant, ce champ restait absent et valait « ? » dans les preuves.
+      heroSex: /femme/i.test(String(body.voiceId || style.voice)) ? "f" : "m",
       scenes: (body.scenes || []).map((s: any) => ({
         narration: String(s.narration || "").trim(),
         text: String(s.text || "").trim(),

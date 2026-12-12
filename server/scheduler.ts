@@ -222,7 +222,10 @@ export async function fitToTarget(video: Video, script: any, style: ReturnType<t
   // L'estimation est basse de 1 à 3,5 s : le rendu réel est plus long que
   // `expectedVideoSeconds` (mesures : +2,0 s rendu 7, +1,3 rendu 8a, +3,3
   // rendu 8c). On vise donc 86 à 88,5 s estimées, soit 88 à 92 s à l'écran.
-  const low = target - 4.0;
+  // Le rendu réel sort 0,8 s plus court que `expectedVideoSeconds` (mesures des
+  // tests 11 et 12 : 90,1 estimé → 89,0 rendu ; 88,9 → 88,1). La borne basse
+  // passe donc à -3,2 s : une estimation de 86,8 s donne une vidéo de 86,0 s.
+  const low = target - 3.2;
   const high = target - 1.5;
   const provider = getVoice(video.voiceId).provider;
   let speech = await speechSeconds(video);

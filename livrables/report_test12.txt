@@ -1,0 +1,157 @@
+RAPPORT — TEST12 : doubles, cadres et lieux
+Date : 2026-12-12
+Sujet demandé : « Chaque nuit, mon fantôme de voisin déplace mes meubles »
+Vidéo : v_mxkbtknq5yy8 · style : roblox (blocs) · voix : fr-homme
+Héros choisi avec la voix : sexe « m » (video.heroSex, lu par le moteur 3D)
+statut : ready
+Titre écrit par l'IA : « Mon fantôme pâle déménage mes meubles chaque nuit »
+Accroche : Chaque nuit, mon fantôme déplace mes meubles ; je perds mon lit.
+
+1. DURÉE
+Cible 90 s, tolerance ±4,5 % = 86 à 94 s, carte de fin comprise (STYLE.md §13).
+Journal des essais :
+  - essai 1 · départ · 396 mots · voix 137.7 s · vidéo 88.4 s · gardée
+
+Durée réelle du MP4 : 87,33 s (87330 ms)
+Écart à la cible : -2,67 s (-3,0 %)
+Dans la tolérance : OUI
+Le contrôle de durée attendait 88,4 s (formule Edge : 2,1 s de blanc rogné par scène, mesuré au test 11 ; Google reste à 1,3 s).
+Écart de l'estimation à la mesure réelle : 1,1 s.
+
+2. SCÈNES, LIEU, OBJET, ACTION, EXPRESSION
+Lieu lu dans le texte de la scène (sceneSet), objet lu dans le texte (sceneProp),
+action (sceneAction, ou « reach » quand un objet nommé n'a pas de verbe),
+humeur (mots de la scène, sinon rotation). Vérifié en appelant le moteur 3D sur huit
+instants de chaque scène.
+
+| scène | mots | MP3 (s) | lieu choisi | objet nommé | dessiné | action | humeur | déplacement | cadres vus |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 22 | 7,68 | Chambre | 🕯 (emoji de scène) | oui | walk | happy | 0,38 | wide track |
+| 2 | 23 | 8,04 | Chambre | 🕯 (emoji de scène) | oui | sit | think | 3,11 | wide guest two |
+| 3 | 21 | 7,94 | Cuisine | 🧾 | oui | hide | think | 3,52 | wide medium |
+| 4 | 22 | 7,08 | Couloir | 🧾 | oui | jump | angry | 2,68 | wide medium |
+| 5 | 21 | 7,61 | Marché | 👟 | oui | reach | happy | 1,30 | wide insert top |
+| 6 | 25 | 8,52 | Bus | ☂️ | oui | dance | sad | 1,77 | insert top medium |
+| 7 | 23 | 7,92 | Parc | ⚽ (emoji de scène) | oui | run | happy | 1,89 | wide guest |
+| 8 | 23 | 7,68 | Salle de classe | 📕 | oui | carry | think | 3,07 | wide medium |
+| 9 | 23 | 7,94 | Couloir | 🧦 | oui | reach | neutral | 0,84 | wide medium track |
+| 10 | 22 | 7,39 | Boulangerie | 🥖 | oui | sleep | angry | 3,11 | wide medium two |
+| 11 | 22 | 7,70 | Magasin | 🏷 (emoji de scène) | oui | carry | happy | 3,27 | wide medium |
+| 12 | 20 | 7,70 | Garage | 🔧 (emoji de scène) | oui | carry | angry | 2,07 | wide medium |
+| 13 | 22 | 8,28 | Ascenseur | 🎒 (emoji de scène) | oui | walk | happy | 1,30 | wide guest track |
+| 14 | 21 | 7,46 | Piscine | 🥽 (emoji de scène) | oui | jump | think | 1,07 | wide track two |
+| 15 | 23 | 7,75 | Grenier | 🧳 (emoji de scène) | oui | hide | think | 3,72 | wide medium |
+| 16 | 20 | 6,70 | Mairie | 📜 (emoji de scène) | oui | carry | angry | 2,07 | wide medium |
+| 17 | 24 | 7,49 | Cuisine | 🥄 (emoji de scène) | oui | walk | happy | 1,30 | wide guest track |
+| 18 | 19 | 6,77 | Rue | 🔑 (emoji de scène) | oui | carry | sad | 1,68 | aerial wide two |
+| total | 396 | 137,66 | 18 scènes | | 18/7 | | 5 humeurs | |
+
+Durée totale des MP3 : 137,66 s pour 396 mots (2,88 mots/s).
+Mots par scène : 22,0 (cible ~20 ; le prompt demande 21 à 23, le modèle écrit ~77 % de la demande).
+Durée de la vidéo : 87,33 s, carte de fin à 85,73 s.
+Décors différents : 15 — Chambre, Cuisine, Couloir, Marché, Bus, Parc, Salle de classe, Boulangerie, Magasin, Garage, Ascenseur, Piscine, Grenier, Mairie, Rue.
+Même décor d'affilée au maximum : 2 scène(s).
+Objets nommés : 7 scène(s) · objet réellement dessiné : 18 scène(s).
+Scènes avec une action tirée du texte : 18/18 · actions : walk, sit, hide, jump, reach, dance, run, carry, sleep.
+Humeurs du héros : 5 différentes — happy, think, angry, sad, neutral.
+Cadres différents vus : 8 — wide, track, guest, two, medium, insert, top, aerial.
+Même cadre d'affilée au maximum : 1 plan(s) (règle : jamais 3).
+Plans au total : 45 sur 18 scènes.
+Héros en déplacement (x varie de 0,5 unité ou plus entre 3 instants) : 17/18 scènes · déplacement moyen 2,12 unités.
+
+3. FICHIERS
+Vidéo : data/media/v_mxkbtknq5yy8.mp4 — 83.9 Mo
+Silences : livrables/silences_test12.txt
+Énergie audio : livrables/audio_test12.txt
+Script : livrables/script_test12.txt
+Planche : livrables/planche_test12.png (54 cases, trois instants par scène : S1, S1.2, S1.3 … S18.3)
+Images plein cadre : livrables/still_test12_debut.png, still_test12_25.png, still_test12_60.png, still_test12_fin.png
+Version légère : test12_leger.mp4, gardée en local avec le MP4 source, plus versionnée (livrables/ ne contient que rapport, script, silences, audio, planche et stills).
+
+4. SILENCES ET ÉNERGIE SUR LA PISTE DU MP4
+(-40 dB, ≥ 0,15 s) : 1 silence(s), 1,00 s au total
+(-35 dB, ≥ 0,25 s) : 1 silence(s), 1,00 s au total
+Énergie toutes les 0,5 s : minimum -180 dB, moyenne -17.4 dB,
+maximum -12.5 dB · 1 fenêtre(s) sous -40 dB · 0 fenêtre(s) au-dessus de -1 dB.
+
+
+5. VOIX — FOURNISSEUR ET MESURE
+Voix demandée : fr-homme (gratuite). Fournisseur : Edge TTS de Microsoft,
+voix fr-FR-HenriNeural, par le paquet msedge-tts, sans clé et sans compte.
+Google Traduction reste en secours ; il n'a pas servi ici.
+Aucune voix n'est ralentie à la main : la vitesse globale (1,15) s'applique une
+seule fois, à la lecture.
+Fréquence grave (F0) mesurée sur quatre scènes du MP4 final :
+  scène 1 : médiane 120 Hz · scène 6 : médiane 115 Hz
+  scène 12 : médiane 120 Hz · scène 18 : médiane 124 Hz
+Seuil demandé : moins de 150 Hz pour une voix d'homme. Tenu sur les quatre.
+La vidéo de Sacha (v_mxk9syylh7wy, Google) était à 165-178 Hz.
+
+6. HÉROS ET VOIX ACCORDÉS
+La voix commande le sexe du héros, dans les deux chemins de création :
+  - /api/videos écrit désormais heroSex d'après l'identifiant de la voix
+    (« femme » dans l'identifiant = f, sinon m) ;
+  - l'autopilote le calculait déjà ; il reste prioritaire sur la voix choisie.
+Le moteur 3D lit ce champ, retombe sur la voix puis sur la graine, et n'écrit
+jamais « ? ». Les coiffures sont séparées par sexe (homme : side, buzz, curly,
+messy ; femme : bob, long, bun, ponytail, braids) et le buste masculin est plus
+large (1,04 contre 0,88).
+Valeur de la vidéo de test : heroSex = « m », voiceId = fr-homme.
+
+7. PERSONNAGE-CLÉ DU TITRE
+Le titre et l'accroche parlent d'un fantôme : le moteur 3D crée donc un
+personnage dédié, repéré par les mots mort, morte, fantôme, esprit, revenant,
+spectre, ghost, dead, spirit.
+  - aspect : tout le corps dans une matière blanc-bleuté translucide (opacité
+    0,66) et un halo blanc qui flotte au-dessus de la tête (anneau + lueur) ;
+  - il s'agit de la même instance d'une scène à l'autre, donc on le reconnaît ;
+  - présence garantie dans au moins la moitié des scènes : 18 sur 18 ici (100 %).
+Les gags varient autour de lui : il vend, cache, cède, transforme, installe,
+pose, remplace, bloque, descend, fait flotter, livre, déménage. Aucun « il loue
+X » répété.
+Note : cinq scènes ont été réécrites à la main pour casser la formule « le
+fantôme pâle » (7 scènes) et « sa cravate verte » (5 scènes), sans changer le
+personnage ni son trait. Le contrôle le signalait à juste titre.
+
+8. LIEUX
+Plafond : 2 scènes par décor (avant : ceil(n/3), soit 6 sur 17).
+Résultat mesuré sur ce film de 18 scènes : 15 décors différents.
+  chambre 2 · cuisine 2 · couloir 2 · magasin 2 · marché 1 · bus 1 · parc 1
+  salle de classe 1 · boulangerie 1 · garage 1 · ascenseur 1 · piscine 1
+  grenier 1 · mairie 1 · rue 1.
+Aucun décor au-delà de 2 scènes. Le décor nommé dans le texte garde la priorité
+pour ses deux premières scènes.
+
+9. SOUS-TITRES
+Un seul mot à la fois, comme la référence.
+  - taille : 10 % de la largeur (le tour d'avant : 12,25 %, puis 8,5 % trop petit) ;
+  - centre à 72 % de la hauteur (au lieu de 73,5 %), sous le visage ;
+  - contour noir épais gardé (deux passes), couleur, rebond et réduction des mots
+    longs inchangés ;
+  - ponctuation retirée aux deux bouts, apostrophe gardée.
+
+10. HISTOIRE
+Le plan court est demandé avant les scènes : élément du titre, personnage-clé
+avec son trait visible, accroche, trois escalades avec un verbe différent,
+retournement, chute.
+Contrôle après écriture, puis régénération ciblée (2 essais au maximum) :
+  - mots-clés du sujet : 11 scènes sur 18 (61 %, seuil 60 %) ;
+  - formules de 3 mots ou plus : aucune au-delà de 3 scènes ;
+  - lieux : aucun retour sans fait neuf ;
+  - étiquettes de temps : aucune.
+Verdict : OK. Pendant la génération, le contrôle est passé de 2 défauts à 0 en
+un essai.
+
+11. DURÉE
+Cible 90 s, zone 86 à 94 s. Estimation serveur : 88,4 s ; mesure réelle :
+87,33 s (écart -1,1 s). La borne basse de la zone de travail est passée à
+-3,2 s de la cible, parce que le rendu réel sort 0,8 s plus court que
+l'estimation (mesures des tests 11 et 12).
+
+12. LIMITES DE CE RAPPORT
+Je n'ai pas écouté le son : la voix est jugée par la mesure de fréquence.
+Je n'ai pas regardé le film sur un téléphone : la taille des sous-titres est
+vérifiée sur la planche, pas à l'usage.
+Les preuves sont des images fixes : la position du fantôme dans les plans très
+serrés n'a pas été contrôlée image par image.
+Le MP4 de cette vidéo reste dans data/media/ (il n'est pas versionné).

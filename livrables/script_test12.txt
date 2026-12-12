@@ -1,0 +1,153 @@
+SCRIPT — TEST12
+Sujet : « Chaque nuit, mon fantôme de voisin déplace mes meubles »
+Vidéo : v_mxkbtknq5yy8 · style : roblox · voix : fr-homme · héros : m
+Titre : Mon fantôme pâle déménage mes meubles chaque nuit
+Accroche : Chaque nuit, mon fantôme déplace mes meubles ; je perds mon lit.
+Description : Mon voisin fantôme déménage mes meubles chaque nuit : tu sauverais quoi en premier ?
+Hashtags : #histoirefantastique #storytimefr #fantomevoisin #meubles #fantôme
+
+Chaque scène : narration affichée, texte exactement envoyé à la voix, lieu, objet, action, cadres.
+
+--- Scène 1 — 22 mots — 7,68 s — v_mxkbtknq5yy8_s0.mp3
+narration affichée : Chaque nuit mon fantôme pâle déplace mes meubles et je perds encore mon lit préféré. Au réveil mon oreiller réclame un déménagement.
+texte voix        : Chaque nuit mon fantôme pâle déplace mes meubles et je perds encore mon lit préféré. Au réveil mon oreiller réclame un déménagement.
+texte à l'écran   : MON LIT DISPARAÎT 🛏️ (shock)
+lieu / objet      : Chambre · aucun objet nommé · cadres : wide, track
+objet montré      : 🕯 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 2 — 23 mots — 8,04 s — v_mxkbtknq5yy8_s1.mp3
+narration affichée : Au salon mon voisin fantôme vend mon canapé ; son nœud vert annonce « assise presque neuve ». Je négocie contre deux coussins.
+texte voix        : Au salon mon voisin fantôme vend mon canapé ; son nœud vert annonce « assise presque neuve ». Je négocie contre deux coussins.
+texte à l'écran   : CANAPÉ À VENDRE 🏷️ (think)
+lieu / objet      : Chambre · aucun objet nommé · cadres : wide, guest, two
+objet montré      : 🕯 (dessiné)
+action / humeur   : sit · think
+
+--- Scène 3 — 21 mots — 7,94 s — v_mxkbtknq5yy8_s2.mp3
+narration affichée : Dans la cuisine l'esprit cache mon frigo derrière sept chaises miniatures numérotées. Je réclame du lait au numéro huit, sans ticket.
+texte voix        : Dans la cuisine l'esprit cache mon frigo derrière sept chaises miniatures numérotées. Je réclame du lait au numéro huit sans ticket.
+texte à l'écran   : FILE INTERMINABLE 🪑 (neutral)
+lieu / objet      : Cuisine · 🧾 · cadres : wide, medium
+objet montré      : 🧾 (dessiné)
+action / humeur   : hide · think
+
+--- Scène 4 — 22 mots — 7,08 s — v_mxkbtknq5yy8_s3.mp3
+narration affichée : Sur le palier mon voisin fantôme cède ma table et le nœud vert sert de reçu. Je repars avec une facture pliée.
+texte voix        : Sur le palier mon voisin fantôme cède ma table et le nœud vert sert de reçu. Je repars avec une facture pliée.
+texte à l'écran   : TABLE CÉDÉE 🪙 (happy)
+lieu / objet      : Couloir · 🧾 · cadres : wide, medium
+objet montré      : 🧾 (dessiné)
+action / humeur   : jump · angry
+
+--- Scène 5 — 21 mots — 7,61 s — v_mxkbtknq5yy8_s4.mp3
+narration affichée : Au marché le revenant transforme mon buffet en étal et les poireaux exigent des tiroirs. J'en négocie un contre une botte.
+texte voix        : Au marché le revenant transforme mon buffet en étal et les poireaux exigent des tiroirs. J'en négocie un contre une botte.
+texte à l'écran   : BUFFET AUX POIREAUX 🥬 (neutral)
+lieu / objet      : Marché · 👟 · cadres : wide, insert, top
+objet montré      : 👟 (dessiné)
+action / humeur   : reach · happy
+
+--- Scène 6 — 25 mots — 8,52 s — v_mxkbtknq5yy8_s5.mp3
+narration affichée : Dans le bus le fantôme du dessus installe mes chaises et je reste debout près d'un parapluie éternuant. Le chauffeur lui valide un ticket froissé.
+texte voix        : Dans le bus le fantôme du dessus installe mes chaises et je reste debout près d'un parapluie éternuant. Le chauffeur lui valide un ticket froissé.
+texte à l'écran   : PLACE AUX CHAISES 🚌 (sad)
+lieu / objet      : Bus · ☂️ · cadres : insert, top, medium
+objet montré      : ☂️ (dessiné)
+action / humeur   : dance · sad
+
+--- Scène 7 — 23 mots — 7,92 s — v_mxkbtknq5yy8_s6.mp3
+narration affichée : Au parc mon voisin fantôme pose mon fauteuil près du bac et trois pigeons réclament sa cravate verte. Je leur propose des miettes.
+texte voix        : Au parc mon voisin fantôme pose mon fauteuil près du bac et trois pigeons réclament sa cravate verte. Je leur propose des miettes.
+texte à l'écran   : FAUTEUIL PUBLIC 🕊️ (happy)
+lieu / objet      : Parc · aucun objet nommé · cadres : wide, guest
+objet montré      : ⚽ (dessiné)
+action / humeur   : run · happy
+
+--- Scène 8 — 23 mots — 7,68 s — v_mxkbtknq5yy8_s7.mp3
+narration affichée : À l'école le fantôme du dessus transforme mon bureau en goûter et la maîtresse croque son bouton. Je sauve mon cahier du chocolat.
+texte voix        : À l'école le fantôme du dessus transforme mon bureau en goûter et la maîtresse croque son bouton. Je sauve mon cahier du chocolat.
+texte à l'écran   : GOÛTER DÉLOCALISÉ 🍎 (think)
+lieu / objet      : Salle de classe · 📕 · cadres : wide, medium
+objet montré      : 📕 (dessiné)
+action / humeur   : carry · think
+
+--- Scène 9 — 23 mots — 7,94 s — v_mxkbtknq5yy8_s8.mp3
+narration affichée : Dans la laverie l'esprit remplace les machines par mon lit et une chaussette ronfle dedans. Je lui apporte une couverture et deux chaussettes.
+texte voix        : Dans la laverie l'esprit remplace les machines par mon lit et une chaussette ronfle dedans. Je lui apporte une couverture et deux chaussettes.
+texte à l'écran   : LIT EN LAVAGE 🧦 (neutral)
+lieu / objet      : Couloir · 🧦 · cadres : wide, medium, track
+objet montré      : 🧦 (dessiné)
+action / humeur   : reach · neutral
+
+--- Scène 10 — 22 mots — 7,39 s — v_mxkbtknq5yy8_s9.mp3
+narration affichée : À la boulangerie le revenant pose mon armoire au comptoir et son pain dort dans mes tiroirs. Je commande une baguette debout.
+texte voix        : À la boulangerie le revenant pose mon armoire au comptoir et son pain dort dans mes tiroirs. Je commande une baguette debout.
+texte à l'écran   : PAIN EN RANG 🥖 (angry)
+lieu / objet      : Boulangerie · 🥖 · cadres : wide, medium, two
+objet montré      : 🥖 (dessiné)
+action / humeur   : sleep · angry
+
+--- Scène 11 — 22 mots — 7,70 s — v_mxkbtknq5yy8_s10.mp3
+narration affichée : Dans le couloir je découvre le truc : le fantôme pâle passe mon mobilier sous la porte. Une petite roue dépasse encore.
+texte voix        : Dans le couloir je découvre le truc : le fantôme pâle passe mon mobilier sous la porte. Une petite roue dépasse encore.
+texte à l'écran   : LE CHARIOT SECRET 🛒 (shock)
+lieu / objet      : Magasin · aucun objet nommé · cadres : wide, medium
+objet montré      : 🏷 (dessiné)
+action / humeur   : carry · happy
+
+--- Scène 12 — 20 mots — 7,70 s — v_mxkbtknq5yy8_s11.mp3
+narration affichée : Au garage je bloque la porte et l'esprit renvoie son chariot par la grille d'aération. Mon paillasson devient passager clandestin.
+texte voix        : Au garage je bloque la porte et l'esprit renvoie son chariot par la grille d'aération. Mon paillasson devient passager clandestin.
+texte à l'écran   : MAUVAISE ENTRÉE 🪑 (think)
+lieu / objet      : Garage · aucun objet nommé · cadres : wide, medium
+objet montré      : 🔧 (dessiné)
+action / humeur   : carry · angry
+
+--- Scène 13 — 22 mots — 8,28 s — v_mxkbtknq5yy8_s12.mp3
+narration affichée : Dans l'ascenseur mon voisin fantôme descend ma commode et son fil vert compte les boutons. Je choisis l'étage du dessus, sans ascenseur.
+texte voix        : Dans l'ascenseur mon voisin fantôme descend ma commode et son fil vert compte les boutons. Je choisis l'étage du dessus sans ascenseur.
+texte à l'écran   : DESCENTE MEUBLÉE 🛗 (neutral)
+lieu / objet      : Ascenseur · aucun objet nommé · cadres : wide, guest, track
+objet montré      : 🎒 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 14 — 21 mots — 7,46 s — v_mxkbtknq5yy8_s13.mp3
+narration affichée : À la piscine le revenant fait flotter mon tapis et son tiroir sert de bouée au maître-nageur. Je récupère mes chaussons.
+texte voix        : À la piscine le revenant fait flotter mon tapis et son tiroir sert de bouée au maître-nageur. Je récupère mes chaussons.
+texte à l'écran   : TAPIS À LA DÉRIVE 🏊 (happy)
+lieu / objet      : Piscine · aucun objet nommé · cadres : wide, track, two
+objet montré      : 🥽 (dessiné)
+action / humeur   : jump · think
+
+--- Scène 15 — 23 mots — 7,75 s — v_mxkbtknq5yy8_s14.mp3
+narration affichée : Dans le grenier je cache ma lampe et le fantôme du dessus repart avec la casserole qui l'abritait. Je garde une allumette prudente.
+texte voix        : Dans le grenier je cache ma lampe et le fantôme du dessus repart avec la casserole qui l'abritait. Je garde une allumette prudente.
+texte à l'écran   : LUMIÈRE VOLÉE 💡 (sad)
+lieu / objet      : Grenier · aucun objet nommé · cadres : wide, medium
+objet montré      : 🧳 (dessiné)
+action / humeur   : hide · think
+
+--- Scène 16 — 20 mots — 6,70 s — v_mxkbtknq5yy8_s15.mp3
+narration affichée : À la mairie je demande une porte et l'esprit livre la sienne montée à l'envers. La poignée ouvre le mur.
+texte voix        : À la mairie je demande une porte et l'esprit livre la sienne montée à l'envers. La poignée ouvre le mur.
+texte à l'écran   : PORTE DE TRAVERS 🚪 (angry)
+lieu / objet      : Mairie · aucun objet nommé · cadres : wide, medium
+objet montré      : 📜 (dessiné)
+action / humeur   : carry · angry
+
+--- Scène 17 — 24 mots — 7,49 s — v_mxkbtknq5yy8_s16.mp3
+narration affichée : Dans ma chambre je garde enfin mon lit et mon voisin fantôme emporte ses pieds dans un panier. Je dors sur des briques tièdes.
+texte voix        : Dans ma chambre je garde enfin mon lit et mon voisin fantôme emporte ses pieds dans un panier. Je dors sur des briques tièdes.
+texte à l'écran   : LIT PRESQUE ENTIER 🛏️ (think)
+lieu / objet      : Cuisine · aucun objet nommé · cadres : wide, guest, track
+objet montré      : 🥄 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 18 — 19 mots — 6,77 s — v_mxkbtknq5yy8_s17.mp3
+narration affichée : Cette nuit le revenant déménage encore mon lit et son nœud reste accroché. Je garde le matelas en otage.
+texte voix        : Cette nuit le revenant déménage encore mon lit et son nœud reste accroché. Je garde le matelas en otage.
+texte à l'écran   : CRAVATE VERTE 👔 (neutral)
+lieu / objet      : Rue · aucun objet nommé · cadres : aerial, wide, two
+objet montré      : 🔑 (dessiné)
+action / humeur   : carry · sad
