@@ -4945,8 +4945,10 @@ export function createStage3D(W, H, style, video, timeline) {
       if (wantGhost) {
         const g = ghostFor();
         const side = role ? 1 : -1;
-        const gx = (role ? 2.2 : 1.9) * side * dir + place.x;
-        const gz = role ? -0.5 : -0.35;
+        // Devant le héros et plus large : dans les plans serrés, un fantôme
+        // placé derrière lui disparaissait complètement (vu au test 13).
+        const gx = (role ? 2.6 : 2.3) * side * dir + place.x;
+        const gz = role ? 0.35 : 0.55;
         g.root.position.set(gx, 0.12 + Math.sin(t * 1.7) * 0.05, gz + place.z);
         g.root.rotation.y = Math.atan2(heroX + place.x - gx, 0.6);
         g.root.visible = true;

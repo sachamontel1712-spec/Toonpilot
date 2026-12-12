@@ -242,6 +242,8 @@ Style visuel : "${style.name}". Ton : ${style.tone}.
 Sujet : "${topic}".
 ${houseRules(lang)}
 Le plan tient sur un élément concret du titre (l'objet, la règle ou le personnage qui le porte) et le garde du début à la fin. ${sceneCount} scènes seront écrites ensuite, une par étape du plan.
+Le SUJET est imposé : garde son intrigue exacte. N'invente pas un autre angle (un loyer, une porte, un règlement, un voisin qui réclame de l'argent) et ne remplace pas le personnage du sujet par un autre. Si le sujet donne une durée (« pendant 24 h »), c'est la fenêtre de l'histoire : dis ce qui se passe dans cette durée.
+Si le sujet décrit un revenant qui revient pour 24 h, l'histoire montre : qui revient (un habitant du quartier, pas forcément mon voisin), ce qu'il fait pendant ces 24 h, et comment le quartier réagit (boulanger, voisine, mairie, enfants). Ce n'est pas une histoire de vol d'affaires personnelles : le héros observe le revenant, il ne compte pas ce qu'il perd.
 - element : l'élément du titre, en 2 à 4 mots.
 - personnage : le héros et le personnage-clé du titre (celui qui porte le sujet : un mort, un fantôme, un voisin, une machine…), en 3 mots maximum, suivi du trait visible qui le rend reconnaissable d'une scène à l'autre (couleur pâle, halo blanc, vêtement, objet tenu).
 - accroche : la règle absurde et sa conséquence, 12 mots maximum.
@@ -271,6 +273,8 @@ export function buildOneShotPrompt(
 Style visuel : "${style.name}" — ${style.tagline}. Ton : ${style.tone}.
 ${houseRules(lang)}
 Sujet : "${topic}".
+Le sujet est imposé : toute l'histoire reste sur CE sujet. Interdit de le remplacer par un autre angle (un loyer, une porte, un règlement, une amende) ou par un autre personnage. Si le sujet donne une durée (« pendant 24 h »), chaque scène montre ce qui arrive dans cette durée.
+Si le sujet parle d'un revenant de 24 h : montre qui revient (un habitant du quartier), ce qu'il fait dans ces 24 h, et la réaction des voisins. Pas un vol d'affaires du héros.
 Objectif de durée : ${targetSeconds} secondes (plus d'une minute pour être monétisable), environ ${totalWords} mots de narration.
 ${serie ? serieBlock(serie) + "\n" : ""}${
     plan

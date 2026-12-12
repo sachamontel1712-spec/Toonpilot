@@ -1,0 +1,146 @@
+RAPPORT — TEST13 : doubles, cadres et lieux
+Date : 2026-12-12
+Sujet demandé : « Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts. »
+Vidéo : v_mxkcl3bpyuxm · style : roblox (blocs) · voix : fr-homme
+Héros choisi avec la voix : sexe « m » (video.heroSex, lu par le moteur 3D)
+statut : ready
+Titre écrit par l'IA : « Retour mensuel : le mort du quartier »
+Accroche : Chaque mois, un mort revient vingt-quatre heures et monopolise le quartier.
+
+1. DURÉE
+Cible 90 s, tolerance ±4,5 % = 86 à 94 s, carte de fin comprise (STYLE.md §13).
+Journal des essais :
+  - essai 1 · départ · 327 mots · voix 109.5 s · vidéo 69.4 s · écartée, version la plus proche gardée
+  - essai 2 · rallonge · 352 mots · voix 116.1 s · vidéo 75.2 s · gardée
+  - essai 3 · rallonge · 411 mots · voix 149.1 s · vidéo 103.9 s · gardée
+  - essai 4 · raccourci · 351 mots · voix 136.2 s · vidéo 92.7 s · gardée
+  - essai 5 · raccourci sans effet · 351 mots · voix 136.2 s · vidéo 92.7 s · écartée, version la plus proche gardée
+
+Durée réelle du MP4 : 87,99 s (87987 ms)
+Écart à la cible : -2,01 s (-2,2 %)
+Dans la tolérance : OUI
+Le contrôle de durée attendait 102,4 s (formule Edge : 2,1 s de blanc rogné par scène, mesuré au test 11 ; Google reste à 1,3 s).
+Écart de l'estimation à la mesure réelle : 14,4 s.
+
+2. SCÈNES, LIEU, OBJET, ACTION, EXPRESSION
+Lieu lu dans le texte de la scène (sceneSet), objet lu dans le texte (sceneProp),
+action (sceneAction, ou « reach » quand un objet nommé n'a pas de verbe),
+humeur (mots de la scène, sinon rotation). Vérifié en appelant le moteur 3D sur huit
+instants de chaque scène.
+
+| scène | mots | MP3 (s) | lieu choisi | objet nommé | dessiné | action | humeur | déplacement | cadres vus |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 25 | 10,01 | Bureau de poste | 🧾 | oui | reach | happy | 4,00 | medium guest |
+| 2 | 24 | 9,72 | Boulangerie | 🥖 | oui | look | think | 3,07 | wide medium |
+| 3 | 24 | 9,91 | Boulangerie | 🥖 | oui | fall | neutral | 3,28 | wide medium track |
+| 4 | 24 | 9,72 | Restaurant | 🥖 | oui | jump | angry | 0,63 | wide medium track |
+| 5 | 28 | 10,92 | Bus | 🪧 | oui | reach | happy | 2,10 | insert top two |
+| 6 | 27 | 9,26 | Marché | 🏷 (emoji de scène) | oui | jump | sad | 1,93 | aerial guest |
+| 7 | 26 | 9,84 | Parc | 👟 | oui | walk | happy | 1,69 | wide insert top |
+| 8 | 27 | 9,50 | Rue | 📕 | oui | carry | think | 1,30 | wide insert top |
+| 9 | 27 | 9,36 | Mairie | 🧾 | oui | reach | neutral | 2,87 | wide medium |
+| 10 | 27 | 10,13 | Cuisine | 🥄 (emoji de scène) | oui | carry | angry | 2,07 | wide medium |
+| 11 | 26 | 9,77 | Restaurant | 🥄 (emoji de scène) | oui | walk | happy | 0,45 | wide medium track |
+| 12 | 28 | 9,89 | Chambre | 🧾 | oui | jump | sad | 3,72 | wide medium insert |
+| 13 | 26 | 9,58 | Magasin | 🎒 | oui | reach | happy | 2,50 | wide track two |
+| 14 | 26 | 9,65 | Musée | 🧾 | oui | dance | think | 3,69 | wide medium |
+| 15 | 29 | 10,15 | Rue | 🧾 | oui | walk | neutral | 1,30 | aerial insert two |
+| total | 394 | 147,41 | 15 scènes | | 15/12 | | 5 humeurs | |
+
+Durée totale des MP3 : 147,41 s pour 394 mots (2,67 mots/s).
+Mots par scène : 26,3 (cible ~20 ; le prompt demande 21 à 23, le modèle écrit ~77 % de la demande).
+Durée de la vidéo : 87,99 s, carte de fin à 86,39 s.
+Décors différents : 12 — Bureau de poste, Boulangerie, Restaurant, Bus, Marché, Parc, Rue, Mairie, Cuisine, Chambre, Magasin, Musée.
+Même décor d'affilée au maximum : 2 scène(s).
+Objets nommés : 12 scène(s) · objet réellement dessiné : 15 scène(s).
+Scènes avec une action tirée du texte : 15/15 · actions : reach, look, fall, jump, walk, carry, dance.
+Humeurs du héros : 5 différentes — happy, think, neutral, angry, sad.
+Cadres différents vus : 8 — medium, guest, wide, track, insert, top, two, aerial.
+Même cadre d'affilée au maximum : 1 plan(s) (règle : jamais 3).
+Plans au total : 39 sur 15 scènes.
+Héros en déplacement (x varie de 0,5 unité ou plus entre 3 instants) : 14/15 scènes · déplacement moyen 2,31 unités.
+
+3. FICHIERS
+Vidéo : data/media/v_mxkcl3bpyuxm.mp4 — 84.7 Mo
+Silences : livrables/silences_test13.txt
+Énergie audio : livrables/audio_test13.txt
+Script : livrables/script_test13.txt
+Planche : livrables/planche_test13.png (45 cases, trois instants par scène : S1, S1.2, S1.3 … S15.3)
+Images plein cadre : livrables/still_test13_debut.png, still_test13_25.png, still_test13_60.png, still_test13_fin.png
+Version légère : test13_leger.mp4, gardée en local avec le MP4 source, plus versionnée (livrables/ ne contient que rapport, script, silences, audio, planche et stills).
+
+4. SILENCES ET ÉNERGIE SUR LA PISTE DU MP4
+(-40 dB, ≥ 0,15 s) : 1 silence(s), 1,01 s au total
+(-35 dB, ≥ 0,25 s) : 1 silence(s), 1,01 s au total
+Énergie toutes les 0,5 s : minimum -180 dB, moyenne -17.5 dB,
+maximum -12.5 dB · 1 fenêtre(s) sous -40 dB · 0 fenêtre(s) au-dessus de -1 dB.
+
+
+5. SUJET EXACT DEMANDÉ ET TITRE PRODUIT
+Sujet donné à l'app, mot pour mot :
+  « Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts. »
+Titre écrit par l'IA : « Retour mensuel : le mort du quartier »
+Accroche : « Chaque mois, un mort revient vingt-quatre heures et monopolise le quartier. »
+Ce que raconte le script, scène par scène : le mort revient à la boulangerie avec des
+pains funéraires, le quartier réclame des miettes ; il bloque le bus avec sa pancarte
+« arrêt éternel » ; au marché il réclame des navets ; à la fontaine les enfants lui
+demandent des autographes ; à la mairie la minuterie de 24 h est cachée sous sa
+statue ; au café il commande un chocolat pour 24 h ; à l'épicerie il paie en bonbons ;
+devant la statue la cloche sonne et il disparaît, puis le mois suivant il revient.
+Aucun loyer, aucune porte, aucun vol d'affaires : l'angle du sujet est tenu.
+Contrôle d'histoire rejoué : 15 scènes sur 15 reprennent un mot du sujet (100 %),
+aucune formule de 3 mots au-delà de 3 scènes, aucun lieu qui revient à vide,
+la durée de 24 h est rappelée dans 4 scènes. Verdict : OK.
+Pendant la génération, le contrôle est passé de 2 défauts à 0 en deux essais.
+
+6. VOIX — FOURNISSEUR ET MESURE
+Voix demandée : fr-homme (gratuite). Fournisseur : Edge TTS de Microsoft, voix
+fr-FR-HenriNeural, paquet msedge-tts, sans clé et sans compte. Google reste en
+secours et n'a pas servi.
+Fréquence grave (F0) sur quatre scènes du MP4 final :
+  scène 1 : médiane 125 Hz · scène 5 : médiane 127 Hz
+  scène 10 : médiane 130 Hz · scène 15 : médiane 123 Hz
+Seuil demandé : moins de 150 Hz. Tenu sur les quatre scènes.
+
+7. HÉROS ET VOIX
+heroSex = « m » pour cette vidéo (voiceId fr-homme), écrit par le serveur d'après
+la voix. Le moteur 3D ne reçoit jamais de sexe indéfini : il lit ce champ, puis la
+voix, puis la graine. Le buste masculin est plus large (1,04 contre 0,88) et les
+coiffures sont séparées par sexe.
+
+8. LE REVENANT DANS L'IMAGE
+Le titre parle d'un mort : le moteur crée un personnage dédié, en matière
+blanc-bleuté translucide (opacité 0,66), avec un halo blanc au-dessus de la tête.
+Il est présent dans 14 scènes sur 15 (93 %, seuil demandé : la moitié) et il est
+visible sur la planche dans la grande majorité des cases. Après le premier rendu,
+il passait derrière le héros dans les plans serrés : sa position a été avancée vers
+la caméra et écartée, puis le film a été rendu de nouveau.
+Les gags tournent autour de lui et changent : pains funéraires, arrêt éternel,
+navets, autographes, minuterie, chocolat de 24 h, monnaie en bonbons, disparition.
+
+9. SOUS-TITRES ET DÉCORS
+Sous-titres : un mot à la fois, 10 % de la largeur, centre à 72 % de la hauteur,
+contour noir épais à deux passes, ponctuation retirée, apostrophe gardée.
+Décors : 12 décors différents sur 15 scènes, jamais plus de 2 scènes par décor
+(boulangerie 2, restaurant 2, rue 2, le reste 1).
+
+10. DURÉE
+Cible 90 s, zone 86 à 94 s. Première version : 78,47 s, trop courte, parce que le
+rendu rogne beaucoup de blanc dans l'audio Edge et que l'estimation ne le voyait
+pas. Le script a été rallongé à partir de la durée RÉELLE (351 → 394 mots), puis
+rendu de nouveau : 87,99 s, soit 394 mots et 147,41 s de voix avant rognage.
+Journal des essais automatiques de la création : 5 essais, de 69,4 s à 103,9 s,
+la version la plus proche gardée.
+Une seule pose de 1,01 s (la carte de fin), aucune saturation.
+
+11. MP4
+Aucun MP4 n'est versionné : `git ls-files` ne renvoie aucun fichier .mp4.
+Le fichier livrables/sacha_derniere_video_leger.mp4 est resté sur le disque mais
+il est sorti de l'index (git rm --cached), sans réécriture d'historique.
+Le MP4 de ce test reste dans data/media/.
+
+12. LIMITES
+Je n'ai pas écouté le son : la voix est jugée par la mesure de fréquence.
+Je n'ai pas regardé le film sur un téléphone.
+La présence du revenant est vérifiée sur la narration et sur les images fixes de
+la planche, pas image par image.

@@ -53,7 +53,7 @@ const STOP = new Set(
     "je tu il elle on nous vous ils elles me te se lui leur mon ma mes ton ta tes son sa ses " +
     "ce cet cette ces dans sur sous avec sans pour par vers chez est sont etait etre avoir ai as " +
     "plus moins tres trop encore deja tout tous toute toutes meme aussi comme si ne pas " +
-    "sept huit six cinq quatre trois deux dix vingt cent moi toi chaque cette vers tous"
+    "sept huit six cinq quatre trois deux dix vingt cent moi toi chaque cette vers tous pendant quelqu quelque"
   ).split(/\s+/),
 );
 
@@ -63,6 +63,25 @@ const words = (text: string): string[] =>
     .filter(Boolean);
 
 const content = (text: string): string[] => words(text).filter((w) => w.length > 3 && !STOP.has(w));
+
+/**
+ * Radical d'un mot : « morts », « morte » et « mort » doivent compter ensemble,
+ * sinon un texte qui parle du mort est vu comme hors sujet du mot « morts ».
+ */
+function stem(word: string): string {
+  // quatre lettres suffisent : « mort », « morts », « morte » partagent « mort » ;
+  // « quartier » et « quartiers » partagent « quar ».
+  return word.length > 4 ? word.slice(0, 4) : word;
+}
+
+/** Une phrase contient-elle un des mots-clés, à la flexion près ? */
+function hasKey(hay: string, keys: string[]): boolean {
+  const words = hay.split(" ");
+  return keys.some((k) => {
+    const s = stem(k);
+    return words.some((w) => w.startsWith(s));
+  });
+}
 
 /** Mots-clés du sujet et du plan : ce qui doit rester présent d'une scène à l'autre. */
 export function storyKeywords(topic: string, plan?: StoryPlan | null): string[] {
@@ -133,7 +152,7 @@ export function checkStory(script: { title?: string; scenes: Scene[] }, topic: s
   // 1. Le sujet reste présent.
   const keys = storyKeywords(topic, plan);
   const hay = scenes.map((s) => norm(s.narration || ""));
-  const withKey = hay.filter((h) => keys.some((k) => h.includes(k))).length;
+  const withKey = hay.filter((h) => hasKey(h, keys)).length;
   const ratio = total ? withKey / total : 0;
   if (total >= 6 && ratio < 0.6) {
     issues.push(
@@ -142,12 +161,40 @@ export function checkStory(script: { title?: string; scenes: Scene[] }, topic: s
     );
   }
 
+  // 1 ter. LE SUJET IMPOSÉ, mot pour mot. Le plan peut proposer des mots-clés,
+  // mais il ne doit pas remplacer le sujet : on mesure aussi la part de scènes
+  // qui reprennent un mot du sujet lui-même. Sans cette règle, le modèle
+  // glissait d'un sujet (« chacun revient des morts 24 h ») vers un autre
+  // (« il me vole mes affaires ») et le contrôle validait son propre détour.
+  const topicKeys = storyKeywords(topic, null);
+  if (total >= 6 && topicKeys.length >= 2) {
+    const topicScenes = hay.filter((h) => hasKey(h, topicKeys)).length;
+    if (topicScenes / total < 0.6) {
+      issues.push(
+        `Le sujet imposé n'est plus dans le texte : ${topicScenes} scènes sur ${total} reprennent un mot du sujet ` +
+          `(${topicKeys.slice(0, 6).join(", ")}). Reprends ces mots dans au moins 60 % des scènes.`,
+      );
+    }
+  }
+
+  // 1 quater. Une durée écrite dans le sujet (« 24 h ») est la fenêtre de
+  // l'histoire : elle doit revenir, sinon le spectateur oublie la règle.
+  if (/\b(24|vingt[- ]quatre)\s*(h\b|heures)/i.test(String(topic || ""))) {
+    const durScenes = hay.filter((h) => /(\b24\b|vingt[- ]quatre)/.test(h) && /heure/.test(h)).length;
+    if (durScenes < 3) {
+      issues.push(
+        `Le sujet donne une durée (24 h) et seulement ${durScenes} scènes la rappellent. ` +
+          `Montre au moins trois scènes dans cette fenêtre de vingt-quatre heures.`,
+      );
+    }
+  }
+
   // 1 bis. Le personnage-clé du titre reste à l'écran : la moitié des scènes
   // au moins doit le nommer, sinon l'histoire parle d'autre chose.
   if (plan?.personnage) {
     const who = words(plan.personnage).filter((w) => w.length > 3 && !STOP.has(w));
     if (who.length) {
-      const seen = hay.filter((h) => who.some((w) => h.includes(w))).length;
+      const seen = hay.filter((h) => hasKey(h, who)).length;
       if (total >= 6 && seen / total < 0.5) {
         issues.push(
           `Le personnage-clé « ${plan.personnage} » n'apparaît que dans ${seen} scènes sur ${total}. ` +

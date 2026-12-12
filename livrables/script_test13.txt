@@ -1,0 +1,129 @@
+SCRIPT — TEST13
+Sujet : « Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts. »
+Vidéo : v_mxkcl3bpyuxm · style : roblox · voix : fr-homme · héros : m
+Titre : Retour mensuel : le mort du quartier
+Accroche : Chaque mois, un mort revient vingt-quatre heures et monopolise le quartier.
+Description : Chaque mois, le mort revient dans le quartier : comment survivre à sa visite ?
+Hashtags : #storytimeabsurde #animationverticale #gagvisuel #revenant #mort
+
+Chaque scène : narration affichée, texte exactement envoyé à la voix, lieu, objet, action, cadres.
+
+--- Scène 1 — 25 mots — 10,01 s — v_mxkcl3bpyuxm_s0.mp3
+narration affichée : Chaque mois le mort revient vingt-quatre heures et monopolise mon quartier. Je rate le facteur et ses factures. Sa sonnette reste coincée sous une pièce.
+texte voix        : Chaque mois le mort revient vingt-quatre heures et monopolise mon quartier. Je rate le facteur et ses factures. Sa sonnette reste coincée sous une pièce.
+texte à l'écran   : RETOUR MENSUEL 💀 (shock)
+lieu / objet      : Bureau de poste · 🧾 · cadres : medium, guest
+objet montré      : 🧾 (dessiné)
+action / humeur   : reach · happy
+
+--- Scène 2 — 24 mots — 9,72 s — v_mxkcl3bpyuxm_s1.mp3
+narration affichée : Ce mois-là à la boulangerie le mort vend ses pains funéraires. Le quartier réclame des miettes gratuites. J’hérite d’un ticket froissé pour deux baguettes.
+texte voix        : Ce mois-là à la boulangerie le mort vend ses pains funéraires. Le quartier réclame des miettes gratuites. J’hérite d’un ticket froissé pour deux baguettes.
+texte à l'écran   : PREMIER RETOUR 🥖 (neutral)
+lieu / objet      : Boulangerie · 🥖 · cadres : wide, medium
+objet montré      : 🥖 (dessiné)
+action / humeur   : look · think
+
+--- Scène 3 — 24 mots — 9,91 s — v_mxkcl3bpyuxm_s2.mp3
+narration affichée : Au retour son bonnet vert dépasse du comptoir. Mon voisin reçoit une miche carrée étiquetée pour le quartier. L’adresse indique la tombe numéro douze.
+texte voix        : Au retour son bonnet vert dépasse du comptoir. Mon voisin reçoit une miche carrée étiquetée pour le quartier. L’adresse indique la tombe numéro douze.
+texte à l'écran   : PAIN CARRÉ 🏷️ (think)
+lieu / objet      : Boulangerie · 🥖 · cadres : wide, medium, track
+objet montré      : 🥖 (dessiné)
+action / humeur   : fall · neutral
+
+--- Scène 4 — 24 mots — 9,72 s — v_mxkcl3bpyuxm_s3.mp3
+narration affichée : Je commande un croissant mais le mort me tend une tranche noire. Le quartier applaudit à mon anniversaire surprise. J’avale ma bougie sans assiette.
+texte voix        : Je commande un croissant mais le mort me tend une tranche noire. Le quartier applaudit à mon anniversaire surprise. J’avale ma bougie sans assiette.
+texte à l'écran   : CROISSANT NOIR 🥐 (happy)
+lieu / objet      : Restaurant · 🥖 · cadres : wide, medium, track
+objet montré      : 🥖 (dessiné)
+action / humeur   : jump · angry
+
+--- Scène 5 — 28 mots — 10,92 s — v_mxkcl3bpyuxm_s4.mp3
+narration affichée : Sur la place sa pancarte « arrêt éternel » bloque le bus. Je reste coincé avec le mort et douze sacs. Le chauffeur facture l’attente au tarif funéraire.
+texte voix        : Sur la place sa pancarte « arrêt éternel » bloque le bus. Je reste coincé avec le mort et douze sacs. Le chauffeur facture l’attente au tarif funéraire.
+texte à l'écran   : BUS BLOQUÉ 🚌 (angry)
+lieu / objet      : Bus · 🪧 · cadres : insert, top, two
+objet montré      : 🪧 (dessiné)
+action / humeur   : reach · happy
+
+--- Scène 6 — 27 mots — 9,26 s — v_mxkcl3bpyuxm_s5.mp3
+narration affichée : Au marché le mort réclame des navets pour son arrêt. Mon voisin en reçoit un noué d’un ruban rose. Il remercie le mort avec un panier vide.
+texte voix        : Au marché le mort réclame des navets pour son arrêt. Mon voisin en reçoit un noué d’un ruban rose. Il remercie le mort avec un panier vide.
+texte à l'écran   : NAVETS DÉCORÉS 🥬 (think)
+lieu / objet      : Marché · aucun objet nommé · cadres : aerial, guest
+objet montré      : 🏷 (dessiné)
+action / humeur   : jump · sad
+
+--- Scène 7 — 26 mots — 9,84 s — v_mxkcl3bpyuxm_s6.mp3
+narration affichée : À la fontaine le mort vole la vedette aux enfants. Je patiente derrière ceux qui réclament des autographes sur leurs gourdes. L’encre coule partout jusqu’aux lacets.
+texte voix        : À la fontaine le mort vole la vedette aux enfants. Je patiente derrière ceux qui réclament des autographes sur leurs gourdes. L’encre coule partout jusqu’aux lacets.
+texte à l'écran   : FILE D’AUTOGRAPHES ✍️ (shock)
+lieu / objet      : Parc · 👟 · cadres : wide, insert, top
+objet montré      : 👟 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 8 — 27 mots — 9,50 s — v_mxkcl3bpyuxm_s7.mp3
+narration affichée : Un garçon tend son cahier au mort mais reçoit son bonnet vert signé. La page reste blanche sauf une tache ronde. Je demande un paraphe au feutre.
+texte voix        : Un garçon tend son cahier au mort mais reçoit son bonnet vert signé. La page reste blanche sauf une tache ronde. Je demande un paraphe au feutre.
+texte à l'écran   : BONNET SIGNÉ 💧 (sad)
+lieu / objet      : Rue · 📕 · cadres : wide, insert, top
+objet montré      : 📕 (dessiné)
+action / humeur   : carry · think
+
+--- Scène 9 — 27 mots — 9,36 s — v_mxkcl3bpyuxm_s8.mp3
+narration affichée : À la mairie je trouve une minuterie sous la statue du mort. Elle sonne après vingt-quatre heures comme un vélo rouillé. Je note l’adresse sur mon ticket.
+texte voix        : À la mairie je trouve une minuterie sous la statue du mort. Elle sonne après vingt-quatre heures comme un vélo rouillé. Je note l’adresse sur mon ticket.
+texte à l'écran   : MINUTERIE CACHÉE 🔔 (think)
+lieu / objet      : Mairie · 🧾 · cadres : wide, medium
+objet montré      : 🧾 (dessiné)
+action / humeur   : reach · neutral
+
+--- Scène 10 — 27 mots — 10,13 s — v_mxkcl3bpyuxm_s9.mp3
+narration affichée : Le mois suivant le mort revient pâle et coiffé de vert. La minuterie reprend son compte à rebours. Mon réveil proteste aussi avec une sonnerie de casserole.
+texte voix        : Le mois suivant le mort revient pâle et coiffé de vert. La minuterie reprend son compte à rebours. Mon réveil proteste aussi avec une sonnerie de casserole.
+texte à l'écran   : MOIS SUIVANT ⏲️ (neutral)
+lieu / objet      : Cuisine · aucun objet nommé · cadres : wide, medium
+objet montré      : 🥄 (dessiné)
+action / humeur   : carry · angry
+
+--- Scène 11 — 26 mots — 9,77 s — v_mxkcl3bpyuxm_s10.mp3
+narration affichée : Au café le mort commande un chocolat chaud pour vingt-quatre heures. La serveuse apporte une paille noire en forme de cercueil. Je prends un biscuit emballé.
+texte voix        : Au café le mort commande un chocolat chaud pour vingt-quatre heures. La serveuse apporte une paille noire en forme de cercueil. Je prends un biscuit emballé.
+texte à l'écran   : CHOCOLAT CHAUD ☕ (happy)
+lieu / objet      : Restaurant · aucun objet nommé · cadres : wide, medium, track
+objet montré      : 🥄 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 12 — 28 mots — 9,89 s — v_mxkcl3bpyuxm_s11.mp3
+narration affichée : Au salon le bonnet vert du mort reste intact. Je sors avec une mèche dans mon écharpe et une facture salée. Le peigne réclame des intérêts en pièces.
+texte voix        : Au salon le bonnet vert du mort reste intact. Je sors avec une mèche dans mon écharpe et une facture salée. Le peigne réclame des intérêts en pièces.
+texte à l'écran   : BONNET INTACT 💇 (sad)
+lieu / objet      : Chambre · 🧾 · cadres : wide, medium, insert
+objet montré      : 🧾 (dessiné)
+action / humeur   : jump · sad
+
+--- Scène 13 — 26 mots — 9,58 s — v_mxkcl3bpyuxm_s12.mp3
+narration affichée : À l’épicerie le mort prend des biscuits pour la clochette. Le caissier rend sa monnaie en bonbons dorés. Je choisis la réglisse pour payer le sac.
+texte voix        : À l’épicerie le mort prend des biscuits pour la clochette. Le caissier rend sa monnaie en bonbons dorés. Je choisis la réglisse pour payer le sac.
+texte à l'écran   : MONNAIE SUCRÉE 🍬 (neutral)
+lieu / objet      : Magasin · 🎒 · cadres : wide, track, two
+objet montré      : 🎒 (dessiné)
+action / humeur   : reach · happy
+
+--- Scène 14 — 26 mots — 9,65 s — v_mxkcl3bpyuxm_s13.mp3
+narration affichée : Devant la statue la clochette sonne et le mort disparaît. Mon voisin garde son bonnet signé comme un reçu. Je vérifie la date sur mon calendrier.
+texte voix        : Devant la statue la clochette sonne et le mort disparaît. Mon voisin garde son bonnet signé comme un reçu. Je vérifie la date sur mon calendrier.
+texte à l'écran   : VINGT-QUATRE HEURES 🔔 (think)
+lieu / objet      : Musée · 🧾 · cadres : wide, medium
+objet montré      : 🧾 (dessiné)
+action / humeur   : dance · think
+
+--- Scène 15 — 29 mots — 10,15 s — v_mxkcl3bpyuxm_s14.mp3
+narration affichée : Le mort repart mais mon quartier garde sa file éternelle. Je fais la queue au cas où il revient avec des biscuits. J’apporte mon sachet et mon ticket froissé.
+texte voix        : Le mort repart mais mon quartier garde sa file éternelle. Je fais la queue au cas où il revient avec des biscuits. J’apporte mon sachet et mon ticket froissé.
+texte à l'écran   : FILE ÉTERNELLE 💀 (happy)
+lieu / objet      : Rue · 🧾 · cadres : aerial, insert, two
+objet montré      : 🧾 (dessiné)
+action / humeur   : walk · neutral
