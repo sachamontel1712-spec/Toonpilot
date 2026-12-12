@@ -1,0 +1,97 @@
+VÉRIFICATION DU MP4 ET DES COUPES — 13 décembre, sans appel au modèle
+
+1. 35 OU 14 IMAGES ?
+   Les deux chiffres sont justes, mais ils ne mesurent pas la même chose.
+   - 35 : images où le garde-fou avait déplacé la caméra, mesurées AVANT les
+     corrections, sur le code d'hier soir (fichier de mesure cam1).
+   - 14 : les mêmes comptes refaits sur le code corrigé (fichier cam5).
+   Entre les deux, trois passes :
+     35 → 27  après la correction du cadre qui clignotait (la règle « jamais
+              trois cadres identiques » jugeait à chaque image : une image sur
+              deux changeait de caméra, donc une image sur deux était comptée).
+     27 → 18  le décalage du garde-fou n'est plus appliqué d'un coup (0,35/image).
+     18 → 14  le décalage est encore plus doux (0,20/image).
+   Les 21 images qui ont disparu n'étaient donc pas des obstacles : elles
+   venaient du clignotement lui-même. Les 14 restantes sont de vrais objets du
+   décor devant le héros, traités par un glissement de caméra.
+   Mesure, pas image : ces chiffres viennent des fichiers cam1/cam5 du dossier
+   temporaire, pas d'une lecture du MP4.
+
+2. CE QUE J'AI VU SUR LES IMAGES DU MP4 FINAL
+   Méthode : images extraites du fichier lui-même (élément <video> dans Chrome,
+   dessin sur un canevas, pas de rendu 3D), puis lecture à l'œil.
+   Dossier : livrables/mp4_frames/ (58 fichiers)
+     i01017 i01027 i01037 i01107 i01117 i01127 … : 5 images par instant demandé,
+     planche0 à planche6 : parcours complet à 2 images par seconde
+     (0,5 s par vignette, 30 vignettes par planche).
+   Chemins des images autour des instants :
+     10,27 s : i01017.png i01027.png i01037.png — même cadrage, léger
+               glissement ; une planche sombre (ardoise du marché) devant la
+               poitrine, le visage reste net. Aucun saut.
+     11,17 s : i01097.png i01107.png i01117.png i01127.png i01137.png —
+               même cadrage, aucun saut.
+     16,07 s : i01587.png i01597.png i01607.png i01617.png i01627.png —
+               bus, deux barres blanches devant le corps, visage net.
+     18,47 s : i01827.png i01837.png i01847.png i01857.png i01867.png —
+               même cadrage, léger glissement, aucun saut.
+     52,13 s : i05193.png i05203.png i05213.png i05223.png i05233.png —
+               même cadrage, aucun saut.
+     53,10 s : i05290.png i05300.png i05310.png i05320.png i05330.png —
+               le décor ne bouge pas d'un coup ; le revenant apparaît à droite
+               au changement de réplique (« avoue »), il ne traverse rien.
+     55,93 s : voir le point 3.
+     56,37 s : i05617.png i05627.png i05637.png i05647.png i05657.png —
+               même cadrage qu'à 56,03, aucun saut.
+     68,30 s : i06810.png i06820.png i06830.png i06840.png i06850.png —
+               bus, barres blanches devant le corps, visage net.
+     72,43 s : i07223.png i07233.png i07243.png i07253.png i07263.png —
+               glissement lent vers la gauche, aucun saut.
+   Tremblements : aucun vu sur ces images. Le parcours à 2 images par seconde
+   ne montre pas d'alternance de cadrages comme celle d'hier soir.
+   Personnage masqué : deux cas vus, aucun n'est corrigé.
+     a) 55,8 à 56,4 s : la barre verte et blanche du auvent du marché passe
+        devant les yeux du héros (planche3, vignettes 55,8 et 56,3 ;
+        i05583.png et i05603.png). Les yeux restent visibles, le haut du visage
+        est barré. Le contrôle à cinq rayons ne voit pas cette barre : elle
+        passe entre deux rayons.
+     b) 66,8 à 67,3 s : le corps du revenant touche l'épaule gauche du héros
+        (planche4). Aucun rayon n'est touché, l'épaule est seulement frôlée.
+   Autre chose vue, non demandée : sur plusieurs gros plans (61,3 · 74,3 s), le
+   dessus de la coiffure est une plaque claire qui se lit comme un plateau posé
+   sur la tête. Elle ne cache rien mais elle est laide.
+
+3. LE PAS DE 0,62 À 55,93 S
+   i05573.png, i05583.png, i05593.png : les trois images sont identiques (même
+   cadrage, même place de la caméra). Le pas de 0,62 mesuré arrive donc PENDANT
+   un plan stable, pas entre deux images d'un même cadrage.
+   i05603.png : l'image change de cadre — le plan est coupé entre 55,93 et
+   56,03 s, comme l'annonçait la mesure (le plan change à 56,00 s).
+   Conclusion : le pas tombe bien sur une coupe de plan. Vu sur les images.
+
+4. LES NEUF COUPES, TROIS VUES CHACUNE
+   Dossier : livrables/coupes/ — coupes_femmes.png (5 coupes) et
+   coupes_hommes.png (4 coupes), plus une image par coupe et par vue
+   (<coupe>_face.png, _profil.png, _trois_quarts.png).
+   Défauts vus sur la première série, puis corrigés :
+     - « bob » et « braids » : panneaux latéraux de 1,32 et 1,19 de profondeur ;
+       de profil, la tête n'était qu'un bloc jaune, sans visage. Ramenés à 0,82
+       et 0,79, posés vers l'arrière.
+     - « long » : un reflet clair posé sur la calotte se voyait de trois quarts
+       comme une petite plaque. Retiré.
+     - « side », « messy », « curly » : la mèche claire du front faisait 1,03 de
+       large avec 0,3 d'inclinaison ; elle sortait par le coin gauche du crâne.
+       Réduite et redressée (0,55 de large, 0,04 d'inclinaison).
+   Après correction, sur les deux planches : aucun trou, aucun crâne nu, aucune
+   mèche devant les yeux ni sur les épaules. De profil, le visage reste visible
+   à l'avant du crâne pour les neuf coupes.
+   La bande claire au sommet de chaque tête est la face supérieure de la
+   calotte, éclairée : elle dépasse de 0,03 de chaque côté, ce n'est pas une
+   mèche. Vu sur les images.
+
+5. LE FICHIER
+   C:\Autotoons\data\media\v_mxkr9o0fpjoh.mp4
+   91 691 407 octets (87,4 Mio), 1 920 × 1 080, avc1 + mp4a, 91,11 s
+   (durée lue dans l'en-tête mvhd du fichier).
+   Réécrit le 13 décembre à 23:41 avec les coupes corrigées.
+   Les images de livrables/mp4_frames/ sont extraites de CE fichier.
+   Rien n'a été publié : autopilote et publication restent désactivés.

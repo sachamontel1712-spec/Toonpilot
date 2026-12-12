@@ -276,8 +276,11 @@ function buildHair(head, o) {
     } else if (cut === "bob") {
       // carré au menton : deux panneaux plein, frange droite
       head.add(box(HEAD * 1.08, 0.26, HEAD * 1.02, hairM, 0, HEAD * 0.47, 0));
-      head.add(box(0.24, HEAD * 0.82, HEAD * 1.0, hairM, -HEAD * 0.54, HEAD * 0.04, -0.01));
-      head.add(box(0.24, HEAD * 0.82, HEAD * 1.0, hairM, HEAD * 0.54, HEAD * 0.04, -0.01));
+      // Panneaux de 0,82 de profondeur, posés vers l'arrière : à 1,32 ils
+      // couvraient toute la joue et, de profil, la tête n'était qu'un bloc
+      // jaune (vérifié sur les trois vues).
+      head.add(box(0.24, HEAD * 0.82, HEAD * 0.62, hairM, -HEAD * 0.54, HEAD * 0.04, -HEAD * 0.16));
+      head.add(box(0.24, HEAD * 0.82, HEAD * 0.62, hairM, HEAD * 0.54, HEAD * 0.04, -HEAD * 0.16));
       head.add(box(HEAD * 1.1, 0.66, 0.22, hairM, 0, 0.0, -halfD + 0.08));
       head.add(box(HEAD * 0.92, 0.24, 0.18, hairLight, HEAD * 0.05, HEAD * 0.37, halfD - 0.04));
     } else if (cut === "long") {
@@ -296,10 +299,8 @@ function buildHair(head, o) {
       // dos : la nuque, puis la longueur qui descend sur le buste
       head.add(box(HEAD * 1.02, HEAD * 0.5, 0.18, hairM, 0, -HEAD * 0.2, -halfD + 0.08));
       head.add(box(HEAD * 0.86, HEAD * 0.62, 0.16, hairM, 0, -HEAD * 0.72, -halfD + 0.1));
-      // raie au milieu : un simple reflet en haut du crâne, pas sur le front.
-      // Posés plus bas, deux reflets clairs faisaient de faux sourcils
-      // au-dessus des vrais.
-      head.add(box(HEAD * 0.22, 0.1, 0.12, hairLight, 0, HEAD * 0.47, halfD - 0.12));
+      // Pas de reflet clair : posé sur la calotte, il se voyait de trois quarts
+      // comme une petite plaque posée sur le crâne.
     } else if (cut === "bun") {
       // chignon haut perché, frange douce, mèches folles
       head.add(box(HEAD * 1.0, 0.22, HEAD * 0.98, hairM, 0, HEAD * 0.45, -0.01));
@@ -314,9 +315,9 @@ function buildHair(head, o) {
     } else {
       // deux tresses : trois boules chacune, qui descendent sur les épaules
       head.add(box(HEAD * 1.04, 0.26, HEAD * 1.0, hairM, 0, HEAD * 0.47, 0));
-      fringe(HEAD * 0.9, HEAD * 0.35);
+      fringe(HEAD * 0.8, HEAD * 0.39);
       for (const s of [-1, 1]) {
-        head.add(box(0.18, HEAD * 0.5, HEAD * 0.9, hairM, s * HEAD * 0.54, HEAD * 0.06, -0.02));
+        head.add(box(0.18, HEAD * 0.5, HEAD * 0.6, hairM, s * HEAD * 0.54, HEAD * 0.06, -HEAD * 0.16));
         for (let k = 0; k < 3; k++) {
           const bead = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), k % 2 ? hairLight : hairM);
           bead.position.set(s * (HEAD * 0.55 + k * 0.02), -0.18 - k * 0.28, halfD * 0.35);
@@ -329,8 +330,10 @@ function buildHair(head, o) {
   } else if (cut === "side") {
     // raie sur le côté : un côté haut et lissé, l'autre rasé
     head.add(box(HEAD * 1.02, 0.3, HEAD * 0.99, hairM, 0, HEAD * 0.46, -0.01));
-    const sweep = box(HEAD * 0.78, 0.2, 0.18, hairLight, HEAD * 0.08, HEAD * 0.36, halfD - 0.04);
-    sweep.rotation.z = 0.3;
+    // La mèche claire reste DANS la silhouette du crâne : à 1,03 de large et
+    // 0,3 d'inclinaison, elle sortait par le coin gauche et barrait le front.
+    const sweep = box(HEAD * 0.42, 0.1, 0.14, hairLight, HEAD * 0.05, HEAD * 0.43, halfD - 0.035);
+    sweep.rotation.z = 0.04;
     head.add(sweep);
     head.add(box(0.14, HEAD * 0.3, HEAD * 0.92, hairM, -HEAD * 0.52, HEAD * 0.18, -0.02));
     head.add(box(0.1, HEAD * 0.18, HEAD * 0.9, hairLight, HEAD * 0.52, HEAD * 0.26, -0.02));
@@ -343,8 +346,8 @@ function buildHair(head, o) {
       tuft.rotation.x = (rnd(i + 17) - 0.5) * 0.5;
       head.add(tuft);
     }
-    const quiff = box(HEAD * 0.55, 0.2, 0.16, hairLight, -HEAD * 0.2, HEAD * 0.38, halfD - 0.04);
-    quiff.rotation.z = -0.24;
+    const quiff = box(HEAD * 0.38, 0.1, 0.13, hairLight, -HEAD * 0.12, HEAD * 0.43, halfD - 0.035);
+    quiff.rotation.z = -0.04;
     head.add(quiff);
   } else if (cut === "buzz") {
     // rasé : le crâne est presque nu, juste le grain des cheveux courts
@@ -361,8 +364,8 @@ function buildHair(head, o) {
       curl.position.set(Math.cos(a) * HEAD * 0.42, HEAD * 0.4 + Math.sin(a) * 0.12, Math.sin(a) * HEAD * 0.36 - 0.04);
       head.add(curl);
     }
-    const bang = box(HEAD * 0.6, 0.16, 0.16, hairLight, -HEAD * 0.16, HEAD * 0.36, halfD - 0.04);
-    bang.rotation.z = -0.12;
+    const bang = box(HEAD * 0.4, 0.1, 0.13, hairLight, -HEAD * 0.1, HEAD * 0.43, halfD - 0.035);
+    bang.rotation.z = -0.03;
     head.add(bang);
   }
 }
