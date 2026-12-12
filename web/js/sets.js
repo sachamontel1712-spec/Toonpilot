@@ -163,6 +163,13 @@ const RULES = [
     ],
   },
   {
+    id: "pharmacy",
+    words: [
+      "pharmacie", "pharmacien", "pharmacienne", "médicament", "medicament", "sirop",
+      "ordonnance", "comprimé", "comprime", "cachet", "antibiotique", "pharmacy",
+    ],
+  },
+  {
     // la cage d'escalier : marches, rampe, palier, et le sens qui change.
     id: "stairs",
     words: [
@@ -278,6 +285,8 @@ const EMOJI_SETS = {
   "🛤": "station",
   "🧳": "station",
   "🪜": "stairs",
+  "💊": "pharmacy",
+  "🩹": "pharmacy",
   "🏋": "gym",
   "🏠": "bedroom",
   "🪞": "bathroom",
@@ -310,7 +319,10 @@ const SET_WEIGHT = {
   classroom: 1.4, kitchen: 1.35, townhall: 1.25, cinema: 1.25, pool: 1.25,
   museum: 1.25, laundry: 1.25, garage: 1.25, attic: 1.25, landing: 1.25,
   postoffice: 1.3, market: 1.3, rooftop: 1.25, basement: 1.3, workshop: 1.3, station: 1.3,
-  stairs: 1.45,
+  // Le décor du thème (l'escalier, la rue) ne prend pas le dessus sur un lieu
+  // dit en clair : son poids reste dans la moyenne (voir bestRule).
+  stairs: 1.0,
+  pharmacy: 1.3,
   bakery: 1.15, library: 0.8, restaurant: 0.95, street: 0.85, shop: 0.9,
   bedroom: 0.95, hallway: 0.95,
 };
@@ -321,11 +333,20 @@ function bestRule(hay) {
   let bestScore = 0;
   for (const rule of RULES) {
     let score = 0;
+    // un lieu cité tôt dans la phrase est le décor de la scène : « Dans la
+    // cuisine l'escalier… » se passe dans la cuisine, pas dans l'escalier.
+    let early = false;
     for (const w of rule.words) {
       const re = new RegExp(`(^|[^a-zà-ÿ])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-zà-ÿ]|$)`, "g");
-      score += (hay.match(re) || []).length;
+      const hits = hay.match(re) || [];
+      score += hits.length;
+      if (!early && hits.length) {
+        const at = hay.search(re);
+        if (at >= 0 && at <= 22) early = true;
+      }
     }
     score *= SET_WEIGHT[rule.id] || 1;
+    if (early) score *= 1.8;
     if (score > bestScore) {
       bestScore = score;
       best = rule.id;
@@ -341,6 +362,7 @@ const ALT_BY_SET = {
   postoffice: ["street", "hallway", "shop"],
   station: ["street", "shopfront", "hallway"],
   stairs: ["hallway", "landing", "street"],
+  pharmacy: ["shop", "street", "bathroom"],
   market: ["street", "shop", "park"],
   rooftop: ["street", "park", "hallway"],
   basement: ["garage", "attic", "hallway"],
@@ -770,8 +792,12 @@ const INDOOR_SETS = new Set([
   "bedroom", "hallway", "kitchen", "classroom", "bathroom", "office", "shop", "bakery",
   "restaurant", "library", "gym", "hospital", "elevator", "cinema", "pool", "museum",
   "townhall", "landing", "attic", "laundry", "garage", "postoffice", "basement", "workshop",
-  "stairs",
+  "stairs", "pharmacy",
 ]);
+
+export function altSetsFor(id) {
+  return ALT_BY_SET[id] || [];
+}
 
 export function isIndoorSet(id) {
   return INDOOR_SETS.has(String(id || ""));
@@ -807,6 +833,7 @@ const SET_OBJECT = {
   bathroom: "🪞",
   postoffice: "✉",
   stairs: "🪜",
+  pharmacy: "💊",
   station: "🧳",
   market: "🏷",
   rooftop: "🪁",
@@ -850,6 +877,7 @@ export const SET_LABEL = {
   garage: "Garage",
   postoffice: "Bureau de poste",
   stairs: "Cage d'escalier",
+  pharmacy: "Pharmacie",
   station: "Gare",
   market: "Marché",
   rooftop: "Toit",

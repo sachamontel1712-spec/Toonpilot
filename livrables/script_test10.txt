@@ -1,0 +1,153 @@
+SCRIPT — TEST10
+Sujet : « Dans cette ville, les lampadaires s'éteignent quand on ment »
+Vidéo : v_mxjz74vuljkhc · style : roblox · voix : fr-homme · héros : m
+Titre : Je mens, la ville s’éteint
+Accroche : Dans cette ville, je mens et mon lampadaire m’éteint aussitôt.
+Description : Pourquoi les lampadaires s’éteignent-ils quand on ment, et qui cache l’interrupteur ?
+Hashtags : #histoireabsurde #animationverticale #storytimefrançais #lampadaire #mensonge
+
+Chaque scène : narration affichée, texte exactement envoyé à la voix, lieu, objet, action, cadres.
+
+--- Scène 1 — 17 mots — 6,07 s — v_mxjz74vuljkhc_s0_r4.mp3
+narration affichée : Dans cette ville, chaque mensonge éteint mon lampadaire, et je rentre dans le noir avec mes parapluies.
+texte voix        : Dans cette ville chaque mensonge éteint mon lampadaire et je rentre dans le noir avec mes parapluies.
+texte à l'écran   : RÈGLE DE RUE 💡 (shock)
+lieu / objet      : Rue · ☂️ · cadres : wide, medium, insert
+objet montré      : ☂️ (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 2 — 19 mots — 6,62 s — v_mxjz74vuljkhc_s1_r4.mp3
+narration affichée : Au marché, je prétends aimer les navets ; mon lampadaire s'éteint, le marchand me vend une lampe en navet.
+texte voix        : Au marché je prétends aimer les navets ; mon lampadaire s'éteint le marchand me vend une lampe en navet.
+texte à l'écran   : NAVETS FROIDS 🥬 (happy)
+lieu / objet      : Marché · aucun objet nommé · cadres : wide, medium, guest, top
+objet montré      : 🏷 (dessiné)
+action / humeur   : carry · think
+
+--- Scène 3 — 19 mots — 6,34 s — v_mxjz74vuljkhc_s2_r4.mp3
+narration affichée : Au parc, je dis que mon parapluie résiste au vent ; il s'ouvre à l'envers, puis m'emporte au banc.
+texte voix        : Au parc je dis que mon parapluie résiste au vent ; il s'ouvre à l'envers puis m'emporte au banc.
+texte à l'écran   : VENT GRATUIT ☂️ (neutral)
+lieu / objet      : Parc · ☂️ · cadres : aerial, insert, top, two
+objet montré      : ☂️ (dessiné)
+action / humeur   : walk · neutral
+
+--- Scène 4 — 24 mots — 7,94 s — v_mxjz74vuljkhc_s3_r4.mp3
+narration affichée : Dans le bus, je mens sur mon arrêt ; les lumières s éteignent, le conducteur me dépose devant une chèvre qui broute un ticket.
+texte voix        : Dans le bus je mens sur mon arrêt ; les lumières s éteignent le conducteur me dépose devant une chèvre qui broute un ticket.
+texte à l'écran   : ARRÊT CHÈVRE 🚌 (shock)
+lieu / objet      : Bus · 🧾 · cadres : wide, medium, insert
+objet montré      : 🧾 (dessiné)
+action / humeur   : jump · angry
+
+--- Scène 5 — 20 mots — 7,58 s — v_mxjz74vuljkhc_s4_r4.mp3
+narration affichée : À la boulangerie, je jure connaître les croissants ; la file s'allonge, mon voisin achète le dernier avec une pince.
+texte voix        : À la boulangerie je jure connaître les croissants ; la file s'allonge mon voisin achète le dernier avec une pince.
+texte à l'écran   : FILE DORÉE 🥐 (angry)
+lieu / objet      : Boulangerie · 🥖 · cadres : wide, medium
+objet montré      : 🥖 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 6 — 19 mots — 6,79 s — v_mxjz74vuljkhc_s5_r4.mp3
+narration affichée : Dans le couloir, je dis que je n'ai pas peur ; mon lampadaire s'éteint, une pantoufle réclame son loyer.
+texte voix        : Dans le couloir je dis que je n'ai pas peur ; mon lampadaire s'éteint une pantoufle réclame son loyer.
+texte à l'écran   : LOYER DÛ 🥿 (sad)
+lieu / objet      : Couloir · aucun objet nommé · cadres : wide, medium, track
+objet montré      : ✉ (dessiné)
+action / humeur   : jump · think
+
+--- Scène 7 — 20 mots — 7,44 s — v_mxjz74vuljkhc_s6_r4.mp3
+narration affichée : À l'école, je prétends écrire droit ; mon crayon dessine un escalier, la maîtresse me donne une marche à recopier.
+texte voix        : À l'école je prétends écrire droit ; mon crayon dessine un escalier la maîtresse me donne une marche à recopier.
+texte à l'écran   : COPIE EN PENTE ✏️ (think)
+lieu / objet      : Salle de classe · ✏️ · cadres : wide, medium, guest, two
+objet montré      : ✏️ (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 8 — 19 mots — 6,62 s — v_mxjz74vuljkhc_s7_r4.mp3
+narration affichée : Dans la cuisine, je dis que la soupe est bonne ; mon lampadaire s'éteint, la louche porte une moustache.
+texte voix        : Dans la cuisine je dis que la soupe est bonne ; mon lampadaire s'éteint la louche porte une moustache.
+texte à l'écran   : SOUPE MOUSTACHE 🥣 (happy)
+lieu / objet      : Cuisine · aucun objet nommé · cadres : wide, medium
+objet montré      : 🥄 (dessiné)
+action / humeur   : carry · think
+
+--- Scène 9 — 18 mots — 6,72 s — v_mxjz74vuljkhc_s8_r4.mp3
+narration affichée : À la mairie, je promets de parler franchement ; mon lampadaire s'éteint, le maire me facture une ampoule.
+texte voix        : À la mairie je promets de parler franchement ; mon lampadaire s'éteint le maire me facture une ampoule.
+texte à l'écran   : FACTURE LUMINEUSE 🧾 (angry)
+lieu / objet      : Mairie · 🧾 · cadres : medium, wide
+objet montré      : 🧾 (dessiné)
+action / humeur   : reach · neutral
+
+--- Scène 10 — 19 mots — 7,99 s — v_mxjz74vuljkhc_s9_r4.mp3
+narration affichée : Sur le toit, je répète mon mensonge préféré ; le voisin ferme son rideau, une lumière clignote derrière l'arrosoir.
+texte voix        : Sur le toit je répète mon mensonge préféré ; le voisin ferme son rideau une lumière clignote derrière l'arrosoir.
+texte à l'écran   : ARROSOIR SUSPECT 🪴 (think)
+lieu / objet      : Toit · aucun objet nommé · cadres : wide, medium, guest
+objet montré      : 🪁 (dessiné)
+action / humeur   : carry · angry
+
+--- Scène 11 — 16 mots — 6,84 s — v_mxjz74vuljkhc_s10_r4.mp3
+narration affichée : Dans la cave, je trouve un interrupteur relié aux lampadaires ; sept étiquettes portent mes mensonges.
+texte voix        : Dans la cave je trouve un interrupteur relié aux lampadaires ; sept étiquettes portent mes mensonges.
+texte à l'écran   : SEPT ÉTIQUETTES 🔌 (shock)
+lieu / objet      : Sous-sol · 🏷️ · cadres : wide, medium, track, close
+objet montré      : 🏷️ (dessiné)
+action / humeur   : carry · happy
+
+--- Scène 12 — 17 mots — 7,39 s — v_mxjz74vuljkhc_s11_r4.mp3
+narration affichée : Au garage, le voisin nie toucher l'interrupteur ; son escabeau porte une ampoule coincée dans chaque marche.
+texte voix        : Au garage le voisin nie toucher l'interrupteur ; son escabeau porte une ampoule coincée dans chaque marche.
+texte à l'écran   : ESCABEAU BRILLANT 🪜 (neutral)
+lieu / objet      : Rue · aucun objet nommé · cadres : aerial, wide, guest
+objet montré      : 🔑 (dessiné)
+action / humeur   : carry · angry
+
+--- Scène 13 — 20 mots — 7,30 s — v_mxjz74vuljkhc_s12_r4.mp3
+narration affichée : Dans la ruelle, je dis la vérité sur mes parapluies ; mon lampadaire reste allumé, le voisin tourne sa clé.
+texte voix        : Dans la ruelle je dis la vérité sur mes parapluies ; mon lampadaire reste allumé le voisin tourne sa clé.
+texte à l'écran   : CLÉ DU VOISIN 🔑 (sad)
+lieu / objet      : Bus · 🔑 · cadres : wide, medium, insert
+objet montré      : 🔑 (dessiné)
+action / humeur   : reach · happy
+
+--- Scène 14 — 19 mots — 6,58 s — v_mxjz74vuljkhc_s13_r4.mp3
+narration affichée : À la pharmacie, je demande une ampoule ; le voisin coupe la rue, le pharmacien me tend une veilleuse.
+texte voix        : À la pharmacie je demande une ampoule ; le voisin coupe la rue le pharmacien me tend une veilleuse.
+texte à l'écran   : VEILLEUSE ROSE 🕯️ (angry)
+lieu / objet      : Pharmacie · aucun objet nommé · cadres : wide, medium, guest, track
+objet montré      : 💊 (absent)
+action / humeur   : jump · think
+
+--- Scène 15 — 21 mots — 7,66 s — v_mxjz74vuljkhc_s14_r4.mp3
+narration affichée : Dans le tunnel, je raconte tout sans mentir ; mon lampadaire brille, le voisin perd ses lunettes noires dans le caniveau.
+texte voix        : Dans le tunnel je raconte tout sans mentir ; mon lampadaire brille le voisin perd ses lunettes noires dans le caniveau.
+texte à l'écran   : LUNETTES PERDUES 🕶️ (happy)
+lieu / objet      : Rue · aucun objet nommé · cadres : aerial, city, guest, two
+objet montré      : 🔑 (dessiné)
+action / humeur   : run · neutral
+
+--- Scène 16 — 20 mots — 7,22 s — v_mxjz74vuljkhc_s15_r4.mp3
+narration affichée : Sur la place, je vends mes parapluies droits ; le voisin rallume les lampadaires et facture la lumière aux pigeons.
+texte voix        : Sur la place je vends mes parapluies droits ; le voisin rallume les lampadaires et facture la lumière aux pigeons.
+texte à l'écran   : TAXE AUX PIGEONS 🕊️ (neutral)
+lieu / objet      : Bus · ☂️ · cadres : wide, medium, insert
+objet montré      : ☂️ (dessiné)
+action / humeur   : carry · angry
+
+--- Scène 17 — 20 mots — 6,29 s — v_mxjz74vuljkhc_s16_r4.mp3
+narration affichée : À la gare, je dis que je pars ; le voisin éteint mon lampadaire, mon train attend dans le noir.
+texte voix        : À la gare je dis que je pars ; le voisin éteint mon lampadaire mon train attend dans le noir.
+texte à l'écran   : TRAIN IMMOBILE 🚉 (sad)
+lieu / objet      : Gare · aucun objet nommé · cadres : wide, medium, guest
+objet montré      : 🧳 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 18 — 15 mots — 6,26 s — v_mxjz74vuljkhc_s17_r4.mp3
+narration affichée : Dans ma maison, je mens encore : mon lampadaire s'éteint, mon parapluie réclame une veilleuse.
+texte voix        : Dans ma maison je mens encore : mon lampadaire s'éteint mon parapluie réclame une veilleuse.
+texte à l'écran   : BONNE NUIT ☂️ (happy)
+lieu / objet      : Chambre · ☂️ · cadres : wide, medium, two
+objet montré      : ☂️ (dessiné)
+action / humeur   : look · sad

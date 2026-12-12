@@ -9,7 +9,7 @@
  */
 
 import * as THREE from "../vendor/three.module.js";
-import { sceneSet, sceneAction, sceneGuest, sceneProp, isIndoorSet, objectForSet } from "./sets.js";
+import { sceneSet, sceneAction, sceneGuest, sceneProp, isIndoorSet, objectForSet, altSetsFor } from "./sets.js";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
@@ -2927,6 +2927,51 @@ function buildWorkshop(pal) {
   return g;
 }
 
+/** Pharmacie : comptoir blanc, croix verte, étagères de boîtes et balance. */
+function buildPharmacy(pal) {
+  const g = new THREE.Group();
+  const white = MAT(0xf2f0ea);
+  const green = MAT(0x1fa05a);
+  g.add(box(18, 0.3, 18, MAT(0xdfe0da), 0, -0.15, 0));
+  for (let i = 0; i < 9; i++) g.add(box(18, 0.02, 0.05, MAT(0xcfd0cc), 0, 0.02, -6 + i * 1.5));
+  g.add(box(18, 9, 0.4, white, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, white, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, white, 6.2, 4.5, -1.7));
+  // comptoir en L et banque d'accueil
+  g.add(box(7.0, 1.2, 1.4, MAT(0xd8d4c8), 0.4, 0.6, -3.2));
+  g.add(box(7.2, 0.14, 1.5, MAT(0xb8b2a2), 0.4, 1.27, -3.2));
+  g.add(box(1.4, 1.2, 3.0, MAT(0xd8d4c8), -3.0, 0.6, -2.0));
+  // tiroirs et caisse
+  for (let i = 0; i < 4; i++) g.add(box(0.9, 0.34, 0.06, MAT(0xb0a998), -2.0 + i * 1.4, 0.75, -2.46));
+  g.add(box(0.7, 0.45, 0.5, MAT(0x3c4250), 2.9, 1.55, -3.0));
+  // croix verte qui se lit tout de suite, sur le mur du fond et en enseigne
+  g.add(box(0.7, 2.2, 0.16, green, 0, 6.0, -6.05));
+  g.add(box(2.2, 0.7, 0.16, green, 0, 6.0, -6.05));
+  // étagères de boîtes de médicaments
+  for (let s = 0; s < 3; s++) {
+    g.add(box(4.4, 0.1, 0.8, MAT(0xf6f4ee), 4.0, 2.0 + s * 1.1, -5.6));
+    for (let i = 0; i < 7; i++) {
+      const c = [0x2f6fb2, 0xe0453a, 0xf2c531, 0x1fa05a, 0xf6f4ee][(i + s) % 5];
+      g.add(box(0.42, 0.6, 0.5, MAT(c), 2.2 + i * 0.56, 2.36 + s * 1.1, -5.6));
+    }
+  }
+  // balance, affiche et chaises d'attente
+  g.add(box(0.8, 0.14, 0.6, MAT(0x9aa0a6), 1.6, 1.42, -3.1));
+  g.add(box(0.6, 0.35, 0.4, MAT(0x3c4250), 1.6, 1.2, -3.1));
+  g.add(box(1.5, 2.0, 0.1, MAT(0xf6f4ee), 5.0, 4.3, -6.0));
+  g.add(box(1.1, 0.2, 0.06, MAT(0x2a2130), 5.0, 4.8, -5.94));
+  g.add(box(1.1, 0.2, 0.06, MAT(0x2a2130), 5.0, 4.4, -5.94));
+  for (const x of [-3.6, -1.2]) {
+    g.add(box(0.7, 0.12, 0.7, MAT(0x2f8fe0), x, 0.62, 1.4));
+    g.add(box(0.7, 0.7, 0.12, MAT(0x2f8fe0), x, 0.95, 1.0));
+    for (const dx of [-0.28, 0.28]) for (const dz of [-0.28, 0.28]) g.add(box(0.07, 0.6, 0.07, MAT(0x8a8f95), x + dx, 0.3, 1.4 + dz));
+  }
+  const l = new THREE.PointLight(0xfff6e6, 80, 22, 2);
+  l.position.set(0, 7.0, 1.6);
+  g.add(l);
+  return g;
+}
+
 /** Cage d'escalier : volée de marches, palier, rampe, fenêtre et panneau de sens. */
 function buildStairs(pal) {
   const g = new THREE.Group();
@@ -3460,6 +3505,7 @@ function buildWorld(pal, variant = 0, theme = {}) {
 }
 
 const SET_BUILDERS = {
+  pharmacy: buildPharmacy,
   stairs: buildStairs,
   station: buildStation,
   postoffice: buildPostOffice,
@@ -3613,7 +3659,9 @@ function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId 
   }
   const INDOOR = isIndoorSet(setId);
   let kind;
-  if (idx === 0 && pi === 0 && !hasGuest) kind = "close";
+  // le premier plan d'une scène situe le lieu : large, ou aérien dehors.
+  if (pi === 0 && count >= 2) kind = !isIndoorSet(setId) && idx % 3 === 2 ? "aerial" : "wide";
+  else if (idx === 0 && pi === 0 && !hasGuest) kind = "close";
   // le personnage dont parle la scène a droit à son plan
   else if (hasGuest && count >= 2 && pi === Math.max(1, Math.floor(count / 2))) kind = "guest";
   else if (hasGuest && count === 1) kind = "two";
@@ -3642,8 +3690,10 @@ function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId 
   // montre au moins une fois, en plan serré sur lui, même si le plan tombait
   // sur un gros plan du personnage. Dans un décor fermé, un plan moyen montre
   // l'objet ET le héros sans entrer dans le mur.
+  // Le premier plan de la scène reste large (il situe le lieu) : l'objet nommé
+  // passe au plan suivant.
   if (sceneProp(scene)) {
-    const at = idx === 0 ? Math.min(1, count - 1) : 0;
+    const at = count >= 2 ? 1 : 0;
     if (pi === at) kind = INDOOR ? "medium" : "insert";
   }
   return { kind, cam: CAM_MOVES[(idx + pi * 3 + seed) % CAM_MOVES.length], shake: mood === "shock" ? 1 : 0, seed: seed + idx * 13 + pi * 29, index: pi, count };
@@ -4123,6 +4173,26 @@ export function createStage3D(W, H, style, video, timeline) {
   shadowDouble.visible = false;
   scene.add(shadowDouble);
 
+  // ---- plafond du décor-thème : un lieu qui revient trop (l'escalier d'un
+  // sujet sur les escaliers) ne dépasse pas le tiers des scènes ; au-delà, la
+  // scène prend un décor voisin. Le calcul est fait une fois, scène par scène,
+  // pour que l'image soit la même quel que soit l'instant demandé.
+  const sceneSets = (() => {
+    const list = timeline.scenes || [];
+    const cap = Math.max(2, Math.ceil(list.length / 3));
+    const used = new Map();
+    return list.map((s, i) => {
+      let id = sceneSet(s, video, i);
+      if ((used.get(id) || 0) >= cap) {
+        const alts = altSetsFor(id);
+        const pick = alts.find((a) => (used.get(a) || 0) < cap);
+        if (pick) id = pick;
+      }
+      used.set(id, (used.get(id) || 0) + 1);
+      return id;
+    });
+  })();
+
   // ---- l'objet du titre : s'il n'est nommé par aucune scène, il revient quand
   // même une scène sur deux. Un objet-clé reste visible dans la moitié du film.
   const keyPropEmoji = (() => {
@@ -4317,7 +4387,7 @@ export function createStage3D(W, H, style, video, timeline) {
     // cuisine, école, mairie, maison (sceneSet lit le texte). Le découpage fixe
     // rue → place → terrain → mairie → intérieur → aérien est abandonné :
     // l'image ne montrait plus ce que la scène racontait.
-    const setId = api.forceSet || sceneSet(cur, video, idx);
+    const setId = api.forceSet || sceneSets[idx] || sceneSet(cur, video, idx);
     applySet(setId);
     // chaque décor est construit autour de l'origine : le héros reste au centre
     const placeId = "street";
@@ -4529,10 +4599,12 @@ export function createStage3D(W, H, style, video, timeline) {
       x1 = 2.4 * dir;
       z0 = z1 = 0.4;
     } else if (insert) {
-      // le héros se tient à côté de l'objet, face à lui, dans le cadre portrait
-      x0 = -1.2 * dir;
-      x1 = -1.05 * dir;
-      z0 = z1 = 0.25;
+      // le héros s'approche de l'objet : il traverse le cadre au lieu de poser
+      // à côté (un plan d'objet immobile ne montre aucun mouvement).
+      x0 = -2.0 * dir;
+      x1 = -0.75 * dir;
+      z0 = -0.2;
+      z1 = 0.4;
     } else if (planShotCur.kind === "guest") {
       // le héros s'efface : la caméra est sur l'autre personnage (et il reste
       // dans le cadre portrait, sinon la scène se jouait hors champ)
@@ -4574,6 +4646,12 @@ export function createStage3D(W, H, style, video, timeline) {
       x1 = -1.0 * dir;
       z0 = -0.8;
       z1 = 0.35;
+    }
+    // Une scène quasi immobile (moins d'une unité de trajet) n'existe plus :
+    // on ouvre le trajet à 1,2 unité et l'action prend le relais.
+    if (!endZone && !api.poster && planShotCur.kind !== "insert" && planShotCur.kind !== "guest") {
+      const span = Math.abs(x1 - x0);
+      if (span < 1.2) x1 = x0 + (span < 0.01 ? 1.2 : Math.sign(x1 - x0) * 1.2);
     }
     if (api.poster) {
       // pose de couverture : les deux personnages côte à côte, sans déplacement,

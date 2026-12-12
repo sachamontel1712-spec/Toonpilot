@@ -343,7 +343,11 @@ reconnaissent.
   (il recule la caméra jusqu'à ce que le crâne tienne dans 45 % de la largeur).
   `aerial` sert d'ouverture de lieu dehors et `city` de plan large dans la rue,
   toujours sous la règle « jamais trois cadres identiques d'affilée ».
-- **Lieux** : le texte choisit le décor parmi 36 (`SET_LABEL`), dont cage d'escalier,
+- **Lieux** : un lieu cité tôt dans la phrase (dans les 22 premiers caractères) passe
+  devant le thème du sujet : « Dans la cuisine l'escalier… » se passe dans la cuisine.
+  Un décor ne dépasse pas le tiers des scènes (`sceneSets` dans stage3D), sinon la
+  scène prend un décor voisin. Le texte choisit le décor parmi 37 (`SET_LABEL`), dont
+  pharmacie, laverie, cage d'escalier,
   école, cuisine,
   salon, imprimerie, salle des fêtes, gare/quai, bureau de poste, marché, toit,
   sous-sol, atelier, cinéma, piscine, musée, mairie, palier, grenier, laverie,
@@ -355,7 +359,8 @@ reconnaissent.
   plate et sombre suit le héros avec un petit décalage (`hasDouble` dans stage3D).
   Un objet du titre revient aussi une scène sur deux (`keyPropEmoji`) : il reste
   visible dans au moins la moitié du film.
-- **Caméra** : pas de gros plan pile de face — la caméra se décale en trois-quarts
+- **Caméra** : le premier plan d'une scène est large (ou aérien dehors) et situe le
+  lieu ; les plans serrés viennent après. Pas de gros plan pile de face — la caméra se décale en trois-quarts
   (x ≈ 3,4) et glisse pendant le plan ; pendant une action qui déplace le héros,
   un plan moyen devient un plan de suivi. Le héros ne s'assied que si le texte
   dit qu'il s'assied (nommer un banc ne suffit plus).
