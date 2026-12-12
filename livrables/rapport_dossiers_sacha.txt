@@ -1,0 +1,101 @@
+[AGENT: HISTOIRES] RAPPORT — DOSSIERS « Site » ET « skill » DE SACHA
+Date : 12 décembre 2026
+Tache : trouver, lire, copier, pousser. Aucun code du projet modifié.
+
+================================================================
+1. CHEMINS TROUVES
+================================================================
+
+Recherche faite sans forcer : profondeur 4 depuis C:\, avec exclusion de
+node_modules, .git, AppData, Windows, Program Files, ProgramData,
+System Volume Information. Recherche aussi faite sur le Bureau
+(OneDrive\Bureau), Documents, Téléchargements, Projets et la racine de C:.
+
+Aucun dossier C:\Autotoons\Site ni C:\Autotoons\skill : ces chemins n'existent pas.
+
+Trouvés :
+  C:\Autotoons-niches\Site
+  C:\Autotoons-niches\skill_plugging
+
+Autre dossier trouvé, sans rapport : tmp\chrome-prof-corr3\...\Site Characteristics Database
+(profil Chrome du rendu, pas un dossier de Sacha).
+
+================================================================
+2. ARBORESCENCE D'ORIGINE ET TAILLES
+================================================================
+
+C:\Autotoons-niches\Site
+  Site_Bon\
+    device-desktop-4.mp4                 3 438 340 o (3,3 Mo)   18,10 s
+    site.docx                               13 744 o
+  Site_Mauvais\
+    site.docx                               13 773 o
+  Video_regles_site\
+    Video by clovis.apps.mp4             6 796 728 o (6,5 Mo)   49,57 s
+    Video by ibrahima.decode.mp4         3 997 976 o (3,8 Mo)   34,53 s
+    Video by matteocourquin.mp4          6 940 442 o (6,6 Mo)   36,61 s
+    Video by matteocourquin (1).mp4      5 784 517 o (5,5 Mo)   41,30 s
+    Video by matteocourquin (2).mp4      1 611 214 o (1,5 Mo)   21,47 s
+
+  Total : 8 fichiers — 2 .docx, 6 .mp4
+
+C:\Autotoons-niches\skill_plugging
+    Video by abyane_nb.mp4               8 791 732 o (8,4 Mo)   38,49 s
+    Video by alloprospect.mp4            3 281 328 o (3,1 Mo)   45,89 s
+    Video by antoineblanco99.mp4         7 223 618 o (6,9 Mo)   42,97 s
+    Video by igao.ia.mp4                 3 550 232 o (3,4 Mo)   39,24 s
+
+  Total : 4 fichiers — 4 .mp4, aucun .md, .txt, .html, .json, .png
+
+================================================================
+3. CONTENU COPIE DANS LE DEPOT
+================================================================
+
+docs/sacha_site/Site_Bon/site.docx        13 744 o   (copie conforme)
+docs/sacha_site/Site_Mauvais/site.docx    13 773 o   (copie conforme)
+docs/sacha_site/INDEX.md                              (index écrit par l'agent)
+docs/sacha_skill/INDEX.md                             (index écrit par l'agent)
+
+Non copié, et pourquoi :
+  - les 10 .mp4 : 5 dépassent 5 Mo, et le dépôt ignore *.mp4 de toute façon.
+    Aucune vidéo ne peut entrer dans un commit.
+  - aucun fichier de type secret (.env, clé, token) trouvé dans ces dossiers.
+
+Rien n'a été déplacé, supprimé ni modifié chez Sacha. Copie seule (cp -p).
+
+================================================================
+4. DE QUOI IL S'AGIT — 5 LIGNES PAR DOSSIER
+================================================================
+
+--- Dossier « Site » (C:\Autotoons-niches\Site) ---
+1. C'est une liste d'exemples de sites, séparée en deux : Site_Bon et
+   Site_Mauvais, plus un dossier de vidéos courtes « Video_regles_site ».
+2. Site_Bon\site.docx ne contient que trois adresses : cohere.com/fr,
+   giga.ai, noon.world. Ce sont les modèles de bon site pour Sacha.
+3. Site_Mauvais\site.docx contient une adresse, patisserie-lbh.com, avec sa
+   critique : « le site na pas de demarquation il y a trop de texte on a pas
+   envie de rester ».
+4. Le critère de Sacha est donc visuel et simple : des blocs nettement
+   séparés, peu de texte, une page où on a envie de rester.
+5. Les 6 vidéos (1,5 à 6,6 Mo, 18 à 50 s) montrent des sites en mouvement,
+   mais je ne les ai pas ouvertes : je n'ai lu que leur taille et leur durée.
+
+--- Dossier « skill » (C:\Autotoons-niches\skill_plugging) ---
+1. C'est le dossier des fichiers « pour aider l'agent à être plus efficace ».
+2. Il ne contient aucun fichier texte : 4 vidéos .mp4, de 38 à 46 s, de 3,1 à
+   8,4 Mo. Le nom des fichiers donne les comptes : abyane_nb, alloprospect,
+   antoineblanco99, igao.ia.
+3. Je ne les ai pas ouvertes : le poste n'a pas ffmpeg et je n'ai extrait
+   aucune image. Je ne décris donc pas leur contenu et je ne le devine pas.
+4. Conséquence : pour l'instant ce dossier n'apporte aucune règle écrite à
+   l'agent. Un fichier .md à côté des vidéos serait plus utile.
+5. Rien n'a été copié (limite de 5 Mo et *.mp4 ignoré par git). L'index
+   docs/sacha_skill/INDEX.md garde la trace des 4 fichiers et de leurs tailles.
+
+================================================================
+5. CE QUI A ETE POUSSE
+================================================================
+
+Branche : main (pas de --force, pas de fusion, niches/ non touché)
+Fichiers du commit : docs/sacha_site/**, docs/sacha_skill/**, ce rapport.
+Aucun .mp4, .mp3, .wav, aucun secret, aucun contenu de data/.
