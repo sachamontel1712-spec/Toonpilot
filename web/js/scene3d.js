@@ -2927,6 +2927,60 @@ function buildWorkshop(pal) {
   return g;
 }
 
+/** Cage d'escalier : volée de marches, palier, rampe, fenêtre et panneau de sens. */
+function buildStairs(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(0xdcd2c0);
+  const stepMat = MAT(0xb9a68c);
+  const rail = MAT(0x6a5a48);
+  g.add(box(18, 0.3, 18, MAT(0xa89a86), 0, -0.15, 0));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  // une volée qui monte de gauche à droite, vue de profil : l'escalier se lit
+  // d'un coup d'œil, même en plan large.
+  const N = 12;
+  for (let i = 0; i < N; i++) {
+    const h = 0.3 * (i + 1);
+    g.add(box(0.74, h, 3.0, stepMat, -4.7 + i * 0.74, h / 2, -3.0));
+    g.add(box(0.78, 0.07, 0.16, MAT(0xe8e0cc), -4.7 + i * 0.74, h + 0.03, -1.55));
+  }
+  // palier en haut à droite
+  g.add(box(3.4, 3.6, 3.0, MAT(0xc4b6a0), 4.7, 1.8, -3.0));
+  g.add(box(3.44, 0.1, 0.18, MAT(0xe8e0cc), 4.7, 3.62, -1.55));
+  // rambarde : poteaux et main courante inclinée le long de la volée
+  for (let i = 0; i <= N; i++) {
+    const h = 0.3 * Math.max(1, i);
+    g.add(box(0.08, 1.05, 0.08, rail, -4.7 + i * 0.74, h + 0.52, -1.62));
+  }
+  const hand = box(9.2, 0.1, 0.1, rail, -0.6, 2.55, -1.62);
+  hand.rotation.z = 0.385;
+  g.add(hand);
+  for (let i = 0; i <= 6; i++) g.add(box(0.08, 1.05, 0.08, rail, 3.6 + i * 0.5, 4.12, -1.62));
+  g.add(box(3.4, 0.1, 0.1, rail, 4.7, 4.15, -1.62));
+  // mur du fond : fenêtre, panneau de sens, affiches
+  g.add(box(2.6, 2.2, 0.1, MAT(0xa8d0e0), 3.2, 5.4, -6.02));
+  g.add(box(0.14, 2.2, 0.14, MAT(0x8a7a66), 3.2, 5.4, -5.98));
+  g.add(box(2.6, 0.14, 0.12, MAT(0x8a7a66), 3.2, 5.4, -5.96));
+  // deux panneaux de sens, une flèche vers le haut et une vers le bas
+  for (const [sx, sy, up] of [[2.0, 5.9, true], [4.6, 5.9, false]]) {
+    g.add(box(2.0, 0.8, 0.16, MAT(0x2f6fb2), sx, sy, -6.0));
+    g.add(box(1.0, 0.14, 0.06, MAT(0xf6f2e4), sx, sy, -5.9));
+    const tip = box(0.3, 0.3, 0.06, MAT(0xf6f2e4), sx + (up ? 0.62 : -0.62), sy, -5.9);
+    tip.rotation.z = Math.PI / 4;
+    g.add(tip);
+  }
+  g.add(box(1.6, 2.2, 0.1, MAT(0xf2e8c8), -3.8, 1.9, -6.0));
+  g.add(box(1.2, 0.3, 0.06, MAT(0x2a2130), -3.8, 2.5, -5.94));
+  // jardinière et boîte aux lettres au pied des marches
+  g.add(box(1.0, 0.7, 0.8, MAT(0x8a5a34), -2.2, 0.35, 0.4));
+  for (let k = 0; k < 5; k++) g.add(box(0.1, 0.9, 0.1, MAT(0x2f9e3f), -2.5 + k * 0.15, 1.0, 0.4));
+  const l = new THREE.PointLight(0xfff2da, 76, 22, 2);
+  l.position.set(-0.4, 6.6, 1.6);
+  g.add(l);
+  return g;
+}
+
 /** Gare : quai surélevé, rails, rame arrêtée, marquise, tableau des départs et horloge. */
 function buildStation(pal) {
   const g = new THREE.Group();
@@ -3406,6 +3460,7 @@ function buildWorld(pal, variant = 0, theme = {}) {
 }
 
 const SET_BUILDERS = {
+  stairs: buildStairs,
   station: buildStation,
   postoffice: buildPostOffice,
   market: buildMarket,
@@ -3577,6 +3632,8 @@ function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId 
   else kind = PLAN_KINDS[(idx * 3 + pi * 2 + seed) % PLAN_KINDS.length];
   // un insert ne vaut que si un objet précis est réellement modélisé et montré
   if (kind === "insert" && !sceneProp(scene)) kind = "medium";
+  // Trop de gros plans de face : un gros plan sur deux devient un plan moyen.
+  if (kind === "close" && idx % 2 === 1) kind = "medium";
   if (kind === "two" && pi === 0) kind = "wide";
   if (kind !== "guest" && kind !== "city" && idx === total - 1 && pi === count - 1) kind = "two";
   // un décor fermé ne se filme pas du ciel : couloir, cuisine, classe, bus…
@@ -4032,6 +4089,50 @@ export function createStage3D(W, H, style, video, timeline) {
   const partner = makeCharacter(pal, seedBase + 1, { sex: heroSex === "f" ? "m" : "f", age: Math.max(9, heroAge - 1), shirt: "#2f8fe0", pants: "#242a3a" });
   scene.add(hero.root, partner.root);
 
+  // ---- l'ombre, le reflet, le double : une silhouette plate et sombre qui
+  // suit le héros avec un petit décalage (elle le précède aussi, selon le
+  // côté). Elle n'apparaît que si l'histoire parle d'ombre, de reflet ou de
+  // double : sinon la scène n'en a pas besoin.
+  const DOUBLE_TEXT = `${video.title || ""} ${video.hook || ""} ${(video.scenes || []).map((s) => s.narration || "").join(" ")}`
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  const hasDouble = /\b(ombres?|reflets?|silhouettes?|doubles?|jumea?u|jumelle|clones?)\b/.test(DOUBLE_TEXT);
+  // une vraie silhouette découpée (tête, épaules, bras, jambes), pas un rectangle
+  const silCanvas = document.createElement("canvas");
+  silCanvas.width = 64;
+  silCanvas.height = 128;
+  const silCtx = silCanvas.getContext("2d");
+  silCtx.fillStyle = "#100c16";
+  silCtx.beginPath();
+  silCtx.arc(32, 22, 15, 0, Math.PI * 2);
+  silCtx.fill();
+  silCtx.beginPath();
+  silCtx.moveTo(20, 38); silCtx.lineTo(44, 38); silCtx.lineTo(49, 90); silCtx.lineTo(39, 90);
+  silCtx.lineTo(38, 124); silCtx.lineTo(26, 124); silCtx.lineTo(25, 90); silCtx.lineTo(15, 90);
+  silCtx.closePath();
+  silCtx.fill();
+  silCtx.fillRect(10, 42, 8, 42);
+  silCtx.fillRect(46, 42, 8, 42);
+  const silTex = new THREE.CanvasTexture(silCanvas);
+  const shadowDouble = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.15, 2.05),
+    new THREE.MeshBasicMaterial({ map: silTex, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide })
+  );
+  shadowDouble.position.set(0, 1.0, 0.12);
+  shadowDouble.visible = false;
+  scene.add(shadowDouble);
+
+  // ---- l'objet du titre : s'il n'est nommé par aucune scène, il revient quand
+  // même une scène sur deux. Un objet-clé reste visible dans la moitié du film.
+  const keyPropEmoji = (() => {
+    try {
+      return sceneProp({ narration: `${video.title || ""} ${video.hook || ""}` }) || "";
+    } catch {
+      return "";
+    }
+  })();
+
   // le personnage dont parle la scène (le gardien, le facteur, la sœur…) existe
   // vraiment : il entre dans le champ dès qu'il est nommé
   const guestCast = new Map();
@@ -4270,15 +4371,13 @@ export function createStage3D(W, H, style, video, timeline) {
     let target;
     let fov = 46;
     if (planShotCur.kind === "close") {
-      // gros plan : la tête occupe ~40 % de la LARGEUR (une tête fait 1,32 :
-      // il faut 3,3 unités de champ), et le torse reste dans l'image. Plafond
-      // dur : jamais plus de 50 % de la largeur.
-      // la tête doit rester sous la moitié de la largeur : mesuré à 63 % sur
-      // un rendu précédent, on recule de 1,3 unité et le garde-fou ci-dessous
-      // termine le travail au pixel près.
-      camPos = new THREE.Vector3(0, 2.95, lerp(11.2, 10.4, ease(q)));
-      target = new THREE.Vector3(0, 2.3, 0.2);
-      fov = 34;
+      // Plus de gros plan pile de face : la caméra se décale à droite (ou à
+      // gauche) et regarde le héros de biais. La tête reste sous la moitié de
+      // la largeur, mais on voit la joue et l'épaule, comme dans un vrai plan
+      // trois-quarts. La caméra glisse pendant le plan au lieu de rester figée.
+      camPos = new THREE.Vector3(lerp(3.3, 3.7, ease(q)) * dir, 2.7, lerp(9.6, 8.9, ease(q)));
+      target = new THREE.Vector3(-0.45 * dir, 2.2, 0.2);
+      fov = 38;
     } else if (planShotCur.kind === "two") {
       // cadre PORTRAIT : à 6,4 le héros poussé à 2 unités sortait par le bord
       // et la scène ne montrait plus qu'un mur.
@@ -4517,6 +4616,16 @@ export function createStage3D(W, H, style, video, timeline) {
       camera.position.copy(camPos);
       camera.lookAt(target);
     }
+    // Pendant une action qui déplace le héros, la caméra le suit aussi en plan
+    // moyen : il traverse l'image au lieu de poser devant l'objectif. Le cadre
+    // reste trois-quarts (caméra décalée de 1,7 unité).
+    const movingAct = act === "run" || act === "walk" || act === "jump" || act === "carry" || act === "throw" || act === "dance";
+    if (movingAct && planShotCur.kind === "medium" && !api.override) {
+      camPos.set(heroWX + 1.7 * dir, 2.15, heroWZ + 8.4);
+      target.set(heroWX - 0.2 * dir, 1.72, heroWZ - 0.1);
+      camera.position.copy(camPos);
+      camera.lookAt(target);
+    }
 
     // la caméra accompagne le personnage : il ne sort jamais du cadre
     if (!api.override && planShotCur.kind !== "close" && planShotCur.kind !== "guest" && planShotCur.kind !== "city" && planShotCur.kind !== "track" && !isWorldCam) {
@@ -4592,6 +4701,22 @@ export function createStage3D(W, H, style, video, timeline) {
       still: !endZone && !speaking && !act && !restless,
     });
     applyAction(hero, act, t, pq);
+
+    // la silhouette suit le héros : décalage d'une demi-unité, petit flottement,
+    // et elle prend la même orientation que lui.
+    if (hasDouble && !endZone && !api.poster) {
+      // l'écart dépend du cadre : en gros plan elle reste collée à lui, en plan
+      // large elle marche à côté, sinon elle sortait de l'image.
+      const gapK = planShotCur.kind === "close" || planShotCur.kind === "face" ? 0.85
+        : planShotCur.kind === "wide" || planShotCur.kind === "city" || planShotCur.kind === "track" ? 1.45
+          : 1.05;
+      const lag = (gapK + Math.sin(t * 0.8) * 0.08) * (dir >= 0 ? -1 : 1);
+      shadowDouble.visible = true;
+      shadowDouble.position.set(heroWX + lag, 1.0 + Math.sin(t * 2.1) * 0.03, heroWZ + 0.14);
+      shadowDouble.rotation.set(0, hero.root.rotation.y, Math.sin(t * 1.4) * 0.03);
+    } else {
+      shadowDouble.visible = false;
+    }
 
     // le second personnage nommé entre dans le champ : plan sur lui, ou plan large
     if (role) {
@@ -4755,7 +4880,8 @@ export function createStage3D(W, H, style, video, timeline) {
     // ---- accessoire : l'objet nommé par la scène passe avant l'emoji générique
     // un objet nommé ; sans objet nommé, l'objet du lieu suffit (ticket de
     // cinéma, clé du palier…) : un emoji seul ne fait plus un cube gris
-    const namedPropNow = endZone ? "" : sceneProp(cur);
+    // l'objet du titre revient une scène sur deux quand la scène n'en nomme pas
+    const namedPropNow = endZone ? "" : sceneProp(cur) || (keyPropEmoji && Math.abs(idx) % 2 === 0 ? keyPropEmoji : "");
     const propEmoji = namedPropNow || (!endZone && cur?.emoji ? objectForSet(setId) : "");
     // Un objet tenu dans la main se pose à hauteur de main, près du héros ; un
     // objet encombrant (valise, maison) reste au sol, à côté de lui.
@@ -4766,7 +4892,7 @@ export function createStage3D(W, H, style, video, timeline) {
       // à côté du héros, et 3 fois plus gros qu'avant : l'objet se lit d'un coup
       propHolder.position.set(1.2 + place.x, 0, -0.2 + place.z);
       propHolder.scale.setScalar(1.55);
-    } else if (!endZone && (planShotCur.kind === "medium" || planShotCur.kind === "wide" || planShotCur.kind === "two")) {
+    } else if (!endZone && ["medium", "wide", "two", "track", "guest", "close", "face", "top", "crowd"].includes(planShotCur.kind)) {
       setProp(propEmoji, true, copies);
       // l'objet nommé est TOUJOURS près du héros (ou dans sa main), jamais
       // relégué dans un coin du décor où personne ne le voit.
@@ -4774,12 +4900,16 @@ export function createStage3D(W, H, style, video, timeline) {
       // un ticket ou des lunettes ne font pas la taille d'une valise
       const tiny = ["🎟", "🥽", "📜", "🔑", "✏", "🖍", "🏷", "🧦"].some((e) => propEmoji.includes(e));
       const tallProp = ["🪧", "🚪", "🏠", "🏚", "🖨", "🏥", "🔥", "🛋", "🪑", "🧳", "🖼", "🥾"].some((e) => propEmoji.includes(e));
+      // dans un gros plan, l'objet se tient à la main, sinon il sort du cadre
+      const tightFrame = planShotCur.kind === "close" || planShotCur.kind === "face";
       propHolder.position.set(
-        heroX + (tallProp ? 1.9 : 0.82) * dir + place.x,
-        hand ? 0.66 : tiny ? 0.5 : 0,
+        heroX + (tightFrame ? 0.95 : tallProp ? 1.9 : 0.82) * dir + place.x,
+        tightFrame ? 1.0 : hand ? 0.66 : tiny ? 0.5 : 0,
         heroZ + (tallProp ? -0.6 : 0.3) + place.z
       );
-      propHolder.scale.setScalar((tallProp ? 0.95 : tiny ? 0.66 : hand ? 1.02 : 1.75) + Math.sin(t * 1.7) * 0.02);
+      propHolder.scale.setScalar(
+        (tightFrame ? 0.8 : tallProp ? 0.95 : tiny ? 0.66 : hand ? 1.02 : 1.75) + Math.sin(t * 1.7) * 0.02
+      );
     } else {
       setProp(null, false);
     }

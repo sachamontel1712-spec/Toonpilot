@@ -343,13 +343,22 @@ reconnaissent.
   (il recule la caméra jusqu'à ce que le crâne tienne dans 45 % de la largeur).
   `aerial` sert d'ouverture de lieu dehors et `city` de plan large dans la rue,
   toujours sous la règle « jamais trois cadres identiques d'affilée ».
-- **Lieux** : le texte choisit le décor parmi 34 (`SET_LABEL`), dont école, cuisine,
+- **Lieux** : le texte choisit le décor parmi 36 (`SET_LABEL`), dont cage d'escalier,
+  école, cuisine,
   salon, imprimerie, salle des fêtes, gare/quai, bureau de poste, marché, toit,
   sous-sol, atelier, cinéma, piscine, musée, mairie, palier, grenier, laverie,
   garage, parc, bus… Les lieux dits explicitement (« à l'école », « dans la
   cuisine », « à la poste ») pèsent plus que les mots vagues (« livre », « table ») :
   `SET_WEIGHT`. Rue et devanture passent en dernier recours, et une scène sans
   indice prend un lieu du quotidien par rotation.
+- **Doubles** : si l'histoire parle d'ombre, de reflet ou de double, une silhouette
+  plate et sombre suit le héros avec un petit décalage (`hasDouble` dans stage3D).
+  Un objet du titre revient aussi une scène sur deux (`keyPropEmoji`) : il reste
+  visible dans au moins la moitié du film.
+- **Caméra** : pas de gros plan pile de face — la caméra se décale en trois-quarts
+  (x ≈ 3,4) et glisse pendant le plan ; pendant une action qui déplace le héros,
+  un plan moyen devient un plan de suivi. Le héros ne s'assied que si le texte
+  dit qu'il s'assied (nommer un banc ne suffit plus).
 - **Preuve de mouvement** : la planche montre **trois instants par scène**
   (20 %, 50 %, 80 %). Le diagnostic relève la position du héros aux trois instants :
   `moved` = amplitude en unités. Le rapport compte les scènes où il se déplace

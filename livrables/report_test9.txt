@@ -1,0 +1,77 @@
+RAPPORT — TEST9 : doubles, cadres et lieux
+Date : 2026-12-12
+Sujet demandé : « Dans cette ville, les escaliers changent de sens chaque soir »
+Vidéo : v_mxjyitdzsoo3u · style : roblox (blocs) · voix : fr-homme
+Héros choisi avec la voix : sexe « m » (video.heroSex, lu par le moteur 3D)
+statut : ready
+Titre écrit par l'IA : « Mon escalier change de sens chaque soir »
+Accroche : Dans cette ville, les escaliers changent de sens chaque soir, et je paie l’étage en chaussettes.
+
+1. DURÉE
+Cible 90 s, tolerance ±4,5 % = 86 à 94 s, carte de fin comprise (STYLE.md §13).
+Journal des essais :
+  - essai 1 · départ · 340 mots · voix 132.0 s · vidéo 96.1 s · écartée, version la plus proche gardée
+  - essai 2 · raccourci · 314 mots · voix 122.9 s · vidéo 88.1 s · gardée
+
+Durée réelle du MP4 : 89,41 s (89407 ms)
+Écart à la cible : -0,59 s (-0,7 %)
+Dans la tolérance : OUI
+Le contrôle de durée attendait 86,4 s (formule : 0,65 s rognées par bout de scène, mesuré sur quatre rendus).
+Écart de l'estimation à la mesure réelle : -3,0 s.
+
+2. SCÈNES, LIEU, OBJET, ACTION, EXPRESSION
+Lieu lu dans le texte de la scène (sceneSet), objet lu dans le texte (sceneProp),
+action (sceneAction, ou « reach » quand un objet nommé n'a pas de verbe),
+humeur (mots de la scène, sinon rotation). Vérifié en appelant le moteur 3D sur huit
+instants de chaque scène.
+
+| scène | mots | MP3 (s) | lieu choisi | objet nommé | dessiné | action | humeur | déplacement | cadres vus |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 16 | 5,52 | Cage d'escalier | 🧳 | oui | reach | happy | 2,08 | close wide medium |
+| 2 | 18 | 6,34 | Cage d'escalier | 🧳 | oui | walk | think | 0,38 | medium wide track |
+| 3 | 23 | 8,04 | Palier | 💰 | oui | walk | neutral | 3,80 | medium wide guest |
+| 4 | 16 | 5,98 | Palier | 🔑 (emoji de scène) | oui | walk | angry | 2,70 | track wide medium |
+| 5 | 18 | 6,55 | Rue | 🧳 | oui | walk | happy | 0,47 | insert wide guest |
+| 6 | 20 | 7,49 | Cage d'escalier | 🥄 | oui | dance | sad | 2,77 | medium wide guest two |
+| 7 | 15 | 5,76 | Salle de classe | 🧦 (emoji de scène) | oui | run | happy | 4,17 | medium wide guest |
+| 8 | 16 | 6,70 | Cage d'escalier | 🪜 (emoji de scène) | non | dance | think | 0,93 | track wide medium |
+| 9 | 17 | 6,89 | Boulangerie | 🥖 | oui | reach | neutral | 2,44 | medium wide guest |
+| 10 | 18 | 6,12 | Cage d'escalier | 🧾 | oui | look | angry | 0,77 | medium wide track |
+| 11 | 18 | 6,91 | Sous-sol | 🪧 | oui | walk | happy | 3,09 | medium wide guest close |
+| 12 | 18 | 7,87 | Cage d'escalier | 🧦 | oui | throw | sad | 1,94 | medium wide |
+| 13 | 19 | 6,86 | Ascenseur | 🧦 (emoji de scène) | oui | walk | happy | 2,53 | medium wide guest |
+| 14 | 16 | 6,91 | Cinéma | 🧳 | oui | dance | think | 2,77 | medium wide track |
+| 15 | 19 | 7,03 | Boulangerie | 🥖 | oui | walk | neutral | 3,55 | medium wide guest |
+| 16 | 17 | 7,46 | Ascenseur | 🥄 | oui | carry | angry | 2,54 | wide medium guest |
+| 17 | 16 | 5,74 | Rue | 🧳 | oui | reach | happy | 0,45 | insert wide guest |
+| 18 | 18 | 6,79 | Cage d'escalier | 🧳 | oui | look | sad | 2,84 | medium wide guest two |
+| total | 318 | 120,96 | 18 scènes | | 17/14 | | 5 humeurs | |
+
+Durée totale des MP3 : 120,96 s pour 318 mots (2,63 mots/s).
+Mots par scène : 17,7 (cible ~20 ; le prompt demande 21 à 23, le modèle écrit ~77 % de la demande).
+Durée de la vidéo : 89,41 s, carte de fin à 87,81 s.
+Décors différents : 8 — Cage d'escalier, Palier, Rue, Salle de classe, Boulangerie, Sous-sol, Ascenseur, Cinéma.
+Même décor d'affilée au maximum : 2 scène(s).
+Objets nommés : 14 scène(s) · objet réellement dessiné : 17 scène(s).
+Scènes avec une action tirée du texte : 18/18 · actions : reach, walk, dance, run, look, throw, carry.
+Humeurs du héros : 5 différentes — happy, think, neutral, angry, sad.
+Cadres différents vus : 7 — close, wide, medium, track, guest, insert, two.
+Même cadre d'affilée au maximum : 2 plan(s) (règle : jamais 3).
+Plans au total : 56 sur 18 scènes.
+Héros en déplacement (x varie de 0,5 unité ou plus entre 3 instants) : 15/18 scènes · déplacement moyen 2,23 unités.
+
+3. FICHIERS
+Vidéo : data/media/v_mxjyitdzsoo3u.mp4 — 85.8 Mo
+Silences : livrables/silences_test9.txt
+Énergie audio : livrables/audio_test9.txt
+Script : livrables/script_test9.txt
+Planche : livrables/planche_test9.png (54 cases, trois instants par scène : S1, S1.2, S1.3 … S18.3)
+Images plein cadre : livrables/still_test9_debut.png, still_test9_25.png, still_test9_60.png, still_test9_fin.png
+Version légère : test9_leger.mp4, gardée en local avec le MP4 source, plus versionnée (livrables/ ne contient que rapport, script, silences, audio, planche et stills).
+
+4. SILENCES ET ÉNERGIE SUR LA PISTE DU MP4
+(-40 dB, ≥ 0,15 s) : 1 silence(s), 1,01 s au total
+(-35 dB, ≥ 0,25 s) : 1 silence(s), 1,01 s au total
+Énergie toutes les 0,5 s : minimum -180 dB, moyenne -14.8 dB,
+maximum -8.6 dB · 1 fenêtre(s) sous -40 dB · 0 fenêtre(s) au-dessus de -1 dB.
+

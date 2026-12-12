@@ -1,0 +1,153 @@
+SCRIPT — TEST9
+Sujet : « Dans cette ville, les escaliers changent de sens chaque soir »
+Vidéo : v_mxjyitdzsoo3u · style : roblox · voix : fr-homme · héros : m
+Titre : Mon escalier change de sens chaque soir
+Accroche : Dans cette ville, les escaliers changent de sens chaque soir, et je paie l’étage en chaussettes.
+Description : Pourquoi les escaliers changent-ils de sens chaque soir dans cette ville ? Et toi, tu montes ou tu descends ?
+Hashtags : #storytimeabsurde #animationverticale #gagsvisuels #escaliers #ville
+
+Chaque scène : narration affichée, texte exactement envoyé à la voix, lieu, objet, action, cadres.
+
+--- Scène 1 — 16 mots — 5,52 s — v_mxjyitdzsoo3u_s0_z.mp3
+narration affichée : Chaque soir les escaliers changent de sens et je perds un étage avec ma valise rouge.
+texte voix        : Chaque soir les escaliers changent de sens et je perds un étage avec ma valise rouge.
+texte à l'écran   : SOIR 1 🧳 (shock)
+lieu / objet      : Cage d'escalier · 🧳 · cadres : close, wide, medium
+objet montré      : 🧳 (dessiné)
+action / humeur   : reach · happy
+
+--- Scène 2 — 18 mots — 6,34 s — v_mxjyitdzsoo3u_s1_z.mp3
+narration affichée : Au marché ma monnaie monte seule le grand escalier. Je redescends avec un poireau dans ma valise rouge.
+texte voix        : Au marché ma monnaie monte seule le grand escalier. Je redescends avec un poireau dans ma valise rouge.
+texte à l'écran   : POIREAU VOYAGEUR 🥬 (happy)
+lieu / objet      : Cage d'escalier · 🧳 · cadres : medium, wide, track
+objet montré      : 🧳 (dessiné)
+action / humeur   : walk · think
+
+--- Scène 3 — 23 mots — 8,04 s — v_mxjyitdzsoo3u_s2_z.mp3
+narration affichée : Le parc a des marches qui me renvoient à la balançoire. Le voisin vend mon aller-retour pour deux radis et garde la monnaie.
+texte voix        : Le parc a des marches qui me renvoient à la balançoire. Le voisin vend mon aller-retour pour deux radis et garde la monnaie.
+texte à l'écran   : BILLETS RADIS 🎟️ (think)
+lieu / objet      : Palier · 💰 · cadres : medium, wide, guest
+objet montré      : 💰 (dessiné)
+action / humeur   : walk · neutral
+
+--- Scène 4 — 16 mots — 5,98 s — v_mxjyitdzsoo3u_s3_z.mp3
+narration affichée : Le bus monte au lieu de descendre. Au terminus je reste debout sur mon palier préféré.
+texte voix        : Le bus monte au lieu de descendre. Au terminus je reste debout sur mon palier préféré.
+texte à l'écran   : TERMINUS CHEZ MOI 🚌 (neutral)
+lieu / objet      : Palier · aucun objet nommé · cadres : track, wide, medium
+objet montré      : 🔑 (dessiné)
+action / humeur   : walk · angry
+
+--- Scène 5 — 18 mots — 6,55 s — v_mxjyitdzsoo3u_s4_z.mp3
+narration affichée : Ma valise rouge arrive avant moi dans le couloir. Le voisin lui réserve une place contre trois biscuits.
+texte voix        : Ma valise rouge arrive avant moi dans le couloir. Le voisin lui réserve une place contre trois biscuits.
+texte à l'écran   : PLACE RÉSERVÉE 🍪 (angry)
+lieu / objet      : Rue · 🧳 · cadres : insert, wide, guest
+objet montré      : 🧳 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 6 — 20 mots — 7,49 s — v_mxjyitdzsoo3u_s5_z.mp3
+narration affichée : À la cuisine les marches inversées envoient ma soupe au plafond. Malo me tend une cuillère parachute et deux serviettes.
+texte voix        : À la cuisine les marches inversées envoient ma soupe au plafond. Malo me tend une cuillère parachute et deux serviettes.
+texte à l'écran   : SOUPE EN VOL 🥣 (happy)
+lieu / objet      : Cage d'escalier · 🥄 · cadres : medium, wide, guest, two
+objet montré      : 🥄 (dessiné)
+action / humeur   : dance · sad
+
+--- Scène 7 — 15 mots — 5,76 s — v_mxjyitdzsoo3u_s6_z.mp3
+narration affichée : L'école a retourné sa volée. Je rends mon devoir en chaussons devant des élèves perplexes.
+texte voix        : L'école a retourné sa volée. Je rends mon devoir en chaussons devant des élèves perplexes.
+texte à l'écran   : DEVOIR EN CHAUSSONS 🥿 (sad)
+lieu / objet      : Salle de classe · aucun objet nommé · cadres : medium, wide, guest
+objet montré      : 🧦 (dessiné)
+action / humeur   : run · happy
+
+--- Scène 8 — 16 mots — 6,70 s — v_mxjyitdzsoo3u_s7_z.mp3
+narration affichée : À la mairie l’escalier me réclame trois pièces pour monter; le guichetier préfère les boutons ronds.
+texte voix        : À la mairie l’escalier me réclame trois pièces pour monter; le guichetier préfère les boutons ronds.
+texte à l'écran   : BOUTONS ACCEPTÉS 🪙 (think)
+lieu / objet      : Cage d'escalier · aucun objet nommé · cadres : track, wide, medium
+objet montré      : 🪜 (absent)
+action / humeur   : dance · think
+
+--- Scène 9 — 17 mots — 6,89 s — v_mxjyitdzsoo3u_s8_z.mp3
+narration affichée : À la boulangerie l'escalier dépose ma valise au comptoir. Le voisin commande un croissant pour mes roulettes.
+texte voix        : À la boulangerie l'escalier dépose ma valise au comptoir. Le voisin commande un croissant pour mes roulettes.
+texte à l'écran   : CROISSANT ROULANT 🥐 (happy)
+lieu / objet      : Boulangerie · 🥖 · cadres : medium, wide, guest
+objet montré      : 🥖 (dessiné)
+action / humeur   : reach · neutral
+
+--- Scène 10 — 18 mots — 6,12 s — v_mxjyitdzsoo3u_s9_z.mp3
+narration affichée : Le garagiste a vissé ses marches au plafond. Il me loue une échelle et me facture chaque barreau.
+texte voix        : Le garagiste a vissé ses marches au plafond. Il me loue une échelle et me facture chaque barreau.
+texte à l'écran   : ÉCHELLE MINIATURE 🪜 (neutral)
+lieu / objet      : Cage d'escalier · 🧾 · cadres : medium, wide, track
+objet montré      : 🧾 (dessiné)
+action / humeur   : look · angry
+
+--- Scène 11 — 18 mots — 6,91 s — v_mxjyitdzsoo3u_s10_z.mp3
+narration affichée : Dans la cave je découvre le trucage: mon voisin retourne les panneaux chaque soir avec mes sept clés.
+texte voix        : Dans la cave je découvre le trucage: mon voisin retourne les panneaux chaque soir avec mes sept clés.
+texte à l'écran   : PANNEAUX RETOURNÉS 🔑 (shock)
+lieu / objet      : Sous-sol · 🪧 · cadres : medium, wide, guest, close
+objet montré      : 🪧 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 12 — 18 mots — 7,87 s — v_mxjyitdzsoo3u_s11_z.mp3
+narration affichée : À la laverie je retourne les panneaux mais l’escalier m’envoie au panier; mes chaussettes ressortent pliées en escargot.
+texte voix        : À la laverie je retourne les panneaux mais l’escalier m’envoie au panier; mes chaussettes ressortent pliées en escargot.
+texte à l'écran   : CHAUSSETTES ESCARGOTS 🧦 (happy)
+lieu / objet      : Cage d'escalier · 🧦 · cadres : medium, wide
+objet montré      : 🧦 (dessiné)
+action / humeur   : throw · sad
+
+--- Scène 13 — 19 mots — 6,86 s — v_mxjyitdzsoo3u_s12_z.mp3
+narration affichée : À la pharmacie le voisin change une flèche. Je ressors avec un sirop et une adresse au mauvais étage.
+texte voix        : À la pharmacie le voisin change une flèche. Je ressors avec un sirop et une adresse au mauvais étage.
+texte à l'écran   : MAUVAISE ADRESSE 🧴 (think)
+lieu / objet      : Ascenseur · aucun objet nommé · cadres : medium, wide, guest
+objet montré      : 🧦 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 14 — 16 mots — 6,91 s — v_mxjyitdzsoo3u_s13_z.mp3
+narration affichée : Au cinéma les marches inversées me déposent devant l'écran. Ma valise réclame un siège avec accoudoirs.
+texte voix        : Au cinéma les marches inversées me déposent devant l'écran. Ma valise réclame un siège avec accoudoirs.
+texte à l'écran   : PLACE POUR VALISE 🎬 (neutral)
+lieu / objet      : Cinéma · 🧳 · cadres : medium, wide, track
+objet montré      : 🧳 (dessiné)
+action / humeur   : dance · think
+
+--- Scène 15 — 19 mots — 7,03 s — v_mxjyitdzsoo3u_s14_z.mp3
+narration affichée : Sur le toit je bloque les panneaux avec un croissant; l’escalier reste droit mais le voisin mange le frein.
+texte voix        : Sur le toit je bloque les panneaux avec un croissant; l’escalier reste droit mais le voisin mange le frein.
+texte à l'écran   : FREIN AU CROISSANT 🥐 (angry)
+lieu / objet      : Boulangerie · 🥖 · cadres : medium, wide, guest
+objet montré      : 🥖 (dessiné)
+action / humeur   : walk · neutral
+
+--- Scène 16 — 17 mots — 7,46 s — v_mxjyitdzsoo3u_s15_z.mp3
+narration affichée : Dans l’ascenseur le voisin remplace les flèches par des menus; je choisis l’étage soupe sans cuillère parachute.
+texte voix        : Dans l’ascenseur le voisin remplace les flèches par des menus; je choisis l’étage soupe sans cuillère parachute.
+texte à l'écran   : MENU DES ÉTAGES 🍲 (sad)
+lieu / objet      : Ascenseur · 🥄 · cadres : wide, medium, guest
+objet montré      : 🥄 (dessiné)
+action / humeur   : carry · angry
+
+--- Scène 17 — 16 mots — 5,74 s — v_mxjyitdzsoo3u_s16_z.mp3
+narration affichée : Dans mon salon l'escalier reste droit une nuit. Au matin ma valise habite chez le voisin.
+texte voix        : Dans mon salon l'escalier reste droit une nuit. Au matin ma valise habite chez le voisin.
+texte à l'écran   : VALISE VOISINE 🏠 (neutral)
+lieu / objet      : Rue · 🧳 · cadres : insert, wide, guest
+objet montré      : 🧳 (dessiné)
+action / humeur   : reach · happy
+
+--- Scène 18 — 18 mots — 6,79 s — v_mxjyitdzsoo3u_s17_z.mp3
+narration affichée : Je récupère ma valise mais l’escalier change encore; qui paiera le prochain étage moi ou le voisin ?
+texte voix        : Je récupère ma valise mais l’escalier change encore; qui paiera le prochain étage moi ou le voisin ?
+texte à l'écran   : QUI PAIE ? 🧳 (think)
+lieu / objet      : Cage d'escalier · 🧳 · cadres : medium, wide, guest, two
+objet montré      : 🧳 (dessiné)
+action / humeur   : look · sad

@@ -158,14 +158,24 @@ const RULES = [
   {
     id: "bus",
     words: [
-      "bus", "car", "métro", "metro", "subway", "tram", "arrêt de bus", "arret de bus",
-      "conducteur", "chauffeur de bus",
+      // le tram se prend de l'intérieur : il reste avec le bus
+      "bus", "car", "tram", "arrêt de bus", "arret de bus", "conducteur", "chauffeur de bus",
     ],
   },
   {
+    // la cage d'escalier : marches, rampe, palier, et le sens qui change.
+    id: "stairs",
+    words: [
+      "escalier", "escaliers", "stairs", "staircase", "marches", "rampe", "volée", "volee",
+      "cage d'escalier", "escalier de secours", "montée", "montee", "descente",
+    ],
+  },
+  {
+    // train, métro et gare se passent sur un quai : décor de gare.
     id: "station",
     words: [
       "gare", "station", "quai", "train", "wagon", "voie", "cheminot", "salle des pas perdus",
+      "métro", "metro", "subway", "rame", "quai de gare",
       "billet de train", "horaire des trains", "tableau des départs", "tableau des departs",
     ],
   },
@@ -204,7 +214,7 @@ const RULES = [
   {
     id: "hallway",
     words: [
-      "couloir", "hallway", "corridor", "escalier", "stairs", "porte", "door", "immeuble",
+      "couloir", "hallway", "corridor", "porte", "door", "immeuble",
       "appartement", "apartment", "voisin", "neighbour", "neighbor", "ascenseur", "elevator", "palier",
     ],
   },
@@ -267,6 +277,7 @@ const EMOJI_SETS = {
   "🚆": "station",
   "🛤": "station",
   "🧳": "station",
+  "🪜": "stairs",
   "🏋": "gym",
   "🏠": "bedroom",
   "🪞": "bathroom",
@@ -299,6 +310,7 @@ const SET_WEIGHT = {
   classroom: 1.4, kitchen: 1.35, townhall: 1.25, cinema: 1.25, pool: 1.25,
   museum: 1.25, laundry: 1.25, garage: 1.25, attic: 1.25, landing: 1.25,
   postoffice: 1.3, market: 1.3, rooftop: 1.25, basement: 1.3, workshop: 1.3, station: 1.3,
+  stairs: 1.45,
   bakery: 1.15, library: 0.8, restaurant: 0.95, street: 0.85, shop: 0.9,
   bedroom: 0.95, hallway: 0.95,
 };
@@ -328,6 +340,7 @@ function bestRule(hay) {
 const ALT_BY_SET = {
   postoffice: ["street", "hallway", "shop"],
   station: ["street", "shopfront", "hallway"],
+  stairs: ["hallway", "landing", "street"],
   market: ["street", "shop", "park"],
   rooftop: ["street", "park", "hallway"],
   basement: ["garage", "attic", "hallway"],
@@ -478,7 +491,9 @@ const ACTION_RULES = [
   },
   {
     id: "sit",
-    words: ["assis", "assise", "assoit", "asseoir", "banc", "sit", "sits", "sat", "seated", "bench"],
+    // « banc » n'est plus une action : nommer un banc ne veut pas dire que le
+    // héros s'assied. Il ne s'assied que si le texte dit qu'il s'assied.
+    words: ["assis", "assise", "assoit", "asseoir", "s'assied", "s'assoient", "sit", "sits", "sat", "seated"],
   },
   {
     id: "sleep",
@@ -755,6 +770,7 @@ const INDOOR_SETS = new Set([
   "bedroom", "hallway", "kitchen", "classroom", "bathroom", "office", "shop", "bakery",
   "restaurant", "library", "gym", "hospital", "elevator", "cinema", "pool", "museum",
   "townhall", "landing", "attic", "laundry", "garage", "postoffice", "basement", "workshop",
+  "stairs",
 ]);
 
 export function isIndoorSet(id) {
@@ -790,6 +806,7 @@ const SET_OBJECT = {
   shop: "🏷",
   bathroom: "🪞",
   postoffice: "✉",
+  stairs: "🪜",
   station: "🧳",
   market: "🏷",
   rooftop: "🪁",
@@ -832,6 +849,7 @@ export const SET_LABEL = {
   laundry: "Laverie",
   garage: "Garage",
   postoffice: "Bureau de poste",
+  stairs: "Cage d'escalier",
   station: "Gare",
   market: "Marché",
   rooftop: "Toit",
