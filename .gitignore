@@ -19,6 +19,8 @@ effets/
 # et servent de preuve versionnée. Aucune vidéo n'est versionnée.
 !livrables/diag_derniere/
 !livrables/diag_derniere/*.jpg
+!livrables/diag_final/
+!livrables/diag_final/*.jpg
 
 # Secrets et configuration locale
 .env

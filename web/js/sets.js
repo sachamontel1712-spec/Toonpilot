@@ -189,7 +189,9 @@ const RULES = [
   {
     id: "library",
     words: [
-      "bibliothèque", "bibliotheque", "library", "livre", "book", "lecture", "roman",
+      // « livre » est aussi le verbe livrer (« je livre des croissants ») : il
+      // sortait une bibliothèque dans une scène de boulangerie.
+      "bibliothèque", "bibliotheque", "library", "book", "lecture", "roman", "rayonnage",
       "rayonnage", "bibliothécaire", "bibliothecaire",
     ],
   },
@@ -419,7 +421,10 @@ function baseSet(scene, video, idx) {
   //    étaient fusionnés avec le texte : toutes les scènes héritaient du lieu du
   //    titre (« la rue »), d'où des scènes identiques et un sujet jamais montré.
   const own = `${scene.narration || ""} ${scene.text || ""}`.toLowerCase();
-  const mine = bestRule(own);
+  // Le premier lieu NOMMÉ dans la phrase passe avant le mot le plus fréquent :
+  // « je livre des croissants au buffet » est une scène de boulangerie, pas de
+  // bibliothèque.
+  const mine = namedSet(scene);
   if (mine) return mine;
 
   // 2. L'emoji de la scène est un indice fort (croissant, lit, bus…).
@@ -435,6 +440,43 @@ function baseSet(scene, video, idx) {
   //    doit plus être le décor par défaut de toutes les scènes sans indice.
   const FALLBACK = ["hallway", "kitchen", "park", "street", "bedroom", "shop"];
   return FALLBACK[Math.abs(idx) % FALLBACK.length];
+}
+
+// Noms de lieu explicites : « à la boulangerie », « au cimetière », « à
+// l'arrêt ». Le premier nommé dans la phrase est le décor de la scène, avant
+// tout mot de nourriture ou d'objet (« buffet », « livrer »).
+const PLACE_NOUNS = [
+  ["boulangerie", "bakery"], ["mairie", "townhall"], ["hôtel de ville", "townhall"],
+  ["marché", "market"], ["parc", "park"], ["jardin", "park"], ["square", "park"],
+  ["cimetière", "park"], ["cimetiere", "park"], ["banc", "park"],
+  ["arrêt", "bus"], ["arret", "bus"], ["bus", "bus"], ["tram", "bus"],
+  ["rue", "street"], ["quartier", "street"], ["trottoir", "street"], ["avenue", "street"],
+  ["café", "restaurant"], ["cafe", "restaurant"], ["restaurant", "restaurant"], ["bistrot", "restaurant"],
+  ["magasin", "shop"], ["boutique", "shop"], ["épicerie", "shop"], ["epicerie", "shop"], ["supermarché", "shop"],
+  ["couloir", "hallway"], ["cuisine", "kitchen"], ["chambre", "bedroom"], ["salon", "bedroom"],
+  ["gare", "station"], ["quai", "station"], ["école", "classroom"], ["ecole", "classroom"],
+  ["bibliothèque", "library"], ["bibliotheque", "library"], ["cinéma", "cinema"], ["cinema", "cinema"],
+  ["musée", "museum"], ["musee", "museum"], ["piscine", "pool"], ["hôpital", "hospital"], ["hopital", "hospital"],
+  ["pharmacie", "pharmacy"], ["ascenseur", "elevator"], ["escalier", "stairs"], ["palier", "landing"],
+  ["grenier", "attic"], ["bureau", "office"], ["atelier", "workshop"], ["garage", "garage"],
+  ["laverie", "laundry"], ["sous-sol", "basement"], ["toit", "rooftop"], ["terrasse", "rooftop"],
+];
+
+/** Le lieu que la phrase nomme elle-même, ou "" si elle n'en nomme aucun. */
+export function namedSet(scene) {
+  if (!scene) return "";
+  const own = `${scene.narration || ""} ${scene.text || ""}`.toLowerCase();
+  let best = "";
+  let bestAt = Infinity;
+  for (const [word, id] of PLACE_NOUNS) {
+    const re = new RegExp(`(^|[^a-zà-ÿ])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-zà-ÿ]|$)`);
+    const at = own.search(re);
+    if (at >= 0 && at < bestAt) {
+      bestAt = at;
+      best = id;
+    }
+  }
+  return best || bestRule(own);
 }
 
 function pickSet(scene, video, idx) {
@@ -467,6 +509,14 @@ function pickSet(scene, video, idx) {
   const counts = new Map();
   if (m) for (const [i, v] of m) if (i < idx) counts.set(v, (counts.get(v) || 0) + 1);
   const times = counts.get(mine) || 0;
+
+  // Le lieu nommé par la phrase est une consigne : le plafond de deux scènes
+  // par décor ne le remplace plus. Un lieu qui revient change d'angle et
+  // d'accessoires, il ne devient pas la boutique du coin à sa place.
+  if (namedSet(scene)) {
+    if (m) m.set(idx, mine);
+    return mine;
+  }
 
   let out = mine;
   // Une boutique peut se montrer de la rue : vitrine, auvent et enseigne, la
@@ -535,15 +585,15 @@ const ACTION_RULES = [
   },
   {
     id: "point",
-    words: ["pointe", "montre", "désigne", "point", "points at", "pointed"],
+    words: ["pointe", "montre", "désigne", "point", "points at", "pointed", "signe", "bloque", "frappe", "ouvre", "ferme", "réclame", "reclame", "exige", "salue", "appelle", "sonne", "brandit", "présente", "presente"],
   },
   {
     id: "reach",
-    words: ["attrape", "attrapé", "attraper", "prend", "prends", "saisit", "touche", "grab", "grabs", "grabbed", "take", "takes", "took", "hold", "holds"],
+    words: ["attrape", "attrapé", "attraper", "prend", "prends", "saisit", "touche", "grab", "grabs", "grabbed", "take", "takes", "took", "hold", "holds", "tend", "vend", "vendre", "achète", "achete", "dépose", "depose", "ramasse", "reçoit", "recoit", "remet"],
   },
   {
     id: "look",
-    words: ["regarde", "regardais", "regardait", "voit", "observ", "fixe", "cherche", "jumelles", "watch", "look", "stare", "see", "sees"] ,
+    words: ["regarde", "regardais", "regardait", "voit", "observ", "fixe", "cherche", "jumelles", "watch", "look", "stare", "see", "sees", "attend", "guette", "surveille", "épie", "epie"],
   },
   {
     id: "fall",
@@ -569,6 +619,7 @@ const ACTION_RULES = [
       "marche", "marchait", "marchent", "marcher", "avance", "avançait", "avancez", "traverse", "traversait",
       "file", "repart", "rentre", "rentrait", "arrive", "arrivait", "s'éloigne", "s'eloigne", "se dirige",
       "monte", "descend", "grimpe", "suit", "suivait", "cours", "walk", "walks", "walked", "cross", "crosses",
+      "revient", "retourne", "sort", "entre", "approche", "s'approche", "arrête", "arrete", "traîne", "traine",
     ],
   },
 ];
@@ -792,7 +843,8 @@ const INDOOR_SETS = new Set([
   "bedroom", "hallway", "kitchen", "classroom", "bathroom", "office", "shop", "bakery",
   "restaurant", "library", "gym", "hospital", "elevator", "cinema", "pool", "museum",
   "townhall", "landing", "attic", "laundry", "garage", "postoffice", "basement", "workshop",
-  "stairs", "pharmacy",
+  // le bus est un hall fermé : plafond à 8 m, on ne le filme pas du ciel
+  "stairs", "pharmacy", "bus",
 ]);
 
 export function altSetsFor(id) {

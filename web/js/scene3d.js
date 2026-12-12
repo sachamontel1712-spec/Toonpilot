@@ -9,7 +9,7 @@
  */
 
 import * as THREE from "../vendor/three.module.js";
-import { sceneSet, sceneAction, sceneGuest, sceneProp, isIndoorSet, objectForSet, altSetsFor } from "./sets.js";
+import { sceneSet, sceneAction, sceneGuest, sceneProp, isIndoorSet, objectForSet, altSetsFor, namedSet } from "./sets.js";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
@@ -3707,22 +3707,21 @@ function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId 
   }
   const INDOOR = isIndoorSet(setId);
   let kind;
-  // le premier plan d'une scène situe le lieu : large, ou aérien dehors.
-  if (pi === 0 && count >= 2) kind = !isIndoorSet(setId) && idx % 3 === 2 ? "aerial" : "wide";
+  // Le premier plan d'une scène situe le lieu, en plan large. Plus de vue
+  // aérienne : dans la même phrase, la coupe d'un gros plan vers le ciel
+  // faisait croire qu'une autre histoire commençait.
+  if (pi === 0 && count >= 2) kind = "wide";
   else if (idx === 0 && pi === 0 && !hasGuest) kind = "close";
   // le personnage dont parle la scène a droit à son plan
   else if (hasGuest && count >= 2 && pi === Math.max(1, Math.floor(count / 2))) kind = "guest";
   else if (hasGuest && count === 1) kind = "two";
-  // ouverture de lieu : une vue aérienne de temps en temps, dehors seulement
-  else if (pi === 0 && idx > 0 && count >= 3 && !INDOOR && idx % 3 === 0) kind = "aerial";
-  // au moins un plan large par scène : on voit le lieu, comme dans les références.
-  // Dans la rue et devant une boutique, la ville entière sert de décor large.
-  else if (pi === 1 && count >= 2) kind = (setId === "street" || setId === "shopfront") && idx % 2 === 0 ? "city" : "wide";
+  // au moins un plan large par scène : on voit le lieu, comme dans les
+  // références. La vue de la ville entière est supprimée : elle changeait de
+  // maisons et de palette au milieu d'une scène de rue.
+  else if (pi === 1 && count >= 2) kind = "wide";
   // troisième plan : un suivi en marche dedans, une plongée dehors. Le héros
   // traverse alors le décor au lieu de poser devant la caméra.
   else if (count >= 3 && pi === 2) kind = INDOOR ? "track" : "top";
-  // dehors : un plan très large de la ville, pour situer l'histoire dans un vrai quartier
-  else if ((setId === "street" || setId === "shopfront") && count >= 3 && pi === count - 2) kind = "city";
   else if (mood === "shock") kind = pi % 2 ? "close" : "medium";
   else if (mood === "happy" && pi === count - 1 && count > 1) kind = "two";
   else kind = PLAN_KINDS[(idx * 3 + pi * 2 + seed) % PLAN_KINDS.length];
@@ -4085,7 +4084,9 @@ export function createStage3D(W, H, style, video, timeline) {
       // lampadaires, banc, poubelle, bacs à plantes : la rue est meublée, mais
       // toujours en retrait (z ≤ -2,6) et sur les côtés, sinon ils masquaient
       // le personnage au lieu de l'accompagner.
-      for (const [x, z] of [[-2.6, -2.9], [2.8, -3.4]]) {
+      // Lampadaires franchement sur les côtés : à 2,6 du centre, ils passaient
+      // dans l'épaule du héros sur les plans larges.
+      for (const [x, z] of [[-4.2, -1.8], [4.1, -2.1]]) {
         g.add(box(0.14, 4.2, 0.14, metal, x, 2.1, z));
         g.add(box(0.5, 0.14, 0.5, metal, x, 4.24, z));
         const globe = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), new THREE.MeshBasicMaterial({ color: 0xfff2c4 }));
@@ -4097,10 +4098,10 @@ export function createStage3D(W, H, style, video, timeline) {
       g.add(box(1.25, 0.42, 0.08, wood, -2.7, 0.8, -3.78));
       for (const dx of [-0.48, 0.48]) g.add(box(0.1, 0.5, 0.36, metal, -2.7 + dx, 0.25, -3.6));
       // poubelle
-      g.add(box(0.38, 0.66, 0.38, MAT(0x2f6b4a), 2.85, 0.33, -2.75));
-      g.add(box(0.44, 0.07, 0.44, MAT(0x24513a), 2.85, 0.7, -2.75));
+      g.add(box(0.38, 0.66, 0.38, MAT(0x2f6b4a), 4.2, 0.33, -2.2));
+      g.add(box(0.44, 0.07, 0.44, MAT(0x24513a), 4.2, 0.7, -2.2));
       // bacs à plantes + buissons en retrait
-      for (const [x, z, s] of [[-2.35, -2.65, 1], [2.55, -2.2, 0.85], [-3.1, -4.1, 1.2]]) {
+      for (const [x, z, s] of [[-3.7, -2.5, 1], [3.6, -2.4, 0.85], [-4.4, -3.9, 1.2]]) {
         g.add(box(0.6 * s, 0.4 * s, 0.6 * s, pot, x, 0.2 * s, z));
         for (let k = 0; k < 4; k++) {
           const lf = box(0.46 * s, 0.3 * s, 0.46 * s, leaf, x + (k % 2 ? 0.14 : -0.14) * s, 0.45 * s + k * 0.14 * s, z + (k > 1 ? 0.1 : -0.1) * s);
@@ -4109,18 +4110,18 @@ export function createStage3D(W, H, style, video, timeline) {
         }
       }
       // arbre et haie : de la profondeur derrière le sujet
-      g.add(box(0.34, 2.4, 0.34, wood, 3.4, 1.2, -4.6));
+      g.add(box(0.34, 2.4, 0.34, wood, 5.0, 1.2, -4.6));
       for (let k = 0; k < 3; k++) {
         const crown = new THREE.Mesh(new THREE.SphereGeometry(1.1 - k * 0.16, 14, 12), leaf);
-        crown.position.set(3.4, 2.9 + k * 0.55, -4.6);
+        crown.position.set(5.0, 2.9 + k * 0.55, -4.6);
         crown.castShadow = true;
         g.add(crown);
       }
       g.add(box(3.2, 0.9, 0.7, MAT(0x2a7a3c), -3.6, 0.45, -4.4));
       // panneau / affiche de trottoir, à côté et non devant
-      g.add(box(0.08, 1.0, 0.08, metal, 2.3, 0.5, -2.5));
-      g.add(box(0.8, 0.6, 0.07, MAT(0xf2c531), 2.3, 1.2, -2.5));
-      g.add(box(0.8, 0.6, 0.07, MAT(0xffffff), 2.3, 1.2, -2.56));
+      g.add(box(0.08, 1.0, 0.08, metal, 3.7, 0.5, -2.4));
+      g.add(box(0.8, 0.6, 0.07, MAT(0xf2c531), 3.7, 1.2, -2.4));
+      g.add(box(0.8, 0.6, 0.07, MAT(0xffffff), 3.7, 1.2, -2.46));
     } else {
       // intérieur : lampadaire, plante, commode, cadres près du sujet
       const lampBase = new THREE.Vector3(-2.0, 0, -1.15);
@@ -4268,6 +4269,13 @@ export function createStage3D(W, H, style, video, timeline) {
     const used = new Map();
     return list.map((s, i) => {
       let id = sceneSet(s, video, i);
+      // Un lieu nommé par la phrase garde son décor : le plafond de deux scènes
+      // ne remplace plus la mairie par un bureau ni la boulangerie par un parc.
+      // Un décor qui revient change d'angle et d'accessoires, pas de lieu.
+      if (namedSet(s)) {
+        used.set(id, (used.get(id) || 0) + 1);
+        return id;
+      }
       if ((used.get(id) || 0) >= cap) {
         const alts = altSetsFor(id);
         // d'abord un décor de remplacement encore libre
@@ -4304,13 +4312,15 @@ export function createStage3D(W, H, style, video, timeline) {
     // Un ami nommé garde une couleur bien à lui, différente de l'orange du
     // héros et du bleu de l'ami générique : on le reconnaît d'une scène à
     // l'autre. Un métier (boulanger, maire…) garde sa tenue de métier.
-    const named = role.startsWith("nom:");
+    // Tous les seconds personnages portent une couleur à eux : un voisin
+    // générique prenait la tenue orange du héros et l'image montrait deux
+    // héros identiques, comme deux scènes à la fois.
     const GUEST_SHIRTS = ["#2f8fe0", "#8a4fd0", "#1fa87a", "#e0457b", "#c94a2c", "#3f56d8", "#e0a020"];
     let hs = 0;
     for (const ch of role) hs = (hs * 31 + ch.charCodeAt(0)) % 100003;
     g = makeCharacter(pal, v, {
       role,
-      ...(named ? { shirt: GUEST_SHIRTS[hs % GUEST_SHIRTS.length] } : {}),
+      shirt: GUEST_SHIRTS[hs % GUEST_SHIRTS.length],
       skin: SKINS[(guestCast.size * 3 + role.length * 5 + 1) % SKINS.length],
     });
     g.root.visible = false;
@@ -4403,13 +4413,23 @@ export function createStage3D(W, H, style, video, timeline) {
       // reflet doré : un anneau au sol et une petite lumière chaude sur l'objet
       // reflet doré discret : un grand anneau à l'échelle de l'objet devenait
       // un tas de cordes jaunes autour du héros (surtout avec sept copies)
+      // Plus d'anneau doré : au sol il se lisait comme une corde jaune autour
+      // de l'objet, et en l'air comme un objet flottant.
       const halo = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 8, 28), MAT(0xffd23f, { emissive: 0x8a6a00 }));
       halo.rotation.x = Math.PI / 2;
       halo.position.y = 0.03;
       halo.name = "halo";
+      halo.visible = false;
       g.add(halo);
       props.set(emoji, g);
     }
+    // L'objet repose sur sa propre base : certains modèles sont construits
+    // autour de y = 0,8 et flottaient à hauteur de taille une fois posés.
+    if (g.userData.baseFix === undefined) {
+      const bb = new THREE.Box3().setFromObject(g);
+      g.userData.baseFix = Number.isFinite(bb.min.y) ? -bb.min.y : 0;
+    }
+    g.position.y = g.userData.baseFix;
     currentProp = g;
     propHolder.add(g);
     // « sept clés » : le texte compte, l'image aussi. Les copies se placent en
@@ -4419,17 +4439,22 @@ export function createStage3D(W, H, style, video, timeline) {
     // cachait le héros. Les grands objets restent uniques.
     const TALL_PROP = ["🪧", "🚪", "🏠", "🏚", "🖨", "🏥", "🔥", "🛋", "🪑", "🧳", "🖼", "🥾"];
     const tall = TALL_PROP.some((e) => emoji.includes(e));
-    const n = tall ? 1 : Math.min(7, Math.max(1, count || 1));
+    // Seuls les PETITS objets se comptent (« sept clés »). Un objet long
+    // (baguette, parapluie) dupliqué se collait à lui-même et formait une
+    // chaîne posée au sol, lue comme un objet flottant en double.
+    const SMALL_COPIES = ["🔑", "🗝", "🧦", "🎟", "🏷", "✏", "🖍", "🥄", "📕", "🎁"];
+    const cloneable = SMALL_COPIES.some((e) => emoji.includes(e));
+    const n = tall || !cloneable ? 1 : Math.min(3, Math.max(1, count || 1));
     if (g.userData.copies !== n) {
       for (const c of g.userData.clones || []) g.remove(c);
       const clones = [];
       for (let k = 1; k < n; k++) {
         const c = g.clone(true);
-        const a = (k / n) * Math.PI * 2;
-        c.position.set(Math.cos(a) * 2.0, 0, Math.sin(a) * 2.0);
-        c.rotation.y = -a;
-        // copies plus petites : sept pains grandeur nature barraient l'image
-        c.scale.setScalar(0.55);
+        // Posées AU SOL, alignées à côté de l'objet : elles reposent sur le
+        // décor au lieu de former un cercle en l'air à hauteur de main.
+        c.position.set(0.42 * k, 0, 0.34 * k);
+        c.rotation.y = -0.5 * k;
+        c.scale.setScalar(0.7);
         // les copies n'ont ni lumière ni anneau doré : sept anneaux empilés
         // faisaient un amas de cordes jaunes au sol
         c.traverse((o) => { if (o.isLight || o.name === "halo") o.visible = false; });
@@ -4531,8 +4556,14 @@ export function createStage3D(W, H, style, video, timeline) {
     // l'image ne montrait plus ce que la scène racontait.
     const setId = api.forceSet || sceneSets[idx] || sceneSet(cur, video, idx);
     applySet(setId);
-    // chaque décor est construit autour de l'origine : le héros reste au centre
-    const placeId = "street";
+    // Chaque décor est construit autour de l'origine : le héros reste au
+    // centre. Le cadrage suit le VRAI type du décor : une pièce fermée se filme
+    // de l'intérieur (caméra à 2,85 m). Avant, le lieu était forcé à « street »
+    // et la caméra restait dehors, à 10 m : elle voyait le plafond de la salle
+    // et l'image se lisait comme deux scènes à la fois.
+    const placeId = isIndoorSet(setId) ? "interior" : "street";
+    // Tous les décors sont bâtis à l'origine : le héros reste au centre. Seul
+    // le TYPE de cadrage dépend du lieu (intérieur ou rue).
     const place = PLACES.street;
     // la brume de rue délavait la vue aérienne : on l'écarte selon le lieu
     if (placeId === "aerial") {
@@ -4557,8 +4588,8 @@ export function createStage3D(W, H, style, video, timeline) {
       // jamais trois plans du même cadre d'affilée : on prend le premier
       // cadre différent dans la liste, en gardant un plan du second personnage
       if (shotHist[0] === planShotCur.kind && shotHist[1] === planShotCur.kind) {
-        const ALT = ["wide", "medium", "track", "close", "two", "face", "top", "aerial", "guest"];
-        planShotCur.kind = ALT.find((k) => k !== planShotCur.kind && (k !== "guest" || !!role) && (k !== "aerial" || !isIndoorSet(setId))) || "medium";
+        const ALT = ["wide", "medium", "track", "close", "two", "face", "guest"];
+        planShotCur.kind = ALT.find((k) => k !== planShotCur.kind && (k !== "guest" || !!role)) || "medium";
       }
       shotHist.unshift(planShotCur.kind);
       if (shotHist.length > 2) shotHist.length = 2;
@@ -4572,7 +4603,15 @@ export function createStage3D(W, H, style, video, timeline) {
     // prend le relais, et « reach » est plafonné au quart des scènes.
     const FALLBACK_ACTS = ["walk", "carry", "point", "look", "walk", "jump", "run", "dance"];
     let act = endZone || api.poster ? "" : sceneAction(cur);
-    if (!act && !endZone && !api.poster) act = namedProp ? "reach" : FALLBACK_ACTS[Math.abs(idx) % FALLBACK_ACTS.length];
+    if (!act && !endZone && !api.poster) {
+      // Sans verbe reconnu, les NOMS de la phrase donnent le geste : un objet
+      // nommé se tend, un personnage nommé se montre, un lieu se traverse.
+      const hayNoms = `${cur?.narration || ""} ${cur?.text || ""}`.toLowerCase();
+      if (namedProp) act = "reach";
+      else if (role) act = "point";
+      else if (/\b(rue|quartier|mairie|boulangerie|marché|marche|parc|bus|magasin|ville|trottoir|allée|file|place)\b/.test(hayNoms)) act = "walk";
+      else act = FALLBACK_ACTS[Math.abs(idx) % FALLBACK_ACTS.length];
+    }
     if (act === "reach" && !endZone && Math.abs(idx) % 4 !== 0) act = FALLBACK_ACTS[(idx + 2) % FALLBACK_ACTS.length];
     const dir = api.poster ? 1 : (planShotCur.index + idx) % 2 ? 1 : -1;
     // position du personnage secondaire dans les plans qui le montrent
@@ -4978,11 +5017,15 @@ export function createStage3D(W, H, style, video, timeline) {
         // Toujours côté caméra (z positif : jamais derrière le héros) et à une
         // distance qui suit le cadre. Un gros plan rapproche la caméra : à 2,3
         // d'écart, le fantôme sortait du champ. 2,2 large · 1,5 moyen · 0,95 serré.
+        // Il se tient FRANCHEMENT à côté du héros, à la même profondeur que
+        // lui : il ne passe plus devant son visage. Avant, en plan serré, il
+        // était à 0,95 m DEVANT le héros, donc plus près de la caméra que lui :
+        // la perspective le rendait énorme et recouvrait le héros.
         const kind = planShotCur?.kind || "medium";
-        const dist = kind === "close" ? 0.95 : kind === "medium" || kind === "two" || kind === "track" ? 1.5 : 2.2;
+        const dist = kind === "close" || kind === "face" ? 1.2 : kind === "wide" ? 1.9 : 1.6;
         const gx = dist * side * dir + place.x;
-        const gz = kind === "close" ? 0.95 : 0.55;
-        g.root.position.set(gx, 0.12 + Math.sin(t * 1.7) * 0.05, gz + place.z);
+        const gz = Math.min(0.1, Math.max(-0.1, heroZ));
+        g.root.position.set(gx, 0.06 + Math.sin(t * 1.7) * 0.03, gz + place.z);
         g.root.rotation.y = Math.atan2(heroX + place.x - gx, 0.6);
         g.root.visible = true;
         const halo = g.root.getObjectByName("ghostHalo");
@@ -5146,10 +5189,7 @@ export function createStage3D(W, H, style, video, timeline) {
     if (!endZone && planShotCur.kind === "insert") {
       setProp(propEmoji, true, copies);
       // objet posé au sol, base à plat (elle flottait dans l'insert)
-      if (currentProp) {
-        if (currentProp.userData.lift === undefined) currentProp.userData.lift = currentProp.position.y;
-        currentProp.position.y = 0;
-      }
+      if (currentProp) currentProp.position.y = currentProp.userData.baseFix || 0;
       // à côté du héros, et 3 fois plus gros qu'avant : l'objet se lit d'un coup
       propHolder.position.set(1.2 + place.x, 0, -0.2 + place.z);
       propHolder.scale.setScalar(1.55);
@@ -5157,7 +5197,8 @@ export function createStage3D(W, H, style, video, timeline) {
       setProp(propEmoji, true, copies);
       // l'objet nommé est TOUJOURS près du héros (ou dans sa main), jamais
       // relégué dans un coin du décor où personne ne le voit.
-      const hand = HAND_PROP.test(propEmoji);
+      // un objet en plusieurs exemplaires est posé au sol, jamais tenu en l'air
+      const hand = HAND_PROP.test(propEmoji) && copies === 1;
       // un ticket ou des lunettes ne font pas la taille d'une valise
       const tiny = ["🎟", "🥽", "📜", "🔑", "✏", "🖍", "🏷", "🧦"].some((e) => propEmoji.includes(e));
       const tallProp = ["🪧", "🚪", "🏠", "🏚", "🖨", "🏥", "🔥", "🛋", "🪑", "🧳", "🖼", "🥾"].some((e) => propEmoji.includes(e));
@@ -5166,10 +5207,8 @@ export function createStage3D(W, H, style, video, timeline) {
       // Seuls les petits objets qu'on tient (clé, stylo, chaussette, téléphone)
       // restent à hauteur de main. Un cageot, un seau, une valise, une baguette
       // se posent au sol : posés en l'air, ils avaient l'air de flotter.
-      if (currentProp) {
-        if (currentProp.userData.lift === undefined) currentProp.userData.lift = currentProp.position.y;
-        currentProp.position.y = hand ? currentProp.userData.lift : 0;
-      }
+      // La base de l'objet touche le sol, ou la main quand il est tenu.
+      if (currentProp) currentProp.position.y = currentProp.userData.baseFix || 0;
       propHolder.position.set(
         heroX + (tightFrame ? 0.95 : tallProp ? 1.9 : 0.82) * dir + place.x,
         hand ? (tightFrame ? 1.0 : 0.66) : 0,
@@ -5190,9 +5229,10 @@ export function createStage3D(W, H, style, video, timeline) {
       propGlow.intensity = 0;
     }
     if (currentProp) {
-      // un objet seul pivote doucement ; un cercle de copies reste posé
+      // un objet seul pivote doucement ; un groupe de copies reste posé.
+      // La hauteur n'est plus écrasée ici : un objet tenu suit la main, un
+      // objet posé reste au sol (l'anneau doré ne flotte plus).
       if (copies === 1) currentProp.rotation.y = Math.sin(t * 0.8) * 0.18;
-      currentProp.position.y = Math.sin(t * 1.6) * 0.03;
     }
 
     // ---- éléments à l'écran, déclenchés par ce que raconte la scène :

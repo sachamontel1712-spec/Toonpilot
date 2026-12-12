@@ -244,6 +244,47 @@ export function checkStory(script: { title?: string; scenes: Scene[] }, topic: s
     );
   }
 
+  // 2 bis. Une scène qui rejoue la même saynète avec un autre objet ne fait pas
+  // avancer l'histoire. On compare les mots pleins de chaque scène, sans les
+  // mots du sujet (ils doivent revenir) : au-delà de 70 % de recouvrement,
+  // c'est un doublon.
+  const isTopicWord = (w: string) => keySet.has(stem(w));
+  const seen = hay.map((h) => new Set(content(h).filter((w) => !isTopicWord(w))));
+  const dupes: string[] = [];
+  for (let j = 1; j < seen.length; j++) {
+    for (let i = 0; i < j; i++) {
+      const a = seen[i];
+      const b = seen[j];
+      const small = Math.min(a.size, b.size);
+      if (small < 2) continue;
+      let common = 0;
+      for (const w of b) if (a.has(w)) common++;
+      if (common / small >= 0.7) {
+        dupes.push(`scènes ${i + 1} et ${j + 1}`);
+        break;
+      }
+    }
+  }
+  if (dupes.length) {
+    issues.push(
+      `Scènes qui rejouent la même saynète : ${dupes.slice(0, 3).join(", ")}. ` +
+        `Chaque scène doit apporter un fait nouveau qui découle de la précédente, pas la même action avec un autre objet.`,
+    );
+  }
+
+  // 2 ter. Le décor suit le texte : la moitié au moins des scènes doit dire où
+  // elle se passe. Sinon le moteur choisit un lieu que le spectateur n'a jamais
+  // entendu, et l'image ne répond plus à la phrase.
+  if (total >= 6) {
+    const namedPlaces = hay.filter((h) => PLACES.some((p) => new RegExp(`\\b${p}\\b`).test(h))).length;
+    if (namedPlaces / total < 0.6) {
+      issues.push(
+        `Seulement ${namedPlaces} scènes sur ${total} nomment leur lieu. Nomme le lieu dans la phrase ` +
+          `(mairie, boulangerie, bus, parc) : le décor affiché doit être celui que le texte dit.`,
+      );
+    }
+  }
+
   // 3. Un lieu ne revient pas sans progression.
   const placeScenes = new Map<string, number[]>();
   hay.forEach((h, i) => {

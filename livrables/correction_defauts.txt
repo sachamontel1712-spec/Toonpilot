@@ -1,0 +1,182 @@
+CORRECTION DES TROIS DÉFAUTS — VIDÉO DE CONTRÔLE (12/12/2026)
+Correction faite sans test de calibration : on corrige, puis on regarde les images.
+
+=====================================================================
+0. VIDÉO DE CONTRÔLE
+=====================================================================
+Id            : v_mxklkvwsf8mo
+Sujet imposé  : « Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts. »
+Titre obtenu  : « Les 24 heures du buffet fantôme »
+Durée         : 92,41 s (conteneur) · 92,67 s de piste audio → dans la cible 86-94 s
+Format        : 1080x1920, 30 img/s, style roblox, voix fr-homme (Edge)
+Scènes        : 13 (le générateur en a écrit 13 pour 90 s ; pas 18)
+Décors, dans l'ordre : rue, boulangerie, café, parc, bus, mairie, mairie,
+                parc-cimetière, boulangerie, couloir de la mairie, boulangerie,
+                boulangerie, restaurant
+Fichier       : data/media/v_mxklkvwsf8mo.mp4 (hors dépôt : MP4 jamais versionné)
+
+Méthode des images : le MP4 est lu dans Chromium, 1 image par seconde, 0 à 91 s
+(92 images), sans ffmpeg sur ce poste. Nom du fichier = seconde (img_t012.jpg =
+12 s). 5 planches de 20 images, chaque case numérotée en secondes.
+Dossier : livrables/diag_final/ (planche_final_01 à 05, img_t000 à img_t091,
+note_images.txt). Les images « avant » restent dans livrables/diag_derniere/.
+
+=====================================================================
+1. « ON DIRAIT DEUX SCÈNES EN MÊME TEMPS »
+=====================================================================
+1.a Le plafond de la salle coupe l'image
+AVANT : images 82 à 86 — une grande dalle plate occupe le haut de l'image, la
+salle et le héros sont dessous. Le décor était un hall de 9 m vu de la rue.
+APRÈS : plus aucun plafond dans le cadre. Les 13 scènes sont filmées avec la
+caméra d'intérieur (2,85 m, objectif 57° ou 34°) : images 27 à 34 (bus),
+35 à 49 (mairie), 57 à 63 et 71 à 79 (boulangerie), 64 à 70 (couloir).
+Cause corrigée : scene3d.js ligne 4535 forçait placeId = "street". Le lieu est
+maintenant calculé : `isIndoorSet(setId) ? "interior" : "street"`. Le bus est
+ajouté à INDOOR_SETS (sets.js) : c'est un hall fermé, il ne se filme pas du ciel.
+
+1.b Un plan « city » ou aérien au milieu d'une scène
+AVANT : images 2-3, 9-13 — gros plan du héros puis vue aérienne de la ville
+entière, autres maisons, autre palette.
+APRÈS : la vue de ville et la vue aérienne sont retirées du découpage des plans
+d'une scène (planShotAt). Plans réellement utilisés sur les 92 s : large, moyen,
+serré, suivi, deux personnages, insert, plongée douce, second rôle — aucune vue
+aérienne ni « city ». Chaque scène garde son décor du début à la fin.
+Contrôle : rapport de rendu final2, liste des cadres par scène.
+
+1.c Le fantôme devant le visage du héros
+AVANT : images 33-38 et 53-58 — fantôme collé devant le héros, deux personnages
+superposés.
+APRÈS : images 09-10, 29-30, 36-38, 44, 50-51, 53-55, 79, 82-84 — le fantôme est
+à côté, à la même profondeur que le héros, jamais plus près de la caméra. Le
+visage du héros reste visible sur toutes ces images.
+Cause corrigée : il était placé à 0,95 m devant (z = 0,95) en plan serré ; il est
+maintenant à 1,2 à 1,9 m sur le côté et à la profondeur du héros (z ≈ 0).
+
+=====================================================================
+2. OBJETS EN DOUBLE ET OBJETS QUI FLOTTENT
+=====================================================================
+2.a Cercle de copies en l'air
+AVANT : images 60-66 — cinq à sept baguettes identiques en arc à hauteur de
+comptoir, posées dans le vide.
+APRÈS : un objet reste unique. Seuls les petits objets comptables (clés,
+chaussettes, tickets) sont dupliqués, trois au maximum, alignés AU SOL derrière
+l'objet. Images 57-63 et 71-79 : une seule baguette, sur le comptoir ou au sol.
+
+2.b Objets qui flottent
+AVANT : images 25-26 (cageot à hauteur de poitrine) et 85 (anneau doré en l'air).
+APRÈS : chaque objet est calé sur sa propre base (boîte englobante) : il touche
+le sol, ou la main quand il est tenu. La ligne qui écrasait la hauteur à chaque
+image est supprimée. L'anneau doré est retiré (il se lisait comme une corde jaune
+au sol). Images 87-91 : la feuille reste au sol. Plus d'objet en l'air.
+Contrôle visuel : images 00 à 91, aucun objet suspendu.
+
+2.c Objets du décor qui traversent le héros
+AVANT : image 44 — le lampadaire du parc passait dans l'épaule du héros.
+APRÈS : lampadaires, arbre, panneau, poubelle et bacs à plantes sont écartés à
+3,6-5 m du centre. Images 20-26 et 49-56 : ils restent sur les côtés, jamais
+devant le personnage.
+
+2.d Deux personnages identiques (trouvé pendant la vérification)
+AVANT : le second personnage générique prenait la tenue orange du héros ; la
+première version corrigée montrait deux héros côte à côte (images 23 à 33 du
+rendu intermédiaire), ce qui se lit encore comme « deux scènes à la fois ».
+APRÈS : chaque second rôle a sa couleur (rose, violet, bleu, rouge). Images 09,
+14-19, 30-34, 36-43, 58-63, 79-84 : le héros et le voisin se distinguent.
+
+=====================================================================
+3. L'HISTOIRE SUIT LE SUJET
+=====================================================================
+3.a Le décor est celui que le texte nomme
+Le plafond de deux scènes par décor ne remplace plus un lieu nommé (scene3d.js,
+sceneSets), et le premier lieu NOMMÉ dans la phrase passe avant le mot le plus
+fréquent (sets.js, namedSet). Résultat, scène par scène :
+
+  scène  lieu dit par le texte                    décor affiché
+  1      « dans le quartier »                     rue
+  2      « à la boulangerie »                     boulangerie
+  3      « au café »                              restaurant (café)
+  4      « au parc »                              parc
+  5      « à l'arrêt »                            bus (intérieur)
+  6      « à la mairie »                          mairie
+  7      « dans la mairie »                       mairie
+  8      « au cimetière »                         parc (décor le plus proche)
+  9      « au buffet » (je livre des croissants)  boulangerie
+  10     « dans le couloir de la mairie »         couloir
+  11     « dans ma boulangerie »                  boulangerie
+  12     « je ferme ma boulangerie »              boulangerie
+  13     « le buffet »                            restaurant
+
+  13 scènes sur 13 affichent un lieu que la phrase nomme. Deux sont approchés :
+  le café devient restaurant, le cimetière devient parc (il n'existe pas de
+  décor de cimetière).
+
+3.b Gestes déduits du texte
+Le lexique d'actions est étendu (signe, bloque, frappe, ouvre, tend, vend,
+attend, revient, approche, dépose…). Sans verbe reconnu, l'action vient des noms
+de la phrase : objet nommé → tendre, second rôle nommé → montrer, lieu nommé →
+traverser. La rotation d'actions génériques ne sert plus qu'en dernier recours.
+
+3.c Contrôle d'histoire (server/storycheck.ts)
+Deux règles ajoutées : une scène qui rejoue une autre (70 % des mots pleins
+communs, hors mots du sujet) est signalée ; au moins 60 % des scènes doivent
+nommer leur lieu. Le prompt du plan et le prompt d'écriture exigent le même
+personnage du début à la fin, un fait neuf par scène, une fin qui répond à
+l'accroche, et le décor du lieu nommé. Régénération ciblée : 2 essais maximum
+(inchangé).
+
+=====================================================================
+4. L'HISTOIRE, SCÈNE PAR SCÈNE (13 scènes, un fait par ligne)
+=====================================================================
+ 1. 0-7 s     Rue : chaque mois, quelqu'un revient 24 h dans le quartier ; le
+              boulanger ferme sa boutique.
+ 2. 7-14 s    Boulangerie : le revenant vend ses vieilles dents avec les
+              croissants ; la file réclame du dentifrice.
+ 3. 14-20 s   Café : le voisin achète une dent, elle roule dans sa tasse.
+ 4. 20-27 s   Parc : le revenant bloque le bus ; les enfants réclament un
+              ticket fantôme.
+ 5. 27-34 s   Arrêt de bus : la peau pâle dépasse des portes, le voisin attend.
+ 6. 34-41 s   Mairie : le revenant annonce un cimetière-buffet, le maire
+              commande une fourchette.
+ 7. 41-49 s   Mairie : le voisin apporte une nappe, on lui réserve la place sept.
+ 8. 49-57 s   Cimetière : le revenant installe des assiettes, chaque tombe
+              reçoit une étiquette.
+ 9. 57-64 s   Buffet : le boulanger livre des croissants avec sa pelle en
+              plateau, le voisin repart avec un couteau.
+10. 64-71 s   Couloir de la mairie : une pile « vivant » réclame une garantie.
+11. 71-78 s   Boulangerie : les vieilles dents restent en vitrine, personne
+              n'achète.
+12. 78-85 s   Boulangerie : le revenant disparaît après 24 h, le buffet reste.
+13. 85-92 s   Restaurant : les 24 h finissent, le buffet garde la pelle ; le
+              héros laisse le pourboire en miettes.
+
+=====================================================================
+5. CE QUI RESTE FAIBLE (dit franchement)
+=====================================================================
+1. L'histoire dérive : le sujet parle d'un voisin qui revient des morts, le
+   script glisse vers les dents vendues et un buffet de cimetière. La chaîne
+   tient (chaque scène découle de la précédente, la fin répond aux 24 h), mais
+   le ton part en gag absurde. C'est le modèle gratuit qui écrit ; le contrôle
+   ne peut que signaler, pas réécrire le style.
+2. 13 scènes, pas 18 : le générateur a produit 13 scènes pour 90 s. Les scènes
+   font donc 6,5 à 8 s, avec deux ou trois phrases par scène.
+3. Image 67 s : un plan d'une seconde ne montre qu'un angle de mur, sans
+   personnage (plan « objet » dans le couloir). Défaut visuel qui reste.
+4. Le fantôme est parfois très grand dans le cadre (images 09-10, 50-51) : il
+   ne masque pas le visage, mais il occupe un tiers de l'image.
+5. Les décors intérieurs restent clairs et vides (murs blancs, grands sols) :
+   reconnaissables, mais peu meublés en plan large.
+
+=====================================================================
+6. FICHIERS TOUCHÉS
+=====================================================================
+web/js/scene3d.js    cadrage intérieur réel, plus de plan city/aérien, fantôme
+                     à côté, copies au sol, base des objets, anneau retiré,
+                     lampadaires écartés, second rôle coloré, actions déduites
+web/js/sets.js       bus en intérieur, lieu nommé jamais remplacé, noms de lieu
+                     prioritaires (namedSet), lexique d'actions étendu,
+                     « livre » retiré de la bibliothèque
+server/storycheck.ts contrôle de progression + lieux nommés
+server/llm.ts        prompts : même personnage, fait neuf par scène, fin qui
+                     répond au début, décor du lieu nommé
+livrables/diag_final/ 92 images + 5 planches + note_images.txt
+livrables/correction_defauts.txt  ce rapport
