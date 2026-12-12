@@ -1,0 +1,54 @@
+COIFFURE, CAMÉRA, MP4 — 12 décembre, sans appel au modèle
+
+1. LA MÈCHE « CHEVEUX LONGS »
+   Ce qui n’allait pas : deux mèches de 0,22 × 1,58 × 0,66 posées à la tempe,
+   et un panneau arrière de 1,32 × 2,05. De face elles cachaient la joue, de
+   profil la tête entière n’était plus qu’un mur de cheveux, de trois quarts
+   le panneau dépassait devant le visage.
+   Ce qui change : calotte de 0,14 d’épaisseur posée sur le crâne, mèches
+   latérales de 0,16 × 0,45 qui tombent DERRIÈRE la joue, dos de cheveux en
+   deux degrés (nuque puis buste), et les deux faux sourcils clairs sont
+   remplacés par un seul reflet sur le haut du crâne.
+   Les panneaux latéraux de base, communs à toutes les coupes, passent de
+   1,19 à 0,74 de profondeur : de profil, le visage reste visible.
+   Images, même tête, même lumière (livrables/coiffure/) :
+     avant_face.png · avant_profil.png · avant_trois_quarts.png
+     final_face.png · final_profil.png · final_trois_quarts.png
+     (apres_* = version intermédiaire, gardée pour comparaison)
+
+2. LES DÉPLACEMENTS DE CAMÉRA
+   Cause trouvée : la règle « jamais trois cadres identiques » se jugeait à
+   chaque image au lieu de chaque plan. Quand deux plans de suite avaient le
+   même cadre de base, elle changeait le cadre UNE IMAGE SUR DEUX : le plan
+   alternait entre deux caméras 30 fois par seconde (guest / wide / guest…).
+   C’était le saut visible, pas le garde-fou.
+   Corrigé : un plan garde son cadre du début à la fin (planKindKey).
+   Le décalage du garde-fou, lui, se pose maintenant en douceur : il glisse
+   de 20 % par image, tient 8 images, puis revient — plus de bascule en une
+   image (avant : 6 à 7 unités d’un coup, soit un vrai saut).
+   Mesure sur les 2726 images : pas médian entre deux images 0 unité.
+   Images corrigées par le garde-fou : 14. Pas le plus grand hors changement de plan : 0,34.
+   Instants :
+     10.27 s (wide, pas 0.224)
+     11.17 s (wide, pas 0.2)
+     16.07 s (wide, pas 0.141)
+     18.47 s (wide, pas 0.141)
+     52.13 s (wide, pas 0.1)
+     53.07 s (wide, pas 0.2)
+     53.1 s (wide, pas 0.6)
+     53.13 s (wide, pas 0.3)
+     53.17 s (wide, pas 0.1)
+     55.93 s (medium, pas 0.583)
+     55.97 s (medium, pas 0.616)
+     56.37 s (medium, pas 0.374)
+     68.3 s (wide, pas 0.224)
+     72.43 s (track, pas 0.1)
+   Le plus gros pas, 0,62 à 55,93 s, tombe sur une coupe de plan (la caméra
+   change de place de toute façon à cet instant).
+   Balayage d’occlusion refait après ces changements : 0 image fautive sur 2726 (0,00 %), 0 plage, 0 masquage.
+
+3. LE MP4
+   C:\Autotoons\data\media\v_mxkr9o0fpjoh.mp4
+   91 715 039 octets (87,5 Mio), 1920 × 1080, vidéo avc1 + audio mp4a, 91,11 s.
+   Rendu par l’app (encodeMp4, hors temps réel), écrit sur le disque à 23:27.
+   Rien n’a été publié : autopilote et publication restent désactivés.

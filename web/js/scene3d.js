@@ -245,8 +245,11 @@ function buildHair(head, o) {
   // calotte enveloppante : dessus, côtés et arrière du crâne sont couverts d'un
   // seul tenant, sinon la peau apparaît entre deux mèches (démarcations)
   head.add(box(HEAD * 1.05, HEAD * 0.34, HEAD * 0.98, hairM, 0, HEAD * 0.34, -0.02));
+  // Panneaux latéraux : 0,74 de profondeur au lieu de 1,19. Avec 1,19 ils
+  // couvraient toute la joue : de profil, la tête n'était plus qu'un mur de
+  // cheveux, sans visage ni nuque.
   for (const s of [-1, 1])
-    head.add(box(0.24, HEAD * 0.48, HEAD * 0.9, hairM, s * HEAD * 0.49, HEAD * 0.16, -0.04));
+    head.add(box(0.24, HEAD * 0.48, HEAD * 0.56, hairM, s * HEAD * 0.49, HEAD * 0.16, -HEAD * 0.2));
   head.add(box(HEAD * 1.0, HEAD * 0.52, 0.24, hairM, 0, HEAD * 0.2, -halfD + 0.1));
   // nuque toujours couverte : de dos, pas de bloc de peau
   head.add(box(HEAD * 1.0, 0.34, 0.16, hairM, 0, HEAD * 0.16, -halfD + 0.06));
@@ -278,16 +281,25 @@ function buildHair(head, o) {
       head.add(box(HEAD * 1.1, 0.66, 0.22, hairM, 0, 0.0, -halfD + 0.08));
       head.add(box(HEAD * 0.92, 0.24, 0.18, hairLight, HEAD * 0.05, HEAD * 0.37, halfD - 0.04));
     } else if (cut === "long") {
-      // cheveux longs détachés, raie au milieu, jusqu'au buste.
-      // Les mèches latérales faisaient 2 unités de haut et 1,14 de profondeur :
-      // de trois-quarts, elles formaient un grand panneau beige devant le
-      // visage (le défaut vu à 26 s et 62 s). Elles restent derrière la joue.
-      head.add(box(HEAD * 1.06, 0.28, HEAD * 1.0, hairM, 0, HEAD * 0.48, 0));
-      head.add(box(0.2, HEAD * 1.2, HEAD * 0.5, hairM, -HEAD * 0.56, -HEAD * 0.28, -halfD * 0.4));
-      head.add(box(0.2, HEAD * 1.2, HEAD * 0.5, hairM, HEAD * 0.56, -HEAD * 0.28, -halfD * 0.4));
-      head.add(box(HEAD * 1.1, HEAD * 1.55, 0.24, hairM, 0, -HEAD * 0.62, -halfD + 0.06));
-      head.add(box(HEAD * 0.4, 0.18, 0.16, hairLight, -HEAD * 0.24, HEAD * 0.36, halfD - 0.04));
-      head.add(box(HEAD * 0.4, 0.18, 0.16, hairLight, HEAD * 0.24, HEAD * 0.36, halfD - 0.04));
+      // Cheveux longs détachés, raie au milieu, jusqu'au buste. Chaque masse
+      // suit la boîte du crâne : calotte fine, mèches étroites collées à la
+      // tempe, dos en deux degrés. Les anciennes mèches (0,22 × 1,98 × 1,14)
+      // formaient un panneau clair devant le visage : de face il cachait la
+      // joue, de profil il couvrait toute la tête.
+      const skull = HEAD * 0.5;
+      head.add(box(HEAD * 1.04, 0.14, HEAD * 0.98, hairM, 0, HEAD * 0.46, -0.01));
+      for (const s of [-1, 1]) {
+        // 0,16 d'épaisseur et 0,45 de profondeur : la mèche tombe derrière la
+        // joue, jamais devant l'œil
+        head.add(box(0.16, HEAD * 1.05, HEAD * 0.34, hairM, s * (skull + 0.02), -HEAD * 0.24, -halfD * 0.35));
+      }
+      // dos : la nuque, puis la longueur qui descend sur le buste
+      head.add(box(HEAD * 1.02, HEAD * 0.5, 0.18, hairM, 0, -HEAD * 0.2, -halfD + 0.08));
+      head.add(box(HEAD * 0.86, HEAD * 0.62, 0.16, hairM, 0, -HEAD * 0.72, -halfD + 0.1));
+      // raie au milieu : un simple reflet en haut du crâne, pas sur le front.
+      // Posés plus bas, deux reflets clairs faisaient de faux sourcils
+      // au-dessus des vrais.
+      head.add(box(HEAD * 0.22, 0.1, 0.12, hairLight, 0, HEAD * 0.47, halfD - 0.12));
     } else if (cut === "bun") {
       // chignon haut perché, frange douce, mèches folles
       head.add(box(HEAD * 1.0, 0.22, HEAD * 0.98, hairM, 0, HEAD * 0.45, -0.01));
@@ -791,8 +803,8 @@ function applyAction(c, act, t, q = 0) {
     // saut : les pieds quittent le sol, les bras montent, le buste se replie
     const hop = Math.abs(Math.sin(t * 3.4));
     c.root.position.y = hop * 0.55;
-    c.legL.rotation.x = -0.5 + hop * 0.35;
-    c.legR.rotation.x = -0.5 + hop * 0.35;
+    c.legL.rotation.x = -0.5 + hop * 0.2;
+    c.legR.rotation.x = -0.5 + hop * 0.2;
     c.armL.rotation.x = -1.5 * hop;
     c.armR.rotation.x = -1.5 * hop;
     c.armL.rotation.z = 0.25 * hop;
@@ -4463,6 +4475,12 @@ export function createStage3D(W, H, style, video, timeline) {
   let currentProp = null;
   // deux derniers cadres vus : sert à refuser trois plans identiques d'affilée
   const shotHist = [];
+  // Cadre retenu pour le plan en cours : la règle « jamais trois cadres
+  // identiques » se jugeait à chaque image, donc elle changeait le cadre une
+  // image sur deux (guest/wide/guest…) et l'image clignotait trente fois par
+  // seconde. Un plan garde maintenant son cadre du début à la fin.
+  let planKindKey = "";
+  let planKindOverride = "";
 
   // Seuls les objets qui ont un modèle 3D entrent en scène : plus d'yeux ni
   // d'empreintes flottantes. La liste est comparée caractère par caractère :
@@ -4648,6 +4666,10 @@ export function createStage3D(W, H, style, video, timeline) {
     [1.75, 0],
   ];
   let maskedNow = [];
+  // Décalage de caméra lissé du garde-fou : 0,9 unité appliquée en une seule
+  // image se lisait comme un saut. Le décalage se pose en trois images, tient
+  // huit images, puis revient de la même façon.
+  const camNudge = { x: 0, y: 0, tx: 0, ty: 0, hold: 0 };
   function clearMasked() {
     for (const m of maskedNow) m.visible = true;
     maskedNow = [];
@@ -4828,7 +4850,17 @@ export function createStage3D(W, H, style, video, timeline) {
       const next = blockersNow(heroWX, heroWZ);
       if (!reallyHidden(next) && heroInFrame(heroWX, heroWZ)) {
         fixed.push(`caméra déplacée (${dx};${dy})`);
-        return { fixed, left: [], blocked };
+        // on vise ce décalage, et on l'applique lissé : le cadre glisse au lieu
+        // de sauter d'une image à l'autre
+        camNudge.tx = dx;
+        camNudge.ty = dy;
+        camNudge.hold = 8;
+        camNudge.x += (dx - camNudge.x) * 0.2;
+        camNudge.y += (dy - camNudge.y) * 0.2;
+        camera.position.copy(base).addScaledVector(right, camNudge.x).addScaledVector(up, camNudge.y);
+        camera.lookAt(targetRef);
+        camera.updateMatrixWorld(true);
+        return { fixed: [...fixed, `décalage lissé (${camNudge.x.toFixed(2)};${camNudge.y.toFixed(2)})`], left: [], blocked };
       }
       occ = next.length ? next : occ;
     }
@@ -4907,12 +4939,20 @@ export function createStage3D(W, H, style, video, timeline) {
     if (!endZone) {
       // jamais trois plans du même cadre d'affilée : on prend le premier
       // cadre différent dans la liste, en gardant un plan du second personnage
-      if (shotHist[0] === planShotCur.kind && shotHist[1] === planShotCur.kind) {
-        const ALT = ["wide", "medium", "track", "close", "two", "face", "guest"];
-        planShotCur.kind = ALT.find((k) => k !== planShotCur.kind && (k !== "guest" || !!role)) || "medium";
+      const planKey = `${idx}:${pi}`;
+      if (planKey === planKindKey && planKindOverride) {
+        // même plan : on reprend le cadre décidé à sa première image
+        planShotCur.kind = planKindOverride;
+      } else {
+        if (shotHist[0] === planShotCur.kind && shotHist[1] === planShotCur.kind) {
+          const ALT = ["wide", "medium", "track", "close", "two", "face", "guest"];
+          planShotCur.kind = ALT.find((k) => k !== planShotCur.kind && (k !== "guest" || !!role)) || "medium";
+        }
+        shotHist.unshift(planShotCur.kind);
+        if (shotHist.length > 2) shotHist.length = 2;
+        planKindKey = planKey;
+        planKindOverride = planShotCur.kind;
       }
-      shotHist.unshift(planShotCur.kind);
-      if (shotHist.length > 2) shotHist.length = 2;
     }
     const q = clamp(planLocal / Math.max(0.5, plans.dur));
     // ce que la scène raconte : courir, se cacher, s'asseoir, pleurer…
@@ -5649,7 +5689,19 @@ export function createStage3D(W, H, style, video, timeline) {
 
     // ---- garde-fou d'occlusion : le héros reste visible à chaque image
     let occ = { fixed: [], left: [] };
+    // le décalage du garde-fou se pose et revient en douceur, avant le contrôle
     if (!api.override && !api.poster) {
+      if (camNudge.hold > 0) camNudge.hold--;
+      else { camNudge.tx = 0; camNudge.ty = 0; }
+      camNudge.x += (camNudge.tx - camNudge.x) * 0.2;
+      camNudge.y += (camNudge.ty - camNudge.y) * 0.2;
+      if (Math.abs(camNudge.x) > 0.008 || Math.abs(camNudge.y) > 0.008) {
+        const rx = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+        const uy = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+        camera.position.addScaledVector(rx, camNudge.x).addScaledVector(uy, camNudge.y);
+        camera.lookAt(target);
+        camera.updateMatrixWorld(true);
+      }
       occ = resolveOcclusion(heroWX, heroWZ, target, ghost && ghost.root.visible ? ghost : null);
     }
 
@@ -5674,7 +5726,14 @@ export function createStage3D(W, H, style, video, timeline) {
 
   // cast : les deux personnages principaux + les rôles secondaires entrés en
   // scène (le gardien, la grand-mère…), utile pour la couverture et les tests.
-  const api = { canvas, draw, dispose, override: null, forceSet: "", city, last: null, cast: { hero, partner, guests: guestCast }, dbg: { scene, camera, hero, sets, propHolder } };
+  // Diagnostic (tests uniquement) : une tête seule, coupe imposée, pour vérifier
+  // que les cheveux suivent le crâne de face, de profil et de trois quarts.
+  const makeHead = (opts) => {
+    const c = makeCharacter(pal, seedBase + 3, opts);
+    scene.add(c.root);
+    return c;
+  };
+  const api = { canvas, draw, dispose, override: null, forceSet: "", city, last: null, cast: { hero, partner, guests: guestCast }, dbg: { scene, camera, hero, sets, propHolder, makeHead } };
   return api;
 }
 
