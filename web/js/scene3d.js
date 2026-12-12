@@ -2927,6 +2927,53 @@ function buildWorkshop(pal) {
   return g;
 }
 
+/** Gare : quai surélevé, rails, rame arrêtée, marquise, tableau des départs et horloge. */
+function buildStation(pal) {
+  const g = new THREE.Group();
+  const steel = MAT(0x6a7280);
+  g.add(box(40, 0.3, 40, MAT(0x8d8b86), 0, -0.75, 0));
+  // quai surélevé et bande de sécurité
+  g.add(box(16, 0.75, 9, MAT(0xb9b3a6), 0, 0.0, 0.4));
+  g.add(box(16, 0.04, 1.1, MAT(0xe0c24a), 0, 0.39, -3.4));
+  for (let i = 0; i < 10; i++) g.add(box(1.1, 0.05, 0.16, MAT(0x8d8b86), -7 + i * 1.6, 0.4, -3.4));
+  // voies : ballast, traverses, rails
+  g.add(box(40, 0.22, 5.0, MAT(0x8a8072), 0, -0.7, -6.6));
+  for (let i = 0; i < 26; i++) g.add(box(0.34, 0.14, 4.6, MAT(0x4a3a2c), -13 + i * 1.0, -0.56, -6.6));
+  for (const z of [-8.2, -5.0]) g.add(box(40, 0.12, 0.14, MAT(0xb0b6c0), 0, -0.42, z));
+  // rame arrêtée de l'autre côté du quai
+  for (let c = 0; c < 3; c++) {
+    const x = -6 + c * 6.2;
+    g.add(box(5.8, 3.0, 2.4, MAT([0x3f6fb0, 0xe4e0d4][c % 2]), x, 1.4, -10.6));
+    g.add(box(5.8, 0.16, 2.5, MAT(0x2a2f38), x, 2.9, -10.6));
+    for (let w = 0; w < 3; w++) g.add(box(1.1, 0.9, 0.1, MAT(0x1d2a3a), x - 1.8 + w * 1.8, 1.9, -9.4));
+    g.add(box(5.6, 0.5, 0.1, MAT(0xf2e8c8), x, 0.85, -9.4));
+  }
+  // marquise : piliers et toit
+  for (const x of [-5.5, 0, 5.5]) g.add(box(0.3, 5.2, 0.3, steel, x, 2.6, 1.6));
+  g.add(box(14, 0.28, 7.0, MAT(0x7f8894), 0, 5.3, 0.0));
+  for (let i = 0; i < 7; i++) g.add(box(0.16, 5.2, 0.16, steel, -6 + i * 2, 2.6, 1.6));
+  // tableau des départs et horloge
+  g.add(box(4.6, 1.8, 0.2, MAT(0x1d2a3a), 0, 3.6, 1.55));
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) {
+    g.add(box(0.34, 0.1, 0.04, MAT(0xe8e2c4), -1.5 + c * 0.75, 4.1 - r * 0.34, 1.68));
+  }
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.16, 20), MAT(0xf4f1e4)).rotateX(Math.PI / 2).translateX(5.0).translateY(4.3).translateZ(1.2));
+  g.add(box(0.06, 0.5, 0.06, MAT(0x2a2130), 5.0, 4.35, 1.28));
+  g.add(box(0.34, 0.06, 0.06, MAT(0x2a2130), 5.0, 4.55, 1.28));
+  // bancs, valises et poubelle
+  for (const x of [-4.0, 3.4]) {
+    g.add(box(2.6, 0.16, 0.7, MAT(0x9a6a3a), x, 1.05, 2.2));
+    for (const dx of [-1.0, 1.0]) g.add(box(0.16, 0.9, 0.6, MAT(0x5a5f66), x + dx, 0.5, 2.2));
+  }
+  g.add(box(0.9, 0.6, 0.6, MAT(0xc9a06a), -2.4, 0.7, 2.4));
+  g.add(box(0.8, 0.5, 0.5, MAT(0x8a5a34), -1.5, 0.65, 2.5));
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.26, 0.8, 12), MAT(0x3f4a55)).translateX(2.0).translateY(0.8).translateZ(2.6));
+  const l = new THREE.PointLight(0xfff2d8, 74, 26, 2);
+  l.position.set(0, 6.2, 2.2);
+  g.add(l);
+  return g;
+}
+
 /** La rue vue depuis une devanture : vitrine, auvent, enseigne et ville au fond. */
 function buildShopFront(pal, variant = 0, theme = {}) {
   return buildStreet(pal, variant, { ...theme, shopfront: true });
@@ -3359,6 +3406,7 @@ function buildWorld(pal, variant = 0, theme = {}) {
 }
 
 const SET_BUILDERS = {
+  station: buildStation,
   postoffice: buildPostOffice,
   market: buildMarket,
   rooftop: buildRooftop,

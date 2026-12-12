@@ -158,8 +158,15 @@ const RULES = [
   {
     id: "bus",
     words: [
-      "bus", "car", "métro", "metro", "subway", "train", "gare", "station", "quai", "wagon",
-      "tram", "arrêt de bus", "arret de bus", "conducteur",
+      "bus", "car", "métro", "metro", "subway", "tram", "arrêt de bus", "arret de bus",
+      "conducteur", "chauffeur de bus",
+    ],
+  },
+  {
+    id: "station",
+    words: [
+      "gare", "station", "quai", "train", "wagon", "voie", "cheminot", "salle des pas perdus",
+      "billet de train", "horaire des trains", "tableau des départs", "tableau des departs",
     ],
   },
   {
@@ -256,6 +263,10 @@ const EMOJI_SETS = {
   "📚": "library",
   "🌳": "park",
   "🚌": "bus",
+  "🚉": "station",
+  "🚆": "station",
+  "🛤": "station",
+  "🧳": "station",
   "🏋": "gym",
   "🏠": "bedroom",
   "🪞": "bathroom",
@@ -287,7 +298,7 @@ export function sceneSet(scene, video, idx = 0) {
 const SET_WEIGHT = {
   classroom: 1.4, kitchen: 1.35, townhall: 1.25, cinema: 1.25, pool: 1.25,
   museum: 1.25, laundry: 1.25, garage: 1.25, attic: 1.25, landing: 1.25,
-  postoffice: 1.3, market: 1.3, rooftop: 1.25, basement: 1.3, workshop: 1.3,
+  postoffice: 1.3, market: 1.3, rooftop: 1.25, basement: 1.3, workshop: 1.3, station: 1.3,
   bakery: 1.15, library: 0.8, restaurant: 0.95, street: 0.85, shop: 0.9,
   bedroom: 0.95, hallway: 0.95,
 };
@@ -316,6 +327,7 @@ function bestRule(hay) {
 // magasin du coin ou le parc, pas une chambre sans raison.
 const ALT_BY_SET = {
   postoffice: ["street", "hallway", "shop"],
+  station: ["street", "shopfront", "hallway"],
   market: ["street", "shop", "park"],
   rooftop: ["street", "park", "hallway"],
   basement: ["garage", "attic", "hallway"],
@@ -778,6 +790,7 @@ const SET_OBJECT = {
   shop: "🏷",
   bathroom: "🪞",
   postoffice: "✉",
+  station: "🧳",
   market: "🏷",
   rooftop: "🪁",
   basement: "🔦",
@@ -819,6 +832,7 @@ export const SET_LABEL = {
   laundry: "Laverie",
   garage: "Garage",
   postoffice: "Bureau de poste",
+  station: "Gare",
   market: "Marché",
   rooftop: "Toit",
   basement: "Sous-sol",
