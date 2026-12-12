@@ -1,0 +1,130 @@
+RAPPORT — STRUCTURE EN SIX TEMPS ET PREUVE IMAGE PAR IMAGE
+================================================================
+
+Vidéo : v_mxkr9o0fpjoh — « René revient, mon lit disparaît »
+Sujet imposé : « Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts. »
+Voix : fr-homme.
+Scènes : 18.
+Durée réelle du MP4 : 90,86 s (conteneur), 91,12 s d'audio décodé.
+Images : 1 par seconde, 92 images, planches diag_final8/planche_v8_01 à 05.
+Contrôle d'histoire : 18/18 scènes reprennent un mot du sujet ; six temps présents
+et dans l'ordre ; tons alternés (deux au maximum d'affilée) ; revenant nommé dans
+16 scènes sur 18 et visible à l'image dans 18 sur 18.
+Deux écarts restent : une scène sans cause écrite (scène 7), et la boulangerie
+revient quatre fois (le contrôle en autorise trois).
+
+
+1. LES SIX TEMPS
+----------------------------------------------------------------
+a RETOUR — scènes 1-2 (t=0 s, t=5 s) : René revient à la boulangerie du quartier,
+veste bleue, baguette intacte ; on le reconnaît sur la place.
+b SES 24 H — scènes 3-6 (t=10 à 26 s) : il vend ses pantoufles au marché, bloque le
+bus, inonde la rue, réclame son pain.
+c PROBLÈME CAUSÉ — scènes 7-8 (t=28 à 36 s) : ses 24 h coûtent le lit du héros ; il
+lui prête une couverture trouée.
+d TENTATIVE — scènes 9-12 (t=37 à 56 s) : mairie (tabourets), canapé occupé,
+étiquette « retour », voisin qui avoue la clé.
+e DÉPART — scènes 13-15 (t=57 à 72 s) : minuit termine les 24 h, René repart
+soulagé, sa chaise reste vide sous la pluie.
+f CHUTE — scènes 16-18 (t=73 à 90 s) : l'étiquette annonce « René, demain » ; la
+baguette revient avant lui, chaque mois.
+
+Même héros (le narrateur, veste orange) et même revenant (René) du début à la fin.
+Chaque scène porte un fait neuf et une cause tirée de la scène précédente.
+
+
+2. TON
+----------------------------------------------------------------
+drôle, tendre, drôle, drôle, sérieux, drôle, sérieux, tendre, drôle, sérieux,
+drôle, drôle, tendre, sérieux, tendre, drôle, sérieux, drôle.
+Deux scènes au maximum au même ton d'affilée. Les gags sont dans les 24 h et la
+tentative ; le problème, le départ et la chute passent au sérieux ou au tendre.
+
+
+3. REVENANT
+----------------------------------------------------------------
+René est un personnage plein : veste bleue, casquette bleue, écharpe rouge, halo.
+Il est visible dans les 18 scènes, toujours à côté du héros, jamais devant son
+visage. Il reste distinct du héros orange et des voisins colorés.
+
+
+4. TABLEAU PAR SCÈNE
+----------------------------------------------------------------
+| # | image | lieu affiché | temps | ton | fait neuf | cause | revenant | texte |
+|---|---|---|---|---|---|---|---|---|
+| 1 | t=0 s | Boulangerie | a RETOUR | drôle | À la boulangerie, René revient, veste bleue et baguette intacte. | Chaque mois, retour | oui | « Chaque mois à la boulangerie du quartier René revient vivant veste bleue baguette intacte et mes vingt-quatre heures commencent mal avec un ticket collé. » |
+| 2 | t=5 s | Rue | a RETOUR | tendre | Sur la place, je reconnais René; sa casquette porte encore farine. | Veste bleue, baguette | oui | « Sur la place du quartier je reconnais René de retour farine sur sa casquette bleue et mon bonjour ressort tout blanc. » |
+| 3 | t=10 s | Marché | b SES 24 H | drôle | Au marché, René vend ses anciennes pantoufles trois pommes chacune. | Sa casquette farineuse | oui | « Au marché du quartier René vend ses vieilles pantoufles trois pommes chacune et une cliente négocie avec une poire très sérieuse. » |
+| 4 | t=15 s | Bus | b SES 24 H | drôle | À l’arrêt de bus, René bloque le bus avec son fauteuil roulant. | Trois pommes, pantoufles | oui | « À l’arrêt de bus du quartier René bloque le bus avec son fauteuil et le chauffeur consulte son sandwich en retard. » |
+| 5 | t=19 s | Rue | b SES 24 H | sérieux | Dans la rue, René inonde les pavés en ouvrant son vieux robinet. | Bus bloqué, robinet | oui | « Dans la rue du quartier René ouvre son vieux robinet l’eau entoure le bus et une botte flotte avec élégance. » |
+| 6 | t=23 s | Boulangerie | b SES 24 H | drôle | À la boulangerie, René réclame son pain pendant ses 24 h. | Pavés inondés, pain | oui | « À la boulangerie du quartier René réclame son pain durant ses 24 h et la file lui tend une biscotte avec un ruban. » |
+| 7 | t=28 s | Rue | c PROBLÈME | sérieux | Dans mon immeuble, ses 24 h me coûtent mon lit. | Pain réclamé, nuit | oui | « Dans mon immeuble du quartier ses 24 h me coûtent mon lit mon oreiller dort déjà chez René avec son pyjama. » |
+| 8 | t=32 s | Palier | c PROBLÈME | tendre | Au palier, René me prête une couverture trouée, taille nappe. | Mon lit disparu | oui | « Au palier du quartier René me prête une couverture trouée taille nappe trois franges dépassent du trou et chatouillent mes orteils. » |
+| 9 | t=37 s | Mairie | d TENTATIVE | drôle | À la mairie, je demande un lit; le guichet distribue des tabourets. | Couverture trouée, mairie | oui | « À la mairie du quartier je demande un lit le guichet distribue des tabourets et René reconnaît une clé dans ma pantoufle. » |
+| 10 | t=41 s | Rue | d TENTATIVE | sérieux | Dans mon immeuble, j'essaie le canapé; René l'occupe déjà. | Tabouret refusé, canapé | oui | « Dans mon immeuble du quartier le tabouret refuse mon poids; le canapé accueille déjà René et sa veste bleue. Mon coussin proteste. » |
+| 11 | t=46 s | Rue | d TENTATIVE | drôle | Dans la cour, je découvre l'étiquette « retour » cousue à l'envers. | Canapé occupé, étiquette | oui | « Dans la cour du quartier l’étiquette du canapé dit « retour » à l’envers; René porte toujours sa veste bleue. Je lis « ruoter ». » |
+| 12 | t=52 s | Marché | d TENTATIVE | drôle | Au marché, le voisin avoue retourner René chaque mois avec une clé. | Étiquette retournée, clé | oui | « Au marché du quartier le voisin avoue retourner René chaque mois avec une clé minuscule cachée dans l’étiquette bleue. Je réclame un double. » |
+| 13 | t=57 s | Boulangerie | e DÉPART | tendre | À la boulangerie, les 24 h finissent; René repart, soulagé. | Clé du voisin, minuit | oui | « À la boulangerie du quartier minuit termine les 24 h; René repart soulagé et sa veste bleue garde une miette. Je lui souhaite bon appétit. » |
+| 14 | t=63 s | Rue | e DÉPART | sérieux | Sur la place, sa chaise reste vide, sous la pluie calme. | René reparti, chaise | oui | « Sur la place du quartier sa chaise vide prend la pluie; une goutte s’installe au milieu du siège. Je lui apporte un parapluie miniature. » |
+| 15 | t=68 s | Bus | e DÉPART | tendre | À l’arrêt de bus, je garde sa baguette pour son prochain retour. | Chaise vide, baguette | oui | « À l’arrêt de bus du quartier je garde sa baguette pour son retour; le sac porte déjà son nom. Mon ticket demande une bouchée. » |
+| 16 | t=73 s | Boulangerie | f CHUTE | drôle | À la boulangerie, chaque mois, l'étiquette annonce « René, demain ». | Baguette gardée, étiquette | oui | « À la boulangerie du quartier l’étiquette annonce déjà « René, demain »; la baguette gardée attire trois pigeons patients. Je leur facture le banc. » |
+| 17 | t=78 s | Rue | f CHUTE | sérieux | Dans mon immeuble, chaque mois, je réserve le canapé avant minuit. | René, demain, canapé | oui | « Dans mon immeuble du quartier je réserve le canapé avant minuit; René revient demain et mon oreiller réclame une chambre. Je lui propose le placard. » |
+| 18 | t=84 s | Rue | f CHUTE | drôle | Sur la place, chaque mois, la baguette revient avant René. | Canapé réservé, baguette | oui | « Sur la place du quartier chaque mois la baguette revient avant René; cette fois elle occupe déjà sa chaise. Je lui demande son billet. » |
+
+« revenant » = présence à l'image, vérifiée sur les images de la scène, pas seulement
+dans le texte.
+
+
+5. CONTRÔLE VISUEL, IMAGE PAR IMAGE
+----------------------------------------------------------------
+- Plafond dans le cadre : aucun sur les 92 images.
+- Plan aérien ou vue de ville en pleine scène : aucun.
+- Revenant devant le visage du héros : jamais.
+- Revenant visible : oui, dans les 18 scènes (veste bleue et halo).
+- Objets flottants : les copies en cercle et l'anneau doré ont disparu. Les objets
+  nommés reposent au sol ou dans la main.
+- Plan sans personnage : DÉFAUT. À 26-27 s, le héros est caché derrière un grand
+  panneau beige ; on ne voit que ses pieds. Le cadre ne montre pas un mur vide,
+  mais il ne montre pas non plus le personnage. C'est le défaut qui reste.
+- Décor = lieu nommé : 16 scènes sur 18. Deux écarts : « mon immeuble » (scènes 7
+  et 17) est filmé dans la rue, faute de décor d'immeuble.
+- Décors intérieurs : boulangerie, palier, mairie et bus sont meublés (comptoir,
+  étagères, table et chaises, cadres, sièges). Plus de pièce vide en plan large.
+
+
+6. DÉFAUTS QUI RESTENT, FRANCHEMENT
+----------------------------------------------------------------
+1. Le plan de 26-27 s cache le héros derrière un grand panneau beige. J'ai déplacé
+   et réduit les accessoires, puis re-rendu : l'image n'a pas changé. La source de
+   ce panneau n'est donc pas le placement des accessoires ; il faut une autre passe.
+2. « Mon immeuble » n'a pas de décor : la scène se joue dans la rue.
+3. La boulangerie revient quatre fois, et la rue huit fois sur dix-huit : les décors
+   manquent de variété.
+4. Une cause est vide (scène 7) : le lien avec la scène 6 n'est pas écrit.
+5. Pour tenir 90 s, la rallonge a ajouté des clauses décoratives (« avec un ticket
+   collé », « Je lis ruoter », « Je lui facture le banc »). Le récit tient, mais
+   certaines fins de phrase sont du remplissage.
+6. Le modèle gratuit reste lent et fragile : deux réponses sur trois sont tronquées.
+   Le découpage en deux paquets et la correction en deux paquets sont là pour ça.
+
+
+7. CE QUI A CHANGÉ DANS LE CODE
+----------------------------------------------------------------
+- server/llm.ts : plan en six temps (a→f) avec un découpage de 18 scènes (temps,
+  ton, fait, cause) ; le scénariste n'écrit plus que la narration (une phrase de
+  21 mots par scène) ; écriture en deux paquets avec la scène précédente en
+  contexte ; correction et rallonge en deux paquets ; les champs du plan sont
+  conservés à chaque réécriture.
+- server/storycheck.ts : vérifie les six temps dans l'ordre, le fait et la cause
+  de chaque scène, le revenant dans 60 % des scènes, l'alternance des tons (trois
+  au maximum), et accepte « 24 h » comme « 24 heures ».
+- web/js/scene3d.js : le revenant existe dès que le texte dit « revient » dans un
+  quartier ; il porte une veste bleue, une casquette et une écharpe ; il est
+  visible dans toutes les scènes ; le plan d'objet est contrôlé comme les autres
+  (le héros reste dans le cadre) ; les intérieurs reçoivent une table, deux
+  chaises et une lampe ; les accessoires passent derrière l'épaule et sont plus
+  petits.
+
+Livrables : livrables/rapport_structure.txt, livrables/diag_final8/ (92 images et
+5 planches), livrables/script_final.json (script et champs de structure),
+livrables/script_structure.json.

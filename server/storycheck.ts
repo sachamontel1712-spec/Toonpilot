@@ -11,6 +11,19 @@
  * Les problèmes trouvés servent de consignes à une régénération ciblée.
  */
 
+/** Les six temps imposés, dans cet ordre. */
+export const BEATS: { id: string; label: string; mission: string }[] = [
+  { id: "a", label: "RETOUR", mission: "le revenant apparaît dans le quartier" },
+  { id: "b", label: "SES 24 H", mission: "ce qu'il fait pendant son jour" },
+  { id: "c", label: "PROBLÈME CAUSÉ", mission: "une conséquence concrète pour le héros ou le quartier" },
+  { id: "d", label: "TENTATIVE", mission: "le héros essaie de résoudre le problème" },
+  { id: "e", label: "DÉPART", mission: "le revenant repart quand les 24 h finissent" },
+  { id: "f", label: "CHUTE", mission: "une dernière image qui répond à l'accroche" },
+];
+
+/** Les trois tons autorisés. */
+export const TONES = ["drôle", "sérieux", "tendre"];
+
 export type StoryPlan = {
   accroche?: string;
   escalades?: string[];
@@ -19,9 +32,26 @@ export type StoryPlan = {
   personnage?: string;
   element?: string;
   motsCles?: string[];
+  /** Le revenant : même personnage visible du début à la fin. */
+  revenant?: string;
+  /** Les six temps résumés par l'agent Plan : a → f. */
+  temps?: string[];
+  /** Le découpage scène par scène posé par l'agent Plan (temps, ton, fait, cause). */
+  outline?: { temps: string; ton: string; fait: string; cause: string }[];
 };
 
-type Scene = { narration?: string; text?: string };
+type Scene = {
+  narration?: string;
+  text?: string;
+  /** Temps de la structure : a, b, c, d, e ou f. */
+  temps?: string;
+  /** Ton de la scène : drôle, sérieux ou tendre. */
+  ton?: string;
+  /** Le fait neuf que la scène apporte. */
+  fait?: string;
+  /** Ce qui, dans la scène précédente, amène ce fait. */
+  cause?: string;
+};
 
 export type StoryCheck = {
   ok: boolean;
@@ -33,6 +63,10 @@ export type StoryCheck = {
     repeatedPhrases: string[];
     repeatedPlaces: string[];
     timeLabels: string[];
+    beats: string[];
+    tones: string[];
+    revenantScenes: number;
+    structure: string;
   };
 };
 
@@ -105,6 +139,40 @@ const PLACES = [
 ];
 
 const TIME_LABEL = /\b(mois|jour|jours|an|ans|annee|annees|semaine|semaines)\s+(\d{1,3})\b/i;
+
+/**
+ * Lit le temps d'une scène : « a », « A. RETOUR », « retour », « 24 h »…
+ * Une scène sans temps lisible ne compte pas dans l'ordre.
+ */
+function beatOf(value: string): string {
+  const s = norm(value);
+  if (!s) return "";
+  const first = s.charAt(0);
+  if (first >= "a" && first <= "f" && (s.length === 1 || !/[a-z0-9]/.test(s.charAt(1)) || s.startsWith("a ") || s.startsWith("b ") || s.startsWith("c ") || s.startsWith("d ") || s.startsWith("e ") || s.startsWith("f "))) {
+    return first;
+  }
+  if (/retour|appar|arriv/.test(s)) return "a";
+  if (/24|journee|journee|fait|vie/.test(s)) return "b";
+  if (/probleme|cause|consequence/.test(s)) return "c";
+  if (/tentative|essaie|essaie|essai|resolution/.test(s)) return "d";
+  if (/depart|repart|adieu/.test(s)) return "e";
+  if (/chute|fin|derniere/.test(s)) return "f";
+  return "";
+}
+
+/** Lit le ton d'une scène, au plus près des trois tons autorisés. */
+function toneOf(value: string): string {
+  const s = norm(value);
+  if (/drole|drôle|comique|leger|absurde|gag|rire|humour/.test(s)) return "drôle";
+  if (/serieux|grave|drame|tension|enjeu|sombre|dramatique/.test(s)) return "sérieux";
+  if (/tendre|touch|emouv|emotion|doux|triste|melancol/.test(s)) return "tendre";
+  return "";
+}
+
+/** Mots pleins d'un champ libre (fait, cause). */
+function fieldWords(text: string): string[] {
+  return content(text);
+}
 
 /** Repères de temps à l'écran, dans l'ordre des scènes. */
 export function timeLabels(scenes: Scene[]): { scene: number; label: string; unit: string; n: number }[] {
@@ -180,7 +248,10 @@ export function checkStory(script: { title?: string; scenes: Scene[] }, topic: s
   // 1 quater. Une durée écrite dans le sujet (« 24 h ») est la fenêtre de
   // l'histoire : elle doit revenir, sinon le spectateur oublie la règle.
   if (/\b(24|vingt[- ]quatre)\s*(h\b|heures)/i.test(String(topic || ""))) {
-    const durScenes = hay.filter((h) => /(\b24\b|vingt[- ]quatre)/.test(h) && /heure/.test(h)).length;
+    // « 24 h » et « 24 heures » comptent pareil : le sujet écrit « 24 h ».
+    const durScenes = hay.filter(
+      (h) => /(\b24\b|vingt[- ]quatre)/.test(h) && /(heure|\bh\b)/.test(h),
+    ).length;
     if (durScenes < 3) {
       issues.push(
         `Le sujet donne une durée (24 h) et seulement ${durScenes} scènes la rappellent. ` +
@@ -191,7 +262,10 @@ export function checkStory(script: { title?: string; scenes: Scene[] }, topic: s
 
   // 1 bis. Le personnage-clé du titre reste à l'écran : la moitié des scènes
   // au moins doit le nommer, sinon l'histoire parle d'autre chose.
-  if (plan?.personnage) {
+  // « Moi, voisin du quartier » n'est pas un nom : le héros-narrateur n'a pas
+  // à être nommé dans la moitié des scènes, c'est le revenant qui compte.
+  const genericHero = /^(moi|je|le heros|le narrateur|un habitant|quelqu)/.test(norm(plan?.personnage || ""));
+  if (plan?.personnage && !genericHero) {
     const who = words(plan.personnage).filter((w) => w.length > 3 && !STOP.has(w));
     if (who.length) {
       const seen = hay.filter((h) => hasKey(h, who)).length;
@@ -202,6 +276,111 @@ export function checkStory(script: { title?: string; scenes: Scene[] }, topic: s
         );
       }
     }
+  }
+
+  // 0. LA STRUCTURE IMPOSÉE : six temps, dans l'ordre, un fait neuf et une
+  // cause par scène, un revenant visible, un ton qui alterne. C'est le contrat
+  // de la demande : sans ces champs, le plan n'est pas suivi et l'histoire
+  // part dans une saynète.
+  const beats = scenes.map((s) => beatOf(String(s.temps || "")));
+  const order = BEATS.map((b) => b.id);
+  const missingBeats = order.filter((id) => !beats.includes(id));
+  const seq = beats.filter((b) => b);
+  let beatBack = false;
+  let lastBeat = -1;
+  for (const b of seq) {
+    const k = order.indexOf(b);
+    if (k < lastBeat) beatBack = true;
+    lastBeat = Math.max(lastBeat, k);
+  }
+  const untagged = beats.filter((b) => !b).length;
+  const structure: string[] = [];
+  if (untagged) {
+    issues.push(
+      `${untagged} scène(s) sur ${total} n'ont pas de temps de structure. Donne à chaque scène son temps : ` +
+        `a RETOUR, b SES 24 H, c PROBLÈME CAUSÉ, d TENTATIVE, e DÉPART, f CHUTE (champ « temps »).`,
+    );
+  }
+  if (missingBeats.length) {
+    issues.push(
+      `Il manque ${missingBeats.length} temps de la structure (${missingBeats.join(", ")}). ` +
+        `Les six temps doivent être joués : retour, ses 24 h, problème causé, tentative, départ, chute.`,
+    );
+  }
+  if (beatBack) {
+    issues.push(
+      `Les temps ne sont pas dans l'ordre (${seq.join(" → ")}). L'ordre imposé est a → b → c → d → e → f : ` +
+        `le retour d'abord, la chute à la fin.`,
+    );
+  }
+  // Chaque scène a un fait neuf et une cause lisible.
+  const noFact = scenes.filter((s) => fieldWords(String(s.fait || "")).length < 2).length;
+  const noCause = scenes.filter((s) => fieldWords(String(s.cause || "")).length < 2).length;
+  if (noFact) {
+    issues.push(
+      `${noFact} scène(s) n'ont pas de « fait » (le fait neuf de la scène). ` +
+        `Donne à chaque scène le fait qu'elle apporte, différent de celui de la scène d'avant.`,
+    );
+  }
+  if (noCause) {
+    issues.push(
+      `${noCause} scène(s) n'ont pas de « cause » (ce qui, dans la scène d'avant, l'amène). ` +
+        `Écris pour chaque scène le lien concret avec la précédente.`,
+    );
+  }
+  // La cause reprend un mot de la scène précédente : la chaîne se lit.
+  let looseCause = 0;
+  for (let i = 1; i < scenes.length; i++) {
+    const before = new Set([
+      ...content(String(scenes[i - 1].narration || "")),
+      ...content(String(scenes[i - 1].fait || "")),
+      ...content(String(scenes[i - 1].cause || "")),
+    ]);
+    const cause = content(String(scenes[i].cause || ""));
+    if (cause.length && !cause.some((w) => before.has(w))) looseCause++;
+  }
+  if (looseCause > Math.floor(total * 0.3)) {
+    issues.push(
+      `${looseCause} causes ne reprennent rien de la scène précédente : l'histoire saute d'une saynète à l'autre. ` +
+        `Chaque cause doit citer un objet, un geste ou un mot de la scène d'avant.`,
+    );
+  }
+  // Le revenant : nommé ou montré dans au moins 60 % des scènes.
+  const rev = String(plan?.revenant || "").trim();
+  const revKeys = rev ? words(rev).filter((w) => w.length > 3 && !STOP.has(w)) : [];
+  const ghostWord = /\b(morts?|mortes?|fantomes?|fantome|esprits?|revenants?|spectres?|apparitions?)\b/;
+  const revenantScenes = hay.filter((h) => (revKeys.length && hasKey(h, revKeys)) || ghostWord.test(h)).length;
+  if (total >= 6 && revenantScenes / total < 0.6) {
+    issues.push(
+      `Le revenant n'apparaît que dans ${revenantScenes} scènes sur ${total}. ` +
+        `Nomme-le ou montre-le dans au moins 60 % des scènes${rev ? ` (« ${rev} »)` : ""} : c'est le sujet.`,
+    );
+  }
+  // Le ton alterne : pas plus de trois scènes de suite au même ton.
+  const tones = scenes.map((s) => toneOf(String(s.ton || "")));
+  const noTone = tones.filter((t) => !t).length;
+  if (noTone) {
+    issues.push(
+      `${noTone} scène(s) n'ont pas de ton. Donne à chaque scène « drôle », « sérieux » ou « tendre » : ` +
+        `un gag dans les 24 h et la tentative, un ton grave ou touchant au problème, au départ et à la chute.`,
+    );
+  }
+  let run = 1;
+  let longest = 1;
+  for (let i = 1; i < tones.length; i++) {
+    if (tones[i] && tones[i] === tones[i - 1]) run++;
+    else run = 1;
+    longest = Math.max(longest, run);
+  }
+  const usedTones = new Set(tones.filter(Boolean));
+  if (longest > 3) {
+    issues.push(
+      `${longest} scènes de suite gardent le même ton. Alterne : pas plus de trois scènes au même ton, ` +
+        `et place les gags dans les 24 h et la tentative, le sérieux ou le tendre au problème et au départ.`,
+    );
+  }
+  if (total >= 6 && usedTones.size < 2) {
+    issues.push("Le film garde un seul ton du début à la fin. Varie : drôle quand c'est drôle, sérieux ou tendre quand il le faut.");
   }
 
   // 2. Aucune formule de 3 mots ou plus dans plus de 3 scènes.
@@ -343,6 +522,10 @@ export function checkStory(script: { title?: string; scenes: Scene[] }, topic: s
       repeatedPhrases: repeated,
       repeatedPlaces: flatPlaces,
       timeLabels: labelSeq,
+      beats: seq,
+      tones: tones.filter(Boolean),
+      revenantScenes,
+      structure: seq.join(" → "),
     },
   };
 }

@@ -4141,6 +4141,24 @@ export function createStage3D(W, H, style, video, timeline) {
       // commode basse derrière le personnage
       g.add(box(1.8, 0.9, 0.5, MAT(0x8a5a34), -0.1, 0.45, -1.5));
       for (let k = 0; k < 3; k++) g.add(box(0.5, 0.06, 0.06, MAT(0xd9c07a), 0, 0.7 - k * 0.24, -1.24));
+      // Table et chaises sur le côté : un intérieur habité même en plan large.
+      // Tout est posé au sol (pieds jusqu'à 0), rien ne flotte, et rien ne
+      // passe devant le héros qui reste au centre.
+      const tx = 2.55;
+      const tz = 0.55;
+      g.add(box(1.3, 0.1, 0.9, wood, tx, 0.86, tz));
+      for (const [dx, dz] of [[-0.52, -0.32], [0.52, -0.32], [-0.52, 0.32], [0.52, 0.32]]) {
+        g.add(box(0.09, 0.82, 0.09, MAT(0x6b4425), tx + dx, 0.41, tz + dz));
+      }
+      for (const cx of [tx - 0.95, tx + 0.95]) {
+        g.add(box(0.64, 0.09, 0.64, MAT(0xb07a48), cx, 0.47, tz));
+        g.add(box(0.64, 0.66, 0.09, MAT(0xb07a48), cx, 0.83, tz - 0.3));
+        for (const [dx, dz] of [[-0.26, -0.26], [0.26, -0.26], [-0.26, 0.26], [0.26, 0.26]]) {
+          g.add(box(0.07, 0.45, 0.07, MAT(0x6b4425), cx + dx, 0.23, tz + dz));
+        }
+      }
+      // une petite lampe sur la table : la pièce ne s'arrête pas au mur
+      g.add(box(0.18, 0.3, 0.18, MAT(0xf2c6a0), tx - 0.3, 1.06, tz + 0.1));
     }
 
     g.traverse((o) => {
@@ -4213,7 +4231,13 @@ export function createStage3D(W, H, style, video, timeline) {
   // fantôme, d'un esprit ou d'un revenant, il existe vraiment dans l'image et
   // il revient au moins une scène sur deux, même quand son nom n'est pas écrit.
   const GHOST_RE = /\b(morts?|mortes?|fantomes?|fantome|esprits?|revenants?|spectres?|ghosts?|dead|spirits?)\b/;
-  const hasGhost = GHOST_RE.test(DOUBLE_TEXT);
+  // « René revient » ne dit pas « mort » : le revenant du sujet n'existait pas
+  // à l'image. Un retour nommé dans un quartier, avec un mois ou une tombe,
+  // suffit à faire entrer le revenant.
+  const RETURN_RE = /\b(revient|revenu|revenue|reviennent|retourne|retour|retrouve)\b/;
+  const hasGhost =
+    GHOST_RE.test(DOUBLE_TEXT) ||
+    (RETURN_RE.test(DOUBLE_TEXT) && /\b(quartier|mort|morte|morts|cimeti|tombe|mois|dcd|defunt)\b/.test(DOUBLE_TEXT));
   const ghostScenes = (() => {
     const out = new Set();
     if (!hasGhost) return out;
@@ -4222,10 +4246,10 @@ export function createStage3D(W, H, style, video, timeline) {
     sceneNarr.forEach((t, i) => {
       if (GHOST_RE.test(t)) out.add(i);
     });
-    // complète une scène sur deux, en partant du début, sans toucher aux scènes
-    // qui le nomment déjà
-    const need = Math.ceil(n / 2);
-    for (let i = 0; out.size < need && i < n; i++) out.add(i);
+    // Le revenant est le sujet : il est visible dans TOUTES les scènes, même
+    // quand la phrase ne le nomme pas. Le spectateur ne doit jamais se
+    // demander où il est passé.
+    for (let i = 0; i < n; i++) out.add(i);
     return out;
   })();
   // une vraie silhouette découpée (tête, épaules, bras, jambes), pas un rectangle
@@ -4353,11 +4377,34 @@ export function createStage3D(W, H, style, video, timeline) {
       roughness: 0.9,
       metalness: 0,
       transparent: true,
-      opacity: 0.66,
+      // Plus assez opaque pour être un vrai personnage : à 0,66 il se lisait
+      // comme une tache claire derrière le héros.
+      opacity: 0.88,
     });
     g.root.traverse((o) => {
       if (o.isMesh) o.material = ghostMat;
     });
+    // Des signes reconnaissables d'une scène à l'autre, posés APRÈS la matière
+    // translucide pour garder leur couleur : veste bleue, casquette bleue et
+    // écharpe rouge. Le revenant se repère au premier coup d'œil, et il ne se
+    // confond plus avec un double pâle du héros.
+    const blue = new THREE.MeshStandardMaterial({ color: 0x2f6fd0, roughness: 0.85, metalness: 0 });
+    const vest = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.78, 0.64), blue);
+    vest.position.y = 1.32;
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.72, 0.22, 20), blue);
+    cap.position.y = 3.3;
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.07, 0.4), blue);
+    visor.position.set(0, 3.22, 0.62);
+    const scarf = new THREE.Mesh(
+      new THREE.TorusGeometry(0.36, 0.13, 8, 20),
+      new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.9 })
+    );
+    scarf.rotation.x = Math.PI / 2;
+    scarf.position.y = 1.82;
+    for (const m of [vest, cap, visor, scarf]) {
+      m.castShadow = true;
+      g.root.add(m);
+    }
     const halo = new THREE.Group();
     halo.name = "ghostHalo";
     const ring = new THREE.Mesh(
@@ -4371,8 +4418,8 @@ export function createStage3D(W, H, style, video, timeline) {
       new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false })
     );
     halo.add(glow);
-    // au-dessus de la tête : le personnage mesure environ 3,2 unités
-    halo.position.y = 3.42;
+    // au-dessus du chapeau : le personnage mesure environ 3,2 unités
+    halo.position.y = 4.06;
     g.root.add(halo);
     g.root.visible = false;
     scene.add(g.root);
@@ -4782,10 +4829,12 @@ export function createStage3D(W, H, style, video, timeline) {
     } else if (insert) {
       // le héros s'approche de l'objet : il traverse le cadre au lieu de poser
       // à côté (un plan d'objet immobile ne montre aucun mouvement).
-      x0 = -2.0 * dir;
-      x1 = -0.75 * dir;
-      z0 = -0.2;
-      z1 = 0.4;
+      // Trajet plus court : à −2,0 le héros sortait par la gauche du cadre
+      // portrait et le plan ne montrait plus qu'un mur et un objet.
+      x0 = -1.1 * dir;
+      x1 = -0.3 * dir;
+      z0 = -0.1;
+      z1 = 0.35;
     } else if (planShotCur.kind === "guest") {
       // le héros s'efface : la caméra est sur l'autre personnage (et il reste
       // dans le cadre portrait, sinon la scène se jouait hors champ)
@@ -5101,7 +5150,9 @@ export function createStage3D(W, H, style, video, timeline) {
 
     // ---- garde-fou de cadrage : le personnage reste TOUJOURS entier dans l'image
     // (plus de tête ni d'épaule tranchée par le bord droit)
-    if (!api.override && !insertPlan) {
+    // Le plan d'objet est contrôlé comme les autres : sans ce garde-fou, une
+    // caméra cadrée sur l'objet laissait le héros hors champ (mur vide à 67 s).
+    if (!api.override) {
       const fovRad = (camera.fov * Math.PI) / 360;
       const camRight = new THREE.Vector3();
       const camUp = new THREE.Vector3();
@@ -5190,9 +5241,9 @@ export function createStage3D(W, H, style, video, timeline) {
       setProp(propEmoji, true, copies);
       // objet posé au sol, base à plat (elle flottait dans l'insert)
       if (currentProp) currentProp.position.y = currentProp.userData.baseFix || 0;
-      // à côté du héros, et 3 fois plus gros qu'avant : l'objet se lit d'un coup
-      propHolder.position.set(1.2 + place.x, 0, -0.2 + place.z);
-      propHolder.scale.setScalar(1.55);
+      // à côté du héros, derrière son épaule : l'objet se lit, sans le masquer
+      propHolder.position.set(1.35 + place.x, 0, -0.65 + place.z);
+      propHolder.scale.setScalar(1.1);
     } else if (!endZone && ["medium", "wide", "two", "track", "guest", "close", "face", "top", "crowd"].includes(planShotCur.kind)) {
       setProp(propEmoji, true, copies);
       // l'objet nommé est TOUJOURS près du héros (ou dans sa main), jamais
@@ -5210,12 +5261,14 @@ export function createStage3D(W, H, style, video, timeline) {
       // La base de l'objet touche le sol, ou la main quand il est tenu.
       if (currentProp) currentProp.position.y = currentProp.userData.baseFix || 0;
       propHolder.position.set(
-        heroX + (tightFrame ? 0.95 : tallProp ? 1.9 : 0.82) * dir + place.x,
+        heroX + (tightFrame ? 0.95 : tallProp ? 1.9 : 0.95) * dir + place.x,
         hand ? (tightFrame ? 1.0 : 0.66) : 0,
-        heroZ + (tallProp ? -0.6 : 0.3) + place.z
+        // derrière l'épaule, jamais devant : un objet posé à z +0,3 passait
+        // entre la caméra et le héros et le masquait (plan à 26 s).
+        heroZ + (tallProp ? -0.8 : -0.8) + place.z
       );
       propHolder.scale.setScalar(
-        (tightFrame ? 0.8 : tallProp ? 0.95 : tiny ? 0.66 : hand ? 1.02 : 1.75) + Math.sin(t * 1.7) * 0.02
+        (tightFrame ? 0.8 : tallProp ? 0.8 : tiny ? 0.66 : hand ? 1.02 : 0.75) + Math.sin(t * 1.7) * 0.02
       );
     } else {
       setProp(null, false);

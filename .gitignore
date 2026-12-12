@@ -21,6 +21,8 @@ effets/
 !livrables/diag_derniere/*.jpg
 !livrables/diag_final/
 !livrables/diag_final/*.jpg
+!livrables/diag_final8/
+!livrables/diag_final8/*.jpg
 
 # Secrets et configuration locale
 .env

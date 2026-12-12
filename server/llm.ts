@@ -37,7 +37,20 @@ function serieBlock(serie: SerieOpt): string {
   return lines.join("\n");
 }
 
-export type ScriptScene = { narration: string; text: string; emoji: string; mood: string };
+export type ScriptScene = {
+  narration: string;
+  text: string;
+  emoji: string;
+  mood: string;
+  /** Temps de la structure : a RETOUR, b SES 24 H, c PROBLÈME, d TENTATIVE, e DÉPART, f CHUTE. */
+  temps?: string;
+  /** drôle, sérieux ou tendre. */
+  ton?: string;
+  /** Le fait neuf de la scène. */
+  fait?: string;
+  /** Ce qui, dans la scène précédente, amène ce fait. */
+  cause?: string;
+};
 export type Script = {
   title: string;
   hook: string;
@@ -71,6 +84,11 @@ function topicSpansTime(topic: string): boolean {
 
 /** La consigne de date donnée au scénariste, selon le sujet. */
 function dateRule(topic: string): string {
+  // « pendant 24 h » : l'histoire tient dans une seule journée, une date
+  // (« MOIS 3 ») ferait croire qu'elle dure des semaines.
+  if (/\b(24\s*h\b|24\s*heures?|une seule journ[ée]e)\b/i.test(String(topic || ""))) {
+    return "- Le sujet tient dans une seule journée de 24 h : aucune date, aucun repère de temps (« JOUR 1 », « MOIS 3 »). L'heure (matin, midi, soir, minuit) suffit, et seulement quand elle compte.";
+  }
   return topicSpansTime(topic)
     ? "- Le sujet dure dans le temps : tu peux dater la scène qui marque une étape (JOUR 12, MOIS 3, AN 2), une scène sur deux au maximum, et jamais dans la même phrase que la relance."
     : "- Le sujet ne parle pas de temps : aucune date, aucun repère de temps (« JOUR 1 », « MOIS 3 », « AN 2 », « trois jours plus tard »). L'histoire avance par les faits.";
@@ -193,13 +211,15 @@ ${hook ? `Accroche imposée par l'agent Accroche (scène 1, ne la change pas) : 
 Objectif de durée : ${targetSeconds} secondes (minimum ${MIN_MONETISABLE_SEC} s pour être monétisable), soit environ ${totalWords} mots de narration au total.
 ${serie ? serieBlock(serie) + "\n" : ""}Découpe EXACTEMENT ${n} scènes, ${budget.wordsPerScene} mots de narration par scène (±1, jamais plus de 24). Une scène = une idée : une scène courte ne dure pas assez, une scène de 25 mots fait fuir.
 
-Structure imposée sur ${n} scènes :
-- Scène 1 : la règle absurde ET sa conséquence concrète et drôle pour le héros, 12 mots maximum (« Dans cette ville, … donc … »). Le héros dit « je », ou on lui dit « tu ». Rien d'autre.
-- Scènes 2 à ${turn - 1} : trois gags qui grossissent, chacun plus fort que le précédent, chacun dans un lieu différent. Un objet ou un chiffre concret peut revenir deux ou trois fois, jamais à chaque scène.
-- Varie les attaques de phrase : pas deux scènes de suite qui commencent par « À … » ou « Dans … », et pas le même nombre partout.
-- Scène ${turn} : le retournement (vers 60 %) : le héros découvre le trucage, une explication concrète et bête, et il rappelle l'objet ou le chiffre.
-- Scènes ${turn + 1} à ${n - 1} : ce que la règle fait encore au héros, avec un petit gag par scène ; chaque scène répond à la précédente.
-- Scène ${n} : la chute, UNE ligne de 12 mots maximum, drôle ou noire, qui reprend un mot de l'accroche.
+STRUCTURE IMPOSÉE sur ${n} scènes — six temps, dans cet ordre :
+- a RETOUR : le revenant apparaît dans le quartier, lieu nommé. C'est l'accroche (« Dans cette ville, … donc … »), 12 mots maximum.
+- b SES 24 H : ce qu'il fait pendant son jour, 2 à 4 scènes, un fait neuf par scène.
+- c PROBLÈME CAUSÉ : une conséquence concrète qui touche le héros ou le quartier.
+- d TENTATIVE : le héros essaie de résoudre le problème, au moins 2 scènes, un échec puis une demi-réussite.
+- e DÉPART : le revenant repart à la fin des 24 h, avec une émotion précise.
+- f CHUTE : une dernière image qui répond à l'accroche et rappelle « chaque mois ».
+Chaque scène apporte un FAIT NOUVEAU et sa CAUSE, et porte son ton : drôle, sérieux ou tendre. Les gags vont dans les 24 h et la tentative ; le problème, le départ et la chute peuvent être graves ou touchants. Jamais plus de trois scènes de suite au même ton.
+Varie les attaques de phrase : pas deux scènes de suite qui commencent par « À … » ou « Dans … », et pas le même nombre partout.
 ${dateRule(topic)}
 
 Règles de rétention (agent Algo) :
@@ -223,7 +243,7 @@ Règles d'écriture :
 - "hashtags" : 5 maximum, 3 sur la niche et 2 sur le sujet. Jamais #fyp, #viral, #pourtoi.
 
 Réponds UNIQUEMENT avec ce JSON, sans texte avant ni après, sans balises markdown :
-{"title":"...","hook":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral"}]}`;
+{"title":"...","hook":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral","temps":"a","ton":"drôle","fait":"...","cause":"..."}]}`;
 }
 
 /**
@@ -236,26 +256,44 @@ Réponds UNIQUEMENT avec ce JSON, sans texte avant ni après, sans balises markd
  * le retournement et la chute AVANT d'écrire les scènes. Un modèle gratuit qui
  * part directement dans les scènes se perd vite dans une liste de lieux.
  */
+/**
+ * Le plan en six temps. C'est la structure de toute l'histoire : le retour du
+ * revenant, ses 24 h, le problème qu'il cause, la tentative du héros, le
+ * départ, la chute. L'agent Plan la pose AVANT les scènes, avec le même
+ * personnage principal et le même revenant du début à la fin.
+ */
 export function buildPlanPrompt(topic: string, style: Style, lang: string, sceneCount: number): string {
   return `Tu es l'agent Plan d'un studio de dessins animés verticaux (TikTok, Shorts, Reels). Tu ne racontes pas encore : tu poses le plan.
 Style visuel : "${style.name}". Ton : ${style.tone}.
 Sujet : "${topic}".
 ${houseRules(lang)}
-Le plan tient sur un élément concret du titre (l'objet, la règle ou le personnage qui le porte) et le garde du début à la fin. ${sceneCount} scènes seront écrites ensuite, une par étape du plan.
-Le SUJET est imposé : garde son intrigue exacte. N'invente pas un autre angle (un loyer, une porte, un règlement, un voisin qui réclame de l'argent) et ne remplace pas le personnage du sujet par un autre. Si le sujet donne une durée (« pendant 24 h »), c'est la fenêtre de l'histoire : dis ce qui se passe dans cette durée.
-Si le sujet décrit un revenant qui revient pour 24 h, l'histoire montre : qui revient (un habitant du quartier, pas forcément mon voisin), ce qu'il fait pendant ces 24 h, et comment le quartier réagit (boulanger, voisine, mairie, enfants). Ce n'est pas une histoire de vol d'affaires personnelles : le héros observe le revenant, il ne compte pas ce qu'il perd.
-- Le MÊME personnage du début à la fin, avec le même trait visible. Chaque scène apporte un fait NOUVEAU qui découle de la précédente : jamais la même saynète rejouée avec un autre objet.
-- Le plan est une progression : exposition, trois étapes qui montent, retournement, fin qui répond à l'accroche.
+Le SUJET est imposé : garde son intrigue exacte. N'invente pas un autre angle (un loyer, une porte, un règlement, une amende) et ne remplace pas le personnage du sujet par un autre.
+
+STRUCTURE OBLIGATOIRE, SIX TEMPS DANS CET ORDRE, ${sceneCount} scènes au total :
+- a RETOUR : le revenant apparaît dans le quartier. C'est l'accroche, avec un lieu nommé (boulangerie, place, arrêt de bus).
+- b SES 24 H : ce qu'il fait pendant son jour, 2 à 4 scènes, un fait neuf par scène.
+- c PROBLÈME CAUSÉ : une conséquence concrète de sa présence, qui touche le héros ou le quartier.
+- d TENTATIVE : le héros essaie de résoudre le problème, au moins 2 scènes, un échec puis une demi-réussite.
+- e DÉPART : le revenant repart quand les 24 h se terminent, avec une émotion précise.
+- f CHUTE : une dernière image qui répond à l'accroche et rappelle « chaque mois ».
+Chaque scène apporte un FAIT NOUVEAU et a une CAUSE : ce qui, dans la scène précédente, l'amène. Aucune scène ne rejoue la précédente.
+Le MÊME héros et le MÊME revenant du début à la fin. Le revenant est un habitant du quartier, visible et reconnaissable (vêtement, couleur, objet tenu), jamais un fantôme transparent qu'on devine à peine.
+
+TON : l'histoire est drôle quand c'est drôle, sérieuse quand il faut. Chaque scène a un ton : « drôle », « sérieux » ou « tendre ». Les gags absurdes vont dans les 24 h (b) et la tentative (d). Le problème (c), le départ (e) et la chute (f) peuvent être sérieux ou touchants. Pas de gag gratuit : un gag découle du fait de la scène.
 - Un lieu nommé dans une phrase EST le décor de cette scène (mairie, boulangerie, bus). N'invente pas de lieu que le sujet ne dit pas.
 - element : l'élément du titre, en 2 à 4 mots.
-- personnage : le héros et le personnage-clé du titre (celui qui porte le sujet : un mort, un fantôme, un voisin, une machine…), en 3 mots maximum, suivi du trait visible qui le rend reconnaissable d'une scène à l'autre (couleur pâle, halo blanc, vêtement, objet tenu).
-- accroche : la règle absurde et sa conséquence, 12 mots maximum.
-- escalades : trois gags DIFFÉRENTS autour du personnage-clé, chacun plus fort, avec un verbe d'action différent (vendre, bloquer, voler, inonder…). Interdit de répéter la même action trois fois (« il loue X », « il loue Y »).
-- retournement : le trucage découvert, concret et bête.
-- chute : une ligne drôle qui reprend un mot de l'accroche, 12 mots maximum.
+- personnage : le héros, en 3 mots maximum.
+- revenant : le revenant du sujet, en 3 mots maximum, avec son trait visible (veste bleue, casquette, clé à la main).
+- accroche : la règle du sujet et sa conséquence, 12 mots maximum.
+- temps : les six temps, chacun avec son identifiant (a à f) et un résumé concret d'une phrase, avec le ton et le nombre de scènes prévu.
+- scenes : le découpage EXACT de ${sceneCount} scènes, dans l'ordre. Chaque scène a son temps (« temps » : a à f), son ton (« ton »), son fait neuf (« fait », 8 mots maximum) et sa cause (« cause », 6 mots maximum, qui reprend un objet ou un mot de la scène d'avant). C'est le plan que le scénariste suit ensuite, scène par scène.
+- Alterne les tons : jamais plus de deux scènes de suite au même ton. Nomme le lieu dans le fait de chaque scène, et mets « 24 h » dans au moins trois faits (b, c et e).
+- escalades : trois faits DIFFÉRENTS des 24 h, chacun plus fort, avec un verbe d'action différent (vendre, bloquer, inonder…).
+- retournement : le trucage découvert, concret et bête (dans la tentative).
+- chute : une ligne de 12 mots maximum qui répond à l'accroche et rappelle « chaque mois ».
 - motsCles : 3 à 5 mots du sujet qui doivent apparaître dans les scènes.
 Langue : ${langLabel(lang)}.
-Réponds UNIQUEMENT en JSON, sans markdown : {"element":"...","personnage":"...","accroche":"...","escalades":["...","...","..."],"retournement":"...","chute":"...","motsCles":["..."]}`;
+Réponds UNIQUEMENT en JSON, sans markdown : {"element":"...","personnage":"...","revenant":"...","accroche":"...","temps":[{"id":"a","resume":"...","ton":"drôle","scenes":2},{"id":"b","resume":"...","ton":"drôle","scenes":4}],"scenes":[{"temps":"a","ton":"drôle","fait":"...","cause":"..."}],"escalades":["...","...","..."],"retournement":"...","chute":"...","motsCles":["..."]}`;
 }
 
 export function buildOneShotPrompt(
@@ -265,45 +303,79 @@ export function buildOneShotPrompt(
   sceneCount: number,
   targetSeconds: number,
   serie?: SerieOpt,
-  plan?: StoryPlan | null
+  plan?: StoryPlan | null,
+  /** La scène d'avant, quand on écrit la suite en plusieurs paquets. */
+  carry = "",
+  /** Le paquet écrit : scènes from+1 à to d'un film de total scènes. */
+  range?: { from: number; to: number; total: number },
 ): string {
   const n = Math.max(6, Math.min(18, sceneCount));
   const budget = sceneBudget(targetSeconds);
   const turn = Math.max(3, Math.round(n * 0.6));
   const totalWords = Math.round((targetSeconds - n * 0.3 - 1.4) * WORDS_PER_SEC);
+  // Le plan a déjà découpé les scènes : le scénariste n'écrit QUE la
+  // narration, ce qui laisse toute la place aux mots. La voix fr mesure ~3,2
+  // mots par seconde : 18 scènes de 17 mots tiennent 90 s, 11 scènes de 19
+  // mots n'en tenaient que 68.
+  const withCanvas = !!plan?.outline?.length;
+  // 20 mots, UNE seule phrase par scène : la voix rogne ~1 s de blanc par
+  // phrase, donc deux phrases courtes par scène coûtaient 2 s. 18 scènes de
+  // 20 mots en une phrase donnent ~350 mots, soit 90 s réelles.
+  const per = withCanvas ? 22 : budget.wordsPerScene;
+  const aimWords = withCanvas ? Math.round(targetSeconds * 4.1) : totalWords;
   return `Tu es un studio de 5 agents qui écrit des dessins animés verticaux (TikTok, Shorts, Reels). Tu fais leur travail dans cet ordre, sans le montrer.
 
 Style visuel : "${style.name}" — ${style.tagline}. Ton : ${style.tone}.
 ${houseRules(lang)}
 Sujet : "${topic}".
+${
+    range && range.total > n
+      ? `PAQUET : tu écris UNIQUEMENT les scènes ${range.from + 1} à ${range.to} du film (${range.total} scènes au total). N'écris ni le début ni la fin de l'histoire : elle continue après ce paquet. Le découpage du plan ci-dessous fait foi, scène par scène.`
+      : ""
+  }
+${carry ? `SUITE : la scène d'avant finit par « ${carry} ». La première scène de ce paquet en découle directement : ne recommence pas l'histoire et ne rejoue aucun gag déjà vu.` : ""}
 Le sujet est imposé : toute l'histoire reste sur CE sujet. Interdit de le remplacer par un autre angle (un loyer, une porte, un règlement, une amende) ou par un autre personnage. Si le sujet donne une durée (« pendant 24 h »), chaque scène montre ce qui arrive dans cette durée.
 Si le sujet parle d'un revenant de 24 h : montre qui revient (un habitant du quartier), ce qu'il fait dans ces 24 h, et la réaction des voisins. Pas un vol d'affaires du héros.
 - Même personnage et même trait visible du début à la fin. Chaque scène apporte un fait nouveau qui découle de la précédente : jamais la même saynète avec un autre objet (pain, betterave, pomme).
 - La dernière scène répond à l'accroche.
 - Le lieu nommé dans la phrase est le décor affiché : pas de mairie remplacée par un bureau, pas de boulangerie remplacée par un parc.
-Objectif de durée : ${targetSeconds} secondes (plus d'une minute pour être monétisable), environ ${totalWords} mots de narration.
-${serie ? serieBlock(serie) + "\n" : ""}${
+Objectif de durée : ${targetSeconds} secondes (plus d'une minute pour être monétisable), environ ${aimWords} mots de narration.
+${serie ? serieBlock(serie) + "\n" : ""}${range && range.total > n ? "VUE D'ENSEMBLE DE L'HISTOIRE (le découpage du plan fait foi) :" : `STRUCTURE OBLIGATOIRE — SIX TEMPS, DANS CET ORDRE, ${n} SCÈNES :`}
+- a RETOUR : le revenant apparaît dans le quartier, lieu nommé. C'est l'accroche.
+- b SES 24 H : ce qu'il fait pendant son jour, 2 à 4 scènes, un fait neuf par scène.
+- c PROBLÈME CAUSÉ : une conséquence concrète qui touche le héros ou le quartier.
+- d TENTATIVE : le héros essaie de résoudre le problème, au moins 2 scènes, un échec puis une demi-réussite.
+- e DÉPART : le revenant repart à la fin des 24 h, avec une émotion précise.
+- f CHUTE : une dernière image qui répond à l'accroche et rappelle « chaque mois ».
+Chaque scène apporte un FAIT NOUVEAU et sa CAUSE : ce qui, dans la scène précédente, l'amène. Aucune scène ne rejoue la précédente.
+Le MÊME héros et le MÊME revenant du début à la fin. Le revenant est un habitant du quartier, visible et reconnaissable (vêtement, couleur, objet tenu), pas un fantôme transparent qu'on devine à peine.
+TON : chaque scène a un ton — « drôle », « sérieux » ou « tendre ». Les gags absurdes vont dans les 24 h (b) et la tentative (d). Le problème (c), le départ (e) et la chute (f) peuvent être sérieux ou touchants. Un gag découle du fait de la scène, jamais gratuit.
+${
     plan
       ? `PLAN DÉJÀ POSÉ — les scènes le suivent, elles ne le recopient pas :
 - Élément du titre (il reste visible d'un bout à l'autre) : ${plan.element || "?"}
-- Personnages : ${plan.personnage || "le héros"}
+- Héros : ${plan.personnage || "le héros"}
+- Revenant (même personnage, même trait visible, du début à la fin) : ${plan.revenant || "?"}
 - Accroche : ${plan.accroche || "?"}
-${(plan.escalades || []).map((e, i) => `- Escalade ${i + 1} : ${e}`).join("\n")}
-- Retournement (vers 60 %) : ${plan.retournement || "?"}
+${(plan.temps || []).map((t) => `- ${t}`).join("\n")}
+${(plan.outline || []).map((s, i) => `${range ? range.from + i + 1 : i + 1}. [${s.temps} · ${s.ton}] ${s.fait} (cause : ${s.cause})`).join("\n")}
+${plan.outline?.length ? "" : (plan.escalades || []).map((e, i) => `- Fait des 24 h ${i + 1} : ${e}`).join("\n")}
+- Tentative / retournement : ${plan.retournement || "?"}
 - Chute : ${plan.chute || "?"}
-Le personnage-clé du titre apparaît dans au moins la moitié des scènes et garde son trait visible. Chaque escalade emploie un verbe d'action différent : jamais trois scènes qui répètent « il loue X ».
-Les scènes 2 à ${turn - 1} jouent les escalades dans cet ordre, la scène ${turn} joue le retournement, la dernière joue la chute. Chaque scène reste sur l'élément du titre : jamais une simple visite d'un lieu.
+Le revenant apparaît dans au moins 60 % des scènes et garde son trait visible. Chaque scène garde l'élément du titre : jamais une simple visite d'un lieu.
 `
       : ""
   }
 1) Agent Angle : trouve l'angle le plus fort — une promesse concrète, un personnage, un lieu, un enjeu. Pas de morale, pas de résumé.
-2) Agent Accroche : écris la scène 1, une seule phrase de 12 mots maximum : la règle absurde et sa conséquence concrète et drôle pour le héros. Le héros dit « je », ou on lui dit « tu ». Aucun « salut », aucune description de décor, aucun « rien ne bouge » (on annonce ce qui arrive).
-3) Agent Scénariste : découpe EXACTEMENT ${n} scènes de ${budget.wordsPerScene} mots chacune (±2, jamais plus de 24). Une scène = une idée.
-   - Scènes 2 à ${turn - 1} : trois gags qui grossissent, chacun plus fort. Pose UN objet ou UN chiffre concret et fais-le revenir à chaque palier (« sept clés », « la chaussette jaune »). Jamais une date, jamais un repère de temps.
-   - Scène ${turn} : le retournement vers 60 % : le héros découvre le trucage, une explication concrète et bête, et il rappelle l'objet ou le chiffre.
-   - Scènes ${turn + 1} à ${n - 1} : ce que la règle fait encore au héros, avec un petit gag par scène, chaque scène répond à la précédente.
-   - Scène ${n} : la chute, une seule ligne de 12 mots maximum, qui reprend un mot de l'accroche.
-   - Chaque scène se passe dans un lieu différent nommé par le texte (marché, parc, bus, couloir, cuisine, école, mairie, maison) et ne redit jamais la scène d'avant avec d'autres mots.
+2) Agent Accroche : écris la scène 1, une seule phrase de 12 mots maximum : le revenant revient dans le quartier, avec un lieu nommé. Le héros dit « je », ou on lui dit « tu ». Aucun « salut », aucune description de décor, aucun « rien ne bouge » (on annonce ce qui arrive).
+3) Agent Scénariste : découpe EXACTEMENT ${n} scènes de ${per} mots chacune (±1, jamais plus de 22). Une scène = une idée.
+   - Suis le découpage du plan, scène par scène, dans le même ordre : le temps, le ton, le fait et la cause sont DÉJÀ posés. Tu n'écris que la narration, le texte à l'écran, l'emoji et l'humeur.
+   - UNE SEULE phrase par scène, de 18 à 22 mots, sans point au milieu : la voix rogne un blanc à chaque phrase, donc deux phrases courtes raccourcissent le film.
+   - Chaque narration dit « quartier » et nomme son lieu (boulangerie, place, mairie, bus, parc) : le décor affiché doit être celui que le texte dit.
+   - Trois narrations au moins disent « 24 h » (le retour, le problème, le départ) : c'est la règle du sujet.
+   - Ne recopie pas les champs temps, ton, fait et cause dans le JSON : ils sont ajoutés après, dans l'ordre du plan.
+   - Chaque scène se passe dans un lieu nommé par le texte (marché, parc, bus, couloir, cuisine, école, mairie, maison) et ne redit jamais la scène d'avant avec d'autres mots.
+   ${!range || range.to === range.total ? "- La chute est une seule ligne de 12 mots maximum, qui répond à l'accroche et rappelle « chaque mois »." : "- Ce paquet ne contient pas la chute : n'écris pas de dernière image, l'histoire continue."}
    ${dateRule(topic)}
 4) Agents Algo et Garde-fou : avant de répondre, vérifie que la durée dépasse 61 s, que chaque scène finit sur une micro-tension, que le décor ou l'émotion change toutes les 2 scènes, qu'aucune marque, aucun jeu, aucune plateforme n'est cité, et que les chiffres sont exacts.
 
@@ -319,7 +391,7 @@ Règles d'écriture :
 - Langue : ${langLabel(lang)}.
 
 Réponds UNIQUEMENT avec ce JSON, sans markdown et sans texte autour :
-{"angle":"...","personnage":"...","lieu":"...","hook":"...","hookText":"...","title":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral"}]}`;
+{"angle":"...","personnage":"...","lieu":"...","hook":"...","hookText":"...","title":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral","temps":"a","ton":"drôle","fait":"...","cause":"..."}]}`;
 }
 
 export function buildFixPrompt(script: Script, fixes: string[], lang: string): string {
@@ -333,9 +405,10 @@ ${fixes.map((f, i) => `${i + 1}. ${f}`).join("\n")}
 
 Réécris le script corrigé : garde exactement ${script.scenes.length} scènes, la même histoire et le même ordre, mais applique chaque correction. La durée doit rester au-dessus de ${MIN_MONETISABLE_SEC} secondes. Elle vient de la voix (environ 2,6 mots par seconde) : pour rallonger, ajoute des mots dans les scènes, jamais des pauses.
 Garde la première personne (« je ») ou le « tu », 8 à 12 mots par phrase, une narration qui raconte ce qui arrive, jamais ce que le personnage fait dans l'image, le ton léger et absurde (un petit gag par scène) et 21 à 23 mots par scène, jamais 25.
+Garde la structure en six temps, le même héros et le même revenant, le fait neuf et la cause de chaque scène, et son ton. Ne déplace pas une scène d'un temps à l'autre : corrige-la sur place.
 Langue : ${langLabel(lang)}.
 Réponds UNIQUEMENT avec le JSON complet, même format, sans markdown :
-{"title":"...","hook":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral"}]}`;
+{"title":"...","hook":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral","temps":"a","ton":"drôle","fait":"...","cause":"..."}]}`;
 }
 
 /**
@@ -373,11 +446,12 @@ ${move}
 - Ne mets pas de virgule dans la narration : elle sera lue d'une traite.
 - Garde le ton léger et absurde, 21 à 23 mots par scène, jamais 25, et un petit gag par scène.
 - Chaque scène reste une scène jouée par le héros, avec un texte à l'écran de 1 à 4 mots en MAJUSCULES.
+- Garde les champs « temps », « ton », « fait » et « cause » de chaque scène, sans les déplacer.
 - Garde exactement le même titre, la même accroche, la même description et les mêmes hashtags.
 - Langue : ${langLabel(lang)}.
 
 Réponds UNIQUEMENT avec ce JSON, sans markdown et sans texte autour :
-{"title":"...","hook":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral"}]}`;
+{"title":"...","hook":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral","temps":"a","ton":"drôle","fait":"...","cause":"..."}]}`;
 }
 
 /**
@@ -399,11 +473,44 @@ export async function resizeScript(opts: {
   const wps = currentSeconds > 1 && spoken ? spoken / currentSeconds : WORDS_PER_SEC;
   const aimWords = Math.max(20, Math.round(spoken + (targetSeconds - currentSeconds) * wps));
   try {
-    const raw = extractJson(
-      await callLlm(buildResizePrompt(script, lang, targetSeconds, currentSeconds, aimWords, direction), llm)
-    );
-    const next = normalize(raw, script.title, style, llm.provider, script.scenes.length);
-    if (next.scenes.length < 3) return null;
+    // Le modèle gratuit tronque une réponse de 18 scènes (JSON invalide :
+    // « Expected ']' »), et la rallonge échouait deux fois sur deux. On
+    // demande donc la correction en deux paquets, puis on les recolle.
+    const n = script.scenes.length || 12;
+    const cut = Math.ceil(n / 2);
+    const parts = n >= 12 ? [script.scenes.slice(0, cut), script.scenes.slice(cut)] : [script.scenes];
+    const scenes: ScriptScene[] = [];
+    for (const part of parts) {
+      const k = part.length / Math.max(1, n);
+      const raw = extractJson(
+        await callLlm(
+          buildResizePrompt(
+            { ...script, scenes: part },
+            lang,
+            Math.round(targetSeconds * k),
+            currentSeconds * k,
+            Math.max(10, Math.round(aimWords * k)),
+            direction,
+          ),
+          llm,
+        ),
+      );
+      const piece = normalize(raw, script.title, style, llm.provider, part.length, true);
+      if (piece.scenes.length < Math.max(2, part.length - 2)) return null;
+      // La structure ne se réécrit pas avec les mots : le modèle remplissait
+      // tous les temps par « a » et tous les tons par « drôle ». On garde les
+      // champs du plan, scène par scène.
+      piece.scenes.forEach((s, i) => {
+        const orig = part[i];
+        if (!orig) return;
+        s.temps = orig.temps;
+        s.ton = orig.ton;
+        s.fait = orig.fait;
+        s.cause = orig.cause;
+      });
+      scenes.push(...piece.scenes);
+    }
+    const next: Script = { ...script, scenes };
     // le titre, l'accroche et la description de la première version sont gardés
     next.title = script.title;
     next.hook = script.hook;
@@ -447,7 +554,7 @@ function sceneOverlap(a: string, b: string): number {
   return common / Math.min(A.size, B.size);
 }
 
-export function normalize(raw: any, topic: string, style: Style, provider: string, maxScenes = 18): Script {
+export function normalize(raw: any, topic: string, style: Style, provider: string, maxScenes = 18, keepAll = false): Script {
   // les dates ne sont retirées que si le sujet ne parle pas de temps : une
   // histoire « chaque jour pendant un an » a le droit de dire JOUR 12.
   const cleanText = topicSpansTime(topic) ? (t: string) => t : noDate;
@@ -457,6 +564,12 @@ export function normalize(raw: any, topic: string, style: Style, provider: strin
       text: cleanText(String(s?.text ?? "").replace(/\s+/g, " ").trim()),
       emoji: String(s?.emoji ?? pick(style.emojis, i)).slice(0, 6),
       mood: MOODS.includes(String(s?.mood)) ? String(s.mood) : "neutral",
+      // la structure voyage avec la scène : sans ces champs, le contrôle ne
+      // peut pas vérifier les six temps, le fait neuf, la cause ni le ton.
+      temps: String(s?.temps ?? s?.beat ?? "").trim().slice(0, 24),
+      ton: String(s?.ton ?? s?.tone ?? "").trim().slice(0, 16),
+      fait: String(s?.fait ?? s?.fact ?? "").replace(/\s+/g, " ").trim().slice(0, 160),
+      cause: String(s?.cause ?? "").replace(/\s+/g, " ").trim().slice(0, 160),
     }))
     .filter((s: ScriptScene) => s.narration.length > 4)
     .slice(0, Math.max(6, Math.min(18, maxScenes)));
@@ -495,7 +608,9 @@ export function normalize(raw: any, topic: string, style: Style, provider: strin
   // On applique le filtre dès qu'il reste de quoi faire une histoire (3 scènes).
   // Avant, un script de 8 scènes gardait ses doublons pour ne pas descendre
   // sous 6 : c'est exactement ce qui donnait des scènes qui se ressemblent.
-  if (kept.length >= 3 && kept.length < scenes.length) scenes.splice(0, scenes.length, ...kept);
+  // `keepAll` : quand le plan a déjà découpé les scènes une par une, on garde
+  // les 18. Le filtre anti-doublon en retirait deux et le film tombait à 72 s.
+  if (!keepAll && kept.length >= 3 && kept.length < scenes.length) scenes.splice(0, scenes.length, ...kept);
 
   for (const s of scenes) {
     if (!s.text) s.text = s.narration.split(" ").slice(0, 4).join(" ");
@@ -683,10 +798,30 @@ async function agentPlan(
 ): Promise<StoryPlan | null> {
   try {
     const raw = extractJson(await callLlm(buildPlanPrompt(topic, style, lang, sceneCount), llm));
+    const order = ["a", "b", "c", "d", "e", "f"];
+    const temps = (Array.isArray(raw?.temps) ? raw.temps : [])
+      .map((t: any, i: number) => {
+        const id = String(t?.id || order[i] || "").trim().toLowerCase().charAt(0);
+        const resume = String(t?.resume || t?.text || "").trim();
+        if (!resume) return "";
+        return `${order.includes(id) ? id : order[i]} [${String(t?.ton || "").trim() || "—"}] ${resume}`;
+      })
+      .filter(Boolean);
     const plan: StoryPlan = {
       element: String(raw?.element || "").trim(),
       personnage: String(raw?.personnage || "").trim(),
+      revenant: String(raw?.revenant || "").trim(),
       accroche: String(raw?.accroche || "").trim(),
+      temps,
+      outline: (Array.isArray(raw?.scenes) ? raw.scenes : [])
+        .map((s: any) => ({
+          temps: String(s?.temps || s?.id || "").trim().slice(0, 12),
+          ton: String(s?.ton || s?.tone || "").trim().slice(0, 16),
+          fait: String(s?.fait || s?.fact || "").replace(/\s+/g, " ").trim().slice(0, 120),
+          cause: String(s?.cause || "").replace(/\s+/g, " ").trim().slice(0, 120),
+        }))
+        .filter((s: any) => s.fait)
+        .slice(0, 18),
       escalades: (Array.isArray(raw?.escalades) ? raw.escalades : []).map((e: any) => String(e).trim()).filter(Boolean).slice(0, 3),
       retournement: String(raw?.retournement || "").trim(),
       chute: String(raw?.chute || "").trim(),
@@ -1534,26 +1669,73 @@ export async function generateScript(opts: {
   let plan: StoryPlan | null = null;
   try {
     if (singleShot) {
-      // 0. Agent Plan : le plan court d'abord, les scènes suivent ensuite.
+      // 0. Agent Plan : le plan et son découpage d'abord, les scènes ensuite.
       plan = await agentPlan(topic, style, lang, sceneCount, llm);
-      const raw = extractJson(await callLlm(buildOneShotPrompt(promptTopic, style, lang, sceneCount, targetSeconds, serie, plan), llm));
-      if (raw?.angle) {
-        angle = {
-          angle: String(raw.angle).trim(),
-          promesse: String(raw.promesse || "").trim(),
-          personnage: String(raw.personnage || "").trim(),
-          lieu: String(raw.lieu || "").trim(),
-        };
+      // Le modèle gratuit coupe une réponse de 18 scènes (JSON tronqué :
+      // « Expected ']' »). On écrit donc les scènes en deux paquets de 9,
+      // chacun court, et on les recolle dans l'ordre du plan. La structure
+      // reste celle du plan, et la narration garde ses mots : 18 scènes de
+      // 17 mots tiennent 90 s, une seule réponse longue n'en donnait que 11.
+      const half = Math.ceil(sceneCount / 2);
+      const chunks: [number, number][] = plan?.outline?.length && sceneCount >= 12
+        ? [[0, half], [half, sceneCount]]
+        : [[0, sceneCount]];
+      const merged: ScriptScene[] = [];
+      let first: Script | null = null;
+      for (let c = 0; c < chunks.length; c++) {
+        const [from, to] = chunks[c];
+        const count = to - from;
+        const subPlan = plan?.outline?.length ? { ...plan, outline: plan.outline.slice(from, to) } : plan;
+        const subSeconds = Math.round((targetSeconds * count) / sceneCount);
+        for (let attempt = 0; attempt < (c === 0 ? 1 : 2); attempt++) {
+          try {
+            const raw = extractJson(
+              await callLlm(
+                buildOneShotPrompt(
+                  promptTopic,
+                  style,
+                  lang,
+                  count,
+                  subSeconds,
+                  serie,
+                  subPlan,
+                  merged.length ? String(merged[merged.length - 1].narration || "") : "",
+                  { from, to, total: sceneCount },
+                ),
+                llm,
+              ),
+            );
+            const part = normalize(raw, topic, style, llm.provider, count, true);
+            if (!first) {
+              first = part;
+              if (raw?.angle) {
+                angle = {
+                  angle: String(raw.angle).trim(),
+                  promesse: String(raw.promesse || "").trim(),
+                  personnage: String(raw.personnage || "").trim(),
+                  lieu: String(raw.lieu || "").trim(),
+                };
+              }
+              const hk = String(raw?.hook || "").trim();
+              if (hk) {
+                hook = {
+                  hook: hk,
+                  text: String(raw?.hookText || "").trim().toUpperCase().slice(0, 28),
+                  emoji: String(raw?.hookEmoji || pick(style.emojis, 0)).slice(0, 6),
+                };
+              }
+            }
+            merged.push(...part.scenes);
+            break;
+          } catch (e: any) {
+            console.warn(`Scènes ${from + 1} à ${to} : réponse illisible (essai ${attempt + 1}) —`, e?.message);
+            if (c === 0) throw e;
+          }
+        }
       }
-      const hk = String(raw?.hook || "").trim();
-      if (hk) {
-        hook = {
-          hook: hk,
-          text: String(raw?.hookText || "").trim().toUpperCase().slice(0, 28),
-          emoji: String(raw?.hookEmoji || pick(style.emojis, 0)).slice(0, 6),
-        };
-      }
-      script = normalize(raw, topic, style, llm.provider, sceneCount);
+      if (!first) throw new Error("script vide");
+      script = { ...first, scenes: merged };
+      script.estimatedSeconds = estimateSeconds(merged);
     } else {
       // 1. Agent Angle, puis 2. Agent Accroche (l'accroche a besoin de l'angle).
       angle = await agentAngle(topic, style, lang, llm);
@@ -1579,6 +1761,19 @@ export async function generateScript(opts: {
   } catch (e: any) {
     console.warn("Agents écrivains indisponibles, script hors-ligne:", e?.message);
     return finish(offlineScript(topic, style, sceneCount, undefined, lang), null, null, true);
+  }
+
+  // Le plan a posé un découpage scène par scène : chaque scène écrite reprend
+  // son temps, son ton, son fait et sa cause. Sans ce report, la structure
+  // restait dans le prompt et le contrôle ne pouvait pas la vérifier.
+  if (plan?.outline?.length && script) {
+    const outline = plan.outline;
+    const nsc = script.scenes.length;
+    script.scenes = script.scenes.map((s, i) => {
+      const k = nsc === outline.length ? i : Math.round((i * (outline.length - 1)) / Math.max(1, nsc - 1));
+      const cell = outline[k];
+      return { ...s, temps: cell.temps, ton: cell.ton, fait: cell.fait, cause: cell.cause };
+    });
   }
 
   script.targetSeconds = targetSeconds;
@@ -1614,6 +1809,15 @@ export async function generateScript(opts: {
       const candidate = normalize(extractJson(raw), topic, style, llm.provider, sceneCount);
       candidate.targetSeconds = targetSeconds;
       candidate.hook = hook?.hook || candidate.hook;
+      // Une réécriture ne change pas la structure : on la reprend du plan.
+      candidate.scenes.forEach((s, i) => {
+        const orig = script.scenes[i];
+        if (!orig) return;
+        s.temps = s.temps || orig.temps;
+        s.ton = s.ton || orig.ton;
+        s.fait = s.fait || orig.fait;
+        s.cause = s.cause || orig.cause;
+      });
       const next = checkStory(candidate, topic, plan);
       console.warn(
         `Contrôle d'histoire (essai ${attempt + 1}) : ${story.issues.length} défaut(s) -> ${next.issues.length}`,

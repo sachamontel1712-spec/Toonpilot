@@ -1,0 +1,271 @@
+{
+  "id": "v_mxkr9o0fpjoh",
+  "topic": "Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts.",
+  "voiceId": "fr-homme",
+  "script": {
+    "title": "René revient, mon lit disparaît",
+    "hook": "Chaque mois, un voisin revient vingt-quatre heures; je perds mon lit.",
+    "caption": "Pourquoi René revient-il chaque mois dans le quartier ?",
+    "hashtags": [
+      "#histoirecourte",
+      "#dessinanimé",
+      "#voisinage",
+      "#retourdesmorts",
+      "#revenant"
+    ],
+    "scenes": [
+      {
+        "narration": "Chaque mois, à la boulangerie du quartier, René revient vivant, veste bleue, baguette intacte, et mes vingt-quatre heures commencent mal.",
+        "text": "RETOUR À LA BOULANGERIE",
+        "emoji": "🥖",
+        "mood": "shock",
+        "temps": "a",
+        "ton": "drôle",
+        "fait": "À la boulangerie, René revient, veste bleue et baguette intacte.",
+        "cause": "Chaque mois, retour"
+      },
+      {
+        "narration": "Sur la place du quartier, je reconnais René; de la farine dépasse encore de sa casquette bleue.",
+        "text": "FARINE SUR LA CASQUETTE",
+        "emoji": "🧢",
+        "mood": "happy",
+        "temps": "a",
+        "ton": "tendre",
+        "fait": "Sur la place, je reconnais René; sa casquette porte encore farine.",
+        "cause": "Veste bleue, baguette"
+      },
+      {
+        "narration": "Au marché du quartier, René vend ses vieilles pantoufles trois pommes chacune; une cliente négocie avec une poire.",
+        "text": "PANTOUFLES À TROIS POMMES",
+        "emoji": "🍎",
+        "mood": "think",
+        "temps": "b",
+        "ton": "drôle",
+        "fait": "Au marché, René vend ses anciennes pantoufles trois pommes chacune.",
+        "cause": "Sa casquette farineuse"
+      },
+      {
+        "narration": "À l’arrêt de bus du quartier, René bloque le bus avec son fauteuil; le chauffeur consulte son sandwich.",
+        "text": "BUS À L’ARRÊT",
+        "emoji": "🚌",
+        "mood": "angry",
+        "temps": "b",
+        "ton": "drôle",
+        "fait": "À l’arrêt de bus, René bloque le bus avec son fauteuil roulant.",
+        "cause": "Trois pommes, pantoufles"
+      },
+      {
+        "narration": "Dans la rue du quartier, René ouvre son vieux robinet; l’eau entoure le bus et une botte flotte.",
+        "text": "LA RUE DEVIENT RIVIÈRE",
+        "emoji": "💧",
+        "mood": "sad",
+        "temps": "b",
+        "ton": "sérieux",
+        "fait": "Dans la rue, René inonde les pavés en ouvrant son vieux robinet.",
+        "cause": "Bus bloqué, robinet"
+      },
+      {
+        "narration": "À la boulangerie du quartier, René réclame son pain durant ses 24 h; la file lui tend une biscotte.",
+        "text": "PAIN POUR RENÉ",
+        "emoji": "🍞",
+        "mood": "happy",
+        "temps": "b",
+        "ton": "drôle",
+        "fait": "À la boulangerie, René réclame son pain pendant ses 24 h.",
+        "cause": "Pavés inondés, pain"
+      },
+      {
+        "narration": "Dans mon immeuble du quartier, ses 24 h me coûtent mon lit; mon oreiller dort déjà chez René.",
+        "text": "MON LIT DISPARAÎT",
+        "emoji": "🛏️",
+        "mood": "sad",
+        "temps": "c",
+        "ton": "sérieux",
+        "fait": "Dans mon immeuble, ses 24 h me coûtent mon lit.",
+        "cause": "Pain réclamé, nuit"
+      },
+      {
+        "narration": "Au palier du quartier, René me prête une couverture trouée, taille nappe; trois franges dépassent du trou.",
+        "text": "COUVERTURE TAILLE NAPPE",
+        "emoji": "🧣",
+        "mood": "happy",
+        "temps": "c",
+        "ton": "tendre",
+        "fait": "Au palier, René me prête une couverture trouée, taille nappe.",
+        "cause": "Mon lit disparu"
+      },
+      {
+        "narration": "À la mairie du quartier, je demande un lit; le guichet distribue des tabourets, et René reconnaît une clé.",
+        "text": "UN TABOURET, VRAIMENT",
+        "emoji": "🪑",
+        "mood": "think",
+        "temps": "d",
+        "ton": "drôle",
+        "fait": "À la mairie, je demande un lit; le guichet distribue des tabourets.",
+        "cause": "Couverture trouée, mairie"
+      },
+      {
+        "narration": "Dans mon immeuble du quartier, le tabouret refuse mon poids; le canapé accueille déjà René, veste bleue comprise.",
+        "text": "CANAPÉ PRIS",
+        "emoji": "🛋️",
+        "mood": "sad",
+        "temps": "d",
+        "ton": "sérieux",
+        "fait": "Dans mon immeuble, j'essaie le canapé; René l'occupe déjà.",
+        "cause": "Tabouret refusé, canapé"
+      },
+      {
+        "narration": "Dans la cour du quartier, l’étiquette du canapé dit « retour » à l’envers; René porte toujours sa veste bleue.",
+        "text": "ÉTIQUETTE TORDUE",
+        "emoji": "🏷️",
+        "mood": "think",
+        "temps": "d",
+        "ton": "drôle",
+        "fait": "Dans la cour, je découvre l'étiquette « retour » cousue à l'envers.",
+        "cause": "Canapé occupé, étiquette"
+      },
+      {
+        "narration": "Au marché du quartier, le voisin avoue retourner René chaque mois avec une clé minuscule cachée dans l’étiquette bleue.",
+        "text": "CLÉ MINUSCULE",
+        "emoji": "🔑",
+        "mood": "shock",
+        "temps": "d",
+        "ton": "drôle",
+        "fait": "Au marché, le voisin avoue retourner René chaque mois avec une clé.",
+        "cause": "Étiquette retournée, clé"
+      },
+      {
+        "narration": "À la boulangerie du quartier, minuit termine les 24 h; René repart, soulagé, sa veste bleue gardant une miette.",
+        "text": "MINUIT SONNE",
+        "emoji": "🥖",
+        "mood": "happy",
+        "temps": "e",
+        "ton": "tendre",
+        "fait": "À la boulangerie, les 24 h finissent; René repart, soulagé.",
+        "cause": "Clé du voisin, minuit"
+      },
+      {
+        "narration": "Sur la place du quartier, sa chaise vide prend la pluie; une goutte s’installe au milieu du siège.",
+        "text": "CHAISE VIDE",
+        "emoji": "🌧️",
+        "mood": "sad",
+        "temps": "e",
+        "ton": "sérieux",
+        "fait": "Sur la place, sa chaise reste vide, sous la pluie calme.",
+        "cause": "René reparti, chaise"
+      },
+      {
+        "narration": "À l’arrêt de bus du quartier, je garde sa baguette pour son retour; le sac porte déjà son nom.",
+        "text": "BAGUETTE GARDÉE",
+        "emoji": "🥖",
+        "mood": "happy",
+        "temps": "e",
+        "ton": "tendre",
+        "fait": "À l’arrêt de bus, je garde sa baguette pour son prochain retour.",
+        "cause": "Chaise vide, baguette"
+      },
+      {
+        "narration": "À la boulangerie du quartier, l’étiquette annonce déjà « René, demain »; la baguette gardée attire trois pigeons patients.",
+        "text": "DEMAIN, RENÉ",
+        "emoji": "🐦",
+        "mood": "think",
+        "temps": "f",
+        "ton": "drôle",
+        "fait": "À la boulangerie, chaque mois, l'étiquette annonce « René, demain ».",
+        "cause": "Baguette gardée, étiquette"
+      },
+      {
+        "narration": "Dans mon immeuble du quartier, je réserve le canapé avant minuit; René revient demain, et mon oreiller réclame une chambre.",
+        "text": "CANAPÉ RÉSERVÉ",
+        "emoji": "🛏️",
+        "mood": "angry",
+        "temps": "f",
+        "ton": "sérieux",
+        "fait": "Dans mon immeuble, chaque mois, je réserve le canapé avant minuit.",
+        "cause": "René, demain, canapé"
+      },
+      {
+        "narration": "Sur la place du quartier, chaque mois, la baguette revient avant René; cette fois, elle occupe déjà sa chaise.",
+        "text": "LA BAGUETTE D’ABORD",
+        "emoji": "🥖",
+        "mood": "neutral",
+        "temps": "f",
+        "ton": "drôle",
+        "fait": "Sur la place, chaque mois, la baguette revient avant René.",
+        "cause": "Canapé réservé, baguette"
+      }
+    ],
+    "source": "ai",
+    "provider": "free",
+    "targetSeconds": 90,
+    "estimatedSeconds": 145,
+    "algoScore": 90,
+    "agents": [
+      {
+        "id": "angle",
+        "name": "Agent Angle",
+        "emoji": "🎯",
+        "role": "trouve l'angle",
+        "mission": "Transforme un sujet vague en une promesse précise : un personnage, un lieu, un enjeu.",
+        "kind": "ia",
+        "status": "ok",
+        "note": "Chaque retour de René, voisin en veste bleue, me coûte mon lit; le trucage du quartier reste à découvrir. · Je, voisin du quartier; Monsieur René, habitant reconnaissable à sa veste bleue., La boulangerie, puis les lieux du quartier indiqués dans chaque scène.",
+        "fixes": []
+      },
+      {
+        "id": "hook",
+        "name": "Agent Accroche",
+        "emoji": "🪝",
+        "role": "garde les 3 premières secondes",
+        "mission": "Écrit une accroche de 10 mots maximum : une règle du monde ou une question folle, jamais « salut ».",
+        "kind": "ia",
+        "status": "warn",
+        "note": "« Chaque mois, un voisin revient vingt-quatre heures; je perds mon lit. » · 11 mots",
+        "fixes": [
+          "Raccourcis l'accroche à 10 mots maximum."
+        ]
+      },
+      {
+        "id": "plume",
+        "name": "Agent Scénariste",
+        "emoji": "✍️",
+        "role": "écrit l'histoire",
+        "mission": "Déroule le script sur plus d'une minute : montée, chiffre qui revient, retournement à 60 %, fin en question.",
+        "kind": "ia",
+        "status": "ok",
+        "note": "18 scènes · ~145 s · 335 mots",
+        "fixes": []
+      },
+      {
+        "id": "algo",
+        "name": "Agent Algo",
+        "emoji": "📈",
+        "role": "rétention + SEO",
+        "mission": "Mesure la durée monétisable, le rythme, les relances, la boucle, le titre, la description et les hashtags.",
+        "kind": "controle",
+        "status": "ok",
+        "score": 90,
+        "note": "145 s · 18 scènes · 90/100 · monétisable : oui",
+        "fixes": [
+          "La dernière phrase ne pose pas de question : termine par une question au spectateur."
+        ]
+      },
+      {
+        "id": "garde",
+        "name": "Agent Garde-fou",
+        "emoji": "🛡️",
+        "role": "marques et cohérence",
+        "mission": "Supprime les marques, jeux et plateformes, et vérifie que les chiffres cités reviennent bien.",
+        "kind": "controle",
+        "status": "ok",
+        "note": "Aucune marque, aucune scène vide, chiffres cohérents.",
+        "fixes": []
+      }
+    ]
+  },
+  "durationLog": [
+    "essai 1 · départ · 335 mots · voix 109.2 s · vidéo 80.0 s · écartée, version la plus proche gardée",
+    "essai 2 · rallonge · 410 mots · voix 133.6 s · vidéo 92.9 s · gardée",
+    "essai 3 · raccourci sans effet · 410 mots · voix 133.6 s · vidéo 92.9 s · écartée, version la plus proche gardée"
+  ]
+}
