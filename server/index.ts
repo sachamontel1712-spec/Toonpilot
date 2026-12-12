@@ -17,7 +17,7 @@ import {
   syncPostsFromVideos,
 } from "./db";
 import { STYLES, getStyle } from "./styles";
-import { generateScript, suggestTopicGroups, suggestTopics } from "./llm";
+import { buildPrompt, generateScript, suggestTopicGroups, suggestTopics } from "./llm";
 import { AGENTS } from "./agents";
 import { VOICES, elevenUsage, getVoice, synthesize } from "./tts";
 import { topicGroupsFor, topicsFor } from "./topicsEn";
@@ -29,6 +29,8 @@ import { applyStrategy, getStrategy } from "./strategy";
 const PORT = Number(process.env.AUTOTOONS_PORT) || Number(process.env.PORT) || 4399;
 const HOST = "127.0.0.1";
 const ORIGIN = `http://${HOST}:${PORT}`;
+/** Origines autorisées pour les écritures : l'app locale seulement. */
+const ALLOWED_ORIGINS = new Set([`http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`]);
 const WEB_DIR = join(ROOT, "web");
 
 const MIME: Record<string, string> = {
@@ -135,6 +137,20 @@ async function api(req: Request, url: URL): Promise<Response> {
   const db = getDB();
   const p = url.pathname;
   const method = req.method;
+
+  // ---------- garde d'origine ----------
+  // Toute écriture (POST, PUT, PATCH, DELETE) doit venir de l'app locale. Un
+  // site ouvert dans le navigateur peut envoyer une requête vers 127.0.0.1 :
+  // Firefox bloque désormais ces POST sans CORS, mais Chrome non. On regarde
+  // l'en-tête Origin : absent (curl, script local) = autorisé ; présent et
+  // différent de l'app = refusé avant toute lecture du corps.
+  if (method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE") {
+    const origin = req.headers.get("origin");
+    if (origin && !ALLOWED_ORIGINS.has(origin)) {
+      log("warn", `Écriture refusée depuis ${origin} : ${method} ${p}`);
+      return fail("Origine refusée", 403);
+    }
+  }
 
   // ---------- état ----------
   if (p === "/api/state" && method === "GET") return json(statePayload());
@@ -529,19 +545,40 @@ async function api(req: Request, url: URL): Promise<Response> {
     return json({ ok: true });
   }
   if (p === "/api/system/prompt" && method === "POST") {
-    const body: any = await req.json();
-    return json({ prompt: buildPrompt(body.topic || "test", getStyle(body.styleId), db.settings.lang, 5) });
+    const body: any = await req.json().catch(() => ({}));
+    try {
+      // buildPrompt demande le nombre de scènes ET la durée cible : sans eux il
+      // levait une erreur et la route répondait 500.
+      const style = getStyle(body.styleId || STYLES[0].id);
+      const scenes = Number(body.sceneCount) || 18;
+      const seconds = Number(body.targetSeconds) || 90;
+      return json({ prompt: buildPrompt(String(body.topic || "test"), style, db.settings.lang, scenes, seconds) });
+    } catch (e: any) {
+      return fail("Prompt impossible : " + (e?.message || e), 400);
+    }
   }
 
   return fail("Route inconnue : " + p, 404);
 }
 
+/** Échappe un texte avant de le mettre dans du HTML (paramètre `error` compris). */
+function esc(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function page(title: string, msg: string): string {
-  return `<!doctype html><html lang="fr"><meta charset="utf-8"><title>${title}</title>
+  const t = esc(title);
+  const m = esc(msg);
+  return `<!doctype html><html lang="fr"><meta charset="utf-8"><title>${t}</title>
   <body style="font-family:system-ui;background:#0b0b12;color:#f5f5ff;display:grid;place-items:center;height:100vh;margin:0">
   <div style="text-align:center;max-width:520px;padding:32px">
-  <h1 style="font-size:22px;margin:0 0 12px">${title}</h1>
-  <p style="opacity:.75;line-height:1.6">${msg}</p>
+  <h1 style="font-size:22px;margin:0 0 12px">${t}</h1>
+  <p style="opacity:.75;line-height:1.6">${m}</p>
   <p style="margin-top:24px"><a href="/" style="color:#8b7dff">Retour à l'application</a></p>
   </div></body></html>`;
 }

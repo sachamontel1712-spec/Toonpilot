@@ -1,0 +1,41 @@
+SÉCURITÉ — contrôles locaux du serveur Autotoons
+Date : 2026-12-12 06:52
+Base : http://127.0.0.1:4399
+
+1) ÉCOUTE RÉSEAU (le serveur ne doit prendre que 127.0.0.1)
+  TCP    127.0.0.1:4399         0.0.0.0:0              LISTENING       7212
+
+2) BUILD DES DEUX MODULES
+$ bun build server/index.ts --target bun
+
+  sec1.js  173.68 KB  (entry point)
+
+$ bun build server/llm.ts --target bun
+
+  sec2.js  75.57 KB  (entry point)
+
+
+3) POST /api/system/prompt SANS Origin (doit répondre 200 et un prompt)
+code HTTP : 200
+{"prompt":"Tu es l'agent Scénariste d'un studio de dessins animés verticaux (TikTok, Shorts, Reels).\nStyle de la page : \"Histoires Roblox\" — Personnages 
+
+   longueur du prompt : 7901 octets
+   le sujet est bien dans le prompt : oui
+
+4) POST avec Origin hostile (doit être refusé, 403)
+code HTTP : 403
+{"error":"Origine refusée"}
+
+   même essai sur une écriture qui modifie les réglages (PATCH /api/settings)
+code HTTP : 403
+
+5) Origin autorisée (l'app elle-même) : doit passer
+code HTTP : 200
+
+6) CALLBACK YOUTUBE avec du HTML dans error (doit sortir échappé)
+code HTTP : 200
+   ce qui est renvoyé dans la page :
+<p style="opacity:.75;line-height:1.6">&lt;script&gt;alert(1)&lt;/script&gt;<
+   balise exécutable trouvée (0 = bien échappé) : 0
+   texte échappé trouvé (1 = correct) : 1
+
