@@ -1,0 +1,186 @@
+DIAGNOSTIC — DERNIÈRE VIDÉO (retour de Sacha, 12/12/2026)
+Aucun code modifié. Constats tirés des images, du script et du code du moteur.
+
+=====================================================================
+0. VIDÉO ANALYSÉE
+=====================================================================
+Id            : v_mxke72f1n28tv
+Titre         : « Le mort revient chaque mois dans le quartier »
+Sujet imposé  : « Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts. »
+Créée         : 2026-12-12 12:29:55 UTC (13:29 heure locale)
+Rendue        : 2026-12-12 12:35:53 UTC → MP4 data/media/v_mxke72f1n28tv.mp4 (13:35 locale)
+Durée réelle  : 88,53 s annoncée par le rendu, 88,79 s dans le conteneur (ffprobe)
+Format        : 1080x1920, 30 img/s, 89,1 Mo, style « roblox », voix fr-homme (Edge)
+Scènes        : 18 · décors : street, bakery, bus, shop, market, townhall, park,
+                restaurant, office, kitchen (2 scènes max par décor)
+Script        : livrables/script_test15.txt (inchangé depuis la création automatique)
+
+Méthode d'extraction : 1 image par seconde (89 images, 405x720), assemblées en
+5 planches numérotées de 20 images, plus une rafale à 4 images/s entre 81 s et 85 s.
+Dans tout ce rapport : image n = seconde n-1. Les 6 planches et 24 images clés
+sont dans livrables/diag_derniere/.
+
+=====================================================================
+1. DÉFAUT « ON DIRAIT DEUX SCÈNES EN MÊME TEMPS »
+=====================================================================
+Trois mécanismes distincts, tous visibles à l'image. Le premier est le plus fort.
+
+--- 1.a Le plafond de la salle coupe l'image au milieu (scène 18, 82,0 à 84,25 s)
+Images : 82 à 86, rafale 81-85 s images 5 à 14 (planche_06).
+On voit le haut de l'image occupé par une grande dalle plate (le plafond du
+décor « bus »), et sous cette dalle la salle et le héros minuscule. L'image
+se lit comme deux tableaux empilés : un mur d'une autre scène en haut, la scène
+en bas.
+Cause dans le code :
+  - le décor « bus » est bâti comme un hall de 9 m de haut, plafond posé à
+    y = 8,4 et mur du fond à z = -6,4 : web/js/scene3d.js ligne 2300 à 2304
+    (box(9, 0.3, 12, …, 0, 8.4, -1.4)).
+  - le cadrage « wide » place la caméra à y = 4,3 et z = 13,6 : ligne 4601.
+  - le cadrage « city » la place à y = 10,5, z = 27 : ligne 4609.
+  - le cadrage prévu pour les pièces fermées existe (caméra à 2,85 m, objectif
+    57°, ligne 4680 : `if (placeId === "interior")`), mais il ne s'exécute
+    JAMAIS : la ligne 4535 force `const placeId = "street";` (et 4536
+    `const place = PLACES.street;`). Le test `placeId === "interior"` des
+    lignes 4541, 4680 et 3702 est donc du code mort.
+Résultat : en intérieur, la caméra reste dehors ou trop haute, voit le plafond
+de la salle par-dessous ou par-dessus, et l'image montre deux plans à la fois.
+
+--- 1.b Des plans « city » / « crowd » insérés au milieu d'une scène de rue
+Images : 2 et 3 (1,0 à 2,0 s, scène 1), 9 à 11 (8,0 à 10,0 s, scène 3),
+12 et 13 (11,0 à 12,0 s, scène 3).
+On passe sans transition d'un gros plan du héros à une vue aérienne de la ville
+entière : autres maisons, autres couleurs, foule, voitures. Le spectateur croit
+qu'une autre histoire commence.
+Cause : web/js/scene3d.js ligne 3720
+  `else if (pi === 1 && count >= 2) kind = (setId === "street" || setId === "shopfront") && idx % 2 === 0 ? "city" : "wide";`
+Le deuxième plan de chaque scène de rue est donc une vue « city », dont la
+caméra est à 10,5 m de haut et 27 m de recul (ligne 4609), alors que le plan
+précédent est un gros plan à 6-7 m. Le modèle de ville au fond (buildStreet,
+ville lointaine) n'a pas la même palette que la rue du premier plan : deux
+univers visuels dans la même scène.
+
+--- 1.c Le fantôme passe devant le héros et le cache (scène 8, 33-38 s ; scène 12, 53-58 s)
+Images : 33, 36, 40 (32 à 39 s) et 53, 55 (52 à 54 s).
+Le fantôme translucide est collé devant le visage du héros et occupe la moitié
+du cadre ; on voit deux personnages superposés, l'un blanc, l'autre orange.
+Cause : web/js/scene3d.js lignes 4978 à 4986
+  `const dist = kind === "close" ? 0.95 : … 1.5 … 2.2;`
+  `const gz = kind === "close" ? 0.95 : 0.55;`
+En plan serré, le fantôme est à 0,95 m sur le côté ET à 0,95 m de la caméra,
+alors que le héros est à ~6 mètres : la perspective le rend énorme et il
+recouvre le héros. Le commentaire du code dit « jamais derrière le héros » ;
+le résultat est l'inverse du but : il est devant.
+
+Ce qui N'EST PAS la cause (vérifié) :
+  - les décors ne sont pas affichés en même temps : applySet masque tous les
+    autres groupes (scene3d.js ligne 4154-4158, `group.visible = key === id`).
+  - il n'y a qu'un seul canvas 3D par vidéo (render.js ligne 2452) et aucun
+    fondu entre deux canvas.
+  - le GAP de -0,22 s (render.js ligne 29) ne fait que chevaucher les voix,
+    pas les images.
+
+=====================================================================
+2. DÉFAUT « OBJETS EN DOUBLE ET OBJETS QUI FLOTTENT »
+=====================================================================
+--- 2.a Copies du même objet en cercle (scène 13, 58 à 62 s ; scène 14, 63-66 s)
+Images 60, 62 (planche_04) : cinq à sept baguettes identiques, jaunes, à hauteur
+de comptoir, en arc autour du héros ; on dirait des planches posées dans le vide.
+Cause : web/js/scene3d.js lignes 4425 à 4432. `setProp(emoji, true, count)`
+ajoute jusqu'à 7 copies (`Math.min(7, …)`), placées en cercle :
+  `c.position.set(Math.cos(a) * 2.0, 0, Math.sin(a) * 2.0);` (ligne 4429)
+  `c.scale.setScalar(0.55);`
+Avec propHolder positionné à hauteur de main (0,66 ou 1,0 m, ligne 5175), le
+cercle de copies se retrouve à 0,66 m du sol : les objets ne reposent sur rien.
+
+--- 2.b La hauteur de l'objet est écrasée à chaque image
+Images 26 et 27 (25-26 s), 86 (85 s) : un cageot brun flotte à hauteur de
+poitrine ; à 85 s un anneau doré flotte devant le héros.
+Cause : web/js/scene3d.js
+  - ligne 5150-5151 et 5170-5171 : le code enregistre `currentProp.userData.lift`
+    puis pose l'objet « à hauteur de main » (`hand ? lift : 0`).
+  - ligne 5195 : `currentProp.position.y = Math.sin(t * 1.6) * 0.03;`
+    Cette ligne s'exécute APRÈS et écrase la hauteur calculée : la valeur
+    « lift » est perdue à chaque image. Un objet tenu reste donc à la hauteur
+    de son propre modèle, sans lien avec la main ni avec le sol.
+  - l'anneau doré est ajouté à l'objet à y = 0,03 (ligne 4406, `halo`) : il
+    suit l'objet, donc il flotte dès que l'objet est en l'air.
+
+--- 2.c Objets du décor qui traversent le héros
+Image 44 (43 s) : le lampadaire du parc passe dans l'épaule du héros.
+Cause : web/js/scene3d.js `dressSet` ligne 4074 et suivantes : les lampadaires
+sont posés à x = -2,6 et +2,8, z = -2,9 et -3,4 (ligne 4088-4094), fixes, alors
+que le héros se déplace latéralement (`drift`, jusqu'à 6 % de la largeur) et que
+la caméra glisse pendant le plan (lignes 4660-4670). Aucune collision n'est
+testée.
+
+=====================================================================
+3. DÉFAUT « ÇA NE SUIT PAS LE SUJET »
+=====================================================================
+3.a Le décor contredit le texte dans 5 scènes sur 18
+Le plafond de 2 scènes par décor (scene3d.js lignes 4263-4290, `const cap = 2;`
+puis `altSetsFor`) remplace un lieu nommé par un lieu voisin. Liste obtenue en
+rejouant exactement ce calcul sur le script de la vidéo :
+  scène  5 : texte « le chauffeur ouvre les portes, quatre passagers » →
+             décor « shop » (le texte désignait la rue) → images 19-23, un comptoir
+  scène  8 : texte « les enfants réclament des autographes dans le quartier » →
+             décor « shop » → images 33-38, aucun enfant, un comptoir
+  scène 12 : texte « à la mairie … le maire repart » → décor « office » →
+             images 53-57, une pièce vide
+  scène 17 : texte « réserve sa place devant la boulangerie » → décor « park » →
+             images 77-81, un parc la nuit
+  scène 18 : texte « la file du quartier reste éternelle, prends un ticket » →
+             décor « bus » → images 82-88, deux hommes assis sur des banquettes
+Dans 16 scènes sur 18, le texte ne donne aucun verbe d'action : `sceneAction`
+renvoie « - » et le moteur retombe sur `FALLBACK_ACTS` (scene3d.js ligne 4573),
+c'est-à-dire une petite rotation d'actions, pas ce que la phrase raconte.
+
+3.b Le script s'éloigne du sujet
+Sujet : « quelqu'un du quartier revient des morts » (un voisin revient).
+Script obtenu : un « mort pâle au bonnet vert » qui tient un marché, vend des
+pains, signe des autographes, bloque un bus, et 18 scènes qui répètent
+« le mort pâle … pendant ses vingt-quatre heures … je garde ma place ».
+Le voisin du quartier devient un forain ; la file d'attente et le ticket
+remplacent l'histoire du retour. Aucune progression : les mois 1 à 8 racontent
+la même saynète avec un objet différent (pain, betterave, pomme, miette).
+Pourquoi le contrôle ne l'a pas vu : server/storycheck.ts ne compare que des
+radicaux de 4 lettres (`stem`, ligne ~40) et exige « un mot du sujet » dans la
+phrase. « quartier » et « revient » suffisent pour valider une scène de marché.
+Les règles présentes (formules répétées, durée 24 h, étiquettes de temps) sont
+respectées ; la cohérence du récit ne l'est pas.
+
+3.c Ce qui va bien (pour ne pas tout jeter)
+  - la voix est continue et masculine (fr-homme) ;
+  - le sujet est rappelé dans 89 % des scènes ;
+  - les décors sont reconnaissables quand ils ne sont pas remplacés :
+    boulangerie (5-8 s), marché (24-33 s), parc (43-48 s), mairie (48-53 s).
+
+=====================================================================
+4. IMAGES DE PREUVE (livrables/diag_derniere/)
+=====================================================================
+planche_01_secondes_0_19.jpg      images 1 à 20   (0 à 19 s)
+planche_02_secondes_19_38.jpg     images 21 à 40  (19 à 38 s)
+planche_03_secondes_38_58.jpg     images 41 à 60  (38 à 58 s)
+planche_04_secondes_58_78.jpg     images 61 à 80  (58 à 78 s)
+planche_05_secondes_78_88.jpg     images 81 à 89  (78 à 88 s)
+planche_06_rafale_81_85s.jpg      16 images à 4 img/s entre 81 et 85 s
+img_t000 … img_t086.jpg           24 images clés (nom = seconde)
+Toutes les images sont des JPEG de 405x720 (moins de 60 Ko chacune).
+
+=====================================================================
+5. CE QU'IL FAUDRA CORRIGER (aucune correction faite ici)
+=====================================================================
+1. scene3d.js ligne 4535 : calculer `placeId` avec `isIndoorSet(setId)` au lieu
+   de le forcer à « street », pour que le cadrage intérieur (ligne 4680) serve.
+   Sans cela, plafonds et murs couperont encore l'image.
+2. scene3d.js ligne 3720 : ne pas mettre un plan « city » dans une scène dont
+   le décor est fermé, et éviter la coupe gros plan → vue aérienne dans la même
+   phrase.
+3. scene3d.js lignes 4978-4986 : éloigner le fantôme du héros en plan serré et
+   le placer franchement à côté (décalage x plus grand, z plus petit que le
+   héros) pour qu'il ne le recouvre jamais.
+4. scene3d.js ligne 5195 : supprimer l'écrasement de `position.y`, et poser le
+   cercle de copies (ligne 4429) au sol du décor, pas à la hauteur de la main.
+5. sets.js / scene3d.js lignes 4263-4290 : garder le décor nommé par le texte
+   (le plafond de 2 scènes par décor ne doit pas changer le lieu d'une scène).
+6. server/storycheck.ts : contrôler la progression du récit (une scène = un fait
+   neuf) et refuser un lieu que le texte ne dit pas.

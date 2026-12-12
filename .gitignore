@@ -15,6 +15,11 @@ effets/
 *.jpg
 *.jpeg
 
+# Exception : les images de diagnostic sont légères (moins de 60 Ko chacune)
+# et servent de preuve versionnée. Aucune vidéo n'est versionnée.
+!livrables/diag_derniere/
+!livrables/diag_derniere/*.jpg
+
 # Secrets et configuration locale
 .env
 .env*
