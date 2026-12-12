@@ -1,0 +1,94 @@
+/* FICHIER GENERE — NE PAS MODIFIER A LA MAIN.
+ * Ecrit par niches/generateur/exemples.ts a chaque execution.
+ * Pour changer les exemples : editez donnees-boulanger.json ou
+ * donnees-artisan.json, puis lancez : bun run niches/generateur/exemples.ts
+ * Toute modification faite dans ce fichier est perdue au prochain lancement.
+ */
+window.DEMOS = [
+  {
+    "demo": true,
+    "metier": "boulanger",
+    "nom": "Boulangerie des Quatre Coins",
+    "accroche": "Le pain cuit ici, chaque matin, dès 6 h 30.",
+    "presentation": "Farines de deux moulins, levain gardé depuis huit ans, et viennoiseries au beurre. Commandes de fêtes à passer 48 h à l'avance, par téléphone.",
+    "adresse": "12 rue des Tanneurs",
+    "ville": "Exemple-sur-Loire",
+    "telephone": "01 23 45 67 89",
+    "email": "contact@exemple-boulangerie.fr",
+    "couleur": "#b45309",
+    "horaires": {
+      "lundi": "Fermé",
+      "mardi": "6h30–13h, 15h30–19h30",
+      "mercredi": "6h30–13h, 15h30–19h30",
+      "jeudi": "6h30–13h, 15h30–19h30",
+      "vendredi": "6h30–13h, 15h30–19h30",
+      "samedi": "6h30–13h, 15h30–19h30",
+      "dimanche": "7h–13h"
+    },
+    "services": [
+      {
+        "nom": "Baguette de tradition",
+        "description": "Pétrie et façonnée sur place, cuisson toutes les 90 minutes.",
+        "prix": "1,30 €"
+      },
+      {
+        "nom": "Pain au levain",
+        "description": "Miche de 800 g, croûte épaisse, conservation 3 jours.",
+        "prix": "4,20 €"
+      },
+      {
+        "nom": "Viennoiseries au beurre",
+        "description": "Croissants, pains au chocolat, chaussons aux pommes.",
+        "prix": "à partir de 1,20 €"
+      },
+      {
+        "nom": "Commandes de fêtes",
+        "description": "Bûches, tartes et buffets salés. Réservation 48 h à l'avance.",
+        "prix": "sur devis"
+      }
+    ]
+  },
+  {
+    "demo": true,
+    "metier": "artisan",
+    "nom": "Atelier Morel — Plomberie & Chauffage",
+    "accroche": "Une fuite, un ballon mort : on intervient dans la journée.",
+    "presentation": "Artisan installé depuis 2009, deux salariés, interventions dans un rayon de 25 km. Devis gratuit après visite, brouillon remis le soir même.",
+    "adresse": "4 impasse des Faubourgs",
+    "ville": "Exemple-sur-Loire",
+    "telephone": "01 23 45 67 90",
+    "email": "atelier@exemple-morel.fr",
+    "couleur": "#1d4ed8",
+    "horaires": {
+      "lundi": "8h–12h, 14h–18h",
+      "mardi": "8h–12h, 14h–18h",
+      "mercredi": "8h–12h, 14h–18h",
+      "jeudi": "8h–12h, 14h–18h",
+      "vendredi": "8h–12h, 14h–17h",
+      "samedi": "9h–12h (urgences)",
+      "dimanche": "Fermé"
+    },
+    "services": [
+      {
+        "nom": "Dépannage fuite",
+        "description": "Recherche de fuite, réparation, remise en eau. Déplacement compris.",
+        "prix": "dès 89 €"
+      },
+      {
+        "nom": "Remplacement de ballon",
+        "description": "Dépose, fourniture et pose d'un chauffe-eau 100 à 200 L.",
+        "prix": "sur devis"
+      },
+      {
+        "nom": "Rénovation de salle de bain",
+        "description": "Plomberie, sanitaires et raccordements, en coordination avec le carreleur.",
+        "prix": "sur devis"
+      },
+      {
+        "nom": "Entretien annuel",
+        "description": "Chaudière gaz, contrôle et attestation d'entretien.",
+        "prix": "129 €"
+      }
+    ]
+  }
+];

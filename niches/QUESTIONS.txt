@@ -1,0 +1,56 @@
+[AGENT: NICHES] — QUESTIONS.txt
+8 questions à poser à de vrais professionnels pour choisir le métier à approfondir.
+Date : 2026-12-12. Branche : niches-proto.
+
+RÈGLES D'ENTRETIEN
+- 15 minutes, une seule personne, pas de démonstration avant la question 6.
+- Ne jamais suggérer un prix avant la question 5. Noter la réponse mot pour mot.
+- Ne jamais dire « ce serait bien si… ». On écoute, on note, on remercie.
+- Une question à la fois. On laisse les silences.
+
+LES 8 QUESTIONS
+
+1. Raconte-moi la dernière fois où tu as perdu du temps sur ta communication
+   (horaires, tarifs, photos, message à un client). Que s'est-il passé exactement ?
+   [But : obtenir un fait daté, pas une opinion.]
+
+2. Qui te pose le plus souvent les mêmes questions, et comment y réponds-tu
+   aujourd'hui ? (téléphone, message, réseaux, rien)
+   [But : mesurer le volume et le canal réel.]
+
+3. Quand un client cherche tes horaires ou tes tarifs en ligne, qu'est-ce qu'il
+   trouve, et qui met cette information à jour ?
+   [But : vérifier que la fiche existante est à jour, et par qui.]
+
+4. Si tu devais supprimer une seule tâche de ta semaine, laquelle choisirais-tu ?
+   Pourquoi celle-là ?
+   [But : classer les douleurs sans orienter la réponse.]
+
+5. Combien te coûte aujourd'hui cette tâche, en temps ou en argent ? Et à quel
+   montant mensuel un outil qui la supprime te paraîtrait normal, sans réfléchir ?
+   [But : prix spontané. Ne pas proposer de fourchette. Noter le chiffre et le silence.]
+
+6. Si je te livre ce soir une page en ligne avec tes horaires, tes tarifs et ton
+   numéro, qu'est-ce qui manquerait pour que tu l'utilises vraiment ?
+   [But : les critères d'adoption (modification seule, langue, photo, QR code).]
+
+7. Qui décide de l'achat, et comment se passe un achat d'outil chez toi ?
+   (toi seul, ton conjoint, le bureau, le comptable, un fournisseur)
+   [But : savoir si la vente est directe ou collective.]
+
+8. Accepterais-tu que je te rappelle dans 15 jours avec une version à essayer
+   gratuitement, et me donnerais-tu le nom d'un confrère à qui je peux poser les
+   mêmes questions ?
+   [But : engagement réel + accès au métier suivant par recommandation.]
+
+NOTES À PRENDRE POUR CHAQUE ENTRETIEN
+- Métier, ville, taille (seul / 2-5 personnes), ancienneté.
+- Outils déjà payants et leur montant (si la personne le dit).
+- Verbatim de la question 1 et de la question 5.
+- Verdict : à revoir / à tester / à écarter, avec la raison en une phrase.
+
+CE QU'ON CHERCHE DANS LES RÉPONSES
+- Un métier où la même tâche revient chez les 3 personnes interrogées.
+- Un prix spontané qui ne demande pas d'explication.
+- Un décideur unique, joignable directement.
+- Un « oui » à la question 8 : sans essai, pas de marché.

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montaj · Niches — générateur de site vitrine</title>
+<style>
+  :root{
+    --bg:#0f1216; --panel:#161a20; --panel2:#1c2129; --line:#2a3038;
+    --ink:#eef1f5; --muted:#9aa4b1; --dim:#6d7683;
+    --accent:#f0a000; --ok:#2ec27e; --err:#ff5d5d;
+    --radius:12px;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  h1,h2,h3{margin:0;line-height:1.2}
+  a{color:inherit}
+  button,input,textarea,select{font:inherit;color:inherit}
+  .app{display:grid;grid-template-columns:minmax(340px,420px) minmax(0,1fr);height:100%}
+
+  /* ---------- colonne formulaire ---------- */
+  .form-col{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel);min-height:0}
+  .head{padding:16px 18px;border-bottom:1px solid var(--line)}
+  .head .kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800}
+  .head h1{font-size:17px;margin-top:4px}
+  .head p{margin:6px 0 0;color:var(--muted);font-size:12.5px}
+  form{overflow:auto;padding:16px 18px 24px;flex:1;min-height:0}
+  fieldset{border:0;margin:0 0 18px;padding:0}
+  legend{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:800;margin-bottom:9px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:5px}
+  input[type=text],input[type=email],input[type=tel],textarea,select{
+    width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;
+    padding:9px 11px;outline:none}
+  textarea{resize:vertical;min-height:64px}
+  input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+  input::placeholder,textarea::placeholder{color:#6b7481}
+  .hint{font-size:11px;color:var(--dim);margin-top:5px}
+  .svc-row{display:grid;grid-template-columns:1fr 96px 30px;gap:6px;margin-bottom:6px}
+  .svc-row input{min-width:0}
+  .svc-row .del{background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--muted);cursor:pointer}
+  .svc-row .del:hover{color:var(--err);border-color:var(--err)}
+  .add{background:transparent;border:1px dashed var(--line);color:var(--muted);
+    border-radius:9px;padding:8px;width:100%;cursor:pointer}
+  .add:hover{color:var(--ink);border-color:var(--muted)}
+  .hours-row{display:grid;grid-template-columns:56px 1fr;gap:8px;align-items:center;margin-bottom:5px}
+  .hours-row span{font-size:12px;color:var(--muted)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);background:var(--panel)}
+  .btn{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:10px 14px;
+    font-weight:700;cursor:pointer;font-size:13px}
+  .btn:hover{border-color:var(--muted)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#1a1200}
+  .btn.primary:hover{filter:brightness(1.07)}
+  .status{font-size:12px;color:var(--muted);margin-left:auto;align-self:center;max-width:230px;text-align:right}
+  .status.ok{color:var(--ok)} .status.err{color:var(--err)}
+
+  /* ---------- colonne aperçu ---------- */
+  .preview-col{display:flex;flex-direction:column;min-width:0;background:#0b0e12}
+  .preview-bar{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);
+    font-size:12px;color:var(--muted)}
+  .dot{width:9px;height:9px;border-radius:50%;background:#3a4444;flex:none}
+  .preview-bar .url{background:var(--panel2);border:1px solid var(--line);border-radius:7px;
+    padding:4px 10px;color:var(--dim);font-family:ui-monospace,Consolas,monospace;font-size:11.5px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+  .device{display:flex;gap:6px;margin-left:auto}
+  .device button{background:transparent;border:1px solid var(--line);border-radius:7px;
+    color:var(--muted);font-size:11.5px;padding:4px 9px;cursor:pointer}
+  .device button[aria-pressed=true]{color:var(--ink);border-color:var(--muted);background:var(--panel2)}
+  .stage{flex:1;display:flex;justify-content:center;padding:16px;overflow:auto;min-height:0}
+  iframe{width:100%;max-width:1000px;height:100%;min-height:520px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;transition:max-width .18s ease}
+  iframe.mobile{max-width:390px}
+  @media (max-width:900px){
+    .app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(320px,45vh);height:auto}
+    body{height:auto}
+    form{max-height:none}
+    .stage{min-height:320px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="form-col">
+    <div class="head">
+      <div class="kicker">Montaj · outil Niches</div>
+      <h1>Générateur de site vitrine</h1>
+      <p>6 champs, un dossier prêt à ouvrir. Aucune donnée n'est envoyée : tout se passe dans ce navigateur.</p>
+    </div>
+
+    <form id="f" autocomplete="off">
+      <fieldset>
+        <legend>Le professionnel</legend>
+        <div class="row">
+          <div>
+            <label for="metier">Métier</label>
+            <select id="metier">
+              <option value="boulanger">Restaurateur / boulanger</option>
+              <option value="artisan">Artisan du bâtiment</option>
+              <option value="coiffeur">Coiffeur / esthéticienne</option>
+              <option value="association">Association</option>
+              <option value="coach">Prof / coach</option>
+            </select>
+          </div>
+          <div>
+            <label for="couleur">Couleur</label>
+            <input id="couleur" type="color" value="#b45309" style="height:40px;padding:4px">
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label for="nom">Nom du commerce</label>
+          <input id="nom" type="text" placeholder="Boulangerie des Quatre Coins" maxlength="60">
+        </div>
+        <div style="margin-top:10px">
+          <label for="accroche">Phrase d'accroche</label>
+          <input id="accroche" type="text" placeholder="Le pain cuit ici, chaque matin." maxlength="180">
+        </div>
+        <div style="margin-top:10px">
+          <label for="presentation">Présentation courte</label>
+          <textarea id="presentation" placeholder="Deux phrases concrètes : ce que vous faites, pour qui, depuis quand." maxlength="400"></textarea>
+        </div>
+        <div class="hint" id="compte">0 caractère</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Contact</legend>
+        <div class="row">
+          <div>
+            <label for="telephone">Téléphone</label>
+            <input id="telephone" type="tel" placeholder="01 23 45 67 89" maxlength="24">
+          </div>
+          <div>
+            <label for="email">E-mail</label>
+            <input id="email" type="email" placeholder="contact@exemple.fr" maxlength="80">
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label for="adresse">Adresse</label>
+            <input id="adresse" type="text" placeholder="12 rue des Tanneurs" maxlength="120">
+          </div>
+          <div>
+            <label for="ville">Ville</label>
+            <input id="ville" type="text" placeholder="Tours" maxlength="60">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Prestations</legend>
+        <div id="services"></div>
+        <button type="button" class="add" id="addSvc">+ Ajouter une prestation</button>
+        <div class="hint">8 maximum. Le prix est facultatif.</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Horaires</legend>
+        <div id="horaires"></div>
+        <div class="hint">Écrivez « fermé » pour un jour sans ouverture.</div>
+      </fieldset>
+    </form>
+
+    <div class="actions">
+      <button type="button" class="btn primary" id="dl">Télécharger le site</button>
+      <button type="button" class="btn" id="demo">Charger un exemple</button>
+      <button type="button" class="btn" id="open">Ouvrir l'aperçu</button>
+      <span class="status" id="status" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <div class="preview-col">
+    <div class="preview-bar">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="url" id="url">aperçu local — rien n'est publié</span>
+      <div class="device" role="group" aria-label="Largeur de l'aperçu">
+        <button type="button" id="dDesktop" aria-pressed="true">Ordinateur</button>
+        <button type="button" id="dMobile" aria-pressed="false">Téléphone</button>
+      </div>
+    </div>
+    <div class="stage">
+      <iframe id="vf" title="Aperçu du site" sandbox="allow-same-origin"></iframe>
+    </div>
+  </div>
+</div>
+
+<script src="moteur.js"></script>
+<script src="donnees-demo.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+  var $ = function (id) { return document.getElementById(id); };
+  var derniereDemo = 0;
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) if (k === "text") n.textContent = attrs[k]; else if (k === "html") n.innerHTML = attrs[k]; else n.setAttribute(k, attrs[k]);
+    (kids || []).forEach(function (c) { n.appendChild(c); });
+    return n;
+  }
+
+  /* ---------- champs dynamiques ---------- */
+
+  function ajouterService(s) {
+    s = s || {};
+    var box = el("div", { class: "svc-row" });
+    var nom = el("input", { type: "text", placeholder: "Prestation", maxlength: "60", "aria-label": "Nom de la prestation" });
+    var prix = el("input", { type: "text", placeholder: "Prix", maxlength: "24", "aria-label": "Prix de la prestation" });
+    var desc = el("input", { type: "text", placeholder: "Description (facultatif)", maxlength: "120", "aria-label": "Description de la prestation" });
+    desc.style.gridColumn = "1 / 3";
+    nom.value = s.nom || "";
+    prix.value = s.prix || "";
+    desc.value = s.description || "";
+    var del = el("button", { type: "button", class: "del", title: "Supprimer", "aria-label": "Supprimer la prestation" }, [document.createTextNode("×")]);
+    del.onclick = function () { box.remove(); render(); };
+    box.appendChild(nom); box.appendChild(prix); box.appendChild(del); box.appendChild(desc);
+    $("services").appendChild(box);
+  }
+
+  JOURS.forEach(function (j, i) {
+    var row = el("div", { class: "hours-row" });
+    var lab = el("span", { text: ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"][i] });
+    var inp = el("input", { type: "text", placeholder: "8h–12h, 14h–18h", maxlength: "40", "data-jour": j, "aria-label": "Horaires du " + j });
+    row.appendChild(lab); row.appendChild(inp);
+    $("horaires").appendChild(row);
+  });
+
+  /* ---------- lecture / écriture ---------- */
+
+  function lireFiche() {
+    var services = [];
+    $("services").querySelectorAll(".svc-row").forEach(function (r) {
+      var ins = r.querySelectorAll("input");
+      if (ins[0].value.trim()) services.push({ nom: ins[0].value, prix: ins[1].value, description: ins[2].value });
+    });
+    var horaires = {};
+    $("horaires").querySelectorAll("input").forEach(function (i) { horaires[i.getAttribute("data-jour")] = i.value; });
+    return {
+      metier: $("metier").value,
+      couleur: $("couleur").value,
+      nom: $("nom").value,
+      accroche: $("accroche").value,
+      presentation: $("presentation").value,
+      telephone: $("telephone").value,
+      email: $("email").value,
+      adresse: $("adresse").value,
+      ville: $("ville").value,
+      services: services,
+      horaires: horaires,
+    };
+  }
+
+  function ecrireFiche(f) {
+    if (!f) return;
+    $("metier").value = f.metier || "boulanger";
+    $("couleur").value = f.couleur || "#b45309";
+    $("nom").value = f.nom || "";
+    $("accroche").value = f.accroche || "";
+    $("presentation").value = f.presentation || "";
+    $("telephone").value = f.telephone || "";
+    $("email").value = f.email || "";
+    $("adresse").value = f.adresse || "";
+    $("ville").value = f.ville || "";
+    $("services").innerHTML = "";
+    (f.services || []).forEach(ajouterService);
+    $("horaires").querySelectorAll("input").forEach(function (i) {
+      i.value = (f.horaires || {})[i.getAttribute("data-jour")] || "";
+    });
+    render();
+  }
+
+  /* ---------- aperçu ---------- */
+
+  var timer = 0;
+  function render() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      var fiche = lireFiche();
+      var site = MontajVitrine.construireSite(fiche, { inlineCss: true });
+      $("vf").srcdoc = site.html;
+      $("compte").textContent = (fiche.presentation || "").length + " / 400 caractères";
+    }, 120);
+  }
+
+  function slug(s) {
+    return String(s || "site").toLowerCase()
+      .replace(/[àâä]/g, "a").replace(/[éèêë]/g, "e").replace(/[îï]/g, "i")
+      .replace(/[ôö]/g, "o").replace(/[ùûü]/g, "u").replace(/ç/g, "c")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "site";
+  }
+
+  function dire(msg, type) {
+    var s = $("status");
+    s.textContent = msg;
+    s.className = "status" + (type ? " " + type : "");
+  }
+
+  /* ---------- téléchargement ---------- */
+
+  async function telecharger() {
+    var fiche = lireFiche();
+    if (!fiche.nom.trim()) { dire("Le nom du commerce est vide.", "err"); $("nom").focus(); return; }
+    var dossier = slug(fiche.nom);
+    var site = MontajVitrine.construireSite(fiche);           // index.html + style.css
+    var seul = MontajVitrine.construireSite(fiche, { inlineCss: true }); // un seul fichier
+
+    if (window.showDirectoryPicker) {
+      try {
+        var dir = await window.showDirectoryPicker({ mode: "readwrite" });
+        var h1 = await dir.getFileHandle("index.html", { create: true });
+        await (await h1.createWritable()).write(site.html);
+        var h2 = await dir.getFileHandle("style.css", { create: true });
+        await (await h2.createWritable()).write(site.css);
+        dire("Site écrit : " + dir.name + "/index.html", "ok");
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") { dire("Téléchargement annulé."); return; }
+        /* navigateur sans dossier : on passe au fichier unique */
+      }
+    }
+
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([seul.html], { type: "text/html;charset=utf-8" }));
+    a.download = dossier + ".html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    dire("Fichier " + dossier + ".html téléchargé (CSS inclus).", "ok");
+  }
+
+  /* ---------- branchements ---------- */
+
+  $("f").addEventListener("input", render);
+  $("f").addEventListener("change", render);
+  $("addSvc").onclick = function () {
+    if ($("services").children.length >= 8) { dire("8 prestations maximum.", "err"); return; }
+    ajouterService(); render();
+  };
+  $("dl").onclick = telecharger;
+  $("demo").onclick = function () {
+    var demos = window.DEMOS || [];
+    if (!demos.length) { dire("Aucun exemple chargé.", "err"); return; }
+    ecrireFiche(demos[derniereDemo % demos.length]);
+    derniereDemo++;
+    dire("Exemple chargé.", "ok");
+  };
+  $("open").onclick = function () {
+    var url = URL.createObjectURL(new Blob([MontajVitrine.construireSite(lireFiche(), { inlineCss: true }).html], { type: "text/html;charset=utf-8" }));
+    window.open(url, "_blank", "noopener");
+    setTimeout(function () { URL.revokeObjectURL(url); }, 20000);
+  };
+  $("dDesktop").onclick = function () { $("vf").classList.remove("mobile"); this.setAttribute("aria-pressed", "true"); $("dMobile").setAttribute("aria-pressed", "false"); };
+  $("dMobile").onclick = function () { $("vf").classList.add("mobile"); this.setAttribute("aria-pressed", "true"); $("dDesktop").setAttribute("aria-pressed", "false"); };
+
+  /* ---------- départ : premier exemple ou formulaire vide ---------- */
+
+  var depart = (window.DEMOS || [])[0];
+  if (depart) { ecrireFiche(depart); derniereDemo = 1; }
+  else { ajouterService(); ajouterService(); ajouterService(); render(); }
+})();
+</script>
+</body>
+</html>
