@@ -783,6 +783,24 @@ function applyAction(c, act, t, q = 0) {
     c.armR.rotation.z = -0.25 * hop;
     c.body.rotation.x = -0.08 + hop * 0.12;
     c.head.rotation.x = -0.06;
+  } else if (act === "carry") {
+    // porter : les deux bras devant, l'objet soulevé, le buste en arrière
+    c.armL.rotation.x = -1.35;
+    c.armR.rotation.x = -1.3;
+    c.armL.rotation.z = 0.12;
+    c.armR.rotation.z = -0.12;
+    c.body.rotation.x = -0.12;
+    c.head.rotation.x = 0.08;
+    c.root.position.y = Math.abs(Math.sin(t * 5.4)) * 0.03;
+  } else if (act === "throw") {
+    // lancer : le bras part de l'arrière et fouette vers l'avant
+    const th = (Math.sin(t * 2.6) + 1) / 2;
+    c.armR.rotation.x = lerp(0.9, -2.1, th);
+    c.armR.rotation.z = -0.2;
+    c.body.rotation.y = lerp(-0.28, 0.22, th) * 0.5;
+    c.head.rotation.y += 0.1 * th;
+    c.legL.rotation.x = 0.2;
+    c.legR.rotation.x = -0.18;
   }
 
   // Une robe ne suit pas une jambe qui part à 70° : courir, s'asseoir ou
@@ -1143,6 +1161,31 @@ function makeProp(emoji, pal) {
       g.add(head);
     }
     g.position.y = 1.05;
+  } else if (e.includes("🥖")) {
+    // baguette : longue, dorée, avec ses entailles
+    const bread = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 1.9, 14), MAT(0xd9a44a));
+    bread.rotation.z = Math.PI / 2;
+    g.add(bread);
+    for (let k = 0; k < 4; k++) {
+      const cut = box(0.1, 0.07, 0.26, MAT(0xf0c46a), -0.6 + k * 0.4, 0.13, 0);
+      cut.rotation.z = 0.5;
+      g.add(cut);
+    }
+    g.position.y = 1.05;
+  } else if (e.includes("👟")) {
+    // chaussure : semelle blanche, tige colorée, lacets
+    g.add(box(1.1, 0.16, 0.42, MAT(0xf2f2f2), 0, 0.08, 0.04));
+    g.add(box(0.86, 0.34, 0.38, MAT(0x2f6fb2), -0.08, 0.3, 0));
+    g.add(box(0.36, 0.28, 0.34, MAT(0x2f6fb2), 0.36, 0.24, 0));
+    for (let k = 0; k < 3; k++) g.add(box(0.2, 0.04, 0.2, MAT(0xf2c531), -0.2 + k * 0.2, 0.5, 0));
+    g.position.y = 0.95;
+  } else if (e.includes("🔥")) {
+    // four de boulanger : caisse sombre, porte vitrée et lueur
+    g.add(box(1.6, 1.9, 1.1, MAT(0x5a5f6a), 0, 0.95, 0));
+    g.add(box(1.7, 0.16, 1.2, MAT(0x3a3f48), 0, 1.98, 0));
+    g.add(box(1.1, 0.9, 0.08, MAT(0xffb347, { emissive: 0x8a4a10 }), 0, 1.1, 0.56));
+    g.add(box(0.9, 0.5, 0.06, MAT(0xffe0a0, { emissive: 0x8a5a10 }), 0, 1.05, 0.6));
+    g.add(box(0.2, 0.2, 0.12, MAT(0xd9a44a), 0.62, 1.5, 0.56));
   } else {
     g.add(box(0.7, 0.7, 0.7, accent, 0, 0.55, 0));
     g.add(box(0.78, 0.1, 0.78, metal, 0, 0.9, 0));
@@ -3250,8 +3293,11 @@ function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId 
   // le personnage dont parle la scène a droit à son plan
   else if (hasGuest && count >= 2 && pi === Math.max(1, Math.floor(count / 2))) kind = "guest";
   else if (hasGuest && count === 1) kind = "two";
-  // au moins un plan large par scène : on voit le lieu, comme dans les références
-  else if (pi === 1 && count >= 2) kind = "wide";
+  // ouverture de lieu : une vue aérienne de temps en temps, dehors seulement
+  else if (pi === 0 && idx > 0 && count >= 3 && !INDOOR && idx % 3 === 0) kind = "aerial";
+  // au moins un plan large par scène : on voit le lieu, comme dans les références.
+  // Dans la rue et devant une boutique, la ville entière sert de décor large.
+  else if (pi === 1 && count >= 2) kind = (setId === "street" || setId === "shopfront") && idx % 2 === 0 ? "city" : "wide";
   // troisième plan : un suivi en marche dedans, une plongée dehors. Le héros
   // traverse alors le décor au lieu de poser devant la caméra.
   else if (count >= 3 && pi === 2) kind = INDOOR ? "track" : "top";
@@ -3761,7 +3807,7 @@ export function createStage3D(W, H, style, video, timeline) {
   // une expression régulière sur des émojis compare des demi-octets UTF-16 et
   // acceptait n'importe quel émoji, d'où un cube gris pour l'imprimante ou
   // l'hôpital, qui n'ont pas de modèle.
-  const PROP_SET = new Set(["🚪", "🗝", "🔑", "🪑", "🛋", "🏠", "🏚", "🪞", "🪟", "🕯", "🔦", "🌙", "🚦", "📕", "✏", "📮", "🪧", "📷", "✉", "📱", "🎒", "💰", "🎁", "💻", "⚽", "🔪", "🍾", "☂", "🧦", "🪁", "🖍", "🏷", "🎩", "🧳", "🧾", "🖨", "🥄", "🏥", "🥾", "🧹", "🍲", "💡", "🎟", "🥽", "🖼", "📜", "🔧"]);
+  const PROP_SET = new Set(["🚪", "🗝", "🔑", "🪑", "🛋", "🏠", "🏚", "🪞", "🪟", "🕯", "🔦", "🌙", "🚦", "📕", "✏", "📮", "🪧", "📷", "✉", "📱", "🎒", "💰", "🎁", "💻", "⚽", "🔪", "🍾", "☂", "🧦", "🪁", "🖍", "🏷", "🎩", "🧳", "🧾", "🖨", "🥄", "🏥", "🥾", "🧹", "🍲", "💡", "🎟", "🥽", "🖼", "📜", "🔧", "🥖", "👟", "🔥"]);
   const hasPropModel = (emoji) => [...String(emoji || "").replace(/\uFE0F/g, "")].some((c) => PROP_SET.has(c));
   function setProp(emoji, visible, count = 1) {
     if (currentProp) {
@@ -3787,15 +3833,21 @@ export function createStage3D(W, H, style, video, timeline) {
     // « sept clés » : le texte compte, l'image aussi. Les copies se placent en
     // cercle autour de la première, sans refaire de lumière. Elles sont
     // construites une fois par nombre : setProp tourne à chaque image.
-    const n = Math.min(7, Math.max(1, count || 1));
+    // Un panneau ou une porte fait 2 m : sept copies formaient une forêt qui
+    // cachait le héros. Les grands objets restent uniques.
+    const TALL_PROP = ["🪧", "🚪", "🏠", "🏚", "🖨", "🏥", "🔥", "🛋", "🪑", "🧳", "🖼", "🥾"];
+    const tall = TALL_PROP.some((e) => emoji.includes(e));
+    const n = tall ? 1 : Math.min(7, Math.max(1, count || 1));
     if (g.userData.copies !== n) {
       for (const c of g.userData.clones || []) g.remove(c);
       const clones = [];
       for (let k = 1; k < n; k++) {
         const c = g.clone(true);
         const a = (k / n) * Math.PI * 2;
-        c.position.set(Math.cos(a) * 1.7, 0, Math.sin(a) * 1.7);
+        c.position.set(Math.cos(a) * 2.0, 0, Math.sin(a) * 2.0);
         c.rotation.y = -a;
+        // copies plus petites : sept pains grandeur nature barraient l'image
+        c.scale.setScalar(0.55);
         // les copies n'ont ni lumière ni anneau doré : sept anneaux empilés
         // faisaient un amas de cordes jaunes au sol
         c.traverse((o) => { if (o.isLight || o.name === "halo") o.visible = false; });
@@ -3934,7 +3986,12 @@ export function createStage3D(W, H, style, video, timeline) {
     // L'action vient du texte. Un objet nommé sans verbe se tend vers la caméra :
     // le héros ne reste jamais planté, les mains vides, face à l'objectif.
     const namedProp = endZone || api.poster ? "" : sceneProp(cur);
-    const act = endZone || api.poster ? "" : sceneAction(cur) || (namedProp ? "reach" : "");
+    // Toute scène doit bouger. Sans verbe dans le texte, une rotation d'actions
+    // prend le relais, et « reach » est plafonné au quart des scènes.
+    const FALLBACK_ACTS = ["walk", "carry", "point", "look", "walk", "jump", "run", "dance"];
+    let act = endZone || api.poster ? "" : sceneAction(cur);
+    if (!act && !endZone && !api.poster) act = namedProp ? "reach" : FALLBACK_ACTS[Math.abs(idx) % FALLBACK_ACTS.length];
+    if (act === "reach" && !endZone && Math.abs(idx) % 4 !== 0) act = FALLBACK_ACTS[(idx + 2) % FALLBACK_ACTS.length];
     const dir = api.poster ? 1 : (planShotCur.index + idx) % 2 ? 1 : -1;
     // position du personnage secondaire dans les plans qui le montrent
     let guestX = -0.78 * dir;
@@ -4392,13 +4449,16 @@ export function createStage3D(W, H, style, video, timeline) {
       // gros plan : la tête fait au plus 50 % de la largeur. On mesure la tête
       // à l'écran (crâne + cheveux) et on recule la caméra jusqu'à ce qu'elle
       // tienne dans la moitié du cadre — la règle se vérifie elle-même.
-      if (planShotCur.kind === "close" || planShotCur.kind === "face") {
+      // règle générale : la tête du héros ne fait jamais plus de 45 % de la
+      // largeur de l'image (0,90 en coordonnées écran). On recule la caméra
+      // jusqu'à ce que ce soit vrai, quel que soit le cadre.
+      {
         const headScreen = 1.62;
         const back = new THREE.Vector3();
-        for (let guard = 0; guard < 8; guard++) {
+        for (let guard = 0; guard < 10; guard++) {
           const l = ndcOf(heroWX - headScreen / 2, 3.0);
           const r = ndcOf(heroWX + headScreen / 2, 3.0);
-          if (r.x - l.x <= 0.96) break;
+          if (r.x - l.x <= 0.9) break;
           back.subVectors(camera.position, target).normalize();
           camera.position.addScaledVector(back, 0.45);
           camera.lookAt(target);
@@ -4444,8 +4504,13 @@ export function createStage3D(W, H, style, video, timeline) {
       const hand = HAND_PROP.test(propEmoji);
       // un ticket ou des lunettes ne font pas la taille d'une valise
       const tiny = ["🎟", "🥽", "📜", "🔑", "✏", "🖍", "🏷", "🧦"].some((e) => propEmoji.includes(e));
-      propHolder.position.set(heroX + 0.82 * dir + place.x, hand ? 0.66 : tiny ? 0.5 : 0, heroZ + 0.3 + place.z);
-      propHolder.scale.setScalar((tiny ? 0.66 : hand ? 1.02 : 1.75) + Math.sin(t * 1.7) * 0.02);
+      const tallProp = ["🪧", "🚪", "🏠", "🏚", "🖨", "🏥", "🔥", "🛋", "🪑", "🧳", "🖼", "🥾"].some((e) => propEmoji.includes(e));
+      propHolder.position.set(
+        heroX + (tallProp ? 1.9 : 0.82) * dir + place.x,
+        hand ? 0.66 : tiny ? 0.5 : 0,
+        heroZ + (tallProp ? -0.6 : 0.3) + place.z
+      );
+      propHolder.scale.setScalar((tallProp ? 0.95 : tiny ? 0.66 : hand ? 1.02 : 1.75) + Math.sin(t * 1.7) * 0.02);
     } else {
       setProp(null, false);
     }

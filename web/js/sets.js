@@ -92,7 +92,7 @@ const RULES = [
     id: "restaurant",
     words: [
       "restaurant", "bistrot", "cantine", "café", "cafe", "serveur", "serveuse", "menu",
-      "commande", "terrasse", "table", "repas", "pizzeria", "sandwich", "frites", "burger", "glace", "dessert",
+      "commande", "terrasse", "repas", "pizzeria", "sandwich", "frites", "burger", "glace", "dessert",
       "salle des fêtes", "salle des fetes", "banquet", "réception", "reception", "buffet",
     ],
   },
@@ -233,6 +233,18 @@ export function sceneSet(scene, video, idx = 0) {
   return id;
 }
 
+/**
+ * Poids par lieu : à score égal, le lieu dit explicitement (« à l'école »,
+ * « dans la cuisine ») passe devant un mot vague (« livre », « table »).
+ * La rue et la boutique baissent, pour rester le dernier recours.
+ */
+const SET_WEIGHT = {
+  classroom: 1.4, kitchen: 1.35, townhall: 1.25, cinema: 1.25, pool: 1.25,
+  museum: 1.25, laundry: 1.25, garage: 1.25, attic: 1.25, landing: 1.25,
+  bakery: 1.15, library: 0.8, restaurant: 0.95, street: 0.85, shop: 0.9,
+  bedroom: 0.95, hallway: 0.95,
+};
+
 /** Le décor qui correspond le mieux à un texte, ou "" si aucun mot ne parle d'un lieu. */
 function bestRule(hay) {
   let best = "";
@@ -243,6 +255,7 @@ function bestRule(hay) {
       const re = new RegExp(`(^|[^a-zà-ÿ])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-zà-ÿ]|$)`, "g");
       score += (hay.match(re) || []).length;
     }
+    score *= SET_WEIGHT[rule.id] || 1;
     if (score > bestScore) {
       bestScore = score;
       best = rule.id;
@@ -277,15 +290,15 @@ const ALT_BY_SET = {
   hospital: ["hallway", "street", "office"],
   office: ["hallway", "street", "shop"],
   park: ["street", "shop", "forest"],
-  bus: ["street", "park", "hallway"],
+  bus: ["street", "hallway", "shop"],
   library: ["classroom", "hallway", "shop"],
   gym: ["hallway", "park", "shop"],
   shopfront: ["street", "shop", "park"],
 };
 const ALT_SETS = ["shop", "park", "bus", "hallway"];
-// Une boutique, une boulangerie, un restaurant peuvent se montrer de dehors :
-// la rue, la vitrine et l'enseigne, avec la ville derrière.
-const SHOPFRONT_FOR = new Set(["shop", "bakery", "restaurant"]);
+// Une boutique peut se montrer de dehors, mais seulement quand la scène ne
+// raconte pas l'intérieur : une boulangerie ou un restaurant gardent leur salle.
+const SHOPFRONT_FOR = new Set(["shop"]);
 // Une histoire qui se passe dans une ville reste dans la ville : on ne remplace
 // pas ses rues par une chambre ou un couloir sans rapport avec le sujet.
 const CITY_RE = /\b(ville|city|cite|capitale|metropole|quartier|village|avenue|ruelle|carrefour)\b/;
@@ -319,9 +332,10 @@ function baseSet(scene, video, idx) {
   const fromTitle = bestRule(context);
   if (fromTitle) return fromTitle;
 
-  // 4. Vraiment aucun indice : la rue, avec la ville derrière. Une histoire se
-  //    passe dans un quartier, pas dans une chambre choisie au hasard.
-  return "street";
+  // 4. Vraiment aucun indice : un lieu du quotidien par rotation. La rue ne
+  //    doit plus être le décor par défaut de toutes les scènes sans indice.
+  const FALLBACK = ["hallway", "kitchen", "park", "street", "bedroom", "shop"];
+  return FALLBACK[Math.abs(idx) % FALLBACK.length];
 }
 
 function pickSet(scene, video, idx) {
@@ -359,15 +373,19 @@ function pickSet(scene, video, idx) {
   // Une boutique peut se montrer de la rue : vitrine, auvent et enseigne, la
   // ville derrière. Deux scènes de rue de suite alternent avec elle plutôt que
   // de répéter exactement le même cadre.
-  if (mine === "street" && prev === "street") out = "shopfront";
-  else if (SHOPFRONT_FOR.has(mine) && (prev === mine || times >= 1)) out = "shopfront";
+  if (mine === "street" && prev === "street") {
+    const pool = (ALT_BY_SET.street || []).filter((id) => id !== "street" && id !== prev);
+    out = pool[(idx + times) % pool.length] || "shopfront";
+  } else if (SHOPFRONT_FOR.has(mine) && (prev === mine || times >= 2)) out = "shopfront";
   // La rue n'est jamais remplacée par un décor voisin (chambre, couloir) :
   // sinon la ville disparaît de l'image (c'était le cas : 1 scène sur 16 en
   // rue sur la dernière histoire de la mer).
   // Un lieu ne tient jamais trois scènes de suite : dès que la scène d'avant et
   // celle d'avant-avant sont déjà ce lieu-là, on impose un voisin.
   const repeat3 = !!mine && prev === mine && prev2 === mine;
-  if (out === mine && (repeat3 || (mine !== "street" && (prev === mine || times >= 2)))) {
+  // Un lieu nommé garde sa place : on ne le remplace qu'au troisième passage
+  // (ou si la scène d'avant l'a déjà montré deux fois), pas dès la deuxième.
+  if (out === mine && (repeat3 || (mine !== "street" && prev === mine && times >= 3))) {
     const pool = (ALT_BY_SET[mine] || ALT_SETS).filter((id) => id !== mine && id !== prev);
     // priorité aux décors pas encore montrés dans cette histoire
     const fresh = pool.filter((id) => !counts.has(id));
@@ -433,6 +451,14 @@ const ACTION_RULES = [
   {
     id: "jump",
     words: ["saute", "sautait", "sautent", "sauter", "saut", "sauts", "bondit", "bond", "sautille", "hop", "jump", "jumps", "jumped", "leap", "leaps"],
+  },
+  {
+    id: "carry",
+    words: ["porte", "portait", "portent", "porter", "transport", "transporte", "charg\u00e9", "charg\u00e9e", "charger", "soul\u00e8ve", "souleve", "carry", "carries", "carried", "hold", "holds", "tient", "tenait"],
+  },
+  {
+    id: "throw",
+    words: ["lance", "lan\u00e7ait", "lancent", "lancer", "jette", "jetait", "jettent", "jeter", "projette", "propulse", "envoie", "throw", "throws", "threw", "toss", "tosses"],
   },
   {
     // marcher : le verbe le plus courant d'une histoire. Il passe après les
@@ -608,6 +634,12 @@ const OBJECT_RULES = [
   { emoji: "\u{1F3F7}\uFE0F", words: ["\u00e9tiquette", "etiquette", "\u00e9tiquettes", "etiquettes", "label"] },
   { emoji: "\u{1F3A9}", words: ["chapeau", "chapeaux", "hat"] },
   { emoji: "\u{1F4B0}", words: ["argent", "billets", "portefeuille", "money", "wallet"] },
+  // les objets du quotidien d'une histoire de ville : le pain, la chaussure,
+  // le four, l'étiquette. Sans eux, la scène montrait l'objet du lieu.
+  { emoji: "\u{1F956}", words: ["baguette", "baguettes", "pain", "pains", "brioche", "brioches", "croissant", "croissants"] },
+  { emoji: "\u{1F45F}", words: ["chaussure", "chaussures", "basket", "baskets", "soulier", "souliers", "semelle", "semelles", "lacet", "lacets", "botte", "bottes"] },
+  { emoji: "\u{1F525}", words: ["four", "fours", "fourneau", "grille-pain"] },
+  { emoji: "\u{1F3F7}", words: ["\u00e9tiquette", "\u00e9tiquettes", "etiquette", "etiquettes", "label"] },
   { emoji: "\u{1F381}", words: ["cadeau", "cadeaux", "gift"] },
   { emoji: "\u{1F4BB}", words: ["ordinateur", "laptop", "computer"] },
   { emoji: "\u26BD", words: ["ballon", "football", "ball"] },
@@ -683,7 +715,7 @@ const SET_OBJECT = {
   classroom: "✏",
   library: "📕",
   kitchen: "🥄",
-  bakery: "🥄",
+  bakery: "🥖",
   office: "💻",
   hospital: "🏥",
   gym: "⚽",

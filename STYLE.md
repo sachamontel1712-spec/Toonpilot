@@ -324,10 +324,11 @@ Objectifs (pas des rigidités) : le héros bouge, la caméra change, les lieux s
 reconnaissent.
 
 - **Actions animées** (`web/js/sets.js`, `sceneAction`) : `run`, `walk`, `jump`,
-  `hide`, `fall`, `point`, `dance`, `reach`, `look`, `sit`, `sleep`, `cry`, `laugh`.
-  Les verbes viennent du texte de la scène. `walk` (marcher, avancer, traverser,
-  rentrer, arriver…) passe après les actions fortes mais avant le silence : un héros
-  qui n'a rien à jouer marche quand même.
+  `hide`, `fall`, `point`, `dance`, `reach`, `look`, `sit`, `sleep`, `cry`, `laugh`,
+  `carry` (porter), `throw` (lancer). Les verbes viennent du texte de la scène.
+  Sans verbe, une rotation d'actions prend le relais (`walk`, `carry`, `point`,
+  `look`, `jump`, `run`, `dance`) : aucune scène ne reste immobile. `reach` est
+  plafonné au quart des scènes (`idx % 4`).
 - **Déplacement** (`web/js/scene3d.js`) : le héros traverse le décor. Un plan moyen
   va de x = 2,0 à −1,0 avec un trajet dans la profondeur (z −0,8 → 0,35) ; un plan
   large va de 2,2 à −1,0 ; le suivi en marche va de −2,4 à 2,4. `actMove` allonge le
@@ -337,11 +338,21 @@ reconnaissent.
   (plongée), `aerial`, `city`, `crowd`, `walk`, `two`, `guest`, `insert`. Trois plans
   ne se suivent jamais avec le même cadre : `shotHist` impose un autre cadre. Le
   troisième plan d'une scène est un suivi en marche en intérieur, une plongée dehors.
-- **Tête ≤ 50 % de la largeur** : garde-fou mesuré à l'écran pour `close` et `face`
-  (il recule la caméra jusqu'à ce que le crâne tienne dans 48 % de la largeur).
-- **Lieux** : le texte choisit le décor parmi 29 (`SEAT_LABEL`), dont cinéma,
-  piscine, musée, mairie, palier, grenier, laverie, garage, école, parc, bus… Chaque
-  lieu a son mobilier propre, et un intérieur garde sa lumière la nuit (`isIndoorSet`).
+- **Tête ≤ 45 % de la largeur** : garde-fou mesuré à l'écran pour tous les cadres
+  (il recule la caméra jusqu'à ce que le crâne tienne dans 45 % de la largeur).
+  `aerial` sert d'ouverture de lieu dehors et `city` de plan large dans la rue,
+  toujours sous la règle « jamais trois cadres identiques d'affilée ».
+- **Lieux** : le texte choisit le décor parmi 29 (`SET_LABEL`), dont école, cuisine,
+  salon, imprimerie, salle des fêtes, gare/quai, cinéma, piscine, musée, mairie,
+  palier, grenier, laverie, garage, parc, bus… Les lieux dits explicitement
+  (« à l'école », « dans la cuisine ») pèsent plus que les mots vagues (« livre »,
+  « table ») : `SET_WEIGHT`. Rue et devanture passent en dernier recours, et une
+  scène sans indice prend un lieu du quotidien par rotation.
+- **Objets courants** : pain, baguette, chaussure, four, étiquette, enveloppe… ont
+  leur modèle 3D (`🥖`, `👟`, `🔥`, `🏷`, `✉`) et sortent en nombre si le texte dit
+  « sept ». L'emoji de scène ne remplace plus un objet nommé.
 - **Second personnage** : un rôle nommé entre dans le champ en plan `guest`, `wide`,
   `medium` ou `two`. Sans objet nommé, la scène montre l'objet du lieu (`objectForSet`) :
   ticket au cinéma, lunettes à la piscine, clé sur le palier.
+- **Volume de parole** : 18 à 22 mots par scène (`sceneBudget`, `wordsPerScene = 22`),
+  pour que 18 scènes tiennent les 90 s sans dépendre d'un troisième rallongement.

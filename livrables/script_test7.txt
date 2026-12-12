@@ -1,0 +1,153 @@
+SCRIPT — TEST7
+Sujet : « Dans cette ville, chaque nuit les panneaux changent de place »
+Vidéo : v_mxjv5tz4ox07k · style : roblox · voix : fr-femme · héros : f
+Titre : Chaque nuit, ma ville perd ses panneaux
+Accroche : Dans cette ville, chaque nuit les panneaux changent de place, et je rentre chez moi par la poissonnerie.
+Description : Pourquoi les panneaux changent-ils de place chaque nuit dans cette ville ?
+Hashtags : #histoirecourte #animationverticale #storytimefr #panneaux #ville
+
+Chaque scène : narration affichée, texte exactement envoyé à la voix, lieu, objet, action, cadres.
+
+--- Scène 1 — 18 mots — 6,26 s — v_mxjv5tz4ox07k_s0.mp3
+narration affichée : Dans cette ville, les panneaux changent de place chaque nuit ; je rentre chez moi par la poissonnerie.
+texte voix        : Dans cette ville les panneaux changent de place chaque nuit ; je rentre chez moi par la poissonnerie.
+texte à l'écran   : NUIT 1 🐟 (shock)
+lieu / objet      : Rue · 🪧 · cadres : close, wide, insert, top
+objet montré      : 🪧 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 2 — 16 mots — 6,29 s — v_mxjv5tz4ox07k_s1.mp3
+narration affichée : Au marché, mon plan indique sept rues ; le poissonnier m’offre une sardine pour mon détour.
+texte voix        : Au marché mon plan indique sept rues ; le poissonnier m’offre une sardine pour mon détour.
+texte à l'écran   : MARCHÉ 🐟 (neutral)
+lieu / objet      : Bus · aucun objet nommé · cadres : wide, medium, top, two
+objet montré      : 🎒 (dessiné)
+action / humeur   : carry · think
+
+--- Scène 3 — 16 mots — 6,36 s — v_mxjv5tz4ox07k_s2.mp3
+narration affichée : Au parc, les sept rues m’envoient vers les balançoires ; un canard garde l’unique banc libre.
+texte voix        : Au parc les sept rues m’envoient vers les balançoires ; un canard garde l’unique banc libre.
+texte à l'écran   : PARC 🦆 (think)
+lieu / objet      : Parc · aucun objet nommé · cadres : close, wide, medium
+objet montré      : ⚽ (dessiné)
+action / humeur   : sit · neutral
+
+--- Scène 4 — 16 mots — 5,81 s — v_mxjv5tz4ox07k_s3.mp3
+narration affichée : Au bus, sept panneaux indiquent la plage ; le chauffeur vend des tickets pour une flaque.
+texte voix        : Au bus sept panneaux indiquent la plage ; le chauffeur vend des tickets pour une flaque.
+texte à l'écran   : BUS 🚌 (happy)
+lieu / objet      : Bus · 🪧 · cadres : insert, wide, medium
+objet montré      : 🪧 (dessiné)
+action / humeur   : jump · angry
+
+--- Scène 5 — 16 mots — 6,72 s — v_mxjv5tz4ox07k_s4.mp3
+narration affichée : Dans le couloir, sept flèches m’expédient chez le dentiste ; une affiche promet des brosses gratuites.
+texte voix        : Dans le couloir sept flèches m’expédient chez le dentiste ; une affiche promet des brosses gratuites.
+texte à l'écran   : COULOIR 🪥 (neutral)
+lieu / objet      : Couloir · 🪧 · cadres : medium, wide, track
+objet montré      : 🪧 (dessiné)
+action / humeur   : reach · happy
+
+--- Scène 6 — 19 mots — 6,96 s — v_mxjv5tz4ox07k_s5.mp3
+narration affichée : À la boulangerie, sept rues finissent devant les baguettes ; ma commande porte déjà le nom « carrefour ».
+texte voix        : À la boulangerie sept rues finissent devant les baguettes ; ma commande porte déjà le nom « carrefour ».
+texte à l'écran   : FOUR 🥖 (think)
+lieu / objet      : Boulangerie · 🔥 · cadres : medium, wide, track, two
+objet montré      : 🔥 (dessiné)
+action / humeur   : carry · sad
+
+--- Scène 7 — 18 mots — 6,38 s — v_mxjv5tz4ox07k_s6.mp3
+narration affichée : À l’école, sept panneaux me conduisent à la classe ; la cloche sonne pour un pigeon en retard.
+texte voix        : À l’école sept panneaux me conduisent à la classe ; la cloche sonne pour un pigeon en retard.
+texte à l'écran   : ÉCOLE 🐦 (happy)
+lieu / objet      : Salle de classe · 🪧 · cadres : medium, wide
+objet montré      : 🪧 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 8 — 18 mots — 6,89 s — v_mxjv5tz4ox07k_s7.mp3
+narration affichée : À la mairie, sept flèches m’envoient au guichet ; la plante verte porte une pancarte « sortie ».
+texte voix        : À la mairie sept flèches m’envoient au guichet ; la plante verte porte une pancarte « sortie ».
+texte à l'écran   : MAIRIE 🪴 (neutral)
+lieu / objet      : Mairie · 🪧 · cadres : medium, wide
+objet montré      : 🪧 (dessiné)
+action / humeur   : carry · think
+
+--- Scène 9 — 17 mots — 6,26 s — v_mxjv5tz4ox07k_s8.mp3
+narration affichée : À la gare, sept panneaux annoncent mon quartier ; le train dessert seulement le quai des sandwiches.
+texte voix        : À la gare sept panneaux annoncent mon quartier ; le train dessert seulement le quai des sandwiches.
+texte à l'écran   : GARE 🥪 (think)
+lieu / objet      : Bus · 🪧 · cadres : insert, wide, medium, top
+objet montré      : 🪧 (dessiné)
+action / humeur   : reach · neutral
+
+--- Scène 10 — 17 mots — 7,34 s — v_mxjv5tz4ox07k_s9.mp3
+narration affichée : Au garage, sept rues m’enferment dans une place de parking ; mon vélo reçoit une contravention imaginaire.
+texte voix        : Au garage sept rues m’enferment dans une place de parking ; mon vélo reçoit une contravention imaginaire.
+texte à l'écran   : GARAGE 🚲 (sad)
+lieu / objet      : Garage · aucun objet nommé · cadres : wide, medium, track, two
+objet montré      : 🔧 (dessiné)
+action / humeur   : carry · angry
+
+--- Scène 11 — 20 mots — 7,25 s — v_mxjv5tz4ox07k_s10.mp3
+narration affichée : Dans le sous-sol, je trouve les sept panneaux attachés à une corde ; mon voisin les déplace depuis sa fenêtre.
+texte voix        : Dans le sous-sol je trouve les sept panneaux attachés à une corde ; mon voisin les déplace depuis sa fenêtre.
+texte à l'écran   : SOUS-SOL 🪢 (shock)
+lieu / objet      : Rue · 🪧 · cadres : insert, wide, guest
+objet montré      : 🪧 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 12 — 18 mots — 7,56 s — v_mxjv5tz4ox07k_s11.mp3
+narration affichée : À la fenêtre, mon voisin tire la corde chaque nuit ; une pancarte le désigne comme destination officielle.
+texte voix        : À la fenêtre mon voisin tire la corde chaque nuit ; une pancarte le désigne comme destination officielle.
+texte à l'écran   : VOISIN 🪟 (angry)
+lieu / objet      : Parc · 🪧 · cadres : insert, wide, guest
+objet montré      : 🪧 (dessiné)
+action / humeur   : point · sad
+
+--- Scène 13 — 17 mots — 6,91 s — v_mxjv5tz4ox07k_s12.mp3
+narration affichée : Dans l’atelier, je retire sept panneaux de sa corde ; une étiquette annonce « déménagement compris ».
+texte voix        : Dans l’atelier je retire sept panneaux de sa corde ; une étiquette annonce « déménagement compris ».
+texte à l'écran   : ATELIER 🏷️ (think)
+lieu / objet      : Rue · 🪧 · cadres : insert, wide, city, top
+objet montré      : 🪧 (dessiné)
+action / humeur   : reach · happy
+
+--- Scène 14 — 19 mots — 6,91 s — v_mxjv5tz4ox07k_s13.mp3
+narration affichée : À la poste, je demande sept nouvelles flèches ; la factrice me livre une boîte pleine de flèches gauches.
+texte voix        : À la poste je demande sept nouvelles flèches ; la factrice me livre une boîte pleine de flèches gauches.
+texte à l'écran   : POSTE 📦 (neutral)
+lieu / objet      : Magasin · aucun objet nommé · cadres : wide, medium, track, two
+objet montré      : 🏷 (dessiné)
+action / humeur   : jump · think
+
+--- Scène 15 — 19 mots — 6,62 s — v_mxjv5tz4ox07k_s14.mp3
+narration affichée : Dans la cuisine, je dessine sept rues sur une nappe ; ma soupe efface le chemin vers la porte.
+texte voix        : Dans la cuisine je dessine sept rues sur une nappe ; ma soupe efface le chemin vers la porte.
+texte à l'écran   : CUISINE 🍲 (sad)
+lieu / objet      : Cuisine · aucun objet nommé · cadres : close, wide, medium
+objet montré      : 🥄 (dessiné)
+action / humeur   : carry · neutral
+
+--- Scène 16 — 18 mots — 6,50 s — v_mxjv5tz4ox07k_s15.mp3
+narration affichée : Sur le toit, je remets sept panneaux en place ; un pigeon réclame son adresse sur une miette.
+texte voix        : Sur le toit je remets sept panneaux en place ; un pigeon réclame son adresse sur une miette.
+texte à l'écran   : TOIT 🐦 (happy)
+lieu / objet      : Rue · 🪧 · cadres : insert, wide, medium
+objet montré      : 🪧 (dessiné)
+action / humeur   : carry · angry
+
+--- Scène 17 — 17 mots — 6,86 s — v_mxjv5tz4ox07k_s16.mp3
+narration affichée : Dans l’escalier, je descends sept marches vers ma maison ; la dernière marche indique « poissonnerie ».
+texte voix        : Dans l’escalier je descends sept marches vers ma maison ; la dernière marche indique « poissonnerie ».
+texte à l'écran   : ESCALIER 🐟 (think)
+lieu / objet      : Couloir · aucun objet nommé · cadres : close, wide, medium, track
+objet montré      : ✉ (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 18 — 15 mots — 6,14 s — v_mxjv5tz4ox07k_s17.mp3
+narration affichée : À la poissonnerie, je retrouve sept panneaux et ma porte ; demain, les sardines déménagent.
+texte voix        : À la poissonnerie je retrouve sept panneaux et ma porte ; demain les sardines déménagent.
+texte à l'écran   : ENCORE 🐟 (happy)
+lieu / objet      : Couloir · 🪧 · cadres : medium, wide, track, two
+objet montré      : 🪧 (dessiné)
+action / humeur   : carry · sad

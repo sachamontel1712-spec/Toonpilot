@@ -116,7 +116,7 @@ export function estimateSeconds(scenes: { narration: string }[]): number {
 export function sceneBudget(targetSeconds: number) {
   const target = Math.max(60, Math.min(95, Math.round(targetSeconds || 90)));
   const sceneCount = Math.max(12, Math.min(18, Math.round(target / 5)));
-  const wordsPerScene = 20;
+  const wordsPerScene = 22;
   return { target, sceneCount, wordsPerScene, totalWords: sceneCount * wordsPerScene };
 }
 

@@ -102,7 +102,7 @@ const HOUSE_RULES = `Règles du studio :
 - Ton : léger, drôle, absurde, concret. Le héros subit la règle avec humour, et chaque scène apporte un petit gag ou un détail ridicule.
 - Le gag vient d'un détail concret : une file d'attente, un voisin, une étiquette collée de travers, un prix affiché. Jamais une vanne expliquée.
 - Phrases de 8 à 12 mots, jamais plus. Une idée par phrase, aucun mot abstrait.
-- Une scène = une idée : 14 à 20 mots par scène, jamais 25. Si l'histoire a besoin de plus, on ajoute une scène.
+- Une scène = une idée : 18 à 22 mots par scène, jamais 25. Si l'histoire a besoin de plus, on ajoute une scène.
 - Interdit, sauf si le sujet parle de police ou d'hôpital : enquête, commissariat, registre, reçu, dossier, badge, preuve, hôpital, « prouvent que », « déclenchent ».
 - Aucun raisonnement abstrait : on ne relie pas une cause à une preuve (« les reçus prouvent que mes objets déclenchent les verrous »). On raconte ce qui arrive au héros, avec un chiffre et un objet qu'on voit.
 - La narration raconte ce qui ARRIVE : la cause, la conséquence, ce que la règle fait au héros. Elle ne décrit pas ce qu'un personnage fait dans l'image.
@@ -188,7 +188,7 @@ ${angle ? `Angle imposé par l'agent Angle : ${angle}` : ""}
 ${hook ? `Accroche imposée par l'agent Accroche (scène 1, ne la change pas) : "${hook}"` : ""}
 
 Objectif de durée : ${targetSeconds} secondes (minimum ${MIN_MONETISABLE_SEC} s pour être monétisable), soit environ ${totalWords} mots de narration au total.
-${serie ? serieBlock(serie) + "\n" : ""}Découpe EXACTEMENT ${n} scènes, ${budget.wordsPerScene} mots de narration par scène (±2, jamais plus de 20). Une scène = une idée : une scène courte ne dure pas assez, une scène de 25 mots fait fuir.
+${serie ? serieBlock(serie) + "\n" : ""}Découpe EXACTEMENT ${n} scènes, ${budget.wordsPerScene} mots de narration par scène (±2, jamais plus de 24). Une scène = une idée : une scène courte ne dure pas assez, une scène de 25 mots fait fuir.
 
 Structure imposée sur ${n} scènes :
 - Scène 1 : la règle absurde ET sa conséquence concrète et drôle pour le héros, 12 mots maximum (« Dans cette ville, … donc … »). Le héros dit « je », ou on lui dit « tu ». Rien d'autre.
@@ -248,7 +248,7 @@ Objectif de durée : ${targetSeconds} secondes (plus d'une minute pour être mon
 ${serie ? serieBlock(serie) + "\n" : ""}
 1) Agent Angle : trouve l'angle le plus fort — une promesse concrète, un personnage, un lieu, un enjeu. Pas de morale, pas de résumé.
 2) Agent Accroche : écris la scène 1, une seule phrase de 12 mots maximum : la règle absurde et sa conséquence concrète et drôle pour le héros. Le héros dit « je », ou on lui dit « tu ». Aucun « salut », aucune description de décor, aucun « rien ne bouge » (on annonce ce qui arrive).
-3) Agent Scénariste : découpe EXACTEMENT ${n} scènes de ${budget.wordsPerScene} mots chacune (±2, jamais plus de 20). Une scène = une idée.
+3) Agent Scénariste : découpe EXACTEMENT ${n} scènes de ${budget.wordsPerScene} mots chacune (±2, jamais plus de 24). Une scène = une idée.
    - Scènes 2 à ${turn - 1} : trois gags qui grossissent, chacun plus fort. Pose UN objet ou UN chiffre concret et fais-le revenir à chaque palier (« sept clés », « la chaussette jaune »). Jamais une date, jamais un repère de temps.
    - Scène ${turn} : le retournement vers 60 % : le héros découvre le trucage, une explication concrète et bête, et il rappelle l'objet ou le chiffre.
    - Scènes ${turn + 1} à ${n - 1} : ce que la règle fait encore au héros, avec un petit gag par scène, chaque scène répond à la précédente.
@@ -282,7 +282,7 @@ Corrections demandées :
 ${fixes.map((f, i) => `${i + 1}. ${f}`).join("\n")}
 
 Réécris le script corrigé : garde exactement ${script.scenes.length} scènes, la même histoire et le même ordre, mais applique chaque correction. La durée doit rester au-dessus de ${MIN_MONETISABLE_SEC} secondes. Elle vient de la voix (environ 2,6 mots par seconde) : pour rallonger, ajoute des mots dans les scènes, jamais des pauses.
-Garde la première personne (« je ») ou le « tu », 8 à 12 mots par phrase, une narration qui raconte ce qui arrive, jamais ce que le personnage fait dans l'image, le ton léger et absurde (un petit gag par scène) et 14 à 20 mots par scène, jamais 25.
+Garde la première personne (« je ») ou le « tu », 8 à 12 mots par phrase, une narration qui raconte ce qui arrive, jamais ce que le personnage fait dans l'image, le ton léger et absurde (un petit gag par scène) et 18 à 22 mots par scène, jamais 25.
 Langue : ${langLabel(lang)}.
 Réponds UNIQUEMENT avec le JSON complet, même format, sans markdown :
 {"title":"...","hook":"...","caption":"...","hashtags":["#..."],"scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral"}]}`;
@@ -321,7 +321,7 @@ ${move}
 - Garde la première personne (« je ») ou le « tu », 8 à 12 mots par phrase, et l'objet ou le chiffre qui revient.
 - La narration raconte ce qui arrive, jamais ce que le personnage fait dans l'image : ni « elle s'accroupit », ni « il pointe du doigt ».
 - Ne mets pas de virgule dans la narration : elle sera lue d'une traite.
-- Garde le ton léger et absurde, 14 à 20 mots par scène, jamais 25, et un petit gag par scène.
+- Garde le ton léger et absurde, 18 à 22 mots par scène, jamais 25, et un petit gag par scène.
 - Chaque scène reste une scène jouée par le héros, avec un texte à l'écran de 1 à 4 mots en MAJUSCULES.
 - Garde exactement le même titre, la même accroche, la même description et les mêmes hashtags.
 - Langue : ${langLabel(lang)}.
