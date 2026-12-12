@@ -278,10 +278,13 @@ function buildHair(head, o) {
       head.add(box(HEAD * 1.1, 0.66, 0.22, hairM, 0, 0.0, -halfD + 0.08));
       head.add(box(HEAD * 0.92, 0.24, 0.18, hairLight, HEAD * 0.05, HEAD * 0.37, halfD - 0.04));
     } else if (cut === "long") {
-      // cheveux longs détachés, raie au milieu, jusqu'au buste
+      // cheveux longs détachés, raie au milieu, jusqu'au buste.
+      // Les mèches latérales faisaient 2 unités de haut et 1,14 de profondeur :
+      // de trois-quarts, elles formaient un grand panneau beige devant le
+      // visage (le défaut vu à 26 s et 62 s). Elles restent derrière la joue.
       head.add(box(HEAD * 1.06, 0.28, HEAD * 1.0, hairM, 0, HEAD * 0.48, 0));
-      head.add(box(0.22, HEAD * 1.5, HEAD * 0.86, hairLight, -HEAD * 0.58, -HEAD * 0.32, -0.08));
-      head.add(box(0.22, HEAD * 1.5, HEAD * 0.86, hairLight, HEAD * 0.58, -HEAD * 0.32, -0.08));
+      head.add(box(0.2, HEAD * 1.2, HEAD * 0.5, hairM, -HEAD * 0.56, -HEAD * 0.28, -halfD * 0.4));
+      head.add(box(0.2, HEAD * 1.2, HEAD * 0.5, hairM, HEAD * 0.56, -HEAD * 0.28, -halfD * 0.4));
       head.add(box(HEAD * 1.1, HEAD * 1.55, 0.24, hairM, 0, -HEAD * 0.62, -halfD + 0.06));
       head.add(box(HEAD * 0.4, 0.18, 0.16, hairLight, -HEAD * 0.24, HEAD * 0.36, halfD - 0.04));
       head.add(box(HEAD * 0.4, 0.18, 0.16, hairLight, HEAD * 0.24, HEAD * 0.36, halfD - 0.04));
@@ -382,9 +385,13 @@ function makeCharacter(pal, variant = 0, over = {}) {
   const ARM_W = 0.29;
 
   const root = new THREE.Group();
+  // Les groupes portent leur nom : le garde-fou d'occlusion et les tests
+  // disent ainsi quelle partie du personnage passe devant le héros.
+  root.name = "personnage";
 
   /* ---------------- jambes ---------------- */
   const legL = new THREE.Group();
+  legL.name = "jambe";
   legL.position.set(-0.33, LEG, 0);
   // en robe, les jambes sont nues : plus de jean bleu qui dépasse sous la jupe
   const legKnit = look.dress ? MAT(shade(look.skin, -0.06)) : pants;
@@ -399,6 +406,7 @@ function makeCharacter(pal, variant = 0, over = {}) {
   legL.add(box(0.3, 0.03, 0.3, white, 0, -LEG + 0.2, 0.22));
   const legR = legL.clone();
   legR.position.x = 0.33;
+  legR.name = "jambe";
   root.add(legL, legR);
 
   // filles : robe ou jupe évasée par-dessus les jambes nues
@@ -420,6 +428,7 @@ function makeCharacter(pal, variant = 0, over = {}) {
 
   /* ---------------- buste ---------------- */
   const body = new THREE.Group();
+  body.name = "buste";
   body.position.set(0, LEG, 0);
   root.add(body);
 
@@ -485,15 +494,19 @@ function makeCharacter(pal, variant = 0, over = {}) {
   armL.add(box(0.1, 0.1, 0.12, skinDark, ARM_W * 0.36, -ARM + 0.06, 0.1));
   const armR = armL.clone();
   armR.position.x = TORSO_W / 2 + ARM_W / 2;
+  armL.name = "bras";
+  armR.name = "bras";
   body.add(armL, armR);
 
   /* ---------------- cou et tête ---------------- */
   const neck = new THREE.Group();
+  neck.name = "cou";
   neck.position.set(0, TORSO_H + 0.04, 0);
   body.add(neck);
   neck.add(box(0.36, 0.22, 0.36, skin, 0, 0.02, 0));
 
   const head = new THREE.Group();
+  head.name = "tete";
   head.position.set(0, HEAD * 0.5 + 0.06, 0);
   neck.add(head);
   head.add(box(HEAD, HEAD, HEAD * 0.96, skin, 0, 0, 0));
@@ -4212,6 +4225,8 @@ export function createStage3D(W, H, style, video, timeline) {
         : seedBase % 2 ? "f" : "m";
   const hero = makeCharacter(pal, seedBase, { sex: heroSex, age: heroAge, shirt: "#ff6a12", pants: "#1e2b4a" });
   const partner = makeCharacter(pal, seedBase + 1, { sex: heroSex === "f" ? "m" : "f", age: Math.max(9, heroAge - 1), shirt: "#2f8fe0", pants: "#242a3a" });
+  hero.root.name = "héros";
+  partner.root.name = "ami";
   scene.add(hero.root, partner.root);
 
   // ---- l'ombre, le reflet, le double : une silhouette plate et sombre qui
@@ -4287,9 +4302,10 @@ export function createStage3D(W, H, style, video, timeline) {
   // pour que l'image soit la même quel que soit l'instant demandé.
   const sceneSets = (() => {
     const list = timeline.scenes || [];
-    // Deux scènes par décor au maximum, quel que soit le nombre de scènes : sur
-    // 17 scènes, le Couloir revenait 5 fois et la vidéo tournait en rond.
-    const cap = 2;
+    // Plafond par décor : la rue tient cinq scènes au plus (elle sert de décor
+    // par défaut), chaque autre décor trois au plus. Sur 17 scènes, le Couloir
+    // revenait 5 fois et la vidéo tournait en rond.
+    const capFor = (id) => (id === "street" ? 5 : 3);
     const used = new Map();
     return list.map((s, i) => {
       let id = sceneSet(s, video, i);
@@ -4300,10 +4316,10 @@ export function createStage3D(W, H, style, video, timeline) {
         used.set(id, (used.get(id) || 0) + 1);
         return id;
       }
-      if ((used.get(id) || 0) >= cap) {
+      if ((used.get(id) || 0) >= capFor(id)) {
         const alts = altSetsFor(id);
         // d'abord un décor de remplacement encore libre
-        let pick = alts.find((a) => (used.get(a) || 0) < cap);
+        let pick = alts.find((a) => (used.get(a) || 0) < capFor(a));
         // sinon le moins utilisé : on ne dépasse jamais 2 si un autre décor
         // existe, et on ne quitte pas le décor nommé par le texte
         if (!pick && alts.length) {
@@ -4348,6 +4364,7 @@ export function createStage3D(W, H, style, video, timeline) {
       skin: SKINS[(guestCast.size * 3 + role.length * 5 + 1) % SKINS.length],
     });
     g.root.visible = false;
+    g.root.name = "invité " + role;
     scene.add(g.root);
     guestCast.set(role, g);
     return g;
@@ -4421,6 +4438,7 @@ export function createStage3D(W, H, style, video, timeline) {
     // au-dessus du chapeau : le personnage mesure environ 3,2 unités
     halo.position.y = 4.06;
     g.root.add(halo);
+    g.root.name = "revenant";
     g.root.visible = false;
     scene.add(g.root);
     ghost = g;
@@ -4436,6 +4454,7 @@ export function createStage3D(W, H, style, video, timeline) {
   propGlow.name = "propGlow";
   scene.add(propGlow);
   const propHolder = new THREE.Group();
+  propHolder.name = "propHolder";
   scene.add(propHolder);
   let currentProp = null;
   // deux derniers cadres vus : sert à refuser trois plans identiques d'affilée
@@ -4457,6 +4476,8 @@ export function createStage3D(W, H, style, video, timeline) {
     let g = props.get(emoji);
     if (!g) {
       g = makeProp(emoji, pal);
+      // un nom lisible : le garde-fou et les tests disent quel objet gêne
+      g.name = `prop ${emoji}`;
       // reflet doré : un anneau au sol et une petite lumière chaude sur l'objet
       // reflet doré discret : un grand anneau à l'échelle de l'objet devenait
       // un tas de cordes jaunes autour du héros (surtout avec sept copies)
@@ -4583,7 +4604,228 @@ export function createStage3D(W, H, style, video, timeline) {
     return fx;
   }
 
+  /* ------------------------------------------------------------------
+     Garde-fou d'occlusion : aucun objet ne passe devant le héros.
+     Un panneau, un comptoir, un figurant, le revenant ou l'accessoire nommé
+     se glissaient entre la caméra et la tête : on mesurait à l'œil sur la
+     vidéo, et le défaut revenait d'un rendu à l'autre. La scène le mesure
+     maintenant elle-même, image par image : un rayon part de la caméra vers
+     la tête, les épaules et le torse du héros, et le premier objet touché
+     avant lui est un obstacle. On cache l'accessoire décoratif, on écarte le
+     revenant, on déplace la caméra ; en dernier recours on masque l'objet.
+     ------------------------------------------------------------------ */
+  const OCC_MIN_SIZE = 0.9; // plus petit qu'une main : ne cache personne
+  const occCache = new Map();
+  function occludersOf(setId) {
+    let list = occCache.get(setId);
+    if (list) return list;
+    list = [];
+    const group = sets.get(setId);
+    if (group) {
+      group.traverse((o) => {
+        if (!o.isMesh) return;
+        const size = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+        if (Math.max(size.x, size.y, size.z) < OCC_MIN_SIZE) return;
+        list.push(o);
+      });
+    }
+    occCache.set(setId, list);
+    return list;
+  }
+  const occRay = new THREE.Raycaster();
+  // Points testés sur le héros : centre du visage, deux joues, menton, torse.
+  // Un seul rayon au centre laissait passer le panneau qui couvrait la moitié
+  // du visage (défaut vu à 26 s et 62 s sur les vidéos précédentes).
+  const OCC_POINTS = [
+    [3.0, 0],
+    [3.0, -0.38],
+    [3.0, 0.38],
+    [2.6, 0],
+    [1.75, 0],
+  ];
+  let maskedNow = [];
+  function clearMasked() {
+    for (const m of maskedNow) m.visible = true;
+    maskedNow = [];
+  }
+  /** Famille d'un objet : accessoire, foule, revenant, invité, décor. */
+  function familyOf(obj) {
+    let o = obj;
+    while (o) {
+      if (o === propHolder) return "accessoire";
+      if (o === crowdGroup) return "foule";
+      if (ghost && o === ghost.root) return "revenant";
+      if (o === partner.root) return "ami";
+      for (const [, g] of guestCast) if (o === g.root) return "invité";
+      if (o === hero.root) return "héros";
+      if (sets.get(currentSet) === o) return "décor";
+      o = o.parent;
+    }
+    return "objet";
+  }
+  function blockersNow(heroWX, heroWZ) {
+    const list = [...occludersOf(currentSet)];
+    if (propHolder.children.length) list.push(propHolder);
+    const heroDist = camera.position.distanceTo(new THREE.Vector3(heroWX, 2.15, heroWZ));
+    // un figurant plus loin que le héros ne peut pas le cacher : on ne teste
+    // que ceux qui sont devant lui (le test complet coûtait trop par image)
+    if (crowdGroup.visible) {
+      for (const p of crowd) {
+        if (p.c.root.position.distanceTo(camera.position) < heroDist + 0.4) list.push(p.c.root);
+      }
+    }
+    if (partner.root.visible) list.push(partner.root);
+    for (const [, g] of guestCast) if (g.root.visible) list.push(g.root);
+    if (ghost?.root.visible) list.push(ghost.root);
+    const out = [];
+    for (const [y, dx] of OCC_POINTS) {
+      const pt = new THREE.Vector3(heroWX + dx, y, heroWZ);
+      const dist = camera.position.distanceTo(pt);
+      occRay.near = 0.05;
+      occRay.far = Math.max(0.1, dist - 0.2);
+      occRay.set(camera.position, pt.clone().sub(camera.position).normalize());
+      for (const hit of occRay.intersectObjects(list, true)) {
+        const m = hit.object.material;
+        if (m && m.transparent && (m.opacity ?? 1) < 0.35) continue;
+        out.push({ obj: hit.object, family: familyOf(hit.object), y, dx, dist: hit.distance });
+        break;
+      }
+    }
+    return out;
+  }
+  /** Le héros est-il vraiment caché ? Le centre du visage compte double. */
+  function reallyHidden(occ) {
+    return occ.some((b) => b.dx === 0) || occ.length >= 3;
+  }
+  function heroInFrame(heroWX, heroWZ) {
+    camera.updateMatrixWorld();
+    const pt = new THREE.Vector3(heroWX, 2.15, heroWZ).project(camera);
+    return Math.abs(pt.x) < 0.97 && pt.y < 0.95 && pt.y > -0.97 && pt.z < 1;
+  }
+  /** Résout les obstacles : rend la liste de ce qui a été corrigé. */
+  const whereTmp = new THREE.Vector3();
+  /** Description lisible d'un obstacle : sa famille, sa forme et sa place. */
+  function fmtBlocker(b) {
+    b.obj.getWorldPosition(whereTmp);
+    const g = b.obj.geometry?.type || "?";
+    return `${b.family}:${g}@${whereTmp.x.toFixed(1)},${whereTmp.y.toFixed(1)},${whereTmp.z.toFixed(1)} pt(${b.y};${b.dx}) d${b.dist.toFixed(1)}`;
+  }
+  function resolveOcclusion(heroWX, heroWZ, targetRef, ghostRef) {
+    let occ = blockersNow(heroWX, heroWZ);
+    const blocked = [...new Set(occ.map(fmtBlocker))];
+    if (!reallyHidden(occ)) return { fixed: [], left: [], blocked };
+    const fixed = [];
+    // 1. L'accessoire nommé est décoratif : il passe derrière l'épaule, plus
+    //    loin sur le côté, puis il disparaît s'il masque encore le héros.
+    if (occ.some((b) => b.family === "accessoire") && currentProp) {
+      propHolder.position.x += 2.1 * (propHolder.position.x >= heroWX ? 1 : -1);
+      propHolder.position.z -= 1.2;
+      propHolder.scale.multiplyScalar(0.86);
+      fixed.push("accessoire écarté");
+      occ = blockersNow(heroWX, heroWZ);
+      if (occ.some((b) => b.family === "accessoire")) {
+        setProp(null, false);
+        propGlow.intensity = 0;
+        fixed.push("accessoire masqué");
+        occ = blockersNow(heroWX, heroWZ);
+      }
+    }
+    // 2. Le revenant se tient à côté, jamais devant : on l'essaie de l'autre
+    //    côté, puis plus loin, jusqu'à ce que la ligne de la caméra soit libre.
+    if (reallyHidden(occ) && occ.some((b) => b.family === "revenant") && ghostRef) {
+      const g = ghostRef;
+      const back = g.root.position.clone();
+      let clear = false;
+      for (const side of [-2.3, 2.3, -1.7, 1.7, -3.0, 3.0]) {
+        if (clear) break;
+        for (const dz of [0, 0.4]) {
+          g.root.position.set(heroWX + side, back.y, back.z + dz);
+          const next = blockersNow(heroWX, heroWZ);
+          if (!next.some((b) => b.family === "revenant")) {
+            occ = next;
+            clear = true;
+            break;
+          }
+        }
+      }
+      if (!clear) g.root.position.copy(back);
+      fixed.push(clear ? "revenant écarté" : "revenant bloquant");
+      occ = blockersNow(heroWX, heroWZ);
+    }
+    // 2 bis. Un personnage secondaire nommé se tenait entre la caméra et le
+    // héros : c'est le héros qu'on regarde, l'invité passe de l'autre côté.
+    if (reallyHidden(occ) && occ.some((b) => b.family === "invité")) {
+      let clear = false;
+      for (const [, g] of guestCast) {
+        if (!g.root.visible || clear) continue;
+        const back = g.root.position.x;
+        for (const dx of [1.6, -1.6, 2.4, -2.4]) {
+          g.root.position.x = heroWX + dx;
+          const next = blockersNow(heroWX, heroWZ);
+          if (!next.some((b) => b.family === "invité")) {
+            occ = next;
+            clear = true;
+            break;
+          }
+        }
+        if (!clear) g.root.position.x = back;
+      }
+      if (clear) fixed.push("invité écarté");
+      occ = blockersNow(heroWX, heroWZ);
+    }
+    // 3. Un figurant qui traverse l'axe : il sort de l'image pour ce plan.
+    if (reallyHidden(occ) && occ.some((b) => b.family === "foule")) {
+      for (const b of occ) {
+        if (b.family !== "foule") continue;
+        let o = b.obj;
+        while (o && o.parent !== crowdGroup) o = o.parent;
+        if (o) o.visible = false;
+      }
+      fixed.push("figurant écarté");
+      occ = blockersNow(heroWX, heroWZ);
+    }
+    if (!reallyHidden(occ)) return { fixed, left: [], blocked };
+    // 4. Le décor (mur, comptoir, panneau, cloison) : on déplace la caméra.
+    const base = camera.position.clone();
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+    const OFFSETS = [[0.9, 0], [-0.9, 0], [1.7, 0], [-1.7, 0], [0, 0.9], [0.9, 0.9], [-0.9, 0.9], [0, 1.7]];
+    for (const [dx, dy] of OFFSETS) {
+      camera.position.copy(base).addScaledVector(right, dx).addScaledVector(up, dy);
+      camera.lookAt(targetRef);
+      camera.updateMatrixWorld(true);
+      const next = blockersNow(heroWX, heroWZ);
+      if (!reallyHidden(next) && heroInFrame(heroWX, heroWZ)) {
+        fixed.push(`caméra déplacée (${dx};${dy})`);
+        return { fixed, left: [], blocked };
+      }
+      occ = next.length ? next : occ;
+    }
+    // 5. Dernier recours : un objet du décor proche du héros (panneau, cloison,
+    // comptoir) est masqué pour ce plan. Un mur de fond, lui, reste en place :
+    // le masquer ouvrirait un trou dans le décor.
+    camera.position.copy(base);
+    camera.lookAt(targetRef);
+    camera.updateMatrixWorld(true);
+    const still = blockersNow(heroWX, heroWZ);
+    const heroPoint = new THREE.Vector3(heroWX, 2.2, heroWZ);
+    const where = new THREE.Vector3();
+    for (const b of still) {
+      if (b.family !== "décor") continue;
+      b.obj.getWorldPosition(where);
+      if (where.distanceTo(heroPoint) > 3.2) continue;
+      b.obj.visible = false;
+      maskedNow.push(b.obj);
+      fixed.push("objet du décor masqué");
+    }
+    const left = blockersNow(heroWX, heroWZ);
+    return { fixed, left: reallyHidden(left) ? [...new Set(left.map(fmtBlocker))] : [], blocked };
+  }
+
   function draw(t) {
+    // les objets masqués au plan précédent reviennent : le décor est intact
+    // pour le plan suivant, qui les réévalue.
+    clearMasked();
     // l'heure suit la progression de l'histoire : plein jour → couchant → nuit
     applyTime(t / Math.max(0.001, timeline.total));
     const endZone = t >= timeline.endStart;
@@ -4661,8 +4903,10 @@ export function createStage3D(W, H, style, video, timeline) {
     }
     if (act === "reach" && !endZone && Math.abs(idx) % 4 !== 0) act = FALLBACK_ACTS[(idx + 2) % FALLBACK_ACTS.length];
     const dir = api.poster ? 1 : (planShotCur.index + idx) % 2 ? 1 : -1;
-    // position du personnage secondaire dans les plans qui le montrent
-    let guestX = -0.78 * dir;
+    // position du personnage secondaire dans les plans qui le montrent.
+    // À 0,78 il entrait dans le corps du héros (personnage de 1,3 de large) et
+    // lui cachait le visage : il se tient à une épaule et demie.
+    let guestX = -1.78 * dir;
 
     // ---- caméra
     let camPos;
@@ -4951,7 +5195,7 @@ export function createStage3D(W, H, style, video, timeline) {
     let partnerX = 0;
     if (showPartner) {
       // l'autre personnage reste toujours du côté opposé : jamais l'un dans l'autre
-      partnerX = isTwo ? lerp(-2.2, -1.15, smooth) * dir : -1.75 * dir;
+      partnerX = heroX + (isTwo ? lerp(-2.2, -1.15, smooth) * dir : -1.75 * dir);
       // garde-fou : deux personnages ne partagent jamais la même place (une jupe
       // fait 1,4 de large, pas 1,0)
       if (Math.abs(partnerX - heroX) < 1.5) partnerX = heroX + (partnerX >= heroX ? 1.5 : -1.5);
@@ -5035,7 +5279,9 @@ export function createStage3D(W, H, style, video, timeline) {
         // le second personnage se tourne VRAIMENT vers le héros, avance d'un
         // pas et répond : deux personnages qui se font face, pas deux statues.
         // En plan à deux il prend la place opposée, pour qu'on les voie ensemble.
-        const gx = isTwo ? -1.9 * dir : guestX + 0.22 * smooth * dir;
+        // comme le revenant, l'invité se place par rapport au héros : à
+        // l'origine, il se retrouvait devant lui et lui cachait le visage.
+        const gx = heroX + (isTwo ? -1.9 * dir : guestX + 0.22 * smooth * dir);
         g.root.position.set(gx + place.x, 0, -0.15 + place.z);
         const faceYaw = Math.atan2(heroX + place.x - (gx + place.x), Math.max(0.25, heroZ + 0.15));
         g.root.rotation.y = clamp(faceYaw, -1.2, 1.2);
@@ -5072,7 +5318,11 @@ export function createStage3D(W, H, style, video, timeline) {
         // la perspective le rendait énorme et recouvrait le héros.
         const kind = planShotCur?.kind || "medium";
         const dist = kind === "close" || kind === "face" ? 1.2 : kind === "wide" ? 1.9 : 1.6;
-        const gx = dist * side * dir + place.x;
+        // Le revenant se place À CÔTÉ DU HÉROS, jamais autour de l'origine :
+        // sans heroX il restait planté au milieu du décor, et quand le héros
+        // marchait vers lui, les deux corps se superposaient (le revenant
+        // cachait le visage du héros à 26 s et à 62 s).
+        const gx = heroX + dist * side * dir + place.x;
         const gz = Math.min(0.1, Math.max(-0.1, heroZ));
         g.root.position.set(gx, 0.06 + Math.sin(t * 1.7) * 0.03, gz + place.z);
         g.root.rotation.y = Math.atan2(heroX + place.x - gx, 0.6);
@@ -5362,9 +5612,15 @@ export function createStage3D(W, H, style, video, timeline) {
     lamp.intensity = 4 + Math.sin(t * 2.3) * 1.2;
     rim.intensity = 3 + Math.sin(t * 1.1 + 2) * 0.8;
 
+    // ---- garde-fou d'occlusion : le héros reste visible à chaque image
+    let occ = { fixed: [], left: [] };
+    if (!api.override && !api.poster) {
+      occ = resolveOcclusion(heroWX, heroWZ, target, ghost && ghost.root.visible ? ghost : null);
+    }
+
     renderer.render(scene, camera);
     // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
-    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp };
+    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, occlLeft: occ.left, occlBlocked: occ.blocked, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)] };
   }
 
   function dispose() {
@@ -5383,7 +5639,7 @@ export function createStage3D(W, H, style, video, timeline) {
 
   // cast : les deux personnages principaux + les rôles secondaires entrés en
   // scène (le gardien, la grand-mère…), utile pour la couverture et les tests.
-  const api = { canvas, draw, dispose, override: null, forceSet: "", city, last: null, cast: { hero, partner, guests: guestCast } };
+  const api = { canvas, draw, dispose, override: null, forceSet: "", city, last: null, cast: { hero, partner, guests: guestCast }, dbg: { scene, camera, hero, sets, propHolder } };
   return api;
 }
 

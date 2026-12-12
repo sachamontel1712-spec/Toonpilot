@@ -90,7 +90,12 @@ const RULES = [
   },
   {
     id: "landing",
-    words: ["palier", "pallier", "cage d'escalier", "montée d'escalier", "montee d'escalier", "escalier de l'immeuble"],
+    words: [
+      "palier", "pallier", "cage d'escalier", "montée d'escalier", "montee d'escalier", "escalier de l'immeuble",
+      // « mon immeuble » se filme dans le bâtiment (palier, cage d'escalier),
+      // pas dans la rue : la façade ne raconte pas l'histoire du voisin.
+      "immeuble", "mon immeuble", "l'immeuble", "hall de l'immeuble", "entrée de l'immeuble",
+    ],
   },
   {
     id: "street",
@@ -223,7 +228,7 @@ const RULES = [
   {
     id: "hallway",
     words: [
-      "couloir", "hallway", "corridor", "porte", "door", "immeuble",
+      "couloir", "hallway", "corridor", "porte", "door",
       "appartement", "apartment", "voisin", "neighbour", "neighbor", "ascenseur", "elevator", "palier",
     ],
   },
@@ -238,6 +243,8 @@ const RULES = [
       "oreiller", "pillow", "rêve", "dream", "couverture", "blanket", "réveil", "wake", "armoire",
       // la maison : salon, famille, parents — les histoires de maison
       "maison", "salon", "canapé", "canape", "famille", "parents", "chez lui", "chez elle", "télévision", "television",
+      // « chez moi » est la maison du héros : le décor est une pièce, pas la rue.
+      "chez moi", "à la maison", "a la maison", "ma chambre", "mon salon", "mon appartement",
     ],
   },
 ];
@@ -487,7 +494,10 @@ function pickSet(scene, video, idx) {
   // l'histoire se passe : la cuisine, le couloir, la chambre).
   if (isCityStory(video) && (mine === "bedroom" || mine === "hallway")) {
     const own = `${scene?.narration || ""} ${scene?.text || ""}`.toLowerCase();
-    if (/voisin|dehors|rue|quartier|ville|immeuble|trottoir/.test(own)) mine = "street";
+    // « mon immeuble » garde un décor d'immeuble (palier, couloir) : la rue
+    // montrait une façade pendant que le texte parlait de l'intérieur.
+    const atHome = /chez moi|maison|appartement|immeuble|escalier|palier|couloir/.test(own);
+    if (!atHome && /voisin|dehors|rue|quartier|ville|trottoir/.test(own)) mine = "street";
   }
   // Deux scènes voisines dans le même décor = deux fois la même image. Une
   // histoire qui se passe dans la rue garde la rue une scène sur deux, et

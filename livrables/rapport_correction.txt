@@ -1,0 +1,89 @@
+CORRECTION — 12 décembre 2026
+Base : commit d94ba42. Branche main. Aucune publication.
+
+1. LE PANNEAU QUI CACHAIT LE HÉROS — CAUSE TROUVÉE, PAS DEVINÉE
+
+Méthode : la scène est construite dans le navigateur, puis un rayon part de la
+caméra vers la tête, les joues, le menton et le torse du héros. Le premier objet
+touché avant le héros est un obstacle, et il est nommé (famille, forme, position).
+
+Trois causes réelles, aux instants 26 s et 62 s de la vidéo v_mxkr9o0fpjoh :
+
+a) Les mèches du personnage à cheveux longs. Deux boîtes de 0,22 × 1,98 × 1,14
+   (hauteur 2 unités, profondeur 1,14) pendaient de chaque côté de la tête. De
+   trois-quarts, elles formaient un grand panneau beige devant le visage. C'était
+   le panneau vu à 26 s et à 62 s. Corrigé : 0,20 × 1,55 × 0,66, placées derrière
+   la joue, dans la couleur des cheveux et non dans la couleur claire.
+b) Le revenant était placé par rapport à l'origine du décor, pas par rapport au
+   héros : quand le héros marchait, les deux corps se superposaient. Corrigé : sa
+   place se calcule à partir de la position du héros.
+c) L'invité nommé se tenait à 0,78 du héros, c'est-à-dire dans son corps (un
+   personnage fait 1,3 de large). Il lui cachait le visage. Corrigé : 1,78.
+
+2. CONTRÔLE GÉNÉRIQUE D'OCCLUSION (web/js/scene3d.js)
+
+À chaque image, cinq rayons mesurent le héros (visage, joue gauche, joue droite,
+menton, torse). Si un objet le cache, la scène se corrige seule, dans cet ordre :
+- l'accessoire nommé est écarté, puis masqué ;
+- le revenant change de côté, puis s'écarte ;
+- le personnage secondaire passe de l'autre côté ;
+- la caméra essaie huit positions (côté, hauteur) jusqu'à voir le héros entier ;
+- en dernier recours, l'objet du décor proche du héros est masqué pour ce plan.
+Un objet plus loin que 3,2 du héros (un mur de fond) n'est jamais masqué : cela
+ouvrirait un trou dans le décor.
+Le résultat est dans `api.last` : `occlFixed` (ce qui a été corrigé), `occlLeft`
+(ce qui reste caché), `occlBlocked` (ce qui gênait, avec sa position).
+
+Preuves images : livrables/diag_occlusion/
+  avant_26s.jpg, avant_62s.jpg (l'ancien défaut)
+  apres_8s.png, apres_26s.png, apres_27s.png, apres_62s.png, apres_75s.png
+Le héros est entier et son visage est dégagé sur les cinq images d'après.
+
+3. DÉCORS
+
+- « mon immeuble » se filme dans l'immeuble (palier, cage d'escalier), plus dans
+  la rue. « chez moi » se filme dans la maison (pièce), « l'escalier » dans
+  l'escalier. Le remplacement d'un intérieur par la rue a été retiré pour ces mots.
+- Plafonds de décor : la rue tient 5 scènes au plus, chaque autre décor 3 au plus
+  (scene3d.js). Un lieu nommé par le texte garde son décor ; il change d'angle.
+- Le contrôle d'histoire refuse désormais une rue nommée plus de 5 fois, et un
+  autre lieu nommé plus de 3 fois : le texte doit placer les autres scènes ailleurs.
+
+4. TEXTE
+
+- Dictionnaire du français courant : server/lexique_fr.txt (50 000 mots du
+  français parlé, un par ligne). Un mot absent de cette liste est signalé comme
+  rare ou inventé, sauf nom propre et mot du sujet. Les terminaisons courantes
+  (ent, es, ait, er…) sont essayées avant de condamner un mot.
+- Une fin de phrase de remplissage est refusée : si la dernière proposition
+  n'apporte aucun mot du fait de la scène ni de la phrase elle-même, elle est
+  signalée (« avec un ruban », « dans le silence »).
+- La rallonge doit ajouter un fait utile (conséquence, chiffre, objet qui change
+  de main) ; une clause décorative est interdite dans le prompt.
+- Une cause vide n'existe plus : elle reprend le fait de la scène d'avant
+  (llm.ts, fillCauses). C'était le défaut de la scène 7.
+- Les champs temps, ton, fait et cause étaient perdus à la création de la vidéo
+  (route /api/videos) : la vidéo n'avait plus de structure vérifiable. Corrigé.
+
+5. DURÉE ET APPELS AU MODÈLE
+
+- Cible de mots recalculée à 4,55 mots par seconde (mesures : 435 mots → 94,6 s,
+  362 mots → 81 s, 355 mots → 78 s).
+- Le modèle gratuit n'accepte qu'une génération toutes les 45 s. La boucle de
+  durée enchaînait deux appels et le second était toujours refusé : elle attend
+  maintenant son créneau (callLlmWaited) au lieu d'abandonner.
+
+6. CE QUI RESTE BLOQUÉ
+
+Le quota du modèle gratuit a refusé les appels à la suite des essais : la
+génération est retombée sur le script hors-ligne, et deux vidéos ont été
+produites hors critères :
+  - v_mxkxols00h6c : 72,6 s (trop courte) ;
+  - v_mxkx8doa3mfb : 94,6 s, mais 12 défauts de contrôle et aucune structure
+    (créée avant la correction de la route /api/videos).
+Aucune des deux n'est présentée comme bonne. La seconde vidéo (sujet « Dans cette
+ville, chaque lundi… ») n'a pas été générée.
+
+Conformément à la consigne, je m'arrête ici et je préviens une seule fois :
+le quota du modèle gratuit est atteint. Aucune publication, aucune connexion de
+compte réseau, aucun autopilote (désactivé dans les réglages).

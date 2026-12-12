@@ -286,7 +286,7 @@ TON : l'histoire est drôle quand c'est drôle, sérieuse quand il faut. Chaque 
 - revenant : le revenant du sujet, en 3 mots maximum, avec son trait visible (veste bleue, casquette, clé à la main).
 - accroche : la règle du sujet et sa conséquence, 12 mots maximum.
 - temps : les six temps, chacun avec son identifiant (a à f) et un résumé concret d'une phrase, avec le ton et le nombre de scènes prévu.
-- scenes : le découpage EXACT de ${sceneCount} scènes, dans l'ordre. Chaque scène a son temps (« temps » : a à f), son ton (« ton »), son fait neuf (« fait », 8 mots maximum) et sa cause (« cause », 6 mots maximum, qui reprend un objet ou un mot de la scène d'avant). C'est le plan que le scénariste suit ensuite, scène par scène.
+- scenes : le découpage EXACT de ${sceneCount} scènes, dans l'ordre. Chaque scène a son temps (« temps » : a à f), son ton (« ton »), son fait neuf (« fait », 8 mots maximum) et sa cause (« cause », 6 mots maximum, qui reprend un objet ou un mot de la scène d'avant). AUCUNE cause vide : même la première scène après le retour a une cause (ce qui vient de se passer). C'est le plan que le scénariste suit ensuite, scène par scène.
 - Alterne les tons : jamais plus de deux scènes de suite au même ton. Nomme le lieu dans le fait de chaque scène, et mets « 24 h » dans au moins trois faits (b, c et e).
 - escalades : trois faits DIFFÉRENTS des 24 h, chacun plus fort, avec un verbe d'action différent (vendre, bloquer, inonder…).
 - retournement : le trucage découvert, concret et bête (dans la tentative).
@@ -322,7 +322,10 @@ export function buildOneShotPrompt(
   // phrase, donc deux phrases courtes par scène coûtaient 2 s. 18 scènes de
   // 20 mots en une phrase donnent ~350 mots, soit 90 s réelles.
   const per = withCanvas ? 22 : budget.wordsPerScene;
-  const aimWords = withCanvas ? Math.round(targetSeconds * 4.1) : totalWords;
+  // 4,4 mots par seconde : mesure sur la voix fr-homme (435 mots → 96 s,
+  // 362 mots → 81 s). Avec 4,1 le script sortait trop court et la boucle de
+  // durée rajoutait deux réécritures pour rien.
+  const aimWords = withCanvas ? Math.round(targetSeconds * 4.55) : totalWords;
   return `Tu es un studio de 5 agents qui écrit des dessins animés verticaux (TikTok, Shorts, Reels). Tu fais leur travail dans cet ordre, sans le montrer.
 
 Style visuel : "${style.name}" — ${style.tagline}. Ton : ${style.tone}.
@@ -381,6 +384,8 @@ Le revenant apparaît dans au moins 60 % des scènes et garde son trait visible.
 
 Règles d'écriture :
 - Narration : 8 à 12 mots par phrase, jamais plus. Une seule idée par phrase, pas de subordonnées empilées. La voix respire entre deux scènes.
+- Mots du français courant seulement : pas de mot rare, technique ou littéraire (pupitre, caquette, ribambelle). Un enfant de dix ans doit comprendre chaque mot.
+- La fin de chaque phrase ajoute un fait utile (l'objet qui change de main, le chiffre, la conséquence), jamais une clause décorative du genre « avec un ruban » ou « dans une lumière douce ».
 - Chaque scène apporte un petit gag concret : une file d'attente, un voisin, une étiquette. Ton léger et absurde, jamais un thriller : ni commissariat, ni registre, ni reçu, ni hôpital, sauf si le sujet le demande.
 - Si le sujet commence par « Dans cette ville » / « Dans ce monde », l'accroche reprend ces mots exacts.
 - Le héros peut courir, tomber ou attraper (le moteur anime ces mots), mais la phrase dit POURQUOI et CE QUI ARRIVE, jamais la mise en scène : ni « elle s'accroupit », ni « il pointe du doigt ».
@@ -431,7 +436,8 @@ export function buildResizePrompt(
   const move =
     direction === "longer"
       ? `Rallonge-le : il manque ${gap} s. Le script fait ${spoken} mots ; vise environ ${aimWords} mots AU TOTAL, pas plus.
-- Ajoute environ ${per} mots par scène (2 de plus ou de moins, jamais le double) : un fait concret de plus (un objet, un geste, une réplique entre guillemets), jamais une répétition, jamais une phrase qui annonce qu'il ne se passe rien.`
+- Ajoute environ ${per} mots par scène (2 de plus ou de moins, jamais le double) : un FAIT UTILE de plus (une conséquence, un chiffre, un objet qui change de main, une réaction), jamais une répétition, jamais une phrase qui annonce qu'il ne se passe rien.
+- Interdit : allonger en collant une clause décorative en fin de phrase (« avec un ruban », « dans le silence », « sans un mot »). Si le fait ne peut pas grandir, ajoute une réaction ou un chiffre.`
       : `Raccourcis-le : il dépasse la cible de ${gap} s. Le script fait ${spoken} mots ; vise environ ${aimWords} mots AU TOTAL, pas moins.
 - Retire environ ${per} mots par scène (2 de plus ou de moins, jamais le double) : coupe les adjectifs en trop et les détails qui ne servent pas l'histoire. N'ajoute aucun fait nouveau et garde chaque scène qui compte.`;
   return `Tu es l'agent Scénariste. La voix du script ci-dessous dure ${Math.round(currentSeconds)} s. La cible est ${targetSeconds} s.
@@ -483,7 +489,7 @@ export async function resizeScript(opts: {
     for (const part of parts) {
       const k = part.length / Math.max(1, n);
       const raw = extractJson(
-        await callLlm(
+        await callLlmWaited(
           buildResizePrompt(
             { ...script, scenes: part },
             lang,
@@ -768,6 +774,27 @@ async function callOllama(prompt: string, baseUrl: string, model: string): Promi
 
 type LlmSettings = { provider: string; apiKey: string; model: string; ollamaUrl: string };
 
+/**
+ * Le modèle gratuit n'accepte qu'une génération toutes les 45 s. La boucle de
+ * durée enchaîne deux appels (le script puis la rallonge) et le second tombait
+ * toujours sur ce quota : la vidéo sortait à 78 s au lieu de 90. On attend le
+ * créneau au lieu d'abandonner.
+ */
+async function callLlmWaited(prompt: string, llm: LlmSettings, tries = 3): Promise<string> {
+  let last: any = null;
+  for (let i = 0; i < tries; i++) {
+    try {
+      return await callLlm(prompt, llm);
+    } catch (e: any) {
+      last = e;
+      const wait = /une seule génération|réessaie|quota/i.test(String(e?.message || ""));
+      if (!wait) throw e;
+      await new Promise((r) => setTimeout(r, 50000));
+    }
+  }
+  throw last;
+}
+
 async function callLlm(prompt: string, llm: LlmSettings): Promise<string> {
   switch (llm.provider) {
     case "gemini":
@@ -797,7 +824,7 @@ async function agentPlan(
   llm: LlmSettings,
 ): Promise<StoryPlan | null> {
   try {
-    const raw = extractJson(await callLlm(buildPlanPrompt(topic, style, lang, sceneCount), llm));
+    const raw = extractJson(await callLlmWaited(buildPlanPrompt(topic, style, lang, sceneCount), llm));
     const order = ["a", "b", "c", "d", "e", "f"];
     const temps = (Array.isArray(raw?.temps) ? raw.temps : [])
       .map((t: any, i: number) => {
@@ -837,7 +864,7 @@ async function agentPlan(
 
 async function agentAngle(topic: string, style: Style, lang: string, llm: LlmSettings): Promise<Angle | null> {
   try {
-    const raw = extractJson(await callLlm(buildAnglePrompt(topic, style, lang), llm));
+    const raw = extractJson(await callLlmWaited(buildAnglePrompt(topic, style, lang), llm));
     const angle = String(raw?.angle || "").trim();
     if (angle.length < 8) return null;
     return {
@@ -860,7 +887,7 @@ async function agentHook(
   llm: LlmSettings
 ): Promise<Hook | null> {
   try {
-    const raw = extractJson(await callLlm(buildHookPrompt(topic, angle, style, lang), llm));
+    const raw = extractJson(await callLlmWaited(buildHookPrompt(topic, angle, style, lang), llm));
     const hook = String(raw?.hook || "").replace(/\s+/g, " ").trim();
     if (wordCount(hook) < 3) return null;
     return {
@@ -1690,7 +1717,7 @@ export async function generateScript(opts: {
         for (let attempt = 0; attempt < (c === 0 ? 1 : 2); attempt++) {
           try {
             const raw = extractJson(
-              await callLlm(
+              await callLlmWaited(
                 buildOneShotPrompt(
                   promptTopic,
                   style,
@@ -1742,7 +1769,7 @@ export async function generateScript(opts: {
       hook = await agentHook(topic, angle?.angle || topic, style, lang, llm);
 
       // 3. Agent Scénariste.
-      const raw = await callLlm(
+      const raw = await callLlmWaited(
         buildPrompt(
           promptTopic,
           style,
@@ -1774,6 +1801,9 @@ export async function generateScript(opts: {
       const cell = outline[k];
       return { ...s, temps: cell.temps, ton: cell.ton, fait: cell.fait, cause: cell.cause };
     });
+    // Une cause vide dans le plan devient le fait de la scène d'avant.
+    const filled = fillCauses(script.scenes);
+    if (filled) console.warn(`Causes vides du plan remplies : ${filled}`);
   }
 
   script.targetSeconds = targetSeconds;
@@ -1788,7 +1818,7 @@ export async function generateScript(opts: {
   if (needFix) {
     try {
       const fixes = [...first.algo.fixes, ...first.garde.fixes];
-      const raw = await callLlm(buildFixPrompt(script, fixes, lang), llm);
+      const raw = await callLlmWaited(buildFixPrompt(script, fixes, lang), llm);
       const fixed = normalize(extractJson(raw), topic, style, llm.provider, sceneCount);
       fixed.targetSeconds = targetSeconds;
       fixed.hook = hook?.hook || fixed.hook;
@@ -1805,7 +1835,7 @@ export async function generateScript(opts: {
   let story = checkStory(script, topic, plan);
   for (let attempt = 0; attempt < 2 && !story.ok; attempt++) {
     try {
-      const raw = await callLlm(buildFixPrompt(script, story.issues, lang), llm);
+      const raw = await callLlmWaited(buildFixPrompt(script, story.issues, lang), llm);
       const candidate = normalize(extractJson(raw), topic, style, llm.provider, sceneCount);
       candidate.targetSeconds = targetSeconds;
       candidate.hook = hook?.hook || candidate.hook;
@@ -1847,7 +1877,27 @@ export async function generateScript(opts: {
   return finish(script, angle, hook, false);
 }
 
+/**
+ * Aucune scène ne reste sans cause. Le modèle laisse parfois le champ vide :
+ * la scène arrive alors sans lien, et le contrôle la refuse. Une cause se
+ * reprend du fait de la scène d'avant, qui est toujours écrit.
+ */
+function fillCauses<T extends { cause?: string; fait?: string }>(scenes: T[]): number {
+  let n = 0;
+  for (let i = 1; i < scenes.length; i++) {
+    const cause = String(scenes[i].cause || "").trim();
+    if (cause.split(/\s+/).filter((w) => w.length > 3).length >= 2) continue;
+    const before = String(scenes[i - 1].fait || "").trim();
+    if (!before) continue;
+    scenes[i].cause = before.slice(0, 120);
+    n++;
+  }
+  return n;
+}
+
 function finish(script: Script, angle: Angle | null, hook: Hook | null, offline: boolean): Script {
+  const filled = fillCauses(script.scenes);
+  if (filled) console.warn(`Causes remplies : ${filled}`);
   const { algo, garde } = audit(script);
   script.estimatedSeconds = algo.seconds;
   script.algoScore = algo.score;

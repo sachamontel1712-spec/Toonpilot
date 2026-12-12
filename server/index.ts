@@ -230,12 +230,19 @@ async function api(req: Request, url: URL): Promise<Response> {
       // une voix d'homme (ou l'inverse) casse l'histoire dès la première
       // seconde. Avant, ce champ restait absent et valait « ? » dans les preuves.
       heroSex: /femme/i.test(String(body.voiceId || style.voice)) ? "f" : "m",
+      // Les champs de structure (temps, ton, fait, cause) suivent la scène
+      // jusqu'à la vidéo : sans eux, le contrôle d'histoire ne pouvait plus
+      // vérifier les six temps, et le rapport par scène était vide.
       scenes: (body.scenes || []).map((s: any) => ({
         narration: String(s.narration || "").trim(),
         text: String(s.text || "").trim(),
         emoji: String(s.emoji || style.emoji),
         mood: String(s.mood || "neutral"),
-      })),
+        temps: s.temps ? String(s.temps) : undefined,
+        ton: s.ton ? String(s.ton) : undefined,
+        fait: s.fait ? String(s.fait) : undefined,
+        cause: s.cause ? String(s.cause) : undefined,
+      })) as any,
       serie: body.serie
         ? {
             id: String(body.serie.id || "s_" + Date.now().toString(36)),

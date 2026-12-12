@@ -1,6 +1,12 @@
 /**
  * Contrôle d'histoire avant la voix.
  *
+ * `server/lexique_fr.txt` : les 50 000 mots les plus fréquents du français
+ * parlé (sous-titres), un par ligne. Il sert de dictionnaire du français
+ * courant : un mot absent de cette liste est un mot rare ou inventé, et le
+ * spectateur bute dessus. Un nom propre (majuscule) et un mot du sujet sont
+ * acceptés d'office.
+ *
  * Une vidéo peut tenir la durée et rester hors sujet : le modèle gratuit écrit
  * volontiers quinze variantes du même gag. Ce module mesure trois choses sur le
  * script fini, sans appeler l'IA :
@@ -10,6 +16,8 @@
  *   4. les étiquettes de temps (MOIS 3, JOUR 12) suivent-elles la narration.
  * Les problèmes trouvés servent de consignes à une régénération ciblée.
  */
+
+import { readFileSync } from "node:fs";
 
 /** Les six temps imposés, dans cet ordre. */
 export const BEATS: { id: string; label: string; mission: string }[] = [
@@ -95,6 +103,107 @@ const words = (text: string): string[] =>
   norm(text)
     .split(" ")
     .filter(Boolean);
+
+/** Le dictionnaire du français courant, chargé une seule fois. */
+const LEXICON_PATH = new URL("./lexique_fr.txt", import.meta.url);
+let LEXICON: Set<string> | null = null;
+function lexicon(): Set<string> {
+  if (LEXICON) return LEXICON;
+  const set = new Set<string>();
+  try {
+    const raw = readFileSync(LEXICON_PATH, "utf8");
+    for (const line of raw.split("\n")) {
+      const w = line.trim().toLowerCase();
+      if (!w) continue;
+      set.add(w);
+      // « négocie » et « negocie » sont le même mot pour le contrôle : le
+      // texte est comparé sans accent.
+      set.add(w.normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+    }
+  } catch {
+    // sans dictionnaire, la règle se tait plutôt que d'inventer un défaut
+  }
+  LEXICON = set;
+  return set;
+}
+
+/** Mots d'une phrase, sans apostrophes : « l'immeuble » donne « l » et « immeuble ». */
+function plainWords(text: string): { w: string; cap: boolean }[] {
+  const out: { w: string; cap: boolean }[] = [];
+  for (const raw of String(text || "").split(/[^A-Za-zÀ-ÿ]+/)) {
+    if (!raw || raw.length < 3) continue;
+    const w = raw
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    if (!w) continue;
+    out.push({ w, cap: raw.charAt(0) === raw.charAt(0).toUpperCase() });
+  }
+  return out;
+}
+
+/**
+ * Le mot est-il courant ? La liste est faite de formes fléchies de sous-titres :
+ * « chatouille » y est, « chatouillent » parfois non. On essaie donc les
+ * terminaisons du français avant de condamner un mot.
+ */
+function knownWord(w: string, lex: Set<string>): boolean {
+  if (lex.has(w)) return true;
+  const SUFFIXES: [string, string[]][] = [
+    ["ent", ["er", "re", ""]],
+    ["es", ["er", "e", ""]],
+    ["e", ["er", ""]],
+    ["s", [""]],
+    ["x", [""]],
+    ["aient", ["er"]],
+    ["ais", ["er"]],
+    ["ait", ["er"]],
+    ["ons", ["er"]],
+    ["ez", ["er"]],
+    ["ee", ["er", "e"]],
+    ["ees", ["er", "e"]],
+  ];
+  for (const [suf, adds] of SUFFIXES) {
+    if (!w.endsWith(suf)) continue;
+    const base = w.slice(0, -suf.length);
+    if (base.length < 3) continue;
+    for (const add of adds) if (lex.has(base + add)) return true;
+  }
+  return false;
+}
+
+/** Les mots qui ne sont pas du français courant (hors noms propres et sujet). */
+export function rareWords(text: string, allowed: Set<string> = new Set()): string[] {
+  const lex = lexicon();
+  if (!lex.size) return [];
+  const out: string[] = [];
+  for (const { w, cap } of plainWords(text)) {
+    if (cap || allowed.has(w) || knownWord(w, lex)) continue;
+    if (!out.includes(w)) out.push(w);
+  }
+  return out;
+}
+
+/**
+ * Une fin de phrase de remplissage : la dernière proposition n'apporte ni un
+ * mot du fait de la scène, ni un mot de la phrase elle-même. « … et la file lui
+ * tend une biscotte avec un ruban » ajoute un ruban qui ne sert à rien.
+ */
+export function fillerEnding(scene: Scene): string {
+  const text = String(scene.narration || "").trim();
+  if (!text) return "";
+  const parts = text
+    .split(/[,;:—–]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length < 2) return "";
+  const last = content(parts[parts.length - 1]);
+  if (last.length < 2) return "";
+  const fact = new Set(content(String(scene.fait || "")));
+  const before = new Set(parts.slice(0, -1).flatMap((p) => content(p)));
+  const linked = last.some((w) => fact.has(w) || before.has(w));
+  return linked ? "" : parts[parts.length - 1];
+}
 
 const content = (text: string): string[] => words(text).filter((w) => w.length > 3 && !STOP.has(w));
 
@@ -383,6 +492,32 @@ export function checkStory(script: { title?: string; scenes: Scene[] }, topic: s
     issues.push("Le film garde un seul ton du début à la fin. Varie : drôle quand c'est drôle, sérieux ou tendre quand il le faut.");
   }
 
+  // 1 quinquies. Le français courant, et une fin de phrase qui sert.
+  // Le modèle gratuit glisse des mots rares (« caquette », « pupitre ») et
+  // ferme ses phrases par une clause décorative qui n'ajoute aucun fait.
+  const lexiconAllowed = new Set<string>([...topicKeys, ...keys].map((w) => norm(w)));
+  const rare: string[] = [];
+  scenes.forEach((s, i) => {
+    for (const w of rareWords(String(s.narration || ""), lexiconAllowed)) {
+      rare.push(`${w} (scène ${i + 1})`);
+    }
+  });
+  if (rare.length) {
+    issues.push(
+      `Mots hors du français courant : ${rare.slice(0, 6).join(", ")}. ` +
+        `Le spectateur doit comprendre chaque mot du premier coup : remplace-les par des mots simples.`,
+    );
+  }
+  const filler = scenes
+    .map((s, i) => ({ i, end: fillerEnding(s) }))
+    .filter((f) => f.end);
+  if (filler.length) {
+    issues.push(
+      `Fin de phrase de remplissage : ${filler.slice(0, 4).map((f) => `« ${f.end} » (scène ${f.i + 1})`).join(", ")}. ` +
+        `La fin d'une phrase ajoute un fait utile (un objet, un geste, un chiffre lié au fait de la scène), jamais une clause décorative.`,
+    );
+  }
+
   // 2. Aucune formule de 3 mots ou plus dans plus de 3 scènes.
   const counts = new Map<string, Set<number>>();
   hay.forEach((h, i) => {
@@ -475,11 +610,17 @@ export function checkStory(script: { title?: string; scenes: Scene[] }, topic: s
     }
   });
   const flatPlaces: string[] = [];
+  // La rue tient cinq scènes au plus (c'est le décor par défaut), chaque autre
+  // lieu trois au plus. Une histoire de 18 scènes tourne sinon en rond.
+  const placeCap = (place: string) => (place === "rue" ? 5 : 3);
   for (const [place, list] of placeScenes) {
     if (list.length < 2) continue;
-    if (list.length > 3) {
+    if (list.length > placeCap(place)) {
       flatPlaces.push(`${place} (${list.length} scènes)`);
-      issues.push(`Le lieu « ${place} » revient ${list.length} fois : trois scènes de ce lieu au maximum, et chaque retour doit apporter un fait neuf.`);
+      issues.push(
+        `Le lieu « ${place} » revient ${list.length} fois : ${placeCap(place)} scènes de ce lieu au maximum, ` +
+          `et chaque retour doit apporter un fait neuf. Place les autres scènes dans un autre lieu nommé.`,
+      );
       continue;
     }
     for (let k = 1; k < list.length; k++) {
