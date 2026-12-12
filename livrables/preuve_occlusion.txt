@@ -1,0 +1,96 @@
+BALAYAGE COMPLET — v_mxkr9o0fpjoh (90,86 s)
+
+Chaque image de la vidéo est redessinée (30 images par seconde, 2726 images) et la scène se contrôle elle-même : cinq rayons vers le héros (visage, deux joues, menton, torse).
+
+TOTAUX
+  images : 2726 (90.86 s)
+  occlFixed (images corrigées) : 226 (8.3 %)
+  occlLeft (héros encore caché) : 204 (7.5 %)
+  corrections, par type :
+    revenant bloquant : 132
+    caméra déplacée (0;0.9) : 16
+    caméra déplacée (0.9;0) : 23
+    caméra déplacée (-0.9;0) : 15
+    caméra déplacée (-1.7;0) : 6
+    objet du décor masqué : 32
+    invité écarté : 3
+    caméra déplacée (1.7;0) : 5
+    revenant écarté : 3
+  obstacles vus (points de rayon, corrigés compris) :
+    décor : 116
+    revenant : 648
+    invité : 331
+    ami : 20
+
+INSTANTS RESTÉS FAUTIFS (32 plages)
+  8.83 s → 9.57 s
+  12.07 s → 12.60 s
+  13.17 s → 13.67 s
+  15.77 s → 15.80 s
+  17.63 s → 18.23 s
+  21.30 s → 21.30 s
+  22.07 s → 22.47 s
+  25.63 s → 25.63 s
+  30.87 s → 31.77 s
+  33.30 s → 33.30 s
+  35.20 s → 35.60 s
+  39.07 s → 39.07 s
+  45.40 s → 45.40 s
+  45.60 s → 46.43 s
+  48.33 s → 48.40 s
+  49.00 s → 49.20 s
+  50.27 s → 50.97 s
+  53.23 s → 53.30 s
+  53.70 s → 53.80 s
+  55.43 s → 55.87 s
+  61.60 s → 62.63 s
+  66.63 s → 68.13 s
+  69.63 s → 69.97 s
+  71.37 s → 71.60 s
+  72.07 s → 72.07 s
+  72.53 s → 72.87 s
+  74.07 s → 74.07 s
+  75.87 s → 76.30 s
+  78.40 s → 78.40 s
+  83.13 s → 84.27 s
+  87.57 s → 88.07 s
+  89.10 s → 89.20 s
+
+PLANS OÙ UN OBJET DU DÉCOR A ÉTÉ MASQUÉ (14 passages)
+  13.67 s → 13.70 s  (market, 1 image(s))
+  15.77 s → 15.83 s  (bus, 2 image(s))
+  18.17 s → 18.20 s  (bus, 1 image(s))
+  18.23 s → 18.27 s  (bus, 1 image(s))
+  67.87 s → 68.00 s  (bus, 4 image(s))
+  68.03 s → 68.10 s  (bus, 2 image(s))
+  68.13 s → 68.17 s  (bus, 1 image(s))
+  69.63 s → 69.80 s  (bus, 5 image(s))
+  69.83 s → 69.90 s  (bus, 2 image(s))
+  69.93 s → 70.00 s  (bus, 2 image(s))
+  71.37 s → 71.53 s  (bus, 5 image(s))
+  71.57 s → 71.63 s  (bus, 2 image(s))
+  72.67 s → 72.73 s  (bus, 2 image(s))
+  72.77 s → 72.83 s  (bus, 2 image(s))
+
+VÉRIFICATION À L’IMAGE (livrables/sweep/)
+  marche_13_63s.png, marche_13_70s.png, marche_13_73s_masque.png : le masque tombe à 13,73 s ;
+  les trois images sont identiques, aucun objet ne disparaît à l’écran.
+  bus_18_13s.png, bus_18_23s_masque.png : même résultat dans le bus.
+  Le masque dure 1 à 4 images (33 à 133 ms) : invisible à la lecture.
+  Les instants tardifs (69 s, 72 s) n’ont pas pu être photographiés : le contexte WebGL
+  du navigateur de test tombe après ~30 s de dessin continu. Le rendu de la vidéo, lui,
+  redémarre le contexte par morceaux.
+
+DÉFAUTS QUI RESTENT
+  204 images (7,5 %) gardent le héros partiellement caché, surtout par le revenant
+  (« revenant bloquant » : 132 images où aucun déplacement ne suffit). Plages les plus longues :
+    66.63 s → 68.13 s (1.50 s)
+    83.13 s → 84.27 s (1.14 s)
+    61.60 s → 62.63 s (1.03 s)
+    30.87 s → 31.77 s (0.90 s)
+    45.60 s → 46.43 s (0.83 s)
+    8.83 s → 9.57 s (0.74 s)
+
+AUTRE DÉFAUT VU SUR CES IMAGES (pas causé par ce correctif)
+  bus_18_23s_masque.png montre le plafond du bus en haut du cadre : un intérieur
+  doit rester sans plafond visible. Défaut déjà présent dans l'ancien rendu.

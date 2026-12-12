@@ -503,17 +503,9 @@ export async function resizeScript(opts: {
       );
       const piece = normalize(raw, script.title, style, llm.provider, part.length, true);
       if (piece.scenes.length < Math.max(2, part.length - 2)) return null;
-      // La structure ne se réécrit pas avec les mots : le modèle remplissait
-      // tous les temps par « a » et tous les tons par « drôle ». On garde les
-      // champs du plan, scène par scène.
-      piece.scenes.forEach((s, i) => {
-        const orig = part[i];
-        if (!orig) return;
-        s.temps = orig.temps;
-        s.ton = orig.ton;
-        s.fait = orig.fait;
-        s.cause = orig.cause;
-      });
+      // La structure ne se réécrit pas avec les mots : on garde les champs du
+      // plan, scène par scène.
+      keepStructureFields(piece.scenes, part);
       scenes.push(...piece.scenes);
     }
     const next: Script = { ...script, scenes };
@@ -773,6 +765,31 @@ async function callOllama(prompt: string, baseUrl: string, model: string): Promi
 }
 
 type LlmSettings = { provider: string; apiKey: string; model: string; ollamaUrl: string };
+
+/** Le refus vient-il du quota du modèle gratuit (et non d'une panne) ? */
+export function isQuotaError(e: any): boolean {
+  return /une seule génération|réessaie|quota|402/i.test(String(e?.message || e));
+}
+
+/**
+ * La structure ne se réécrit pas avec les mots : le modèle remplissait tous les
+ * temps par « a » et tous les tons par « drôle ». Une réécriture de durée, une
+ * correction ou une copie de scène reprend donc les champs du plan, scène par
+ * scène. Testé sans IA dans server/__tests__/structure.test.ts.
+ */
+export function keepStructureFields<
+  T extends { temps?: string; ton?: string; fait?: string; cause?: string },
+>(scenes: T[], orig: { temps?: string; ton?: string; fait?: string; cause?: string }[]): T[] {
+  scenes.forEach((s, i) => {
+    const o = orig[i];
+    if (!o) return;
+    s.temps = o.temps;
+    s.ton = o.ton;
+    s.fait = o.fait;
+    s.cause = o.cause;
+  });
+  return scenes;
+}
 
 /**
  * Le modèle gratuit n'accepte qu'une génération toutes les 45 s. La boucle de
@@ -1786,6 +1803,13 @@ export async function generateScript(opts: {
       script = normalize(extractJson(raw), topic, style, llm.provider, sceneCount);
     }
   } catch (e: any) {
+    // Le quota n'est pas une panne : on s'arrête avec un message clair. Un
+    // script de secours ferait passer un échec pour un résultat normal.
+    if (isQuotaError(e)) {
+      throw new Error(
+        "Quota du modèle gratuit atteint (une génération toutes les 45 s). Aucun script n'a été écrit : attends une minute et relance.",
+      );
+    }
     console.warn("Agents écrivains indisponibles, script hors-ligne:", e?.message);
     return finish(offlineScript(topic, style, sceneCount, undefined, lang), null, null, true);
   }

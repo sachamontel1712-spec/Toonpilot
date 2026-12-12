@@ -17,7 +17,8 @@ import {
   syncPostsFromVideos,
 } from "./db";
 import { STYLES, getStyle } from "./styles";
-import { buildPrompt, generateScript, suggestTopicGroups, suggestTopics } from "./llm";
+import { buildPrompt, generateScript, isQuotaError, suggestTopicGroups, suggestTopics } from "./llm";
+import { sceneForVideo } from "./scenePayload";
 import { AGENTS } from "./agents";
 import { VOICES, elevenUsage, getVoice, synthesize } from "./tts";
 import { topicGroupsFor, topicsFor } from "./topicsEn";
@@ -189,24 +190,31 @@ async function api(req: Request, url: URL): Promise<Response> {
     const topic = String(body.topic || "").trim();
     if (!topic) return fail("Donne un sujet (ou clique sur un sujet suggéré)");
     const t0 = Date.now();
-    const script = await generateScript({
-      topic,
-      style,
-      lang: db.settings.lang,
-      llm: db.settings.llm,
-      // durée fixe : 1 min 30 par vidéo, quel que soit le client
-      targetSeconds: 90,
-      sceneCount: body.sceneCount ? Number(body.sceneCount) : undefined,
-      serie: body.serie
-        ? {
-            titre: String(body.serie.titre || topic),
-            partie: Math.max(1, Number(body.serie.partie) || 1),
-            total: Math.max(1, Number(body.serie.total) || 3),
-          }
-        : undefined,
-    });
-    log("info", `Script généré via ${script.provider} en ${((Date.now() - t0) / 1000).toFixed(1)}s : ${topic}`);
-    return json({ script, styleId: style.id, topic, ms: Date.now() - t0 });
+    try {
+      const script = await generateScript({
+        topic,
+        style,
+        lang: db.settings.lang,
+        llm: db.settings.llm,
+        // durée fixe : 1 min 30 par vidéo, quel que soit le client
+        targetSeconds: 90,
+        sceneCount: body.sceneCount ? Number(body.sceneCount) : undefined,
+        serie: body.serie
+          ? {
+              titre: String(body.serie.titre || topic),
+              partie: Math.max(1, Number(body.serie.partie) || 1),
+              total: Math.max(1, Number(body.serie.total) || 3),
+            }
+          : undefined,
+      });
+      log("info", `Script généré via ${script.provider} en ${((Date.now() - t0) / 1000).toFixed(1)}s : ${topic}`);
+      return json({ script, styleId: style.id, topic, ms: Date.now() - t0 });
+    } catch (e: any) {
+      // Le quota du modèle gratuit n'est pas une panne muette : on s'arrête et
+      // on le dit. Aucun script de secours ne remplace un vrai résultat.
+      log("warn", `Script refusé : ${e?.message || e}`);
+      return fail(e?.message || "L'IA n'a pas répondu", isQuotaError(e) ? 503 : 400);
+    }
   }
 
   // ---------- vidéos ----------
@@ -233,16 +241,7 @@ async function api(req: Request, url: URL): Promise<Response> {
       // Les champs de structure (temps, ton, fait, cause) suivent la scène
       // jusqu'à la vidéo : sans eux, le contrôle d'histoire ne pouvait plus
       // vérifier les six temps, et le rapport par scène était vide.
-      scenes: (body.scenes || []).map((s: any) => ({
-        narration: String(s.narration || "").trim(),
-        text: String(s.text || "").trim(),
-        emoji: String(s.emoji || style.emoji),
-        mood: String(s.mood || "neutral"),
-        temps: s.temps ? String(s.temps) : undefined,
-        ton: s.ton ? String(s.ton) : undefined,
-        fait: s.fait ? String(s.fait) : undefined,
-        cause: s.cause ? String(s.cause) : undefined,
-      })) as any,
+      scenes: (body.scenes || []).map((s: any) => sceneForVideo(s, style)) as any,
       serie: body.serie
         ? {
             id: String(body.serie.id || "s_" + Date.now().toString(36)),
@@ -252,7 +251,9 @@ async function api(req: Request, url: URL): Promise<Response> {
           }
         : undefined,
       status: "draft",
-      source: body.source === "offline" ? "offline" : "ai",
+      // Un script écrit par les modèles intégrés ne doit jamais passer pour une
+      // vidéo de l'IA : la vidéo garde la marque « hors-ligne ».
+      source: body.source === "offline" || body.offline === true || body.scriptOffline === true ? "offline" : "ai",
       createdAt: now,
       updatedAt: now,
       platforms: [],
