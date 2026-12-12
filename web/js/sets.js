@@ -5,6 +5,57 @@
 
 const RULES = [
   {
+    id: "cinema",
+    words: [
+      "cinéma", "cinema", "ciné", "cine", "film", "films", "séance", "seance", "écran", "ecran",
+      "pop-corn", "popcorn", "projection", "projecteur", "salle obscure", "cinéphile", "cinemascope",
+      "théâtre", "theatre", "rideau", "scène", "scene", "spectacle", "comédien", "comedien", "paillettes", "acteur",
+    ],
+  },
+  {
+    id: "pool",
+    words: [
+      "piscine", "pool", "bassin", "nage", "nageur", "nageuse", "nageait", "maillot", "plongeoir",
+      "bonnet de bain", "swim", "swimming", "ligne d'eau", "toboggan", "vestiaire de la piscine",
+    ],
+  },
+  {
+    id: "museum",
+    words: [
+      "musée", "musee", "museum", "exposition", "statue", "statues", "galerie", "peinture", "peintures",
+      "toile", "toiles", "œuvre", "oeuvre", "collections", "antiquité", "antiquite", "vitrine du musée",
+    ],
+  },
+  {
+    id: "townhall",
+    words: [
+      "mairie", "hôtel de ville", "hotel de ville", "town hall", "maire", "édile", "edile",
+      "conseil municipal", "bureau du maire", "mariage civil", "cérémonie officielle", "ceremonie officielle",
+    ],
+  },
+  {
+    id: "laundry",
+    words: [
+      "laverie", "lavomatic", "lavomatique", "laundromat", "machine à laver", "machine a laver",
+      "lessive", "linge", "pressing", "sèche-linge", "seche-linge", "panier à linge", "panier a linge",
+    ],
+  },
+  {
+    id: "garage",
+    words: [
+      "garage", "mécanicien", "mecanicien", "mécanicienne", "mécanique", "mecanique", "moteur", "pneu",
+      "pneus", "capot", "carrosserie", "réparation", "reparation", "outils", "voiture en panne", "dépannage",
+    ],
+  },
+  {
+    id: "attic",
+    words: ["grenier", "attic", "mansarde", "combles", "cartons", "toile d'araignée", "toile d'araignee", "poussière", "poussiere"],
+  },
+  {
+    id: "landing",
+    words: ["palier", "pallier", "cage d'escalier", "montée d'escalier", "montee d'escalier", "escalier de l'immeuble"],
+  },
+  {
     id: "street",
     words: [
       "rue", "street", "avenue", "route", "road", "trottoir", "sidewalk", "voiture",
@@ -12,7 +63,7 @@ const RULES = [
       "ville", "town", "city", "dehors", "outside", "pluie", "rain", "marché", "market",
       "quartier", "neighbourhood", "feu", "traffic", "vélo", "trottoir",
       "village", "ruelle", "carrefour", "embouteillage", "klaxon", "panneau", "abribus",
-      "quai", "port", "phare", "mairie", "puits", "place", "pont", "kiosque",
+      "quai", "port", "phare", "puits", "place", "pont", "kiosque",
     ],
   },
   {
@@ -42,6 +93,7 @@ const RULES = [
     words: [
       "restaurant", "bistrot", "cantine", "café", "cafe", "serveur", "serveuse", "menu",
       "commande", "terrasse", "table", "repas", "pizzeria", "sandwich", "frites", "burger", "glace", "dessert",
+      "salle des fêtes", "salle des fetes", "banquet", "réception", "reception", "buffet",
     ],
   },
   {
@@ -56,6 +108,7 @@ const RULES = [
     words: [
       "bureau", "office", "patron", "collègue", "collegue", "réunion", "reunion", "ordinateur",
       "computer", "dossier", "entreprise", "open space", "démission", "demission", "contrat",
+      "imprimerie", "imprimeur", "encre", "tirages", "photocopie",
     ],
   },
   {
@@ -138,6 +191,20 @@ const EMOJI_SETS = {
   "🥐": "bakery",
   "🍞": "bakery",
   "🛒": "shop",
+  "🎬": "cinema",
+  "🍿": "cinema",
+  "🎟": "cinema",
+  "🏊": "pool",
+  "🩱": "pool",
+  "🥽": "pool",
+  "🖼": "museum",
+  "🏛": "townhall",
+  "🧺": "laundry",
+  "🧼": "laundry",
+  "🔧": "garage",
+  "🚗": "garage",
+  "🪜": "attic",
+  "📦": "attic",
   "🏥": "hospital",
   "🏫": "classroom",
   "📚": "library",
@@ -188,6 +255,14 @@ function bestRule(hay) {
 // Chaque lieu propose des voisins plausibles : une histoire de rue montre le
 // magasin du coin ou le parc, pas une chambre sans raison.
 const ALT_BY_SET = {
+  cinema: ["street", "shopfront", "restaurant"],
+  pool: ["gym", "park", "hallway"],
+  museum: ["townhall", "library", "park"],
+  townhall: ["street", "office", "museum"],
+  laundry: ["shop", "street", "kitchen"],
+  garage: ["street", "shop", "laundry"],
+  attic: ["bedroom", "hallway"],
+  landing: ["hallway", "elevator", "street"],
   street: ["shop", "park", "bus", "hallway"],
   hallway: ["bedroom", "shop", "park", "street"],
   bedroom: ["hallway", "kitchen", "street"],
@@ -355,6 +430,20 @@ const ACTION_RULES = [
     id: "fall",
     words: ["tombe", "tombait", "tombent", "chute", "trébuche", "fall", "falls", "fell"],
   },
+  {
+    id: "jump",
+    words: ["saute", "sautait", "sautent", "sauter", "saut", "sauts", "bondit", "bond", "sautille", "hop", "jump", "jumps", "jumped", "leap", "leaps"],
+  },
+  {
+    // marcher : le verbe le plus courant d'une histoire. Il passe après les
+    // actions fortes, mais il fait traverser le décor au héros.
+    id: "walk",
+    words: [
+      "marche", "marchait", "marchent", "marcher", "avance", "avançait", "avancez", "traverse", "traversait",
+      "file", "repart", "rentre", "rentrait", "arrive", "arrivait", "s'éloigne", "s'eloigne", "se dirige",
+      "monte", "descend", "grimpe", "suit", "suivait", "cours", "walk", "walks", "walked", "cross", "crosses",
+    ],
+  },
 ];
 
 const ACTION_CACHE = new WeakMap();
@@ -374,9 +463,14 @@ export function sceneAction(scene) {
       score += (hay.match(re) || []).length;
     }
     // « regarde » est partout et « banc » ne veut pas toujours dire s'asseoir :
-    // les actions racontées fort (courir, se cacher, pleurer, rire) passent devant
+    // les actions racontées fort (courir, se cacher, sauter, pleurer, rire)
+    // passent devant, la marche reste le dernier recours.
     score *=
-      rule.id === "look" ? 0.5 : rule.id === "sit" ? 0.8 : rule.id === "laugh" || rule.id === "cry" || rule.id === "run" || rule.id === "hide" ? 1.25 : 1;
+      rule.id === "look" ? 0.5
+        : rule.id === "sit" ? 0.8
+        : rule.id === "walk" ? 0.85
+        : rule.id === "laugh" || rule.id === "cry" || rule.id === "run" || rule.id === "hide" || rule.id === "jump" ? 1.25
+        : 1;
     if (score > bestScore) {
       bestScore = score;
       best = rule.id;
@@ -559,6 +653,55 @@ export function sceneProp(scene) {
   return best;
 }
 
+/* Un décor fermé : la caméra reste dans la pièce, la lumière intérieure
+   reste allumée la nuit, les angles aériens sont interdits. */
+const INDOOR_SETS = new Set([
+  "bedroom", "hallway", "kitchen", "classroom", "bathroom", "office", "shop", "bakery",
+  "restaurant", "library", "gym", "hospital", "elevator", "cinema", "pool", "museum",
+  "townhall", "landing", "attic", "laundry", "garage",
+]);
+
+export function isIndoorSet(id) {
+  return INDOOR_SETS.has(String(id || ""));
+}
+
+/* Une scène qui ne nomme aucun objet mais qui a un emoji montre quand même un
+   objet du lieu : un ticket au cinéma, un maillot à la piscine, une clé sur le
+   palier. L'emoji de la scène ne sert donc plus de cube gris. */
+const SET_OBJECT = {
+  cinema: "🎟",
+  pool: "🥽",
+  museum: "🖼",
+  townhall: "📜",
+  landing: "🔑",
+  attic: "🧳",
+  laundry: "🧦",
+  garage: "🔧",
+  park: "⚽",
+  street: "🔑",
+  shopfront: "🔑",
+  classroom: "✏",
+  library: "📕",
+  kitchen: "🥄",
+  bakery: "🥄",
+  office: "💻",
+  hospital: "🏥",
+  gym: "⚽",
+  bedroom: "🕯",
+  hallway: "✉",
+  elevator: "🎒",
+  restaurant: "🥄",
+  shop: "🏷",
+  bathroom: "🪞",
+  forest: "🌙",
+  bus: "🎒",
+};
+
+/** L'objet à montrer quand la scène ne nomme rien : celui du lieu. */
+export function objectForSet(id) {
+  return SET_OBJECT[String(id || "")] || "";
+}
+
 export const SET_LABEL = {
   shopfront: "Rue · devanture",
   bedroom: "Chambre",
@@ -578,4 +721,12 @@ export const SET_LABEL = {
   bus: "Bus",
   library: "Bibliothèque",
   gym: "Salle de sport",
+  cinema: "Cinéma",
+  pool: "Piscine",
+  museum: "Musée",
+  townhall: "Mairie",
+  landing: "Palier",
+  attic: "Grenier",
+  laundry: "Laverie",
+  garage: "Garage",
 };

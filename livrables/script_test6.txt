@@ -1,0 +1,153 @@
+SCRIPT — TEST6
+Sujet : « Chaque lundi, les habitants de cette ville échangent leur métier »
+Vidéo : v_mxju72t39rps4 · style : roblox · voix : fr-homme · héros : m
+Titre : Chaque lundi, je change de métier
+Accroche : Chaque lundi, j’hérite du four du boulanger et je perds mes chaussures.
+Description : Histoire d’une ville où les métiers changent chaque lundi : quel métier tu hérites ?
+Hashtags : #histoireanimée #animationbloc #storytimefr #metier #lundi
+
+Chaque scène : narration affichée, texte exactement envoyé à la voix, lieu, objet, action, cadres.
+
+--- Scène 1 — 18 mots — 6,94 s — v_mxju72t39rps4_s0_a2.mp3
+narration affichée : Chaque lundi j’hérite du four du boulanger et je perds mes chaussures. Une clochette sonne dans la farine.
+texte voix        : Chaque lundi j’hérite du four du boulanger et je perds mes chaussures. Une clochette sonne dans la farine.
+texte à l'écran   : FOUR DU BOULANGER 🔥 (shock)
+lieu / objet      : Boulangerie · aucun objet nommé · cadres : medium, wide, guest
+objet montré      : 🥄 (dessiné)
+action / humeur   : — · happy
+
+--- Scène 2 — 20 mots — 7,39 s — v_mxju72t39rps4_s1_a2.mp3
+narration affichée : Au marché mes sept chaussures deviennent des pains tandis que le poissonnier vend mes lacets au poids. Sa balance penche.
+texte voix        : Au marché mes sept chaussures deviennent des pains tandis que le poissonnier vend mes lacets au poids. Sa balance penche.
+texte à l'écran   : MARCHÉ 🥖 (think)
+lieu / objet      : Rue · aucun objet nommé · cadres : medium, wide
+objet montré      : 🔑 (dessiné)
+action / humeur   : — · think
+
+--- Scène 3 — 18 mots — 7,25 s — v_mxju72t39rps4_s2_a2.mp3
+narration affichée : À la boulangerie je tente d’enfiler sept petits pains. Le client réclame des semelles croustillantes avec son café.
+texte voix        : À la boulangerie je tente d’enfiler sept petits pains. Le client réclame des semelles croustillantes avec son café.
+texte à l'écran   : SEPT PETITS PAINS 👟 (happy)
+lieu / objet      : Rue · devanture · aucun objet nommé · cadres : track, wide, medium, top
+objet montré      : 🔑 (dessiné)
+action / humeur   : — · neutral
+
+--- Scène 4 — 20 mots — 6,91 s — v_mxju72t39rps4_s3_a2.mp3
+narration affichée : Dans le bus mes sept pains prennent les sièges. Un monsieur voyage debout avec une baguette attachée à son chapeau.
+texte voix        : Dans le bus mes sept pains prennent les sièges. Un monsieur voyage debout avec une baguette attachée à son chapeau.
+texte à l'écran   : BUS COMPLET 🚌 (neutral)
+lieu / objet      : Bus · 🎩 · cadres : insert, wide, top, medium
+objet montré      : 🎩 (dessiné)
+action / humeur   : reach · angry
+
+--- Scène 5 — 20 mots — 7,58 s — v_mxju72t39rps4_s4_a2.mp3
+narration affichée : Au parc j’échange sept pains contre des chaussures. Le vendeur me rend une paire pour poupée avec des lacets roses.
+texte voix        : Au parc j’échange sept pains contre des chaussures. Le vendeur me rend une paire pour poupée avec des lacets roses.
+texte à l'écran   : PAIRE MINIATURE 🧸 (sad)
+lieu / objet      : Parc · aucun objet nommé · cadres : track, wide, guest
+objet montré      : ⚽ (dessiné)
+action / humeur   : — · happy
+
+--- Scène 6 — 19 mots — 6,94 s — v_mxju72t39rps4_s5_a2.mp3
+narration affichée : À l’école je livre sept pains. La maîtresse me paie avec une ardoise et deux miettes dans une enveloppe.
+texte voix        : À l’école je livre sept pains. La maîtresse me paie avec une ardoise et deux miettes dans une enveloppe.
+texte à l'écran   : LIVRAISON SCOLAIRE 📚 (think)
+lieu / objet      : Rue · ✉️ · cadres : insert, wide, guest
+objet montré      : ✉️ (dessiné)
+action / humeur   : reach · sad
+
+--- Scène 7 — 21 mots — 7,03 s — v_mxju72t39rps4_s6_a2.mp3
+narration affichée : Dans la cuisine je cache sept pains sous la table. Le chat en ressort avec un tablier et une moustache blanche.
+texte voix        : Dans la cuisine je cache sept pains sous la table. Le chat en ressort avec un tablier et une moustache blanche.
+texte à l'écran   : LE CHAT CUISINIER 🐈 (happy)
+lieu / objet      : Restaurant · aucun objet nommé · cadres : track, wide, medium
+objet montré      : 🥄 (dessiné)
+action / humeur   : hide · think
+
+--- Scène 8 — 21 mots — 7,75 s — v_mxju72t39rps4_s7_a2.mp3
+narration affichée : À la mairie je demande mes chaussures. On me tend sept pains emballés dans du papier fleuri avec un tampon officiel.
+texte voix        : À la mairie je demande mes chaussures. On me tend sept pains emballés dans du papier fleuri avec un tampon officiel.
+texte à l'écran   : PAPIER FLEURI 💐 (angry)
+lieu / objet      : Mairie · aucun objet nommé · cadres : medium, wide, track
+objet montré      : 📜 (dessiné)
+action / humeur   : — · think
+
+--- Scène 9 — 20 mots — 7,08 s — v_mxju72t39rps4_s8_a2.mp3
+narration affichée : Au garage je pose sept pains sur le capot. Le mécanicien réclame une roue bien cuite et sort son grille-pain.
+texte voix        : Au garage je pose sept pains sur le capot. Le mécanicien réclame une roue bien cuite et sort son grille-pain.
+texte à l'écran   : ROUE AU FOUR 🚗 (neutral)
+lieu / objet      : Garage · aucun objet nommé · cadres : track, wide, medium
+objet montré      : 🔧 (dessiné)
+action / humeur   : — · angry
+
+--- Scène 10 — 20 mots — 7,61 s — v_mxju72t39rps4_s9_a2.mp3
+narration affichée : Dans le couloir mes sept pains roulent jusqu’à l’ascenseur. Un voisin monte coincé entre deux croissants qui sentent la vanille.
+texte voix        : Dans le couloir mes sept pains roulent jusqu’à l’ascenseur. Un voisin monte coincé entre deux croissants qui sentent la vanille.
+texte à l'écran   : ASCENSEUR CROISSANT 🥐 (happy)
+lieu / objet      : Couloir · aucun objet nommé · cadres : medium, wide, guest, track
+objet montré      : ✉ (dessiné)
+action / humeur   : walk · angry
+
+--- Scène 11 — 19 mots — 7,87 s — v_mxju72t39rps4_s10_a2.mp3
+narration affichée : À l’imprimerie je découvre le trucage. Sept étiquettes de métiers collent sous la table du maire avec du chewing-gum.
+texte voix        : À l’imprimerie je découvre le trucage. Sept étiquettes de métiers collent sous la table du maire avec du chewing-gum.
+texte à l'écran   : ÉTIQUETTES SOUS TABLE 🧐 (shock)
+lieu / objet      : Rue · devanture · 🏷️ · cadres : insert, wide, guest, top
+objet montré      : 🏷️ (dessiné)
+action / humeur   : reach · happy
+
+--- Scène 12 — 20 mots — 6,98 s — v_mxju72t39rps4_s11_a2.mp3
+narration affichée : Dans la salle des fêtes je décolle sept étiquettes. Mon métier devient danseur mais mes pains restent dans le sac.
+texte voix        : Dans la salle des fêtes je décolle sept étiquettes. Mon métier devient danseur mais mes pains restent dans le sac.
+texte à l'écran   : DANSEUR BOULANGER 💃 (think)
+lieu / objet      : Rue · devanture · 🏷️ · cadres : insert, wide, guest, medium
+objet montré      : 🏷️ (dessiné)
+action / humeur   : reach · sad
+
+--- Scène 13 — 19 mots — 7,51 s — v_mxju72t39rps4_s12_a2.mp3
+narration affichée : Au théâtre je danse avec sept pains. Le rideau se bloque retenu par une baguette géante décorée de paillettes.
+texte voix        : Au théâtre je danse avec sept pains. Le rideau se bloque retenu par une baguette géante décorée de paillettes.
+texte à l'écran   : RIDEAU BLOQUÉ 🎭 (sad)
+lieu / objet      : Cinéma · aucun objet nommé · cadres : track, wide, medium
+objet montré      : 🎟 (dessiné)
+action / humeur   : dance · happy
+
+--- Scène 14 — 19 mots — 6,91 s — v_mxju72t39rps4_s13_a2.mp3
+narration affichée : À la piscine mon nouveau métier de maître-nageur sauve sept pains. Le bonnet flotte tout seul près du sifflet.
+texte voix        : À la piscine mon nouveau métier de maître-nageur sauve sept pains. Le bonnet flotte tout seul près du sifflet.
+texte à l'écran   : BONNET FLOTTANT 🏊 (neutral)
+lieu / objet      : Piscine · aucun objet nommé · cadres : medium, wide
+objet montré      : 🥽 (dessiné)
+action / humeur   : — · think
+
+--- Scène 15 — 19 mots — 7,49 s — v_mxju72t39rps4_s14_a2.mp3
+narration affichée : Dans le salon je deviens coiffeur. Sept pains remplacent les bigoudis et mon client sent la brioche au réveil.
+texte voix        : Dans le salon je deviens coiffeur. Sept pains remplacent les bigoudis et mon client sent la brioche au réveil.
+texte à l'écran   : COIFFURE BRIOCHÉE 🌀 (happy)
+lieu / objet      : Chambre · aucun objet nommé · cadres : track, wide, medium
+objet montré      : 🕯 (dessiné)
+action / humeur   : — · neutral
+
+--- Scène 16 — 21 mots — 7,94 s — v_mxju72t39rps4_s15_a2.mp3
+narration affichée : Au cinéma je récupère le métier de facteur. Mes sept pains entrent dans les boîtes aux lettres sans timbres ni enveloppes.
+texte voix        : Au cinéma je récupère le métier de facteur. Mes sept pains entrent dans les boîtes aux lettres sans timbres ni enveloppes.
+texte à l'écran   : COURRIER CHAUD 📬 (think)
+lieu / objet      : Cinéma · ✉️ · cadres : medium, wide, guest
+objet montré      : ✉️ (dessiné)
+action / humeur   : reach · angry
+
+--- Scène 17 — 20 mots — 7,27 s — v_mxju72t39rps4_s16_a2.mp3
+narration affichée : À la gare mes chaussures reviennent enfin. Les sept pains partent seuls dans le train des bagages avec une étiquette.
+texte voix        : À la gare mes chaussures reviennent enfin. Les sept pains partent seuls dans le train des bagages avec une étiquette.
+texte à l'écran   : TRAIN DES PAINS 🚂 (sad)
+lieu / objet      : Bus · 🏷️ · cadres : insert, wide, medium
+objet montré      : 🏷️ (dessiné)
+action / humeur   : reach · happy
+
+--- Scène 18 — 19 mots — 6,91 s — v_mxju72t39rps4_s17_a2.mp3
+narration affichée : Chez moi je garde le four mais lundi me reprend mes chaussures. Le réveil sonne déjà sous la porte.
+texte voix        : Chez moi je garde le four mais lundi me reprend mes chaussures. Le réveil sonne déjà sous la porte.
+texte à l'écran   : LUNDI RECOMMENCE 👞 (neutral)
+lieu / objet      : Rue · devanture · aucun objet nommé · cadres : medium, wide, guest
+objet montré      : 🔑 (dessiné)
+action / humeur   : — · sad

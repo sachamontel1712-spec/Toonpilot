@@ -317,3 +317,31 @@ Chaque rendu de contrôle dépose ses preuves dans `livrables/`, commité sur `m
 - Chaque fichier reste **sous 6 Mo** : une planche trop lourde se réduit (grille plus
   petite) plutôt que de sortir du dépôt. Jamais de `data/`, de clé ni de capture d'une
   vidéo d'exemple.
+
+## 15. Mouvement et variété visuelle
+
+Objectifs (pas des rigidités) : le héros bouge, la caméra change, les lieux se
+reconnaissent.
+
+- **Actions animées** (`web/js/sets.js`, `sceneAction`) : `run`, `walk`, `jump`,
+  `hide`, `fall`, `point`, `dance`, `reach`, `look`, `sit`, `sleep`, `cry`, `laugh`.
+  Les verbes viennent du texte de la scène. `walk` (marcher, avancer, traverser,
+  rentrer, arriver…) passe après les actions fortes mais avant le silence : un héros
+  qui n'a rien à jouer marche quand même.
+- **Déplacement** (`web/js/scene3d.js`) : le héros traverse le décor. Un plan moyen
+  va de x = 2,0 à −1,0 avec un trajet dans la profondeur (z −0,8 → 0,35) ; un plan
+  large va de 2,2 à −1,0 ; le suivi en marche va de −2,4 à 2,4. `actMove` allonge le
+  trajet de 70 % en course, 30 % en marche, et le raccourcit pour s'asseoir, dormir
+  ou danser.
+- **Cadres** : `close`, `face`, `medium`, `wide`, `track` (suivi en marche), `top`
+  (plongée), `aerial`, `city`, `crowd`, `walk`, `two`, `guest`, `insert`. Trois plans
+  ne se suivent jamais avec le même cadre : `shotHist` impose un autre cadre. Le
+  troisième plan d'une scène est un suivi en marche en intérieur, une plongée dehors.
+- **Tête ≤ 50 % de la largeur** : garde-fou mesuré à l'écran pour `close` et `face`
+  (il recule la caméra jusqu'à ce que le crâne tienne dans 48 % de la largeur).
+- **Lieux** : le texte choisit le décor parmi 29 (`SEAT_LABEL`), dont cinéma,
+  piscine, musée, mairie, palier, grenier, laverie, garage, école, parc, bus… Chaque
+  lieu a son mobilier propre, et un intérieur garde sa lumière la nuit (`isIndoorSet`).
+- **Second personnage** : un rôle nommé entre dans le champ en plan `guest`, `wide`,
+  `medium` ou `two`. Sans objet nommé, la scène montre l'objet du lieu (`objectForSet`) :
+  ticket au cinéma, lunettes à la piscine, clé sur le palier.

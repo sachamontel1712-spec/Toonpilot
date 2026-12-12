@@ -1,0 +1,76 @@
+RAPPORT — TEST6 : mouvement, cadres et lieux
+Date : 2026-12-12
+Sujet demandé : « Chaque lundi, les habitants de cette ville échangent leur métier »
+Vidéo : v_mxju72t39rps4 · style : roblox (blocs) · voix : fr-homme
+Héros choisi avec la voix : sexe « m » (video.heroSex, lu par le moteur 3D)
+statut : ready
+Titre écrit par l'IA : « Chaque lundi, je change de métier »
+Accroche : Chaque lundi, j’hérite du four du boulanger et je perds mes chaussures.
+
+1. DURÉE
+Cible 90 s, tolérance ±8 % = 83 à 97 s, carte de fin comprise (STYLE.md §13).
+Journal des essais :
+  - essai 1 · départ · 287 mots · voix 111.9 s · vidéo 78.6 s · écartée, version la plus proche gardée
+  - essai 2 · rallonge · 353 mots · voix 131.4 s · vidéo 95.5 s · gardée
+
+Durée réelle du MP4 : 95,47 s (95469 ms)
+Écart à la cible : 5,47 s (6,1 %)
+Dans la tolérance : OUI
+Le contrôle de durée attendait 95,5 s (formule : 0,65 s rognées par bout de scène, mesuré sur quatre rendus).
+Écart de l'estimation à la mesure réelle : 0,0 s.
+
+2. SCÈNES, LIEU, OBJET, ACTION, EXPRESSION
+Lieu lu dans le texte de la scène (sceneSet), objet lu dans le texte (sceneProp),
+action (sceneAction, ou « reach » quand un objet nommé n'a pas de verbe),
+humeur (mots de la scène, sinon rotation). Vérifié en appelant le moteur 3D sur huit
+instants de chaque scène.
+
+| scène | mots | MP3 (s) | lieu choisi | objet nommé | dessiné | action | humeur | cadres vus |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 18 | 6,94 | Boulangerie | 🥄 (emoji de scène) | oui | — | happy | medium wide guest |
+| 2 | 20 | 7,39 | Rue | 🔑 (emoji de scène) | oui | — | think | medium wide |
+| 3 | 18 | 7,25 | Rue · devanture | 🔑 (emoji de scène) | oui | — | neutral | track wide medium top |
+| 4 | 20 | 6,91 | Bus | 🎩 | oui | reach | angry | insert wide top medium |
+| 5 | 20 | 7,58 | Parc | ⚽ (emoji de scène) | oui | — | happy | track wide guest |
+| 6 | 19 | 6,94 | Rue | ✉️ | oui | reach | sad | insert wide guest |
+| 7 | 21 | 7,03 | Restaurant | 🥄 (emoji de scène) | oui | hide | think | track wide medium |
+| 8 | 21 | 7,75 | Mairie | 📜 (emoji de scène) | oui | — | think | medium wide track |
+| 9 | 20 | 7,08 | Garage | 🔧 (emoji de scène) | oui | — | angry | track wide medium |
+| 10 | 20 | 7,61 | Couloir | ✉ (emoji de scène) | oui | walk | angry | medium wide guest track |
+| 11 | 19 | 7,87 | Rue · devanture | 🏷️ | oui | reach | happy | insert wide guest top |
+| 12 | 20 | 6,98 | Rue · devanture | 🏷️ | oui | reach | sad | insert wide guest medium |
+| 13 | 19 | 7,51 | Cinéma | 🎟 (emoji de scène) | oui | dance | happy | track wide medium |
+| 14 | 19 | 6,91 | Piscine | 🥽 (emoji de scène) | oui | — | think | medium wide |
+| 15 | 19 | 7,49 | Chambre | 🕯 (emoji de scène) | oui | — | neutral | track wide medium |
+| 16 | 21 | 7,94 | Cinéma | ✉️ | oui | reach | angry | medium wide guest |
+| 17 | 20 | 7,27 | Bus | 🏷️ | oui | reach | happy | insert wide medium |
+| 18 | 19 | 6,91 | Rue · devanture | 🔑 (emoji de scène) | oui | — | sad | medium wide guest |
+| total | 353 | 131,38 | 18 scènes | | 18/6 | | 5 humeurs | |
+
+Durée totale des MP3 : 131,38 s pour 353 mots (2,69 mots/s).
+Mots par scène : 19,6 (cible 14 à 20).
+Durée de la vidéo : 95,47 s, carte de fin à 93,87 s.
+Décors différents : 12 — Boulangerie, Rue, Rue · devanture, Bus, Parc, Restaurant, Mairie, Garage, Couloir, Cinéma, Piscine, Chambre.
+Même décor d'affilée au maximum : 2 scène(s).
+Objets nommés : 6 scène(s) · objet réellement dessiné : 18 scène(s).
+Scènes avec une action tirée du texte : 9/18 · actions : reach, hide, walk, dance.
+Humeurs du héros : 5 différentes — happy, think, neutral, angry, sad.
+Cadres différents vus : 6 — medium, wide, guest, track, top, insert.
+Même cadre d'affilée au maximum : 2 plan(s) (règle : jamais 3).
+Plans au total : 57 sur 18 scènes.
+
+3. FICHIERS
+Vidéo : data/media/v_mxju72t39rps4.mp4 — 91.5 Mo
+Silences : livrables/silences_test6.txt
+Énergie audio : livrables/audio_test6.txt
+Script : livrables/script_test6.txt
+Planche : livrables/planche_test6.png (18 images, S1 à S18)
+Images plein cadre : livrables/still_test6_debut.png, still_test6_25.png, still_test6_60.png, still_test6_fin.png
+Version légère : livrables/test6_leger.mp4
+
+4. SILENCES ET ÉNERGIE SUR LA PISTE DU MP4
+(-40 dB, ≥ 0,15 s) : 1 silence(s), 1,01 s au total
+(-35 dB, ≥ 0,25 s) : 1 silence(s), 1,01 s au total
+Énergie toutes les 0,5 s : minimum -180 dB, moyenne -14.9 dB,
+maximum -9.5 dB · 1 fenêtre(s) sous -40 dB · 0 fenêtre(s) au-dessus de -1 dB.
+

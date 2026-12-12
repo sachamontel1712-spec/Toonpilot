@@ -9,7 +9,7 @@
  */
 
 import * as THREE from "../vendor/three.module.js";
-import { sceneSet, sceneAction, sceneGuest, sceneProp } from "./sets.js";
+import { sceneSet, sceneAction, sceneGuest, sceneProp, isIndoorSet, objectForSet } from "./sets.js";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
@@ -762,6 +762,27 @@ function applyAction(c, act, t, q = 0) {
     c.armR.rotation.x = -1.4;
     c.legL.rotation.x = -0.45;
     c.legR.rotation.x = 0.4;
+  } else if (act === "walk") {
+    // marche décidée : grandes enjambées, bras qui balancent, buste droit
+    const r = Math.sin(t * 5.2);
+    c.legL.rotation.x = r * 0.62;
+    c.legR.rotation.x = -r * 0.62;
+    c.armL.rotation.x = -r * 0.52;
+    c.armR.rotation.x = r * 0.52;
+    c.body.rotation.x = 0.07;
+    c.head.rotation.y += r * 0.05;
+  } else if (act === "jump") {
+    // saut : les pieds quittent le sol, les bras montent, le buste se replie
+    const hop = Math.abs(Math.sin(t * 3.4));
+    c.root.position.y = hop * 0.55;
+    c.legL.rotation.x = -0.5 + hop * 0.35;
+    c.legR.rotation.x = -0.5 + hop * 0.35;
+    c.armL.rotation.x = -1.5 * hop;
+    c.armR.rotation.x = -1.5 * hop;
+    c.armL.rotation.z = 0.25 * hop;
+    c.armR.rotation.z = -0.25 * hop;
+    c.body.rotation.x = -0.08 + hop * 0.12;
+    c.head.rotation.x = -0.06;
   }
 
   // Une robe ne suit pas une jambe qui part à 70° : courir, s'asseoir ou
@@ -1072,6 +1093,56 @@ function makeProp(emoji, pal) {
     g.add(box(0.36, 0.16, 0.16, MAT(0x3d3040), 0, 1.3, 0));
     for (const [x, y] of [[-0.5, 0.14], [0.5, 0.14], [-0.5, 1.1], [0.5, 1.1]]) g.add(box(0.14, 0.14, 0.56, MAT(0xd9c07a), x, y, 0));
     g.add(box(1.02, 0.1, 0.06, MAT(0xd9c07a), 0, 0.64, 0.28));
+  } else if (e.includes("🎟")) {
+    // ticket de cinéma : carton rouge déchiré, lignes claires
+    g.add(box(1.3, 0.72, 0.06, MAT(0xd63a52), 0, 0, 0));
+    g.add(box(1.0, 0.1, 0.07, MAT(0xf6f2e4), -0.05, 0.18, 0));
+    g.add(box(0.7, 0.1, 0.07, MAT(0xf6f2e4), -0.2, 0.0, 0));
+    g.add(box(0.5, 0.1, 0.07, MAT(0xf6f2e4), -0.3, -0.18, 0));
+    g.add(box(0.06, 0.8, 0.08, MAT(0xf6f2e4), 0.5, 0, 0));
+    g.position.y = 1.05;
+  } else if (e.includes("🥽")) {
+    // lunettes de piscine : deux verres, un pont et la sangle
+    for (const s of [-1, 1]) {
+      const lens = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.07, 8, 18), MAT(0x2f9ad6));
+      lens.position.set(s * 0.29, 0, 0);
+      g.add(lens);
+      const gl = new THREE.Mesh(new THREE.CircleGeometry(0.2, 16), glass);
+      gl.position.set(s * 0.29, 0, 0.01);
+      g.add(gl);
+    }
+    g.add(box(0.12, 0.1, 0.1, MAT(0x2f9ad6), 0, 0, 0));
+    g.add(box(0.9, 0.1, 0.06, MAT(0xe0457b), -0.7, 0, -0.2));
+    g.position.y = 1.15;
+  } else if (e.includes("🖼")) {
+    // tableau encadré : cadre doré et toile colorée
+    g.add(box(1.5, 1.2, 0.1, MAT(0xc9a44a), 0, 0, 0));
+    g.add(box(1.24, 0.94, 0.06, MAT(0x3f6fb2), 0, 0, 0.07));
+    g.add(box(0.5, 0.34, 0.03, MAT(0xf2c531), -0.2, -0.16, 0.11));
+    g.add(box(0.2, 0.5, 0.03, MAT(0x3f9e6a), 0.3, 0.06, 0.11));
+    g.position.y = 1.35;
+  } else if (e.includes("📜")) {
+    // parchemin : rouleau de papier et son sceau
+    const scroll = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.5, 16), MAT(0xf3e7c8));
+    scroll.rotation.z = Math.PI / 2;
+    g.add(scroll);
+    for (const s of [-1, 1]) {
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.14, 16), MAT(0xc9a06a));
+      cap.rotation.z = Math.PI / 2;
+      cap.position.x = s * 0.76;
+      g.add(cap);
+    }
+    g.add(box(0.34, 0.34, 0.1, MAT(0xb02a3a), 0, 0, 0.24));
+    g.position.y = 1.1;
+  } else if (e.includes("🔧")) {
+    // clé plate : manche et tête ouverte
+    g.add(box(1.0, 0.13, 0.13, MAT(0xc9ced6), 0, 0, 0));
+    for (const s of [-1, 1]) {
+      const head = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.09, 8, 16), MAT(0xc9ced6));
+      head.position.x = s * 0.56;
+      g.add(head);
+    }
+    g.position.y = 1.05;
   } else {
     g.add(box(0.7, 0.7, 0.7, accent, 0, 0.55, 0));
     g.add(box(0.78, 0.1, 0.78, metal, 0, 0.9, 0));
@@ -2245,6 +2316,358 @@ function buildGym(pal) {
   return g;
 }
 
+/** Cinéma : salle sombre, écran lumineux, fauteuils rouges, machine à pop-corn. */
+function buildCinema(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(0x2e2638);
+  g.add(box(18, 0.3, 22, MAT(0x3a2230), 0, -0.15, -2));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 12, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 12, wall, 6.2, 4.5, -1.7));
+  // écran : grand, clair, c'est la source de lumière de la salle
+  g.add(box(9.4, 5.6, 0.12, MAT(0x141018), 0, 4.6, -6.06));
+  g.add(box(8.8, 5.0, 0.06, new THREE.MeshBasicMaterial({ color: 0xdfe9ff }), 0, 4.6, -5.98));
+  g.add(box(7.0, 0.3, 0.04, MAT(0x9fc0e8), -0.4, 5.6, -5.94));
+  // fauteuils en rangs, sur les côtés : l'allée du milieu reste libre
+  for (let r = 0; r < 3; r++) {
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const x = s * (2.4 + i * 1.15);
+        const z = -3.5 + r * 1.8;
+        g.add(box(1.0, 0.9, 0.9, MAT(0xb02a3a), x, 0.55, z));
+        g.add(box(0.92, 1.3, 0.22, MAT(0x8d1f2c), x, 1.0, z - 0.36));
+        g.add(box(1.0, 0.22, 0.18, MAT(0x8d1f2c), x, 0.76, z + 0.5));
+      }
+    }
+  }
+  g.add(box(1.9, 0.06, 12, MAT(0x241a26), 0, 0.02, -2.6));
+  // machine à pop-corn et présentoir
+  g.add(box(1.5, 1.6, 1.1, MAT(0xd63a32), -4.8, 0.8, 1.6));
+  g.add(box(1.6, 0.2, 1.2, MAT(0xf2c531), -4.8, 1.65, 1.6));
+  g.add(box(1.0, 0.5, 0.8, MAT(0xfff2c4), -4.8, 1.95, 1.6));
+  // affiches au mur de droite
+  const POSTERS = [0xe05a4a, 0x3f8fd6, 0xf0b429];
+  for (let i = 0; i < 3; i++) {
+    g.add(box(0.06, 2.4, 1.7, MAT(POSTERS[i]), 5.94, 4.4, -4.4 + i * 2.6));
+    g.add(box(0.04, 2.0, 1.3, MAT(0xf6f2e4), 5.98, 4.4, -4.4 + i * 2.6));
+  }
+  // cabine de projection au fond
+  g.add(box(0.8, 0.8, 1.0, MAT(0x24202c), 0, 7.9, 1.4));
+  const screenLight = new THREE.PointLight(0xcfe0ff, 70, 24, 2);
+  screenLight.position.set(0, 5.4, -2.6);
+  g.add(screenLight);
+  const warm = new THREE.PointLight(0xffd9a0, 48, 18, 2);
+  warm.position.set(0, 6.8, 2.4);
+  g.add(warm);
+  return g;
+}
+
+/** Piscine : bassin bleu, lignes de nage, casiers et plongeoir. */
+function buildPool(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(0xbfe9f2);
+  g.add(box(18, 0.3, 18, MAT(0xe9f6f8), 0, -0.15, 0));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  for (let i = 0; i < 9; i++) g.add(box(18, 0.02, 0.05, MAT(0x8fc9d4), 0, 0.02, -6 + i * 1.5));
+  // bassin : rebord clair, eau bleue, lignes de nage
+  g.add(box(10.4, 0.5, 5.2, MAT(0xf2f8fa), 0, 0.1, -4.0));
+  g.add(box(9.4, 0.3, 4.2, MAT(0x2f9ad6), 0, 0.34, -4.0));
+  for (let i = 0; i < 3; i++) g.add(box(9.2, 0.06, 0.06, MAT(0xf2f8fa), 0, 0.5, -5.0 + i * 1.0));
+  for (let i = 0; i < 6; i++) {
+    const wave = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 8), MAT(0xcdeeff));
+    wave.position.set(-3 + i * 1.2, 0.55, -4.2 + (i % 2) * 0.6);
+    wave.scale.y = 0.4;
+    g.add(wave);
+  }
+  // échelle, plongeoir et bouée
+  for (const s of [-1.6, -1.2]) g.add(box(0.1, 1.2, 0.1, MAT(0xd8dde8), s, 0.7, -1.7));
+  g.add(box(1.3, 0.14, 0.9, MAT(0xf2f8fa), 3.7, 0.8, -1.6));
+  g.add(box(0.3, 0.6, 0.3, MAT(0xa9bcc4), 3.7, 0.4, -1.6));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.13, 10, 20), MAT(0xe0457b));
+  ring.position.set(4.6, 1.2, -5.9);
+  g.add(ring);
+  // casiers et banc
+  for (let i = 0; i < 3; i++) g.add(box(1.0, 2.0, 0.7, MAT(0x3f8fd6), -4.6 + i * 1.15, 1.0, 2.2));
+  g.add(box(3.4, 0.14, 0.7, MAT(0xc9a06a), -3.5, 0.7, 1.1));
+  for (const x of [-4.9, -2.1]) g.add(box(0.12, 0.7, 0.6, MAT(0x8a8a92), x, 0.35, 1.1));
+  g.add(box(2.6, 0.8, 0.08, MAT(0x2f9ad6), 0, 5.8, -5.94));
+  g.add(box(2.2, 0.42, 0.06, MAT(0xf2f8fa), 0, 5.8, -5.88));
+  const l = new THREE.PointLight(0xdff4ff, 72, 22, 2);
+  l.position.set(0, 7.4, 1.0);
+  g.add(l);
+  return g;
+}
+
+/** Musée : parquet, colonnes, tableaux dorés, statue et cordon rouge. */
+function buildMuseum(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(0xe8dfd0);
+  g.add(box(18, 0.3, 20, MAT(0xc9b78a), 0, -0.15, -1));
+  for (let i = 0; i < 8; i++) g.add(box(18, 0.02, 0.06, MAT(0xa99668), 0, 0.02, -6 + i * 1.6));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  for (const x of [-4.6, 4.6]) {
+    for (const z of [-4.6, -1.0]) {
+      g.add(box(0.8, 7.6, 0.8, MAT(0xf6f1e2), x, 3.8, z));
+      g.add(box(1.1, 0.3, 1.1, MAT(0xded4be), x, 7.7, z));
+    }
+  }
+  // tableaux dorés au mur du fond
+  const ART = [0x3f6fb2, 0xc9553a, 0x3f9e6a, 0xd9a03a];
+  for (let i = 0; i < 4; i++) {
+    const x = -4.5 + i * 3.0;
+    g.add(box(2.4, 2.0, 0.12, MAT(0xc9a44a), x, 4.8, -5.98));
+    g.add(box(2.06, 1.66, 0.06, MAT(ART[i]), x, 4.8, -5.9));
+    g.add(box(1.0, 0.6, 0.05, MAT(0xf6f2e4), x + 0.2, 4.5, -5.84));
+  }
+  // statue sur socle, protégée par un cordon
+  g.add(box(1.7, 1.2, 1.7, MAT(0xe4dccb), 2.9, 0.6, -3.4));
+  g.add(box(1.7, 0.2, 1.7, MAT(0xc9bfa6), 2.9, 1.3, -3.4));
+  g.add(box(0.7, 1.5, 0.6, MAT(0xf2eee2), 2.9, 2.1, -3.4));
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 14), MAT(0xf2eee2));
+  head.position.set(2.9, 3.1, -3.4);
+  g.add(head);
+  for (const x of [-0.1, 2.9]) g.add(box(0.1, 0.9, 0.1, MAT(0xc9a44a), x, 0.45, -2.2));
+  g.add(box(3.1, 0.05, 0.05, MAT(0xb02a3a), 1.4, 0.9, -2.2));
+  // vitrine et banc
+  const glass = new THREE.MeshPhongMaterial({ color: 0x9fc6ff, transparent: true, opacity: 0.32 });
+  g.add(box(2.2, 2.6, 0.9, glass, -3.0, 1.3, -5.0));
+  g.add(box(2.3, 0.2, 1.0, MAT(0x8a5a34), -3.0, 2.6, -5.0));
+  g.add(box(0.4, 0.6, 0.4, MAT(0xd9a03a), -3.0, 0.9, -5.0));
+  g.add(box(3.2, 0.16, 0.8, MAT(0x8a5a34), -3.4, 0.95, 1.4));
+  for (const x of [-4.8, -2.0]) g.add(box(0.14, 0.95, 0.7, MAT(0x6b4526), x, 0.47, 1.4));
+  const l = new THREE.PointLight(0xfff2d8, 74, 24, 2);
+  l.position.set(0, 7.6, 1.2);
+  g.add(l);
+  return g;
+}
+
+/** Mairie : dalles claires, grand bureau, drapeaux et plaque dorée. */
+function buildTownhall(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(0xe6ddc9);
+  g.add(box(18, 0.3, 18, MAT(0xd9d2c0), 0, -0.15, 0));
+  for (let i = 0; i < 6; i++) g.add(box(18, 0.02, 0.05, MAT(0xb8b0a0), 0, 0.02, -5 + i * 2));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  // colonnes et fronton
+  for (const x of [-5.0, -1.7, 1.7, 5.0]) g.add(box(0.7, 7.4, 0.7, MAT(0xf6f1e2), x, 3.7, -5.5));
+  g.add(box(12, 0.5, 0.9, MAT(0xe4dccb), 0, 7.5, -5.5));
+  // portrait officiel et plaque dorée
+  g.add(box(2.0, 2.4, 0.12, MAT(0xc9a44a), 0, 4.9, -5.94));
+  g.add(box(1.7, 2.1, 0.06, MAT(0x4a5a7a), 0, 4.9, -5.86));
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 12), MAT(0xe2b487));
+  face.position.set(0, 5.1, -5.78);
+  g.add(face);
+  g.add(box(0.9, 0.5, 0.05, MAT(0x2a2a3a), 0, 4.5, -5.78));
+  g.add(box(3.2, 0.6, 0.1, MAT(0xd9c07a), 0, 2.6, -5.92));
+  // grand bureau + fauteuil + dossiers
+  g.add(box(4.2, 0.2, 1.8, MAT(0x7d532e), 0, 1.15, -1.2));
+  for (const x of [-1.8, 1.8]) g.add(box(0.3, 1.15, 1.6, MAT(0x5e3d22), x, 0.57, -1.2));
+  g.add(box(0.9, 0.5, 0.9, MAT(0x2f4f8f), -0.2, 1.5, -1.4));
+  for (let i = 0; i < 3; i++) g.add(box(0.7, 0.1, 0.5, MAT([0xf6f2e4, 0xe8d8b0, 0xd9c07a][i]), 0.8 + i * 0.4, 1.3, -1.0));
+  // drapeaux
+  for (const s of [-1, 1]) {
+    g.add(box(0.1, 5.4, 0.1, MAT(0xc9a44a), s * 4.0, 2.7, -4.4));
+    for (let k = 0; k < 3; k++) g.add(box(0.05 * s, 1.4, 1.5, MAT([0x2f4f8f, 0xf6f2e4, 0xc93a32][k]), s * 4.1, 4.5 - k * 1.45, -4.4));
+  }
+  // bancs pour les administrés
+  for (const x of [-4.4, 4.4]) {
+    g.add(box(2.6, 0.16, 0.8, MAT(0x8a5a34), x, 0.85, 1.6));
+    g.add(box(2.6, 0.7, 0.12, MAT(0x8a5a34), x, 1.25, 1.95));
+  }
+  const l = new THREE.PointLight(0xfff2d8, 80, 24, 2);
+  l.position.set(0, 7.4, 1.4);
+  g.add(l);
+  return g;
+}
+
+/** Palier d'immeuble : escalier, portes, boîtes aux lettres et fenêtre. */
+function buildLanding(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(0xe4e0d4);
+  const stair = MAT(0x9a8a72);
+  g.add(box(18, 0.3, 18, MAT(0x6b6156), 0, -0.15, 0));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  // escalier qui descend à droite, avec rampe
+  for (let i = 0; i < 7; i++) {
+    g.add(box(2.6, 0.3 + i * 0.3, 0.9, stair, 4.2, (0.3 + i * 0.3) / 2, -4.4 + i * 0.9));
+  }
+  for (let i = 0; i < 4; i++) g.add(box(0.09, 1.0, 0.09, MAT(0x3c4250), 2.9, 1.2 + i * 0.3, -4.4 + i * 1.5));
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 5.2, 10), MAT(0x3c4250));
+  rail.rotation.x = Math.PI / 2 - 0.32;
+  rail.position.set(2.9, 2.2, -1.8);
+  g.add(rail);
+  // portes des voisins
+  for (const x of [-3.6, -1.4]) {
+    g.add(box(1.8, 3.6, 0.2, MAT(0x3d2b22), x, 1.8, -6.0));
+    g.add(box(1.55, 3.35, 0.12, MAT(0x4a3527), x, 1.75, -5.94));
+    g.add(box(0.14, 0.14, 0.14, MAT(0xd9c07a), x + 0.6, 1.7, -5.86));
+    g.add(box(0.5, 0.2, 0.06, MAT(0xd9c07a), x, 2.9, -5.86));
+  }
+  // boîtes aux lettres
+  for (let i = 0; i < 6; i++) {
+    g.add(box(0.46, 0.4, 0.28, MAT(0x2f6fb2), 3.6, 1.1 + (i % 3) * 0.46, -5.9 + Math.floor(i / 3) * 0.62));
+    g.add(box(0.3, 0.05, 0.03, MAT(0x1f4d7e), 3.6, 1.24 + (i % 3) * 0.46, -5.76 + Math.floor(i / 3) * 0.62));
+  }
+  // fenêtre, applique et plante
+  g.add(box(2.8, 2.4, 0.08, MAT(0xf2f0e6), 0.2, 4.8, -5.96));
+  g.add(box(2.6, 2.2, 0.16, MAT(0x8fc9ec), 0.2, 4.8, -5.9));
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffe2b0 }));
+  glow.position.set(0, 7.6, 1.2);
+  g.add(glow);
+  g.add(box(0.7, 0.6, 0.7, MAT(0xc4633a), 5.0, 0.3, 1.6));
+  for (let k = 0; k < 5; k++) {
+    const leaf = box(0.12, 1.1, 0.12, MAT(0x2f9e3f), 5.0 + (k - 2) * 0.13, 1.0 + (k % 2) * 0.2, 1.6);
+    leaf.rotation.z = (k - 2) * 0.22;
+    g.add(leaf);
+  }
+  const l = new THREE.PointLight(0xfff2d8, 60, 18, 2);
+  l.position.set(0, 6.6, 1.4);
+  g.add(l);
+  return g;
+}
+
+/** Grenier : poutres, cartons, vieux meubles, lucarne et ampoule nue. */
+function buildAttic(pal) {
+  const g = new THREE.Group();
+  const wood = MAT(0x8a6a44);
+  const beam = MAT(0x6b4a2c);
+  g.add(box(18, 0.3, 18, MAT(0xa98455), 0, -0.15, 0));
+  for (let i = 0; i < 9; i++) g.add(box(18, 0.02, 0.05, MAT(0x8a6a44), 0, 0.02, -6 + i * 1.5));
+  g.add(box(18, 9, 0.4, wood, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wood, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wood, 6.2, 4.5, -1.7));
+  // poutres du toit
+  for (let i = 0; i < 4; i++) {
+    g.add(box(18, 0.42, 0.36, beam, 0, 8.0, -5.4 + i * 2.4));
+    g.add(box(0.34, 3.2, 0.34, beam, -5.4 + i * 3.6, 6.8, -6.0));
+  }
+  // lucarne ronde et lumière du jour
+  const win = new THREE.Mesh(new THREE.CircleGeometry(0.9, 24), MAT(0x9fd6ef));
+  win.position.set(0.4, 5.6, -5.97);
+  g.add(win);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.12, 8, 28), beam);
+  ring.position.set(0.4, 5.6, -5.94);
+  g.add(ring);
+  // cartons empilés et malles
+  for (const [x, y, z, s] of [[-3.8, 0.4, -3.2, 1], [-3.5, 1.1, -3.4, 0.85], [-4.2, 0.5, -1.4, 1.1], [3.9, 0.45, -3.8, 1], [4.2, 1.15, -3.6, 0.9]]) {
+    g.add(box(1.2 * s, 0.8 * s, 1.0 * s, MAT(0xc9a06a), x, y, z));
+    g.add(box(1.24 * s, 0.1, 0.16, MAT(0xf6f2e4), x, y + 0.2 * s, z + 0.52 * s));
+    g.add(box(1.1 * s, 0.06, 0.14, MAT(0xf6f2e4), x, y, z + 0.52 * s));
+  }
+  // vieux fauteuil et lampe à huile
+  g.add(box(1.5, 0.5, 1.5, MAT(0x7a4a52), 2.6, 0.5, 2.0));
+  g.add(box(1.5, 1.1, 0.3, MAT(0x6a3f46), 2.6, 1.1, 2.6));
+  g.add(box(0.3, 0.9, 1.4, MAT(0x7a4a52), 1.8, 0.9, 2.0));
+  g.add(box(0.5, 0.7, 0.5, MAT(0x8a8a92), -1.4, 2.4, -5.7));
+  // ampoule nue au bout de son fil
+  g.add(box(0.05, 1.8, 0.05, MAT(0x241d2c), 0, 7.6, 1.2));
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffe6b0 }));
+  bulb.position.set(0, 6.7, 1.2);
+  g.add(bulb);
+  const l = new THREE.PointLight(0xffe0b0, 54, 16, 2);
+  l.position.set(0, 6.5, 1.0);
+  g.add(l);
+  return g;
+}
+
+/** Laverie : machines à hublot, paniers de linge et banc d'attente. */
+function buildLaundry(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(0xdfe9ea);
+  g.add(box(18, 0.3, 18, MAT(0xe9eef0), 0, -0.15, 0));
+  for (let i = 0; i < 9; i++) g.add(box(18, 0.02, 0.05, MAT(0xbfd0d4), 0, 0.02, -6 + i * 1.5));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  // rangée de machines à hublot
+  for (let i = 0; i < 3; i++) {
+    const x = -4.2 + i * 2.4;
+    g.add(box(1.7, 2.2, 1.4, MAT(0xf6f8f8), x, 1.1, -5.2));
+    g.add(box(1.8, 0.16, 1.5, MAT(0xc9d2d4), x, 2.24, -5.2));
+    g.add(box(1.0, 1.0, 0.1, MAT(0x3c4250), x, 1.2, -4.48));
+    const door = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.09, 8, 20), MAT(0x8a929c));
+    door.position.set(x, 1.2, -4.42);
+    g.add(door);
+    const glass = new THREE.Mesh(new THREE.CircleGeometry(0.36, 20), new THREE.MeshPhongMaterial({ color: 0x9fc6ff, transparent: true, opacity: 0.4 }));
+    glass.position.set(x, 1.2, -4.4);
+    g.add(glass);
+    g.add(box(0.9, 0.28, 0.1, MAT(0x2f9ad6), x, 2.0, -4.46));
+  }
+  for (let i = 0; i < 2; i++) {
+    const x = 1.6 + i * 2.2;
+    g.add(box(1.7, 2.2, 1.4, MAT(0xf6f8f8), x, 1.1, -5.2));
+    g.add(box(1.0, 1.0, 0.1, MAT(0x3c4250), x, 1.2, -4.48));
+    const door = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.09, 8, 20), MAT(0x8a929c));
+    door.position.set(x, 1.2, -4.42);
+    g.add(door);
+    g.add(box(0.9, 0.28, 0.1, MAT(0xe0457b), x, 2.0, -4.46));
+  }
+  // panier de linge et étagère à lessive
+  g.add(box(1.3, 0.7, 0.9, MAT(0x2f9ad6), -2.6, 0.35, -2.4));
+  g.add(box(1.2, 0.2, 0.8, MAT(0xe0457b), -2.6, 0.72, -2.4));
+  g.add(box(2.4, 0.08, 0.5, MAT(0xf6f8f8), 3.4, 3.0, -5.9));
+  for (let i = 0; i < 4; i++) g.add(box(0.34, 0.7, 0.34, MAT([0x3ddc84, 0xf2c531, 0xe0457b, 0x4da3ff][i]), 2.6 + i * 0.5, 3.4, -5.9));
+  // banc d'attente
+  g.add(box(3.4, 0.16, 0.7, MAT(0xc9a06a), -3.4, 0.85, 1.8));
+  for (const x of [-4.9, -1.9]) g.add(box(0.14, 0.85, 0.6, MAT(0x8a8a92), x, 0.42, 1.8));
+  g.add(box(2.2, 0.8, 0.08, MAT(0x2f9ad6), 0, 5.8, -5.94));
+  g.add(box(1.8, 0.42, 0.06, MAT(0xf6f8f8), 0, 5.8, -5.88));
+  const l = new THREE.PointLight(0xf2fbff, 78, 22, 2);
+  l.position.set(0, 7.2, 1.2);
+  g.add(l);
+  return g;
+}
+
+/** Garage : sol de béton, voiture sur cale, outils au mur, pneus. */
+function buildGarage(pal) {
+  const g = new THREE.Group();
+  const wall = MAT(0xbfc3bd);
+  g.add(box(18, 0.3, 20, MAT(0x8a8d88), 0, -0.15, -1));
+  g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
+  g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
+  g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  // porte relevée au fond : la lumière du jour entre
+  g.add(box(7.4, 5.0, 0.16, MAT(0xe8f4ff), 0, 3.2, -6.14));
+  for (let i = 0; i < 5; i++) g.add(box(7.4, 0.1, 0.2, MAT(0x8a8d88), 0, 1.0 + i * 1.0, -6.06));
+  // voiture sur cale, à droite
+  const car = vehicleMesh("sedan", 0x3f6fb2);
+  car.g.position.set(3.4, 0, -2.2);
+  car.g.rotation.y = -0.5;
+  g.add(car.g);
+  // mur d'outils
+  for (let i = 0; i < 6; i++) {
+    const x = -5.4 + i * 0.6;
+    g.add(box(0.1, 0.9, 0.1, MAT(0x3c4250), x, 3.4, -5.94));
+    g.add(box(0.28, 0.3, 0.12, MAT([0xc9ced6, 0xd9a03a, 0xc93a32][i % 3]), x, 3.4, -5.88));
+  }
+  g.add(box(3.8, 0.08, 0.5, MAT(0x6a6a78), -4.2, 2.6, -5.9));
+  // établi, étau et boîte à outils
+  g.add(box(3.4, 0.16, 1.0, MAT(0x8a5a34), -4.0, 1.1, -2.4));
+  for (const x of [-5.5, -2.6]) g.add(box(0.14, 1.1, 0.9, MAT(0x6b4526), x, 0.55, -2.4));
+  g.add(box(0.7, 0.4, 0.5, MAT(0xc93a32), -3.4, 1.35, -2.4));
+  g.add(box(0.4, 0.3, 0.4, MAT(0x3c4250), -4.7, 1.35, -2.4));
+  // pneus empilés et jerrican
+  for (let i = 0; i < 3; i++) {
+    const tire = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.17, 10, 18), MAT(0x1e1e24));
+    tire.rotation.x = Math.PI / 2;
+    tire.position.set(5.0, 0.2 + i * 0.36, 1.2);
+    g.add(tire);
+  }
+  g.add(box(0.5, 0.8, 0.35, MAT(0xc93a32), 5.4, 0.4, -0.6));
+  const l = new THREE.PointLight(0xfff4e0, 64, 20, 2);
+  l.position.set(0, 7.0, 1.0);
+  g.add(l);
+  return g;
+}
+
 /** La rue vue depuis une devanture : vitrine, auvent, enseigne et ville au fond. */
 function buildShopFront(pal, variant = 0, theme = {}) {
   return buildStreet(pal, variant, { ...theme, shopfront: true });
@@ -2677,6 +3100,14 @@ function buildWorld(pal, variant = 0, theme = {}) {
 }
 
 const SET_BUILDERS = {
+  cinema: buildCinema,
+  pool: buildPool,
+  museum: buildMuseum,
+  townhall: buildTownhall,
+  landing: buildLanding,
+  attic: buildAttic,
+  laundry: buildLaundry,
+  garage: buildGarage,
   shopfront: buildShopFront,
   bedroom: buildRoom,
   hallway: buildHallway,
@@ -2702,7 +3133,7 @@ const SET_BUILDERS = {
    Mise en scène
    ====================================================================== */
 
-const KIND_BY_MOOD = ["wide", "medium", "two", "close", "insert"];
+const KIND_BY_MOOD = ["wide", "medium", "two", "close", "track"];
 const CAM_MOVES = ["pushIn", "panRight", "pullOut", "panLeft", "drift", "pushIn"];
 
 /*
@@ -2782,7 +3213,7 @@ function planShot(scene, i, seed, total) {
 const PLAN_SECONDS = 2.1;
 // rythme mesuré sur les références : des plans de 1,2 à 3,3 s, jamais tous pareils
 const PLAN_TARGETS = [1.25, 1.7, 2.3, 3.3];
-const PLAN_KINDS = ["medium", "close", "insert", "wide", "close", "two"];
+const PLAN_KINDS = ["medium", "close", "wide", "track", "two", "insert"];
 
 function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId = "", placeId = "street") {
   const mood = scene.mood || "neutral";
@@ -2790,7 +3221,7 @@ function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId 
   // Une bague d'angles tourne d'une scène à l'autre, avec au moins un plan
   // large ou aérien par scène pour situer le lieu.
   if (setId === "world") {
-    const RING = ["walk", "wide", "crowd", "medium", "face", "top", "wide", "aerial"];
+    const RING = ["walk", "wide", "crowd", "medium", "face", "top", "track", "wide", "aerial"];
     let kind;
     if (hasGuest && count >= 2 && pi === Math.max(1, Math.floor(count / 2))) kind = "guest";
     else if (hasGuest && count === 1) kind = "two";
@@ -2813,13 +3244,17 @@ function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId 
     if (placeId === "aerial") kind = (pi + idx) % 2 ? "city" : "aerial";
     return { kind, cam: CAM_MOVES[(idx + pi * 3 + seed) % CAM_MOVES.length], shake: mood === "shock" ? 1 : 0, seed: seed + idx * 13 + pi * 29, index: pi, count };
   }
+  const INDOOR = isIndoorSet(setId);
   let kind;
   if (idx === 0 && pi === 0 && !hasGuest) kind = "close";
   // le personnage dont parle la scène a droit à son plan
   else if (hasGuest && count >= 2 && pi === Math.max(1, Math.floor(count / 2))) kind = "guest";
   else if (hasGuest && count === 1) kind = "two";
   // au moins un plan large par scène : on voit le lieu, comme dans les références
-  else if (pi === 1 && count >= 2 && setId !== "street" && setId !== "shopfront") kind = "wide";
+  else if (pi === 1 && count >= 2) kind = "wide";
+  // troisième plan : un suivi en marche dedans, une plongée dehors. Le héros
+  // traverse alors le décor au lieu de poser devant la caméra.
+  else if (count >= 3 && pi === 2) kind = INDOOR ? "track" : "top";
   // dehors : un plan très large de la ville, pour situer l'histoire dans un vrai quartier
   else if ((setId === "street" || setId === "shopfront") && count >= 3 && pi === count - 2) kind = "city";
   else if (mood === "shock") kind = pi % 2 ? "close" : "medium";
@@ -2830,15 +3265,14 @@ function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId 
   if (kind === "two" && pi === 0) kind = "wide";
   if (kind !== "guest" && kind !== "city" && idx === total - 1 && pi === count - 1) kind = "two";
   // un décor fermé ne se filme pas du ciel : couloir, cuisine, classe, bus…
-  const INDOOR = /^(bedroom|hallway|kitchen|classroom|bathroom|office|shop|bakery|restaurant|library|gym|hospital|elevator)$/;
-  if (INDOOR.test(setId || "") && OUTDOOR_ONLY.has(kind)) kind = pi % 2 ? "medium" : "close";
+  if (INDOOR && OUTDOOR_ONLY.has(kind)) kind = pi % 2 ? "medium" : "close";
   // la scène nomme un objet précis (le carnet, la plaque, le miroir…) : on le
   // montre au moins une fois, en plan serré sur lui, même si le plan tombait
   // sur un gros plan du personnage. Dans un décor fermé, un plan moyen montre
   // l'objet ET le héros sans entrer dans le mur.
   if (sceneProp(scene)) {
     const at = idx === 0 ? Math.min(1, count - 1) : 0;
-    if (pi === at) kind = INDOOR.test(setId || "") ? "medium" : "insert";
+    if (pi === at) kind = INDOOR ? "medium" : "insert";
   }
   return { kind, cam: CAM_MOVES[(idx + pi * 3 + seed) % CAM_MOVES.length], shake: mood === "shock" ? 1 : 0, seed: seed + idx * 13 + pi * 29, index: pi, count };
 }
@@ -3024,6 +3458,12 @@ export function createStage3D(W, H, style, video, timeline) {
   const rim = new THREE.PointLight(pal.accent, 7, 14, 2);
   rim.position.set(-3.2, 4.4, -5.4);
   scene.add(rim);
+  // lumière douce devant le héros : dans une salle sombre (cinéma, bus de nuit,
+  // couloir), il apparaissait en silhouette noire. Créée une fois, elle suit le
+  // personnage et ne force aucune recompilation de shader.
+  const heroLight = new THREE.PointLight(0xfff2e0, 14, 13, 2);
+  heroLight.position.set(0, 3.6, 4.4);
+  scene.add(heroLight);
   /* ---------------------------------------------------------------------
      Cycle jour/nuit : l'histoire commence en plein jour et se termine en
      nuit étoilée, guirlandes allumées. L'heure suit la progression du film.
@@ -3244,7 +3684,7 @@ export function createStage3D(W, H, style, video, timeline) {
   function applySet(id) {
     if (!id || id === currentSet) return;
     currentSet = id;
-    currentIndoor = /^(bedroom|hallway|kitchen|classroom|bathroom|office|shop|bakery|restaurant|library|gym|hospital|elevator)$/.test(id);
+    currentIndoor = isIndoorSet(id);
     for (const [key, group] of sets) group.visible = key === id;
     if (!sets.has(id)) {
       // la graine de la vidéo colore le décor : deux vidéos de rue ne se
@@ -3321,7 +3761,7 @@ export function createStage3D(W, H, style, video, timeline) {
   // une expression régulière sur des émojis compare des demi-octets UTF-16 et
   // acceptait n'importe quel émoji, d'où un cube gris pour l'imprimante ou
   // l'hôpital, qui n'ont pas de modèle.
-  const PROP_SET = new Set(["🚪", "🗝", "🔑", "🪑", "🛋", "🏠", "🏚", "🪞", "🪟", "🕯", "🔦", "🌙", "🚦", "📕", "✏", "📮", "🪧", "📷", "✉", "📱", "🎒", "💰", "🎁", "💻", "⚽", "🔪", "🍾", "☂", "🧦", "🪁", "🖍", "🏷", "🎩", "🧳", "🧾", "🖨", "🥄", "🏥", "🥾", "🧹", "🍲", "💡"]);
+  const PROP_SET = new Set(["🚪", "🗝", "🔑", "🪑", "🛋", "🏠", "🏚", "🪞", "🪟", "🕯", "🔦", "🌙", "🚦", "📕", "✏", "📮", "🪧", "📷", "✉", "📱", "🎒", "💰", "🎁", "💻", "⚽", "🔪", "🍾", "☂", "🧦", "🪁", "🖍", "🏷", "🎩", "🧳", "🧾", "🖨", "🥄", "🏥", "🥾", "🧹", "🍲", "💡", "🎟", "🥽", "🖼", "📜", "🔧"]);
   const hasPropModel = (emoji) => [...String(emoji || "").replace(/\uFE0F/g, "")].some((c) => PROP_SET.has(c));
   function setProp(emoji, visible, count = 1) {
     if (currentProp) {
@@ -3333,7 +3773,9 @@ export function createStage3D(W, H, style, video, timeline) {
     if (!g) {
       g = makeProp(emoji, pal);
       // reflet doré : un anneau au sol et une petite lumière chaude sur l'objet
-      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.05, 8, 28), MAT(0xffd23f, { emissive: 0x8a6a00 }));
+      // reflet doré discret : un grand anneau à l'échelle de l'objet devenait
+      // un tas de cordes jaunes autour du héros (surtout avec sept copies)
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 8, 28), MAT(0xffd23f, { emissive: 0x8a6a00 }));
       halo.rotation.x = Math.PI / 2;
       halo.position.y = 0.03;
       halo.name = "halo";
@@ -3354,7 +3796,9 @@ export function createStage3D(W, H, style, video, timeline) {
         const a = (k / n) * Math.PI * 2;
         c.position.set(Math.cos(a) * 1.7, 0, Math.sin(a) * 1.7);
         c.rotation.y = -a;
-        c.traverse((o) => { if (o.isLight) o.visible = false; });
+        // les copies n'ont ni lumière ni anneau doré : sept anneaux empilés
+        // faisaient un amas de cordes jaunes au sol
+        c.traverse((o) => { if (o.isLight || o.name === "halo") o.visible = false; });
         g.add(c);
         clones.push(c);
       }
@@ -3476,8 +3920,11 @@ export function createStage3D(W, H, style, video, timeline) {
     // Jamais trois plans du même cadre d'affilée : deux gros plans qui se
     // suivent se lisent comme une image figée.
     if (!endZone) {
+      // jamais trois plans du même cadre d'affilée : on prend le premier
+      // cadre différent dans la liste, en gardant un plan du second personnage
       if (shotHist[0] === planShotCur.kind && shotHist[1] === planShotCur.kind) {
-        planShotCur.kind = planShotCur.kind === "medium" ? "close" : "medium";
+        const ALT = ["wide", "medium", "track", "close", "two", "face", "top", "aerial", "guest"];
+        planShotCur.kind = ALT.find((k) => k !== planShotCur.kind && (k !== "guest" || !!role) && (k !== "aerial" || !isIndoorSet(setId))) || "medium";
       }
       shotHist.unshift(planShotCur.kind);
       if (shotHist.length > 2) shotHist.length = 2;
@@ -3514,9 +3961,9 @@ export function createStage3D(W, H, style, video, timeline) {
       fov = 58;
     } else if (planShotCur.kind === "wide") {
       // plan d'ensemble : le décor compte autant que le personnage
-      camPos = new THREE.Vector3(lerp(2.4, -0.8, ease(q)), 4.2, lerp(12.2, 11.2, ease(q)));
-      target = new THREE.Vector3(0, 1.5, 0);
-      fov = 60;
+      camPos = new THREE.Vector3(lerp(2.4, -0.8, ease(q)), 4.3, lerp(13.6, 12.4, ease(q)));
+      target = new THREE.Vector3(0, 1.55, 0);
+      fov = 62;
     } else if (planShotCur.kind === "guest") {
       // plan sur le second personnage : c'est lui que la scène raconte
       camPos = new THREE.Vector3(guestX * 0.4 + dir * 0.35, 2.6, lerp(7.7, 7.0, ease(q)));
@@ -3534,6 +3981,13 @@ export function createStage3D(W, H, style, video, timeline) {
       camPos = new THREE.Vector3(0.06, 2.98, lerp(10.8, 10.0, ease(q)));
       target = new THREE.Vector3(0, 2.28, 0.25);
       fov = 33;
+    } else if (planShotCur.kind === "track") {
+      // suivi en marche : la caméra marche à côté du héros, à hauteur
+      // d'épaule, et garde la même distance pendant qu'il traverse le lieu.
+      // La tête reste petite : le cadre couvre tout le corps et le décor.
+      camPos = new THREE.Vector3(0, 1.95, 7.4);
+      target = new THREE.Vector3(0, 1.72, 0);
+      fov = 50;
     } else if (planShotCur.kind === "walk") {
       // le héros marche vers la caméra : il vient à nous dans la rue
       camPos = new THREE.Vector3(0, 2.1, 6.1);
@@ -3604,7 +4058,8 @@ export function createStage3D(W, H, style, video, timeline) {
     // les cadres du monde (visage, marche, foule, plongée, aérien) ont leur
     // propre mouvement : un panoramique ne vient pas déplacer leur caméra
     const isWorldCam = planShotCur.kind === "face" || planShotCur.kind === "walk" ||
-      planShotCur.kind === "crowd" || planShotCur.kind === "top" || planShotCur.kind === "aerial";
+      planShotCur.kind === "crowd" || planShotCur.kind === "top" || planShotCur.kind === "aerial" ||
+      planShotCur.kind === "track";
     if (planShotCur.cam === "panLeft" && planShotCur.kind !== "close" && !isWorldCam) camPos.x = place.x + lerp(0.9, -0.9, ease(q));
     if (planShotCur.cam === "panRight" && planShotCur.kind !== "close" && !isWorldCam) camPos.x = place.x + lerp(-0.9, 0.9, ease(q));
     if (planShotCur.cam === "pullOut" && planShotCur.kind !== "close" && !isWorldCam) camPos.z = place.z + lerp(5.6, 7.2, ease(q));
@@ -3626,7 +4081,7 @@ export function createStage3D(W, H, style, video, timeline) {
 
     // quand le personnage secondaire nommé est à l'image, l'ami s'efface :
     // dans les plans larges ils occupaient la même place
-    const guestInShot = !!role && (planShotCur.kind === "guest" || planShotCur.kind === "wide");
+    const guestInShot = !!role && (planShotCur.kind === "guest" || planShotCur.kind === "wide" || planShotCur.kind === "medium" || isTwo);
     let x0 = 0;
     let x1 = 0;
     // z0 → z1 : le personnage ne se déplace plus seulement de gauche à droite,
@@ -3638,8 +4093,16 @@ export function createStage3D(W, H, style, video, timeline) {
       x1 = 0.14 * dir;
       z0 = z1 = 0.45;
     } else if (isTwo) {
-      x0 = 1.5 * dir;
-      x1 = 1.0 * dir;
+      // large : il traverse le cadre ; duo : il rejoint l'autre personnage
+      x0 = (planShotCur.kind === "wide" ? 2.2 : 1.5) * dir;
+      x1 = (planShotCur.kind === "wide" ? -1.0 : 1.0) * dir;
+      z0 = planShotCur.kind === "wide" ? -0.5 : 0.05;
+      z1 = planShotCur.kind === "wide" ? 0.2 : 0.05;
+    } else if (planShotCur.kind === "track") {
+      // suivi en marche : longue traversée du décor, la caméra le suit
+      x0 = -2.4 * dir;
+      x1 = 2.4 * dir;
+      z0 = z1 = 0.4;
     } else if (insert) {
       // le héros se tient à côté de l'objet, face à lui, dans le cadre portrait
       x0 = -1.2 * dir;
@@ -3680,10 +4143,12 @@ export function createStage3D(W, H, style, video, timeline) {
       x1 = 0.2 * dir;
       z0 = z1 = 2.4;
     } else {
-      // déplacement plus court : le personnage marche dans le cadre sans aller
-      // s'écraser contre le bord (c'était la cause des personnages coupés)
-      x0 = 1.15 * dir;
-      x1 = -0.25 * dir;
+      // plan moyen : il entre d'un côté et repart de l'autre, avec un vrai
+      // trajet dans la profondeur (il ne reste plus figé face à l'objectif)
+      x0 = 2.0 * dir;
+      x1 = -1.0 * dir;
+      z0 = -0.8;
+      z1 = 0.35;
     }
     if (api.poster) {
       // pose de couverture : les deux personnages côte à côte, sans déplacement,
@@ -3692,8 +4157,18 @@ export function createStage3D(W, H, style, video, timeline) {
       guestX = -1.3;
       z0 = z1 = 0.05;
     }
-    // certaines actions se jouent sur place : on réduit le déplacement
-    const actMove = act === "sit" || act === "sleep" ? 0.2 : act === "hide" ? 0.55 : act === "run" ? 1.1 : 1;
+    // certaines actions se jouent sur place (s'asseoir, dormir), d'autres
+    // allongent le trajet (courir, sauter, marcher) : le héros se déplace
+    // plus ou moins loin selon ce que raconte la scène
+    const actMove =
+      act === "sit" || act === "sleep" ? 0.2
+        : act === "hide" ? 0.6
+        : act === "fall" ? 0.35
+        : act === "dance" ? 0.45
+        : act === "run" ? 1.7
+        : act === "walk" ? 1.3
+        : act === "jump" ? 1.35
+        : 1;
     const heroX = endZone ? 0.1 : lerp(x0, x0 + (x1 - x0) * actMove, smooth);
     const heroZ = endZone ? 0.05 : lerp(z0, z1, smooth);
     // dérivée de la courbe : la vitesse réelle commande l'amplitude de la foulée
@@ -3708,8 +4183,17 @@ export function createStage3D(W, H, style, video, timeline) {
     const heroWX = heroX + place.x;
     const heroWZ = heroZ + place.z;
 
+    // suivi en marche : la caméra se replace à côté de lui à chaque image,
+    // même distance, même hauteur. Le décor défile, le sujet reste stable.
+    if (planShotCur.kind === "track" && !api.override) {
+      camPos.set(heroWX + 2.8 * dir, 1.95, heroWZ + 6.8);
+      target.set(heroWX, 1.72, heroWZ - 0.3);
+      camera.position.copy(camPos);
+      camera.lookAt(target);
+    }
+
     // la caméra accompagne le personnage : il ne sort jamais du cadre
-    if (!api.override && planShotCur.kind !== "close" && planShotCur.kind !== "guest" && planShotCur.kind !== "city" && !isWorldCam) {
+    if (!api.override && planShotCur.kind !== "close" && planShotCur.kind !== "guest" && planShotCur.kind !== "city" && planShotCur.kind !== "track" && !isWorldCam) {
       target.x += (heroX - target.x) * 0.42;
       camera.lookAt(target);
     }
@@ -3737,19 +4221,22 @@ export function createStage3D(W, H, style, video, timeline) {
     const lookX = planShotCur.kind === "guest" ? guestX : showPartner ? partnerX : insert ? 1.5 : 3.2;
     // ces trois cadres sont frontaux : s'il regardait ailleurs, la caméra ne
     // verrait que sa joue (le visage était tourné à 70° en gros plan)
-    const facingCam = planShotCur.kind === "face" || planShotCur.kind === "walk" || planShotCur.kind === "crowd";
+    // le gros plan est un plan de visage : il regarde la caméra, sinon on ne
+    // voyait que ses cheveux de profil
+    const facingCam = planShotCur.kind === "close" || planShotCur.kind === "face" || planShotCur.kind === "walk" || planShotCur.kind === "crowd";
+    // trois-quarts léger (≤ 35°) : le visage reste lisible sous les cheveux
     const yaw = endZone
       ? -0.35 + Math.sin(t * 0.6) * 0.06
       : facingCam
         ? 0.05 * dir
-        : clamp(Math.atan2(lookX - heroX, 2.9) * 2.0 + dir * 0.16, -0.85, 0.85);
+        : clamp(Math.atan2(lookX - heroX, 2.9) * 1.15 + dir * 0.12, -0.62, 0.62);
     // en plan « marche vers nous », il vient de face : pas de trois-quarts
-    const bodyYaw = facingCam ? 0.03 * dir : endZone ? -0.15 : clamp(yaw * 0.5, -0.5, 0.5);
+    const bodyYaw = facingCam ? 0.03 * dir : endZone ? -0.15 : clamp(yaw * 0.42, -0.3, 0.3);
     // Aucun plan ne laisse le héros immobile face caméra plus de 1,2 s : passé
     // ce délai il pivote en trois-quarts et repart, comme dans les références.
     const restless = !endZone && facingCam && planLocal > 1.2;
     const turnK = restless ? clamp((planLocal - 1.2) / 0.35) : 0;
-    hero.root.rotation.y = bodyYaw + turnK * 0.62 * dir;
+    hero.root.rotation.y = bodyYaw + turnK * (planShotCur.kind === "close" ? 0.22 : 0.62) * dir;
 
     // ---- animation des personnages
     const sched = cur ? wordSchedule(cur.narration, cur.dur) : [];
@@ -3783,7 +4270,7 @@ export function createStage3D(W, H, style, video, timeline) {
     // le second personnage nommé entre dans le champ : plan sur lui, ou plan large
     if (role) {
       const g = guestFor(role);
-      const showGuest = planShotCur.kind === "guest" || planShotCur.kind === "wide" || isTwo;
+      const showGuest = planShotCur.kind === "guest" || planShotCur.kind === "wide" || planShotCur.kind === "medium" || isTwo;
       for (const [id, cast] of guestCast) cast.root.visible = showGuest && id === role;
       if (showGuest) {
         // le second personnage se tourne VRAIMENT vers le héros, avance d'un
@@ -3937,7 +4424,10 @@ export function createStage3D(W, H, style, video, timeline) {
     }
 
     // ---- accessoire : l'objet nommé par la scène passe avant l'emoji générique
-    const propEmoji = endZone ? "" : sceneProp(cur) || cur?.emoji;
+    // un objet nommé ; sans objet nommé, l'objet du lieu suffit (ticket de
+    // cinéma, clé du palier…) : un emoji seul ne fait plus un cube gris
+    const namedPropNow = endZone ? "" : sceneProp(cur);
+    const propEmoji = namedPropNow || (!endZone && cur?.emoji ? objectForSet(setId) : "");
     // Un objet tenu dans la main se pose à hauteur de main, près du héros ; un
     // objet encombrant (valise, maison) reste au sol, à côté de lui.
     const HAND_PROP = /[🗝🔑✏🖍🏷🧦📱☂]/;
@@ -3946,14 +4436,16 @@ export function createStage3D(W, H, style, video, timeline) {
       setProp(propEmoji, true, copies);
       // à côté du héros, et 3 fois plus gros qu'avant : l'objet se lit d'un coup
       propHolder.position.set(1.2 + place.x, 0, -0.2 + place.z);
-      propHolder.scale.setScalar(1.9);
+      propHolder.scale.setScalar(1.55);
     } else if (!endZone && (planShotCur.kind === "medium" || planShotCur.kind === "wide" || planShotCur.kind === "two")) {
       setProp(propEmoji, true, copies);
       // l'objet nommé est TOUJOURS près du héros (ou dans sa main), jamais
       // relégué dans un coin du décor où personne ne le voit.
       const hand = HAND_PROP.test(propEmoji);
-      propHolder.position.set(heroX + 0.82 * dir + place.x, hand ? 0.66 : 0, heroZ + 0.3 + place.z);
-      propHolder.scale.setScalar((hand ? 1.28 : 1.85) + Math.sin(t * 1.7) * 0.02);
+      // un ticket ou des lunettes ne font pas la taille d'une valise
+      const tiny = ["🎟", "🥽", "📜", "🔑", "✏", "🖍", "🏷", "🧦"].some((e) => propEmoji.includes(e));
+      propHolder.position.set(heroX + 0.82 * dir + place.x, hand ? 0.66 : tiny ? 0.5 : 0, heroZ + 0.3 + place.z);
+      propHolder.scale.setScalar((tiny ? 0.66 : hand ? 1.02 : 1.75) + Math.sin(t * 1.7) * 0.02);
     } else {
       setProp(null, false);
     }
@@ -3983,7 +4475,9 @@ export function createStage3D(W, H, style, video, timeline) {
     // Les pièces ne tombent que si le script parle d'ARGENT. « paye », « prix »
     // ou « coûte » déclenchaient la pluie de pièces sur n'importe quelle scène.
     const coinCue = !endZone && /\b(euros?|argent|riche|riches|richesse)\b/.test(hay);
-    const partyCue = !endZone && /\b(fete|anniversaire|victoire|bravo|hourra|joie|applaudi|celebr|confetti|rit|rire|lance|crie|marche|ville)\b/.test(hay);
+    // fête seulement sur une vraie fête : « marche », « ville » ou « crie »
+    // faisaient pleuvoir des confettis sur presque toutes les scènes
+    const partyCue = !endZone && /\b(fete|anniversaire|victoire|bravo|hourra|joie|applaudi|celebr|confetti|mariage|parade|carnaval)\b/.test(hay);
     const sparkCue = !endZone && /\b(magie|magique|brille|brillant|etincel|tresor|or|dore|doree|plaque|miroir|diamant|ballon|trophee|coffre|registre)\b/.test(hay);
     for (let i = 0; i < fx.coins.length; i++) {
       const s = fx.coins[i];
@@ -4035,13 +4529,17 @@ export function createStage3D(W, H, style, video, timeline) {
       s.scale.setScalar(0.34 * (0.7 + ph * 0.8));
     }
 
+    // la lumière du héros le suit à chaque image, devant lui, un peu haute
+    heroLight.position.set(heroWX + 0.5 * dir, 3.5, heroWZ + 4.2);
+    heroLight.intensity = currentIndoor ? 16 : 10;
+
     // ---- lumière qui vit un peu
     lamp.intensity = 4 + Math.sin(t * 2.3) * 1.2;
     rim.intensity = 3 + Math.sin(t * 1.1 + 2) * 0.8;
 
     renderer.render(scene, camera);
     // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
-    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : sceneProp(cur) || cur?.emoji || "", propShown: !!currentProp };
+    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp };
   }
 
   function dispose() {
