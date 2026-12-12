@@ -1552,10 +1552,11 @@ function drawProp(ctx, W, H, scene, p, local, alpha, big) {
 const CAPTION_INK = "#d4f23a";
 
 /**
- * Sous-titres des références : UN seul mot à la fois, centré, à 60 % de la
- * hauteur, jaune-vert vif, très gras, contour sombre épais, petit rebond à
- * l'apparition. Les groupes de mots et le mot-clé coloré ont disparu : un mot
- * par battement se lit d'un coup d'œil, même en scrollant.
+ * Sous-titres des références : UN seul mot à la fois, centré, à 73 % de la
+ * hauteur (sous le visage du héros), jaune-vert vif, très gras, contour sombre
+ * épais, petit rebond à l'apparition. Les groupes de mots et le mot-clé coloré
+ * ont disparu : un mot par battement se lit d'un coup d'œil, même en scrollant.
+ * La ponctuation collée au mot est retirée (l'apostrophe interne reste).
  */
 function drawCaptions(ctx, W, H, scene, local, alpha) {
   const sched = wordSchedule(scene.narration, scene.dur);
@@ -1565,13 +1566,17 @@ function drawCaptions(ctx, W, H, scene, local, alpha) {
   for (let i = 0; i < sched.length; i++) if (local >= sched[i].start) at = i;
   if (at < 0) return;
   const item = sched[at];
-  const word = String(item.w || "").trim();
+  // ponctuation de bord retirée : « tomate, » s'écrit « tomate ».
+  // L'apostrophe interne (« l'ombre », « d'un ») et les traits d'union restent.
+  const word = String(item.w || "")
+    .trim()
+    .replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, "");
   if (!word) return;
 
   // taille : un mot court ne devient pas une bannière, un mot long rétrécit
   // (30 % plus petit qu'avant : il ne mange plus la moitié de l'image)
   const maxW = W * 0.86;
-  let size = W * 0.1225;
+  let size = W * 0.085;
   ctx.font = `900 ${size}px ${DISPLAY}`;
   const w0 = ctx.measureText(word).width;
   if (w0 > maxW) {
@@ -1583,7 +1588,7 @@ function drawCaptions(ctx, W, H, scene, local, alpha) {
   const age = Math.max(0, local - item.start);
   const pop = clamp(age / 0.22);
   const sc = 0.7 + 0.3 * easeBack(pop);
-  const y = H * 0.6 - size * 0.05 * (1 - pop);
+  const y = H * 0.735 - size * 0.05 * (1 - pop);
 
   ctx.save();
   ctx.globalAlpha = alpha;

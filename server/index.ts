@@ -23,7 +23,7 @@ import { VOICES, elevenUsage, getVoice, synthesize } from "./tts";
 import { topicGroupsFor, topicsFor } from "./topicsEn";
 import { importCsv, insights, syncYouTube } from "./insights";
 import { publishVideo, youtubeAuthUrl, youtubeExchange } from "./publish";
-import { createAutoVideo, startScheduler, synthesizeScenes, tick } from "./scheduler";
+import { createAutoVideo, fitToTarget, startScheduler, synthesizeScenes, tick } from "./scheduler";
 import { applyStrategy, getStrategy } from "./strategy";
 
 const PORT = Number(process.env.AUTOTOONS_PORT) || Number(process.env.PORT) || 4399;
@@ -297,6 +297,19 @@ async function api(req: Request, url: URL): Promise<Response> {
     }
     if (action === "voice" && method === "POST") {
       const res = await synthesizeScenes(video.id);
+      // Une vidéo faite à la main doit tenir la même durée qu'une vidéo de
+      // l'autopilote. Avant, seule la création automatique cadrait la durée :
+      // un script trop long sortait à 100 s sans que rien ne le corrige.
+      try {
+        await fitToTarget(
+          video,
+          { scenes: video.scenes, title: video.title, hook: video.hook, caption: video.caption, hashtags: video.hashtags },
+          getStyle(video.styleId),
+          90,
+        );
+      } catch (e: any) {
+        log("warn", `Durée non cadrée pour ${video.id} : ${e?.message || e}`);
+      }
       // la vidéo a sa voix : elle entre dans la file de montage, visible dans « À rendre »
       if (video.status === "draft" || video.status === "failed") {
         video.status = "needs_render";

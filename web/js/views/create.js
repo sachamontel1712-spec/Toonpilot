@@ -276,7 +276,7 @@ function panelScript(st) {
               <label class="label">Voix de cette vidéo</label>
               <select class="select" id="voice-pick">
                 ${(ctxRef.state.voices || [])
-                  .filter((v) => v.provider === "google" || v.provider === "eleven")
+                  .filter((v) => v.provider === "google" || v.provider === "edge" || v.provider === "eleven")
                   .map((v) => `<option value="${v.id}" ${voiceNow() === v.id ? "selected" : ""}>${esc(v.label)}${v.tag ? " — " + esc(v.tag) : ""}</option>`)
                   .join("")}
               </select>

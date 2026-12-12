@@ -66,7 +66,7 @@ export default {
             <div class="row" style="flex-wrap:wrap;gap:6px">
               <button class="chip ${!(s.settings.autopilot.voiceId) ? "on" : ""}" data-autovoice="">Selon le style</button>
               ${s.voices
-                .filter((v) => v.provider === "google")
+                .filter((v) => v.provider === "google" || v.provider === "edge")
                 .map(
                   (v) => `<button class="chip ${s.settings.autopilot.voiceId === v.id ? "on" : ""}" data-autovoice="${v.id}">${esc(v.label)}</button>`
                 )
@@ -84,7 +84,7 @@ export default {
           <div class="card-head"><div><div class="card-title">Choisir une voix</div><div class="card-sub">Clique pour écouter un extrait réel</div></div></div>
           <div class="stack">
             ${s.voices
-              .filter((v) => v.provider === "google" || v.provider === "eleven")
+              .filter((v) => v.provider === "google" || v.provider === "edge" || v.provider === "eleven")
               .map(
                 (v) => `<div class="row" style="justify-content:space-between;padding:9px;border:1px solid ${st.voiceId === v.id ? "rgba(198,255,61,.45)" : "rgba(255,255,255,.07)"};border-radius:11px">
                 <div><div style="font-weight:650;font-size:13px">${esc(v.label)}</div>

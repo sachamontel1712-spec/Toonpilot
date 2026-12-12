@@ -1,0 +1,238 @@
+/**
+ * Contrôle d'histoire avant la voix.
+ *
+ * Une vidéo peut tenir la durée et rester hors sujet : le modèle gratuit écrit
+ * volontiers quinze variantes du même gag. Ce module mesure trois choses sur le
+ * script fini, sans appeler l'IA :
+ *   1. le sujet est-il encore là (mot-clé du titre ou du personnage) ;
+ *   2. une formule de 3 mots ou plus revient-elle trop souvent ;
+ *   3. un lieu revient-il sans rien apporter de neuf ;
+ *   4. les étiquettes de temps (MOIS 3, JOUR 12) suivent-elles la narration.
+ * Les problèmes trouvés servent de consignes à une régénération ciblée.
+ */
+
+export type StoryPlan = {
+  accroche?: string;
+  escalades?: string[];
+  retournement?: string;
+  chute?: string;
+  personnage?: string;
+  element?: string;
+  motsCles?: string[];
+};
+
+type Scene = { narration?: string; text?: string };
+
+export type StoryCheck = {
+  ok: boolean;
+  issues: string[];
+  stats: {
+    keywordScenes: number;
+    total: number;
+    keywordRatio: number;
+    repeatedPhrases: string[];
+    repeatedPlaces: string[];
+    timeLabels: string[];
+  };
+};
+
+/** Texte comparable : minuscules, sans accent, sans ponctuation. */
+function norm(text: string): string {
+  return String(text || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9' ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const STOP = new Set(
+  (
+    "le la les un une des du de d au aux a et ou puis mais donc car que qui quoi dont ou " +
+    "je tu il elle on nous vous ils elles me te se lui leur mon ma mes ton ta tes son sa ses " +
+    "ce cet cette ces dans sur sous avec sans pour par vers chez est sont etait etre avoir ai as " +
+    "plus moins tres trop encore deja tout tous toute toutes meme aussi comme si ne pas " +
+    "sept huit six cinq quatre trois deux dix vingt cent moi toi chaque cette vers tous"
+  ).split(/\s+/),
+);
+
+const words = (text: string): string[] =>
+  norm(text)
+    .split(" ")
+    .filter(Boolean);
+
+const content = (text: string): string[] => words(text).filter((w) => w.length > 3 && !STOP.has(w));
+
+/** Mots-clés du sujet et du plan : ce qui doit rester présent d'une scène à l'autre. */
+export function storyKeywords(topic: string, plan?: StoryPlan | null): string[] {
+  const out = new Set<string>();
+  for (const w of words(topic)) {
+    if (w.length >= 4 && !STOP.has(w)) out.add(w);
+  }
+  const extra = [plan?.personnage, plan?.element, ...(plan?.motsCles || [])].filter(Boolean) as string[];
+  for (const e of extra) {
+    for (const w of words(e)) if (w.length >= 4 && !STOP.has(w)) out.add(w);
+  }
+  return [...out];
+}
+
+/** Lieux qu'un décor peut montrer : on s'en sert pour repérer les retours. */
+const PLACES = [
+  "marche", "parc", "bus", "ecole", "boulangerie", "lavoir", "laverie", "couloir", "mairie",
+  "cuisine", "sous-sol", "escalier", "gare", "rue", "magasin", "pharmacie", "poste", "toit",
+  "cave", "atelier", "chambre", "salon", "jardin", "plage", "foret", "cinema", "restaurant",
+  "hopital", "bibliotheque", "piscine", "parking", "ascenseur", "balcon", "grenier", "cour",
+];
+
+const TIME_LABEL = /\b(mois|jour|jours|an|ans|annee|annees|semaine|semaines)\s+(\d{1,3})\b/i;
+
+/** Repères de temps à l'écran, dans l'ordre des scènes. */
+export function timeLabels(scenes: Scene[]): { scene: number; label: string; unit: string; n: number }[] {
+  const out: { scene: number; label: string; unit: string; n: number }[] = [];
+  scenes.forEach((s, i) => {
+    const m = TIME_LABEL.exec(norm(`${s.text || ""} ${s.narration || ""}`));
+    if (m) out.push({ scene: i, label: `${m[1].toUpperCase()} ${m[2]}`, unit: m[1].toLowerCase(), n: Number(m[2]) });
+  });
+  return out;
+}
+
+/**
+ * Retire les étiquettes de temps qui ne suivent pas la narration (la dernière
+ * ressource : une histoire qui saute du MOIS 7 au MOIS 3 perd ses étiquettes
+ * plutôt que de mentir à l'écran).
+ */
+export function repairTimeLabels<T extends Scene>(scenes: T[]): { scenes: T[]; removed: number } {
+  const labels = timeLabels(scenes);
+  let broken = false;
+  for (let i = 1; i < labels.length; i++) if (labels[i].n <= labels[i - 1].n) broken = true;
+  if (!broken || labels.length < 2) return { scenes, removed: 0 };
+  let removed = 0;
+  const out = scenes.map((s) => {
+    const text = String(s.text || "");
+    if (!TIME_LABEL.test(norm(text))) return s;
+    removed++;
+    const cleaned = text
+      .replace(/\b(mois|jour|jours|an|ans|année|années|semaine|semaines)\s*\d{1,3}\b/gi, "")
+      .replace(/^[\s:.,–—-]+|[\s:.,–—-]+$/g, "")
+      .trim();
+    return { ...s, text: cleaned };
+  });
+  return { scenes: out, removed };
+}
+
+/**
+ * Applique les quatre règles. `issues` est vide quand tout va bien ; sinon ce
+ * sont des consignes lisibles que `buildFixPrompt` sait envoyer au modèle.
+ */
+export function checkStory(script: { title?: string; scenes: Scene[] }, topic: string, plan?: StoryPlan | null): StoryCheck {
+  const scenes = script.scenes || [];
+  const total = scenes.length;
+  const issues: string[] = [];
+
+  // 1. Le sujet reste présent.
+  const keys = storyKeywords(topic, plan);
+  const hay = scenes.map((s) => norm(s.narration || ""));
+  const withKey = hay.filter((h) => keys.some((k) => h.includes(k))).length;
+  const ratio = total ? withKey / total : 0;
+  if (total >= 6 && ratio < 0.6) {
+    issues.push(
+      `Le sujet a disparu : seulement ${withKey} scènes sur ${total} parlent encore du titre. ` +
+        `Garde un mot du sujet (${keys.slice(0, 6).join(", ")}) et le personnage récurrent dans au moins 60 % des scènes.`,
+    );
+  }
+
+  // 2. Aucune formule de 3 mots ou plus dans plus de 3 scènes.
+  const counts = new Map<string, Set<number>>();
+  hay.forEach((h, i) => {
+    const ws = words(h);
+    for (let n = 3; n <= 5; n++) {
+      for (let j = 0; j + n <= ws.length; j++) {
+        const gram = ws.slice(j, j + n).join(" ");
+        // une formule 100 % mots vides n'est pas une formule
+        if (gram.split(" ").every((w) => STOP.has(w))) continue;
+        if (!counts.has(gram)) counts.set(gram, new Set());
+        counts.get(gram)!.add(i);
+      }
+    }
+  });
+  // La phrase du sujet elle-même (« le voisin mort ») n'est pas du remplissage :
+  // le héros doit pouvoir la répéter. Seules les formules qui ne sont pas faites
+  // uniquement de mots du titre comptent comme répétition à corriger.
+  const keySet = new Set(keys);
+  const isSubjectPhrase = (gram: string) => {
+    const full = gram.split(" ").filter((w) => !STOP.has(w) && w.length > 3);
+    return full.length > 0 && full.every((w) => keySet.has(w));
+  };
+  const repeated = [...counts.entries()]
+    .filter(([gram, set]) => set.size > 3 && !isSubjectPhrase(gram))
+    .sort((a, b) => b[1].size - a[1].size)
+    .map(([gram, set]) => `${gram} (${set.size} scènes)`);
+  if (repeated.length) {
+    issues.push(
+      `Formule répétée : « ${repeated[0].replace(/ \(\d+ scènes\)$/, "")} » revient dans ` +
+        `${repeated[0].match(/\((\d+) scènes\)/)?.[1]} scènes. Réécris ces scènes avec un fait neuf, pas la même phrase.`,
+    );
+  }
+
+  // 3. Un lieu ne revient pas sans progression.
+  const placeScenes = new Map<string, number[]>();
+  hay.forEach((h, i) => {
+    for (const p of PLACES) {
+      if (new RegExp(`\\b${p}\\b`).test(h)) {
+        if (!placeScenes.has(p)) placeScenes.set(p, []);
+        placeScenes.get(p)!.push(i);
+      }
+    }
+  });
+  const flatPlaces: string[] = [];
+  for (const [place, list] of placeScenes) {
+    if (list.length < 2) continue;
+    if (list.length > 3) {
+      flatPlaces.push(`${place} (${list.length} scènes)`);
+      issues.push(`Le lieu « ${place} » revient ${list.length} fois : trois scènes de ce lieu au maximum, et chaque retour doit apporter un fait neuf.`);
+      continue;
+    }
+    for (let k = 1; k < list.length; k++) {
+      const before = new Set(list.slice(0, k).flatMap((i) => content(scenes[i].narration || "")));
+      const now = content(scenes[list[k]].narration || "");
+      const fresh = now.filter((w) => !before.has(w)).length;
+      if (now.length && fresh / now.length < 0.4) {
+        flatPlaces.push(`${place} (retour sans rien de neuf)`);
+        issues.push(
+          `Le lieu « ${place} » revient à la scène ${list[k] + 1} sans progression : il ne dit presque rien de neuf. ` +
+            `Change de lieu ou ajoute un fait, un objet, un chiffre nouveau.`,
+        );
+        break;
+      }
+    }
+  }
+
+  // 4. Les étiquettes de temps suivent la narration.
+  const labels = timeLabels(scenes);
+  const labelSeq: string[] = [];
+  if (labels.length >= 2) {
+    let broken = false;
+    for (let i = 1; i < labels.length; i++) if (labels[i].n <= labels[i - 1].n) broken = true;
+    labelSeq.push(...labels.map((l) => `${l.label} (scène ${l.scene + 1})`));
+    if (broken) {
+      issues.push(
+        `Les étiquettes de temps reculent (${labelSeq.join(", ")}). Elles doivent avancer avec l'histoire, ` +
+          `dans l'ordre des scènes, ou disparaître.`,
+      );
+    }
+  }
+
+  return {
+    ok: issues.length === 0,
+    issues,
+    stats: {
+      keywordScenes: withKey,
+      total,
+      keywordRatio: total ? withKey / total : 0,
+      repeatedPhrases: repeated,
+      repeatedPlaces: flatPlaces,
+      timeLabels: labelSeq,
+    },
+  };
+}

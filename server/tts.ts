@@ -1,17 +1,23 @@
 /**
  * Moteurs de voix.
- * - "google"  : gratuit, sans clé, sans compte (défaut).
+ * - "edge"    : Microsoft Edge TTS, gratuit, sans clé. C'est lui qui donne une
+ *               VRAIE voix d'homme (Henri) et une vraie voix de femme (Denise).
+ * - "google"  : Google Traduction, gratuit, sans clé. Une seule voix française,
+ *               et c'est une voix de femme : il ne sert plus que de secours.
  * - "eleven"  : ElevenLabs, plan gratuit (10 000 crédits/mois, ~10 min d'audio).
  */
+import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
 
 export type VoiceDef = {
   id: string;
   label: string;
-  provider: "google" | "eleven";
+  provider: "google" | "eleven" | "edge";
   tl: string;
   tld: string;
   speed?: number;
   tag?: string;
+  /** Nom exact de la voix Microsoft Edge TTS (ex. fr-FR-HenriNeural). */
+  edgeId?: string;
   /** ID ElevenLabs associé à cette entrée. */
   elevenId?: string;
   /** Voix de la bibliothèque communautaire : refusée par l'API en plan gratuit (402). */
@@ -31,11 +37,14 @@ export const ELEVEN_DEFAULT_MODEL = "eleven_flash_v2_5";
 // Voix gratuites : un homme et une femme, en français et en anglais.
 // C'est tout ce que la voix libre propose — et ce qu'il faut pour doubler
 // une histoire dans les deux langues.
+// Les quatre voix gratuites passent par Edge TTS : Microsoft fournit de vraies
+// voix d'homme et de femme, sans clé. tl/tld restent renseignés pour le secours
+// Google Traduction si le réseau refuse le websocket.
 export const VOICES: VoiceDef[] = [
-  { id: "fr-homme", label: "Français · voix d'homme", provider: "google", tl: "fr", tld: "com", speed: 0.92, tag: "gratuit" },
-  { id: "fr-femme", label: "Français · voix de femme", provider: "google", tl: "fr", tld: "fr", tag: "gratuit" },
-  { id: "en-homme", label: "English · male voice", provider: "google", tl: "en", tld: "com", speed: 1.0, tag: "gratuit" },
-  { id: "en-femme", label: "English · female voice", provider: "google", tl: "en", tld: "com", tag: "gratuit" },
+  { id: "fr-homme", label: "Français · voix d'homme", provider: "edge", edgeId: "fr-FR-HenriNeural", tl: "fr", tld: "com", speed: 1.0, tag: "gratuit" },
+  { id: "fr-femme", label: "Français · voix de femme", provider: "edge", edgeId: "fr-FR-DeniseNeural", tl: "fr", tld: "fr", speed: 1.0, tag: "gratuit" },
+  { id: "en-homme", label: "English · male voice", provider: "edge", edgeId: "en-US-ChristopherNeural", tl: "en", tld: "com", speed: 1.0, tag: "gratuit" },
+  { id: "en-femme", label: "English · female voice", provider: "edge", edgeId: "en-US-AriaNeural", tl: "en", tld: "com", speed: 1.0, tag: "gratuit" },
   { id: "eleven-ugbby", label: "ElevenLabs · UgBBY", provider: "eleven", tl: "en", tld: "com", elevenId: "UgBBYS2sOqTuMpoF3BR0", tag: "bibliothèque · plan payant", library: true },
   { id: "eleven-npcz", label: "ElevenLabs · nPcz (voix posée)", provider: "eleven", tl: "en", tld: "com", elevenId: "nPczCjzI2devNBz1zQrb", tag: "clé requise" },
 ];
@@ -146,6 +155,69 @@ export function chunkText(text: string, max = 170): string[] {
   return out;
 }
 
+/** Moteur qui a réellement lu le dernier texte (pour le diagnostic). */
+let lastEngine: "edge" | "google" | "eleven" = "edge";
+export function lastVoiceEngine(): "edge" | "google" | "eleven" {
+  return lastEngine;
+}
+
+/**
+ * Une seule instance Edge TTS, réutilisée : chaque synthèse ouvre un websocket
+ * et le referme. La recréer à chaque scène coûtait une poignée de main par
+ * appel, sans rien apporter.
+ */
+let edgeTts: MsEdgeTTS | null = null;
+function edgeClient(): MsEdgeTTS {
+  if (!edgeTts) edgeTts = new MsEdgeTTS();
+  return edgeTts;
+}
+
+/**
+ * Edge TTS : voix neurales Microsoft, gratuites, sans clé ni compte.
+ * Le texte est découpé (170 caractères) puis les MP3 sont collés bout à bout.
+ * La voix sort à sa vitesse NATURELLE : la vitesse globale de l'app est déjà
+ * appliquée à la lecture (playbackRate dans render.js). La ralentir ici aussi
+ * doublait l'effet et faisait dépasser la durée (vidéo de Sacha : 100 s).
+ */
+export async function synthEdge(text: string, voice: VoiceDef, _speedMul = 1): Promise<Uint8Array> {
+  const parts = chunkText(text, 170);
+  if (!parts.length) throw new Error("Texte vide");
+  const name = voice.edgeId || "fr-FR-HenriNeural";
+  const opts = {};
+  const buffers: Uint8Array[] = [];
+  for (const part of parts) {
+    const tts = edgeClient();
+    await tts.setMetadata(name, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+    const { audioStream } = tts.toStream(part, opts);
+    const chunks: Buffer[] = [];
+    await new Promise<void>((resolve, reject) => {
+      // garde-fou : un websocket muet ne doit pas bloquer un rendu entier
+      const timer = setTimeout(() => reject(new Error("Edge TTS : délai dépassé")), 45_000);
+      audioStream.on("data", (c: Buffer) => chunks.push(Buffer.from(c)));
+      audioStream.on("end", () => {
+        clearTimeout(timer);
+        resolve();
+      });
+      audioStream.on("error", (e: Error) => {
+        clearTimeout(timer);
+        reject(e);
+      });
+    });
+    const buf = new Uint8Array(Buffer.concat(chunks));
+    if (buf.length < 500) throw new Error("Edge TTS : réponse audio vide");
+    buffers.push(buf);
+    if (parts.length > 1) await new Promise((r) => setTimeout(r, 80));
+  }
+  const total = buffers.reduce((n, b) => n + b.length, 0);
+  const audio = new Uint8Array(total);
+  let off = 0;
+  for (const b of buffers) {
+    audio.set(b, off);
+    off += b.length;
+  }
+  return audio;
+}
+
 async function googleChunk(text: string, tl: string, tld: string, speed: number): Promise<Uint8Array> {
   const url =
     `https://translate.google.${tld}/translate_tts?ie=UTF-8&client=tw-ob` +
@@ -162,11 +234,12 @@ async function googleChunk(text: string, tl: string, tld: string, speed: number)
 export async function synthGoogle(
   text: string,
   voice: VoiceDef,
-  speedMul = 1
+  _speedMul = 1
 ): Promise<{ audio: Uint8Array; chunks: number }> {
   const parts = chunkText(text, 165);
   if (!parts.length) throw new Error("Texte vide");
-  const speed = Math.min(1, Math.max(0.3, (voice.speed || 1) / Math.max(0.5, speedMul)));
+  // vitesse naturelle : la vitesse globale est appliquée à la lecture, pas ici
+  const speed = 1;
   const buffers: Uint8Array[] = [];
   for (let i = 0; i < parts.length; i++) {
     let lastErr: any;
@@ -271,7 +344,8 @@ export async function synthesize(
   const asked = getVoice(voiceOverride || settings.voice.voiceId);
   const english = String(settings.lang || "").toLowerCase().startsWith("en");
   // une vidéo anglaise ne doit jamais tomber sur une voix française
-  const voice = asked.provider === "google" && english && asked.tl !== "en" ? getVoice("en-homme") : asked;
+  const free = asked.provider === "edge" || asked.provider === "google";
+  const voice = free && english && asked.tl !== "en" ? getVoice("en-homme") : asked;
 
   // ElevenLabs seulement si la voix CHOISIE est une voix ElevenLabs. Avant,
   // le réglage « fournisseur = eleven » resté actif faisait lire une voix
@@ -280,7 +354,9 @@ export async function synthesize(
     const vid = voice.elevenId || settings.voice.elevenVoice || ELEVEN_DEFAULT_VOICE;
     if (settings.voice.elevenKey) {
       try {
-        return await synthElevenLabs(text, settings.voice.elevenKey, vid, settings.voice.elevenModel);
+        const audio = await synthElevenLabs(text, settings.voice.elevenKey, vid, settings.voice.elevenModel);
+        lastEngine = "eleven";
+        return audio;
       } catch (e: any) {
         // voix de bibliothèque refusée en gratuit (402) : la vidéo ne doit pas échouer pour autant
         if (!opts.noFallback && (e?.status === 402 || e?.status === 401)) {
@@ -292,6 +368,21 @@ export async function synthesize(
     }
     // pas de clé : on retombe sur la voix gratuite plutôt que de bloquer
   }
+
+  // Voix gratuites : Edge TTS d'abord (vraies voix d'homme et de femme).
+  // Si le réseau refuse le websocket, Google Traduction prend le relais :
+  // une vidéo ne doit jamais s'arrêter pour une voix.
+  if (voice.provider === "edge") {
+    try {
+      const audio = await synthEdge(text, voice, settings.voice.speed || 1);
+      lastEngine = "edge";
+      return audio;
+    } catch (e: any) {
+      console.warn("Edge TTS indisponible, repli sur Google :", e?.message || e);
+    }
+  }
+
   const { audio } = await synthGoogle(text, voice, settings.voice.speed || 1);
+  lastEngine = "google";
   return audio;
 }

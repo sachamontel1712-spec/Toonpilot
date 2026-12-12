@@ -6,5 +6,8 @@
   "scripts": {
     "start": "bun run server/index.ts",
     "dev": "bun --watch run server/index.ts"
+  },
+  "dependencies": {
+    "msedge-tts": "^2.1.1"
   }
 }

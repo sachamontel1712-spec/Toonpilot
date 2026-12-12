@@ -1,0 +1,145 @@
+SCRIPT — TEST11
+Sujet : « Mon voisin mort loue ma porte chaque mois »
+Vidéo : v_mxkat1k6srtp · style : roblox · voix : fr-homme · héros : undefined
+Titre : Mon voisin mort loue ma porte
+Accroche : Mon voisin mort loue ma porte chaque mois ; je paie pour sortir.
+Description : Pourquoi mon voisin mort loue ma porte ?
+Hashtags : #histoireabsurde #animationblocs #storytimefrançais #voisinmort #porte
+
+Chaque scène : narration affichée, texte exactement envoyé à la voix, lieu, objet, action, cadres.
+
+--- Scène 1 — 23 mots — 7,13 s — v_mxkat1k6srtp_s0_a2.mp3
+narration affichée : Mon voisin mort loue ma porte chaque mois et je paie pour sortir avec ma clé dorée. Elle tinte comme une petite cloche.
+texte voix        : Mon voisin mort loue ma porte chaque mois et je paie pour sortir avec ma clé dorée. Elle tinte comme une petite cloche.
+texte à l'écran   : MA PORTE 🚪 (shock)
+lieu / objet      : Couloir · 🔑 · cadres : wide, medium
+objet montré      : 🔑 (dessiné)
+action / humeur   : carry · happy
+
+--- Scène 2 — 25 mots — 8,35 s — v_mxkat1k6srtp_s1_a2.mp3
+narration affichée : Dans le couloir sept locataires attendent leur tour avec une plante en pot. Mon voisin mort encaisse devant mon paillasson avec son vieux carnet rose.
+texte voix        : Dans le couloir sept locataires attendent leur tour avec une plante en pot. Mon voisin mort encaisse devant mon paillasson avec son vieux carnet rose.
+texte à l'écran   : FILE DE PLANTES 🪴 (neutral)
+lieu / objet      : Couloir · 📕 · cadres : wide, medium
+objet montré      : 📕 (dessiné)
+action / humeur   : walk · think
+
+--- Scène 3 — 24 mots — 7,46 s — v_mxkat1k6srtp_s2_a2.mp3
+narration affichée : Au marché sept clients font la queue devant ma porte. Le voisin mort vend des créneaux même aux vendeurs de navets géants en chapeau.
+texte voix        : Au marché sept clients font la queue devant ma porte. Le voisin mort vend des créneaux même aux vendeurs de navets géants en chapeau.
+texte à l'écran   : NAVETS PRIORITAIRES 🥕 (happy)
+lieu / objet      : Marché · 🎩 · cadres : aerial, insert, top
+objet montré      : 🎩 (dessiné)
+action / humeur   : carry · neutral
+
+--- Scène 4 — 24 mots — 8,59 s — v_mxkat1k6srtp_s3_a2.mp3
+narration affichée : Je sors avec ma pizza mais sept pièces ouvrent seulement le côté extérieur. Ma part froide attend derrière la serrure capricieuse sous une cloche.
+texte voix        : Je sors avec ma pizza mais sept pièces ouvrent seulement le côté extérieur. Ma part froide attend derrière la serrure capricieuse sous une cloche.
+texte à l'écran   : PIZZA BLOQUÉE 🍕 (angry)
+lieu / objet      : Couloir · aucun objet nommé · cadres : wide, track, two
+objet montré      : ✉ (dessiné)
+action / humeur   : look · angry
+
+--- Scène 5 — 24 mots — 8,33 s — v_mxkat1k6srtp_s4_a2.mp3
+narration affichée : Dans le bus sept passagers paient pour regarder ma porte. Le voisin mort distribue des tickets imprimés sur des feuilles de salade bien vertes.
+texte voix        : Dans le bus sept passagers paient pour regarder ma porte. Le voisin mort distribue des tickets imprimés sur des feuilles de salade bien vertes.
+texte à l'écran   : TICKET CROQUANT 🚌 (neutral)
+lieu / objet      : Rue · 🧾 · cadres : wide, insert
+objet montré      : 🧾 (dessiné)
+action / humeur   : carry · happy
+
+--- Scène 6 — 24 mots — 8,45 s — v_mxkat1k6srtp_s5_a2.mp3
+narration affichée : Je rentre enfin puis sept pièces tombent dans une boîte côté intérieur. La pizza disparaît et ma monnaie reste coincée sous le tapis rayé.
+texte voix        : Je rentre enfin puis sept pièces tombent dans une boîte côté intérieur. La pizza disparaît et ma monnaie reste coincée sous le tapis rayé.
+texte à l'écran   : PÉAGE INTÉRIEUR 🪙 (sad)
+lieu / objet      : Couloir · aucun objet nommé · cadres : wide, medium
+objet montré      : ✉ (dessiné)
+action / humeur   : fall · sad
+
+--- Scène 7 — 24 mots — 8,54 s — v_mxkat1k6srtp_s6_a2.mp3
+narration affichée : Dans la cuisine mon placard coûte trois pièces par poignée. Le voisin mort loue aussi l'étagère de mes céréales croustillantes avec une cuillère dorée.
+texte voix        : Dans la cuisine mon placard coûte trois pièces par poignée. Le voisin mort loue aussi l'étagère de mes céréales croustillantes avec une cuillère dorée.
+texte à l'écran   : PLACARD PAYANT 🥣 (angry)
+lieu / objet      : Cuisine · 🥄 · cadres : wide, medium, track
+objet montré      : 🥄 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 8 — 24 mots — 9,29 s — v_mxkat1k6srtp_s7_a2.mp3
+narration affichée : Je cherche mes chaussures mais mon paillasson réclame trois pièces. Une étiquette annonce « tapis premium » en écriture minuscule et dorée sur carton.
+texte voix        : Je cherche mes chaussures mais mon paillasson réclame trois pièces. Une étiquette annonce « tapis premium » en écriture minuscule et dorée sur carton.
+texte à l'écran   : TAPIS PREMIUM 👟 (think)
+lieu / objet      : Couloir · 👟 · cadres : medium, track, two
+objet montré      : 👟 (dessiné)
+action / humeur   : look · think
+
+--- Scène 9 — 25 mots — 7,54 s — v_mxkat1k6srtp_s8_a2.mp3
+narration affichée : Au parc je dors dehors près de ma porte louée. Le voisin mort garde mon oreiller avec une plume collée dessus et un prix brodé.
+texte voix        : Au parc je dors dehors près de ma porte louée. Le voisin mort garde mon oreiller avec une plume collée dessus et un prix brodé.
+texte à l'écran   : OREILLER RÉSERVÉ 🛏️ (sad)
+lieu / objet      : Magasin · ✏️ · cadres : wide, medium
+objet montré      : ✏️ (dessiné)
+action / humeur   : carry · neutral
+
+--- Scène 10 — 25 mots — 7,25 s — v_mxkat1k6srtp_s9_a2.mp3
+narration affichée : Dans la cave je retrouve trois pièces dans une fente cachée. Elle relie ma porte à la poche du voisin mort trouée par un clou.
+texte voix        : Dans la cave je retrouve trois pièces dans une fente cachée. Elle relie ma porte à la poche du voisin mort trouée par un clou.
+texte à l'écran   : FENTE SECRÈTE 🪙 (shock)
+lieu / objet      : Sous-sol · aucun objet nommé · cadres : wide, guest
+objet montré      : 🔦 (dessiné)
+action / humeur   : carry · angry
+
+--- Scène 11 — 24 mots — 8,02 s — v_mxkat1k6srtp_s10_a2.mp3
+narration affichée : À la boulangerie je paie pour entrer chez moi. Le boulanger me tend une baguette découpée en rondelles de monnaie craquantes avec du beurre.
+texte voix        : À la boulangerie je paie pour entrer chez moi. Le boulanger me tend une baguette découpée en rondelles de monnaie craquantes avec du beurre.
+texte à l'écran   : BAGUETTE MONNAIE 🥖 (happy)
+lieu / objet      : Boulangerie · 🥖 · cadres : wide, medium, track
+objet montré      : 🥖 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 12 — 24 mots — 7,99 s — v_mxkat1k6srtp_s11_a2.mp3
+narration affichée : Dans l'escalier je bloque la fente avec une chaussette. Le voisin mort loue maintenant la chaussette avec un petit nœud rouge et une étiquette.
+texte voix        : Dans l'escalier je bloque la fente avec une chaussette. Le voisin mort loue maintenant la chaussette avec un petit nœud rouge et une étiquette.
+texte à l'écran   : CHAUSSETTE LOUÉE 🧦 (neutral)
+lieu / objet      : Cage d'escalier · 🧦 · cadres : wide, guest
+objet montré      : 🧦 (dessiné)
+action / humeur   : jump · sad
+
+--- Scène 13 — 24 mots — 8,21 s — v_mxkat1k6srtp_s12_a2.mp3
+narration affichée : À l'école ma porte réclame une pièce pour chaque cartable. Une file attend avec des oreilles en papier et des boucles brillantes en plastique.
+texte voix        : À l'école ma porte réclame une pièce pour chaque cartable. Une file attend avec des oreilles en papier et des boucles brillantes en plastique.
+texte à l'écran   : CARTABLES EN FILE 🎒 (think)
+lieu / objet      : Salle de classe · 🎒 · cadres : wide, medium
+objet montré      : 🎒 (dessiné)
+action / humeur   : walk · happy
+
+--- Scène 14 — 25 mots — 7,42 s — v_mxkat1k6srtp_s13_a2.mp3
+narration affichée : Dans le jardin je passe par la fenêtre. Le voisin mort loue le rebord et ma botte reste dehors près des roses avec un ticket.
+texte voix        : Dans le jardin je passe par la fenêtre. Le voisin mort loue le rebord et ma botte reste dehors près des roses avec un ticket.
+texte à l'écran   : FENÊTRE PAYANTE 🪟 (sad)
+lieu / objet      : Chambre · 👟 · cadres : wide, medium
+objet montré      : 👟 (dessiné)
+action / humeur   : dance · think
+
+--- Scène 15 — 26 mots — 8,57 s — v_mxkat1k6srtp_s14_a2.mp3
+narration affichée : À la mairie je demande une porte gratuite. On me tend un formulaire dont la case « fantôme » déborde du papier bleu avec un tampon.
+texte voix        : À la mairie je demande une porte gratuite. On me tend un formulaire dont la case « fantôme » déborde du papier bleu avec un tampon.
+texte à l'écran   : CASE FANTÔME 📄 (angry)
+lieu / objet      : Mairie · aucun objet nommé · cadres : wide, track
+objet montré      : 📜 (dessiné)
+action / humeur   : carry · neutral
+
+--- Scène 16 — 25 mots — 8,23 s — v_mxkat1k6srtp_s15_a2.mp3
+narration affichée : Dans ma chambre je garde la porte ouverte avec une chaise. Le voisin mort facture la chaise mais oublie mon loyer mensuel sur son carnet.
+texte voix        : Dans ma chambre je garde la porte ouverte avec une chaise. Le voisin mort facture la chaise mais oublie mon loyer mensuel sur son carnet.
+texte à l'écran   : CHAISE FACTURÉE 🪑 (happy)
+lieu / objet      : Couloir · 🧾 · cadres : wide, guest, two
+objet montré      : 🧾 (dessiné)
+action / humeur   : carry · angry
+
+--- Scène 17 — 25 mots — 8,14 s — v_mxkat1k6srtp_s16_a2.mp3
+narration affichée : Ma porte est louée et bientôt le fantôme me réclame les murs. Je garde ma clé dorée pour négocier le plafond avec un sourire crispé.
+texte voix        : Ma porte est louée et bientôt le fantôme me réclame les murs. Je garde ma clé dorée pour négocier le plafond avec un sourire crispé.
+texte à l'écran   : MURS À LOUER 👻 (neutral)
+lieu / objet      : Parc · 🔑 · cadres : wide, insert
+objet montré      : 🔑 (dessiné)
+action / humeur   : laugh · happy

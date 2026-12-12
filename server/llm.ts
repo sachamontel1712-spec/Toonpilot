@@ -1,5 +1,6 @@
 import type { Style } from "./styles";
 import { CTA_EN, NICHE_TAGS_EN } from "./topicsEn";
+import { checkStory, repairTimeLabels, type StoryPlan } from "./storycheck";
 import {
   AGENTS,
   MIN_MONETISABLE_SEC,
@@ -230,13 +231,36 @@ Réponds UNIQUEMENT avec ce JSON, sans texte avant ni après, sans balises markd
  * n'accepte qu'une requête toutes les 45 s, donc les trois agents écrivains
  * travaillent dans le même appel, dans l'ordre.
  */
+/**
+ * Étape 1 : le plan court. Le modèle pose l'élément du titre, trois escalades,
+ * le retournement et la chute AVANT d'écrire les scènes. Un modèle gratuit qui
+ * part directement dans les scènes se perd vite dans une liste de lieux.
+ */
+export function buildPlanPrompt(topic: string, style: Style, lang: string, sceneCount: number): string {
+  return `Tu es l'agent Plan d'un studio de dessins animés verticaux (TikTok, Shorts, Reels). Tu ne racontes pas encore : tu poses le plan.
+Style visuel : "${style.name}". Ton : ${style.tone}.
+Sujet : "${topic}".
+${houseRules(lang)}
+Le plan tient sur un élément concret du titre (l'objet, la règle ou le personnage qui le porte) et le garde du début à la fin. ${sceneCount} scènes seront écrites ensuite, une par étape du plan.
+- element : l'élément du titre, en 2 à 4 mots.
+- personnage : le héros et le personnage récurrent, en 3 mots maximum.
+- accroche : la règle absurde et sa conséquence, 12 mots maximum.
+- escalades : trois faits qui grossissent, chacun plus fort que le précédent, dans l'ordre.
+- retournement : le trucage découvert, concret et bête.
+- chute : une ligne drôle qui reprend un mot de l'accroche, 12 mots maximum.
+- motsCles : 3 à 5 mots du sujet qui doivent apparaître dans les scènes.
+Langue : ${langLabel(lang)}.
+Réponds UNIQUEMENT en JSON, sans markdown : {"element":"...","personnage":"...","accroche":"...","escalades":["...","...","..."],"retournement":"...","chute":"...","motsCles":["..."]}`;
+}
+
 export function buildOneShotPrompt(
   topic: string,
   style: Style,
   lang: string,
   sceneCount: number,
   targetSeconds: number,
-  serie?: SerieOpt
+  serie?: SerieOpt,
+  plan?: StoryPlan | null
 ): string {
   const n = Math.max(6, Math.min(18, sceneCount));
   const budget = sceneBudget(targetSeconds);
@@ -248,7 +272,19 @@ Style visuel : "${style.name}" — ${style.tagline}. Ton : ${style.tone}.
 ${houseRules(lang)}
 Sujet : "${topic}".
 Objectif de durée : ${targetSeconds} secondes (plus d'une minute pour être monétisable), environ ${totalWords} mots de narration.
-${serie ? serieBlock(serie) + "\n" : ""}
+${serie ? serieBlock(serie) + "\n" : ""}${
+    plan
+      ? `PLAN DÉJÀ POSÉ — les scènes le suivent, elles ne le recopient pas :
+- Élément du titre (il reste visible d'un bout à l'autre) : ${plan.element || "?"}
+- Personnages : ${plan.personnage || "le héros"}
+- Accroche : ${plan.accroche || "?"}
+${(plan.escalades || []).map((e, i) => `- Escalade ${i + 1} : ${e}`).join("\n")}
+- Retournement (vers 60 %) : ${plan.retournement || "?"}
+- Chute : ${plan.chute || "?"}
+Les scènes 2 à ${turn - 1} jouent les escalades dans cet ordre, la scène ${turn} joue le retournement, la dernière joue la chute. Chaque scène reste sur l'élément du titre : jamais une simple visite d'un lieu.
+`
+      : ""
+  }
 1) Agent Angle : trouve l'angle le plus fort — une promesse concrète, un personnage, un lieu, un enjeu. Pas de morale, pas de résumé.
 2) Agent Accroche : écris la scène 1, une seule phrase de 12 mots maximum : la règle absurde et sa conséquence concrète et drôle pour le héros. Le héros dit « je », ou on lui dit « tu ». Aucun « salut », aucune description de décor, aucun « rien ne bouge » (on annonce ce qui arrive).
 3) Agent Scénariste : découpe EXACTEMENT ${n} scènes de ${budget.wordsPerScene} mots chacune (±2, jamais plus de 24). Une scène = une idée.
@@ -625,6 +661,33 @@ async function callLlm(prompt: string, llm: LlmSettings): Promise<string> {
 
 type Angle = { angle: string; promesse: string; personnage: string; lieu: string };
 type Hook = { hook: string; text: string; emoji: string };
+
+/** Agent Plan : le plan court, ou null si le modèle ne répond pas. */
+async function agentPlan(
+  topic: string,
+  style: Style,
+  lang: string,
+  sceneCount: number,
+  llm: LlmSettings,
+): Promise<StoryPlan | null> {
+  try {
+    const raw = extractJson(await callLlm(buildPlanPrompt(topic, style, lang, sceneCount), llm));
+    const plan: StoryPlan = {
+      element: String(raw?.element || "").trim(),
+      personnage: String(raw?.personnage || "").trim(),
+      accroche: String(raw?.accroche || "").trim(),
+      escalades: (Array.isArray(raw?.escalades) ? raw.escalades : []).map((e: any) => String(e).trim()).filter(Boolean).slice(0, 3),
+      retournement: String(raw?.retournement || "").trim(),
+      chute: String(raw?.chute || "").trim(),
+      motsCles: (Array.isArray(raw?.motsCles) ? raw.motsCles : []).map((m: any) => String(m).trim()).filter(Boolean).slice(0, 5),
+    };
+    if (!plan.accroche && !plan.escalades?.length) return null;
+    return plan;
+  } catch (e: any) {
+    console.warn("Agent Plan indisponible, on écrit sans plan:", e?.message);
+    return null;
+  }
+}
 
 async function agentAngle(topic: string, style: Style, lang: string, llm: LlmSettings): Promise<Angle | null> {
   try {
@@ -1457,9 +1520,12 @@ export async function generateScript(opts: {
   let hook: Hook | null = null;
   let script: Script | null = null;
 
+  let plan: StoryPlan | null = null;
   try {
     if (singleShot) {
-      const raw = extractJson(await callLlm(buildOneShotPrompt(promptTopic, style, lang, sceneCount, targetSeconds, serie), llm));
+      // 0. Agent Plan : le plan court d'abord, les scènes suivent ensuite.
+      plan = await agentPlan(topic, style, lang, sceneCount, llm);
+      const raw = extractJson(await callLlm(buildOneShotPrompt(promptTopic, style, lang, sceneCount, targetSeconds, serie, plan), llm));
       if (raw?.angle) {
         angle = {
           angle: String(raw.angle).trim(),
@@ -1524,6 +1590,43 @@ export async function generateScript(opts: {
     } catch (e: any) {
       console.warn("Réécriture impossible, on garde la première version:", e?.message);
     }
+  }
+
+  // 6. Contrôle d'histoire : le sujet, les formules répétées, les lieux, les dates.
+  // Une seule règle compte ici : le spectateur doit reconnaître l'histoire du
+  // titre. Si le test échoue, une régénération ciblée (deux essais au maximum)
+  // et on ne garde une version que si elle a moins de défauts.
+  let story = checkStory(script, topic, plan);
+  for (let attempt = 0; attempt < 2 && !story.ok; attempt++) {
+    try {
+      const raw = await callLlm(buildFixPrompt(script, story.issues, lang), llm);
+      const candidate = normalize(extractJson(raw), topic, style, llm.provider, sceneCount);
+      candidate.targetSeconds = targetSeconds;
+      candidate.hook = hook?.hook || candidate.hook;
+      const next = checkStory(candidate, topic, plan);
+      console.warn(
+        `Contrôle d'histoire (essai ${attempt + 1}) : ${story.issues.length} défaut(s) -> ${next.issues.length}`,
+      );
+      if (next.issues.length < story.issues.length) {
+        script = candidate;
+        story = next;
+      } else {
+        break;
+      }
+    } catch (e: any) {
+      console.warn("Contrôle d'histoire : régénération impossible:", e?.message);
+      break;
+    }
+  }
+  if (!story.ok) {
+    console.warn(`Contrôle d'histoire : ${story.issues.join(" | ")}`);
+  }
+  // Dernier recours : des étiquettes de temps qui reculent disparaissent de
+  // l'écran plutôt que de mentir sur l'ordre de l'histoire.
+  const repaired = repairTimeLabels(script.scenes);
+  if (repaired.removed) {
+    script.scenes = repaired.scenes;
+    console.warn(`Étiquettes de temps retirées : ${repaired.removed}`);
   }
 
   return finish(script, angle, hook, false);

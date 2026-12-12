@@ -6,7 +6,7 @@ import { MEDIA_DIR, getDB, log, newId, save, syncPostsFromVideos } from "./db";
 import { generateScript, resizeScript } from "./llm";
 import { STYLES, getStyle } from "./styles";
 import { topicsFor } from "./topicsEn";
-import { mp3Seconds, synthesize } from "./tts";
+import { getVoice, mp3Seconds, synthesize } from "./tts";
 import { publishVideo } from "./publish";
 import { applyStrategy, getStrategy, pickStyleFromPlan, strategy } from "./strategy";
 
@@ -163,8 +163,17 @@ async function speechSeconds(video: Video): Promise<number> {
  * contrôle vise alors une vidéo un peu courte plutôt qu'un dépassement, et
  * l'erreur reste dans la tolérance de ±8 %.
  */
-function expectedVideoSeconds(speech: number, scenes: number, rate: number): number {
-  const edge = 0.65 * 2 * scenes;
+function expectedVideoSeconds(speech: number, scenes: number, rate: number, provider = "google"): number {
+  // Le rendu rogne les blancs de chaque MP3 et coupe les silences internes. Le
+  // blanc retiré dépend du fournisseur de voix :
+  //   - Google (voix lente, blancs courts) : 0,65 s perdu par bout, soit 1,3 s
+  //     par scène (mesures des tests 3 à 6) ;
+  //   - Edge (voix naturelle, pauses plus longues entre les morceaux) : 2,1 s
+  //     par scène. Mesuré au test 11 : 124,0 s de voix, 17 scènes, 78,4 s de
+  //     vidéo. Avec 0,65 s, l'estimation annonçait 90,2 s et la vidéo sortait
+  //     trop courte : d'où cette valeur propre à Edge.
+  const perScene = provider === "edge" ? 2.1 : 0.65 * 2;
+  const edge = perScene * scenes;
   return Math.max(0, speech - edge) / Math.max(0.5, rate) + 1.6;
 }
 
@@ -205,7 +214,7 @@ function dropAudio(files: string[] | undefined, keep: string[]) {
  * la durée de la cible de plus de 2 s ; sinon on revient à la version d'avant.
  * Chaque essai laisse une ligne dans le journal (`durationLog`).
  */
-async function fitToTarget(video: Video, script: any, style: ReturnType<typeof getStyle>, targetSeconds: number) {
+export async function fitToTarget(video: Video, script: any, style: ReturnType<typeof getStyle>, targetSeconds: number) {
   const db = getDB();
   const target = Math.max(60, Math.min(95, Math.round(targetSeconds || 90)));
   // on vise 88-92 s : la borne basse du contrôle est 86 s, la haute 94 s
@@ -215,9 +224,10 @@ async function fitToTarget(video: Video, script: any, style: ReturnType<typeof g
   // rendu 8c). On vise donc 86 à 88,5 s estimées, soit 88 à 92 s à l'écran.
   const low = target - 4.0;
   const high = target - 1.5;
+  const provider = getVoice(video.voiceId).provider;
   let speech = await speechSeconds(video);
   if (!speech) return;
-  let seconds = expectedVideoSeconds(speech, video.scenes.length, rate);
+  let seconds = expectedVideoSeconds(speech, video.scenes.length, rate, provider);
 
   const journal: string[] = [];
   const note = (move: string, kept: boolean) => {
@@ -267,7 +277,7 @@ async function fitToTarget(video: Video, script: any, style: ReturnType<typeof g
     save();
     await synthesizeScenes(video.id, tag);
     const nextSpeech = await speechSeconds(video);
-    const nextSeconds = expectedVideoSeconds(nextSpeech, video.scenes.length, rate);
+    const nextSeconds = expectedVideoSeconds(nextSpeech, video.scenes.length, rate, provider);
     const moved = direction === "longer" ? nextSpeech > speech + 2 : nextSpeech < speech - 2;
     const closer = Math.abs(nextSeconds - target) < before;
     if (moved && closer) {

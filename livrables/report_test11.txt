@@ -1,0 +1,140 @@
+RAPPORT — TEST11 : doubles, cadres et lieux
+Date : 2026-12-12
+Sujet demandé : « Mon voisin mort loue ma porte chaque mois »
+Vidéo : v_mxkat1k6srtp · style : roblox (blocs) · voix : fr-homme
+Héros choisi avec la voix : sexe « ? » (video.heroSex, lu par le moteur 3D)
+statut : ready
+Titre écrit par l'IA : « Mon voisin mort loue ma porte »
+Accroche : Mon voisin mort loue ma porte chaque mois ; je paie pour sortir.
+
+1. DURÉE
+Cible 90 s, tolerance ±4,5 % = 86 à 94 s, carte de fin comprise (STYLE.md §13).
+Journal des essais :
+  - essai 1 · départ · 362 mots · voix 124.0 s · vidéo 78.4 s · écartée, version la plus proche gardée
+  - essai 2 · rallonge · 415 mots · voix 137.5 s · vidéo 90.1 s · gardée
+  - essai 3 · raccourci sans effet · 415 mots · voix 137.5 s · vidéo 90.1 s · écartée, version la plus proche gardée
+
+Durée réelle du MP4 : 89,02 s (89015 ms)
+Écart à la cible : -0,98 s (-1,1 %)
+Dans la tolérance : OUI
+Le contrôle de durée attendait 90,1 s (formule Edge : 2,1 s de blanc rogné par scène, mesuré au test 11 ; Google reste à 1,3 s).
+Écart de l'estimation à la mesure réelle : 1,1 s.
+
+2. SCÈNES, LIEU, OBJET, ACTION, EXPRESSION
+Lieu lu dans le texte de la scène (sceneSet), objet lu dans le texte (sceneProp),
+action (sceneAction, ou « reach » quand un objet nommé n'a pas de verbe),
+humeur (mots de la scène, sinon rotation). Vérifié en appelant le moteur 3D sur huit
+instants de chaque scène.
+
+| scène | mots | MP3 (s) | lieu choisi | objet nommé | dessiné | action | humeur | déplacement | cadres vus |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 23 | 7,13 | Couloir | 🔑 | oui | carry | happy | 3,07 | wide medium |
+| 2 | 25 | 8,35 | Couloir | 📕 | oui | walk | think | 2,70 | wide medium |
+| 3 | 24 | 7,46 | Marché | 🎩 | oui | carry | neutral | 1,30 | aerial insert top |
+| 4 | 24 | 8,59 | Couloir | ✉ (emoji de scène) | oui | look | angry | 3,70 | wide track two |
+| 5 | 24 | 8,33 | Rue | 🧾 | oui | carry | happy | 2,19 | wide insert |
+| 6 | 24 | 8,45 | Couloir | ✉ (emoji de scène) | oui | fall | sad | 3,13 | wide medium |
+| 7 | 24 | 8,54 | Cuisine | 🥄 | oui | walk | happy | 0,45 | wide medium track |
+| 8 | 24 | 9,29 | Couloir | 👟 | oui | look | think | 3,50 | medium track two |
+| 9 | 25 | 7,54 | Magasin | ✏️ | oui | carry | neutral | 3,07 | wide medium |
+| 10 | 25 | 7,25 | Sous-sol | 🔦 (emoji de scène) | oui | carry | angry | 2,67 | wide guest |
+| 11 | 24 | 8,02 | Boulangerie | 🥖 | oui | walk | happy | 0,45 | wide medium track |
+| 12 | 24 | 7,99 | Cage d'escalier | 🧦 | oui | jump | sad | 3,35 | wide guest |
+| 13 | 24 | 8,21 | Salle de classe | 🎒 | oui | walk | happy | 2,64 | wide medium |
+| 14 | 25 | 7,42 | Chambre | 👟 | oui | dance | think | 2,82 | wide medium |
+| 15 | 26 | 8,57 | Mairie | 📜 (emoji de scène) | oui | carry | neutral | 0,84 | wide track |
+| 16 | 25 | 8,23 | Couloir | 🧾 | oui | carry | angry | 2,98 | wide guest two |
+| 17 | 25 | 8,14 | Parc | 🔑 | oui | laugh | happy | 0,93 | wide insert |
+| total | 415 | 137,50 | 17 scènes | | 17/13 | | 5 humeurs | |
+
+Durée totale des MP3 : 137,50 s pour 415 mots (3,02 mots/s).
+Mots par scène : 24,4 (cible ~20 ; le prompt demande 21 à 23, le modèle écrit ~77 % de la demande).
+Durée de la vidéo : 89,01 s, carte de fin à 87,41 s.
+Décors différents : 12 — Couloir, Marché, Rue, Cuisine, Magasin, Sous-sol, Boulangerie, Cage d'escalier, Salle de classe, Chambre, Mairie, Parc.
+Même décor d'affilée au maximum : 2 scène(s).
+Objets nommés : 13 scène(s) · objet réellement dessiné : 17 scène(s).
+Scènes avec une action tirée du texte : 17/17 · actions : carry, walk, look, fall, jump, dance, laugh.
+Humeurs du héros : 5 différentes — happy, think, neutral, angry, sad.
+Cadres différents vus : 8 — wide, medium, aerial, insert, top, track, two, guest.
+Même cadre d'affilée au maximum : 1 plan(s) (règle : jamais 3).
+Plans au total : 40 sur 17 scènes.
+Héros en déplacement (x varie de 0,5 unité ou plus entre 3 instants) : 15/17 scènes · déplacement moyen 2,34 unités.
+
+3. FICHIERS
+Vidéo : data/media/v_mxkat1k6srtp.mp4 — 85.2 Mo
+Silences : livrables/silences_test11.txt
+Énergie audio : livrables/audio_test11.txt
+Script : livrables/script_test11.txt
+Planche : livrables/planche_test11.png (51 cases, trois instants par scène : S1, S1.2, S1.3 … S17.3)
+Images plein cadre : livrables/still_test11_debut.png, still_test11_25.png, still_test11_60.png, still_test11_fin.png
+Version légère : test11_leger.mp4, gardée en local avec le MP4 source, plus versionnée (livrables/ ne contient que rapport, script, silences, audio, planche et stills).
+
+4. SILENCES ET ÉNERGIE SUR LA PISTE DU MP4
+(-40 dB, ≥ 0,15 s) : 1 silence(s), 1,01 s au total
+(-35 dB, ≥ 0,25 s) : 1 silence(s), 1,02 s au total
+Énergie toutes les 0,5 s : minimum -180 dB, moyenne -17.5 dB,
+maximum -12.2 dB · 1 fenêtre(s) sous -40 dB · 0 fenêtre(s) au-dessus de -1 dB.
+
+
+5. VOIX — FOURNISSEUR ET MESURE
+Voix demandée : fr-homme (« Français · voix d'homme », gratuite).
+Fournisseur qui a réellement lu le texte : Edge TTS de Microsoft, voix fr-FR-HenriNeural.
+  - accès : paquet npm msedge-tts 2.1.1, websocket, sans clé et sans compte ;
+  - la voix fr-femme correspond à fr-FR-DeniseNeural ;
+  - Google Traduction reste en secours : si Edge ne répond pas, la synthèse
+    repasse par Google sans bloquer la vidéo (ce n'est pas arrivé ici) ;
+  - aucune voix n'est ralentie à la main : fr-homme sort à sa vitesse naturelle.
+    La vitesse globale de l'app (1,15) s'applique à la lecture, une seule fois.
+Mesure de la fréquence grave (F0) sur quatre scènes du MP4 final :
+  scène 1 : médiane 124 Hz · scène 6 : médiane 119 Hz
+  scène 12 : médiane 126 Hz · scène 17 : médiane 115 Hz
+Une voix d'homme se situe vers 90 à 150 Hz, une voix de femme vers 165 à 255 Hz.
+Verdict : voix masculine (seuil demandé < 150 Hz : tenu sur les quatre scènes).
+Pour comparer, sur la vidéo d'avant (v_mxk9syylh7wy, Google Traduction) la même
+mesure donnait 165 à 178 Hz : c'était une voix de femme.
+Test isolé des deux voix, même phrase : Henri 117 Hz, Denise 208 Hz.
+
+6. HISTOIRE — PLAN D'ABORD, PUIS CONTRÔLE
+Avant d'écrire les scènes, l'agent Plan pose : élément du titre, personnage,
+accroche, trois escalades, retournement, chute, mots-clés. Les scènes suivent
+ce plan (scène 2 à 4 = escalades, scène 11 = retournement, dernière = chute).
+Après écriture, un contrôle lit le script sans IA, puis une régénération ciblée
+(deux essais au maximum) ne garde une version que si elle a moins de défauts.
+  - mots-clés du sujet : 13 scènes sur 17 (76 %) contiennent un mot du titre
+    (seuil demandé : 60 %) ;
+  - formules de 3 mots ou plus : aucune ne revient dans plus de 3 scènes
+    (la phrase du titre « le voisin mort » est le sujet, elle est exclue) ;
+  - lieux : aucun lieu ne revient sans un fait neuf ;
+  - étiquettes de temps : aucune (le récit n'en a pas besoin), donc rien à
+    corriger.
+La vidéo d'avant passait 11 scènes sur 17 (65 %) et répétait « sept pièces »
+dans 12 scènes : cette formule fait deux mots, sous le seuil de trois mots
+demandé, donc le contrôle actuel ne la voit pas.
+
+7. SOUS-TITRES ET DÉCOR
+Sous-titres (web/js/render.js, drawCaptions) :
+  - un seul mot à la fois, comme avant ;
+  - taille 8,5 % de la largeur au lieu de 12,25 % ;
+  - centre à 73,5 % de la hauteur au lieu de 60 % : le mot ne cache plus le visage ;
+  - ponctuation retirée aux deux bouts, apostrophe gardée (« l'ombre » reste
+    « l'ombre »).
+Décor (web/js/scene3d.js) :
+  - plafond du couloir éclairci, luminaires collés au plafond ;
+  - plafond clair ajouté au sous-sol (les tuyaux pendaient dans le vide) ;
+  - enseigne et guirlande du marché posées sur des poteaux, ampoule de la
+    cuisine reliée au mur, cageots et seaux posés au sol ;
+  - double sombre : 1,38 × 0,70 au lieu de 1,15 × 2,05, base au sol, collé au
+    héros (0,55 à 0,95 d'écart).
+
+8. POURQUOI LA VIDÉO DE SACHA FAISAIT 100 s
+Trois causes, toutes dans la durée :
+  1. la voix fr-homme était ralentie à 0,92, puis divisée par la vitesse globale
+     1,15 : la voix sortait à 0,80 de sa vitesse, donc 20 % plus longue que prévu ;
+  2. cette voix lente était ensuite jouée à 1,15 par le navigateur : le calcul de
+     durée croyait la voix à 1,15 alors qu'elle était à 0,92, soit +11 s environ ;
+  3. la vidéo faite à la main ne passait par aucun cadrage de durée : seule la
+     création automatique appelait le contrôle, une vidéo manuelle gardait son
+     script tel quel.
+Correctifs : voix naturelle, pas de double vitesse, et la route « voix » d'une
+vidéo manuelle lance maintenant le même cadrage que l'autopilote.
+Résultat mesuré : 89,02 s, dans la zone 86 à 94 s.

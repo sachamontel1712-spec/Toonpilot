@@ -1187,8 +1187,9 @@ function makeProp(emoji, pal) {
     g.add(box(0.9, 0.5, 0.06, MAT(0xffe0a0, { emissive: 0x8a5a10 }), 0, 1.05, 0.6));
     g.add(box(0.2, 0.2, 0.12, MAT(0xd9a44a), 0.62, 1.5, 0.56));
   } else {
-    g.add(box(0.7, 0.7, 0.7, accent, 0, 0.55, 0));
-    g.add(box(0.78, 0.1, 0.78, metal, 0, 0.9, 0));
+    // caisse par défaut : posée au sol (elle flottait 20 cm au-dessus du sol)
+    g.add(box(0.7, 0.7, 0.7, accent, 0, 0.35, 0));
+    g.add(box(0.78, 0.1, 0.78, metal, 0, 0.75, 0));
   }
   g.traverse((o) => {
     if (o.isMesh) {
@@ -1323,7 +1324,11 @@ function buildHallway(pal) {
   g.add(box(6.4, 9, 0.4, back, 0, 4.5, -6.4));
   g.add(box(0.4, 9, 11, wall, -3.2, 4.5, -1.0));
   g.add(box(0.4, 9, 11, wall, 3.2, 4.5, -1.0));
-  g.add(box(6.4, 0.3, 11, MAT(shade(pal.bg2, -0.28)), 0, 8.6, -1.0));
+  // plafond CLAIR : il était calculé en assombrissant la couleur du décor, ce
+  // qui donnait un bandeau noir au-dessus du couloir. Un plafond d'appartement
+  // reste blanc cassé, comme les murs.
+  g.add(box(6.4, 0.3, 11, MAT(0xf1e9d8), 0, 8.6, -1.0));
+  g.add(box(6.2, 0.1, 0.1, MAT(0xe2d9c6), 0, 8.42, -6.2));
   g.add(box(3.0, 0.05, 9.6, MAT(0x5a2a34), 0, 0.02, -0.6));
 
   for (let i = 0; i < 3; i++) {
@@ -1335,9 +1340,10 @@ function buildHallway(pal) {
   }
   for (let i = 0; i < 3; i++) {
     const z = -4.0 + i * 3.4;
+    // luminaire collé au plafond (il flottait 30 cm sous le plafond)
     const glow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffe2b0 }));
-    glow.position.set(0, 7.9, z);
-    g.add(glow, box(0.5, 0.14, 0.5, trim, 0, 8.14, z));
+    glow.position.set(0, 8.2, z);
+    g.add(glow, box(0.5, 0.14, 0.5, trim, 0, 8.44, z));
   }
 
   g.add(box(2.2, 4.2, 0.2, dark, 0, 2.1, -6.14));
@@ -1414,9 +1420,10 @@ function buildKitchen(pal) {
     g.add(herb);
   }
 
+  // suspension : une tige relie l'ampoule au plafond de la pièce
   const glow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffe2b0 }));
   glow.position.set(0, 7.5, 0.6);
-  g.add(glow);
+  g.add(glow, box(0.04, 1.5, 0.04, MAT(0x8a8a8a), 0, 8.25, 0.6));
   return g;
 }
 
@@ -2782,14 +2789,20 @@ function buildMarket(pal) {
     g.add(box(0.8, 0.6, 0.6, MAT(0x6b4526), x + 1.3, 0.3, z + 1.0));
     g.add(box(0.5, 0.8, 0.4, MAT(0x3c4250), x + 1.4, 1.4, z - 0.2));
   });
-  // enseigne peinte au fond
+  // enseigne peinte au fond, tenue par deux poteaux : elle était posée en l'air
   g.add(box(9.0, 1.2, 0.14, MAT(0xf2c531), 0, 4.2, -7.0));
   for (let i = 0; i < 6; i++) g.add(box(0.5, 0.16, 0.06, MAT(0x6b4526), -3.4 + i * 1.3, 4.2, -6.92));
-  // guirlande d'ampoules
+  for (const px of [-4.2, 4.2]) {
+    g.add(box(0.24, 5.0, 0.24, MAT(0x6b4526), px, 2.5, -7.0));
+    g.add(box(0.5, 0.2, 0.5, MAT(0x5a3a24), px, 0.1, -7.0));
+  }
+  // guirlande d'ampoules : un fil visible, les ampoules pendent dessous
+  g.add(box(10.4, 0.035, 0.035, MAT(0x3c4250), 0.05, 3.5, -1.0));
   for (let i = 0; i < 9; i++) {
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfff2c4 }));
-    bulb.position.set(-4.4 + i * 1.1, 3.5 + Math.sin(i) * 0.25, -1.0);
+    bulb.position.set(-4.4 + i * 1.1, 3.34, -1.0);
     g.add(bulb);
+    g.add(box(0.03, 0.14, 0.03, MAT(0x3c4250), -4.4 + i * 1.1, 3.42, -1.0));
   }
   const l = new THREE.PointLight(0xfff4dc, 70, 26, 2);
   l.position.set(0, 6.4, 2.0);
@@ -2851,6 +2864,8 @@ function buildBasement(pal) {
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
   g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
+  // plafond de cave, clair, pour que les tuyaux ne pendent pas dans le vide
+  g.add(box(18, 0.3, 18, MAT(0xb4b8b2), 0, 8.6, 0));
   // tuyaux au plafond et le long du mur
   for (const y of [7.4, 8.0]) g.add(box(18, 0.22, 0.22, MAT(0x7a7f86), 0, y, -2.4));
   for (const x of [-3.4, 1.8]) g.add(box(0.22, 6.8, 0.22, MAT(0x7a7f86), x, 3.4, -6.0));
@@ -4169,7 +4184,11 @@ export function createStage3D(W, H, style, video, timeline) {
     new THREE.PlaneGeometry(1.15, 2.05),
     new THREE.MeshBasicMaterial({ map: silTex, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide })
   );
-  shadowDouble.position.set(0, 1.0, 0.12);
+  // silhouette ÉCRASÉE au sol : 1,38 de large pour 0,70 de haut (35 % de la
+  // taille du héros). Avant, le plan faisait 2,05 de haut : le double avait la
+  // taille d'un personnage et passait pour un second personnage.
+  shadowDouble.scale.set(1.2, 0.34, 1);
+  shadowDouble.position.set(0, 0.35, 0.12);
   shadowDouble.visible = false;
   scene.add(shadowDouble);
 
@@ -4780,18 +4799,18 @@ export function createStage3D(W, H, style, video, timeline) {
     });
     applyAction(hero, act, t, pq);
 
-    // la silhouette suit le héros : décalage d'une demi-unité, petit flottement,
-    // et elle prend la même orientation que lui.
+    // la silhouette suit le héros : décalage court, et elle reste posée au sol
+    // (base à 0,35 : le plan écrasé mesure 0,70 de haut).
     if (hasDouble && !endZone && !api.poster) {
       // l'écart dépend du cadre : en gros plan elle reste collée à lui, en plan
       // large elle marche à côté, sinon elle sortait de l'image.
-      const gapK = planShotCur.kind === "close" || planShotCur.kind === "face" ? 0.85
-        : planShotCur.kind === "wide" || planShotCur.kind === "city" || planShotCur.kind === "track" ? 1.45
-          : 1.05;
-      const lag = (gapK + Math.sin(t * 0.8) * 0.08) * (dir >= 0 ? -1 : 1);
+      const gapK = planShotCur.kind === "close" || planShotCur.kind === "face" ? 0.55
+        : planShotCur.kind === "wide" || planShotCur.kind === "city" || planShotCur.kind === "track" ? 0.95
+          : 0.72;
+      const lag = (gapK + Math.sin(t * 0.8) * 0.06) * (dir >= 0 ? -1 : 1);
       shadowDouble.visible = true;
-      shadowDouble.position.set(heroWX + lag, 1.0 + Math.sin(t * 2.1) * 0.03, heroWZ + 0.14);
-      shadowDouble.rotation.set(0, hero.root.rotation.y, Math.sin(t * 1.4) * 0.03);
+      shadowDouble.position.set(heroWX + lag, 0.35 + Math.sin(t * 2.1) * 0.015, heroWZ + 0.12);
+      shadowDouble.rotation.set(0, hero.root.rotation.y, 0);
     } else {
       shadowDouble.visible = false;
     }
@@ -4967,6 +4986,11 @@ export function createStage3D(W, H, style, video, timeline) {
     const copies = propCount(cur);
     if (!endZone && planShotCur.kind === "insert") {
       setProp(propEmoji, true, copies);
+      // objet posé au sol, base à plat (elle flottait dans l'insert)
+      if (currentProp) {
+        if (currentProp.userData.lift === undefined) currentProp.userData.lift = currentProp.position.y;
+        currentProp.position.y = 0;
+      }
       // à côté du héros, et 3 fois plus gros qu'avant : l'objet se lit d'un coup
       propHolder.position.set(1.2 + place.x, 0, -0.2 + place.z);
       propHolder.scale.setScalar(1.55);
@@ -4980,9 +5004,16 @@ export function createStage3D(W, H, style, video, timeline) {
       const tallProp = ["🪧", "🚪", "🏠", "🏚", "🖨", "🏥", "🔥", "🛋", "🪑", "🧳", "🖼", "🥾"].some((e) => propEmoji.includes(e));
       // dans un gros plan, l'objet se tient à la main, sinon il sort du cadre
       const tightFrame = planShotCur.kind === "close" || planShotCur.kind === "face";
+      // Seuls les petits objets qu'on tient (clé, stylo, chaussette, téléphone)
+      // restent à hauteur de main. Un cageot, un seau, une valise, une baguette
+      // se posent au sol : posés en l'air, ils avaient l'air de flotter.
+      if (currentProp) {
+        if (currentProp.userData.lift === undefined) currentProp.userData.lift = currentProp.position.y;
+        currentProp.position.y = hand ? currentProp.userData.lift : 0;
+      }
       propHolder.position.set(
         heroX + (tightFrame ? 0.95 : tallProp ? 1.9 : 0.82) * dir + place.x,
-        tightFrame ? 1.0 : hand ? 0.66 : tiny ? 0.5 : 0,
+        hand ? (tightFrame ? 1.0 : 0.66) : 0,
         heroZ + (tallProp ? -0.6 : 0.3) + place.z
       );
       propHolder.scale.setScalar(
