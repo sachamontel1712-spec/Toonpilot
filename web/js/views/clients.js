@@ -393,6 +393,20 @@ async function brancherPhotos(root, ctx, clientId, q) {
 
 /* Les réglages du site : chaque changement part au serveur, qui réécrit la page.
    Un réglage refusé laisse la fiche telle quelle, et l'écran le dit. */
+/** Les palettes : celles du métier de la fiche d'abord, les autres ensuite. */
+function optionsPalettes(catalogue, reglages) {
+  const metier = { bouche: "boulanger", rdv: "coiffeur", artisan: "artisan" }[reglages.template] || "";
+  const ici = catalogue.palettes.filter((p) => p.metier === metier);
+  const autres = catalogue.palettes.filter((p) => p.metier !== metier);
+  const groupe = (titre, liste) =>
+    liste.length
+      ? `<optgroup label="${esc(titre)}">` +
+        liste.map((p) => `<option value="${esc(p.id)}" ${reglages.palette === p.id ? "selected" : ""} data-couleur="${esc(p.couleur)}">${esc(p.nom)}</option>`).join("") +
+        "</optgroup>"
+      : "";
+  return '<option value="">Aucune : je choisis les couleurs</option>' + groupe("Ton métier", ici) + groupe("Autres métiers", autres);
+}
+
 function brancherReglages(root, id, reglages, catalogue) {
   const forme = root.querySelector("#reg-template");
   const palette = root.querySelector("#reg-palette");
@@ -430,6 +444,9 @@ function brancherReglages(root, id, reglages, catalogue) {
       poser(res.ecran?.reglages);
       etat.className = "small good";
       etat.textContent = "Réglages enregistrés. Le site est réécrit.";
+      const choisi = catalogue.palettes.find((x) => x.id === palette.value);
+      const pastille = root.querySelector("#reg-palette-couleur");
+      if (pastille) pastille.style.background = (choisi ? choisi.couleur : couleur.value) || "transparent";
       rafraichirApercu(root);
     } catch (e) {
       etat.className = "small err";
@@ -548,9 +565,9 @@ async function fiche(root, ctx, id) {
               </select></label>
             <label class="small"><span class="muted" style="display:block;margin-bottom:2px">Palette proposée</span>
               <select class="input" id="reg-palette">
-                <option value="">Aucune : je choisis les couleurs</option>
-                ${catalogue.palettes.map((p) => `<option value="${esc(p.id)}" ${ecran.reglages.palette === p.id ? "selected" : ""}>${esc(p.metierNom)} · ${esc(p.nom)}</option>`).join("")}
-              </select></label>
+                ${optionsPalettes(catalogue, ecran.reglages)}
+              </select>
+              <span id="reg-palette-couleur" title="Couleur de la palette" style="display:inline-block;width:18px;height:18px;border-radius:5px;border:1px solid var(--line);margin-left:6px;vertical-align:middle;background:${esc(ecran.reglages.couleur || "transparent")}"></span></label>
           </div>
           <div class="grid c2" style="gap:10px;margin-top:10px">
             <label class="small"><span class="muted" style="display:block;margin-bottom:2px">Couleur de marque 1</span>

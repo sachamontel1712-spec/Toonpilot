@@ -431,5 +431,70 @@ if (await Bun.file(chrome).exists()) {
   rmSync(profil, { recursive: true, force: true });
   ajouter("la fiche sans réglages montre la carte dans le navigateur", rendu.indexOf('"carte":true') > 0, rendu);
 }
+/* --------------------------- palettes proposées dans la carte */
+const catalogueNeuf = (await (await fetch(base + "/api/clients/reglages")).json()) as any;
+ajouter("la liste des palettes compte neuf palettes", catalogueNeuf.reglages?.palettes?.length === 9, String(catalogueNeuf.reglages?.palettes?.length));
+const nomsPalettes = (catalogueNeuf.reglages?.palettes || []).map((p: any) => p.nom).sort().join(", ");
+ajouter("les neuf noms sont ceux attendus", nomsPalettes === "Ambre, Ardoise, Fournil, Fuchsia, Lagune, Olive, Prune, Seigle, Verger", nomsPalettes);
+ajouter("la carte garde l'option « Aucune »", carteSrc.indexOf("Aucune : je choisis les couleurs") > 0);
+ajouter("la carte groupe les palettes par métier", carteSrc.indexOf("Ton métier") > 0 && carteSrc.indexOf("optgroup") > 0);
+const c2 = catalogueNeuf.reglages?.palettes?.[0];
+ajouter("chaque palette donne un nom et une couleur", !!(c2 && c2.nom && c2.couleur), JSON.stringify(c2 || null).slice(0, 60));
+
+/* --------------------------- le sombre n'a aucun fond clair */
+const sombreBytes = await (await fetch(base + "/sites/" + id)).text();
+ajouter("la feuille porte le bloc sombre", sombreBytes.indexOf('data-mode="sombre"]{') > 0);
+const pagesSource = await Bun.file("niches/generateur/moteur.js").text();
+const feuillesSombres = pagesSource.split("css(f.palette, f.paletteSombre)").length - 1;
+ajouter("les pages légales, CGV et 404 ont aussi le mode sombre", feuillesSombres >= 4, String(feuillesSombres) + " feuilles");
+
+if (await Bun.file(chrome).exists()) {
+  /* Une page réelle, ouverte dans le navigateur, en mode sombre : aucun fond clair. */
+  const fichier = join(tmpdir(), "montaj-sombre-" + Date.now() + ".html");
+  await Bun.write(fichier, sombreBytes);
+  const port2 = 9451;
+  const profil2 = join(tmpdir(), "montaj-sombre-profil-" + Date.now());
+  const proc2 = Bun.spawn([chrome, "--headless=new", "--disable-gpu", "--remote-debugging-port=" + port2, "--user-data-dir=" + profil2, "--window-size=1400,1000", "file:///" + fichier.replace(/\\\\/g, "/")]);
+  const dormir2 = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let page2: any = null;
+  for (let i = 0; i < 60 && !page2; i++) {
+    try {
+      const liste: any = await (await fetch("http://127.0.0.1:" + port2 + "/json")).json();
+      page2 = liste.find((c: any) => c.type === "page" && String(c.url).indexOf("montaj-sombre") >= 0);
+    } catch {}
+    await dormir2(250);
+  }
+  let clairs = "navigateur absent";
+  if (page2) {
+    const ws2 = new WebSocket(page2.webSocketDebuggerUrl);
+    await new Promise((r) => (ws2.onopen = r));
+    await dormir2(2000);
+    const rep3: any = await new Promise((res) => {
+      ws2.addEventListener("message", (e: any) => {
+        const m = JSON.parse(e.data);
+        if (m.id === 1) res(m);
+      });
+      ws2.send(
+        JSON.stringify({
+          id: 1,
+          method: "Runtime.evaluate",
+          params: {
+            expression:
+              `(function(){document.documentElement.setAttribute("data-mode","sombre");var lin=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};var lum=function(c){var m=c.match(/[0-9.]+/g);if(!m)return 0;return 0.2126*lin(+m[0])+0.7152*lin(+m[1])+0.0722*lin(+m[2])};var l=[];[].forEach.call(document.querySelectorAll("*"),function(e){var s=getComputedStyle(e);if(s.backgroundColor.indexOf("rgba(0, 0, 0, 0)")===0)return;var bb=e.getBoundingClientRect();if(bb.height<24)return;if(lum(s.backgroundColor)>0.5)l.push(e.tagName.toLowerCase()+"."+(e.className||"")+" "+s.backgroundColor)});return JSON.stringify(l)})()`,
+            returnByValue: true,
+          },
+        }),
+      );
+    });
+    clairs = rep3?.result?.result?.value || "";
+    ws2.close();
+  }
+  proc2.kill();
+  await dormir2(300);
+  await dormir2(600);
+  try { rmSync(profil2, { recursive: true, force: true }); } catch {}
+  try { rmSync(fichier, { force: true }); } catch {}
+  ajouter("aucun fond clair dans la page sombre", clairs === "[]", clairs.slice(0, 240));
+}
 console.log(`\n${controles} essais de l'app, ${echecs} en échec.`);
 finir(echecs ? 1 : 0);

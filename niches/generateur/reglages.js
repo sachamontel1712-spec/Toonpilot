@@ -125,6 +125,18 @@
       r.fond = p.fond;
       r.texte = p.texte;
       r.teinteAccent = p.teinteAccent || 0;
+      /* Une palette remplit aussi les deux couleurs du mode sombre, sauf
+         choix déjà tapé à la main. */
+      if (P && P.sombre) {
+        var s = P.sombre(
+          { dominante: p.couleur, secondaire: p.couleur2 || p.couleur, accent: p.accent },
+          { fond: r.fondSombre, texte: r.texteSombre }
+        );
+        if (s) {
+          if (!r.fondSombre) r.fondSombre = s.fond;
+          if (!r.texteSombre) r.texteSombre = s.texte;
+        }
+      }
     } else {
       r.fond = "";
       r.texte = "";

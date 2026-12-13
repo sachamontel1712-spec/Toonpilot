@@ -11,7 +11,7 @@
  * publiées.
  */
 import { createRequire } from "node:module";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { networkInterfaces } from "node:os";
 import { DATA_DIR } from "./db";
@@ -511,11 +511,26 @@ export function verifierRegles(id: string): {
   return { total: liste.length, reussi: liste.length - rates.length, rates };
 }
 
+/* Le site est réécrit dès que le moteur, les palettes ou les réglages bougent :
+   une fiche ancienne prend la nouvelle palette et le mode sombre sans rien
+   ressaisir. */
+function sourcesPlusRecentes(site: string): boolean {
+  const sources = ["moteur.js", "palette.js", "palettes.js", "reglages.js"].map((f) =>
+    join(ROOT, "niches", "generateur", f)
+  );
+  try {
+    const quand = statSync(site).mtimeMs;
+    return sources.some((f) => existsSync(f) && statSync(f).mtimeMs > quand);
+  } catch {
+    return true;
+  }
+}
+
 export function siteDe(id: string): string | null {
   const client = lireClient(id);
   if (!client) return null;
   const f = join(clientsDir(), id, "site.html");
-  if (existsSync(f)) return readFileSync(f, "utf8");
+  if (existsSync(f) && !sourcesPlusRecentes(f)) return readFileSync(f, "utf8");
   return regenerer(id).html;
 }
 
