@@ -312,15 +312,19 @@ async function api(req: Request, url: URL): Promise<Response> {
       // Une vidéo faite à la main doit tenir la même durée qu'une vidéo de
       // l'autopilote. Avant, seule la création automatique cadrait la durée :
       // un script trop long sortait à 100 s sans que rien ne le corrige.
-      try {
-        await fitToTarget(
-          video,
-          { scenes: video.scenes, title: video.title, hook: video.hook, caption: video.caption, hashtags: video.hashtags },
-          getStyle(video.styleId),
-          90,
-        );
-      } catch (e: any) {
-        log("warn", `Durée non cadrée pour ${video.id} : ${e?.message || e}`);
+      // Sauf si le script est IMPOSÉ : « noFit=1 » interdit toute réécriture,
+      // sinon le modèle remplace le texte validé sans qu'on le voie.
+      if (url.searchParams.get("noFit") !== "1") {
+        try {
+          await fitToTarget(
+            video,
+            { scenes: video.scenes, title: video.title, hook: video.hook, caption: video.caption, hashtags: video.hashtags },
+            getStyle(video.styleId),
+            90,
+          );
+        } catch (e: any) {
+          log("warn", `Durée non cadrée pour ${video.id} : ${e?.message || e}`);
+        }
       }
       // la vidéo a sa voix : elle entre dans la file de montage, visible dans « À rendre »
       if (video.status === "draft" || video.status === "failed") {

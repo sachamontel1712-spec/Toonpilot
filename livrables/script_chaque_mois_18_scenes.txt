@@ -263,8 +263,61 @@ SCÈNES QUE JE JUGE ENCORE FAIBLES (honnêtement)
    se passent sur le même palier. À surveiller à la génération.
 
 ================================================================
+VERSION RENDUE (13 décembre 2026, vidéo v_mxl7b44rz4m7)
+================================================================
+
+Trois retouches demandées : scène 4 le vélo est dans la vitrine du magasin
+de vélos d'en face ; scène 7 la boulangère voit le rideau de fer levé ;
+scène 12 la cliente qui avait réservé la chaîne refuse de la céder et Sami
+la convainc.
+
+Premier rendu trop court (80,10 s) : les phrases ont été rallongées de 2 à 3
+mots, sans nouvel objet ni nouveau gag. 402 → 447 mots. Rendu final :
+88,87 s.
+
+Texte lu, scène par scène (version rendue) :
+
+ 1. Chaque mois, quelqu'un du quartier revient des morts pendant vingt-quatre
+    heures, et ce mois-ci c'est Marcel, le réparateur de vélos de la rue.
+ 2. Il veut finir le vélo rouge promis à Lila, mais le rideau de fer est
+    baissé et sa vieille clé ne rentre plus dans la serrure neuve de l'atelier.
+ 3. Par la porte de la cour, il découvre son établi vide : ses outils sont
+    vendus, et le vélo rouge n'est plus là non plus, ni la caisse à clés.
+ 4. Le vélo rouge est en vitrine dans le magasin de vélos d'en face, avec une
+    étiquette de cinquante euros, et Marcel n'a pas un seul centime.
+ 5. Il frappe chez Lila pour prévenir, et sa mère claque la porte en criant
+    qu'elle ne parle pas aux revenants, même les plus polis.
+ 6. Il reprend le vélo, laisse un mot pour Sami, puis démonte la roue arrière
+    dans la cour à deux heures du matin, sans lumière et sans établi.
+ 7. À six heures, la boulangère voit le rideau de fer levé et raconte partout
+    que le revenant du mois est un voleur de vélos.
+ 8. Sami trouve le mot, mais la vitrine est vide : il appelle la mairie, qui
+    décide de fermer la rue avant midi, barrières comprises.
+ 9. La mairie pose des barrières et rappelle la règle du quartier : un revenant
+    quitte la rue avant dix-huit heures, sans aucune exception.
+10. Dans la panique, la mère emmène Lila chez sa grand-mère, et Marcel
+    comprend que son vélo n'a plus personne à qui être offert ce soir.
+11. Sami relit le mot, reconnaît le nœud de ruban bleu sur le guidon, et
+    décide d'aider l'ancien patron du magasin au lieu de le chasser.
+12. La chaîne casse net, et la cliente qui avait réservé la seule chaîne neuve
+    du magasin refuse de la céder, jusqu'à ce que Sami la convainque.
+13. Sami explique tout au gardien, qui cède vingt minutes, et la cliente
+    laisse enfin la chaîne neuve au magasin, en soupirant.
+14. Le vélo est prêt à dix-sept heures, mais les barrières sont baissées et la
+    grand-mère habite trois rues plus loin, derrière la place.
+15. Le gardien recule, puis, par politesse, lève la barrière et demande à
+    Marcel de ne plus rien emprunter dans le quartier avant minuit.
+16. À vingt-trois heures, il pose le vélo devant le porche, redresse le
+    guidon, et Lila dort déjà derrière la fenêtre, sans l'avoir vu.
+17. À minuit, il rend à Sami la clé du tiroir et son tablier bleu, puis il
+    s'éloigne au bout de la rue sans se retourner une seule fois.
+18. Le matin, Lila roule sur le vélo rouge, et le mois prochain, quelqu'un
+    d'autre du quartier reviendra finir une dernière chose, comme lui.
+
+================================================================
 CE QUI N'EST PAS FAIT
 ================================================================
 
-Aucune vidéo n'a été générée. Aucun appel au modèle n'a été fait.
-Le commit concerne ce script et le code du nouveau plan.
+Aucune vidéo n'a été générée par le modèle : le script rendu a été écrit à
+la main puis injecté. Aucune publication, autopilote désactivé.
+Détail : livrables/rapport_marcel_rendu.txt

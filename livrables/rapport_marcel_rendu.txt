@@ -1,0 +1,102 @@
+[AGENT: HISTOIRES] RENDU DU SCRIPT MARCEL — RAPPORT
+Date : 13 décembre 2026
+Vidéo : v_mxl7b44rz4m7
+Fichier : data/media/v_mxl7b44rz4m7.mp4 (89 610 544 o)
+Durée mesurée : 88,87 s (pipeline) / 89,14 s (métadonnées du fichier relu)
+Scènes : 18 — 447 mots de narration
+Voix : fr-homme (fr-FR-HenriNeural), vitesse normale
+
+ÉNONCÉ HONNÊTE DU POINT DE DÉPART
+---------------------------------
+Le script de cette vidéo a été ÉCRIT À LA MAIN par l'agent, puis INJECTÉ
+comme texte imposé. Ce n'est pas une sortie du modèle. Le test mesure donc
+UNIQUEMENT le rendu (décors, personnages, objets, cadre), pas l'écriture.
+
+Le premier essai de voix a été refusé : la route /voice réécrivait le script
+avec le modèle (le texte injecté a disparu, scène 1 remplacée). J'ai ajouté
+« ?noFit=1 » pour interdire cette réécriture (server/index.ts), puis j'ai
+reposé le texte et refait la voix. Le texte rendu est bien le texte validé,
+avec les trois retouches demandées.
+
+RETOUCHES APPLIQUÉES (demandées)
+--------------------------------
+- Scène 12 : la cliente qui avait réservé la seule chaîne neuve refuse de la
+  céder, Sami la convainc.
+- Scène 4   : le vélo est dans la vitrine du magasin de vélos d'en face.
+- Scène 7   : la boulangère voit le rideau de fer levé et lance la rumeur.
+
+Premier rendu : 80,10 s (sous la cible). Les phrases ont été rallongées de
+2 à 3 mots, sans nouvel objet ni nouveau gag : 402 → 447 mots. Deuxième
+rendu : 88,87 s, dans la fourchette 86-94 s.
+
+CE QUE J'AI REGARDÉ
+-------------------
+- 5 planches numérotées de 20 images (90 images, une par seconde) :
+  livrables/marcel/planche_num_01_n1-20.jpg … planche_num_05_n81-90.jpg
+- 6 images en pleine taille : livrables/marcel/n003_t2s.jpg,
+  n012_t11s.jpg, n030_t29s.jpg, n048_t47s.jpg, n067 (n068_t67s.jpg),
+  n089_t88s.jpg
+Les 90 images séparées restent hors du dépôt, dans scratch/marcel_images/ .
+
+CE QUI MARCHE (vu sur les images)
+---------------------------------
+1. Le cadre est stable : une seule image de coupe visible, le héros n'est
+   jamais masqué par un décor.
+2. Un héros est présent dans chaque scène, au premier plan ou juste derrière.
+3. Aucun objet ne flotte visiblement dans les images regardées.
+4. Les plans changent de décor : rue de jour, intérieur avec tables,
+   rue de nuit, pièce avec bibliothèque.
+5. La durée est bonne (88,9 s) et la voix se suit sans trou.
+
+DÉFAUTS VUS (à corriger avant de montrer la vidéo)
+--------------------------------------------------
+1. L'OBJET DE L'HISTOIRE N'EXISTE PAS À L'IMAGE. Le vélo rouge, qui est le
+   but du revenant du début à la fin, n'apparaît dans aucune des images
+   regardées. Aux scènes 3, 4 et 14, où le texte dit « vélo rouge », on voit
+   une rue et un personnage. Seul un bout de roue sombre traîne derrière le
+   héros vers 67 s. Le spectateur ne peut pas raconter l'histoire.
+2. LES LIEUX NOMMÉS NE SONT PAS LES DÉCORS AFFICHÉS. Le script dit atelier,
+   rideau de fer, magasin de vélos, cour, palier, barrières, porche. Les
+   images montrent deux décors seulement : une rue et une salle avec des
+   tables et des lampes (café). Les barrières de la mairie n'apparaissent
+   jamais.
+3. L'HEURE DU JOUR NE SUIT PAS LE TEXTE. La scène 6 (« deux heures du
+   matin ») et la scène 7 (« six heures ») sont en plein jour. La chute
+   (« le matin, Lila roule ») est en pleine nuit (n089). L'image contredit
+   la phrase lue.
+4. LE TEXTE À L'ÉCRAN EST MOT PAR MOT. Le script prévoit une étiquette de
+   1 à 4 mots (« CHAQUE MOIS », « VÉLO ROUGE »). À l'image, un seul mot
+   s'affiche à la fois, en minuscules jaunes, pendant que la voix lit la
+   phrase. Ce n'est pas le style demandé.
+5. LES DEUX PERSONNAGES SE CONFONDENT. Marcel devait porter une veste
+   bleue. On voit un personnage orange à cheveux violets dans presque toutes
+   les scènes, et un personnage blanc cassé qui ressemble à un mannequin.
+   Rien ne dit lequel est le revenant, ni lequel est Sami.
+6. LA FIN NE MONTRE PAS LILA SUR LE VÉLO. À 88 s, deux personnages sont
+   debout côte à côte, la nuit, sans vélo et sans enfant identifiable.
+
+CE QUE JE N'AI PAS VÉRIFIÉ
+--------------------------
+Le son n'a pas été écouté (aucune écoute possible ici). Le débit de la voix
+est mesuré par le pipeline (88,9 s), pas écouté. Je n'ai pas vérifié si les
+lèvres ou les gestes suivent la phrase, seulement des images fixes.
+
+ÉTAPE 2 — GÉNÉRATEUR RÉEL : ARRÊTÉ, QUOTA
+------------------------------------------
+Un essai de création automatique a été lancé sur le même sujet
+(POST /api/script). Le modèle a rendu le plan (« Causes vides du plan
+remplies : 1 »), puis l'appel est resté bloqué plus de 4 minutes, sans
+réponse ni erreur de quota. La requête a été coupée au bout de 260 s.
+Deuxième essai non tenté : le fournisseur gratuit ne répond plus dans un
+délai utilisable. Je m'arrête ici, comme prévu, et je préviens une seule
+fois.
+
+Aucune publication. Autopilote désactivé (settings.autopilot.enabled =
+false, vérifié sur /api/state). Aucune vidéo publiée (aucun publishedAt).
+
+FICHIERS
+--------
+Planches    : livrables/marcel/planche_num_01_n1-20.jpg … _05_n81-90.jpg
+Images      : livrables/marcel/n003_t2s.jpg … n089_t88s.jpg (6 fichiers)
+Script      : livrables/script_chaque_mois_18_scenes.txt
+Vidéo       : data/media/v_mxl7b44rz4m7.mp4 (non versionnée, média)
