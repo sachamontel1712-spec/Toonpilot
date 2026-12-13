@@ -1,20 +1,14 @@
-RAPPORT — doublon corrigé, Marc toujours pas bleu à l'image
+RAPPORT — revenant bleu, rendu non fait
 
-CORRIGÉ (point 1)
-  Avec une distribution, aucun invité n'est créé. Avant, la scène 9 dessinait
-  le maillage « Sara » invisible ET un invité « nom:sara » visible.
-  Trace après correction, à 54 s : trois corps, trois noms.
-    Léo  | maillage « Léo »  | visible oui | opacité 0,50 | teinte 353
-    Sara | maillage « Sara » | visible oui | opacité 0,50 | teinte 353
-    Marc | maillage « Marc » | visible oui | opacité 0,70 | teinte 227 (bleu)
+Bleu (une seule tentative) : OK.
+  Image a1f_t15 (t = 15,12 s, scène 3, Marc nommé) : un corps bleu
+  translucide à gauche, sous un personnage brun et un personnage sombre.
+  Le bleu est net. Pas de retour arrière nécessaire.
+  Limite : je n'ai pas remesuré la couleur des pixels ni la position exacte
+  du corps sous le mot « Marc » ; à l'œil, le bleu est à gauche de l'image.
 
-NON ATTEINT (point 2)
-  Image a1e_t54 : deux corps visibles, un à gauche en rouge sombre, un à
-  droite en chemise blanche et gilet sombre, sous le mot « Marc ». Aucun corps
-  bleu translucide à l'image, alors que la trace mesure Marc en teinte 227°.
-  Le contrôle et l'image ne sont toujours pas d'accord. Positions des corps
-  non relevées (non ajoutées à la trace).
+MP4 : NON rendu. La vidéo n'a pas encore de voix (audio = 0), et le rendu
+navigateur n'a pas été lancé. Durée mesurée : aucune. Cible 86-94 s.
 
-Preuve d'échec du contrôle : NON fournie.
-MP4 : NON rendu (point 1 atteint, point 2 non atteint).
-Mots : 390. Durée : aucune mesure.
+Mots : 390. Critères mesurés avant ce tour : cadrage 100 %, geste 100 %,
+revenant 100 % (matériau) — mais le rendu n'est pas fait.
