@@ -372,6 +372,13 @@ async function api(req: Request, url: URL): Promise<Response> {
 
   // ---------- état ----------
   if (p === "/api/state" && method === "GET") return json(statePayload(req));
+  // Durée réelle des pistes audio, mesurée ici (en-tête MP3), pas dans la page.
+  // Le navigateur n'arrivait pas à décoder le son : la chronologie tombait sur
+  // une estimation de 8 s par scène (143,91 s au lieu de 95 s).
+  if (p === "/api/media-durations" && method === "GET") {
+    const d = await import("./audioDuration.ts");
+    return json(await d.durationsDemandees(url.searchParams.get("files") || ""));
+  }
   if (p === "/api/health") return json({ ok: true, port: PORT });
 
   // ---------- informations publiques : les memes routes que le generateur ----------

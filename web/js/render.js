@@ -2611,21 +2611,18 @@ export async function renderVideo({ video, style, settings, onProgress, onThumb 
 
 /** Décode les durées des MP3 de chaque scène (pour l'aperçu et les timings). */
 export async function sceneDurations(video, rate = 1) {
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  const ctx = new AudioCtx();
-  const out = [];
-  for (const s of video.scenes) {
-    if (!s.audio) {
-      out.push(estimateDur(s.narration));
-      continue;
-    }
-    try {
-      const buf = await toBuffer("/media/" + s.audio, ctx);
-      out.push(buf.duration / Math.max(0.5, rate));
-    } catch {
-      out.push(estimateDur(s.narration));
-    }
-  }
-  await ctx.close();
-  return out;
+  // Durées lues côté serveur (/api/media-durations), jamais devinées : le
+  // navigateur n'arrive pas à décoder ces pistes MP3 et le repli affichait
+  // 8 s par scène (143,91 s pour un MP4 de 95 s).
+  const noms = video.scenes.filter((s) => s.audio).map((s) => s.audio);
+  let mes = {};
+  try {
+    const r = await fetch("/api/media-durations?files=" + encodeURIComponent(noms.join(",")));
+    if (r.ok) mes = await r.json();
+  } catch {}
+  return video.scenes.map((s) => {
+    if (!s.audio) return 0; // durée inconnue (pas d'estimation)
+    const d = Number(mes[s.audio] || 0);
+    return d > 0 ? d / Math.max(0.5, rate) : 0;
+  });
 }
