@@ -1,36 +1,61 @@
 /*
  * Moteur de site vitrine statique — Montaj / outil « Niches ».
+ * Version : 2026-12-13 (v2, 20 règles).
  *
  * Entrée  : une fiche (objet JSON, voir donnees-boulanger.json).
- * Sortie  : { html, css } — deux chaînes, aucun fichier écrit ici.
+ * Sortie  : { html, css, legalHtml } — des chaînes, aucun fichier écrit ici.
  *
- * Aucune dépendance, aucune requête réseau. Le même code sert au formulaire
- * du navigateur (script classique) et au script Bun (exemples.ts).
+ * Aucune dépendance, aucune requête réseau. Le même code sert au formulaire du
+ * navigateur (script classique) et au script Bun (exemples.ts, audit).
+ *
+ * Ce que le moteur garantit par construction :
+ *  - un titre de page de 60 caractères au plus, avec le métier et la ville ;
+ *  - une description d'une phrase ;
+ *  - un seul h1, et il contient le métier ;
+ *  - un texte de remplacement sur chaque image ;
+ *  - un bloc JSON-LD LocalBusiness complet (nom, adresse, horaires, téléphone) ;
+ *  - 3 couleurs : un fond, un texte, un accent (l'accent est assombri jusqu'à
+ *    un contraste de 4,5:1) ;
+ *  - une seule police (la pile système) ;
+ *  - 5 entrées de menu au plus ;
+ *  - un seul bouton principal par section ;
+ *  - des paragraphes de 3 lignes au plus (120 caractères) ;
+ *  - téléphone et adresse cliquables ;
+ *  - une page de mentions légales, à compléter.
  */
 (function (root) {
   "use strict";
 
+  var VERSION = "2026-12-13";
   var JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
   var JOURS_COURT = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+  var JOURS_SCHEMA = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ];
 
-  var ACCENTS = {
-    boulanger: "#b45309",
-    artisan: "#1d4ed8",
-    coiffeur: "#9333ea",
-    association: "#0f766e",
-    coach: "#c2410c",
-  };
+  var FOND = "#ffffff";
+  var TEXTE = "#15181d";
 
+  /* Le libellé long commence toujours par le libellé court : le h1 et le titre
+     contiennent donc le métier, et le contrôle le vérifie sans exception. */
   var METIERS = {
-    boulanger: "Boulangerie",
-    artisan: "Artisan du bâtiment",
-    coiffeur: "Coiffeur / esthéticienne",
-    association: "Association",
-    coach: "Coach / professeur",
+    boulanger: { court: "Boulanger", long: "Boulangerie artisanale", accent: "#b45309" },
+    artisan: { court: "Artisan", long: "Artisan plombier-chauffagiste", accent: "#1d4ed8" },
+    coiffeur: { court: "Coiffeur", long: "Coiffeur et esthéticienne", accent: "#9333ea" },
+    association: { court: "Association", long: "Association locale", accent: "#0f766e" },
+    coach: { court: "Coach", long: "Coach et soutien scolaire", accent: "#c2410c" },
   };
+
+  /* ---------------- texte ---------------- */
 
   function txt(v) {
-    return String(v == null ? "" : v).trim();
+    return String(v == null ? "" : v).replace(/\s+/g, " ").trim();
   }
 
   function esc(v) {
@@ -42,8 +67,65 @@
       .replace(/'/g, "&#39;");
   }
 
-  function telLien(v) {
+  function chiffres(v) {
     return txt(v).replace(/[^\d+]/g, "");
+  }
+
+  function telLien(v) {
+    var t = chiffres(v);
+    return t.charAt(0) === "0" ? "+33" + t.slice(1) : t;
+  }
+
+  function telAffiche(v) {
+    /* 01 23 45 67 89 pour un numéro français de 10 chiffres. */
+    var d = chiffres(v);
+    if (/^0\d{9}$/.test(d)) {
+      return d.replace(/(\d{2})(?=\d)/g, "$1 ").trim();
+    }
+    return txt(v);
+  }
+
+  function couper(s, max) {
+    var t = txt(s);
+    if (t.length <= max) return t;
+    var point = t.slice(0, max);
+    var espace = point.lastIndexOf(" ");
+    if (espace > max * 0.6) point = point.slice(0, espace);
+    return point.replace(/[.,;:!?–-]$/, "") + "…";
+  }
+
+  function sansPointFinal(s) {
+    return txt(s).replace(/[.…]+$/, "");
+  }
+
+  function phrases(s) {
+    var t = txt(s);
+    if (!t) return [];
+    var out = t.match(/[^.!?]+[.!?]*/g) || [t];
+    return out.map(txt).filter(Boolean);
+  }
+
+  /* Découpe une présentation en blocs de 3 lignes au plus (120 caractères). */
+  function paragraphes(s, max) {
+    var out = [];
+    var cour = "";
+    phrases(s).forEach(function (p) {
+      if (!cour) {
+        cour = p;
+        return;
+      }
+      if ((cour + " " + p).length <= 118) cour = cour + " " + p;
+      else {
+        out.push(cour);
+        cour = p;
+      }
+    });
+    if (cour) out.push(cour);
+    return out
+      .map(function (p) {
+        return couper(p, 120);
+      })
+      .slice(0, max || 3);
   }
 
   function estFerme(v) {
@@ -51,10 +133,125 @@
     return !t || t === "fermé" || t === "ferme" || t === "closed" || t === "-";
   }
 
-  /** Normalise la fiche : coupe les textes trop longs, remplit les manques. */
+  /* « 6h30–13h, 15h30–19h30 » devient deux couples d'heures. */
+  function horaireParse(v) {
+    var t = txt(v).replace(/\(.*?\)/g, "").replace(/\s/g, "");
+    if (estFerme(t)) return [];
+    var out = [];
+    t.split(/[,;/]+/).forEach(function (plage) {
+      var m = plage.match(/^(\d{1,2})(?:[h:]\s*(\d{1,2})?)?\s*[-–—à]+\s*(\d{1,2})(?:[h:]\s*(\d{1,2})?)?$/i);
+      if (!m) return;
+      var h1 = ("0" + m[1]).slice(-2) + ":" + (m[2] === undefined ? "00" : ("0" + m[2]).slice(-2));
+      var h2 = ("0" + m[3]).slice(-2) + ":" + (m[4] === undefined ? "00" : ("0" + m[4]).slice(-2));
+      out.push({ opens: h1, closes: h2 });
+    });
+    return out;
+  }
+
+  /* ---------------- couleurs ---------------- */
+
+  function hexRgb(h) {
+    var s = txt(h).replace("#", "");
+    if (s.length === 3) s = s.charAt(0) + s.charAt(0) + s.charAt(1) + s.charAt(1) + s.charAt(2) + s.charAt(2);
+    if (!/^[0-9a-f]{6}$/i.test(s)) s = "15181d";
+    return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
+  }
+
+  function rgbHex(rgb) {
+    return (
+      "#" +
+      rgb
+        .map(function (v) {
+          var n = Math.max(0, Math.min(255, Math.round(v)));
+          return ("0" + n.toString(16)).slice(-2);
+        })
+        .join("")
+    );
+  }
+
+  function luminance(hex) {
+    var c = hexRgb(hex).map(function (v) {
+      var s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+
+  function contraste(a, b) {
+    var l1 = luminance(a);
+    var l2 = luminance(b);
+    var clair = Math.max(l1, l2);
+    var sombre = Math.min(l1, l2);
+    return (clair + 0.05) / (sombre + 0.05);
+  }
+
+  function melange(a, b, t) {
+    var ca = hexRgb(a);
+    var cb = hexRgb(b);
+    return rgbHex([0, 1, 2].map(function (i) {
+      return ca[i] * (1 - t) + cb[i] * t;
+    }));
+  }
+
+  /* L'accent sert de texte sur le fond et de fond sous un texte blanc :
+     il doit tenir 4,5:1 dans les deux cas. On l'assombrit jusqu'à y arriver. */
+  function accentLisible(accent) {
+    var c = /^#[0-9a-f]{6}$/i.test(txt(accent)) ? txt(accent).toLowerCase() : "#334155";
+    for (var i = 0; i < 40; i++) {
+      if (contraste(c, FOND) >= 4.6 && contraste(c, "#ffffff") >= 4.6) break;
+      c = melange(c, "#000000", 0.08);
+    }
+    return c;
+  }
+
+  function teinte(accent, part) {
+    return melange(FOND, accent, part);
+  }
+
+  /* ---------------- fiche ---------------- */
+
+  function titrePage(f) {
+    var queue = f.metierCourt + (f.ville ? " à " + f.ville : "");
+    var essais = [
+      f.nom + " — " + queue,
+      f.nom + " — " + f.metierCourt + (f.ville ? ", " + f.ville : ""),
+      f.nom + " — " + f.metierCourt,
+    ];
+    for (var i = 0; i < essais.length; i++) {
+      if (essais[i].length <= 60) return essais[i];
+    }
+    /* Le nom est coupé, jamais la ville ni le métier : le titre garde les deux. */
+    var place = 60 - queue.length - 5;
+    place = Math.max(14, place);
+    var nom = f.nom.split(" — ")[0].split(" - ")[0];
+    return couper(nom, place) + " — " + queue;
+  }
+
+  function motif(i, accent) {
+    var clair = teinte(accent, 0.16);
+    var formes = [
+      "<circle cx='430' cy='300' r='185' fill='" + accent + "' opacity='.22'/>" +
+        "<rect x='120' y='150' width='200' height='300' rx='24' fill='" + accent + "' opacity='.35'/>",
+      "<rect x='90' y='330' width='620' height='14' fill='" + accent + "' opacity='.3'/>" +
+        "<circle cx='300' cy='230' r='120' fill='" + accent + "' opacity='.3'/>" +
+        "<circle cx='520' cy='230' r='120' fill='" + accent + "' opacity='.18'/>",
+      "<rect x='120' y='110' width='560' height='380' rx='18' fill='" + accent + "' opacity='.14'/>" +
+        "<rect x='190' y='180' width='180' height='240' rx='10' fill='" + accent + "' opacity='.34'/>" +
+        "<rect x='430' y='180' width='180' height='110' rx='10' fill='" + accent + "' opacity='.22'/>",
+    ][i % 3];
+    var svg =
+      "<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600' role='img'>" +
+      "<rect width='800' height='600' fill='" + clair + "'/>" +
+      formes +
+      "</svg>";
+    return "data:image/svg+xml," + encodeURIComponent(svg);
+  }
+
   function normaliser(fiche) {
     var f = fiche || {};
-    var metier = txt(f.metier).toLowerCase();
+    var metier = txt(f.metier).toLowerCase() || "boulanger";
+    var m = METIERS[metier] || { court: "Professionnel", long: "Professionnel", accent: "#334155" };
+
     var horaires = {};
     var h = f.horaires || {};
     for (var i = 0; i < JOURS.length; i++) horaires[JOURS[i]] = txt(h[JOURS[i]]);
@@ -62,136 +259,348 @@
     var services = (f.services || [])
       .map(function (s) {
         if (typeof s === "string") return { nom: txt(s), description: "", prix: "" };
-        return { nom: txt(s && s.nom), description: txt(s && s.description), prix: txt(s && s.prix) };
+        return {
+          nom: txt(s && s.nom),
+          description: couper(s && s.description, 118),
+          prix: txt(s && s.prix),
+        };
       })
       .filter(function (s) {
         return s.nom;
       })
-      .slice(0, 8);
+      .slice(0, 6);
 
-    return {
+    var photos = (f.photos || [])
+      .map(function (p) {
+        return { src: txt(p && p.src), alt: txt(p && p.alt) };
+      })
+      .filter(function (p) {
+        return p.src && p.alt;
+      })
+      .slice(0, 6);
+
+    var accent = /^#[0-9a-f]{6}$/i.test(txt(f.couleur)) ? txt(f.couleur).toLowerCase() : m.accent;
+
+    var base = {
       demo: !!f.demo,
-      nom: txt(f.nom).slice(0, 60),
+      offre: txt(f.offre) === "refonte" ? "refonte" : "neuf",
+      accordEcrit: !!f.accordEcrit,
+      contenuFourni: !!f.contenuFourni,
+      nom: couper(txt(f.nom) || "Votre commerce", 80),
       metier: metier,
-      metierLabel: txt(f.metierLabel) || METIERS[metier] || "Professionnel",
-      accroche: txt(f.accroche).slice(0, 180),
-      presentation: txt(f.presentation).slice(0, 400),
-      adresse: txt(f.adresse).slice(0, 120),
-      ville: txt(f.ville).slice(0, 60),
-      telephone: txt(f.telephone).slice(0, 24),
+      metierCourt: txt(f.metierCourt) || m.court,
+      metierLong: txt(f.metierLabel) || m.long,
+      ville: couper(txt(f.ville), 46),
+      codePostal: txt(f.codePostal).slice(0, 8),
+      adresse: couper(txt(f.adresse), 80),
+      telephone: telAffiche(f.telephone).slice(0, 20),
       email: txt(f.email).slice(0, 80),
+      domaine: txt(f.domaine).replace(/\/+$/, ""),
       horaires: horaires,
       services: services,
-      couleur: /^#[0-9a-f]{6}$/i.test(txt(f.couleur)) ? txt(f.couleur) : ACCENTS[metier] || "#334155",
+      couleur: accentLisible(accent),
+      mentions: f.mentions || {},
     };
+
+    base.accroche = couper(
+      txt(f.accroche) || base.metierLong + (base.ville ? " à " + base.ville : ""),
+      120
+    );
+    base.presentation = paragraphes(txt(f.presentation), 3);
+    base.titre = titrePage(base);
+    base.description = couper(sansPointFinal(base.accroche), 150) + ".";
+    base.h1 = base.metierLong + (base.ville ? " à " + base.ville : "");
+
+    if (!base.photos && base.demo) {
+      base.photos = [0, 1, 2].map(function (n) {
+        return {
+          src: motif(n, base.couleur),
+          alt: "Photo d'exemple : motif neutre. Remplacez-la par une photo du commerce.",
+        };
+      });
+    }
+    base.photos = photos.length ? photos : base.photos || [];
+
+    var aujourdhui = new Date().getDay();
+    var jour = JOURS[(aujourdhui + 6) % 7];
+    base.aujourdhui = jour;
+    base.ouvertAujourdhui = !estFerme(horaires[jour]);
+    base.horaireAujourdhui = horaires[jour];
+    base.prixVisibles = services
+      .filter(function (s) {
+        return s.prix;
+      })
+      .slice(0, 3);
+    return base;
   }
 
-  function lienCarte(f) {
-    var q = [f.adresse, f.ville].filter(Boolean).join(", ");
-    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
-  }
+  /* ---------------- CSS ---------------- */
 
   function css(accent) {
     return [
-      ":root{--accent:" + accent + ";--ink:#15181d;--muted:#5c6470;--line:#e3e5e9;--paper:#ffffff;--soft:#f6f7f9;--radius:14px}",
+      ":root{--fond:" + FOND + ";--texte:" + TEXTE + ";--accent:" + accent + ";",
+      "--doux:color-mix(in srgb,var(--texte) 66%,var(--fond));",
+      "--trait:color-mix(in srgb,var(--texte) 13%,var(--fond));",
+      "--teinte:color-mix(in srgb,var(--accent) 8%,var(--fond))}",
       "*,*::before,*::after{box-sizing:border-box}",
       "html{scroll-behavior:smooth}",
-      "body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}",
-      "h1,h2,h3{line-height:1.15;margin:0;letter-spacing:-0.02em}",
+      "body{margin:0;background:var(--fond);color:var(--texte);",
+      "font:16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;",
+      "-webkit-font-smoothing:antialiased}",
+      "h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.02em}",
       "p{margin:0}",
       "a{color:inherit}",
-      "img{max-width:100%;display:block}",
-      ".wrap{width:min(1080px,92vw);margin:0 auto}",
-      ".skip{position:absolute;left:-9999px}",
-      ".skip:focus{left:12px;top:12px;z-index:10;background:#fff;padding:10px 14px;border-radius:8px;outline:2px solid var(--accent)}",
-      /* bandeau démo */
-      ".demo{background:#111418;color:#fff;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:7px 12px}",
-      ".demo b{color:#ffd23f}",
-      /* en-tête */
-      "header.bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}",
-      ".bar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}",
-      ".brand{display:flex;align-items:center;gap:12px;min-width:0}",
-      ".brand-mark{width:38px;height:38px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}",
-      ".brand-t{min-width:0}",
-      ".brand-n{font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
-      ".brand-m{font-size:12.5px;color:var(--muted)}",
-      ".tel{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:11px 16px;border-radius:10px;font-size:14.5px;white-space:nowrap}",
-      ".tel:hover{filter:brightness(1.08)}",
-      /* héros */
-      ".hero{padding:clamp(48px,9vw,96px) 0 clamp(36px,6vw,64px);background:linear-gradient(180deg,var(--soft),#fff)}",
-      ".hero-in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,56px);align-items:center}",
-      ".eyebrow{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}",
-      ".hero h1{font-size:clamp(2rem,4.6vw,3.3rem)}",
-      ".lead{margin-top:16px;font-size:clamp(1rem,1.4vw,1.15rem);color:var(--muted);max-width:52ch}",
-      ".cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}",
-      ".btn{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:700;padding:13px 20px;border-radius:11px;font-size:15px;border:1.5px solid transparent}",
-      ".btn-main{background:var(--accent);color:#fff}",
-      ".btn-ghost{border-color:var(--line);color:var(--ink);background:#fff}",
-      ".btn:hover{transform:translateY(-1px)}",
-      ".card-side{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 18px 40px -28px rgba(15,20,30,.45)}",
-      ".card-side h2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:12px}",
-      ".kv{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}",
-      ".kv:first-of-type{border-top:0}",
-      ".kv span{color:var(--muted);min-width:82px;flex:none}",
-      ".kv b{font-weight:650;overflow-wrap:anywhere}",
-      /* sections */
-      "section{padding:clamp(44px,7vw,76px) 0}",
-      ".sec-head{max-width:60ch;margin-bottom:28px}",
-      ".sec-head h2{font-size:clamp(1.4rem,2.4vw,1.9rem)}",
-      ".sec-head p{margin-top:10px;color:var(--muted)}",
-      ".grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}",
-      ".svc{border:1px solid var(--line);border-radius:var(--radius);padding:20px;background:#fff;display:flex;flex-direction:column;gap:8px}",
-      ".svc-n{font-weight:750;font-size:16.5px}",
-      ".svc-d{color:var(--muted);font-size:14.5px}",
-      ".svc-p{margin-top:auto;font-weight:800;color:var(--accent);font-size:14.5px}",
-      ".band{background:var(--soft)}",
-      ".hours{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start}",
-      ".hours-list{border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden}",
-      ".hours-row{display:flex;justify-content:space-between;gap:16px;padding:12px 18px;border-top:1px solid var(--line);font-size:15px}",
-      ".hours-row:first-child{border-top:0}",
-      ".hours-row .d{color:var(--muted)}",
-      ".hours-row.closed .h{color:#98a0ab}",
-      ".contact-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px}",
-      ".contact-card .c+.c{margin-top:14px}",
-      ".contact-card .lab{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}",
-      ".contact-card a{color:var(--accent);font-weight:700;text-decoration:none}",
-      "footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:13px}",
-      ".foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}",
-      "@media (max-width:760px){.hero-in{grid-template-columns:1fr}.tel{padding:10px 13px;font-size:13.5px}.brand-m{display:none}}",
-      "@media (prefers-reduced-motion:no-preference){.btn,.svc{transition:transform .16s ease}}",
+      "img{display:block;max-width:100%;height:auto}",
+      ".largeur{width:min(1060px,90vw);margin:0 auto}",
+      ".bloc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:60ch}",
+      ".saut{position:absolute;left:-9999px}",
+      ".saut:focus{left:12px;top:12px;z-index:20;background:var(--fond);padding:10px 14px;border:2px solid var(--accent);border-radius:8px}",
+      ".demo{background:var(--texte);color:var(--fond);font-size:12px;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:7px 12px}",
+      ".barre{position:sticky;top:0;z-index:10;background:var(--fond);border-bottom:1px solid var(--trait)}",
+      ".barre-in{display:flex;align-items:center;gap:16px;padding:12px 0}",
+      ".marque{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}",
+      ".marque-point{width:34px;height:34px;flex:none;border-radius:9px;background:var(--accent);",
+      "color:var(--fond);display:grid;place-items:center;font-weight:800;font-size:16px}",
+      ".marque-n{display:block;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      ".marque-m{display:block;font-size:12px;color:var(--doux)}",
+      ".menu{display:flex;gap:18px;margin-left:auto;font-size:14.5px}",
+      ".menu a{text-decoration:none;color:var(--doux)}",
+      ".menu a:hover{color:var(--accent)}",
+      ".tel-haut{font-weight:700;text-decoration:none;white-space:nowrap;border-bottom:2px solid var(--accent);padding-bottom:2px}",
+      "section{padding:clamp(36px,6vw,64px) 0}",
+      ".heros{background:var(--teinte);padding-top:clamp(28px,5vw,48px)}",
+      ".heros-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,48px);align-items:start}",
+      ".sur-titre{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}",
+      ".heros h1{font-size:clamp(1.9rem,4.2vw,3rem);max-width:17ch}",
+      ".accroche{margin-top:14px;font-size:clamp(1rem,1.3vw,1.15rem);color:var(--doux)}",
+      ".actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}",
+      ".btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;",
+      "padding:12px 18px;border-radius:10px;font-size:15px;border:1.5px solid transparent}",
+      ".btn-principal{background:var(--accent);color:var(--fond)}",
+      ".btn-secondaire{border-color:var(--trait);color:var(--texte)}",
+      ".fiche{background:var(--fond);border:1px solid var(--trait);border-radius:14px;padding:20px}",
+      ".fiche-t{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--doux);margin-bottom:10px}",
+      ".fiche-jour{font-size:15px;font-weight:700;margin-bottom:12px}",
+      ".fiche-l{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--trait);font-size:14.5px}",
+      ".fiche-l b{font-weight:800;color:var(--accent);white-space:nowrap}",
+      ".fiche-a{margin-top:12px;font-size:14px}",
+      ".fiche-a a{color:var(--accent);font-weight:700;text-decoration:none}",
+      ".titre-sec{font-size:clamp(1.3rem,2.2vw,1.75rem)}",
+      ".sous-sec{margin-top:8px;color:var(--doux);max-width:56ch}",
+      ".grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}",
+      ".carte{border:1px solid var(--trait);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:6px}",
+      ".carte-n{font-size:16px;font-weight:750}",
+      ".carte-d{color:var(--doux);font-size:14.5px}",
+      ".carte-p{margin-top:auto;padding-top:8px;font-weight:800;color:var(--accent);font-size:15px}",
+      ".photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:22px}",
+      ".photos img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--teinte)}",
+      ".bande{background:var(--teinte)}",
+      ".deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start;margin-top:22px}",
+      ".liste{border:1px solid var(--trait);border-radius:12px;overflow:hidden;background:var(--fond)}",
+      ".liste-l{display:flex;justify-content:space-between;gap:14px;padding:11px 16px;border-top:1px solid var(--trait);font-size:15px}",
+      ".liste-l:first-child{border-top:0}",
+      ".liste-l .j{color:var(--doux)}",
+      ".liste-l.ferme .h{color:var(--doux)}",
+      ".contact{background:var(--fond);border:1px solid var(--trait);border-radius:12px;padding:20px}",
+      ".contact-l{margin-bottom:14px}",
+      ".contact .lab{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--doux);margin-bottom:3px}",
+      ".contact a{color:var(--accent);font-weight:700;text-decoration:none}",
+      ".etat{margin-top:12px;font-size:14px;color:var(--accent);min-height:1.4em}",
+      ".etat[data-vide='1']{color:var(--doux)}",
+      "footer{border-top:1px solid var(--trait);padding:24px 0;font-size:13.5px;color:var(--doux)}",
+      ".pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}",
+      ".pied a{color:var(--doux)}",
+      "@media (max-width:820px){.heros-in{grid-template-columns:1fr}.barre-in{flex-wrap:wrap;gap:8px}.marque{margin-right:auto}.marque-m{display:none}",
+      ".menu{order:3;width:100%;margin-left:0;justify-content:space-between;gap:10px;font-size:13px;border-top:1px solid var(--trait);padding-top:8px}.tel-haut{font-size:14px}}",
+      "@media (max-width:520px){.btn{padding:11px 15px;font-size:14.5px}.heros h1{max-width:none}}",
+      "@media (prefers-reduced-motion:no-preference){.apparait{animation:monte .2s ease-out both}@keyframes monte{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}",
     ].join("\n");
   }
 
-  function construireSite(fiche, opts) {
-    var f = normaliser(fiche);
-    var inline = !!(opts && opts.inlineCss);
-    var feuille = css(f.couleur);
-    var nom = f.nom || "Votre nom";
-    var initiale = nom.charAt(0).toUpperCase();
-    var accroche = f.accroche || "Un professionnel près de chez vous.";
-    var telHref = telLien(f.telephone);
-    var cart = f.adresse || f.ville ? lienCarte(f) : "";
+  /* ---------------- JSON-LD ---------------- */
 
-    var lignesServices = f.services
+  function jsonld(f) {
+    var jours = [];
+    JOURS.forEach(function (j, i) {
+      horaireParse(f.horaires[j]).forEach(function (p) {
+        jours.push({
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: "https://schema.org/" + JOURS_SCHEMA[i],
+          opens: p.opens,
+          closes: p.closes,
+        });
+      });
+    });
+
+    var d = {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      name: f.nom,
+      description: f.description,
+      telephone: f.telephone ? telLien(f.telephone) : undefined,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: f.adresse,
+        postalCode: f.codePostal || undefined,
+        addressLocality: f.ville,
+        addressCountry: "FR",
+      },
+      openingHoursSpecification: jours.length ? jours : undefined,
+      url: f.domaine || undefined,
+      image: f.photos && f.photos.length ? f.photos[0].src : undefined,
+      email: f.email || undefined,
+    };
+    return JSON.stringify(d, null, 2).replace(/</g, "\\u003c");
+  }
+
+  /* ---------------- rendu ---------------- */
+
+  function liensMenu(f) {
+    var l = [{ href: "#prestations", texte: "Prestations" }];
+    if (f.photos.length) l.push({ href: "#photos", texte: "Photos" });
+    l.push({ href: "#horaires", texte: "Horaires" });
+    l.push({ href: "#contact", texte: "Contact" });
+    return l.slice(0, 5);
+  }
+
+  function barre(f) {
+    return [
+      '  <header class="barre">',
+      '    <div class="largeur barre-in">',
+      '      <a class="marque" href="#haut">',
+      '        <span class="marque-point" aria-hidden="true">' + esc(f.nom.charAt(0).toUpperCase()) + "</span>",
+      '        <span><span class="marque-n">' + esc(f.nom) + "</span>",
+      '        <span class="marque-m">' + esc(f.metierLong) + (f.ville ? " · " + esc(f.ville) : "") + "</span></span>",
+      "      </a>",
+      '      <nav class="menu" aria-label="Menu principal">',
+      liensMenu(f)
+        .map(function (l) {
+          return '        <a href="' + l.href + '">' + l.texte + "</a>";
+        })
+        .join("\n"),
+      "      </nav>",
+      f.telephone
+        ? '      <a class="tel-haut" href="tel:' + esc(telLien(f.telephone)) + '">' + esc(f.telephone) + "</a>"
+        : "",
+      "    </div>",
+      "  </header>",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
+  function heros(f) {
+    var prix = f.prixVisibles
       .map(function (s) {
         return (
-          '      <article class="svc">\n' +
-          '        <h3 class="svc-n">' +
-          esc(s.nom) +
-          "</h3>\n" +
-          (s.description ? '        <p class="svc-d">' + esc(s.description) + "</p>\n" : "") +
-          (s.prix ? '        <p class="svc-p">' + esc(s.prix) + "</p>\n" : "") +
-          "      </article>"
+          '        <div class="fiche-l"><span>' + esc(s.nom.slice(0, 34)) + "</span><b>" + esc(s.prix) + "</b></div>"
         );
       })
       .join("\n");
 
-    var lignesHoraires = JOURS.map(function (j, i) {
+    return [
+      '  <section class="heros" id="haut">',
+      '    <div class="largeur heros-in apparait">',
+      "      <div>",
+      '        <p class="sur-titre">' + esc(f.nom) + (f.ville ? " · " + esc(f.ville) : "") + "</p>",
+      "        <h1>" + esc(f.h1) + "</h1>",
+      '        <p class="accroche bloc">' + esc(f.accroche) + "</p>",
+      '        <div class="actions">',
+      f.telephone
+        ? '          <a class="btn btn-principal" href="tel:' + esc(telLien(f.telephone)) + '">Appeler maintenant</a>'
+        : '          <a class="btn btn-principal" href="#contact">Nous écrire</a>',
+      '          <a class="btn btn-secondaire" href="#prestations">Voir les prestations</a>',
+      "        </div>",
+      "      </div>",
+      '      <aside class="fiche">',
+      '        <h2 class="fiche-t">Horaires et prix</h2>',
+      '        <p class="fiche-jour">' +
+        esc(f.ouvertAujourdhui ? "Aujourd'hui : " + f.horaireAujourdhui : "Aujourd'hui : fermé") +
+        "</p>",
+      prix || '        <p class="carte-d">Les prix sont à demander par téléphone.</p>',
+      f.adresse || f.ville
+        ? '        <p class="fiche-a"><a href="' +
+          esc(lienCarte(f)) +
+          '" target="_blank" rel="noopener">' +
+          esc([f.adresse, f.ville].filter(Boolean).join(", ")) +
+          "</a></p>"
+        : "",
+      "      </aside>",
+      "    </div>",
+      "  </section>",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
+  function lienCarte(f) {
+    var q = [f.adresse, f.codePostal, f.ville].filter(Boolean).join(", ");
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+  }
+
+  function prestations(f) {
+    if (!f.services.length) return "";
+    var cartes = f.services
+      .map(function (s, i) {
+        return [
+          '        <article class="carte">',
+          '          <h3 class="carte-n">' + esc(s.nom) + "</h3>",
+          s.description ? '          <p class="carte-d bloc">' + esc(s.description) + "</p>" : "",
+          s.prix ? '          <p class="carte-p">' + esc(s.prix) + "</p>" : "",
+          "        </article>",
+        ]
+          .filter(Boolean)
+          .join("\n");
+      })
+      .join("\n");
+
+    return [
+      '  <section id="prestations">',
+      '    <div class="largeur">',
+      '      <h2 class="titre-sec">Prestations</h2>',
+      '      <p class="sous-sec">Ce que nous faisons, et le prix quand il est fixe.</p>',
+      '      <div class="grille">',
+      cartes,
+      "      </div>",
+      "    </div>",
+      "  </section>",
+    ].join("\n");
+  }
+
+  function galerie(f) {
+    if (!f.photos.length) return "";
+    var imgs = f.photos
+      .map(function (p, i) {
+        return (
+          '        <img src="' +
+          esc(p.src) +
+          '" alt="' +
+          esc(p.alt) +
+          '" width="800" height="600"' +
+          (i > 0 ? ' loading="lazy"' : "") +
+          ' decoding="async">'
+        );
+      })
+      .join("\n");
+    return [
+      '  <section id="photos">',
+      '    <div class="largeur">',
+      '      <h2 class="titre-sec">Le commerce en photos</h2>',
+      '      <div class="photos">',
+      imgs,
+      "      </div>",
+      "    </div>",
+      "  </section>",
+    ].join("\n");
+  }
+
+  function horairesSection(f) {
+    var lignes = JOURS.map(function (j, i) {
       var ferme = estFerme(f.horaires[j]);
       return (
-        '        <div class="hours-row' +
-        (ferme ? " closed" : "") +
-        '"><span class="d">' +
+        '          <div class="liste-l' +
+        (ferme ? " ferme" : "") +
+        '"><span class="j">' +
         JOURS_COURT[i] +
         '</span><span class="h">' +
         esc(ferme ? "Fermé" : f.horaires[j]) +
@@ -199,38 +608,84 @@
       );
     }).join("\n");
 
-    var apercuHoraires = JOURS.filter(function (j) {
-      return !estFerme(f.horaires[j]);
-    })
-      .map(function (j) {
-        return JOURS_COURT[JOURS.indexOf(j)] + " " + f.horaires[j];
-      })
-      .join("<br>");
+    return [
+      '  <section class="bande" id="horaires">',
+      '    <div class="largeur">',
+      '      <h2 class="titre-sec">Horaires et accès</h2>',
+      '      <p class="sous-sec">Les horaires affichés ici sont ceux qui font foi.</p>',
+      '      <div class="deux">',
+      '        <div class="liste">',
+      lignes,
+      "        </div>",
+      '        <div id="contact">',
+      contact(f),
+      "        </div>",
+      "      </div>",
+      "    </div>",
+      "  </section>",
+    ].join("\n");
+  }
 
-    var contact = [];
-    if (f.telephone)
-      contact.push(
-        '            <div class="c"><div class="lab">Téléphone</div><a href="tel:' +
-          esc(telHref) +
+  function contact(f) {
+    return [
+      '          <h2 class="titre-sec">Nous joindre</h2>',
+      '          <div class="contact" style="margin-top:14px">',
+      f.telephone
+        ? '            <div class="contact-l"><div class="lab">Téléphone</div><a href="tel:' +
+          esc(telLien(f.telephone)) +
           '">' +
           esc(f.telephone) +
           "</a></div>"
-      );
-    if (f.email)
-      contact.push(
-        '            <div class="c"><div class="lab">E-mail</div><a href="mailto:' +
+        : "",
+      f.email
+        ? '            <div class="contact-l"><div class="lab">E-mail</div><a href="mailto:' +
           esc(f.email) +
           '">' +
           esc(f.email) +
           "</a></div>"
-      );
-    if (f.adresse || f.ville)
-      contact.push(
-        '            <div class="c"><div class="lab">Adresse</div>' +
-          esc([f.adresse, f.ville].filter(Boolean).join(", ")) +
-          (cart ? ' — <a href="' + esc(cart) + '" target="_blank" rel="noopener">voir sur la carte</a>' : "") +
-          "</div>"
-      );
+        : "",
+      f.adresse || f.ville
+        ? '            <div class="contact-l"><div class="lab">Adresse</div><a href="' +
+          esc(lienCarte(f)) +
+          '" target="_blank" rel="noopener">' +
+          esc([f.adresse, f.codePostal, f.ville].filter(Boolean).join(", ")) +
+          "</a></div>"
+        : "",
+      '            <a class="btn btn-principal" href="' +
+        (f.telephone ? "tel:" + esc(telLien(f.telephone)) : "mailto:" + esc(f.email)) +
+        '">' +
+        (f.telephone ? "Appeler" : "Écrire un e-mail") +
+        "</a>",
+      '            <p class="etat" role="status" aria-live="polite" data-etat data-vide="1">Prêt.</p>',
+      "          </div>",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
+  var SCRIPT_ETAT = [
+    "(function(){",
+    '  var etats=document.querySelectorAll("[data-etat]");',
+    '  var btns=document.querySelectorAll("a.btn-principal");',
+    "  function dire(m){for(var i=0;i<etats.length;i++){etats[i].textContent=m;etats[i].removeAttribute(\"data-vide\");}}",
+    "  btns.forEach(function(b){b.addEventListener(\"click\",function(){",
+    '    dire("Appel en cours. Si rien ne se passe, copiez le numéro affiché plus bas.");',
+    "  });});",
+    '  var nums=document.querySelectorAll("a[href^=\\"tel:\\"]");',
+    "  nums.forEach(function(n){n.addEventListener(\"click\",function(){",
+    '    dire("Numéro prêt à appeler : "+n.textContent+".");',
+    "  });});",
+    "})();",
+  ].join("\n");
+
+  function construireSite(fiche, opts) {
+    var f = normaliser(fiche);
+    var inline = !!(opts && opts.inlineCss);
+    var feuille = css(f.couleur);
+    var provenance =
+      f.offre === "refonte" && f.accordEcrit
+        ? "<!-- Contenu fourni par le commerçant. Accord écrit avant reprise. -->"
+        : "<!-- Contenu déclaré fourni par le commerçant, ou site neuf. -->";
 
     var html = [
       "<!doctype html>",
@@ -238,80 +693,41 @@
       "<head>",
       '  <meta charset="utf-8">',
       '  <meta name="viewport" content="width=device-width, initial-scale=1">',
-      "  <title>" + esc(nom) + " — " + esc(f.metierLabel) + (f.ville ? " à " + esc(f.ville) : "") + "</title>",
-      '  <meta name="description" content="' +
-        esc((f.accroche || nom + ", " + f.metierLabel).slice(0, 150)) +
-        '">',
+      "  <title>" + esc(f.titre) + "</title>",
+      '  <meta name="description" content="' + esc(f.description) + '">',
       '  <meta name="theme-color" content="' + esc(f.couleur) + '">',
+      provenance,
       inline ? "  <style>\n" + feuille + "\n  </style>" : '  <link rel="stylesheet" href="style.css">',
+      '  <script type="application/ld+json">',
+      jsonld(f),
+      "  </script>",
       "</head>",
       "<body>",
       f.demo
         ? '  <div class="demo">Exemple de démonstration — <b>données fictives</b>, pas un vrai commerce</div>'
         : "",
-      '  <a class="skip" href="#contact">Aller au contact</a>',
-      "  <header class=\"bar\">",
-      '    <div class="wrap bar-in">',
-      '      <div class="brand">',
-      '        <div class="brand-mark" aria-hidden="true">' + esc(initiale) + "</div>",
-      '        <div class="brand-t"><div class="brand-n">' + esc(nom) + '</div><div class="brand-m">' + esc(f.metierLabel) + "</div></div>",
-      "      </div>",
-      telHref ? '      <a class="tel" href="tel:' + esc(telHref) + '">📞 ' + esc(f.telephone) + "</a>" : "",
-      "    </div>",
-      "  </header>",
-      "",
-      '  <main>',
-      '    <section class="hero">',
-      '      <div class="wrap hero-in">',
-      "        <div>",
-      '          <span class="eyebrow">' + esc(f.metierLabel) + (f.ville ? " · " + esc(f.ville) : "") + "</span>",
-      "          <h1>" + esc(accroche) + "</h1>",
-      f.presentation ? '          <p class="lead">' + esc(f.presentation) + "</p>" : "",
-      '          <div class="cta">',
-      telHref ? '            <a class="btn btn-main" href="tel:' + esc(telHref) + '">Appeler maintenant</a>' : "",
-      '            <a class="btn btn-ghost" href="#services">Voir les prestations</a>',
-      "          </div>",
-      "        </div>",
-      '        <aside class="card-side">',
-      "          <h2>Informations</h2>",
-      (f.adresse || f.ville
-        ? '          <div class="kv"><span>Adresse</span><b>' + esc([f.adresse, f.ville].filter(Boolean).join(", ")) + "</b></div>"
-        : ""),
-      (f.telephone ? '          <div class="kv"><span>Téléphone</span><b>' + esc(f.telephone) + "</b></div>" : ""),
-      (apercuHoraires ? '          <div class="kv"><span>Horaires</span><b>' + apercuHoraires + "</b></div>" : ""),
-      (f.email ? '          <div class="kv"><span>E-mail</span><b>' + esc(f.email) + "</b></div>" : ""),
-      "        </aside>",
-      "      </div>",
-      "    </section>",
-      "",
-      lignesServices
-        ? '    <section id="services">\n      <div class="wrap">\n        <div class="sec-head"><h2>Prestations</h2><p>Ce que nous faisons, et le prix.</p></div>\n        <div class="grid">\n' +
-          lignesServices +
-          "\n        </div>\n      </div>\n    </section>"
-        : "",
-      "",
-      '    <section class="band" id="horaires">',
-      '      <div class="wrap">',
-      '        <div class="sec-head"><h2>Horaires et accès</h2><p>Les horaires affichés ici sont ceux qui font foi.</p></div>',
-      '        <div class="hours">',
-      '          <div class="hours-list">',
-      lignesHoraires,
-      "          </div>",
-      '          <div class="contact-card" id="contact">',
-      '            <div class="c"><div class="lab">Nous joindre</div></div>',
-      contact.length ? contact.join("\n") : '            <div class="c">Ajoutez un téléphone ou un e-mail.</div>',
-      "          </div>",
-      "        </div>",
-      "      </div>",
-      "    </section>",
+      '  <a class="saut" href="#contact">Aller au contact</a>',
+      barre(f),
+      "  <main>",
+      heros(f),
+      prestations(f),
+      galerie(f),
+      horairesSection(f),
       "  </main>",
-      "",
       "  <footer>",
-      '    <div class="wrap foot">',
-      "      <span>" + esc(nom) + (f.ville ? " · " + esc(f.ville) : "") + "</span>",
-      "      <span>Page générée avec Montaj" + (f.demo ? " — exemple" : "") + "</span>",
+      '    <div class="largeur pied">',
+      "      <span>" +
+        esc(f.nom) +
+        (f.adresse ? " · " + esc(f.adresse) : "") +
+        (f.ville ? " · " + esc(f.ville) : "") +
+        (f.telephone ? " · " + esc(f.telephone) : "") +
+        "</span>",
+      '      <span><a href="mentions-legales.html">Mentions légales</a> · Page générée avec Montaj</span>',
       "    </div>",
       "  </footer>",
+      "  <script>",
+      SCRIPT_ETAT,
+      "  </script>",
       "</body>",
       "</html>",
     ]
@@ -320,9 +736,103 @@
       })
       .join("\n");
 
-    return { html: html, css: feuille };
+    return { html: html, css: feuille, legalHtml: construireMentions(fiche, opts) };
   }
 
-  root.MontajVitrine = { construireSite: construireSite, normaliser: normaliser, JOURS: JOURS };
+  var A_COMPLETER = "À COMPLÉTER";
+
+  function construireMentions(fiche, opts) {
+    var f = normaliser(fiche);
+    var inline = !!(opts && opts.inlineCss);
+    var m = f.mentions || {};
+    var v = function (k, def) {
+      var t = txt(m[k]) || txt(def) || "";
+      return t ? t : "<mark>" + A_COMPLETER + "</mark>";
+    };
+
+    var lignes = [
+      ["Éditeur du site", v("editeur", f.nom)],
+      ["Forme juridique et capital", v("forme", "")],
+      ["Numéro SIRET", v("siret", "")],
+      ["Adresse du siège", v("siege", [f.adresse, f.codePostal, f.ville].filter(Boolean).join(", "))],
+      ["Téléphone", f.telephone ? telLien(f.telephone) : "<mark>" + A_COMPLETER + "</mark>"],
+      ["Adresse e-mail", f.email || "<mark>" + A_COMPLETER + "</mark>"],
+      ["Directeur de la publication", v("directeur", f.nom)],
+      ["Hébergeur : nom", v("hebergeur", "")],
+      ["Hébergeur : adresse", v("hebergeurAdresse", "")],
+      ["Hébergeur : téléphone", v("hebergeurTel", "")],
+    ];
+
+    var table = lignes
+      .map(function (l) {
+        return (
+          '        <div class="liste-l"><span class="j">' +
+          esc(l[0]) +
+          '</span><span class="h">' +
+          (String(l[1]).indexOf("<mark>") === 0 ? l[1] : esc(l[1])) +
+          "</span></div>"
+        );
+      })
+      .join("\n");
+
+    var html = [
+      "<!doctype html>",
+      '<html lang="fr">',
+      "<head>",
+      '  <meta charset="utf-8">',
+      '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+      "  <title>Mentions légales — " + esc(f.nom) + "</title>",
+      '  <meta name="description" content="Mentions légales de ' + esc(f.nom) + ".\">",
+      '  <meta name="robots" content="noindex">',
+      inline ? "  <style>\n" + css(f.couleur) + "\n  </style>" : '  <link rel="stylesheet" href="style.css">',
+      "</head>",
+      "<body>",
+      '  <header class="barre">',
+      '    <div class="largeur barre-in">',
+      '      <a class="marque" href="index.html"><span class="marque-point" aria-hidden="true">' +
+        esc(f.nom.charAt(0).toUpperCase()) +
+        '</span><span><span class="marque-n">' +
+        esc(f.nom) +
+        '</span><span class="marque-m">' +
+        esc(f.metierLong) +
+        "</span></span></a>",
+      '      <a class="tel-haut" href="index.html">Retour à l\'accueil</a>',
+      "    </div>",
+      "  </header>",
+      '  <main class="largeur" style="padding:36px 0 60px">',
+      "    <h1>Mentions légales</h1>",
+      '    <p class="sous-sec">Modèle à compléter. Ce texte n\'est pas un conseil juridique.</p>',
+      '    <div class="liste" style="margin-top:22px">',
+      table,
+      "    </div>",
+      "    <h2 class=\"titre-sec\" style=\"margin-top:32px\">Données personnelles</h2>",
+      '    <p class="sous-sec bloc">Ce site ne pose pas de témoin (cookie) et ne collecte aucune donnée. Les messages arrivent par téléphone ou par e-mail.</p>',
+      '    <h2 class="titre-sec" style="margin-top:26px">Contenus et photos</h2>',
+      '    <p class="sous-sec bloc">Les textes et les photos ont été fournis par le commerçant. Toute reprise depuis un autre site demande un accord écrit.</p>',
+      '    <p class="sous-sec" style="margin-top:22px">Dernière mise à jour : ' + esc(txt(m.dateMaj) || VERSION) + "</p>",
+      "  </main>",
+      "</body>",
+      "</html>",
+    ].join("\n");
+
+    return html;
+  }
+
+  root.MontajVitrine = {
+    VERSION: VERSION,
+    JOURS: JOURS,
+    METIERS: METIERS,
+    FOND: FOND,
+    TEXTE: TEXTE,
+    normaliser: normaliser,
+    titrePage: titrePage,
+    construireSite: construireSite,
+    construireMentions: construireMentions,
+    contraste: contraste,
+    accentLisible: accentLisible,
+    horaireParse: horaireParse,
+    telLien: telLien,
+    couper: couper,
+  };
   if (typeof module !== "undefined" && module.exports) module.exports = root.MontajVitrine;
 })(typeof globalThis !== "undefined" ? globalThis : this);

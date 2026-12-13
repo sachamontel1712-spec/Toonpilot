@@ -7,11 +7,14 @@
 window.DEMOS = [
   {
     "demo": true,
+    "offre": "neuf",
+    "contenuFourni": true,
     "metier": "boulanger",
     "nom": "Boulangerie des Quatre Coins",
     "accroche": "Le pain cuit ici, chaque matin, dès 6 h 30.",
-    "presentation": "Farines de deux moulins, levain gardé depuis huit ans, et viennoiseries au beurre. Commandes de fêtes à passer 48 h à l'avance, par téléphone.",
+    "presentation": "Farines de deux moulins, levain gardé depuis huit ans. Viennoiseries au beurre, cuites sur place. Les commandes de fêtes se passent 48 h à l'avance, par téléphone.",
     "adresse": "12 rue des Tanneurs",
+    "codePostal": "37000",
     "ville": "Exemple-sur-Loire",
     "telephone": "01 23 45 67 89",
     "email": "contact@exemple-boulangerie.fr",
@@ -46,15 +49,28 @@ window.DEMOS = [
         "description": "Bûches, tartes et buffets salés. Réservation 48 h à l'avance.",
         "prix": "sur devis"
       }
-    ]
+    ],
+    "mentions": {
+      "editeur": "",
+      "forme": "",
+      "siret": "",
+      "directeur": "",
+      "hebergeur": "",
+      "hebergeurAdresse": "",
+      "hebergeurTel": ""
+    }
   },
   {
     "demo": true,
+    "offre": "refonte",
+    "accordEcrit": true,
+    "contenuFourni": true,
     "metier": "artisan",
-    "nom": "Atelier Morel — Plomberie & Chauffage",
+    "nom": "Atelier Morel",
     "accroche": "Une fuite, un ballon mort : on intervient dans la journée.",
-    "presentation": "Artisan installé depuis 2009, deux salariés, interventions dans un rayon de 25 km. Devis gratuit après visite, brouillon remis le soir même.",
+    "presentation": "Artisan installé depuis 2009, deux salariés, interventions dans un rayon de 25 km. Le devis est gratuit après visite, et le brouillon est remis le soir même.",
     "adresse": "4 impasse des Faubourgs",
+    "codePostal": "37000",
     "ville": "Exemple-sur-Loire",
     "telephone": "01 23 45 67 90",
     "email": "atelier@exemple-morel.fr",
@@ -65,7 +81,7 @@ window.DEMOS = [
       "mercredi": "8h–12h, 14h–18h",
       "jeudi": "8h–12h, 14h–18h",
       "vendredi": "8h–12h, 14h–17h",
-      "samedi": "9h–12h (urgences)",
+      "samedi": "9h–12h",
       "dimanche": "Fermé"
     },
     "services": [
@@ -76,12 +92,12 @@ window.DEMOS = [
       },
       {
         "nom": "Remplacement de ballon",
-        "description": "Dépose, fourniture et pose d'un chauffe-eau 100 à 200 L.",
+        "description": "Dépose, fourniture et pose d'un chauffe-eau de 100 à 200 L.",
         "prix": "sur devis"
       },
       {
         "nom": "Rénovation de salle de bain",
-        "description": "Plomberie, sanitaires et raccordements, en coordination avec le carreleur.",
+        "description": "Plomberie, sanitaires et raccordements, avec le carreleur.",
         "prix": "sur devis"
       },
       {
@@ -89,6 +105,15 @@ window.DEMOS = [
         "description": "Chaudière gaz, contrôle et attestation d'entretien.",
         "prix": "129 €"
       }
-    ]
+    ],
+    "mentions": {
+      "editeur": "",
+      "forme": "",
+      "siret": "",
+      "directeur": "",
+      "hebergeur": "",
+      "hebergeurAdresse": "",
+      "hebergeurTel": ""
+    }
   }
 ];

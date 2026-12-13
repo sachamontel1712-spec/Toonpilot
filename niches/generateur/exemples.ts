@@ -1,9 +1,10 @@
 /**
- * Génère les deux exemples de site vitrine depuis les fiches JSON.
+ * Génère les deux exemples de site vitrine, puis contrôle les 20 règles.
  * Utilisation : bun run niches/generateur/exemples.ts
  *
- * Le moteur (moteur.js) est le même que celui du formulaire : le fichier est
- * lu, évalué, puis appelé. Rien n'est dupliqué.
+ * Le moteur (moteur.js) et le contrôle (regles.js) sont les mêmes que dans le
+ * navigateur : les fichiers sont lus, évalués, puis appelés. Rien n'est dupliqué.
+ * Code de sortie 1 dès qu'une règle vérifiable échoue.
  */
 import { mkdir } from "node:fs/promises";
 import { join, dirname } from "node:path";
@@ -11,9 +12,19 @@ import { join, dirname } from "node:path";
 const ICI = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const RACINE = join(ICI, "..");
 
-const source = await Bun.file(join(ICI, "moteur.js")).text();
-const fabrique = new Function(`${source}\nreturn globalThis.MontajVitrine;`)() as {
-  construireSite: (f: unknown, o?: { inlineCss?: boolean }) => { html: string; css: string };
+const sourceMoteur = await Bun.file(join(ICI, "moteur.js")).text();
+const sourceRegles = await Bun.file(join(ICI, "regles.js")).text();
+const fabrique = new Function(
+  `${sourceMoteur}\n${sourceRegles}\nreturn { site: globalThis.MontajVitrine, regles: globalThis.MontajRegles };`
+)() as {
+  site: {
+    construireSite: (f: unknown, o?: { inlineCss?: boolean }) => { html: string; css: string; legalHtml: string };
+    normaliser: (f: unknown) => Record<string, unknown>;
+  };
+  regles: {
+    verifier: (c: Record<string, unknown>) => { id: string; statut: string; message: string; bonus?: boolean }[];
+    resume: (r: { statut: string }[]) => { total: number; reussi: number; rate: number; non_verifie: number };
+  };
 };
 
 const exemples = [
@@ -21,45 +32,42 @@ const exemples = [
   { dossier: "artisan", fiche: "donnees-artisan.json" },
 ];
 
-const echapper = (v: string) =>
-  String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-
-let erreurs = 0;
 const demos: unknown[] = [];
+let echecs = 0;
+let controles = 0;
 
 for (const ex of exemples) {
-  const fiche = JSON.parse(await Bun.file(join(ICI, ex.fiche)).text());
-  demos.push(fiche);
-  const site = fabrique.construireSite(fiche, { inlineCss: false });
+  const brute = JSON.parse(await Bun.file(join(ICI, ex.fiche)).text());
+  demos.push(brute);
+  const site = fabrique.site.construireSite(brute, { inlineCss: false });
   const sortie = join(RACINE, "exemples", ex.dossier);
   await mkdir(sortie, { recursive: true });
   await Bun.write(join(sortie, "index.html"), site.html);
   await Bun.write(join(sortie, "style.css"), site.css);
+  await Bun.write(join(sortie, "mentions-legales.html"), site.legalHtml);
 
-  const html = site.html;
-  const controles: [string, boolean][] = [
-    ["doctype", html.startsWith("<!doctype html>")],
-    ["langue fr", html.includes('<html lang="fr">')],
-    ["nom présent", html.includes(echapper(fiche.nom))],
-    ["aucun undefined", !/undefined|\[object Object\]|NaN/.test(html)],
-    ["feuille liée", html.includes('href="style.css"')],
-    ["horaires rendus", (html.match(/class="hours-row/g) || []).length === 7],
-    ["services rendus", (html.match(/class="svc"/g) || []).length === fiche.services.length],
-    ["téléphone cliquable", html.includes("tel:" + fiche.telephone.replace(/[^\d+]/g, ""))],
-    ["taille < 40 Ko", Buffer.byteLength(html) < 40_000],
-  ];
-  const rates = controles.filter(([, ok]) => !ok).map(([nom]) => nom);
-  erreurs += rates.length;
+  const resultats = fabrique.regles.verifier({
+    html: site.html,
+    css: site.css,
+    legalHtml: site.legalHtml,
+    fiche: fabrique.site.normaliser(brute),
+    mode: "genere",
+  });
+  const r = fabrique.regles.resume(resultats);
+  controles += r.total;
+  const rates = resultats.filter((x) => x.statut === "rate");
+  echecs += rates.length;
+
   console.log(
-    `${ex.dossier.padEnd(10)} ${String(Buffer.byteLength(html)).padStart(6)} o html · ` +
+    `\n${ex.dossier.padEnd(9)} ${String(Buffer.byteLength(site.html)).padStart(6)} o html · ` +
       `${String(Buffer.byteLength(site.css)).padStart(5)} o css · ` +
-      (rates.length ? `ÉCHEC : ${rates.join(", ")}` : "tous les contrôles passent")
+      `${r.reussi} réussi · ${r.rate} raté · ${r.non_verifie} non vérifié`
   );
-}
-
-if (erreurs) {
-  console.error(`\n${erreurs} contrôle(s) en échec.`);
-  process.exit(1);
+  for (const x of resultats) {
+    const marque = x.statut === "reussi" ? "ok  " : x.statut === "rate" ? "RATÉ" : "àmv.";
+    if (x.statut !== "non_verifie" || rates.length) console.log(`  ${marque} ${x.id.padEnd(3)} ${x.message}`);
+  }
+  if (!rates.length) console.log(`  toutes les règles vérifiables passent.`);
 }
 
 // Même source de vérité pour le formulaire : le navigateur ne peut pas lire un
@@ -77,4 +85,10 @@ await Bun.write(
     ";\n"
 );
 
-console.log("Exemples écrits dans niches/exemples/ et donnees-demo.js")
+console.log(`\nExemples écrits dans niches/exemples/ et donnees-demo.js`);
+console.log(`${controles} contrôles, ${echecs} en échec.`);
+
+if (echecs) {
+  console.error(`\n${echecs} règle(s) vérifiable(s) en échec.`);
+  process.exit(1);
+}
