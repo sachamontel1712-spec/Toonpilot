@@ -483,10 +483,62 @@
     );
   }
 
+  /*
+   * Le mode sombre d'une palette : la même marque, un fond sombre propre à sa
+   * teinte, un texte clair. Aucun couple n'est posé au hasard : chaque texte
+   * est choisi par son contraste, et l'accent remonte jusqu'à 4,5:1 sur ce fond.
+   * Le mode sombre n'est pas une inversion : le fond reste teinté de la marque.
+   */
+  function sombre(p, e) {
+    e = e || {};
+    if (!p || !p.dominante) return null;
+    var dom = versHsl(p.dominante);
+    var sec = versHsl(p.secondaire || p.dominante);
+    var fond = normaliserHex(e.fond) || versHex({ h: dom.h, s: 0.14, l: 0.09 });
+    var texte = normaliserHex(e.texte) || versHex({ h: dom.h, s: 0.07, l: 0.94 });
+    var dominante = versHex({ h: dom.h, s: Math.min(0.6, Math.max(0.28, dom.s)), l: 0.22 });
+    var secondaire = versHex({ h: sec.h, s: Math.min(0.5, Math.max(0.2, sec.s)), l: 0.2 });
+    var profonde = versHex({ h: dom.h, s: Math.min(0.55, Math.max(0.22, dom.s)), l: 0.13 });
+    var ac = versHsl(p.accent);
+    var accent = p.accent;
+    for (var l = ac.l; contraste(accent, fond) < 4.51 && l < 0.92; l += 0.02) {
+      accent = versHex({ h: ac.h, s: ac.s, l: l });
+    }
+    var surDominante = contraste("#ffffff", dominante) >= contraste("#000000", dominante) ? "#ffffff" : "#000000";
+    var surSecondaire = contraste("#ffffff", secondaire) >= contraste("#000000", secondaire) ? "#ffffff" : "#000000";
+    var surAccent = contraste(texte, accent) >= contraste("#000000", accent) ? texte : "#000000";
+    var p2 = {
+      fond: fond,
+      texte: texte,
+      dominante: dominante,
+      marque: dominante,
+      aplat: dominante,
+      secondaire: secondaire,
+      profonde: profonde,
+      accent: accent,
+      surDominante: surDominante,
+      surSecondaire: surSecondaire,
+      surAccent: surAccent,
+      source: (p.source || "marque") + "+sombre",
+      alerte: 0,
+      notes: ["Mode sombre : fond propre à la teinte de la marque, textes choisis par contraste."],
+      ratios: {
+        texteFond: arrondi(contraste(texte, fond), 2),
+        dominante: arrondi(contraste(surDominante, dominante), 2),
+        secondaire: arrondi(contraste(surSecondaire, secondaire), 2),
+        accent: arrondi(contraste(surAccent, accent), 2),
+        accentFond: arrondi(contraste(accent, fond), 2),
+      },
+      parts: { dominante: 60, secondaire: 30, accent: 10 },
+    };
+    p2.marqueur = marqueur(p2);
+    return p2;
+  }
   root.MontajPalette = {
     SECTEURS: SECTEURS,
     lireLogo: lireLogo,
     construire: construire,
+    sombre: sombre,
     marqueur: marqueur,
     contraste: contraste,
     ecartTeinte: ecartTeinte,

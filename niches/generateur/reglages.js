@@ -59,6 +59,8 @@
       couleur2: "",
       fond: "",
       texte: "",
+      fondSombre: "",
+      texteSombre: "",
       teinteAccent: 0,
       offre: "neuf",
       accordEcrit: false,
@@ -100,6 +102,8 @@
       couleur2: hex(b.couleur2) || "",
       fond: hex(b.fond) || "",
       texte: hex(b.texte) || "",
+      fondSombre: hex(b.fondSombre) || "",
+      texteSombre: hex(b.texteSombre) || "",
       teinteAccent: 0,
       offre: uneOffre(String(b.offre || "")).id,
       accordEcrit: b.accordEcrit === true || b.accordEcrit === "oui" || b.accordEcrit === "true" || b.accordEcrit === "1",
@@ -127,6 +131,13 @@
       r.teinteAccent = 0;
     }
     return r;
+  }
+
+  /** Le mode sombre effectif, couleurs tapées comprises. */
+  function sombreEffectif(brut) {
+    var r = appliquer(brut);
+    if (!P || !P.sombre) return null;
+    return P.sombre(paletteEffective(r) || {}, { fond: r.fondSombre, texte: r.texteSombre });
   }
 
   /** La palette effective que le site va utiliser, règles calculées. */
@@ -193,6 +204,11 @@
         };
       }),
       defaut: defaut(),
+      modes: [
+        { id: "auto", nom: "Automatique (le système du visiteur)" },
+        { id: "clair", nom: "Clair" },
+        { id: "sombre", nom: "Sombre" },
+      ],
       inactifs: INACTIFS.slice(),
     };
   }
@@ -205,6 +221,7 @@
     normaliser: normaliser,
     appliquer: appliquer,
     paletteEffective: paletteEffective,
+    sombreEffectif: sombreEffectif,
     verifier: verifier,
     palettes: palettes,
     paletteDe: paletteDe,

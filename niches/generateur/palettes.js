@@ -4,7 +4,9 @@
  *
  * Quand la marque n'a pas de couleurs utilisables (pas de logo, ou deux teintes
  * qui se battent), le générateur ne subit pas la marque : il propose trois
- * palettes cohérentes pour le métier. Chacune suit la règle du lot :
+ * palettes cohérentes pour le métier. Les trois dominantes d'un métier sont à
+ * 60° l'une de l'autre au moins, et deux palettes quelconques à 30° au moins :
+ * elles se distinguent au premier coup d'œil, pas à la nuance. Chacune suit la règle du lot :
  * une teinte principale, sa version claire, sa version foncée (calculée par
  * palette.js), l'accent de la règle, un fond très légèrement teinté, un texte
  * sombre. Un seul grand aplat de marque, accent au bouton, contraste 4,5:1.
@@ -50,24 +52,24 @@
    * Les teintes sont choisies pour le métier, pas copiées d'un article.
    */
   METIERS.boulanger.palettes = [
-    { id: "boulanger-fournil", nom: "Fournil", schema: "mono", couleur: "#6f4a2d", fond: "#fdf8f2", texte: "#2b1a0e" },
-    { id: "boulanger-seigle", nom: "Seigle", schema: "analogue", couleur: "#5f4526", couleur2: "#7c3f22", fond: "#fbf6ee", texte: "#251a10", teinteAccent: 186 },
-    { id: "boulanger-cuite", nom: "Cuite et cuivre", schema: "divisee", couleur: "#8a4a16", fond: "#fdf9f3", texte: "#2a1a10", teinteAccent: 198 },
-  ];
+    { id: "boulanger-fournil", nom: "Fournil", schema: "analogue", couleur: "#8e4829", couleur2: "#865727", fond: "#f8f5f4", texte: "#2d1d16" },
+    { id: "boulanger-seigle", nom: "Seigle", schema: "mono", couleur: "#596f25", fond: "#f7f8f4", texte: "#262d16" },
+    { id: "boulanger-verger", nom: "Verger", schema: "analogue", couleur: "#307e47", couleur2: "#2d7652", fond: "#f4f8f5", texte: "#162d1d" },
+];
 
-  METIERS.coiffeur.palettes = [
-    { id: "coiffeur-prune", nom: "Prune", schema: "mono", couleur: "#5e2745", fond: "#fdf7fa", texte: "#2a1320" },
-    { id: "coiffeur-terre", nom: "Terre rosée", schema: "divisee", couleur: "#a13b52", fond: "#fdf7f6", texte: "#2c1417", teinteAccent: 196 },
-    { id: "coiffeur-sauge", nom: "Sauge et prune", schema: "divisee", couleur: "#3f6b58", fond: "#f7fbf9", texte: "#10201a" },
-  ];
+METIERS.coiffeur.palettes = [
+    { id: "coiffeur-lagune", nom: "Lagune", schema: "analogue", couleur: "#2b6882", couleur2: "#29527a", fond: "#f4f7f8", texte: "#16262d" },
+    { id: "coiffeur-prune", nom: "Prune", schema: "analogue", couleur: "#48327b", couleur2: "#522f74", fond: "#f5f4f8", texte: "#1d162d" },
+    { id: "coiffeur-fuchsia", nom: "Fuchsia", schema: "analogue", couleur: "#8a2e6e", couleur2: "#822b57", fond: "#f8f4f7", texte: "#2d1626" },
+];
 
-  METIERS.artisan.palettes = [
-    { id: "artisan-ardoise", nom: "Ardoise", schema: "mono", couleur: "#2f4257", fond: "#f7fafc", texte: "#101820" },
-    { id: "artisan-brique", nom: "Brique", schema: "divisee", couleur: "#8a3b26", fond: "#fdf7f3", texte: "#2a140d", teinteAccent: 196 },
-    { id: "artisan-terre", nom: "Terre de chantier", schema: "divisee", couleur: "#6b4a35", fond: "#fbf7f2", texte: "#241a12", teinteAccent: 210 },
-  ];
+METIERS.artisan.palettes = [
+    { id: "artisan-ambre", nom: "Ambre", schema: "mono", couleur: "#736221", fond: "#f8f7f4", texte: "#2d2816" },
+    { id: "artisan-olive", nom: "Olive", schema: "analogue", couleur: "#3f7e30", couleur2: "#4a762d", fond: "#f5f8f4", texte: "#1a2d16" },
+    { id: "artisan-ardoise", nom: "Ardoise", schema: "analogue", couleur: "#317265", couleur2: "#2e6b53", fond: "#f4f8f7", texte: "#162d28" },
+];
 
-  /* Une palette déclarée devient une palette complète : dominante, version
+/* Une palette déclarée devient une palette complète : dominante, version
      claire, version foncée, accent, ratios. Le calcul reste celui de
      palette.js, pour que l'aperçu et le site livré ne divergent jamais. */
   function construire(declaration, metier) {

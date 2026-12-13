@@ -1,4 +1,5 @@
 (function(){
+function demarrer(){
   var etats=document.querySelectorAll("[data-etat]");
   var btns=document.querySelectorAll("a.btn-principal");
   function dire(m){for(var i=0;i<etats.length;i++){etats[i].textContent=m;etats[i].removeAttribute("data-vide");}}
@@ -35,4 +36,13 @@
     var obs=new IntersectionObserver(function(entrees){entrees.forEach(function(e){if(e.isIntersecting){e.target.classList.add("vu");obs.unobserve(e.target);}});},{threshold:.12,rootMargin:"0px 0px -8% 0px"});
     blocs.forEach(function(b){obs.observe(b);});
   }
+  var b=document.querySelector("[data-mode-bouton]");
+  if(b){
+    var d=document.documentElement;
+    var p=function(){var m=d.getAttribute("data-mode")==="sombre";b.setAttribute("aria-pressed",m?"true":"false");b.textContent=m?"Clair":"Sombre";};
+    b.onclick=function(){var m=d.getAttribute("data-mode")==="sombre"?"clair":"sombre";d.setAttribute("data-mode",m);try{localStorage.setItem("montaj-mode",m)}catch(e){}p();};
+    p();
+  }
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',demarrer)}else{demarrer()}
 })();

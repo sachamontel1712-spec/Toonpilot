@@ -823,6 +823,7 @@
         };
         await ecrire("index.html", site.html);
         await ecrire("style.css", site.css);
+        await ecrire("mode.js", site.jsMode);
         await ecrire("etat.js", site.js);
         await ecrire("mentions-legales.html", site.legalHtml);
         await ecrire("confidentialite.html", site.confidentialite);
@@ -830,7 +831,7 @@
         await ecrire("robots.txt", site.robots);
         await ecrire("404.html", site.notFound);
         if (site.sitemap) await ecrire("sitemap.xml", site.sitemap);
-        dire((site.sitemap ? 9 : 8) + " fichiers écrits dans " + dir.name + " (" + c.r.reussi + " règles ok).", "ok");
+        dire((site.sitemap ? 10 : 9) + " fichiers écrits dans " + dir.name + " (" + c.r.reussi + " règles ok).", "ok");
         return;
       } catch (e) {
         if (e && e.name === "AbortError") { dire("Téléchargement annulé."); return; }

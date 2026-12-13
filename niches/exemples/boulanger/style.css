@@ -1,9 +1,6 @@
 /* Montaj — couleurs de la marque, deux analogues, un accent. */
 /*@palette dominante:#1f7a4d marque:#1f7a4d secondaire:#85c1a4 accent:#b8324c ecart:0 source:derivee alerte:0 parts:60/30/10*/
-:root{--fond:#f8f9f9;--texte:#151917;--dominante:#1f7a4d;--marque:#1f7a4d;--secondaire:#85c1a4;--accent:#b8324c;
---sur-dominante:#ffffff;--sur-secondaire:#151917;--sur-accent:#ffffff;
---profonde:#12452c;
---doux:color-mix(in srgb,var(--texte) 68%,var(--fond));
+:root{--fond:#f8f9f9;--texte:#151917;--dominante:#1f7a4d;--marque:#1f7a4d;--secondaire:#85c1a4;--accent:#b8324c;--sur-dominante:#ffffff;--sur-secondaire:#151917;--sur-accent:#ffffff;--profonde:#12452c;--doux:color-mix(in srgb,var(--texte) 68%,var(--fond));
 --trait:color-mix(in srgb,var(--texte) 14%,var(--fond));
 --page:color-mix(in srgb,var(--dominante) 4%,var(--fond));
 --surface:color-mix(in srgb,var(--dominante) 6%,var(--fond));
@@ -11,6 +8,7 @@
 --r:14px;--r-s:10px;--decalage:104px;
 --ombre:0 1px 2px color-mix(in srgb,var(--profonde) 12%,transparent),0 12px 30px -18px color-mix(in srgb,var(--profonde) 40%,transparent);
 --ombre-douce:0 1px 1px color-mix(in srgb,var(--profonde) 8%,transparent),0 5px 14px -10px color-mix(in srgb,var(--profonde) 26%,transparent)}
+:root[data-mode="sombre"]{--fond:#141a17;--texte:#eff1f0;--dominante:#175938;--marque:#175938;--secondaire:#224434;--accent:#d35e75;--sur-dominante:#ffffff;--sur-secondaire:#ffffff;--sur-accent:#000000;--profonde:#0f3321;}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--page);color:var(--texte);
@@ -39,6 +37,7 @@ mark{background:color-mix(in srgb,var(--accent) 18%,var(--fond));color:var(--tex
 .menu a:hover{color:var(--sur-dominante);text-decoration:underline}
 .menu a[aria-current="true"]{color:var(--sur-dominante);box-shadow:inset 0 -2px 0 var(--sur-dominante)}
 .tel-haut{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:var(--sur-dominante);white-space:nowrap;border-bottom:2px solid var(--sur-dominante);padding-bottom:2px}
+.mode-b{border:1px solid var(--sur-dominante);border-radius:9px;padding:0 12px;background:transparent}
 section{padding:clamp(36px,6vw,64px) 0}
 section[id],#contact{scroll-margin-top:var(--decalage)}
 .heros{padding-top:clamp(24px,4vw,40px);padding-bottom:clamp(0px,1vw,10px);background:linear-gradient(180deg,var(--voile),transparent 72%)}

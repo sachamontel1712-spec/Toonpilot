@@ -468,6 +468,12 @@
       avis: avis,
       paiements: couper(txt(f.paiements), 118),
       couleur: palette.dominante,
+      fondSombre: txt(f.fondSombre),
+      texteSombre: txt(f.texteSombre),
+      paletteSombre:
+        root.MontajPalette && root.MontajPalette.sombre
+          ? root.MontajPalette.sombre(palette, { fond: txt(f.fondSombre), texte: txt(f.texteSombre) })
+          : null,
       palette: palette,
       mentions: f.mentions || {},
       vente: f.vente || {},
@@ -538,13 +544,20 @@
 
   /* ---------------- CSS ---------------- */
 
-  function css(p) {
+  /* Les variables d'une palette. Les deux modes passent par ici : aucune
+     couleur n'est ecrite deux fois. */
+  function varsPalette(q) {
+    return "--fond:" + q.fond + ";--texte:" + q.texte + ";--dominante:" + q.dominante +
+      ";--marque:" + (q.marque || q.dominante) + ";--secondaire:" + q.secondaire + ";--accent:" + q.accent +
+      ";--sur-dominante:" + q.surDominante + ";--sur-secondaire:" + q.surSecondaire +
+      ";--sur-accent:" + q.surAccent + ";--profonde:" + q.profonde + ";";
+  }
+
+  function css(p, sombre) {
     return [
       "/* Montaj — couleurs de la marque, deux analogues, un accent. */",
       p.marqueur,
-      ":root{--fond:" + p.fond + ";--texte:" + p.texte + ";--dominante:" + p.dominante + ";--marque:" + (p.marque || p.dominante) + ";--secondaire:" + p.secondaire + ";--accent:" + p.accent + ";",
-      "--sur-dominante:" + p.surDominante + ";--sur-secondaire:" + p.surSecondaire + ";--sur-accent:" + p.surAccent + ";",
-      "--profonde:" + p.profonde + ";",
+      ":root{" + varsPalette(p) +
       "--doux:color-mix(in srgb,var(--texte) 68%,var(--fond));",
       "--trait:color-mix(in srgb,var(--texte) 14%,var(--fond));",
       "--page:color-mix(in srgb,var(--dominante) 4%,var(--fond));",
@@ -553,6 +566,8 @@
       "--r:14px;--r-s:10px;--decalage:104px;",
       "--ombre:0 1px 2px color-mix(in srgb,var(--profonde) 12%,transparent),0 12px 30px -18px color-mix(in srgb,var(--profonde) 40%,transparent);",
       "--ombre-douce:0 1px 1px color-mix(in srgb,var(--profonde) 8%,transparent),0 5px 14px -10px color-mix(in srgb,var(--profonde) 26%,transparent)}",
+      /* Le mode sombre reprend les memes variables, puis les memes regles. */
+      sombre ? ':root[data-mode="sombre"]{' + varsPalette(sombre) + '}' : "",
       "*,*::before,*::after{box-sizing:border-box}",
       "html{scroll-behavior:smooth}",
       "body{margin:0;background:var(--page);color:var(--texte);",
@@ -583,6 +598,9 @@
       ".menu a:hover{color:var(--sur-dominante);text-decoration:underline}",
       ".menu a[aria-current=\"true\"]{color:var(--sur-dominante);box-shadow:inset 0 -2px 0 var(--sur-dominante)}",
       ".tel-haut{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:var(--sur-dominante);white-space:nowrap;border-bottom:2px solid var(--sur-dominante);padding-bottom:2px}",
+      ".mode-b{border:1px solid var(--sur-dominante);border-radius:9px;padding:0 12px;background:transparent}",
+      /* Les photos gardent un liseré : sur fond sombre, une image claire reste
+         une image, avec son contour. */
       "section{padding:clamp(36px,6vw,64px) 0}",
       "section[id],#contact{scroll-margin-top:var(--decalage)}",
       ".heros{padding-top:clamp(24px,4vw,40px);padding-bottom:clamp(0px,1vw,10px);background:linear-gradient(180deg,var(--voile),transparent 72%)}",
@@ -765,6 +783,7 @@
       f.telephone
         ? '      <a class="tel-haut" href="tel:' + esc(telLien(f.telephone)) + '">' + esc(f.telephone) + "</a>"
         : "",
+      '      <button class="tel-haut mode-b" type="button" data-mode-bouton aria-pressed="false">Mode sombre</button>',
       "    </div>",
       '    <div class="progres" aria-hidden="true"><span data-progres></span></div>',
       "  </header>",
@@ -1190,8 +1209,14 @@
       .join("\n");
   }
 
+  /* Pose le mode avant le premier rendu : pas de clignotement. Le choix du
+     visiteur est garde dans localStorage, jamais envoye nulle part. */
+  var SCRIPT_MODE_BOOT =
+    "(function(){var m='';try{m=localStorage.getItem('montaj-mode')||''}catch(e){}if(m!=='clair'&&m!=='sombre'){m=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair';}document.documentElement.setAttribute('data-mode',m);})()";
+
   var SCRIPT_ETAT = [
     "(function(){",
+    "function demarrer(){",
     '  var etats=document.querySelectorAll("[data-etat]");',
     '  var btns=document.querySelectorAll("a.btn-principal");',
     "  function dire(m){for(var i=0;i<etats.length;i++){etats[i].textContent=m;etats[i].removeAttribute(\"data-vide\");}}",
@@ -1230,13 +1255,22 @@
     '    var obs=new IntersectionObserver(function(entrees){entrees.forEach(function(e){if(e.isIntersecting){e.target.classList.add("vu");obs.unobserve(e.target);}});},{threshold:.12,rootMargin:"0px 0px -8% 0px"});',
     "    blocs.forEach(function(b){obs.observe(b);});",
     "  }",
+    '  var b=document.querySelector("[data-mode-bouton]");',
+    '  if(b){',
+    '    var d=document.documentElement;',
+    '    var p=function(){var m=d.getAttribute("data-mode")==="sombre";b.setAttribute("aria-pressed",m?"true":"false");b.textContent=m?"Clair":"Sombre";};',
+    '    b.onclick=function(){var m=d.getAttribute("data-mode")==="sombre"?"clair":"sombre";d.setAttribute("data-mode",m);try{localStorage.setItem("montaj-mode",m)}catch(e){}p();};',
+    '    p();',
+    '  }',
+    "}",
+    "if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',demarrer)}else{demarrer()}",
     "})();",
   ].join("\n");
 
   function construireSite(fiche, opts) {
     var f = normaliser(fiche);
     var inline = !!(opts && opts.inlineCss);
-    var feuille = css(f.palette);
+    var feuille = css(f.palette, f.paletteSombre);
     var provenance =
       f.offre === "refonte" && f.accordEcrit
         ? "<!-- Contenu fourni par le commerçant. Accord écrit avant reprise. -->"
@@ -1251,6 +1285,7 @@
       "  <title>" + esc(f.titre) + "</title>",
       '  <meta name="description" content="' + esc(f.description) + '">',
       '  <meta name="theme-color" content="' + esc(f.palette.dominante) + '">',
+      inline ? '  <script>' + SCRIPT_MODE_BOOT + '</script>' : '  <script src="mode.js"></script>',
       provenance,
       inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
       inline ? "  <style>\n" + feuille + "\n  </style>" : '  <link rel="stylesheet" href="style.css">',
@@ -1390,6 +1425,7 @@
       css: feuille,
       legalHtml: construireMentions(fiche, opts),
       js: inline ? "" : SCRIPT_ETAT + "\n",
+      jsMode: inline ? "" : SCRIPT_MODE_BOOT + "\n",
       entetes: entetes(),
       robots: robotsTxt(f),
       sitemap: sitemapXml(f),

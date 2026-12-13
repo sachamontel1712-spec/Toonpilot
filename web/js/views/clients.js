@@ -408,6 +408,8 @@ function brancherReglages(root, id, reglages, catalogue) {
     palette: palette.value,
     couleur: couleur.value,
     couleur2: couleur2On.checked ? couleur2.value : "",
+    fondSombre: root.querySelector("#reg-fondSombre").value,
+    texteSombre: root.querySelector("#reg-texteSombre").value,
   });
   const poser = (r) => {
     if (!r) return;
@@ -434,6 +436,20 @@ function brancherReglages(root, id, reglages, catalogue) {
   };
   [forme, palette, couleur].forEach((x) => (x.onchange = enregistrer));
   couleur2.onchange = enregistrer;
+  root.querySelector("#reg-fondSombre").onchange = enregistrer;
+  root.querySelector("#reg-texteSombre").onchange = enregistrer;
+  const apercu = root.querySelector("#reg-apercu");
+  const poserApercu = () => {
+    const cadre = root.querySelector("#apercu");
+    if (!cadre || !cadre.contentDocument) return;
+    const m = apercu.value;
+    const html = cadre.contentDocument.documentElement;
+    if (m === "auto") html.removeAttribute("data-mode");
+    else html.setAttribute("data-mode", m);
+  };
+  apercu.onchange = poserApercu;
+  root.querySelector("#apercu")?.addEventListener("load", poserApercu);
+  setTimeout(poserApercu, 600);
   couleur2On.onchange = () => {
     couleur2.disabled = !couleur2On.checked;
     enregistrer();
@@ -520,6 +536,21 @@ async function fiche(root, ctx, id) {
                 <input type="checkbox" id="reg-couleur2On" ${ecran.reglages.couleur2 ? "checked" : ""} /> Le client en a donné une
               </label>
               <input type="color" id="reg-couleur2" value="${esc(ecran.reglages.couleur2 || ecran.reglages.couleur || "#1f7a4d")}" ${ecran.reglages.couleur2 ? "" : "disabled"} style="height:32px;width:100%;padding:2px" /></div>
+          </div>
+          <div class="grid c2" style="gap:10px;margin-top:10px">
+            <label class="small"><span class="muted" style="display:block;margin-bottom:2px">Mode sombre : fond</span>
+              <input type="color" id="reg-fondSombre" value="${esc(ecran.reglages.fondSombre || "#161310")}" style="height:32px;width:100%;padding:2px" /></label>
+            <label class="small"><span class="muted" style="display:block;margin-bottom:2px">Mode sombre : texte</span>
+              <input type="color" id="reg-texteSombre" value="${esc(ecran.reglages.texteSombre || "#f4f1ec")}" style="height:32px;width:100%;padding:2px" /></label>
+          </div>
+          <div class="row" style="margin-top:10px;gap:10px;align-items:center">
+            <label class="small">Aperçu :
+              <select class="input" id="reg-apercu" style="width:auto">
+                <option value="auto">Automatique</option>
+                <option value="clair">Clair</option>
+                <option value="sombre">Sombre</option>
+              </select></label>
+            <span class="small muted">Le site suit le système du visiteur, et le bouton « Sombre / Clair » change de mode sur place.</span>
           </div>
           <div class="small" id="reg-etat" style="margin-top:10px"></div>
           <div class="small muted" style="margin-top:10px">Pas encore actif :</div>

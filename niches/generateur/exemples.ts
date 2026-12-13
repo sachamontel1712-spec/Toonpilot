@@ -85,11 +85,24 @@ for (const ex of exemples) {
   await Bun.write(join(sortie, "mentions-legales.html"), site.legalHtml);
   await Bun.write(join(sortie, "confidentialite.html"), site.confidentialite);
   if (site.cgv) await Bun.write(join(sortie, "cgv.html"), site.cgv);
+  await Bun.write(join(sortie, "mode.js"), site.jsMode);
   await Bun.write(join(sortie, "etat.js"), site.js);
   await Bun.write(join(sortie, "_headers"), site.entetes);
   await Bun.write(join(sortie, "robots.txt"), site.robots);
   await Bun.write(join(sortie, "404.html"), site.notFound);
   if (site.sitemap) await Bun.write(join(sortie, "sitemap.xml"), site.sitemap);
+
+  /* Le mode est posé par mode.js : chaque script cité par la page doit exister. */
+  const cites = [...site.html.matchAll(/<script src="([a-z.]+)"/g)].map((m) => m[1]);
+  const manquants: string[] = [];
+  for (const f of cites) if (!(await Bun.file(join(sortie, f)).exists())) manquants.push(f);
+  controles += 1;
+  if (manquants.length) {
+    echecs += 1;
+    console.log("  RATÉ chaque script de la page existe — " + manquants.join(", "));
+  } else {
+    console.log("  ok   chaque script de la page existe — " + cites.join(", "));
+  }
 
   const resultats = fabrique.regles.verifier({
     html: site.html,

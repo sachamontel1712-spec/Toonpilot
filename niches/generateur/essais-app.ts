@@ -224,11 +224,11 @@ const pose = await fetch(base + "/api/clients/" + id + "/reglages", {
 });
 const poseJson: any = await pose.json();
 ajouter("un réglage posé depuis l'app est accepté", pose.status === 200, String(pose.status));
-ajouter("la palette choisie remplit les couleurs", poseJson.ecran?.reglages?.palette === "boulanger-fournil" && poseJson.ecran?.reglages?.couleur === "#6f4a2d", JSON.stringify(poseJson.ecran?.reglages?.couleur));
+ajouter("la palette choisie remplit les couleurs", poseJson.ecran?.reglages?.palette === "boulanger-fournil" && poseJson.ecran?.reglages?.couleur === "#8e4829", JSON.stringify(poseJson.ecran?.reglages?.couleur));
 
 const apres = await (await fetch(base + "/sites/" + id)).text();
 ajouter("le réglage change la page générée", apres !== avant && apres.indexOf("t-rdv") > 0, apres === avant ? "page identique" : "page réécrite");
-ajouter("la couleur de la palette arrive dans la page", apres.indexOf("#6f4a2d") >= 0 || apres.indexOf("111,74,45") >= 0);
+ajouter("la couleur de la palette arrive dans la page", apres.indexOf("#8e4829") >= 0 || apres.indexOf("111,74,45") >= 0);
 ajouter("l'ancienne forme a disparu de la page", apres.indexOf("t-bouche") < 0);
 
 const relue = await (await fetch(base + "/api/clients/" + id)).json();
@@ -255,6 +255,91 @@ const fauxJson: any = await fauxReg.json();
 ajouter("une forme inconnue retombe sur la première", fauxJson.ecran?.reglages?.template === "bouche");
 ajouter("une couleur illisible retombe sur le défaut", fauxJson.ecran?.reglages?.couleur === "#1f7a4d", String(fauxJson.ecran?.reglages?.couleur));
 ajouter("une palette inconnue ne s'applique pas", fauxJson.ecran?.reglages?.palette === "");
+/* ------------------------------------- palettes : des teintes bien separees */
+const P = require("./palette.js");
+const PAL = require("./palettes.js");
+const neufPalettes = PAL.lister();
+ajouter("neuf palettes proposées", neufPalettes.length === 9, String(neufPalettes.length));
+const ecart = (a: any, b: any) => P.ecartTeinte(P.versHsl(a.couleur).h, P.versHsl(b.couleur).h);
+let mini = 360,
+  paire = "";
+for (let i = 0; i < neufPalettes.length; i++) {
+  for (let j = i + 1; j < neufPalettes.length; j++) {
+    const d = ecart(neufPalettes[i], neufPalettes[j]);
+    if (d < mini) {
+      mini = d;
+      paire = neufPalettes[i].nom + "/" + neufPalettes[j].nom;
+    }
+  }
+}
+ajouter("deux palettes quelconques à 25° au moins", mini >= 25, paire + " " + Math.round(mini) + "°");
+let miniMetier = 360,
+  paireMetier = "";
+for (const m of ["boulanger", "coiffeur", "artisan"]) {
+  const l = neufPalettes.filter((p: any) => p.metier === m);
+  for (let i = 0; i < l.length; i++)
+    for (let j = i + 1; j < l.length; j++) {
+      const d = ecart(l[i], l[j]);
+      if (d < miniMetier) { miniMetier = d; paireMetier = l[i].nom + "/" + l[j].nom; }
+    }
+}
+ajouter("deux palettes d'un même métier à 40° au moins", miniMetier >= 40, paireMetier + " " + Math.round(miniMetier) + "°");
+
+const problemes: string[] = [];
+for (const p of neufPalettes) {
+  for (const x of PAL.verifier(p)) problemes.push(p.nom + ": " + x);
+}
+ajouter("les neuf palettes passent les règles du lot", problemes.length === 0, problemes.slice(0, 3).join(" ; "));
+
+const sombres: string[] = [];
+for (const p of neufPalettes) {
+  const s = P.sombre(p);
+  if (!s) { sombres.push(p.nom + ": pas de mode sombre"); continue; }
+  const r = s.ratios || {};
+  if (!(r.texteFond >= 4.5) || !(r.dominante >= 4.5) || !(r.accent >= 4.5) || !(r.accentFond >= 4.5))
+    sombres.push(p.nom + " (" + r.texteFond + "/" + r.dominante + "/" + r.accent + "/" + r.accentFond + ")");
+}
+ajouter("le mode sombre tient 4,5:1 sur les neuf", sombres.length === 0, sombres.slice(0, 3).join(" ; "));
+
+/* Menu et blocs : le texte tient 4,5:1 sur la page, la surface, le voile et le doux. */
+const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+const lum = (h: string) => {
+  const [r, g, b] = rgb(h).map(lin);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a: string, b: string) => {
+  const x = lum(a), y = lum(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+const melange = (a: string, t: number, b: string) => {
+  const A = rgb(a), B = rgb(b);
+  return (
+    "#" +
+    A.map((v, i) => Math.round((v * t + B[i] * (1 - t)) * 255).toString(16).padStart(2, "0")).join("")
+  );
+};
+const faibles: string[] = [];
+for (const p of neufPalettes) {
+  for (const [mode, q] of [["clair", p], ["sombre", P.sombre(p)]]) {
+    const base = (q as any).fond, texte = (q as any).texte, dom = (q as any).dominante;
+    const blocs = [base, melange(dom, 0.04, base), melange(dom, 0.06, base), melange(dom, 0.09, base)];
+    for (const b of blocs) {
+      const r = ratio(texte, b);
+      if (r < 4.5) faibles.push(p.nom + " " + mode + " " + b + " " + r.toFixed(2));
+    }
+    const doux = melange(texte, 0.68, base);
+    if (ratio(doux, base) < 4.5) faibles.push(p.nom + " " + mode + " doux " + ratio(doux, base).toFixed(2));
+    const sur = (q as any).surDominante;
+    if (ratio(sur, dom) < 4.5) faibles.push(p.nom + " " + mode + " menu " + ratio(sur, dom).toFixed(2));
+  }
+}
+ajouter("menu, page et blocs à 4,5:1 dans les deux modes", faibles.length === 0, faibles.slice(0, 3).join(" ; "));
+const siteSombre = await (await fetch(base + "/sites/" + id)).text();
+ajouter("la page porte les deux modes", siteSombre.indexOf('data-mode="sombre"]{') > 0);
+ajouter("le bouton de mode est dans la barre", siteSombre.indexOf("data-mode-bouton") > 0);
+ajouter("le mode suit le système à défaut de choix", siteSombre.indexOf("prefers-color-scheme") > 0);
+ajouter("le choix du visiteur est gardé sous une seule clé", siteSombre.indexOf("montaj-mode") > 0);
 const feuille = await fetch(base + "/feuille");
 ajouter("la feuille de rendez-vous est servie par l'app", feuille.status === 200, String(feuille.status));
 

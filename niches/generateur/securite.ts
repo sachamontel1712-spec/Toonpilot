@@ -364,7 +364,13 @@ function analyse(p: Paquet): Controle[] {
     ld = 0;
   }
   ajouter("jsonld", ld === 1, "le JSON-LD est présent et se lit comme du JSON");
-  ajouter("js-propre", !/\b(fetch|XMLHttpRequest|eval|new Function|document\.cookie|localStorage)\b/.test(p.js), "etat.js ne fait aucune requête et ne lit aucun cookie");
+  /* Le mode choisi par le visiteur vit dans localStorage, sous une seule clé.
+     Aucune requête, aucun cookie, aucune autre lecture de stockage n'est permise. */
+  const stockagePermis = (js: string) =>
+    !/\b(fetch|XMLHttpRequest|eval|new Function|document\.cookie)\b/.test(js) &&
+    !/localStorage\.(getItem|setItem)\((?!\s*['"]montaj-mode['"])/.test(js);
+  ajouter("js-propre", stockagePermis(p.js), "etat.js ne fait aucune requête, ne lit aucun cookie, ne garde que le mode choisi");
+  ajouter("mode-js", stockagePermis((p as any).jsMode || ""), "mode.js ne fait que poser le mode choisi");
 
   return c;
 }
