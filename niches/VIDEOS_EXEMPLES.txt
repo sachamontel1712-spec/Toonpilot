@@ -1,77 +1,86 @@
-[AGENT: NICHES] — QUATRE VIDEOS D'EXEMPLE : CE QU'ON Y VOIT, CE QUI SERT VRAIMENT
-Date : 2026-12-13. Lecture seule : les fichiers de skill_plugging n'ont pas ete
-modifies. Aucun achat, aucun compte cree, aucune installation.
+[AGENT: NICHES] — QUATRE VIDEOS D'EXEMPLE : IMAGES ET VOIX
+Date : 2026-12-13. Lecture seule sur les medias. Aucun envoi a un service en
+ligne. Aucun compte, aucune cle.
 
 Sacha utilise Claude dans le navigateur (claude.ai, forfait gratuit), pas Claude
-Code. Ce fichier est donc ecrit pour ce cas : ce qui marche sans rien installer,
-ce qui demande Claude Code, et ce qui ne sert a rien ici.
+Code. Ce fichier est ecrit pour ce cas : ce qui marche sans rien installer, ce
+qui demande Claude Code, et ce qui ne sert a rien ici.
 
-1. COMMENT J'AI LU LES VIDEOS (sans rien installer)
-- Outil deja present : Chrome, pilote en local par le protocole de debogage.
-  Une page locale charge la video, se deplace a un instant donne, dessine
-  l'image dans un canvas, puis je lis le canvas.
-- Un petit serveur local (Bun) sert les fichiers du dossier en lecture seule.
-  Aucun reseau externe pendant la lecture, aucune cle, aucun paquet installe.
-- Pour chaque video : 12 images reparties sur toute la duree, plus 7 images
-  pleines (accroche, milieu, fin). Les noms d'outils ont ete relus sur des
-  images pleines de 1000 px de large.
-- Les noms d'outils et les chiffres cites viennent de ces images. Le complement
-  (adresse, licence) vient des pages publiques de ces outils, lues ce jour.
+1. COMMENT J'AI LU LES VIDEOS
+- Images : Chrome pilote en local. Une page charge la video, se place a un
+  instant, dessine l'image dans un canvas, et je lis le canvas. 12 images
+  reparties par video, plus 7 images pleines. Aucun reseau.
+- Son : whisper.cpp installe dans C:\Outils\whisper (licence MIT, gratuit, sans
+  compte). Version b5907, modele ggml-base.bin (148 Mo). Les quatre mp3 de
+  skill_plugging ont ete convertis en WAV 16 kHz mono par Chrome, puis
+  transcrits en francais, en local.
+- Temps de calcul, modele base, processeur seul : abyane 16 s, alloprospect
+  13 s, antoine 16 s, igao 28 s, pour 39 a 46 s d'audio chacune.
+- Les transcriptions sont bonnes mais pas parfaites. Les mots douteux sont
+  signales par « (?) » plus bas.
 
 2. LES QUATRE VIDEOS
 
 2.1 ABYANE_NB — 38,5 s
 Fichier : 8,4 Mo. Format : 1080 x 1920 (9:16), portrait.
 Ce qu'on voit : studio 3D sombre, un objet lumineux (cube, puis etoile) pose
-sur un socle. Autour, un anneau d'icones rondes colorees (les « skills »).
-Chaque plan ajoute une carte produit flottante : tableau de bord sombre avec
-deux gros chiffres, carre teal avec une loupe, cartes claires (site web, liste
-SEO, veille video, strategie de contenu, prix 1 200 / 2 000 EUR), puis un ecran
-de telephone avec un bouton d'abonnement.
-Texte : une phrase courte en bas, au centre, en blanc gras. Elle se construit
-d'un plan a l'autre. Le texte change a chaque plan, environ toutes les 3 s.
-Deux petites lignes en monospace, en bas a gauche, disent « vrai test » avec le
-nom du modele teste.
-Typo et place : sans empattement, tres gras, blanc, petit, bas-centre, une ligne.
+sur un socle. Autour, un anneau d'icones rondes colorees. Chaque plan ajoute une
+carte produit flottante : tableau de bord sombre avec deux gros chiffres, carre
+teal avec une loupe, cartes claires (site web, liste SEO, veille video,
+strategie de contenu, prix 1 200 / 2 000 EUR), puis un ecran de telephone avec
+un bouton d'abonnement.
+Ce que dit la voix : c'est un catalogue de skills pour Claude Code. « Claude
+sans skills, ca ne sert a rien. » Puis un nom par plan : Caveman (economise les
+tokens), un navigateur (navigue tout seul), Find Skills, Anti-UI Slop, Web
+Design Guidelines, Canva Design, SEO Audit, AI SEO, Video Lens, Video Muse (?),
+Content Strategy, Pricing. Fin : « Tu veux le lien de toutes ces skills
+gratuites ? Abonne-toi et commente le mot skill. Je te l'envoie par message
+prive. »
+Texte a l'ecran : une phrase courte en bas, au centre, en blanc gras, qui change
+a chaque plan, environ toutes les 3 s. Deux petites lignes en monospace en bas a
+gauche disent « vrai test » avec le nom du modele.
 Ton : cinematique, premium, calme. On regarde un objet, pas une personne.
-Fin : une carte « message prive » annonce un guide des 13 skills et demande de
-s'abonner, avec une grille d'icones.
-Trois premieres secondes : objet 3D lumineux sur fond noir, aucun visage, une
-etiquette « Claude sans ».
+Trois premieres secondes : objet 3D lumineux sur fond noir, aucun visage,
+l'etiquette « Claude sans ».
 
 2.2 ALLOPROSPECT — 45,9 s
 Fichier : 3,2 Mo. Format : 1080 x 1920 (9:16), portrait.
 Ce qu'on voit : fond beige clair, grille fine. Une mascotte robot orange reste
-en bas, centree, et change d'expression. En haut, une capture d'ecran reelle par
-plan : article de blog, cartes de trois modeles, terminal avec du code et une
-erreur, graphique a barres, page de documentation. Les captures sont posees
-comme des fiches, avec une ombre.
-Texte : une phrase par plan, coupee en morceaux, en tres gros et gras. Les mots
-cles sont surlignes par une pastille bleue avec du texte blanc. Le texte change
-toutes les 3 a 4 s.
-Typo et place : sans empattement tres gras, noir sur beige, 2 a 3 lignes, centre.
+en bas, centree. En haut, une capture d'ecran reelle par plan : article de blog,
+cartes de trois modeles, terminal avec du code et une erreur, graphique a
+barres, page de documentation.
+Ce que dit la voix : le sujet est le forfait Claude a 20 dollars qui arrive a sa
+limite. La solution montree est un montage Claude Code : Opus devient le
+conseiller (plan, erreurs qui reviennent, verification), Sonnet ecrit le code et
+le lance, Haiku prend les petites taches. « Le modele cher reflechit, et les
+modeles moins chers font le vrai boulot. » Fin : « si tu veux le guide
+d'installation complet, commente Claude ».
+Texte a l'ecran : une phrase par plan, en tres gros et gras, mots cles surlignes
+d'une pastille bleue. Le texte change toutes les 3 a 4 s.
 Ton : pedagogique et malin. Il raconte une histoire en une phrase continue.
-Fin : « comment » puis le nom du produit, en gros, sans bouton.
-Trois premieres secondes : un prix (20 $ par mois) en chiffres geants verts,
-une barre d'utilisation a 56 %, et le mot « forfait ». Le choc est le prix.
+Trois premieres secondes : un prix (20 $ par mois) en chiffres geants verts, une
+barre d'utilisation a 56 %, et le mot « forfait ».
 
 2.3 ANTOINEBLANCO99 — 43,0 s
 Fichier : 6,9 Mo. Format : 1080 x 1920 (9:16), portrait.
 Ce qu'on voit : fond blanc casse. Le createur est present en bas a droite, dans
-un cadre arrondi. Chaque plan numerote un plugin (« Plugin n°1 », « n°2 »...) et
-montre une capture reelle : depot GitHub, page de projet, terminal avec une
-commande et un bouton Installer, graphe de reseaux. Entre deux, des cartes de
-resultat chiffre.
-Texte : titre en haut, blanc gras, avec le mot variable en italique orange.
-Une legende courte sous l'image. Le titre change a chaque nouveau plugin,
-toutes les 3 a 4 s.
-Typo et place : sans empattement, tres gras, haut-centre ; italique orange pour
-le mot cle ; legende sous l'image, plus petite.
+un cadre arrondi. Chaque plan numerote un plugin et montre une capture reelle :
+depot GitHub, page de projet, terminal avec une commande et un bouton Installer,
+graphe de reseaux.
+Ce que dit la voix : « les 5 meilleurs plugins a installer dans Claude Code ».
+1. FreeLLMAPI : des milliards de tokens gratuits sur plus de 600 modeles, avec
+bascule automatique quand la limite est atteinte. 2. Lemo Opuscar : apprend a
+animer dans plus de 60 styles, pour des videos explicatives. 3. Ponytail :
+reduit la consommation de presque moitie, sans perdre en qualite. 4.
+SkillSpector de Nvidia : un antivirus pour les skills, il repere le code
+malveillant avant installation. 5. PlugKit : branche Claude sur les reseaux par
+les appels officiels, publie, repond aux messages et aux commentaires. Fin :
+« commente plugin et je te les envoie en message prive ».
+Texte a l'ecran : titre en haut, blanc gras, mot variable en italique orange,
+legende sous l'image. Le titre change a chaque plugin, toutes les 3 a 4 s.
 Ton : demonstratif, rythme de liste.
-Fin : « Commente PLUGINS », une pastille noire avec une phrase et un bouton
-« Voir le lien ».
-Trois premieres secondes : un titre qui promet un nombre (5 plugins), une
-grille de vignettes, et un visage.
+Trois premieres secondes : un titre qui promet un nombre (5 plugins), une grille
+de vignettes, et un visage.
 
 2.4 IGAO.IA — 39,2 s (portugais du Bresil)
 Fichier : 3,4 Mo. Format : 1080 x 1920 (9:16), portrait.
@@ -79,11 +88,16 @@ Ce qu'on voit : route 3D sombre, lampadaires, une icone d'application qui
 avance. Ecrans flottants : tableau de bord de gains, arborescence de fichiers
 dans un editeur, fiches de plugins, carte de prix d'une formation, et a la fin
 une boite de message prive.
-Texte : une phrase en portugais, en bas, blanc gras, avec un mot souligne en
-cyan. La phrase se complete d'un plan a l'autre, environ toutes les 3 s.
-Typo et place : sans empattement tres gras, 2 lignes au plus, bas-centre.
+Ce que dit la voix (transcription melangee francais-portugais, moins sure) : un
+developpeur a monte une configuration qui depasse Claude Code seul, avec 71
+agents, 14 skills et presque 100 commandes, installee en une commande. « Claude
+s'est transforme en une equipe complete » : des agents qui planifient, relisent
+le code, et couvrent le SEO, le marketing et le montage video. Il existe un
+cours sur cette configuration, mais il la donne gratuitement. Fin : commenter
+pour recevoir le lien en message prive.
+Texte a l'ecran : une phrase en portugais, en bas, blanc gras, un mot souligne
+en cyan. Le texte change environ toutes les 3 s.
 Ton : cinematique et prospectif. Le decor 3D porte le recit.
-Fin : une demande de message prive, avec un lien en bas a droite.
 Trois premieres secondes : une route qui s'eloigne, une icone lumineuse, et la
 phrase « un developpeur ».
 
@@ -93,31 +107,37 @@ phrase « un developpeur ».
 - Une phrase courte a l'ecran, pas de paragraphe.
 - Une capture d'ecran reelle comme preuve, jamais une illustration inventee.
 - Un seul mot mise en valeur par plan.
-- Un seul appel a l'action, a la fin.
+- Un seul appel a l'action, a la fin : commenter un mot, puis message prive.
+- Les quatre vendent la meme chose : des skills ou des plugins pour Claude Code.
 
 4. LES 12 IDEES, ET CE QU'ELLES DEMANDENT
-Trois groupes, pas de tableau a rallonge.
+Trois groupes, pas de tableau a rallonge. Les noms entre guillemets sont ceux
+que dit la voix.
 
 Marche avec Claude dans le navigateur, sans rien installer (ce sont des
-consignes ; il faut coller le texte, Claude ne va pas chercher la page seul) :
-- 1 audit SEO
-- 2 strategie de contenu
-- 3 tarifs
-- 4 Anti UI Slop (relecture de page)
+consignes a coller ; Claude ne va pas chercher la page seul) :
+- 1 audit SEO — « SEO Audit » et « AI SEO » (abyane_nb, 20,9 s)
+- 2 strategie de contenu — « Content Strategy » (abyane_nb, 27,7 s)
+- 3 tarifs — « Pricing » (abyane_nb, 31,1 s)
+- 4 relecture anti-template — « Anti-UI Slop » (abyane_nb, 14,0 s)
 
 Claude Code seulement (il faut lancer des commandes sur le disque) :
-- 5 test de tunnel de paiement
-- 9 Ponytail
-- 10 squelette de projet agents, skills, commandes
+- 5 test de tunnel de paiement (alloprospect, 20,8 s)
+- 6 conseiller de modele : Opus conseille, Sonnet code, Haiku pour le reste
+  (alloprospect, 41,8 s)
+- 7 SkillSpector, antivirus de skills (antoineblanco99, 27,1 s)
+- 8 FreeLLMAPI, modeles gratuits (antoineblanco99, 4,1 s)
+- 9 Ponytail, moins de tokens (antoineblanco99, 19,5 s)
+- 10 squelette de projet : 71 agents, 14 skills, ~100 commandes (igao.ia, 14,3 s)
+- 11 catalogue de 13 skills (abyane_nb, 34,6 s)
+- 12 PlugKit, publication et reponses sur les reseaux (antoineblanco99, 34,8 s)
 
-Ni l'un ni l'autre : ce sont des outils a part, sur le PC, ou du contenu :
-- 7 SkillSpector (scanner de skills : sans Claude Code, il n'y a rien a scanner)
-- 8 FreeLLMAPI (passerelle de modeles pour du code)
-- 12 scan des commentaires
+Inutile pour nous :
+- Lemo Opuscar (antoineblanco99, 11,8 s) : 60 styles d'animation pour des videos
+  explicatives. Ce n'est pas notre metier.
 
-Inutile dans tous les cas :
-- 6 conseiller de modele (le forfait gratuit n'offre pas le choix du modele)
-- 11 catalogue de skills (c'est du contenu, pas un outil)
+Pour toi, rien a installer : les quatre premieres idees se font en collant du
+texte dans claude.ai. Les huit autres demandent Claude Code.
 
 5. CE QUI ECONOMISE VRAIMENT DES TOKENS DANS LE NAVIGATEUR
 Chaque point en une phrase, avec « verifie » (le produit fonctionne ainsi) ou
@@ -126,41 +146,37 @@ Chaque point en une phrase, avec « verifie » (le produit fonctionne ainsi) ou
 - Une nouvelle conversation par sujet : chaque message renvoie tout le fil, donc
   un fil court coute moins. Verifie par le fonctionnement du produit, pas mesure
   ici.
-- Un contexte court, ecrit une fois au debut, au lieu de repeter la demande a
-  chaque message. Verifie par le meme mecanisme.
-- Coller l'extrait utile au lieu du fichier entier : seul le texte colle est lu,
-  le reste ne compte pas. Verifie par le meme mecanisme.
-- Demander une reponse courte (« en 5 lignes », « sans preambule », « pas de
-  liste ») : la sortie est plus courte. Verifie par le meme mecanisme.
-- Corriger en modifiant le dernier message plutot qu'en en ajoutant un : evite un
-  tour de plus. Verifie : le bouton modifier existe sur le web.
+- Un contexte court, ecrit une fois au debut, au lieu de repeter la demande.
+  Verifie par le meme mecanisme.
+- Coller l'extrait utile au lieu du fichier entier. Verifie par le meme
+  mecanisme.
+- Demander une reponse courte (« en 5 lignes », « sans preambule »). Verifie par
+  le meme mecanisme.
+- Corriger en modifiant le dernier message plutot qu'en en ajoutant un. Verifie :
+  le bouton modifier existe sur le web.
 - Couper un long fil en deux : demander un resume, ouvrir une nouvelle
-  conversation et coller ce resume. Verifie : c'est une methode manuelle, elle
-  ne depend d'aucun reglage.
-- Les Projets : ils gardent un contexte fixe, ce qui evite de le recoller. A
-  verifier sur ton forfait : je crois qu'ils ne sont pas ouverts au gratuit.
-- La memoire de Claude : elle retient des preferences entre conversations, mais
-  elle ne raccourcit pas le fil, et elle peut ajouter du contexte. A verifier
-  sur ton forfait.
-- Compter ses tokens : claude.ai n'affiche pas de compteur. Suppose : je n'ai pas
-  de compte pour le confirmer. On ne peut donc pas mesurer, seulement reduire.
-- Le cache de prompt : il est gere par le serveur, pas par toi. Aucun reglage a
-  faire.
+  conversation et coller ce resume. Verifie : methode manuelle, aucun reglage.
+- Les Projets : ils gardent un contexte fixe. A verifier sur ton forfait : je
+  crois qu'ils ne sont pas ouverts au gratuit.
+- La memoire de Claude : elle retient des preferences, mais ne raccourcit pas le
+  fil. A verifier sur ton forfait.
+- Compter ses tokens : claude.ai n'affiche pas de compteur. Suppose.
+- Le cache de prompt : gere par le serveur, aucun reglage a faire.
 
-Ce qui ne marche pas dans le navigateur, quoi qu'en disent les videos :
-- Ponytail, les plugins, les skills, les commandes /plugin, les serveurs MCP :
-  ce sont des fonctions de Claude Code, pas du site claude.ai.
-- Un outil qui « divise les tokens par deux » sans changer la conversation :
-  aucun outil installe ne peut agir sur un fil claude.ai.
-- Les chiffres des videos (-45 % de tokens) viennent de mesures sur Claude Code.
+Ce que la voix confirme : les economies annoncees dans les videos (Ponytail
+« presque moitie », Caveman « economise les tokens ») sont des skills Claude
+Code. Elles ne s'appliquent pas a un fil claude.ai.
 
-6. PONYTAIL ET LES AUTRES : POURQUOI CA NE SERT PAS ICI
-Ponytail est un plugin Claude Code : deux commandes dans le terminal, des
-crochets Node.js, et il change la facon dont l'agent ecrit du code. Sans Claude
-Code, il n'a aucun effet, et il n'y a rien a installer sur claude.ai. Meme chose
-pour SkillSpector (il scanne des skills Claude Code) et FreeLLMAPI (il sert a
-brancher des modeles dans un outil de code). Je ne propose donc aucune
-installation : aucune ne te servirait.
+6. CE QUI EST CLAUDE CODE SEULEMENT
+- Ponytail : plugin Claude Code, deux commandes dans le terminal. La video dit
+  « presque moitie » ; un essai independant (JetBrains, 80 taches) mesure -10,3 %
+  de cout, pas -50 %.
+- FreeLLMAPI : passerelle de modeles pour Claude Code.
+- SkillSpector : scanner de skills Claude Code.
+- PlugKit : publication sur les reseaux depuis Claude Code.
+- Le montage Opus conseiller / Sonnet codeur / Haiku : une commande Claude Code.
+- Le squelette d'agents et le catalogue de skills : des fichiers de projet.
+Aucun de ces outils n'agit sur claude.ai. Je ne propose donc aucune installation.
 
 7. L'IDEE LA PLUS UTILE POUR TOI, CONCRETEMENT
 C'est celle de la video igao.ia : la phrase qui se construit et le contexte qui
@@ -172,46 +188,28 @@ Quand un fil devient long, ecris ceci :
     ce qui reste a faire. Rien d'autre.
 Puis ouvre une nouvelle conversation et colle :
     Contexte : [le resume]. Ma question : [ta question].
-Tu gardes le fil utile et tu jettes le reste. Aucun outil, aucun compte, rien a
-installer.
+Tu gardes le fil utile et tu jettes le reste. Aucun outil, aucun compte.
 
 Deuxieme habitude, pour nos textes de site : coller seulement la section a
-reecrire, pas toute la page. Une demande courte donne une reponse courte.
+reecrire, pas toute la page.
 
-8. LE SON : CE QUE J'AI ESSAYE (ET POURQUOI CA N'A PAS MARCHE)
-- Les mp3 existent bien : quatre fichiers de 0,9 a 1,1 Mo dans skill_plugging,
-  a cote des videos. J'avais tort de dire qu'il n'y avait que des images.
-- Ce qui est deja sur la machine : Windows a un moteur de reconnaissance vocale
-  fr-FR (plus en-US et en-GB), et Chrome 159. Pas de ffmpeg, pas de Python
-  utilisable (simple raccourci vers le Microsoft Store), pas de whisper.
-- Methode essayee, sans rien installer : Chrome decode le mp3 et le convertit en
-  WAV 16 kHz mono, puis Windows le relit avec sa reconnaissance vocale fr-FR.
-  Tout se passe en local, aucun fichier n'est envoye.
-- Resultat : le moteur tourne (38,5 s d'audio lues en 11,8 s de calcul), mais le
-  texte est du bruit. Sur un mp3 de 60 s : « 100 algeriens et ses marges selon
-  Adam lire un journal... », confiance 0,04 a 0,06. Sur la video abyane :
-  confiance 0,16, des phrases sans aucun rapport avec le sujet.
-- Conclusion : la reconnaissance de Windows est faite pour dicter au clavier,
-  pas pour transcrire une voix off. Sans installer un vrai outil, je n'obtiens
-  pas de texte utilisable. Je n'ai donc pas pu relire les 4 videos avec la voix.
-
-Options possibles, aucune installee (poids et temps approximatifs, PC modeste) :
-outil                        a telecharger                    temps            prix
-whisper.cpp + modele tiny    5 a 10 Mo + 75 Mo                 ~1x la duree     gratuit, MIT
-whisper.cpp + modele base    5 a 10 Mo + 142 Mo                2 a 3x la duree   gratuit, MIT
-whisper.cpp + modele small   5 a 10 Mo + 466 Mo                5 a 8x la duree   gratuit, MIT
-faster-whisper (Python)      Python 25 Mo + paquets 250 Mo     0,3 a 0,5x       gratuit
-                             + modele 75 Mo
-Vosk francais                50 Mo + Python                    rapide           gratuit, moins precis
-reconnaissance de Windows    rien (deja la)                    0,3x             gratuit, inutilisable ici
-service en ligne gratuit     rien                             quelques s       interdit ici (envoi de fichier)
-
-Exemple de temps : 40 s d'audio donnent environ 40 s avec tiny, 1,5 a 2 min avec
-base, 4 a 6 min avec small. Les quatre mp3 font 39 a 46 s chacun.
-
-Ce qu'il me faut : ton accord pour installer whisper.cpp et un modele (environ
-80 Mo pour tiny, 150 Mo pour base). Rien d'autre. Ensuite je transcris les quatre
-mp3 et je corrige ce fichier.
+8. LE SON : COMMENT CA A ETE FAIT
+- Premier essai, sans installation : Chrome convertissait le mp3 en WAV, puis la
+  reconnaissance vocale de Windows (fr-FR, deja presente) le relisait. Le moteur
+  tournait, mais le texte etait du bruit (confiance 0,04 a 0,17).
+- Deuxieme essai, avec ton accord : whisper.cpp dans C:\Outils\whisper, modele
+  base (148 Mo), licence MIT, gratuit, sans compte. Les quatre mp3 ont ete
+  transcrits en local, en 13 a 28 s chacun.
+- Ce que ca change : les noms des skills et des plugins sont maintenant surs
+  (Caveman, Find Skills, Anti-UI Slop, SEO Audit, Video Lens, Video Muse,
+  Content Strategy, Pricing, FreeLLMAPI, Lemo Opuscar, Ponytail, SkillSpector,
+  PlugKit). Les appels a l'action sont exacts : commenter un mot, puis message
+  prive. Et le sujet d'alloprospect est un montage Claude Code, pas une astuce
+  de navigateur.
+- Ce qui reste incertain : quelques mots isoles, marques « (?) ». La video
+  igao.ia est en portugais, sa transcription est melangee et moins fiable.
+- Les quatre transcriptions brutes sont gardees dans
+  niches/videos_exemples/transcriptions/ (quatre fichiers .txt, 0,8 a 1 Ko).
 
 9. IMAGES GARDEES
 niches/videos_exemples/ contient une planche par video (12 images de 220 px de
@@ -221,15 +219,13 @@ large chacune, JPEG, 72 a 127 Ko, 436 Ko au total) :
 - antoineblanco99-planche.jpg
 - igao.ia-planche.jpg
 Ces planches restent en local et ne sont pas versionnees : le .gitignore du
-depot ignore les .jpg et les .mp4. Ce sont des preuves de lecture, pour nous.
-Aucun logo ni texte de ces createurs n'est repris dans le generateur ou dans les
-trois exemples.
+depot ignore les .jpg et les .mp4. Aucun logo ni texte de ces createurs n'est
+repris dans le generateur ou dans les trois exemples.
 
-10. CE QUE JE N'AI PAS PU VOIR
-- Le son : essaye, non exploitable sans installer un outil (voir section 8).
+10. CE QUE JE N'AI PAS PU VERIFIER
 - Les coupes precises : 19 images par video, pas le montage image par image.
 - Les petits textes des captures reduites.
 - Le nombre d'images par seconde et le codec exact.
-- Le comportement des sous-titres et des animations.
-- Ce que ton forfait gratuit ouvre exactement (Projets, memoire, pieces jointes) :
-  je n'ai pas de compte, ces points sont marques « a verifier ».
+- Les sous-titres et les animations.
+- Ce que ton forfait gratuit ouvre exactement (Projets, memoire, pieces
+  jointes) : je n'ai pas de compte, ces points sont marques « a verifier ».

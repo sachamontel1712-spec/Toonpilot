@@ -1,0 +1,13 @@
+Ton forfait Claude à 20 dollars arrive à sa limite comme s'il valait 20 centimes.
+Antropique vient de sortir une solution, l'intelligence d'opus pour une fraction du prix.
+Pas sur sonnet, lance cette commande, et Claude fait bosser ses trois modèles ensemble selon la tâche.
+Le modèle cher réfléchit, et les modèles moins chers font le vrai boulot.
+Sonnet devient ton codeur principal, il écrit le code et le lance.
+Les opus devient son conseiller, il n'intervient que sur les parties difficiles,
+comme écrire le plan, corriger une erreur qui revient sans arrêt,
+ou vérifier le travail une fois fini.
+En plus, tu peux mettre tes sous-agents sur iCoup pour les petites tâches,
+comme chercher dans l'efficier et les pages web.
+Comme ça, opus ne tourne que sur ce qui compte.
+Il t'est limite dur beaucoup plus longtemps.
+Alors, si tu veux le guide d'installation complet, comment Claude ?
