@@ -1,0 +1,106 @@
+TEST DE FIABILITÉ — 5 SUJETS, SCRIPTS SEULEMENT
+================================================
+13 décembre 2026
+
+Aucun rendu, aucune vidéo, aucun envoi vers un réseau social. Les réglages de
+Sacha ne sont pas modifiés : la clé Gemini est lue par le code et jamais
+affichée. Les traces complètes sont dans `scratch/essai_fiabilite/` (hors
+dépôt).
+
+NOTE PRÉALABLE : `docs/PREMIER_LANCEMENT.md` n'existe pas dans le dépôt (ni
+dans l'historique). Les 5 sujets sont donc pris dans les familles de sujets de
+l'app (`server/styles.ts`, style « roblox ») : ville, durée, monde, revenant
+de 24 h, et un sujet personnel hors famille « monde ».
+
+Le modèle Gemini enregistré (`gemini-2.5-flash`) est refusé par Google :
+« no longer available to new users » (404). Le test tourne donc avec
+`gemini-3.1-flash-lite`, qui répond en ~3 s. Le champ modèle des réglages est
+à changer par Sacha.
+
+RÉSULTATS
+---------
+1. « Dans cette ville, le soleil se gagne au tir à la corde… » → réussi,
+   18 scènes, 96,9 s, 21 appels.
+2. « Chaque jour pendant six mois, une maison disparaît de la ville » → réussi,
+   18 scènes, 113,0 s, 24 appels.
+3. « Dans ce monde, les maisons sont bâties dans la bouche des animaux » →
+   réussi, 18 scènes, 111,4 s, 25 appels.
+4. « Chaque mois, quelqu'un du quartier revient des morts pendant 24 h » →
+   réussi, 18 scènes, 95,2 s, 20 appels.
+5. « Mon vélo est revenu tout seul avec une lettre dans le panier » → réussi,
+   18 scènes, 119,1 s, 23 appels.
+
+Aucun sujet refusé, aucun échec du fournisseur sur le passage final. Un
+premier passage, sans espacement des appels, a pris un 429 (quota par minute)
+au sujet 2 : arrêt immédiat, puis reprise unique avec 4,5 s entre deux appels.
+
+CONTRÔLES
+---------
+Les scènes sont contrôlées en code, une par une, deux essais au maximum. Une
+scène qui échoue deux fois est gardée et marquée `fragile`.
+
+- Sujet 1 : 2 scènes réécrites, 0 scène fragile.
+- Sujet 2 : 5 réécrites, 1 fragile (« pas de lien avec la scène d'avant »).
+- Sujet 3 : 6 réécrites, 0 fragile.
+- Sujet 4 : 1 réécrite, 1 fragile (« commence comme la précédente »).
+- Sujet 5 : 4 réécrites, 1 fragile (« pas de lien avec la scène d'avant »).
+
+RÉPÉTITIONS DANS LE TEXTE
+-------------------------
+Aucune phrase entière répétée : 0 sur les 5 sujets. Les répétitions restantes
+sont des groupes de mots :
+- sujet 1 : « marc dans cette ville leo » 4×, « la corde dans cette ville » 3× ;
+- sujet 2 : « sa veste en cuir râpée » 6× ;
+- sujet 3 : « dans la bouche du lion » 3× ;
+- sujet 4 : « du quartier marc au teint grisâtre » 2× ;
+- sujet 5 : « veste en cuir tachée de boue » 6×.
+
+« Il te reste N jours » : 0 occurrence dans les 5 scripts (voir plus bas).
+
+RÉPONSE SUR « IL TE RESTE N JOURS. »
+------------------------------------
+Avant ce commit, la phrase existait à deux endroits, dans le seul générateur
+hors-ligne (`offlineScript`, utilisé quand le mode dépannage est coché ou que
+le fournisseur est « offline ») :
+
+1. scène 2 : « Ici, tout se compte. Il te reste 120 jours. » — une fois, dans
+   la branche « monde » (sujet qui commence par « Dans cette ville », « Dans ce
+   monde », « Chaque … » ou « Pendant … ») ;
+2. dans `pushBeat` : la formule était collée à la fin de chaque scène, avec le
+   compteur qui décroît (c'est le défaut vu sur un script réel : 6 fois).
+
+Le commit précédent a limité (2) à une seule fois, quand le compteur arrive à
+zéro. Ce commit retire aussi la formule de la scène 2 : elle décrit maintenant
+la règle sans la répéter (« Ici, tout se compte : chaque vie s'affiche
+au-dessus des têtes. »).
+
+Mesure après correction, générateur hors-ligne :
+- 18 scènes : 1 occurrence, scène 15, « Il te reste 0 jours. »
+- 12 scènes : 0 occurrence (le dernier palier ne tombe pas sur zéro).
+Dans le chemin distant (Gemini), la phrase n'existe pas : le générateur
+hors-ligne n'est pas appelé.
+
+SCRIPT COMPLET DU SUJET 1
+-------------------------
+SUJET 1 : Dans cette ville, le soleil se gagne au tir à la corde et personne ne nous laisse gagner
+
+1. Marc, une cicatrice sur le sourcil, marche vers la corde dans cette ville où le soleil se gagne pour nous.  [LE SOLEIL] street/aube marcher
+2. Léo ajuste sa veste usée sur son épaule tout en resserrant la roue du vélo pour Marc, dans cette ville.  [GAGNER LE SOLEIL] garage/aube reparer
+3. Leo pose sa main sur la corde, la cicatrice au sourcil marque son regard pour Marc dans cette ville.  [GAGNER LE SOLEIL] garage/aube poser
+4. Leo ajuste sa veste usée, le vent soulève la bâche sur le vélo, il murmure pour Marc dans cette ville.  [GAGNER LE SOLEIL] shopfront/jour parler
+5. Leo regarde fixement la mairie, une main crispée sur la corde usée, tandis qu'une cicatrice barre son sourcil.  [GAGNER LE SOLEIL] shopfront/jour regarder
+6. Leo cherche frénétiquement dans sa veste usee, puis porte ses doigts à sa bouche pour appeler Marc.  [LA CLÉ, MARC] shopfront/jour appeler
+7. Leo pousse violemment la boulangère pour atteindre Marc, la cicatrice sur son sourcil palpitant sous la tension dans cette ville.  [POUR LE SOLEIL] market/jour pousser
+8. Leo sort de sa veste usée un éclat de soleil pour le donner à Marc dans cette ville.  [LE SOLEIL GAGNE] market/jour donner
+9. Leo frappe le poing contre le bureau du gardien pour forcer l'accès à la corde dans cette ville.  [GAGNER POUR MARC] market/jour frapper
+10. Leo court dans le gymnase sombre, sa veste usée frotte contre la corde pour gagner le soleil dans cette ville.  [GAGNER LE SOLEIL] gym/soir courir
+11. Leo roule dans cette ville, sa veste usée bloque, personne ne le laisse gagner pour le soleil.  [GAGNER POUR LEO] gym/soir rouler
+12. Leo pointe sa cicatrice au sourcil alors que Marc saisit l'échelle pour appeler le gardien dans cette ville.  [LE SOLEIL GAGNE] gym/soir montrer
+13. Marc marche sur le toit, sa veste usée battue par le vent, alors que Leo observe le soleil pour gagner.  [GAGNER POUR LEO] rooftop/soir marcher
+14. Leo pointe la cicatrice sous le sourcil de Marc, ses mains tremblantes serrant la corde pour gagner le soleil dans cette ville.  [GAGNER POUR NOUS] rooftop/soir parler
+15. Marc enjambe la barrière, sa veste usée accrochée à la rambarde, le regard fixé sur la corde dans cette ville.  [GAGNER LE SOLEIL] rooftop/soir barriere
+16. Marc observe la corde fixée au toit, une cicatrice sur son sourcil marquée par la tension de cette ville.  [GAGNER LE SOLEIL] rooftop/nuit regarder
+17. Leo pose sa veste usée sur le bord du toit, le regard fixé sur le guichet qui exige ce maudit cachet.  [LE DERNIER CACHET] rooftop/nuit poser
+18. Leo frappe le guichet de sa veste usée, brisant le silence tandis que l'enfant se cache derrière sa mère dans cette ville.  [GAGNER POUR LEO] rooftop/nuit frapper
+
+OBJECTIF : Gagner le tir à la corde pour le soleil

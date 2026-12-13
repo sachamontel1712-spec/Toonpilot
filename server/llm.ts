@@ -2026,7 +2026,7 @@ export function offlineScript(topic: string, style: Style, count: number, serie?
           mood: "shock",
         },
         {
-          narration: `Ici, tout se compte. Il te reste ${WV.fenetre} jours.`,
+          narration: "Ici, tout se compte : chaque vie s'affiche au-dessus des têtes.",
           text: `${WV.fenetre} JOURS`,
           emoji: pick(style.emojis, 1),
           mood: "think",

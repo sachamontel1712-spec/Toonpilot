@@ -22,10 +22,11 @@ describe("le remplissage répété", () => {
   test("le compteur ne revient pas dans chaque phrase", () => {
     const script = offlineScript(SUJET_MONDE, style, 18);
     // La formule de remplissage, pas le sujet : « Il te reste 111 jours. »
-    // ne doit pas fermer chaque scène. Deux fois au plus : l'ouverture et la
-    // fin, quand le compteur arrive à zéro.
+    // ne doit pas fermer chaque scène. Une seule fois : quand le compteur
+    // arrive à zéro. Le reste du temps, le repère est à l'écran.
     const avecReste = script.scenes.filter((s) => /il te reste \d+ jours/i.test(s.narration));
-    expect(avecReste.length).toBeLessThanOrEqual(2);
+    expect(avecReste.length).toBe(1);
+    expect(avecReste[0].narration).toMatch(/il te reste 0 jours/i);
   });
 
   test("deux scènes ne disent jamais la même phrase", () => {
