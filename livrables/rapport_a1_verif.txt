@@ -1,0 +1,32 @@
+RAPPORT — contrôle automatique de A1 (v_mxm6aoezcwq0, fichier livrables/test_ab/A1.txt)
+
+Scènes contrôlées : 18. Trois instants par scène, scène 3D réelle, window.__verifier().
+
+REVENANT (opacité <= 0,75, teinte 190-250°)
+  scènes où Marc est nommé : 18, conformes : 18 (100 %)
+
+CADRAGE (chaque nommé visible, >= 90 % de sa boîte dans le cadre)
+  scènes avec un nommé : 18, conformes : 0 (0 %)
+
+DÉTAIL PAR SCÈNE (scène | lieu | geste | nommés | revenant | cadrage | figurants)
+1 | street | poser | Léo+Sara+Marc | oui | non | 1
+2 | street | marcher | Léo+Marc | oui | non | 1
+3 | street | frapper | Léo+Marc | oui | non | 1
+4 | hallway | parler | Léo+Marc | oui | non | 1
+5 | hallway | montrer | Léo+Marc | oui | non | 1
+6 | hallway | donner | Léo+Sara+Marc | oui | non | 1
+7 | bedroom | pousser | Léo+Sara+Marc | oui | non | 1
+8 | bedroom | regarder | Léo+Sara+Marc | oui | non | 1
+9 | bedroom | appeler | Léo+Sara+Marc | oui | non | 1
+10 | kitchen | poser | Léo+Sara+Marc | oui | non | 1
+11 | kitchen | parler | Léo+Sara+Marc | oui | non | 1
+12 | kitchen | montrer | Léo+Sara+Marc | oui | non | 1
+13 | street | marcher | Marc | oui | non | 1
+14 | street | pousser | Léo+Marc | oui | non | 1
+15 | street | regarder | Léo+Sara+Marc | oui | non | 1
+16 | street | poser | Léo+Sara+Marc | oui | non | 1
+17 | street | marcher | Léo+Sara+Marc | oui | non | 1
+18 | street | frapper | Sara+Marc | oui | non | 1
+
+GESTE : non mesuré. Aucun relevé d'angle d'articulation n'est branché.
+MP4 : non rendu.

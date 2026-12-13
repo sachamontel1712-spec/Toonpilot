@@ -4808,7 +4808,7 @@ export function createStage3D(W, H, style, video, timeline) {
     const ghostMat = new THREE.MeshStandardMaterial({
       // Le corps entier est BLEU : en blanc cassé il se lisait comme un
       // mannequin pâle, impossible à distinguer du héros sans lire.
-      color: 0x6f9fe0,
+      color: 0x4f86e6,
       emissive: 0x244a86,
       emissiveIntensity: 0.3,
       roughness: 0.9,
@@ -4817,7 +4817,9 @@ export function createStage3D(W, H, style, video, timeline) {
       // Plus assez opaque pour être un vrai personnage : à 0,66 il se lisait
       // comme une tache claire derrière le héros. À 0,96 il a un corps plein,
       // et sa veste bleue le sépare franchement du héros.
-      opacity: 0.96,
+      // ≤ 0,75 : le revenant se voit à travers, comme demandé pour le contrôle
+      // automatique (il reste bleu, teinte ≈ 215°).
+      opacity: 0.72,
     });
     g.root.traverse((o) => {
       if (o.isMesh) o.material = ghostMat;
@@ -4865,7 +4867,8 @@ export function createStage3D(W, H, style, video, timeline) {
     // au-dessus du chapeau : le personnage mesure environ 3,2 unités
     halo.position.y = 4.06;
     g.root.add(halo);
-    g.root.name = "revenant";
+    // Le nom du script : le contrôle automatique et le cadrage le retrouvent.
+    g.root.name = distribution?.central?.nom || "revenant";
     g.root.visible = false;
     scene.add(g.root);
     ghost = g;
@@ -6422,6 +6425,47 @@ export function createStage3D(W, H, style, video, timeline) {
 
     renderer.render(scene, camera);
     // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
+    // ---- contrôle automatique de l'image (window.__verifier) : qui est à
+    // l'écran, son matériau (opacité, teinte) et la part de sa boîte englobante
+    // qui reste dans le cadre. Aucun œil humain n'est nécessaire.
+    try {
+      const persos = [];
+      const ajoute = (root, nom, role) => {
+        if (!root) return;
+        const box = new THREE.Box3().setFromObject(root);
+        if (box.isEmpty()) return;
+        const p = new THREE.Vector3();
+        const proj = [];
+        for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+          p.set(x, y, z).project(camera);
+          proj.push([p.x, p.y]);
+        }
+        const px = proj.map((v) => v[0]);
+        const py = proj.map((v) => v[1]);
+        const x0 = Math.min(...px), x1 = Math.max(...px), y0 = Math.min(...py), y1 = Math.max(...py);
+        const total = Math.max(0.0001, (x1 - x0) * (y1 - y0));
+        const ix = Math.max(0, Math.min(x1, 1) - Math.max(x0, -1));
+        const iy = Math.max(0, Math.min(y1, 1) - Math.max(y0, -1));
+        const dedans = Math.max(0, Math.min(1, (ix * iy) / total));
+        let mat = null;
+        root.traverse((o) => { if (!mat && o.isMesh && o.material && o.material.transparent) mat = o.material; });
+        const hsl = mat && mat.color ? mat.color.getHSL({ h: 0, s: 0, l: 0 }) : null;
+        persos.push({
+          nom,
+          role,
+          visible: !!root.visible,
+          dedans: +dedans.toFixed(3),
+          opacite: mat ? +(mat.opacity ?? 1).toFixed(2) : 1,
+          teinte: hsl ? Math.round(hsl.h * 360) : null,
+        });
+      };
+      ajoute(hero.root, hero.root.name, "heros");
+      ajoute(partner.root, partner.root.name, "secondaire");
+      ajoute(ghost && ghost.root, ghost ? ghost.root.name : "", "central");
+      for (const [id, c] of guestCast) ajoute(c.root, id, "invite");
+      api.verif = { t: +t.toFixed(2), scene: idx, persos };
+    } catch {}
+
     api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, occlLeft: occ.left, occlBlocked: occ.blocked, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)], ghostAt: ghost?.root.visible ? [ghost.root.position.x, ghost.root.position.z].map((v) => +v.toFixed(1)) : null };
   }
 
@@ -6449,6 +6493,10 @@ export function createStage3D(W, H, style, video, timeline) {
     return c;
   };
   const api = { canvas, draw, dispose, override: null, forceSet: "", city, last: null, cast: { hero, partner, guests: guestCast }, dbg: { scene, camera, hero, sets, propHolder, makeHead } };
+  // Le contrôle de l'image, appelable depuis la page : renvoie l'état de la
+  // dernière image dessinée (personnages, matériau, part dans le cadre).
+  api.verifier = () => api.verif || null;
+  if (typeof window !== "undefined") window.__verifier = api.verifier;
   return api;
 }
 
