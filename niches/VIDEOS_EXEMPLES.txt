@@ -178,7 +178,42 @@ installer.
 Deuxieme habitude, pour nos textes de site : coller seulement la section a
 reecrire, pas toute la page. Une demande courte donne une reponse courte.
 
-8. IMAGES GARDEES
+8. LE SON : CE QUE J'AI ESSAYE (ET POURQUOI CA N'A PAS MARCHE)
+- Les mp3 existent bien : quatre fichiers de 0,9 a 1,1 Mo dans skill_plugging,
+  a cote des videos. J'avais tort de dire qu'il n'y avait que des images.
+- Ce qui est deja sur la machine : Windows a un moteur de reconnaissance vocale
+  fr-FR (plus en-US et en-GB), et Chrome 159. Pas de ffmpeg, pas de Python
+  utilisable (simple raccourci vers le Microsoft Store), pas de whisper.
+- Methode essayee, sans rien installer : Chrome decode le mp3 et le convertit en
+  WAV 16 kHz mono, puis Windows le relit avec sa reconnaissance vocale fr-FR.
+  Tout se passe en local, aucun fichier n'est envoye.
+- Resultat : le moteur tourne (38,5 s d'audio lues en 11,8 s de calcul), mais le
+  texte est du bruit. Sur un mp3 de 60 s : « 100 algeriens et ses marges selon
+  Adam lire un journal... », confiance 0,04 a 0,06. Sur la video abyane :
+  confiance 0,16, des phrases sans aucun rapport avec le sujet.
+- Conclusion : la reconnaissance de Windows est faite pour dicter au clavier,
+  pas pour transcrire une voix off. Sans installer un vrai outil, je n'obtiens
+  pas de texte utilisable. Je n'ai donc pas pu relire les 4 videos avec la voix.
+
+Options possibles, aucune installee (poids et temps approximatifs, PC modeste) :
+outil                        a telecharger                    temps            prix
+whisper.cpp + modele tiny    5 a 10 Mo + 75 Mo                 ~1x la duree     gratuit, MIT
+whisper.cpp + modele base    5 a 10 Mo + 142 Mo                2 a 3x la duree   gratuit, MIT
+whisper.cpp + modele small   5 a 10 Mo + 466 Mo                5 a 8x la duree   gratuit, MIT
+faster-whisper (Python)      Python 25 Mo + paquets 250 Mo     0,3 a 0,5x       gratuit
+                             + modele 75 Mo
+Vosk francais                50 Mo + Python                    rapide           gratuit, moins precis
+reconnaissance de Windows    rien (deja la)                    0,3x             gratuit, inutilisable ici
+service en ligne gratuit     rien                             quelques s       interdit ici (envoi de fichier)
+
+Exemple de temps : 40 s d'audio donnent environ 40 s avec tiny, 1,5 a 2 min avec
+base, 4 a 6 min avec small. Les quatre mp3 font 39 a 46 s chacun.
+
+Ce qu'il me faut : ton accord pour installer whisper.cpp et un modele (environ
+80 Mo pour tiny, 150 Mo pour base). Rien d'autre. Ensuite je transcris les quatre
+mp3 et je corrige ce fichier.
+
+9. IMAGES GARDEES
 niches/videos_exemples/ contient une planche par video (12 images de 220 px de
 large chacune, JPEG, 72 a 127 Ko, 436 Ko au total) :
 - abyane_nb-planche.jpg
@@ -190,8 +225,8 @@ depot ignore les .jpg et les .mp4. Ce sont des preuves de lecture, pour nous.
 Aucun logo ni texte de ces createurs n'est repris dans le generateur ou dans les
 trois exemples.
 
-9. CE QUE JE N'AI PAS PU VOIR
-- Le son : voix, musique, effets.
+10. CE QUE JE N'AI PAS PU VOIR
+- Le son : essaye, non exploitable sans installer un outil (voir section 8).
 - Les coupes precises : 19 images par video, pas le montage image par image.
 - Les petits textes des captures reduites.
 - Le nombre d'images par seconde et le codec exact.
