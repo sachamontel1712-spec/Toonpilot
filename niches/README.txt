@@ -67,9 +67,18 @@ UTILISER LE GENERATEUR
    aussi en local : la politique de securite n'y bloque rien (verifie dans Chrome).
 
 INFORMATIONS PUBLIQUES (pre-remplissage, 2026-12-13)
-Un nom et une commune, puis « Chercher les informations publiques » : une requete
-  a l'API Recherche d'entreprises (DINUM), et une a OpenStreetMap seulement si
-  l'adresse manque. Une par seconde au plus, cache local de sept jours.
+Un seul champ a remplir : le nom du commerce. « Chercher » lance une requete a
+  l'API Recherche d'entreprises (DINUM). Jamais a la frappe, jamais
+  d'autocompletion : un clic = une requete. La commune est facultative ; si elle
+  est la, elle affine la recherche, sinon elle n'est pas demandee.
+Jusqu'a 10 enregistrements s'affichent : nom, commune, SIREN, activite en
+  toutes lettres. Sacha en choisit un, et la fiche se remplit avec celui-la
+  seulement. Un seul enregistrement : il est pris directement, sans deuxieme
+  clic.
+Une requete OpenStreetMap en plus, seulement si l'adresse manque. Une par
+  seconde au plus, cache local de sept jours.
+Aucun enregistrement : message clair (entrepreneur individuel souvent
+  introuvable ou non diffusible), et rien n'est rempli.
 Champs proposes : nom, adresse, code postal, ville, SIRET, SIREN, adresse du siege.
 Jamais : dirigeants, finances, telephone, e-mail, metier, horaires, avis.
 Une valeur arrive en gris « public, a confirmer — source, date » ; l'etat reste
@@ -79,10 +88,11 @@ Statut de diffusion « P » (personne qui s'oppose) ou opposition commerciale :
   aucun pre-remplissage, message explicite. Une entreprise « cedee » aussi.
 L'en-tete User-Agent « Montaj/1.0 » part du serveur local (serveur.ts), pas de la
   page : un navigateur interdit de le changer. Servie par le serveur, la page
-  appelle la route /api/recherche ; ouverte par double-clic, elle interroge la
+  appelle les routes /api/recherche et /api/fiche ; ouverte par double-clic, elle interroge la
   source directement, avec l'en-tete du navigateur. Verifie : un clic sur la page
   servie fait un seul appel a la source, vu avec « Montaj/1.0 ».
-Aucun balayage de ville : une recherche = un nom + une commune, 5 resultats au plus.
+Aucun balayage de ville, aucune seconde requete automatique : une recherche =
+  un nom, une commune au plus, 10 enregistrements au plus.
 
 TROIS TEMPLATES (la forme du site, pas les regles)
 - bouche : commerce de bouche. Cartes de produits, galerie, horaires et prix.
@@ -504,7 +514,8 @@ controle le reverifie apres coup.
 
 REGENERER LES EXEMPLES (apres une modification du moteur)
     bun run niches/generateur/serveur.ts
-Sert le generateur sur http://127.0.0.1:4173/ et expose /api/recherche : la requete
+Sert le generateur sur http://127.0.0.1:4173/ et expose /api/recherche (un nom
+-> des candidats) et /api/fiche (un candidat -> les sept champs) : la requete
 publique part du serveur, avec User-Agent Montaj/1.0, une par seconde, cache en
 memoire. C'est la seule route reseau. Variables d'essai : PORT, MONTAJ_API,
 MONTAJ_OSM (les essais les pointent vers un faux serveur, jamais vers le vrai).

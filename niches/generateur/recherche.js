@@ -5,10 +5,18 @@
  *   - API Recherche d'entreprises (DINUM) : identité, adresse, SIREN/SIRET.
  *   - Nominatim (OpenStreetMap) : l'adresse, quand SIRENE n'en donne pas.
  *
+ * Un seul champ à remplir : le nom du commerce. La commune est facultative ;
+ * quand elle est là, elle affine la recherche. Un clic = une requête. Jamais à
+ * la frappe, jamais d'autocomplétion, jamais de seconde requête automatique.
+ *
+ * La recherche ne remplit rien : elle renvoie une liste de candidats (10 au
+ * plus) avec leur commune, leur SIREN et leur activité. Sacha en choisit un,
+ * et le pré-remplissage se fait sur ce seul candidat.
+ *
  * Ce que ce fichier ne fait pas, volontairement :
  *   - il ne lit jamais les dirigeants, les finances ni les dates de naissance ;
  *   - il n'envoie rien à un service d'IA ;
- *   - il ne balaie pas une ville : une recherche = un nom + une commune ;
+ *   - il ne balaie pas une ville : une recherche = un nom, une commune au plus ;
  *   - il ne garde pas la réponse brute, seulement les quelques champs utiles.
  *
  * Une valeur proposée n'est jamais « vraie » : elle arrive « public, à
@@ -26,11 +34,128 @@
   var UA = "Montaj/1.0 (fiche commerce locale, une requete au clic)";
   var DELAI_MS = 1000; /* une requête par seconde, envers les deux sources */
   var TTL_MS = 7 * 24 * 3600 * 1000;
-  var CLE_CACHE = "montaj.recherche.v1";
+  var CLE_CACHE = "montaj.recherche.v2";
+  var MAX_CANDIDATS = 10;
 
-  /* Les seuls champs qu'on sait remplir, et leur source. */
   var SOURCE_API = { nom: "API Recherche d'entreprises", url: BASE_API + "/docs", licence: "SIRENE, Licence Ouverte 2.0" };
   var SOURCE_OSM = { nom: "OpenStreetMap (Nominatim)", url: "https://www.openstreetmap.org/copyright", licence: "ODbL" };
+
+  /* L'API donne un code NAF, pas son libellé. On traduit les activités des
+     commerces et des métiers de l'outil ; les autres gardent leur section. */
+  var ACTIVITES = {
+    "10.71C": "Cuisson de produits de boulangerie",
+    "10.71D": "Boulangerie et boulangerie-pâtisserie",
+    "10.13B": "Charcuterie",
+    "10.52Z": "Fabrication de glaces et sorbets",
+    "10.82Z": "Fabrication de cacao, chocolaterie et confiserie",
+    "41.20A": "Construction de maisons individuelles",
+    "43.21A": "Installation électrique",
+    "43.22A": "Installation d'eau et de gaz",
+    "43.22B": "Installation d'équipements thermiques et de climatisation",
+    "43.29A": "Travaux d'isolation",
+    "43.32A": "Menuiserie bois et PVC",
+    "43.32B": "Menuiserie métallique et serrurerie",
+    "43.33Z": "Revêtement des sols et des murs",
+    "43.34Z": "Peinture et vitrerie",
+    "43.91A": "Travaux de charpente",
+    "43.99C": "Maçonnerie générale et gros œuvre",
+    "45.11Z": "Commerce de voitures et de véhicules légers",
+    "45.20A": "Entretien et réparation de véhicules légers",
+    "47.11B": "Commerce d'alimentation générale",
+    "47.11C": "Supérette",
+    "47.11D": "Supermarché",
+    "47.21Z": "Commerce de détail de fruits et légumes",
+    "47.22Z": "Commerce de détail de viandes",
+    "47.23Z": "Commerce de détail de poissons et crustacés",
+    "47.24Z": "Commerce de détail de pain, pâtisserie et confiserie",
+    "47.25Z": "Commerce de détail de boissons",
+    "47.26Z": "Commerce de détail de produits à base de tabac",
+    "47.29Z": "Autre commerce de détail alimentaire",
+    "47.30Z": "Commerce de détail de carburants",
+    "47.41Z": "Commerce de détail d'ordinateurs",
+    "47.42Z": "Commerce de détail de matériels de télécommunication",
+    "47.51Z": "Commerce de détail de textiles",
+    "47.52A": "Commerce de détail de quincaillerie",
+    "47.52B": "Commerce de détail de bricolage",
+    "47.54Z": "Commerce de détail d'appareils électroménagers",
+    "47.59A": "Commerce de détail de meubles",
+    "47.59B": "Commerce de détail d'autres équipements du foyer",
+    "47.61Z": "Commerce de détail de livres",
+    "47.62Z": "Commerce de détail de journaux et papeterie",
+    "47.63Z": "Commerce de détail d'articles de sport",
+    "47.64Z": "Commerce de détail d'articles de loisirs",
+    "47.65Z": "Commerce de détail de jeux et jouets",
+    "47.71Z": "Commerce de détail d'habillement",
+    "47.72Z": "Commerce de détail de chaussures",
+    "47.73Z": "Commerce de détail de produits pharmaceutiques",
+    "47.74Z": "Commerce de détail d'articles médicaux",
+    "47.75Z": "Commerce de détail de parfumerie et de produits de beauté",
+    "47.76Z": "Commerce de détail de fleurs, plantes et animaux de compagnie",
+    "47.77Z": "Commerce de détail d'horlogerie et de bijouterie",
+    "47.78A": "Commerce de détail d'optique",
+    "47.78B": "Commerce de détail de cadeaux",
+    "47.78C": "Autre commerce de détail de biens neufs",
+    "47.79Z": "Commerce de détail de biens d'occasion",
+    "47.81Z": "Commerce de détail alimentaire sur éventaires et marchés",
+    "47.82Z": "Commerce de détail de textiles sur éventaires et marchés",
+    "47.89Z": "Autre commerce de détail sur éventaires et marchés",
+    "47.91A": "Vente à distance sur catalogue général",
+    "47.91B": "Vente à distance sur catalogue spécialisé",
+    "55.10Z": "Hôtel et hébergement similaire",
+    "55.20Z": "Hébergement touristique de courte durée",
+    "56.10A": "Restauration traditionnelle",
+    "56.10B": "Cafétariat et restauration rapide sur place",
+    "56.10C": "Restauration de type rapide",
+    "56.21Z": "Services des traiteurs",
+    "56.29Z": "Autres services de restauration",
+    "56.30Z": "Débit de boissons",
+    "62.01Z": "Programmation informatique",
+    "68.20A": "Location de logements",
+    "68.20B": "Location de terrains et de biens immobiliers",
+    "69.10Z": "Activités juridiques",
+    "70.21Z": "Conseil en communication",
+    "71.11Z": "Activités d'architecture",
+    "74.10Z": "Activités de design",
+    "74.20Z": "Activités photographiques",
+    "81.21Z": "Nettoyage courant des bâtiments",
+    "81.30Z": "Aménagement paysager",
+    "85.51Z": "Enseignement de disciplines sportives et de loisirs",
+    "86.21Z": "Médecin généraliste",
+    "90.01Z": "Activités artistiques",
+    "93.29Z": "Autres activités récréatives et de loisirs",
+    "95.11Z": "Réparation d'ordinateurs",
+    "95.21Z": "Réparation de produits électroniques",
+    "96.01B": "Blanchisserie et teinturerie de détail",
+    "96.02A": "Coiffure",
+    "96.02B": "Soins de beauté",
+    "96.04Z": "Entretien corporel",
+    "96.09Z": "Autres services personnels",
+  };
+
+  /* Repli sûr : la section du code NAF, en toutes lettres, jamais inventée. */
+  var SECTIONS = {
+    A: "Agriculture, sylviculture et pêche",
+    B: "Industries extractives",
+    C: "Industrie manufacturière",
+    D: "Production d'électricité et de gaz",
+    E: "Eau, assainissement et déchets",
+    F: "Construction",
+    G: "Commerce et réparation automobile",
+    H: "Transports et entreposage",
+    I: "Hébergement et restauration",
+    J: "Information et communication",
+    K: "Activités financières et d'assurance",
+    L: "Activités immobilières",
+    M: "Activités spécialisées techniques",
+    N: "Services administratifs et de soutien",
+    O: "Administration publique",
+    P: "Enseignement",
+    Q: "Santé humaine et action sociale",
+    R: "Arts, spectacles et loisirs",
+    S: "Autres activités de services",
+    T: "Activités des ménages",
+    U: "Activités extra-territoriales",
+  };
 
   function norm(s) {
     return String(s || "")
@@ -65,6 +190,15 @@
     return { rue: m[1].trim(), codePostal: m[2], ville: m[3].replace(/\s+CEDEX.*$/i, "").trim() };
   }
 
+  /* Activité en toutes lettres : le code NAF traduit, sinon sa section. */
+  function activiteEnLettres(code, section) {
+    var c = String(code || "").trim().toUpperCase();
+    if (c && ACTIVITES[c]) return ACTIVITES[c];
+    var s = String(section || "").trim().toUpperCase();
+    if (s && SECTIONS[s]) return SECTIONS[s] + (c ? " (code " + c + ")" : "");
+    return c ? "Activité déclarée au registre (code " + c + ")" : "Activité non renseignée";
+  }
+
   function urlAPI(nom, ville, base) {
     var q = [nom, ville].filter(Boolean).join(" ").trim();
     /* minimal + include=siege : l'API ne renvoie ni dirigeants, ni finances,
@@ -72,7 +206,7 @@
     return (
       (base || BASE_API) +
       "/search?q=" + encodeURIComponent(q) +
-      "&per_page=5&page=1&minimal=true&include=siege"
+      "&per_page=" + MAX_CANDIDATS + "&page=1&minimal=true&include=siege"
     );
   }
 
@@ -84,58 +218,83 @@
     );
   }
 
-  /* Le bon résultat, ou aucun. Un nom qui ne ressemble pas ne passe pas : mieux
-     vaut zéro proposition qu'une fiche sur le mauvais commerce. */
-  function choisir(resultats, nom, ville) {
-    var n = norm(nom), v = norm(ville);
-    if (!resultats || !resultats.length) return { refus: "aucun" };
-    var gardes = (resultats || []).filter(function (r) {
-      if (!r) return false;
-      if (r.statut_diffusion && r.statut_diffusion !== "O") return false;
-      if (r.siege && r.siege.statut_diffusion_etablissement && r.siege.statut_diffusion_etablissement !== "O") return false;
-      return true;
-    });
-    if (!gardes.length) return { refus: "non_diffusable" };
-    var proches = gardes.filter(function (r) {
-      var nn = norm(r.nom_complet || r.nom_raison_sociale);
-      if (!nn || !n) return false;
-      if (nn !== n && nn.indexOf(n) < 0 && n.indexOf(nn) < 0) return false;
-      if (v) {
-        var d = decouperAdresse((r.siege && r.siege.adresse) || "");
-        var vv = norm(d.ville);
-        if (vv && vv !== v && vv.indexOf(v) < 0) return false;
-      }
-      return true;
-    });
-    if (!proches.length) return { refus: "ambigu", nombre: gardes.length };
-    /* Un seul établissement ouvert, et c'est celui du siège quand il existe. */
-    proches.sort(function (a, b) {
-      var oa = a.etat_administratif === "A" ? 0 : 1;
-      var ob = b.etat_administratif === "A" ? 0 : 1;
-      return oa - ob;
-    });
-    return { entreprise: proches[0], nombre: proches.length };
+  /* Le motif de refus d'un enregistrement, ou "" s'il est utilisable. */
+  function refusDe(r) {
+    if (!r) return "aucun";
+    if (r.opposition_diffusion_commerciale) return "opposition";
+    if (r.statut_diffusion && r.statut_diffusion !== "O") return "non_diffusable";
+    if (r.siege && r.siege.statut_diffusion_etablissement && r.siege.statut_diffusion_etablissement !== "O") return "non_diffusable";
+    if (r.etat_administratif === "C") return "cessee";
+    return "";
   }
 
-  /* L'entreprise -> les propositions de la fiche. Liste blanche : tout le reste
-     (dirigeants, finances, effectifs, dates de naissance) est ignoré. */
-  function propositions(r, date, baseApi) {
+  /*
+   * Les enregistrements renvoyés -> les candidats affichables.
+   *   { liste: [...], refus: "" }            des candidats
+   *   { liste: [], refus: "aucun" }          rien au registre
+   *   { liste: [], refus: "non_diffusable" } tout est refusé, motif le plus net
+   * Candidat : { siren, nom, commune, code, activite, siret, adresse, codePostal }
+   */
+  function candidats(resultats) {
+    var liste = [];
+    var vus = {};
+    var causes = [];
+    (resultats || []).forEach(function (r) {
+      if (!r) return;
+      var motif = refusDe(r);
+      if (motif) {
+        causes.push(motif);
+        return;
+      }
+      var siren = String(r.siren || "").trim();
+      if (!siren || vus[siren]) return;
+      vus[siren] = true;
+      var siege = r.siege || {};
+      var d = decouperAdresse(siege.adresse || "");
+      var code = r.activite_principale || siege.activite_principale || "";
+      liste.push({
+        siren: siren,
+        nom: initiale(r.nom_complet || r.nom_raison_sociale || ""),
+        commune: d.ville || "",
+        code: String(code).trim(),
+        activite: activiteEnLettres(code, r.section_activite_principale),
+        siret: siege.siret || "",
+        adresse: siege.adresse || "",
+        codePostal: siege.code_postal || d.codePostal || "",
+      });
+    });
+    if (liste.length) return { liste: liste.slice(0, MAX_CANDIDATS), refus: "" };
+    var motifNet = causes.indexOf("opposition") >= 0 ? "opposition" : causes.indexOf("non_diffusable") >= 0 ? "non_diffusable" : causes.indexOf("cessee") >= 0 ? "cessee" : "aucun";
+    return { liste: [], refus: motifNet };
+  }
+
+  var MESSAGES = {
+    aucun:
+      "Aucun enregistrement à ce nom. Un entrepreneur individuel est souvent introuvable ou non diffusible : remplis la fiche à la main, ou essaie avec la commune.",
+    non_diffusable:
+      "Fiche non diffusible : l'exploitant s'est opposé à la diffusion de ses données. Aucun pré-remplissage, rien n'est affiché.",
+    opposition:
+      "L'exploitant s'oppose à la réutilisation commerciale de ses données. Aucun pré-remplissage.",
+    cessee: "Entreprise fermée au registre (état « cessée »). Rien n'est proposé : vérifie avec le commerçant.",
+  };
+
+  /* Le candidat choisi -> les propositions de la fiche. Liste blanche : tout le
+     reste (dirigeants, finances, effectifs, dates de naissance) est ignoré. */
+  function propositions(c, date, baseApi) {
     var out = [];
-    var siege = (r && r.siege) || {};
-    var d = decouperAdresse(siege.adresse);
-    var nom = r.nom_complet || r.nom_raison_sociale || "";
+    var d = decouperAdresse(c.adresse);
     var source = { nom: SOURCE_API.nom, url: (baseApi || BASE_API) + "/docs", date: date, licence: SOURCE_API.licence };
     var ajouter = function (id, valeur, champ) {
       if (!valeur || !String(valeur).trim()) return;
       out.push({ id: id, valeur: String(valeur).trim(), champ: champ, source: source });
     };
-    ajouter("nom", initiale(nom), "nom_complet");
+    ajouter("nom", initiale(c.nom), "nom_complet");
     ajouter("adresse", d.rue, "siege.adresse");
-    ajouter("codePostal", siege.code_postal || d.codePostal, "siege.code_postal");
-    ajouter("ville", d.ville, "siege.adresse");
-    ajouter("m_siret", siege.siret, "siege.siret");
-    ajouter("m_rcs", r.siren, "siren");
-    ajouter("m_siege", siege.adresse, "siege.adresse");
+    ajouter("codePostal", c.codePostal || d.codePostal, "siege.code_postal");
+    ajouter("ville", d.ville || c.commune, "siege.adresse");
+    ajouter("m_siret", c.siret, "siege.siret");
+    ajouter("m_rcs", c.siren, "siren");
+    ajouter("m_siege", c.adresse, "siege.adresse");
     return out;
   }
 
@@ -160,7 +319,7 @@
   }
 
   /* Cache local : une recherche identique ne repart pas sur le réseau pendant
-     sept jours. Le cache ne garde que les propositions, pas la réponse brute. */
+     sept jours. Le cache ne garde que les candidats, pas la réponse brute. */
   function cacheParDefaut() {
     var memoire = {};
     try {
@@ -207,18 +366,77 @@
     return Promise.resolve(reste);
   }
 
-  /*
-   * chercher({nom, ville, fetch, cache, baseApi, baseNominatim, delaiMs,
-   *          dormir, maintenant, date})
-   * -> { etat, message, propositions, attribution, requetes, cache }
-   *    etat : "ok" | "refus" | "erreur"
-   */
-  function chercher(o) {
+  /* Un nom, une commune au plus -> une liste de candidats. */
+  function rechercher(o) {
     o = o || {};
     var nom = String(o.nom || "").trim();
     var ville = String(o.ville || "").trim();
     var f = o.fetch || (typeof root.fetch === "function" ? root.fetch.bind(root) : null);
     var cache = o.cache || cacheParDefaut();
+    var baseApi = (o.baseApi || BASE_API).replace(/\/$/, "");
+    var delaiMs = o.delaiMs === undefined ? DELAI_MS : o.delaiMs;
+    var dormir = o.dormir || function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    var maintenant = o.maintenant || function () { return Date.now(); };
+    var requetes = 0;
+    var cle = cleCache(nom, ville);
+
+    if (!nom) return Promise.resolve({ etat: "refus", refus: "nom", message: "Écris le nom du commerce.", candidats: [], requetes: 0 });
+    if (!f) return Promise.resolve({ etat: "erreur", message: "Ce navigateur ne sait pas interroger une source.", candidats: [], requetes: 0 });
+
+    var garde = cache.lire(cle);
+    if (garde && garde.quand && maintenant() - garde.quand < TTL_MS && garde.candidats) {
+      return Promise.resolve({ etat: "ok", candidats: garde.candidats.slice(), message: "", requetes: 0, cache: true });
+    }
+
+    /* Un navigateur interdit de changer User-Agent : on ne le pose que hors
+       navigateur (Bun), où l'en-tête part vraiment. */
+    var entetes = { Accept: "application/json" };
+    var dansNavigateur = typeof window !== "undefined" && typeof document !== "undefined";
+    if (!dansNavigateur) entetes["User-Agent"] = UA;
+
+    return attendre(delaiMs, dormir, maintenant).then(function () {
+      requetes++;
+      return f(urlAPI(nom, ville, baseApi), { headers: entetes });
+    }).then(function (r) {
+      if (r.status === 429) {
+        return { etat: "erreur", message: "La source demande d'attendre (trop de requêtes). Réessaie dans une minute.", candidats: [] };
+      }
+      if (!r.ok) {
+        return { etat: "erreur", message: "La source a répondu " + r.status + ". Rien n'est rempli.", candidats: [] };
+      }
+      return r.json().then(function (j) {
+        var choix = candidats(j && j.results);
+        if (!choix.liste.length) {
+          return { etat: "refus", refus: choix.refus, message: MESSAGES[choix.refus] || MESSAGES.aucun, candidats: [] };
+        }
+        return { etat: "ok", candidats: choix.liste, message: "", requetes: 0, cache: false };
+      });
+    }).then(function (fin) {
+      fin.requetes = requetes;
+      if (fin.etat === "ok") cache.ecrire(cle, { quand: maintenant(), candidats: fin.candidats });
+      return fin;
+    }).catch(function () {
+      return {
+        etat: "erreur",
+        message: "La source n'a pas répondu (réseau ou source coupée). Rien n'est rempli.",
+        candidats: [],
+        requetes: requetes,
+        cache: false,
+      };
+    });
+  }
+
+  /*
+   * Le candidat choisi -> les propositions de la fiche.
+   * Nominatim seulement quand l'adresse du siège manque, une seule fois.
+   */
+  function preparer(o) {
+    o = o || {};
+    var c = o.candidat || {};
+    if (!c || !c.siren) {
+      return Promise.resolve({ etat: "refus", message: "Choisis un enregistrement dans la liste.", propositions: [], requetes: 0 });
+    }
+    var f = o.fetch || (typeof root.fetch === "function" ? root.fetch.bind(root) : null);
     var baseApi = (o.baseApi || BASE_API).replace(/\/$/, "");
     var baseOsm = (o.baseNominatim || BASE_NOMINATIM).replace(/\/$/, "");
     var delaiMs = o.delaiMs === undefined ? DELAI_MS : o.delaiMs;
@@ -226,98 +444,52 @@
     var maintenant = o.maintenant || function () { return Date.now(); };
     var date = o.date || aujourdhui();
     var requetes = 0;
-    var cle = cleCache(nom, ville);
 
-    if (!nom) return Promise.resolve({ etat: "refus", message: "Écrivez le nom du commerce.", propositions: [], requetes: 0 });
-    if (!f) return Promise.resolve({ etat: "erreur", message: "Ce navigateur ne sait pas interroger une source.", propositions: [], requetes: 0 });
-
-    var garde = cache.lire(cle);
-    if (garde && garde.quand && maintenant() - garde.quand < TTL_MS && garde.reponse) {
-      /* Une copie : l'objet en cache garde son compte de requêtes d'origine. */
-      var r0 = {};
-      Object.keys(garde.reponse).forEach(function (k) { r0[k] = garde.reponse[k]; });
-      r0.cache = true;
-      r0.requetes = 0;
-      return Promise.resolve(r0);
-    }
-
-    /* En-têtes : User-Agent quand l'hôte le permet (Bun), référence de l'outil
-       sinon. Le navigateur interdit de changer User-Agent ; l'API le recommande
-       sans l'exiger. */
     var entetes = { Accept: "application/json" };
-    /* Un navigateur interdit de changer User-Agent : on ne le pose que hors
-       navigateur (Bun), où l'en-tête part vraiment. */
     var dansNavigateur = typeof window !== "undefined" && typeof document !== "undefined";
     if (!dansNavigateur) entetes["User-Agent"] = UA;
 
-    var reponse = { etat: "ok", message: "", propositions: [], attribution: "", requetes: 0, cache: false };
+    var reponse = { etat: "ok", message: "", propositions: propositions(c, date, baseApi), attribution: "", requetes: 0, cache: false };
+    var d = decouperAdresse(c.adresse);
+    if (d.rue && d.ville) return Promise.resolve(reponse);
+    if (!f) return Promise.resolve(reponse);
 
+    var q = [c.nom, c.commune].filter(Boolean).join(" ");
     return attendre(delaiMs, dormir, maintenant).then(function () {
       requetes++;
-      return f(urlAPI(nom, ville, baseApi), { headers: entetes });
+      return f(urlNominatim(c.nom, c.commune, baseOsm), { headers: entetes });
     }).then(function (r) {
-      if (r.status === 429) {
-        return { etat: "erreur", message: "La source demande d'attendre (trop de requêtes). Réessayez dans une minute.", propositions: [] };
-      }
-      if (!r.ok) {
-        return { etat: "erreur", message: "La source a répondu " + r.status + ". Rien n'est rempli.", propositions: [] };
-      }
-      return r.json().then(function (j) { return { json: j }; });
-    }).then(function (res) {
-      if (res.etat) return res;
-      var choix = choisir(res.json && res.json.results, nom, ville);
-      if (choix.refus === "non_diffusable") {
-        return { etat: "refus", message: "Fiche non diffusible : l'exploitant s'est opposé à la diffusion de ses données. Aucun pré-remplissage, rien n'est affiché.", propositions: [] };
-      }
-      if (choix.refus === "aucun") {
-        return { etat: "refus", message: "Aucun commerce trouvé à ce nom. Vérifiez l'orthographe, ou remplissez à la main.", propositions: [] };
-      }
-      if (choix.refus === "ambigu") {
-        return { etat: "refus", message: "Aucun résultat ne correspond à ce nom dans cette commune (" + choix.nombre + " autre(s) trouvé(s)). Ajoutez la commune, ou remplissez à la main.", propositions: [] };
-      }
-      var r = choix.entreprise;
-      if (r.opposition_diffusion_commerciale) {
-        return { etat: "refus", message: "L'exploitant s'oppose à la réutilisation commerciale de ses données. Aucun pré-remplissage.", propositions: [] };
-      }
-      if (r.etat_administratif === "C") {
-        return { etat: "refus", message: "Entreprise fermée au registre (état « cessée »). Rien n'est proposé : vérifiez avec le commerçant.", propositions: [] };
-      }
-      reponse.propositions = propositions(r, date, baseApi);
-      var d = decouperAdresse((r.siege && r.siege.adresse) || "");
-      if (!d.rue || !d.ville) {
-        return attendre(delaiMs, dormir, maintenant).then(function () {
-          requetes++;
-          return f(urlNominatim(nom, ville, baseOsm), { headers: entetes });
-        }).then(function (o) {
-          if (!o.ok) return reponse; /* OSM muet : on garde ce que SIRENE a donné */
-          return o.json().then(function (liste) {
-            var osm = adresseOSM(liste, date);
-            if (!osm) return reponse;
-            var deja = {};
-            reponse.propositions.forEach(function (p) { deja[p.id] = true; });
-            osm.propositions.forEach(function (p) {
-              if (p.id === "adresse" && deja.adresse) return;
-              reponse.propositions.push(p);
-            });
-            reponse.attribution = osm.attribution;
-            return reponse;
-          });
+      if (!r.ok) return reponse;
+      return r.json().then(function (liste) {
+        var osm = adresseOSM(liste, date);
+        if (!osm) return reponse;
+        var deja = {};
+        reponse.propositions.forEach(function (p) { deja[p.id] = true; });
+        osm.propositions.forEach(function (p) {
+          if (p.id === "adresse" && deja.adresse) return;
+          reponse.propositions.push(p);
         });
-      }
-      return reponse;
-    }).then(function (fin) {
-      fin.requetes = requetes;
-      if (fin.etat === "ok") cache.ecrire(cle, { quand: maintenant(), reponse: fin });
-      return fin;
+        reponse.attribution = osm.attribution;
+        reponse.requetes = requetes;
+        return reponse;
+      });
     }).catch(function () {
-      return {
-        etat: "erreur",
-        message: "La source n'a pas répondu (réseau ou source coupée). Rien n'est rempli.",
-        propositions: [],
-        requetes: requetes,
-        cache: false,
-      };
+      reponse.requetes = requetes;
+      return reponse; /* OSM muet : on garde ce que SIRENE a donné */
     });
+  }
+
+  /* Double clic : une recherche identique déjà en vol n'est pas relancée. */
+  var enVol = {};
+  function chercher(o) {
+    o = o || {};
+    var cle = cleCache(o.nom, o.ville);
+    if (enVol[cle]) return enVol[cle];
+    var p = rechercher(o);
+    enVol[cle] = p;
+    var liberer = function () { delete enVol[cle]; };
+    p.then(liberer, liberer);
+    return p;
   }
 
   var api = {
@@ -326,15 +498,20 @@
     UA: UA,
     DELAI_MS: DELAI_MS,
     TTL_MS: TTL_MS,
+    MAX_CANDIDATS: MAX_CANDIDATS,
     urlAPI: urlAPI,
     urlNominatim: urlNominatim,
     decouperAdresse: decouperAdresse,
-    choisir: choisir,
+    activiteEnLettres: activiteEnLettres,
+    refusDe: refusDe,
+    candidats: candidats,
     propositions: propositions,
     adresseOSM: adresseOSM,
     cleCache: cleCache,
     cacheParDefaut: cacheParDefaut,
     chercher: chercher,
+    rechercher: rechercher,
+    preparer: preparer,
   };
 
   root.MontajRecherche = api;

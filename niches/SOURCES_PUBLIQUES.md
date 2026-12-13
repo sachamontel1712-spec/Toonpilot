@@ -247,36 +247,48 @@ Chaque valeur porte : la source (nom + lien), la date de lecture, et l'état
 
 ## 8. Fonctionnement proposé dans la fiche
 
-1. Sacha saisit un nom et une commune. Un bouton « Chercher les informations publiques »
-   lance **une** requête (API Recherche d'entreprises), puis au plus une requête Nominatim.
-2. Les champs trouvés sont remplis en gris, avec un badge : `public, à confirmer — SIRENE,
+1. Sacha saisit **le nom** (la commune est facultative : si elle est là, elle affine).
+   « Chercher » lance **une** requête à l'API Recherche d'entreprises. Jamais à la frappe,
+   jamais d'autocomplétion.
+2. Jusqu'à 10 enregistrements s'affichent : nom, commune, SIREN, activité en toutes
+   lettres. Sacha en choisit un ; le pré-remplissage se fait sur ce seul candidat. Un seul
+   enregistrement : il est pris directement. Une requête Nominatim en plus, seulement si
+   l'adresse du siège manque.
+3. Les champs choisis sont remplis en gris, avec un badge : `public, à confirmer — SIRENE,
    2026-12-13` (la source et la date restent visibles, jamais masquées).
-3. L'état de la question reste `a_demander`. Rien ne sort dans la page tant que Sacha n'a
+4. L'état de la question reste `a_demander`. Rien ne sort dans la page tant que Sacha n'a
    pas cliqué « Confirmer ». Confirmer passe l'état à `public_sur` et note qui a confirmé
    et quand.
-4. Un bouton « Effacer les propositions » retire tout ce qui n'a pas été confirmé. Un champ
+5. Un bouton « Effacer les propositions » retire tout ce qui n'a pas été confirmé. Un champ
    modifié à la main perd son badge et devient une réponse de Sacha.
-5. La fiche garde un journal des sources : `{champ, valeur, source, url, date, confirme}`.
+6. La fiche garde un journal des sources : `{champ, valeur, source, url, date, confirme}`.
    Le site livré n'affiche jamais ce journal ; les mentions légales citent seulement
    l'origine des données si la loi l'exige.
-6. Aucune requête ne part sans clic. Aucune requête en arrière-plan, aucun balayage de
+7. Aucune requête ne part sans clic. Aucune requête en arrière-plan, aucun balayage de
    ville, aucun stockage de liste.
 
 ## 9. Ce qui a été décidé et construit (2026-12-13)
 
 - **Sources validées** : API Recherche d'entreprises et Nominatim seulement (accord écrit
   de Sacha). Implémenté dans `generateur/recherche.js`.
-- Une recherche = un nom + une commune = **une** requête, puis **une** requête Nominatim
-  si l'adresse manque. Une seconde entre deux requêtes, cache de sept jours.
+- Un seul champ : le nom. La commune est facultative. Un clic = **une** requête, une
+  seconde entre deux, cache de sept jours. La liste affiche 10 enregistrements au plus
+  (nom, commune, SIREN, activité en toutes lettres) ; Sacha en choisit un, et le
+  pré-remplissage ne porte que sur celui-là. Nominatim seulement si l'adresse manque.
+  Un enregistrement unique est pris directement. Double clic : une seule requête part.
 - Champs pré-remplis : nom, adresse, code postal, ville, SIRET, SIREN, adresse du siège.
   Jamais : dirigeants, finances, téléphone, e-mail, métier, horaires, avis.
 - Statut de diffusion « P », opposition commerciale, entreprise cessée : refus net,
   message à l'écran, aucune valeur.
-- Limite constatée : un navigateur interdit de changer `User-Agent`. L'en-tête
-  « Montaj/1.0 » part depuis Bun ; dans la page, c'est celui du navigateur. L'API le
-  recommande sans l'exiger, donc l'appel reste conforme.
-- Essais : `generateur/essais-recherche.ts`, 46 essais avec un faux serveur local, aucun
-  appel réel. Un seul essai réel a été fait, sur un commerce, sans garder la réponse.
+- En-tête `User-Agent` : un navigateur interdit de le changer. Depuis `generateur/serveur.ts`
+  (page servie en http://127.0.0.1:4173/), la requête part du serveur Bun avec
+  « Montaj/1.0 » ; ouverte par double-clic, la page interroge la source avec l'en-tête du
+  navigateur. Vérifié sur la page réelle : un clic fait un seul appel, reçu avec
+  « Montaj/1.0 ».
+- Essais : `generateur/essais-recherche.ts`, 64 essais avec un faux serveur local, aucun
+  appel réel : aucun, un et plusieurs candidats, non diffusible, opposition, cessée, 429,
+  500, double clic, délai, adresse manquante, dirigeant jamais copié. Un seul essai réel a
+  été fait, sur un commerce, sans garder la réponse.
 
 ## 10. Ce qui reste à décider (Claude et Sacha)
 

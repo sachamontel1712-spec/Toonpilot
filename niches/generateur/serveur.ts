@@ -8,8 +8,9 @@
  *     La requête porte donc « Montaj/1.0 », comme le demande le document des
  *     sources, et aucune origine `file://` n'est en jeu.
  *
- * Une seule route réseau : /api/recherche. Elle appelle recherche.js tel quel,
- * avec son délai d'une seconde et son cache. Aucun autre appel ne sort.
+ * Deux routes réseau, pas une de plus : /api/recherche (un nom -> des candidats)
+ * et /api/fiche (un candidat -> les sept champs). Elles appellent recherche.js
+ * tel quel, avec son délai d'une seconde et son cache. Aucun autre appel ne sort.
  *
  * Utilisation : bun run niches/generateur/serveur.ts
  * Variables d'essai (jamais en production) : MONTAJ_API, MONTAJ_OSM, PORT.
@@ -53,6 +54,29 @@ const serveur = Bun.serve({
         nom,
         ville,
         cache,
+        baseApi: process.env.MONTAJ_API || undefined,
+        baseNominatim: process.env.MONTAJ_OSM || undefined,
+      });
+      return new Response(JSON.stringify(res), {
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
+
+    /* Le candidat choisi -> les sept champs. Aucune requête à l'API ici : on
+       reprend les valeurs déjà reçues ; Nominatim seulement si l'adresse
+       manque, et alors le serveur le fait une fois. */
+    if (u.pathname === "/api/fiche") {
+      if (req.method !== "GET") return new Response("méthode", { status: 405 });
+      const c = {
+        siren: u.searchParams.get("siren") || "",
+        nom: u.searchParams.get("nom") || "",
+        adresse: u.searchParams.get("adresse") || "",
+        codePostal: u.searchParams.get("codePostal") || "",
+        commune: u.searchParams.get("commune") || "",
+        siret: u.searchParams.get("siret") || "",
+      };
+      const res = await R.preparer({
+        candidat: c,
         baseApi: process.env.MONTAJ_API || undefined,
         baseNominatim: process.env.MONTAJ_OSM || undefined,
       });

@@ -69,6 +69,14 @@
     border:1px solid var(--warn);background:transparent;color:var(--warn);cursor:pointer}
   .prov-b:hover{background:rgba(227,179,65,.12)}
   .pub-msg{margin:8px 0 0;font-size:11.5px;color:var(--muted);line-height:1.4}
+  .pub-liste{display:none;margin:8px 0 0;padding:0;list-style:none;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .pub-liste.on{display:block}
+  .pub-liste li{border-top:1px solid var(--line)} .pub-liste li:first-child{border-top:0}
+  .pub-cand{display:block;width:100%;padding:9px 11px;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .pub-cand:hover,.pub-cand:focus-visible{background:var(--surface)}
+  .pub-cand b{display:block;font-size:12px;line-height:1.3}
+  .pub-cand span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+  .pub-cand em{font-style:normal;color:var(--warn);font-weight:600}
   .pub-msg.ok{color:var(--ok)} .pub-msg.err{color:var(--err)} .pub-msg.warn{color:var(--warn)}
   .palette{display:none;margin-top:10px;font-size:12px;color:var(--muted)}
   .palette.on{display:block}
@@ -147,19 +155,20 @@
       <fieldset>
         <legend>1 · Informations publiques</legend>
         <div class="row">
-          <div>
+          <div style="grid-column:1/-1">
             <label for="pubNom">Nom du commerce</label>
             <input id="pubNom" type="text" maxlength="80" placeholder="Boulangerie des Quatre Coins">
           </div>
-          <div>
-            <label for="pubVille">Commune</label>
+          <div style="grid-column:1/-1">
+            <label for="pubVille">Commune <span style="font-weight:400;color:var(--muted)">(facultatif : affine la recherche)</span></label>
             <input id="pubVille" type="text" maxlength="46" placeholder="Clisson">
           </div>
         </div>
-        <button type="button" class="btn" id="pubChercher" style="margin-top:10px;width:100%">Chercher les informations publiques</button>
+        <button type="button" class="btn" id="pubChercher" style="margin-top:10px;width:100%">Chercher</button>
+        <ol class="pub-liste" id="pubListe"></ol>
         <button type="button" class="btn" id="pubEffacer" style="margin-top:6px;width:100%">Effacer les propositions non confirmées</button>
         <p class="pub-msg" id="pubMsg" role="status" aria-live="polite"></p>
-        <div class="hint">Une requête à l'API Recherche d'entreprises, et une à OpenStreetMap seulement si l'adresse manque. Une par seconde au plus, mise en cache sept jours. Les dirigeants ne sont jamais copiés. Une valeur proposée reste « public, à confirmer » et ne sort pas dans la page avant votre clic. Lancée par <code>bun run niches/generateur/serveur.ts</code>, la page envoie la requête au serveur local, qui la signe « Montaj/1.0 » ; ouverte par double-clic, la page interroge la source elle-même.</div>
+        <div class="hint">Un clic, une requête à l'API Recherche d'entreprises : jamais à la frappe, jamais d'autocomplétion. Jusqu'à 10 enregistrements à l'écran ; tu en choisis un, et la fiche se remplit avec celui-là seulement. Une requête à OpenStreetMap en plus, seulement si l'adresse manque. Une par seconde au plus, mise en cache sept jours. Les dirigeants ne sont jamais copiés. Une valeur proposée reste « public, à confirmer » et ne sort pas dans la page avant ton clic. Lancée par <code>bun run niches/generateur/serveur.ts</code>, la page envoie la requête au serveur local, qui la signe « Montaj/1.0 » ; ouverte par double-clic, la page interroge la source elle-même.</div>
       </fieldset>
 
       <fieldset>
@@ -378,6 +387,7 @@
   }
 
   function effacerPropositions() {
+    viderListe();
     var prov = fiche.provenance || {};
     var n = 0;
     Object.keys(prov).forEach(function (id) {
@@ -435,10 +445,85 @@
     });
   }
 
+  function demanderFiche(c) {
+    if (location.protocol === "file:") return MontajRecherche.preparer({ candidat: c });
+    var q = ["siren", "nom", "adresse", "codePostal", "commune", "siret"]
+      .map(function (k) { return k + "=" + encodeURIComponent(c[k] || ""); })
+      .join("&");
+    return fetch("/api/fiche?" + q, { headers: { Accept: "application/json" } }).then(function (r) {
+      if (!r.ok) throw new Error("route " + r.status);
+      return r.json();
+    });
+  }
+
+  function viderListe() {
+    var l = $("pubListe");
+    l.innerHTML = "";
+    l.className = "pub-liste";
+  }
+
+  /* Les candidats : nom, commune, SIREN, activité. Aucun n'est rempli tant que
+     Sacha n'a pas cliqué le bon. */
+  function afficherCandidats(liste) {
+    var l = $("pubListe");
+    l.innerHTML = "";
+    liste.forEach(function (c) {
+      var li = document.createElement("li");
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pub-cand";
+      var t = document.createElement("b");
+      t.textContent = c.nom || "(sans nom)";
+      var s = document.createElement("span");
+      s.textContent = [c.commune, c.siren ? "SIREN " + c.siren : "", c.activite].filter(Boolean).join(" · ");
+      if (!c.commune) {
+        var em = document.createElement("em");
+        em.textContent = "commune inconnue";
+        s.appendChild(document.createTextNode(" · "));
+        s.appendChild(em);
+      }
+      b.appendChild(t);
+      b.appendChild(s);
+      b.onclick = function () { choisirCandidat(c, b); };
+      li.appendChild(b);
+      l.appendChild(li);
+    });
+    l.className = "pub-liste on";
+  }
+
+  function choisirCandidat(c, bouton) {
+    var msg = $("pubMsg");
+    msg.className = "pub-msg";
+    msg.textContent = "Préparation de la fiche…";
+    if (bouton) bouton.disabled = true;
+    demanderFiche(c)
+      .then(function (res) {
+        if (bouton) bouton.disabled = false;
+        if (!res || res.etat !== "ok") {
+          msg.className = "pub-msg err";
+          msg.textContent = (res && res.message) || "Rien n'est rempli.";
+          return;
+        }
+        var n = appliquerPropositions(res);
+        viderListe();
+        var texte = (c.nom || "Ce commerce") + " — " + n + " champ(s) proposé(s), en gris. Rien n'entre dans la page avant « Confirmer ».";
+        if (res.attribution) texte += " Adresse : " + res.attribution + " (licence ODbL).";
+        msg.className = "pub-msg ok";
+        msg.textContent = texte;
+      })
+      .catch(function () {
+        if (bouton) bouton.disabled = false;
+        msg.className = "pub-msg err";
+        msg.textContent = "La fiche n'a pas pu être préparée. Rien n'est rempli.";
+      });
+  }
+
+  /* Un clic = une requête. La commune n'est demandée que si elle est là. */
   function chercherPubliques() {
     var nom = $("pubNom").value.trim() || MontajFiche.texte(fiche, "nom");
-    var ville = $("pubVille").value.trim() || MontajFiche.texte(fiche, "ville");
+    var ville = $("pubVille").value.trim();
     var msg = $("pubMsg");
+    viderListe();
     msg.className = "pub-msg";
     msg.textContent = "Recherche en cours…";
     $("pubChercher").disabled = true;
@@ -450,12 +535,13 @@
           msg.textContent = res.message;
           return;
         }
-        var n = appliquerPropositions(res);
-        var texte = n + " champ(s) proposé(s), en gris. Rien n'entre dans la page avant « Confirmer ».";
-        if (res.cache) texte += " Réponse en cache.";
-        if (res.attribution) texte += " Adresse : " + res.attribution + " (licence ODbL).";
+        if (res.candidats.length === 1) {
+          choisirCandidat(res.candidats[0]);
+          return;
+        }
+        afficherCandidats(res.candidats);
         msg.className = "pub-msg ok";
-        msg.textContent = texte;
+        msg.textContent = res.candidats.length + " enregistrement(s) à ce nom. Choisis le bon commerce." + (res.cache ? " Réponse en cache." : "");
       })
       .catch(function () {
         $("pubChercher").disabled = false;
