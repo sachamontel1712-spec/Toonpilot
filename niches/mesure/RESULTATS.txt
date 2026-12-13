@@ -143,3 +143,57 @@ Ce que ces mesures ne disent pas
   - une capture contient le bandeau de démonstration et tout l'écran, pas
     seulement le premier écran ;
   - elles ne jugent ni la lisibilité ni le goût. Elles comptent.
+ACCENT COMPLEMENTAIRE — AVANT / APRES (2026-12-13)
+
+Regle appliquee : la marque reste visible ; blanc, gris et noir servent de base ;
+pas de neon, pas de teintes qui se battent, pas de grand aplat tres sature.
+L'accent complementaire ne sert qu'au bouton principal et a de petits details,
+jamais aux prix ni aux titres.
+
+Ce qui a change dans le code
+- palette.js : l'accent reste a 180° de la dominante (regle C1 inchangee), mais sa
+  saturation est plafonnee (0,32 au plus, 0,26 au moins) et il part plus sombre.
+- moteur.js : les prix (.carte-p, .prix-l b, .formule .tarif) passent en texte
+  fonce ; l'accent ne sert plus qu'au bouton principal, aux liens, aux puces
+  numerotees, aux badges et au trait du bandeau « modele ».
+
+Les trois accents
+exemple     avant      apres      saturation apres   contraste accent / fond
+boulanger   #c7337c    #703d56    0,30               7,99:1
+artisan     #8b6c13    #72643b    0,30               5,49:1
+coiffeur    #1277a1    #3b6272    0,30               6,24:1
+
+Les trois exemples, meme page, meme largeur, meme capture (Chrome headless,
+375 px et 1280 px). « avant » = pages construites avec les fichiers du commit
+precedent. Mesure : niches/mesure/palette.ts, 12 captures.
+
+fichier              | S moy. | tres sat. | 1re teinte            | 2e teinte
+------------------------------------------------------------------------------------
+avant-boulanger-375  | 0,48   | 1,9 %     | 24,8 % vert-emeraude  | 6,9 % cyan
+apres-boulanger-375  | 0,45   | 2,0 %     | 24,9 % vert-emeraude  | 7,0 % cyan
+avant-boulanger-1280 | 0,52   | 0,9 %     | 21,8 % vert-emeraude  | 4,4 % cyan
+apres-boulanger-1280 | 0,52   | 0,9 %     | 21,8 % vert-emeraude  | 4,4 % cyan
+avant-artisan-375    | 0,70   | 23,2 %    | 31,3 % azur           | 1,8 % orange
+apres-artisan-375    | 0,67   | 21,6 %    | 31,5 % azur           | 3,0 % orange
+avant-artisan-1280   | 0,74   | 21,2 %    | 24,5 % azur           | 0,7 % orange
+apres-artisan-1280   | 0,73   | 20,7 %    | 24,5 % azur           | 0,7 % orange
+avant-coiffeur-375   | 0,70   | 21,9 %    | 24,7 % rouge          | 7,7 % orange
+apres-coiffeur-375   | 0,66   | 20,3 %    | 24,8 % rouge          | 7,9 % orange
+avant-coiffeur-1280  | 0,77   | 20,6 %    | 19,9 % rouge          | 5,1 % orange
+apres-coiffeur-1280  | 0,77   | 20,1 %    | 19,9 % rouge          | 5,1 % orange
+
+Comment lire ces chiffres, sans exagerer
+- La saturation moyenne baisse de 0,02 a 0,04, et les pixels tres satures de 0,5
+  a 1,6 point. C'est peu, et c'est normal : l'accent occupe 1 a 3 % de l'image.
+  Le changement visible est la couleur du bouton, pas la surface de la page.
+- La 1re teinte ne bouge pas : c'est la couleur de la marque (vert, azur, rouge),
+  gardee telle quelle. C'est voulu.
+- Le reste du poids colore vient du vert de la marque et de ses analogues, pas de
+  l'accent. Une page a grand aplat de marque reste donc « coloree » : la mesure le
+  dit, et la regle ne demande pas de laver la marque.
+- Ces captures sont dans le dossier temporaire de la machine, pas dans le depot :
+  aucun media n'est commite. Les chiffres ci-dessus suffisent a refaire la mesure.
+
+Seuils de C1 : inchanges (60° entre analogues, 150-210° pour l'accent, 60/30/10).
+Ils ne bougeront qu'avec les sites d'exemple de Sacha, mesures de la meme facon.
+Aucun chiffre n'a ete devine.

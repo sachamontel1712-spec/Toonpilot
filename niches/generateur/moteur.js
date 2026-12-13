@@ -37,6 +37,12 @@
   var FOND = "#ffffff";
   var TEXTE = "#15181d";
 
+  /* Une seule phrase, au même endroit. Elle apparaît en tête de chaque page
+     juridique, sur la fiche et sur la feuille de rendez-vous. Le contrôle la
+     cherche mot pour mot : si elle manque, la mise en ligne est refusée. */
+  var LIGNE_MODELE =
+    "Modèle de départ à relire par le commerçant, ne tient pas lieu de conseil juridique.";
+
   /* Politique de sécurité. Aucun script en ligne, aucune ressource d'un autre
      site : les pages n'utilisent que leur propre CSS, et le bloc JSON-LD, qui
      n'est pas exécuté (vérifié dans Chrome : aucune violation signalée).
@@ -172,6 +178,11 @@
       return d.replace(/(\d{2})(?=\d)/g, "$1 ").trim();
     }
     return txt(v);
+  }
+
+  /* Bandeau visible en tête d'une page juridique. */
+  function bandeauModele() {
+    return '    <p class="modele">' + esc(LIGNE_MODELE) + "</p>";
   }
 
   function couper(s, max) {
@@ -559,27 +570,25 @@
       ".fiche mark{background:var(--sur-secondaire);color:var(--secondaire)}",
       ".titre-sec{font-size:clamp(1.3rem,2.2vw,1.75rem)}",
       ".sous-sec{margin-top:8px;color:var(--doux);max-width:56ch}",
+      ".modele{margin:14px 0 0;padding:11px 14px;border-left:4px solid var(--accent);background:var(--voile);font-size:14.5px;font-weight:650}",
       ".grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}",
       ".carte{border:1px solid var(--trait);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:6px;background:var(--fond)}",
       ".carte-n{font-size:16px;font-weight:750}",
       ".carte-d{color:var(--doux);font-size:14.5px}",
-      ".carte-p{margin-top:auto;padding-top:8px;font-weight:800;color:var(--accent);font-size:15px}",
+      ".carte-p{margin-top:auto;padding-top:8px;font-weight:800;color:var(--texte);font-size:15px}",
       ".prix{border:1px solid var(--trait);border-radius:12px;overflow:hidden;background:var(--fond);margin-top:22px}",
       ".prix-l{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:14px 16px;border-top:1px solid var(--trait)}",
       ".prix-l:first-child{border-top:0}",
       ".prix-l .n{font-weight:750;font-size:15.5px}",
       ".prix-l .d{display:block;color:var(--doux);font-size:14.5px;margin-top:2px;max-width:52ch}",
-      ".prix-l b{color:var(--accent);font-weight:800;white-space:nowrap;font-size:15.5px}",
+      ".prix-l b{color:var(--texte);font-weight:800;white-space:nowrap;font-size:15.5px}",
       ".photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:22px}",
       ".photos img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--voile)}",
       "#prestations{padding-top:clamp(22px,3vw,34px)}",
-      ".attente{border:2px dashed var(--trait);border-radius:12px;background:var(--voile);padding:clamp(26px,5vw,44px) 20px;margin-top:22px;text-align:center}",
-      ".attente-t{font-weight:750;font-size:1.05rem}",
-      ".attente-d{margin-top:6px;color:var(--doux);max-width:54ch;margin-left:auto;margin-right:auto;font-size:14.5px}",
       ".formules{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-top:22px}",
       ".formule{border:1px solid var(--trait);border-radius:12px;padding:18px;background:var(--fond);display:flex;flex-direction:column;gap:8px}",
       ".formule .nom{font-size:15.5px;font-weight:750}",
-      ".formule .tarif{font-size:1.35rem;font-weight:800;color:var(--accent)}",
+      ".formule .tarif{font-size:1.35rem;font-weight:800;color:var(--texte)}",
       ".formule .detail{font-size:14.5px;color:var(--doux)}",
       ".formule.elue{background:var(--dominante);border-color:var(--dominante);color:var(--sur-dominante)}",
       ".formule.elue .tarif{color:var(--sur-dominante)}",
@@ -638,6 +647,7 @@
       "@media (max-width:820px){.heros-in{grid-template-columns:1fr}.barre-in{flex-wrap:wrap;gap:8px}.marque{margin-right:auto}.marque-m{display:none}",
       ".menu{order:3;width:100%;margin-left:0;justify-content:space-between;gap:10px;font-size:13px;border-top:1px solid color-mix(in srgb,var(--sur-dominante) 24%,var(--dominante));padding-top:4px}.tel-haut{font-size:14px}}",
       "@media (max-width:520px){.heros h1{max-width:none}.btn{padding:12px 15px}.prix-l{flex-wrap:wrap;gap:6px}}",
+      "@media (max-width:380px){.largeur{width:92vw}.barre-in{gap:6px;padding:8px 0}.menu{gap:4px;font-size:12.5px}.tel-haut{font-size:13px}.btn{width:100%}}",
       "@media (prefers-reduced-motion:no-preference){.apparait{animation:monte .2s ease-out both}@keyframes monte{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}",
     ].join("\n");
   }
@@ -682,15 +692,15 @@
   /* ---------------- rendu ---------------- */
 
   function liensMenu(f) {
-    /* La section photos existe toujours : avec les photos du client, ou avec
-       l'annonce « vos photos arriveront ici ». Le lien mene donc toujours
-       quelque part. */
+    /* La section photos n'existe que s'il y a au moins une photo du commerce.
+       Sans photo, ni la section ni le lien ne s'affichent : un site livré ne
+       montre jamais le texte d'attente. */
     var l = [
       { href: "#prestations", texte: "Prestations" },
-      { href: "#photos", texte: "Photos" },
       { href: "#horaires", texte: "Horaires" },
       { href: "#contact", texte: "Contact" },
     ];
+    if (f.photos && f.photos.length) l.splice(1, 0, { href: "#photos", texte: "Photos" });
     return l.slice(0, 5);
   }
 
@@ -824,24 +834,9 @@
   }
 
   function galerie(f) {
-    var tete = [
-      '  <section id="photos">',
-      '    <div class="largeur">',
-      '      <h2 class="titre-sec">Le commerce en photos</h2>',
-    ];
-    if (!f.photos.length) {
-      /* Pas de photo du client : on le dit, au lieu de faire semblant. */
-      return tete
-        .concat([
-          '      <div class="attente">',
-          '        <p class="attente-t">Vos photos arriveront ici.</p>',
-          '        <p class="attente-d">Cette page est terminée. Il manque les photos du commerce : la devanture, les produits, l\'atelier. Chaque photo sera accompagnée d\'une description écrite.</p>',
-          "      </div>",
-          "    </div>",
-          "  </section>",
-        ])
-        .join("\n");
-    }
+    /* Pas de photo du client : pas de section. Le texte d'attente est réservé à
+       la démonstration et ne part jamais sur un site livré. */
+    if (!f.photos.length) return "";
     var imgs = f.photos
       .map(function (p, i) {
         return (
@@ -1423,7 +1418,8 @@
       "  </header>",
       '  <main class="largeur page">',
       "    <h1>Mentions légales</h1>",
-      '    <p class="sous-sec">Modèle à compléter. Ce texte n\'est pas un conseil juridique.</p>',
+      bandeauModele(),
+      '    <p class="sous-sec">Les champs inconnus restent « à compléter ». Rien n\'est inventé.</p>',
       '    <div class="liste marge22">',
       table,
       "    </div>",
@@ -1521,6 +1517,7 @@
       "  </header>",
       '  <main class="largeur page">',
       "    <h1>Données personnelles</h1>",
+      bandeauModele(),
       '    <p class="sous-sec">Ce site ne demande rien et ne garde rien de lui-même. Voici ce qui se passe si vous appelez ou si vous écrivez.</p>',
       corps,
       '    <p class="sous-sec marge22"><a href="mentions-legales.html">Mentions légales</a> · ' +
@@ -1698,6 +1695,7 @@
       "  </header>",
       '  <main class="largeur page">',
       "    <h1>Conditions générales de vente</h1>",
+      bandeauModele(),
       '    <p class="sous-sec">Le commerce vend en ligne. Cette page reprend ses réponses. Les rubriques sans réponse restent « à compléter ».</p>',
       corps,
       '    <p class="sous-sec marge22"><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Données personnelles</a> · Dernière mise à jour : ' +
@@ -1716,6 +1714,7 @@
 
   root.MontajVitrine = {
     VERSION: VERSION,
+    LIGNE_MODELE: LIGNE_MODELE,
     CSP_SITE: CSP_SITE,
     entetes: entetes,
     JOURS: JOURS,

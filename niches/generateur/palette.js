@@ -9,8 +9,9 @@
  *  - garde les couleurs de la marque, telles quelles, jamais modifiées ;
  *  - construit deux analogues (la teinte de la marque et une voisine à 30°,
  *    ou les deux couleurs de la marque si elles sont proches) ;
- *  - calcule un accent complémentaire (180°) et règle seulement sa clarté pour
- *    que le texte passe 4,5:1 dessus et que l'accent passe 4,5:1 sur le fond ;
+ *  - calcule un accent complémentaire (180°) et règle sa clarté et sa
+ *    saturation : le texte passe 4,5:1 dessus, l'accent passe 4,5:1 sur le
+ *    fond, et l'accent reste sourd (jamais néon) ;
  *  - garde les neutres de la marque si elle est grise ou noire, et prend
  *    l'accent dans la teinte du secteur ;
  *  - signale, sans rien changer, deux couleurs de marque à plus de 60° d'écart.
@@ -154,8 +155,8 @@
    * L'accent est calculé : on règle sa clarté, jamais sa teinte, jusqu'à ce que
    * le texte posé dessus tienne 4,5:1 et que l'accent tienne 4,5:1 sur le fond.
    */
-  function accentLisible(teinte, saturation, fond, candidats) {
-    for (var l = 0.52; l >= 0.14; l -= 0.01) {
+  function accentLisible(teinte, saturation, fond, candidats, depart) {
+    for (var l = depart || 0.52; l >= 0.14; l -= 0.01) {
       var c = versHex({ h: teinte, s: saturation, l: l });
       var t = meilleurTexte(c, candidats);
       if (contraste(c, fond) >= 4.6 && t.ratio >= 4.6) {
@@ -329,9 +330,17 @@
       );
     }
 
+    /* L'accent reste complémentaire, mais il est désaturé : il ne sert qu'au
+       bouton principal et à de petits détails, jamais aux prix ni aux titres.
+       Un magenta ou un olive vif se battrait avec la couleur de la marque. */
     var teinteAccent = neutre ? secteur.teinte : (hDom + 180) % 360;
-    var satAccent = neutre ? 0.62 : Math.max(0.45, Math.min(0.8, versHsl(dominante).s));
-    var accent = accentLisible(teinteAccent, satAccent, fond, candidats);
+    var satAccent = neutre ? 0.46 : Math.max(0.26, Math.min(0.32, versHsl(dominante).s * 0.5));
+    var accent = accentLisible(teinteAccent, satAccent, fond, candidats, neutre ? 0.52 : 0.34);
+    notes.push(
+      "Accent complémentaire désaturé (saturation " +
+        arrondi(satAccent, 2) +
+        ") : bouton principal et petits détails seulement, jamais les prix ni les titres."
+    );
     if (accent.alerte) {
       alerte = 1;
       notes.push("L'accent ne tient pas 4,5:1 même au plus sombre : à voir avec le client.");

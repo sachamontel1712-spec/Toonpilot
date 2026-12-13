@@ -21,6 +21,7 @@ const fabrique = new Function(
   `${sourcePalette}\n${sourceMoteur}\nreturn { site: globalThis.MontajVitrine };`
 )() as {
   site: {
+    LIGNE_MODELE: string;
     construireSite: (f: unknown, o?: { inlineCss?: boolean }) => Paquet;
     entetes: () => string;
     CSP_SITE: string;
@@ -44,6 +45,9 @@ type Paquet = {
 };
 
 type Controle = { id: string; ok: boolean; message: string };
+
+/* La phrase que chaque page juridique doit porter en tête. */
+const LIGNE = fabrique.site.LIGNE_MODELE;
 
 /* ---------------- les briques de contrôle ---------------- */
 
@@ -194,6 +198,20 @@ function analyse(p: Paquet): Controle[] {
   ajouter("mentions-cgv", /ne vend rien en ligne/.test(p.legalHtml), "le site ne vaut pas CGV, et le dit");
   ajouter("mentions-cookies", /ne pose aucun témoin/.test(p.legalHtml), "aucun témoin posé, écrit noir sur blanc");
 
+  /* 9 bis. Chaque page juridique porte la phrase « modèle » en tête, et aucune
+     page ne se dit conforme ni validée par un juriste. */
+  const juridiques: [string, string][] = [
+    ["mentions", p.legalHtml],
+    ["données", p.confidentialite],
+    ["CGV", p.cgv],
+  ];
+  for (const [nom, page] of juridiques) {
+    if (!page) continue;
+    ajouter("modele-" + nom, page.includes(LIGNE), `page ${nom} : « modèle de départ » écrit en tête`);
+  }
+  const promesses = /conformité juridique|validé juridiquement|garanti conforme|conforme au code|site conforme/i;
+  ajouter("modele-sans-promesse", !promesses.test(pages), "aucune page ne se dit conforme ni validée");
+
   /* 10. Page des données personnelles : présente, liée, factuelle. */
   const conf = p.confidentialite;
   ajouter("donnees-page", typeof conf === "string" && conf.length > 1200, `${Buffer.byteLength(conf || "")} o`);
@@ -272,6 +290,14 @@ const essais: [string, boolean][] = [
   ["un lien sans rel est refusé", !analyse({ ...base, html: base.html.replace(/rel="noopener noreferrer"/, "") }).every((r) => r.ok)],
   ["un chemin de machine est refusé", !analyse({ ...base, html: base.html.replace("</body>", "<!-- C:\\\\projets\\\\niches --></body>") }).every((r) => r.ok)],
   ["une CGV sans médiateur est refusée", base.bloquants.length === 0 && base.cgv === ""],
+  [
+    "une page juridique sans la ligne « modèle » est refusée",
+    !analyse({ ...base, confidentialite: base.confidentialite.replace(LIGNE, "") }).every((r) => r.ok),
+  ],
+  [
+    "une page qui se dit conforme est refusée",
+    !analyse({ ...base, legalHtml: base.legalHtml.replace("</main>", "<p>Site conforme au code de la consommation.</p></main>") }).every((r) => r.ok),
+  ],
 ];
 
 /* ---------------- hébergeur : trois champs obligatoires ---------------- */
@@ -351,6 +377,11 @@ const essaisVente: [string, boolean, string][] = [
   ["CGV : 14 jours de rétractation", /14 jours/.test(avecCgv.cgv) && /Je vous notifie par la présente/.test(avecCgv.cgv), "délai et formulaire type"],
   ["CGV : médiateur nommé", /CM2C/.test(avecCgv.cgv) && /cm2c\.net/.test(avecCgv.cgv), "le médiateur vient de la fiche"],
   ["CGV : aucun formulaire HTML", !/<form\b/i.test(avecCgv.cgv), "la page ne collecte rien"],
+  [
+    "CGV : ligne « modèle » en tête",
+    /<h1>Conditions générales de vente<\/h1>\s*<p class="modele">/.test(avecCgv.cgv),
+    "la phrase suit directement le titre, avant toute rubrique",
+  ],
   ["CGV : sous 30 Ko", Buffer.byteLength(avecCgv.cgv) < 30000, `${Buffer.byteLength(avecCgv.cgv)} o`],
   ["CGV : aucune promesse de conformité", !/conformité juridique|conforme au code de la consommation|garantie de conformité totale/i.test(avecCgv.cgv), "le texte reprend les réponses, rien de plus"],
   ["phrase « ne vend rien » retirée", !/ne vend rien en ligne/.test(avecCgv.html + avecCgv.legalHtml + avecCgv.confidentialite), "les trois pages disent que le commerce vend"],
@@ -366,6 +397,106 @@ for (const [nom, ok, detail] of essaisVente) {
   if (!ok) echecs++;
   console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
 }
+
+/* ---------------- site livré : aucun texte d'attente ---------------- */
+
+const essaiLivre = { nom: "Atelier d'essai", metier: "artisan", ville: "Tours", telephone: "01 23 45 67 89", demo: false };
+const livre = fabrique.site.construireSite({ ...essaiLivre, photos: [] }, { inlineCss: false });
+const sansAttente = (html: string) =>
+  !/Vos photos arriveront ici/.test(html) && !/id="photos"/.test(html) && !/href="#photos"/.test(html);
+const livreAvec = fabrique.site.construireSite(
+  { ...essaiLivre, photos: [{ src: "devanture.jpg", alt: "La devanture, rue du Canal" }] },
+  { inlineCss: false }
+);
+const essaisPhotos: [string, boolean, string][] = [
+  [
+    "site livré sans photo : section et lien retirés",
+    sansAttente(livre.html),
+    "aucun texte d'attente, aucun lien #photos",
+  ],
+  [
+    "le contrôle attrape le texte d'attente",
+    !sansAttente(livre.html.replace("</main>", '<section id="photos"><p>Vos photos arriveront ici.</p></section></main>')),
+    "texte glissé dans un site livré → échec",
+  ],
+  [
+    "une photo suffit à rouvrir la section",
+    /id="photos"/.test(livreAvec.html) && /href="#photos"/.test(livreAvec.html),
+    "photo du commerce présente",
+  ],
+];
+controles += essaisPhotos.length;
+for (const [nom, ok, detail] of essaisPhotos) {
+  if (!ok) echecs += 1;
+  console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
+}
+
+/* ---------------- essai de bout en bout : un client fictif ---------------- */
+
+/* Toutes les valeurs sont inventées. Aucune adresse, aucun numéro, aucun nom
+   d'un vrai commerce. Le numéro et le domaine sont de faux exemples. */
+const cliente = {
+  nom: "Atelier du Canal",
+  metier: "artisan",
+  metierLabel: "Artisan plombier-chauffagiste",
+  metierCourt: "Plombier",
+  ville: "Tours",
+  codePostal: "37000",
+  adresse: "8 rue du Canal",
+  telephone: "01 23 45 67 89",
+  email: "contact@atelier-du-canal.example",
+  domaine: "atelier-du-canal.example",
+  accroche: "Dépannage et installation de plomberie, sur Tours et autour.",
+  presentation:
+    "Artisan installé rue du Canal depuis 2016. Je travaille seul, et je réponds au téléphone. Le devis est écrit avant toute intervention.",
+  horaires: {
+    lundi: "8h–18h",
+    mardi: "8h–18h",
+    mercredi: "8h–18h",
+    jeudi: "8h–18h",
+    vendredi: "8h–17h",
+    samedi: "Fermé",
+    dimanche: "Fermé",
+  },
+  services: [
+    { nom: "Recherche de fuite", prix: "80 €", description: "Détection sans casse, puis devis écrit." },
+    { nom: "Débouchage", prix: "dès 90 €", description: "Évier, douche ou WC, avec caméra si besoin." },
+    { nom: "Remplacement de chauffe-eau", prix: "à partir de 240 €", description: "Pose comprise, ancien appareil repris." },
+  ],
+  paiements: "carte bancaire, espèces et virement",
+  zone: ["Tours", "Saint-Cyr-sur-Loire", "Joué-lès-Tours"],
+  photos: [{ src: "devanture.jpg", alt: "La devanture de l'atelier, rue du Canal" }],
+  mentions: {
+    editeur: "Atelier du Canal",
+    exploitantPrenom: "Louis",
+    exploitantNom: "Martin",
+    siret: "123 456 789 00012",
+    rcs: "RCS Tours 123 456 789",
+    siege: "8 rue du Canal, 37000 Tours",
+    directeur: "Louis Martin",
+    duree: "trois mois après le dernier échange",
+    hebergeur: "o2switch",
+    hebergeurAdresse: "Aubière",
+    hebergeurTel: "04 44 44 60 40",
+    dateMaj: "2026-12-13",
+  },
+  demo: false,
+};
+const e2e = fabrique.site.construireSite(cliente, { inlineCss: false });
+const ratesE2E = analyse(e2e).filter((r) => !r.ok);
+const e2eOk = ratesE2E.length === 0 && e2e.miseEnLigne.length === 0;
+controles += 2;
+if (!e2eOk) echecs += 1;
+console.log(
+  `  ${e2eOk ? "ok  " : "RATÉ"} client fictif : site généré, ${analyse(e2e).length} contrôles, ${ratesE2E.length} échec(s)` +
+    (ratesE2E.length ? " — " + ratesE2E.map((r) => r.id).join(", ") : " — mise en ligne ouverte")
+);
+const pagesE2E = [e2e.legalHtml, e2e.confidentialite].every((x) => x.includes(LIGNE) && x.length > 800) && e2e.cgv === "";
+if (!pagesE2E) echecs += 1;
+console.log(
+  `  ${pagesE2E ? "ok  " : "RATÉ"} client fictif : mentions et données présentes, ligne « modèle » en tête` +
+    ` — ${Buffer.byteLength(e2e.legalHtml)} o et ${Buffer.byteLength(e2e.confidentialite)} o`
+);
 
 console.log("\nLe contrôle sait échouer :");
 for (const [nom, ok] of essais) {

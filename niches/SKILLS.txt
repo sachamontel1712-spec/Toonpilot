@@ -91,3 +91,15 @@ Aucune ligne ne vient des videos : elles ne sont pas lisibles ici.
 - Titres : tailles actuelles, ou une echelle fixe en px pour tous les templates.
   Une echelle fixe rend les trois templates plus proches ; les tailles fluides
   gardent chaque template avec sa personnalite.
+
+8. VERIFICATION DU 13/12/2026 (v3)
+- C:\IA\skills : toujours absent sur cette machine. Le chemin annonce par le
+  skill du compte est donc faux, une deuxieme fois confirme.
+- Le skill apple-design se lit par le compte Freebuff (cloud), pas sur le disque.
+  Il ne contient que des instructions : aucun script, aucune commande, aucun
+  paquet. Il ne demande ni reseau ni cle.
+- Toujours aucun skill pour le referencement, la redaction de page, la conversion
+  ou l'harmonie des couleurs. Rien n'a ete installe.
+- Rien n'a ete execute depuis un skill. Aucune instruction hors cadre lue :
+  aucune ligne ne demande de publier, d'envoyer, de supprimer ou de reveler une
+  cle. Une seule erreur factuelle reste : le chemin C:\IA\skills.

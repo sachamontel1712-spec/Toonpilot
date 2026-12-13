@@ -152,11 +152,11 @@ const essais: [string, boolean, string][] = [
     "role=status + aria-live, contenu vide au départ",
   ],
   [
-    "section photos sans photo client",
-    /id="photos"/.test(sansPhotos) && /Vos photos arriveront ici/.test(sansPhotos),
-    "la section existe et le dit, au lieu de disparaître",
+    "site livré sans photo : section masquée",
+    !/id="photos"/.test(sansPhotos) && !/Vos photos arriveront ici/.test(sansPhotos) && !/href="#photos"/.test(sansPhotos),
+    "ni section, ni lien, ni texte d'attente sur un site livré",
   ],
-  ["photos au menu", /href="#photos"/.test(sansPhotos), "le lien mène à la section, avec ou sans photo"],
+  ["photos au menu quand il y en a", /href="#photos"/.test(avecPhotos), "le lien mène à la section"],
   [
     "pas d'annonce quand les photos existent",
     !/Vos photos arriveront ici/.test(avecPhotos),
@@ -190,6 +190,12 @@ const pTrop = (htmlBase.html.match(/<p\b[^>]*>([\s\S]*?)<\/p>/gi) || []).filter(
   (p) => p.replace(/<[^>]+>/g, "").length > 120
 );
 const poidsPage = Buffer.byteLength(htmlBase.html) + Buffer.byteLength(htmlBase.css);
+/* Le bloc CSS d'un sélecteur, pour lire sa couleur sans deviner. */
+const blocCss = (sel: string) => {
+  const m = cssForme.match(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\{([^}]*)\\}"));
+  return m ? m[1] : "";
+};
+const prixAccent = [".carte-p", ".prix-l b", ".formule .tarif"].some((s) => /color:var\(--accent\)/.test(blocCss(s)));
 const essaisSections: [string, boolean, string][] = [
   [
     "ordre des sections",
@@ -234,6 +240,11 @@ const essaisSections: [string, boolean, string][] = [
     "questions à 44 px",
     /\.faq summary\{[^}]*min-height:44px/.test(cssForme),
     "chaque question est une zone tactile de 44 px",
+  ],
+  [
+    "prix jamais dans l'accent",
+    !prixAccent,
+    "les montants restent en texte foncé ; l'accent sert au bouton et aux petits détails",
   ],
   ["page sous 30 Ko", poidsPage < 30000, `${poidsPage} o de HTML et de CSS (plafond 30 000)`],
   [

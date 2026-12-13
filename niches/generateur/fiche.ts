@@ -59,6 +59,7 @@ const fabrique = new Function(
     GENRES: string[];
   };
   site: {
+    LIGNE_MODELE: string;
     construireSite: (f: unknown, o?: { inlineCss?: boolean }) => {
       html: string;
       css: string;
@@ -152,9 +153,10 @@ const feuille = [
   "    .ligne{border-bottom:1px solid var(--line);height:15px;margin-top:2px}",
   "    .ligne.double{height:30px}",
   "    .aide{color:var(--muted);font-size:10.5px;margin-top:2px}",
+  "    .modele{margin:0 0 6px;padding:5px 8px;border-left:3px solid var(--accent);background:#fdf6ee;font-size:10.5px;font-weight:650}",
   "    .pied{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}",
   "    .corps{columns:1}",
-  "    @media print{body{font-size:9px;line-height:1.2}.page{width:auto;padding:0}h2{margin-top:4px;font-size:9px}.quand{font-size:7.5px;line-height:1.2;margin-bottom:1px}.q{margin-bottom:0}.ligne{height:8px}.ligne.double{height:14px}.corps{column-count:2;column-gap:7mm}.q,h2{break-inside:avoid}h2{break-after:avoid}.pied{font-size:8px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}",
+  "    @media print{body{font-size:9px;line-height:1.2}.page{width:auto;padding:0}h2{margin-top:4px;font-size:9px}.quand{font-size:7.5px;line-height:1.2;margin-bottom:1px}.q{margin-bottom:0}.ligne{height:8px}.ligne.double{height:14px}.corps{column-count:2;column-gap:7mm}.q,h2{break-inside:avoid}h2{break-after:avoid}.pied{font-size:8px}.modele{font-size:7px;padding:1px 4px;margin-bottom:1px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}",
   "  </style>",
   "</head>",
   "<body>",
@@ -168,6 +170,7 @@ const feuille = [
 /* Ce qui s'imprime : on ne pose pas une question dont on connaît la réponse.
    Les trois questions déjà connues (nom, activité, accroche) restent dans la
    fiche, avec l'état « public et sûr » par défaut. */
+const LIGNE_MODELE = fabrique.site.LIGNE_MODELE;
 const imprimables = fabrique.fiche.GROUPES.flatMap((g) => g.questions.filter((q) => q.feuille !== false));
 const totalQuestions = fabrique.fiche.GROUPES.flatMap((g) => g.questions).length;
 const feuilleGroupes = fabrique.fiche.GROUPES.map((g) => {
@@ -191,6 +194,9 @@ const feuilleGroupes = fabrique.fiche.GROUPES.map((g) => {
       '\n    <p class="aide">Photos utiles, s\'il en a : ' +
       (g.questions[0].exemples || []).map((e) => e[0] + " — " + e[1]).join(" ; ") +
       '. Prendre seulement celles qu\'il a.</p>';
+  }
+  if (g.id === "vente_en_ligne") {
+    extra = '\n    <p class="modele">' + LIGNE_MODELE + "</p>";
   }
   if (g.id === "etapes") {
     extra =
@@ -323,6 +329,25 @@ verifier("notes libres", /Notes libres pendant l'appel/.test(htmlFeuille), "une 
 verifier("photos guidées par métier", /Restaurant — plats, salle, terrasse/.test(htmlFeuille) && /s'il en a/.test(htmlFeuille), "types de photos, et « s'il en a »");
 verifier("reformulation proposée", /reformulation/.test(htmlFeuille), "un exemple à lire au commerçant sous les trois étapes");
 verifier("feuille imprimable", /@media print/.test(htmlFeuille) && /@page/.test(htmlFeuille), "règle d'impression et marge de page");
+const debutVente = htmlFeuille.indexOf("<h2>Vente en ligne</h2>");
+const finVente = htmlFeuille.indexOf("<h2>", debutVente + 10);
+const blocVente = debutVente >= 0 ? htmlFeuille.slice(debutVente, finVente > 0 ? finVente : undefined) : "";
+verifier(
+  "feuille : ligne « modèle » sous « Vente en ligne »",
+  blocVente.includes(LIGNE_MODELE),
+  "la phrase apparaît dans le bloc du groupe, avant le premier champ"
+);
+const groupeVente = fabrique.fiche.GROUPES.find((g) => g.id === "vente_en_ligne");
+verifier(
+  "fiche : ligne « modèle » dans le groupe Vente en ligne",
+  !!groupeVente && groupeVente.aide.includes(LIGNE_MODELE),
+  "même phrase que le moteur, au mot près"
+);
+verifier(
+  "feuille : la ligne n'annonce aucun conseil juridique",
+  !/conforme|validé juridiquement|garanti conforme/i.test(LIGNE_MODELE),
+  "« " + LIGNE_MODELE + " »"
+);
 
 /* Les services en plus ne construisent rien : ils ne sortent jamais dans la page. */
 const avecServices = fabrique.fiche.versFiche({});

@@ -281,7 +281,7 @@
       titre: "Vente en ligne",
       quand: "Pendant le rendez-vous",
       aide:
-        "Si le commerce ne vend rien en ligne, la page dit « aucune vente en ligne » et les conditions générales de vente n'existent pas. Si la réponse est oui, elles deviennent une page du site.",
+        "Si le commerce ne vend rien en ligne, la page dit « aucune vente en ligne » et les conditions générales de vente n'existent pas. Si la réponse est oui, elles deviennent une page du site. Modèle de départ à relire par le commerçant, ne tient pas lieu de conseil juridique.",
       questions: [
         {
           id: "v_vente",

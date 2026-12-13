@@ -29,8 +29,9 @@ CONTENU
 - generateur/    l'outil : formulaire, moteur de generation, palette (aucune dependance).
 - controle/      page de test : lance le controle des 20 regles sur chaque site genere.
 - audit/         script d'audit d'une page publique (une page, une requete).
-- captures/      captures d'ecran des trois exemples, a 375 px et en ordinateur,
-                 plus la page sans photo (section « Vos photos arriveront ici »).
+- captures/      captures d'ecran des trois exemples, a 375 px et en ordinateur.
+                 Les captures « sans-photos » datent d'avant le 2026-12-13 : un
+                 site livre sans photo ne montre plus la section.
 - mesure/        mesure des couleurs d'une capture : outil et resultats.
 - SKILLS.txt     inventaire des skills disponibles, et ce qu'ils apportent.
 - REFERENCE_FREEBUFF_SITES.md  note de Sacha sur Freebuff Sites (templates, publication).
@@ -135,15 +136,20 @@ FORMULAIRES, LIENS, DONNEES
   lien externe, celui de la carte.
 - Mentions legales : les champs inconnus restent « A COMPLETER », dont le nom et
   l'adresse de l'hebergeur. Aucun hebergeur n'est invente.
+- Pages juridiques (mentions, donnees personnelles, CGV) : chacune porte en tete
+  « Modele de depart a relire par le commercant, ne tient pas lieu de conseil
+  juridique. » La fiche et la feuille A4 portent la meme phrase. Le controle
+  refuse une page juridique qui l'a perdue.
 - Aucun secret, aucune cle, aucun chemin de la machine dans les fichiers. Le
   controle le verifie a chaque execution.
 
 CONTROLE AUTOMATIQUE
     bun run niches/generateur/securite.ts
-38 controles par template, plus 7 essais qui prouvent que le controle echoue
+50 controles par template, plus 10 essais qui prouvent que le controle echoue
 quand on glisse un script tiers, une image distante, un style en ligne, un
-en-tete manquant, une politique affaiblie, un lien sans rel ou un chemin de
-machine. Code de sortie 1 des qu'un point casse. 121 controles au total.
+en-tete manquant, une politique affaiblie, un lien sans rel, un chemin de
+machine, une page juridique sans la ligne « modele », ou une page qui se dit
+conforme. Code de sortie 1 des qu'un point casse. 186 controles au total.
 
 LA FICHE DU COMMERÇANT (2026-12-13)
 Une seule source pour le site : la fiche. Elle est organisee dans l'ordre d'un
@@ -274,7 +280,7 @@ Ordre des sections, du haut vers le bas :
 3. formules : trois paliers au plus, une seule mise en avant (fond dominante) ;
 4. comment ca se passe : trois etapes numerotees, mots propres au metier ;
 5. bande d'appel : fond dominante, une phrase, un bouton ;
-6. photos du commerce, ou « vos photos arriveront ici » ;
+6. photos du commerce ; sans photo, la section et son lien de menu disparaissent ;
 7. qui je suis : la presentation deja saisie, en trois blocs courts ;
 8. avis des clients ;
 9. questions frequentes : trois ou quatre, en details/summary, sans JavaScript ;
@@ -343,8 +349,9 @@ que Sacha n'a pas envoye ses exemples de sites : ils seront mesures de la meme
 facon, et c'est cette mesure qui fixera les seuils, pas un chiffre devine.
 
 CE QUI S'AFFICHE QUAND IL MANQUE QUELQUE CHOSE
-- Sans photo du client, la section photos reste en place et annonce « Vos photos
-  arriveront ici », avec une phrase qui dit ce qui manque. Rien ne fait semblant.
+- Sans photo du client, la section photos et son lien de menu ne s'affichent
+  pas. Un site livre ne montre jamais de texte d'attente ; le controle refuse ce
+  texte s'il revient.
 - Le message d'etat sous le bouton d'appel est vide au depart : il n'apparait
   qu'apres une action. La zone role="status" aria-live existe des le chargement,
   donc un lecteur d'ecran annonce le message quand il arrive.
@@ -404,8 +411,9 @@ REGENERER LES EXEMPLES (apres une modification du moteur)
 Le script ecrit donnees-demo.js, les trois dossiers de exemples/ (index.html,
 style.css, mentions-legales.html), puis lance les 20 controles sur chaque site et
 affiche la palette de chacun. Il verifie aussi cinq points de forme (pas de
-« Pret. » affiche, zone de message vide, section photos sans photo, lien Photos
-au menu, pas d'annonce quand les photos existent). Code de sortie 1 si une regle
+« Pret. » affiche, zone de message vide, site livre sans photo (section et lien
+retires), lien Photos quand une photo existe, pas d'annonce quand les photos
+existent). Code de sortie 1 si une regle
 verifiable echoue.
 
     bun run niches/mesure/essais.ts
