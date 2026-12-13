@@ -75,8 +75,9 @@ par le navigateur ; le logo n'est ni garde ni envoye).
   couleurs du client quand elles sont proches (60 degres au plus).
 - Deux couleurs a plus de 60 degres d'ecart : les deux sont gardees telles quelles,
   et l'ecran affiche un avertissement. On ne tranche pas a la place du client.
-- Accent complementaire a 180 degres. Seule sa clarte bouge, jamais sa teinte,
-  jusqu'a 4,5:1 sur le fond et sous le texte du bouton.
+- Accent complementaire. Saturation entre 0,45 et 0,60, teinte hors de la plage
+  40-90 degres (ambre assombri qui vire a l'olive) : elle est ramenee a 30 degres.
+  La clarte est reglee jusqu'a 4,5:1 sur le fond et sous le texte du bouton.
 - Repartition declaree 60/30/10 : dominante (en-tete, une seule fois en aplat
   plein), secondaire (carte « mise en avant »), accent (bouton, liens, petits
   details). Bande d'appel, bande horaires et pied de page prennent une teinte tres

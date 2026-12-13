@@ -271,3 +271,41 @@ Ce que ces chiffres disent
   15,4 -> 18,0 %) : ce sont les motifs de photos qui s'affichent enfin. Ce n'est pas
   une couleur plus vive, c'est une surface colorée en plus.
 - Plafond inchange et toujours tenu : 12 % (page la plus vive : 8,2 %). Provisoire.
+
+ACCENT DU BOUTON — AVANT / APRES (2026-12-13, 3e passage)
+
+Regle appliquee
+- Saturation de l'accent entre 0,45 et 0,60 (avant : 0,26 a 0,32, d'ou l'olive terne).
+- Teinte : complementaire a 180°, sauf dans la plage 40-90° ou l'ambre assombri vire
+  a l'olive. Toute cette plage est ramenee a 30° (cuivre-orange).
+- Clarte reglee pour 4,5:1 au moins entre l'accent et le texte du bouton.
+- L'accent ne sert qu'au bouton principal, aux liens et a de petits details.
+
+Les trois accents
+exemple    avant      apres      teinte apres   saturation   contraste texte/bouton
+boulanger  #703d56    #ad3d75    330°           0,48         5,67:1
+artisan    #72643b    #9f6328    30°            0,60         4,90:1
+coiffeur   #3b6272    #27799b    198°           0,60         4,89:1
+
+8 captures refaites depuis ce code. Memes pages, memes largeurs.
+
+fichier          | S moy. av | S moy. ap | tres sat. av | tres sat. ap | 1re teinte av | 1re teinte ap
+------------------------------------------------------------------------------------------------------
+boulanger-375    | 0,31      | 0,32      | 2,0 %        | 2,0 %        | 27,3 %        | 27,3 %
+artisan-375      | 0,56      | 0,58      | 8,2 %        | 8,3 %        | 27,6 %        | 27,6 %
+coiffeur-375     | 0,50      | 0,52      | 4,2 %        | 4,2 %        | 25,5 %        | 25,5 %
+sans-photos-375  | 0,35      | 0,37      | 2,3 %        | 2,3 %        | 18,0 %        | 18,0 %
+boulanger-ordi   | 0,28      | 0,28      | 0,9 %        | 0,9 %        | 23,8 %        | 23,8 %
+artisan-ordi     | 0,55      | 0,55      | 4,1 %        | 4,2 %        | 21,5 %        | 21,5 %
+coiffeur-ordi    | 0,49      | 0,50      | 2,6 %        | 2,6 %        | 20,9 %        | 20,9 %
+sans-photos-ordi | 0,29      | 0,30      | 1,0 %        | 1,0 %        | 21,0 %        | 21,0 %
+
+Ce que ces chiffres disent
+- La saturation moyenne monte de 0,01 a 0,02 : le bouton et les liens prennent un
+  peu plus de couleur. Les pixels tres satures ne bougent presque pas (au pire
+  +0,1 point), parce que l'accent reste une petite surface.
+- Plafond de 12 % tenu : la page la plus vive mesure 8,3 % (artisan a 375 px).
+- La teinte du boulanger reste un prune (330°), celle du coiffeur un bleu-vert
+  (198°). L'artisan passe de l'olive au cuivre-orange (30°). Assombri pour tenir
+  4,5:1 sous le texte blanc, cet accent reste un cuivre fonce : c'est la limite
+  de ce que demande le contraste, pas un choix esthetique.

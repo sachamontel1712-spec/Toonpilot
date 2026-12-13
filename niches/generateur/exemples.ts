@@ -46,6 +46,7 @@ const fabrique = new Function(
     GROUPES: { questions: { id: string; question: string }[] }[];
   };
   palette: {
+    versHsl: (hex: string) => { h: number; s: number; l: number };
     construire: (e: Record<string, unknown>) => {
       dominante: string;
       secondaire: string;
@@ -385,6 +386,30 @@ console.log(
     `${essai.dominante} et ${essai.secondaire} gardées telles quelles.`
 );
 for (const note of essai.notes) console.log(`  ${note}`);
+
+/* L'accent : saturation bornée, teinte hors de la plage olive. Les bornes du
+   contrôle sont un peu larges (0,44 et 0,61) parce que le hex arrondit. */
+{
+  const verifier = (nom: string, ok: boolean, detail: string) => {
+    controles++;
+    if (!ok) echecs++;
+    console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
+  };
+  const accents = demos.map((d) => {
+    const p = (fabrique.site.normaliser(d) as { palette: { accent: string } }).palette;
+    return { accent: p.accent, hsl: fabrique.palette.versHsl(p.accent) };
+  });
+  verifier(
+    "accent : saturation entre 0,45 et 0,60",
+    accents.every((a) => a.hsl.s >= 0.44 && a.hsl.s <= 0.61),
+    accents.map((a) => `${a.accent} (S ${a.hsl.s.toFixed(2)})`).join(", ")
+  );
+  verifier(
+    "accent : teinte hors de la plage olive 50-90°",
+    accents.every((a) => !(a.hsl.h >= 50 && a.hsl.h <= 90)),
+    accents.map((a) => `${a.accent} (${Math.round(a.hsl.h)}°)`).join(", ")
+  );
+}
 
 console.log(`\n${controles} contrôles, ${echecs} en échec.`);
 

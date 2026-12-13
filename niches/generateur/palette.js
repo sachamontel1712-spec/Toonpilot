@@ -9,9 +9,9 @@
  *  - garde les couleurs de la marque, telles quelles, jamais modifiées ;
  *  - construit deux analogues (la teinte de la marque et une voisine à 30°,
  *    ou les deux couleurs de la marque si elles sont proches) ;
- *  - calcule un accent complémentaire (180°) et règle sa clarté et sa
- *    saturation : le texte passe 4,5:1 dessus, l'accent passe 4,5:1 sur le
- *    fond, et l'accent reste sourd (jamais néon) ;
+ *  - calcule un accent complémentaire (180°) et règle sa clarté : le texte passe
+ *    4,5:1 dessus. Sa saturation reste entre 0,45 et 0,60, et sa teinte évite
+ *    la plage 50-90° qui rend un olive ou une boue ;
  *  - garde les neutres de la marque si elle est grise ou noire, et prend
  *    l'accent dans la teinte du secteur ;
  *  - signale, sans rien changer, deux couleurs de marque à plus de 60° d'écart.
@@ -330,16 +330,23 @@
       );
     }
 
-    /* L'accent reste complémentaire, mais il est désaturé : il ne sert qu'au
-       bouton principal et à de petits détails, jamais aux prix ni aux titres.
-       Un magenta ou un olive vif se battrait avec la couleur de la marque. */
+    /* L'accent est complémentaire et lisible. Sa saturation reste entre 0,45 et
+       0,60 : plus bas, il devient terne ; plus haut, il crie.
+       La plage 50-90° (jaune-vert) rend un olive ou une boue dès qu'on l'assombrit
+       pour le contraste : on la décale vers l'ambre (40°) ou l'orange (25°).
+       Il ne sert qu'au bouton principal, aux liens et à de petits détails. */
     var teinteAccent = neutre ? secteur.teinte : (hDom + 180) % 360;
-    var satAccent = neutre ? 0.46 : Math.max(0.26, Math.min(0.32, versHsl(dominante).s * 0.5));
-    var accent = accentLisible(teinteAccent, satAccent, fond, candidats, neutre ? 0.52 : 0.34);
+    /* Dès 40°, l'ambre assombri pour le contraste vire à l'olive : on ramène
+       toute la plage 40-90° vers 30° (cuivre-orangé). */
+    if (teinteAccent >= 40 && teinteAccent <= 90) teinteAccent = 30;
+    var satAccent = neutre ? 0.5 : Math.max(0.45, Math.min(0.6, versHsl(dominante).s * 0.8));
+    var accent = accentLisible(teinteAccent, satAccent, fond, candidats, 0.46);
     notes.push(
-      "Accent complémentaire désaturé (saturation " +
+      "Accent complémentaire à " +
+        Math.round(teinteAccent) +
+        "° (saturation " +
         arrondi(satAccent, 2) +
-        ") : bouton principal et petits détails seulement, jamais les prix ni les titres."
+        ") : bouton principal, liens et petits détails seulement, jamais les prix ni les grands aplats."
     );
     if (accent.alerte) {
       alerte = 1;

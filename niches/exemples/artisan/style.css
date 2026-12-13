@@ -1,6 +1,6 @@
 /* Montaj — couleurs de la marque, deux analogues, un accent. */
-/*@palette dominante:#1d4ed8 secondaire:#3b82f6 accent:#72643b ecart:7 source:marque alerte:0 parts:60/30/10*/
-:root{--fond:#f8f8f9;--texte:#151619;--dominante:#1d4ed8;--secondaire:#3b82f6;--accent:#72643b;
+/*@palette dominante:#1d4ed8 secondaire:#3b82f6 accent:#9f6328 ecart:7 source:marque alerte:0 parts:60/30/10*/
+:root{--fond:#f8f8f9;--texte:#151619;--dominante:#1d4ed8;--secondaire:#3b82f6;--accent:#9f6328;
 --sur-dominante:#ffffff;--sur-secondaire:#151619;--sur-accent:#ffffff;
 --doux:color-mix(in srgb,var(--texte) 68%,var(--fond));
 --trait:color-mix(in srgb,var(--texte) 14%,var(--fond));
