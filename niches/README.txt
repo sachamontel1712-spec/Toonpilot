@@ -279,6 +279,7 @@ OU VIVENT LES FICHIERS
   utiles par metier (« s'il en a ») et un exemple de reformulation des trois
   etapes a lire au commercant.
 - SOURCES_PUBLIQUES.txt : ce qu'on a le droit d'utiliser avant l'appel.
+- SOURCES_PUBLIQUES.md : etude des sources API, licences et limites, a valider.
 
 COMMANDES
     bun run niches/generateur/fiche.ts       ecrit fiches/ et la feuille, puis
@@ -511,6 +512,7 @@ FICHIERS
 - rendez-vous/questions-*.html GENERE : une feuille par metier, avec les palettes.
 - SOURCES_PUBLIQUES.txt       sources utilisables, et celles qu'on ecarte.
 - generateur/securite.ts      controle des en-tetes, scripts, liens et fichiers servis.
+- SOURCES_PUBLIQUES.md        etude des sources API (lecture 2026-12-13), a valider.
 - HERBERGEURS.md              trois hebergeurs, prix verifie, marches a suivre.
 - generateur/donnees-*.json   fiches d'exemple (fictives, marquees demo:true).
 - generateur/donnees-demo.js  GENERE : ne pas modifier a la main.
