@@ -419,6 +419,8 @@ function brancherReglages(root, id, reglages, catalogue) {
     couleur2On.checked = !!r.couleur2;
     couleur2.disabled = !r.couleur2;
     if (r.couleur2) couleur2.value = r.couleur2;
+    if (r.fondSombre) root.querySelector("#reg-fondSombre").value = r.fondSombre;
+    if (r.texteSombre) root.querySelector("#reg-texteSombre").value = r.texteSombre;
   };
   const enregistrer = async () => {
     etat.className = "small muted";
@@ -436,6 +438,28 @@ function brancherReglages(root, id, reglages, catalogue) {
   };
   [forme, palette, couleur].forEach((x) => (x.onchange = enregistrer));
   couleur2.onchange = enregistrer;
+  root.querySelector("#reg-verif").onclick = async (e) => {
+    const b = e.currentTarget;
+    b.disabled = true;
+    etat.className = "small muted";
+    etat.textContent = "Vérification…";
+    try {
+      const r = await api(`/api/clients/${id}/regles`);
+      if (r.rates && r.rates.length) {
+        etat.className = "small err";
+        etat.textContent = r.total + " règles : " + r.reussi + " ok, " + r.rates.length + " à voir — " + r.rates[0].message;
+      } else {
+        etat.className = "small good";
+        etat.textContent = r.total + " règles : toutes ok.";
+      }
+    } catch (err) {
+      etat.className = "small err";
+      etat.textContent = err.message;
+    } finally {
+      b.disabled = false;
+    }
+  };
+  root.querySelector("#reg-ouvrir").onclick = () => window.open("/sites/" + id, "_blank", "noopener");
   root.querySelector("#reg-fondSombre").onchange = enregistrer;
   root.querySelector("#reg-texteSombre").onchange = enregistrer;
   const apercu = root.querySelector("#reg-apercu");
@@ -551,6 +575,10 @@ async function fiche(root, ctx, id) {
                 <option value="sombre">Sombre</option>
               </select></label>
             <span class="small muted">Le site suit le système du visiteur, et le bouton « Sombre / Clair » change de mode sur place.</span>
+          </div>
+          <div class="row" style="margin-top:10px;gap:8px">
+            <button class="btn btn-sm" id="reg-verif" type="button">Vérifier les 20 règles</button>
+            <button class="btn btn-sm" id="reg-ouvrir" type="button">Ouvrir l'aperçu</button>
           </div>
           <div class="small" id="reg-etat" style="margin-top:10px"></div>
           <div class="small muted" style="margin-top:10px">Pas encore actif :</div>

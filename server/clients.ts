@@ -89,7 +89,11 @@ let outils: {
     depuisFiche: (f: Fiche) => Record<string, unknown>;
     versFiche: (p: unknown) => Fiche;
   };
-  vitrine: { construireSite: (f: unknown, o?: { inlineCss?: boolean }) => { html: string } };
+  vitrine: {
+    construireSite: (f: unknown, o?: { inlineCss?: boolean }) => { html: string; css: string; legalHtml: string };
+    normaliser: (f: unknown) => unknown;
+  };
+  regles: { verifier: (ctx: unknown) => { id: string; statut: string; message: string }[] };
   reglages: {
     appliquer: (b: unknown) => Record<string, unknown>;
     catalogue: () => Record<string, unknown>;
@@ -104,7 +108,8 @@ function libs() {
   requireCjs("../niches/generateur/palette.js");
   const vitrine = requireCjs("../niches/generateur/moteur.js");
   const reglages = requireCjs("../niches/generateur/reglages.js");
-  outils = { fiche, vitrine, reglages };
+  const regles = requireCjs("../niches/generateur/regles.js");
+  outils = { fiche, vitrine, reglages, regles };
   return outils;
 }
 
@@ -480,6 +485,30 @@ export function regenerer(id: string): { html: string; at: string } {
   client.siteAt = at;
   ecrire(client);
   return { html: site.html, at };
+}
+
+export function verifierRegles(id: string): {
+  total: number;
+  reussi: number;
+  rates: { id: string; message: string }[];
+} {
+  const client = lireClient(id);
+  if (!client) throw new Error("Fiche introuvable");
+  const { fiche, vitrine, regles } = libs();
+  const plat = fiche.depuisFiche(client.fiche) as Record<string, unknown>;
+  plat.photos = photosCompletes(client.fiche).map((p) => ({ src: p.src, alt: p.alt }));
+  const regl = client.fiche.reglages || {};
+  const complet = { ...plat, ...regl, demo: false };
+  const site = vitrine.construireSite(complet, { inlineCss: true });
+  const liste = regles.verifier({
+    html: site.html,
+    css: site.css,
+    legalHtml: site.legalHtml,
+    fiche: vitrine.normaliser(complet),
+    mode: "genere",
+  });
+  const rates = liste.filter((x) => x.statut === "rate").map((x) => ({ id: x.id, message: x.message }));
+  return { total: liste.length, reussi: liste.length - rates.length, rates };
 }
 
 export function siteDe(id: string): string | null {

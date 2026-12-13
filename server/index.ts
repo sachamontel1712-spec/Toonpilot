@@ -61,6 +61,7 @@ import {
   supprimerPhoto,
   catalogueReglages,
   majReglages,
+  verifierRegles,
 } from "./clients";
 import { reponseRecherche, reponseFiche } from "../niches/generateur/api-publique.ts";
 
@@ -175,6 +176,22 @@ const MIME: Record<string, string> = {
 function mimeOf(path: string): string {
   const i = path.lastIndexOf(".");
   return MIME[path.slice(i).toLowerCase()] || "application/octet-stream";
+}
+
+const VERSION = String(Date.now());
+
+/**
+ * Chaque démarrage porte un numéro, mis sur les imports des modules.
+ * Un onglet qui garde l'ancien code demande donc les nouveaux fichiers.
+ */
+function versionner(full: string, texte: string): string {
+  if (full.endsWith(".js")) {
+    return texte.replace(/(from\s*")(\.[^"]*)(")/g, (_, a, s, b) => a + s + "?v=" + VERSION + b);
+  }
+  if (full.endsWith(".html")) {
+    return texte.replace('src="/js/app.js"', 'src="/js/app.js?v=' + VERSION + '"');
+  }
+  return texte;
 }
 
 async function serveFile(path: string): Promise<Response> {
@@ -878,6 +895,14 @@ async function api(req: Request, url: URL): Promise<Response> {
   if (p === "/api/clients/modele" && method === "GET") return json({ modele: modeleFiches() });
   // Les réglages du site : la liste vient du module partagé reglages.js.
   if (p === "/api/clients/reglages" && method === "GET") return json({ reglages: catalogueReglages() });
+  const rMatch = p.match(/^\/api\/clients\/([\w-]+)\/regles$/);
+  if (rMatch && method === "GET") {
+    try {
+      return json(verifierRegles(rMatch[1]));
+    } catch (e: any) {
+      return fail(e?.message || "Vérification impossible", 400);
+    }
+  }
   const clMatch = p.match(/^\/api\/clients\/([\w-]+)(?:\/(answers|site|reglages))?$/);
   if (clMatch) {
     const id = clMatch[1];
@@ -976,6 +1001,10 @@ async function serveStatic(pathname: string): Promise<Response> {
   }
   let res = await serveFile(full);
   if (res.status === 404) res = await serveFile(join(WEB_DIR, "index.html"));
+  if (res.status === 200 && existsSync(full) && /\.(js|html)$/.test(full)) {
+    const texte = versionner(full, await res.text());
+    return new Response(texte, { headers: { "Content-Type": mimeOf(full), "Cache-Control": "no-cache" } });
+  }
   return res;
 }
 

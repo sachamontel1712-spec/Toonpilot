@@ -343,5 +343,93 @@ ajouter("le choix du visiteur est gardé sous une seule clé", siteSombre.indexO
 const feuille = await fetch(base + "/feuille");
 ajouter("la feuille de rendez-vous est servie par l'app", feuille.status === 200, String(feuille.status));
 
+/* --------------------------- la carte « Réglages du site » */
+const carteSrc = await Bun.file("web/js/views/clients.js").text();
+const panneauSrc = await Bun.file("niches/generateur/index.html").text();
+const attendus = [
+  ["forme du site", "reg-template", "template"],
+  ["palettes proposées", "reg-palette", "palette"],
+  ["couleur de marque 1", "reg-couleur", "couleur"],
+  ["couleur de marque 2", "reg-couleur2On", "couleur2On"],
+  ["seconde couleur", "reg-couleur2", "couleur2"],
+  ["aperçu automatique / clair / sombre", "reg-apercu", "dDesktop"],
+  ["vérifier les 20 règles", "reg-verif", "verif"],
+  ["ouvrir l’aperçu", "reg-ouvrir", "open"],
+];
+const absents = attendus
+  .filter(([, dansCarte, dansPanneau]) => carteSrc.indexOf('id="' + dansCarte + '"') < 0 || panneauSrc.indexOf('id="' + dansPanneau + '"') < 0)
+  .map(([nom]) => nom);
+ajouter("chaque réglage du panneau existe dans la carte", absents.length === 0, absents.join(", "));
+ajouter("les réglages pas encore actifs sont marqués", carteSrc.indexOf("Pas encore actif") > 0);
+const manqueSombre = ["reg-fondSombre", "reg-texteSombre"].filter((x) => carteSrc.indexOf('id="' + x + '"') < 0);
+ajouter("les deux couleurs du mode sombre sont réglables", manqueSombre.length === 0, manqueSombre.join(", "));
+
+/* Une fiche neuve n'a aucun réglage enregistré : la carte part du métier. */
+const rep = await fetch(base + "/api/clients", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: base },
+  body: JSON.stringify({ nom: "Fiche sans réglages", commune: "Nantes", metier: "coiffeur" }),
+});
+const neuve = (await rep.json()) as any;
+const idNeuve = neuve?.client?.id;
+const ecranNeuve = neuve?.ecran;
+ajouter("une fiche sans réglages reçoit ceux du métier", !!(idNeuve && ecranNeuve?.reglages?.template), JSON.stringify(ecranNeuve?.reglages || null).slice(0, 80));
+const reglesRep = await fetch(base + "/api/clients/" + idNeuve + "/regles");
+const reglesRes = (await reglesRep.json()) as any;
+ajouter("les 20 règles se vérifient depuis l'app", reglesRep.status === 200 && reglesRes.total === 20, String(reglesRep.status) + " " + JSON.stringify(reglesRes).slice(0, 80));
+
+/* Le rendu réel : un navigateur sans cache ouvre la fiche neuve. */
+const chrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
+if (await Bun.file(chrome).exists()) {
+  const portCdp = 9433;
+  const profil = join(tmpdir(), "montaj-carte-" + Date.now());
+  const proc = Bun.spawn([
+    chrome,
+    "--headless=new",
+    "--disable-gpu",
+    "--remote-debugging-port=" + portCdp,
+    "--user-data-dir=" + profil,
+    "--window-size=1400,1000",
+    base + "/#/clients?fiche=" + idNeuve,
+  ]);
+  const dormir = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let page: any = null;
+  for (let i = 0; i < 60 && !page; i++) {
+    try {
+      const liste: any = await (await fetch("http://127.0.0.1:" + portCdp + "/json")).json();
+      page = liste.find((c: any) => c.type === "page" && String(c.url).indexOf(String(PORT)) >= 0);
+    } catch {}
+    await dormir(250);
+  }
+  let rendu = "navigateur absent";
+  if (page) {
+    const ws = new WebSocket(page.webSocketDebuggerUrl);
+    await new Promise((r) => (ws.onopen = r));
+    await dormir(3000);
+    const rep2: any = await new Promise((res) => {
+      ws.addEventListener("message", (e: any) => {
+        const m = JSON.parse(e.data);
+        if (m.id === 1) res(m);
+      });
+      ws.send(
+        JSON.stringify({
+          id: 1,
+          method: "Runtime.evaluate",
+          params: {
+            expression:
+              'JSON.stringify({carte:!!document.querySelector("[data-reglages]"),titre:(document.querySelector("[data-reglages] .card-title")||{}).textContent||"",verif:!!document.querySelector("#reg-verif"),ouvrir:!!document.querySelector("#reg-ouvrir"),apercu:!!document.querySelector("#reg-apercu")})',
+            returnByValue: true,
+          },
+        }),
+      );
+    });
+    rendu = rep2?.result?.result?.value || "";
+    ws.close();
+  }
+  proc.kill();
+  await dormir(300);
+  rmSync(profil, { recursive: true, force: true });
+  ajouter("la fiche sans réglages montre la carte dans le navigateur", rendu.indexOf('"carte":true') > 0, rendu);
+}
 console.log(`\n${controles} essais de l'app, ${echecs} en échec.`);
 finir(echecs ? 1 : 0);
