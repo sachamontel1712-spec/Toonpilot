@@ -640,9 +640,10 @@ console.log(
 );
 
 /* Une palette choisie sort telle quelle dans le site livré, et le site obtenu
-   passe tous les contrôles. */
+   passe tous les contrôles. Les neuf propositions sont posées, pas trois : une
+   palette qui ne tient pas sur une page entière ne doit pas être proposée. */
 const fichePalette = JSON.parse(await Bun.file(join(ICI, "donnees-boulanger.json")).text());
-for (const id of ["boulanger-fournil", "coiffeur-sauge", "artisan-brique"]) {
+for (const id of toutesPalettes.map((p) => p.id)) {
   const pal = fabrique.palettes.parId(id);
   const site = fabrique.site.construireSite(
     {

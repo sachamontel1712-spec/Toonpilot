@@ -197,7 +197,7 @@ en-tete manquant, une politique affaiblie, un lien sans rel, un chemin de
 machine, une page juridique sans la ligne « modele », une page qui se dit
 conforme, ou un second aplat de marque. 8 controles de plus mesurent les 8
 captures de niches/captures/ : echec au-dela de 12 % de pixels tres satures.
-Code de sortie 1 des qu'un point casse. 235 controles au total, dont menu-ancres,
+Code de sortie 1 des qu'un point casse. 241 controles au total, dont menu-ancres,
 suivi-lecture, ancre-decalage, mouvement-reduit, sans-js, contraste-degrade,
 contraste-palette et les palettes par metier, chacun avec une preuve qu'il sait
 echouer.
