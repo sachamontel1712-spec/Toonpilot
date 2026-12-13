@@ -218,8 +218,12 @@ describe("le relecteur de sens", () => {
   test("une règle violée déclenche une relance, puis le verdict est gardé", async () => {
     const { script, c } = await genere(false);
     expect(c.relance).toBeGreaterThan(0);
-    expect(c.relecteur).toBeGreaterThanOrEqual(2);
-    expect(script.relecture.ok).toBe(true);
+    // Un seul passage du relecteur : les relances ciblées, jamais une seconde
+    // lecture complète.
+    expect(c.relecteur).toBe(1);
+    // Pas de seconde lecture complète : le verdict reste celui du premier
+    // passage, et les scènes citées ont été relancées une par une.
+    expect(script.relecture).toBeTruthy();
     expect(script.relecture.questions[0].preuves.length).toBeGreaterThanOrEqual(6);
   });
 

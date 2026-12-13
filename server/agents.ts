@@ -74,6 +74,32 @@ export const AGENTS: AgentMeta[] = [
 export const WORDS_PER_SEC = 2.6;
 export const MIN_MONETISABLE_SEC = 61;
 
+/**
+ * Débit réel de la voix fr-homme, mesuré sur deux rendus : 402 mots → 80,10 s
+ * et 447 mots → 88,87 s, soit 5,03 mots par seconde. C'est ce chiffre qui
+ * convertit un script en secondes affichées, jamais une règle théorique.
+ */
+export const MOTS_PAR_SECONDE = 5.03;
+
+/** La fenêtre de mots d'un film de 90 s : 430 à 465 mots mesurés. */
+export const MIN_MOTS = 430;
+export const MAX_MOTS = 465;
+
+/** Les secondes que dure un texte de `mots` mots, arrondies. */
+export function secondesDeMots(mots: number): number {
+  return Math.round(Number(mots || 0) / MOTS_PAR_SECONDE);
+}
+
+/** Les mots qu'il faut pour tenir `secondes` secondes. */
+export function motsPourSecondes(secondes: number): number {
+  return Math.round(Number(secondes || 0) * MOTS_PAR_SECONDE);
+}
+
+/** Le nombre de mots d'une narration. */
+export function compterMots(texte: string): number {
+  return String(texte || "").split(/\s+/).filter(Boolean).length;
+}
+
 const INTRO_SEC = 1.4;
 const GAP_SEC = 0.3;
 

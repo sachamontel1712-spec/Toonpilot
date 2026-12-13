@@ -1,0 +1,80 @@
+RAPPORT — CORRECTIONS 1 À 4, RENDU DE A1 (13 décembre 2026)
+Aucun appel au fournisseur de texte pour les corrections : tout est vérifié
+avec un faux modèle. Le rendu de A1 a utilisé Edge TTS fr-homme seulement.
+
+1. LE GESTE DOIT SE LIRE DANS LA PHRASE
+Nouveau module server/verbe.ts : une liste de racines françaises par verbe du
+moteur (conjugaisons comprises). Si la phrase joue un autre geste que le plan,
+la scène est relancée ; après deux essais, l'étiquette d'action est corrigée
+d'après le verbe réellement écrit.
+- « Léo glisse la lettre sous la porte » → poser, pas pousser.
+- « Marc s'éloigne sans un mot » → marcher, pas pousser.
+- Une phrase sans verbe connu ne condamne pas le geste.
+Tests : server/__tests__/geste.test.ts (5 cas, dont un faux modèle complet).
+
+2. DURÉE RECALÉE
+server/agents.ts porte la mesure : MOTS_PAR_SECONDE = 5,03, MIN_MOTS = 430,
+MAX_MOTS = 465, secondesDeMots() et motsPourSecondes(). Un script de 90 s vise
+453 mots. La fenêtre de durée passe de 86-94 s à 86-92 s (430-465 mots), et
+l'estimation affichée comme les compteurs utilisent secondesDeMots().
+Mesure de contrôle : 447 mots → 89 s affichées ; 90 s → 453 mots.
+
+3. LISTE NOIRE ÉLARGIE ET GROUPES NOMINAUX
+Ajoutés à REMPLISSAGE : glacé, amer(s), amère(s), cruellement, intensément,
+obstinément, inexorable(s). « fatidique », « funeste », « sombre » et
+« cruel » y étaient déjà.
+Nouvelle règle : un groupe nominal (deux mots pleins côte à côte) dit plus de
+trois fois dans le script relance la scène. « costume gris » quatre fois est
+refusé ; trois fois passe. Les verbes ne comptent pas comme groupe nominal
+(« Marcel regarde » ne bloque plus tout le script), ni les mots vides
+(« pendant minutes »).
+
+4. PLAFOND D'APPELS
+MAX_APPELS = 34 par script (≤ 35 demandés) : plan, scènes, corrections,
+étoffement, chute et relecture comptés ensemble. Le relecteur ne passe plus
+qu'UNE fois ; seules les scènes citées sont relancées, trois au plus. Les
+corrections facultatives s'arrêtent quand le plafond approche. Un faux modèle
+qui répond mal dix-huit fois reste sous 34 appels (test).
+
+5. RENDU DE A1
+La route d'import REFUSE A1 : 410 mots = 82 s, sous le plancher de 86 s.
+  {"error":"Script refusé…","problems":["Durée estimée 82 s : il faut 86 à 94 s…"],
+   "checks":{"durationS":82,"scenes":18,"words":410}}
+Je n'ai pas forcé l'import. Pour voir les images, j'ai créé la vidéo avec les
+MÊMES 18 scènes de livrables/test_ab/A1.txt par la route de création, puis la
+voix Edge fr-homme (aucun appel Gemini, noFit=1 pour ne pas réécrire le texte),
+puis le rendu dans le navigateur de l'app. Le MP4 pèse 101 Mo et dure 97,4 s ;
+il reste hors de Git. Trois images sont dans livrables/planches/.
+
+CE QUE MONTRENT LES TROIS IMAGES (début, milieu, fin)
+- Début : une cuisine. Deux personnages cubiques face à face, Sami en haut
+  orange au premier plan, un second à droite. Légende à l'écran : « s'écoule ».
+- Milieu : une rue la nuit, trottoir et passages piétons. Sami marche au milieu
+  d'autres passants ; la caméra est plus large. Légende : « le ».
+- Fin : la même rue, en gros plan sur Sami, visage triste, bras le long du
+  corps. Légende : « mois ».
+Réponses aux trois questions :
+- Le verbe joué correspond-il à la phrase ? Impossible à confirmer sur des
+  images fixes : Sami est debout, bras ballants, aux trois moments ; seul le
+  plan du milieu montre un déplacement. Aucun geste net (pousser, frapper,
+  donner) n'est visible.
+- Le revenant est-il visible ? NON sur ces trois images. On ne voit que Sami ;
+  Marc, en costume gris, n'apparaît ni au début, ni au milieu, ni à la fin.
+- Les scènes bougent-elles ? OUI : le décor change (cuisine puis rue de nuit),
+  le cadrage change, et la légende avance. Le film n'est pas une image fixe.
+
+MESURE QUI CONTREDIT LE CHIFFRE DE 5,03
+Le rendu réel d'Edge fr-homme donne 410 mots en 97,4 s, soit 4,21 mots par
+seconde, et non 5,03. Les 5,03 viennent d'un autre moteur de voix (Google,
+vitesse 1,15). Avec Edge à vitesse 1,0, viser 430-465 mots donnera environ
+102-110 s, au-delà de la cible de 90 s. Il faut soit garder 5,03 avec la voix
+Google, soit baisser la cible de mots pour Edge. Je n'ai rien changé sans ton
+accord.
+
+6. A5
+Pas lancé : le quota Gemini était épuisé, et une seule exécution est prévue
+demain, sans boucle sur un 429.
+
+ÉTAT DES TESTS : 325 tests passent, 0 échec. Build serveur et web OK.
+B (ensembleScript) reste dans le code et n'est appelé que si l'option
+« ensemble » est explicitement vraie : désactivé par défaut.

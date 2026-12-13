@@ -6,6 +6,7 @@
  */
 import { describe, expect, test } from "bun:test";
 import { smallScript, tempsFor } from "../smallScript";
+import { MAX_MOTS, MIN_MOTS } from "../agents";
 import { createBudget } from "../budget";
 import { getStyle } from "../styles";
 import { ACTION_IDS, phraseFournisseur, testerFournisseur } from "../llm";
@@ -85,8 +86,14 @@ describe("le budget de mots", () => {
       actions: ACTIONS,
       seed: 5,
     });
-    // 430 mots pour 18 scènes : 24 mots par scène, donc 23 à 26 dans la consigne.
-    expect(consigne).toMatch(/23 à 26 mots/);
+    // 90 s à 5,03 mots/s = 453 mots pour 18 scènes, soit 25 par scène :
+    // la consigne demande 24 à 27 mots.
+    const m = consigne.match(/"narration":"[^"]*?(\d+) à (\d+) mots au total/);
+    expect(m).not.toBeNull();
+    const [bas, haut] = [Number(m![1]), Number(m![2])];
+    expect(bas * 18).toBeGreaterThanOrEqual(MIN_MOTS - 40);
+    expect(haut * 18).toBeLessThanOrEqual(MAX_MOTS + 40);
+    expect(consigne).toMatch(/24 à 27 mots/);
   });
 });
 

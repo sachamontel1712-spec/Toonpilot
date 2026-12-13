@@ -8,6 +8,8 @@
  * appellent ces fonctions sans générer une seule scène.
  */
 
+import { verbeJoue } from "./verbe";
+
 export type Role = "heros" | "secondaire" | "central";
 
 export type Personnage = { nom: string; trait: string; role: Role };
@@ -153,6 +155,32 @@ export function groupeTropRepete(narration: string, texteAvant: string, taille =
   return null;
 }
 
+/**
+ * Un groupe nominal (deux mots pleins côte à côte : « costume gris »,
+ * « porte blindée ») dit plus de trois fois dans le film. Au-delà, la phrase
+ * radote : la scène est relancée. Les mots vides sont ignorés, pour ne pas
+ * compter « dans la ».
+ */
+export function groupeNominalTropRepete(narration: string, texteAvant: string, max = 3): string | null {
+  const mots = simple(narration).split(" ").filter(Boolean);
+  if (mots.length < 2) return null;
+  const avant = simple(texteAvant).split(" ").filter(Boolean);
+  const plein = (w: string) => w.length > 3 && !VIDES.has(w);
+  // « Marcel regarde » n'est pas un groupe nominal : un verbe n'en fait pas
+  // partie. Sans ce filtre, le nom du héros suivi du même geste bloquait tout.
+  const nom = (w: string) => plein(w) && !verbeJoue(w);
+  for (let i = 0; i + 1 < mots.length; i++) {
+    const groupe = `${mots[i]} ${mots[i + 1]}`;
+    if (!nom(mots[i]) || !nom(mots[i + 1])) continue;
+    let deja = 0;
+    for (let j = 0; j + 1 < avant.length; j++) {
+      if (`${avant[j]} ${avant[j + 1]}` === groupe) deja += 1;
+    }
+    if (deja >= max) return groupe;
+  }
+  return null;
+}
+
 /** Mots qui ne peuvent pas finir une étiquette : elle resterait en suspens. */
 const SUSPENDUS = /^(le|la|les|l|un|une|des|du|de|d|au|aux|a|et|ou|en|sur|sous|dans|par|pour|avec|sans|vers|chez|qui|que|qu|dont|ou|car|mais|puis|si|ne|pas|plus|tres|son|sa|ses|leur|leurs|ce|cet|cette|ces|mon|ma|mes|ton|ta|tes)$/i;
 
@@ -187,7 +215,8 @@ const VIDES = new Set(
   (
     "le la les un une des du de d au aux a et ou puis mais donc car que qui quoi dont je tu il elle on nous vous ils elles " +
     "me te se lui leur mon ma mes ton ta tes son sa ses ce cet cette ces dans sur sous avec sans pour par vers chez est sont " +
-    "etait etre avoir ai as plus moins tres trop encore deja tout tous toute toutes meme aussi comme si ne pas moi toi"
+    "etait etre avoir ai as plus moins tres trop encore deja tout tous toute toutes meme aussi comme si ne pas moi toi " +
+    "pendant depuis apres avant entre contre malgre selon tandis lorsque quand puis ici alors ensuite enfin"
   ).split(/\s+/),
 );
 

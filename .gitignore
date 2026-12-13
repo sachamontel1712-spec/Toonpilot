@@ -65,3 +65,8 @@ venv/
 livrables/recuperation-freebuff/
 outils
 captures/
+
+# Les planches du test A/B restent dans Git : images seules, jamais de MP4.
+!livrables/planches/
+!livrables/planches/*.jpg
+!livrables/planches/*.png

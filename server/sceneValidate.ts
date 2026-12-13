@@ -65,6 +65,19 @@ export const REMPLISSAGE = [
   "terrifiante",
   "interminable",
   "interminables",
+  "glacé",
+  "glacés",
+  "glacée",
+  "glacées",
+  "amer",
+  "amers",
+  "amère",
+  "amères",
+  "cruellement",
+  "intensément",
+  "obstinément",
+  "inexorable",
+  "inexorables",
 ];
 
 /** Les phrases d'une scène, séparées sur la ponctuation forte. */

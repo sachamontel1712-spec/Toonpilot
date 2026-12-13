@@ -9,6 +9,7 @@
 import type { Script, ScriptScene } from "./llm";
 import type { SmallArgs } from "./smallScript";
 import { tempsFor } from "./smallScript";
+import { MAX_MOTS, MIN_MOTS, motsPourSecondes, secondesDeMots } from "./agents";
 import { SET_IDS_SERVER, decorPhrase, decorsPrompt, resolveDecor } from "./decors";
 import { validateScene } from "./sceneValidate";
 import {
@@ -236,7 +237,8 @@ export async function ensembleScript(args: SmallArgs): Promise<Script> {
 
   // ---- 4. Durée et plancher de mots (22), par appels dédiés.
   const compter = (t: string) => String(t || "").split(/\s+/).filter(Boolean).length;
-  const secondes = () => Math.round(scenes.reduce((a, s) => a + compter(s.narration), 0) / 4.7);
+  const motsTotal = () => scenes.reduce((a, s) => a + compter(s.narration), 0);
+  const secondes = () => secondesDeMots(motsTotal());
   {
     const tropLong = secondes() > 94;
     const cibles = scenes
@@ -319,7 +321,7 @@ export async function ensembleScript(args: SmallArgs): Promise<Script> {
     source: "ai",
     provider: "ensemble",
     targetSeconds,
-    estimatedSeconds: Math.round(scenes.reduce((a, s) => a + compter(s.narration), 0) / 4.7),
+    estimatedSeconds: secondesDeMots(motsTotal()),
     algoScore: 0,
     agents: [],
     ...({ stats: { calls, regenerated, ajustees, relectures, secondes: secondes(), budgetS: Math.round(budget.totalMs / 1000), spentMs: budget.spentMs }, mode: "ensemble" } as any),

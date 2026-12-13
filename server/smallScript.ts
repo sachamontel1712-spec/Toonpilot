@@ -22,6 +22,7 @@ import {
   distributionPrompt,
   elementsEtrangers,
   etiquetteDepuisFait,
+  groupeNominalTropRepete,
   groupeTropRepete,
   lireDistribution,
   chuteProblemes,
@@ -32,6 +33,15 @@ import {
   type Distribution,
 } from "./distribution";
 import { lireRelecture, promptRelecture, promptRelance, scenesARelancer, type Relecture } from "./relecture";
+import { gesteConforme, verbesJoues } from "./verbe";
+import { MAX_MOTS, MIN_MOTS, motsPourSecondes, secondesDeMots } from "./agents";
+
+/**
+ * Le plafond d'appels d'un script : le plan, les scènes, les corrections et la
+ * relecture. Au-delà, les corrections facultatives s'arrêtent au lieu de
+ * repartir en boucle. 34 reste sous les 35 demandés.
+ */
+export const MAX_APPELS = 34;
 
 /** Heures que le moteur 3D sait éclairer. */
 const HEURES = ["aube", "jour", "soir", "nuit"];
@@ -127,10 +137,12 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   const { topic, style, sceneCount, targetSeconds, budget } = args;
   // Chaque appel prend son délai DANS le budget commun : un appel lent ne doit
   // jamais laisser croire qu'il reste du temps pour les scènes suivantes.
+  let calls = 0;
   const ask = async (prompt: string, capMs = 30_000): Promise<string> => {
     if (!budget.canSpend()) throw new BudgetExceeded(budget.totalMs);
     const timeoutMs = budget.slice(capMs);
     if (timeoutMs < 3_000) throw new BudgetExceeded(budget.totalMs);
+    calls += 1;
     const t0 = Date.now();
     try {
       return await args.ask(prompt, timeoutMs);
@@ -138,6 +150,8 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       budget.spend(Date.now() - t0);
     }
   };
+  /** Les appels encore permis : sert à couper les corrections facultatives. */
+  const reste = () => MAX_APPELS - calls;
   const actions = args.actions?.length ? args.actions : ["marcher"];
   const english = String(args.lang || "").toLowerCase().startsWith("en");
   const n = Math.max(6, Math.min(18, sceneCount));
@@ -204,12 +218,12 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     ]),
   ];
   const scenes: ScriptScene[] = [];
-  // Le budget de mots vise 430 à 465 mots, soit 86 à 94 s de voix.
-  const cibleMots = Math.max(430, Math.min(465, Math.round(targetSeconds * 4.7)));
+  // Le budget de mots vise 430 à 465 mots, à 5,03 mots par seconde (mesure
+  // réelle de la voix fr-homme) : 90 s visées donnent 453 mots.
+  const cibleMots = Math.max(MIN_MOTS, Math.min(MAX_MOTS, motsPourSecondes(targetSeconds)));
   const parScene = Math.max(18, Math.min(26, Math.round(cibleMots / n)));
   // Tout le texte déjà écrit : sert à refuser un groupe de mots répété.
   let texteAvant = "";
-  let calls = 1;
   let regenerated = 0;
   const MOODS: Record<string, string> = { a: "neutral", b: "neutral", c: "shock", d: "happy", e: "sad", f: "happy" };
 
@@ -243,8 +257,8 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     for (let tries = 0; tries < 2; tries++) {
       // Un second essai, c'est une scène régénérée (compteur du rapport).
       if (tries === 1) regenerated++;
+      if (tries === 1 && reste() <= 12) break;
       const prompt = tries === 0 ? base : `${base}\n\nCorrige ces défauts : ${bestProblems.join(" ; ")}`;
-      calls++;
       let raw = "";
       try {
         raw = await ask(prompt, 30_000);
@@ -292,6 +306,16 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       }
       const groupe = groupeTropRepete(narration, texteAvant);
       if (groupe) recit.push(`Groupe de mots déjà dit plus de deux fois : « ${groupe} ». Dis-le autrement.`);
+      const nom = groupeNominalTropRepete(narration, texteAvant);
+      if (nom) recit.push(`Groupe nominal déjà dit plus de trois fois : « ${nom} ». Dis-le autrement.`);
+      // Le geste du plan doit se lire dans la phrase : « glisse la lettre »
+      // n'est pas pousser, « s'éloigne » non plus.
+      if (!gesteConforme(narration, cell.action)) {
+        const joues = verbesJoues(narration);
+        recit.push(
+          `Le geste du plan (${cell.action}) ne se lit pas : la phrase montre ${joues.join(" ou ")}. Écris le geste ${cell.action}.`,
+        );
+      }
       // Rien d'étranger au sujet : ni vélo, ni ruban, ni brocante venus d'ailleurs.
       const etrangers = elementsEtrangers(
         narration,
@@ -328,6 +352,10 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       );
     }
     const narration = best.narration;
+    // Le plan peut se tromper : si la phrase joue un autre geste, l'étiquette
+    // d'action suit la phrase, sinon le moteur 3D joue le mauvais geste.
+    const joues = verbesJoues(narration);
+    const actionFinale = joues.includes(cell.action) || !joues.length ? cell.action : joues[0];
     texteAvant += " " + narration;
     const sc: ScriptScene = {
       narration,
@@ -343,7 +371,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       heure: cell.heure,
       objet: objetCle || undefined,
       qui: i === 0 || cell.temps === "d" ? "revenant" : "heros",
-      action: cell.action,
+      action: actionFinale,
       fin: i === n - 1 ? true : undefined,
     };
     if (bestProblems.length) {
@@ -354,20 +382,24 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   }
 
   // ---- DURÉE : on ne relance jamais tout le film. Si l'estimation sort de
-  // 86-94 s, seules les scènes les plus longues (ou les plus courtes) sont
-  // réécrites, trois au maximum par passage, deux passages.
+  // 86-92 s (430-465 mots à 5,03 mots/s), seules les trois scènes les plus
+  // longues (ou les plus courtes) sont réécrites, en un seul passage.
   const compter = (t: string) => String(t || "").split(/\s+/).filter(Boolean).length;
-  const secondes = () => Math.round(scenes.reduce((a, s) => a + compter(s.narration), 0) / 4.7);
+  const motsTotal = () => scenes.reduce((a, s) => a + compter(s.narration), 0);
+  const secondes = () => secondesDeMots(motsTotal());
   let ajustees = 0;
-  for (let round = 0; round < 2; round++) {
+  {
     const estimation = secondes();
-    if (estimation >= 86 && estimation <= 94) break;
-    const tropLong = estimation > 94;
-    const cibles = [...scenes.keys()]
-      .map((i) => ({ i, mots: compter(scenes[i].narration) }))
-      .sort((a, b) => (tropLong ? b.mots - a.mots : a.mots - b.mots))
-      .slice(0, 3);
+    const tropLong = estimation > 92;
+    const cibles =
+      estimation >= 86 && estimation <= 92
+        ? []
+        : [...scenes.keys()]
+            .map((i) => ({ i, mots: compter(scenes[i].narration) }))
+            .sort((a, b) => (tropLong ? b.mots - a.mots : a.mots - b.mots))
+            .slice(0, 3);
     for (const cible of cibles) {
+      if (reste() <= 9) break;
       const sc = scenes[cible.i];
       const vise = tropLong ? Math.max(10, cible.mots - 5) : Math.min(26, cible.mots + 5);
       const prompt = [
@@ -412,6 +444,9 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       .filter((c) => c.mots < 22 && c.i !== n - 1)
       .sort((a, b) => a.mots - b.mots);
     for (const c of courtes) {
+      // Le plafond d'appels passe avant l'étoffement : mieux vaut une scène
+      // courte qu'un script qui repart en boucle.
+      if (reste() <= 8) break;
       const sc = scenes[c.i];
       const cell = planScene[c.i];
       const prompt = [
@@ -453,7 +488,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   // ---- CHUTE : deux relances n'ont pas suffi. Un dernier appel dédié sur la
   // seule scène 18, en 12 mots maximum ; s'il échoue, la scène reste fragile.
   const last = scenes[n - 1];
-  if (last && compter(last.narration) > 12) {
+  if (last && compter(last.narration) > 12 && reste() > 6) {
     try {
       const raw = await ask(
         [
@@ -488,24 +523,24 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   }
 
   // ---- RELECTEUR DE SENS : trois questions, oui/non avec preuves de scène.
-  // Une règle violée déclenche une relance des scènes citées, deux tours au plus.
+  // UN seul passage : on ne relit jamais tout le film deux fois. Une règle
+  // violée déclenche la relance des scènes citées, trois au plus.
   let relecture: Relecture | null = null;
   let relectures = 0;
-  for (let round = 0; round < 2; round++) {
+  if (reste() >= 5) {
     try {
       relectures += 1;
       const raw = await ask(promptRelecture(scenes.map((s) => ({ narration: s.narration })), topic, objectif), 40_000);
       const rel = lireRelecture(raw, n);
-      if (!rel) break;
-      relecture = rel;
-      if (rel.ok) break;
-      const cibles = scenesARelancer(rel, n);
-      for (const idx of cibles) {
-        const sc = scenes[idx];
-        const cell = planScene[idx];
-        try {
-          relectures += 1;
-          const rawFix = await ask(promptRelance(scenes.map((s) => ({ narration: s.narration })), [idx], rel), 30_000);
+      if (rel) {
+        relecture = rel;
+        const cibles = rel.ok ? [] : scenesARelancer(rel, n).slice(0, Math.max(0, Math.min(3, reste() - 2)));
+        for (const idx of cibles) {
+          const sc = scenes[idx];
+          const cell = planScene[idx];
+          try {
+            relectures += 1;
+            const rawFix = await ask(promptRelance(scenes.map((s) => ({ narration: s.narration })), [idx], rel), 30_000);
           const cand = firstJson(rawFix);
           const narration = String(cand?.narration || "").replace(/\s+/g, " ").trim();
           if (!narration) continue;
@@ -515,16 +550,17 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
             avant ? { narration: avant.narration, objet: avant.objet } : null,
             { lieux: SET_IDS_SERVER, actions, vocabulaire },
           );
-          if (check.ok) {
-            sc.narration = narration;
-            sc.text = etiquetteDepuisFait(cell.fait || narration);
+            if (check.ok) {
+              sc.narration = narration;
+              sc.text = etiquetteDepuisFait(cell.fait || narration);
+            }
+          } catch {
+            // Une relance muette ne casse pas le film.
           }
-        } catch {
-          // Une relance muette ne casse pas le film.
         }
       }
     } catch {
-      break;
+      // Une relecture muette ne casse pas le film : le verdict reste absent.
     }
   }
 
@@ -556,13 +592,11 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     source: "ai",
     provider: "small",
     targetSeconds,
-    // 4,7 mots par seconde : la vitesse mesurée de la voix fr-homme.
-    estimatedSeconds: Math.round(
-      scenes.reduce((a, s) => a + String(s.narration || "").split(/\s+/).filter(Boolean).length, 0) / 4.7,
-    ),
+    // 5,03 mots par seconde : la vitesse mesurée de la voix fr-homme.
+    estimatedSeconds: secondesDeMots(motsTotal()),
     algoScore: 0,
     agents: [],
     // Compteurs de la création, lus par le rapport de fiabilité.
-    ...({ stats: { calls, regenerated, ajustees, relectures, secondes: Math.round(scenes.reduce((a, s) => a + compter(s.narration), 0) / 4.7), budgetS: Math.round(budget.totalMs / 1000), spentMs: budget.spentMs } } as any),
+    ...({ stats: { calls, regenerated, ajustees, relectures, secondes: secondesDeMots(motsTotal()), budgetS: Math.round(budget.totalMs / 1000), spentMs: budget.spentMs } } as any),
   } as Script;
 }
