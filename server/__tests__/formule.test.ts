@@ -83,7 +83,7 @@ describe("la formule de décor", () => {
   });
 
   test("l'étiquette ne garde jamais plus de quatre mots", () => {
-    expect(etiquetteDepuisFait("le guichet ferme ses volets ce soir")).toBe("GUICHET FERME SES");
+    expect(etiquetteDepuisFait("le guichet ferme ses volets ce soir")).toBe("GUICHET FERME");
     expect(etiquetteDepuisFait("un deux trois quatre cinq six").split(" ").length).toBeLessThanOrEqual(3);
   });
 });

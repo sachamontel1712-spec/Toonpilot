@@ -12,6 +12,8 @@ import { decorPhrase, SET_IDS_SERVER } from "../decors";
 
 const style = getStyle("roblox");
 const ACTIONS = [...ACTION_IDS];
+const VERBES = ["pousse", "tire", "soulève", "cache", "lance", "attrape", "bloque", "fixe", "porte", "lâche", "reprend", "enroule", "pose", "serre", "suit", "évite", "garde", "rend"];
+const OBJETS = ["vélo", "roue", "caisse", "corde", "seau", "panier", "carton", "pneu", "chiffon", "bidon", "crochet", "maillet", "thermos", "carnet", "coussin", "tabouret", "bocal", "paquet"];
 
 /** Le plan que rendrait un petit modèle : 18 scènes, décors et verbes réels. */
 function planJson(n = 18): string {
@@ -20,6 +22,9 @@ function planJson(n = 18): string {
     lieu: SET_IDS_SERVER[i % SET_IDS_SERVER.length],
     heure: i < 10 ? "jour" : "nuit",
     action: ACTIONS[i % ACTIONS.length],
+    // Le plan écrit lui-même le geste et l'obstacle : aucun objet étranger.
+    fait: `Sami ${VERBES[i % VERBES.length]} le ${OBJETS[i % OBJETS.length]} ${i + 1}`,
+    obstacle: `Marcel regarde ${decorPhrase(SET_IDS_SERVER[i % SET_IDS_SERVER.length])} pendant ${i + 3} minutes`,
   }));
   return JSON.stringify({
     objectif: "rendre le vélo réparé à la petite voisine",
@@ -40,14 +45,12 @@ function planJson(n = 18): string {
 // refusé, et le héros (Sami) comme le revenant (Marcel) doivent être nommés.
 // Chaque scène a son verbe et son objet : aucun groupe de quatre mots ne
 // revient plus de deux fois, donc le contrôle des répétitions ne relance rien.
-const VERBES = ["pousse", "tire", "soulève", "cache", "lance", "attrape", "bloque", "fixe", "porte", "lâche", "reprend", "enroule", "pose", "serre", "suit", "évite", "garde", "rend"];
-const OBJETS = ["vélo", "roue", "caisse", "corde", "seau", "panier", "carton", "pneu", "chiffon", "bidon", "crochet", "maillet", "thermos", "carnet", "coussin", "tabouret", "bocal", "paquet"];
 const bonneScene = (i: number, n = 18) =>
   i === n - 1
     ? // La chute : 12 mots au plus, un mot du sujet, aucun nom nouveau.
-      JSON.stringify({ narration: "Sami rend le vélo au quartier, les morts restent dehors cette nuit.", text: "VÉLO RENDU" })
+      JSON.stringify({ narration: "Sami rend le vélo au quartier. Les morts restent chez eux.", text: "VÉLO RENDU" })
     : JSON.stringify({
-        narration: `Sami ${VERBES[i % VERBES.length]} le ${OBJETS[i % OBJETS.length]} ${i + 1} devant ${decorPhrase(SET_IDS_SERVER[i % SET_IDS_SERVER.length])}, auprès de Marcel.`,
+        narration: `Sami ${VERBES[i % VERBES.length]} le ${OBJETS[i % OBJETS.length]} ${i + 1}. Marcel regarde ${decorPhrase(SET_IDS_SERVER[i % SET_IDS_SERVER.length])} pendant ${i + 3} minutes.`,
         text: "VÉLO ROUGE",
       });
 
@@ -89,9 +92,9 @@ describe("petits appels", () => {
     });
     expect(c.plan).toBe(1);
     expect(script.scenes.length).toBe(18);
-    // 18 scènes ; en plus, au plus 6 appels de durée (3 scènes, 2 passages).
+    // 18 scènes ; en plus, au plus 6 appels de durée et 3 de relecture.
     expect(c.total).toBeGreaterThanOrEqual(1 + 18);
-    expect(c.total).toBeLessThanOrEqual(1 + 18 + 6);
+    expect(c.total).toBeLessThanOrEqual(1 + 18 + 6 + 3);
     expect((script as any).stats.calls).toBe(19);
     expect((script as any).stats.regenerated).toBe(0);
     expect(script.scenes.at(-1)?.fin).toBe(true);
@@ -112,7 +115,7 @@ describe("petits appels", () => {
     });
     expect(c.scenes[4]).toBe(2);
     expect(c.total).toBeGreaterThanOrEqual(1 + 18 + 1);
-    expect(c.total).toBeLessThanOrEqual(1 + 18 + 1 + 6);
+    expect(c.total).toBeLessThanOrEqual(1 + 18 + 1 + 6 + 3);
     expect((script as any).stats.regenerated).toBe(1);
     expect(script.scenes[4].fragile).toBeUndefined();
   });

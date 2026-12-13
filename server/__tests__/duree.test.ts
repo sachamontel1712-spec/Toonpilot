@@ -32,8 +32,8 @@ function planJson(n: number): string {
   });
 }
 
-const COURT = "Marc tire la corde devant Léo et le soleil monte enfin dans le ciel bleu du matin.";
-const LONG = "Marc tire la corde devant Léo, le soleil monte dans le ciel, et la place du marché se remplit de voisins qui comptent chaque seconde en riant.";
+const COURT = "Marc tire la corde devant Léo. Le soleil monte dans le ciel bleu.";
+const LONG = "Marc tire la corde devant Léo. Le soleil monte dans le ciel. La place se remplit de voisins qui comptent chaque seconde.";
 
 describe("le budget de mots", () => {
   test("une durée trop courte réécrit quelques scènes, sans refaire le film", async () => {

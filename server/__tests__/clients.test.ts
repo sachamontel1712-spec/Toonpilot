@@ -243,9 +243,11 @@ describe("photos", () => {
   const id = client.id;
   const image = new Uint8Array(2048).fill(7);
 
-  test("sans photo, la page dit que les photos arriveront", () => {
+  test("sans photo, la page ne montre ni section ni texte d'attente", () => {
+    // Le générateur ne livre jamais une section photos vide (choix de 70206ea).
     const html = siteDe(id)!;
-    expect(html).toContain("Vos photos arriveront ici");
+    expect(html).not.toContain('id="photos"');
+    expect(html).not.toContain("Vos photos arriveront ici");
     expect(html.includes("<img")).toBe(false);
   });
 
@@ -285,7 +287,7 @@ describe("photos", () => {
     const photos = lireClient(id)!.fiche.groupes.flatMap((g) => g.questions).find((q) => q.id === "photos")!;
     const src = (photos.valeur as any[])[0].src as string;
     supprimerPhoto(id, src);
-    expect(siteDe(id)!).toContain("Vos photos arriveront ici");
+    expect(siteDe(id)!).not.toContain('id="photos"');
   });
 
   test("une adresse de photo douteuse ne sort pas du dossier", () => {
