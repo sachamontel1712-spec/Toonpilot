@@ -50,6 +50,7 @@ function saisieDe(q) {
 function planifierSave(ctx, clientId, root, question, valeur, etatForce) {
   const cle = question.id;
   clearTimeout(enregistreurs.get(cle));
+  root.__attente = (root.__attente || 0) + 1;
   const t = setTimeout(async () => {
     const select = root.querySelector(`[data-etat="${question.id}"]`);
     let etat = etatForce || (select ? select.value : "a_demander");
@@ -71,6 +72,9 @@ function planifierSave(ctx, clientId, root, question, valeur, etatForce) {
     } catch (e) {
       if (pastille) pastille.textContent = "!";
       toast(e.message, "err");
+    } finally {
+      root.__attente = Math.max(0, (root.__attente || 0) - 1);
+      if (root.__apresSauvegarde) root.__apresSauvegarde();
     }
   }, 600);
   enregistreurs.set(cle, t);
@@ -481,6 +485,7 @@ function brancherReglages(root, id, reglages, catalogue) {
           return (
             `<li style="margin:3px 0"><b>${esc(x.id)}</b> ${esc(x.titre)} — <span class="${m[1]}">${m[0]}</span>` +
             (x.etat === "passee" ? "" : `<div class="muted">${esc(x.phrase)}</div>`) +
+            (x.etat === "sansObjet" && x.raison ? `<div class="muted"><i>Pourquoi : ${esc(x.raison)}</i></div>` : "") +
             (nom ? `<div>${nom}</div>` : "") +
             "</li>"
           );
@@ -488,7 +493,8 @@ function brancherReglages(root, id, reglages, catalogue) {
         .join("") +
       "</ol>";
   };
-  const verifier = async (montre = false) => {
+  const verifier = async (montre = false, garder = false) => {
+    const y = window.scrollY;
     etat.className = "small muted";
     etat.textContent = "Vérification…";
     try {
@@ -501,6 +507,8 @@ function brancherReglages(root, id, reglages, catalogue) {
         listeRegles.innerHTML = "";
         if (montre) montrerListe(r);
       }
+      /* Le résumé a changé de hauteur : la page ne doit pas glisser. */
+      if (garder && Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
     } catch (err) {
       etat.className = "small err";
       etat.textContent = err.message;
@@ -537,11 +545,36 @@ function brancherReglages(root, id, reglages, catalogue) {
           ? "#reg-" + a.dataset.vers
           : genre === "groupe"
             ? `[data-groupe="${a.dataset.vers}"]`
-            : `[data-input="${a.dataset.vers}"], [data-case="${a.dataset.vers}"], [data-etat="${a.dataset.vers}"], [data-liste="${a.dataset.vers}"]`;
-      const cible = root.querySelector(sel) || root.querySelector(`[data-input="${a.dataset.vers}"]`) || root.querySelector(`[data-etat="${a.dataset.vers}"]`) || root.querySelector(`[data-liste="${a.dataset.vers}"]`);
+            : `[data-groupe="${a.dataset.vers}"]`;
+      /* Dans un groupe, on vise la première question sans réponse : c'est
+         celle que Sacha doit poser au commerçant. */
+      const vide = (zone) => {
+        if (!zone) return null;
+        for (const q of zone.querySelectorAll("[data-q]")) {
+          const champ = q.querySelector("[data-input]");
+          const caseCoche = q.querySelector("[data-case]");
+          const listeQ = q.querySelector("[data-liste]");
+          if (champ && !champ.value.trim()) return champ;
+          if (caseCoche && !caseCoche.checked) return caseCoche;
+          if (listeQ) {
+            const rempli = [...listeQ.querySelectorAll("[data-champ]")].some((c) => String(c.value || "").trim() !== "");
+            if (!rempli) return listeQ.querySelector("[data-champ]") || listeQ;
+          }
+        }
+        return null;
+      };
+      /* Un sélecteur à virgules rend le premier élément de la page : le menu
+         d'état passe avant le champ. On cherche donc le champ d'abord. */
+      const champVise = (k) =>
+        root.querySelector(`[data-input="${k}"]`) ||
+        root.querySelector(`[data-case="${k}"]`) ||
+        root.querySelector(`[data-liste="${k}"]`) ||
+        root.querySelector(`[data-etat="${k}"]`);
+      let cible = genre === "champ" ? champVise(a.dataset.vers) : root.querySelector(sel);
+      if (genre === "groupe") cible = vide(cible) || cible;
       if (!cible) return;
       const boite = cible.closest(".card") || cible;
-      boite.scrollIntoView({ block: "center" });
+      cible.scrollIntoView({ block: "center" });
       const avant = boite.style.outline;
       boite.style.outline = "2px solid var(--accent)";
       boite.style.outlineOffset = "3px";
@@ -549,10 +582,32 @@ function brancherReglages(root, id, reglages, catalogue) {
         boite.style.outline = avant;
         boite.style.outlineOffset = "";
       }, 1400);
-      if (genre === "reglage") boite.scrollIntoView({ block: "center" });
-      cible.focus && cible.focus();
+      cible.focus({ preventScroll: true });
+      if (cible.setSelectionRange && typeof cible.value === "string") {
+        cible.setSelectionRange(cible.value.length, cible.value.length);
+      }
+      boite.scrollIntoView({ block: "center" });
     });
   root.querySelector("#reg-ouvrir").onclick = () => window.open("/sites/" + id, "_blank", "noopener");
+  /* Une réponse tapée change le résumé. On attend 400 ms de calme, puis on
+     recalcule. Le détail ouvert reste ouvert, et le défilement ne bouge pas. */
+  let minuteurResume = null;
+  const revalider = (e) => {
+    const t = e.target;
+    if (t && t.closest && t.closest("[data-reglages]")) return;
+    clearTimeout(minuteurResume);
+    minuteurResume = setTimeout(async () => {
+      /* Une réponse est encore en route : on attend qu'elle arrive. */
+      if (root.__attente > 0) return revalider({ target: root });
+      const ouvert = !!listeRegles.innerHTML;
+      await verifier(ouvert, true);
+      const b = root.querySelector("#reg-verif");
+      if (b) b.textContent = ouvert ? "Masquer le détail" : "Vérifier les 20 règles";
+    }, 400);
+  };
+  root.__apresSauvegarde = revalider;
+  root.addEventListener("input", revalider, true);
+  root.addEventListener("change", revalider, true);
   verifier(false);
   root.querySelector("#reg-fondSombre").onchange = enregistrer;
   root.querySelector("#reg-texteSombre").onchange = enregistrer;

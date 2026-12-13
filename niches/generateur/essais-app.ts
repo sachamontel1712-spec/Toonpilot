@@ -827,5 +827,72 @@ if (await Bun.file(chrome).exists()) {
   try { rmSync(dossierTel, { recursive: true, force: true }); } catch {}
 }
 
+/* raisons des sans-objet, focus et résumé */
+const sansObjet = (reglesRes.regles || []).filter((x: any) => x.etat === "sansObjet");
+ajouter("chaque règle sans objet donne une raison", sansObjet.length > 0 && sansObjet.every((x: any) => typeof x.raison === "string" && x.raison.length > 12), sansObjet.map((x: any) => x.id + ":" + (x.raison || "")).join(" | "));
+const raisons = new Set(sansObjet.map((x: any) => x.raison));
+const messages = new Set(sansObjet.map((x: any) => x.message));
+ajouter("les raisons diffèrent quand les règles diffèrent", raisons.size === messages.size, raisons.size + " raisons pour " + messages.size + " messages");
+
+if (await Bun.file(chrome).exists()) {
+  const portF = 9439;
+  const profilF = join(tmpdir(), "montaj-fiche-" + Date.now());
+  const procF = Bun.spawn([chrome, "--headless=new", "--disable-gpu", "--remote-debugging-port=" + portF, "--user-data-dir=" + profilF, "--window-size=1400,1000", base + "/#/clients?fiche=" + idNeuve]);
+  const dortF = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let pageF: any = null;
+  for (let i = 0; i < 60 && !pageF; i++) {
+    try {
+      const liste: any = await (await fetch("http://127.0.0.1:" + portF + "/json")).json();
+      pageF = liste.find((c: any) => c.type === "page" && String(c.url).indexOf(String(PORT)) >= 0);
+    } catch {}
+    await dortF(250);
+  }
+  if (pageF) {
+    const wsF = new WebSocket(pageF.webSocketDebuggerUrl);
+    await new Promise((r) => (wsF.onopen = r));
+    let nF = 0;
+    const ev = (expression: string) =>
+      new Promise<any>((res) => {
+        const k = ++nF;
+        const f = (e: any) => {
+          const x = JSON.parse(e.data);
+          if (x.id === k) {
+            wsF.removeEventListener("message", f);
+            res(x?.result?.result?.value);
+          }
+        };
+        wsF.addEventListener("message", f);
+        wsF.send(JSON.stringify({ id: k, method: "Runtime.evaluate", params: { expression, returnByValue: true, awaitPromise: true } }));
+      });
+    await dortF(3500);
+    await ev(`document.querySelector("#reg-verif").click()`);
+    await dortF(900);
+    ajouter("le détail s'ouvre depuis le bouton", (await ev(`document.querySelectorAll("#reg-regles li").length`)) === 20);
+
+    const ligneChamp = await ev(`(function(){var a=[...document.querySelectorAll("#reg-regles a[data-vers]")].find(x=>x.dataset.genre==="champ");if(!a)return "";a.click();var e=document.activeElement;return JSON.stringify({vers:a.dataset.vers,actif:e&&e.dataset?e.dataset.input:""})})()`);
+    const fc = JSON.parse(ligneChamp || "{}");
+    ajouter("le clic pose le curseur dans le champ demandé", !!fc.vers && fc.actif === fc.vers, ligneChamp);
+
+    const ligneGroupe = await ev(`(function(){var a=[...document.querySelectorAll("#reg-regles a[data-vers]")].find(x=>x.dataset.genre==="groupe");if(!a)return "";a.click();var e=document.activeElement;return JSON.stringify({groupe:a.dataset.vers,actif:e&&e.dataset?e.dataset.input:"",vide:e?String(e.value||"").trim()==="":false})})()`);
+    const fg = JSON.parse(ligneGroupe || "{}");
+    ajouter("une ligne de groupe vise la première question vide", !!fg.groupe && !!fg.actif && fg.vide, ligneGroupe);
+
+    await ev(`window.__pasRecharge = 1`);
+    const avantResume = await ev(`document.querySelector("#reg-etat").textContent`);
+    await ev(`(function(){var c=document.querySelector('[data-input="accroche"]');c.scrollIntoView({block:"center"});c.focus();c.value="Du pain cuit au four, tous les matins, depuis 1998.";c.dispatchEvent(new Event("input",{bubbles:true}));window.__y=Math.round(window.scrollY);return 1})()`);
+    await dortF(2200);
+    const apresResume = await ev(`document.querySelector("#reg-etat").textContent`);
+    const memes = await ev(`JSON.stringify({page:window.__pasRecharge===1,avant:window.__y,apres:Math.round(window.scrollY),liste:document.querySelectorAll("#reg-regles li").length})`);
+    const mm = JSON.parse(memes || "{}");
+    ajouter("le résumé change après une frappe, sans recharger", !!avantResume && avantResume !== apresResume && mm.page === true, avantResume + " → " + apresResume);
+    ajouter("le résumé ne bouge pas le défilement", Math.abs((mm.apres || 0) - (mm.avant || 0)) <= 2, memes);
+    ajouter("le détail reste ouvert après le rafraîchissement", mm.liste === 20, memes);
+    wsF.close();
+  }
+  procF.kill();
+  await dortF(400);
+  try { rmSync(profilF, { recursive: true, force: true }); } catch {}
+}
+
 console.log(`\n${controles} essais de l'app, ${echecs} en échec.`);
 finir(echecs ? 1 : 0);

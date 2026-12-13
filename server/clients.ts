@@ -518,7 +518,9 @@ export function verifierRegles(id: string): {
     etat: "passee" | "attente" | "aCorriger" | "sansObjet";
     message: string;
     cible: { genre: "champ" | "reglage" | "groupe"; id: string; nom: string } | null;
+    raison: string;
     cibles: { genre: "champ" | "reglage" | "groupe"; id: string; nom: string }[];
+    raison: string;
   }[];
   rates: { id: string; message: string }[];
 } {
@@ -563,6 +565,23 @@ export function verifierRegles(id: string): {
     if (m.reglage) out.push({ genre: "reglage", id: m.reglage === "Palette proposée" ? "palette" : "template", nom: m.reglage });
     return out;
   };
+  /* Pourquoi une règle ne s'applique pas : le fait de la fiche, sinon la
+     raison que le contrôleur a lui-même écrite. Jamais une phrase inventée. */
+  const nbPhotos = photosCompletes(client.fiche).length;
+  const raisons: Record<string, string> = {
+    A6: "Les délais ne se lisent pas dans la fiche : il faut mesurer sur un téléphone.",
+    C3: nbPhotos === 0 ? "Aucune photo dans la fiche." : nbPhotos === 1 ? "Une seule photo dans la fiche." : "Trop peu de photos complètes pour comparer.",
+    C4: "Le site n'a aucune apparition animée.",
+    B3: "Le site n'a pas de menu.",
+    B4: "Un seul bouton par écran dans ce site.",
+    B5: "Les horaires et les prix ne sont pas dans la fiche.",
+    B6: "Aucun bouton avec états dans ce site.",
+    C1: "Aucune palette déclarée dans la fiche.",
+    C2: "Aucune police déclarée dans la fiche.",
+    D2: "Pas de page de mentions dans ce site.",
+    D3: "Les couleurs ne sont pas dans des variables.",
+    D4: "Pas de données de commerce dans la page.",
+  };
   const detail = liste.map((x) => {
     const etat =
       x.statut === "reussi"
@@ -580,6 +599,7 @@ export function verifierRegles(id: string): {
       statut: x.statut,
       etat,
       message: x.message,
+      raison: etat === "sansObjet" ? raisons[x.id] || x.message : "",
       cible: etat === "passee" ? null : cibles(x.id)[0] || null,
       cibles: etat === "passee" ? [] : cibles(x.id),
     } as const;
