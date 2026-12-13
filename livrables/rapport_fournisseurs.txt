@@ -1,0 +1,86 @@
+[AGENT: HISTOIRES] PAS DE DÉPENDANCE À UN SEUL FOURNISSEUR
+Date : 13 décembre 2026 — base d276ec8
+
+1. SECOURS LOCAL DÉSACTIVÉ PAR DÉFAUT
+=====================================
+- Défaut du code : `llm.fallback = { enabled: false, url: "http://127.0.0.1:11434",
+  model: "qwen2.5:3b" }`. Le code reste, la case est décochée.
+- Base actuelle de ce PC : passée à `enabled: false` par réglage, vérifié dans
+  la réponse de /api/settings. Ollama n'est pas installé, rien n'est téléchargé.
+
+2. FOURNISSEUR GÉNÉRIQUE COMPATIBLE OPENAI
+==========================================
+- Réglage `llm.compat = { enabled, baseUrl, model, apiKey }`, défaut vide.
+- Appel POST `{baseUrl}/chat/completions`, en-tête `Authorization: Bearer …`,
+  corps {model, messages, temperature}, réponse `choices[0].message.content`.
+- Sans clé ou sans adresse : AUCUNE requête n'est faite (vérifié dans le code
+  par `compatReady()` et par un test).
+- La clé n'est ni journalisée, ni renvoyée : la version du service est
+  remplacée par `[masqué]` dans les messages d'erreur. Un test le vérifie.
+- Page des réglages : adresse, modèle, clé en champ mot de passe avec mention
+  « [masqué] » et « laisser vide pour garder la clé ». La clé n'est envoyée au
+  serveur que si Sacha tape quelque chose.
+
+3. IMPORT DE SCRIPT (sans appel au modèle)
+==========================================
+- Route : `POST /api/videos/import`, corps `{ text | script, styleId, title }`.
+  Accepte un objet, une chaîne JSON (même entourée de ```) ou un texte
+  structuré (blocs SCENE n avec lieu, heure, action, texte, temps, ton, fait,
+  cause).
+- Contrôles : six temps a→f, au moins une scène par temps, durée estimée
+  entre 86 et 94 s. Échec → 400 avec la liste `problems` en français.
+- Succès → même chemin que la création normale (buildVideo), `source: offline`.
+- Chemin des scènes importées : `web/js/views/create.js`, carte « Importer un
+  script déjà écrit » (fichier .json/.txt ou zone de collage).
+
+PREUVE, SCRIPT MARCEL, MESURÉE PAR HTTP :
+  POST /api/videos/import { text: scratch/script_marcel.json }
+  → 200, 18 scènes, temps « aabbbbbcccdddddeef », 447 mots, 89 s, 0 problème.
+  Vidéo créée : v_mxlph76lq01r.
+Puis le rendu complet, sans modèle texte : voix (18 fichiers), rendu CDP
+→ v_mxlph76lq01r.mp4, 89 951 403 octets, durée 88 873 ms (88,87 s).
+Chemin du MP4 : C:\Autotoons\data\media\v_mxlph76lq01r.mp4
+
+4. FILE D'ATTENTE AVEC REPRISE
+==============================
+- `server/queue.ts` : file persistée dans data/queue.json (hors dépôt), écriture
+  atomique, fichier absent toléré. Délais 5, 15 puis 45 minutes, 6 essais au
+  maximum, pas de doublon, un seul minuteur armé, pas de setInterval.
+- `POST /api/script` : sur erreur de fournisseur (code PROVIDER_DOWN), la
+  création est enregistrée en état `waiting` avec la raison lisible, puis
+  mise dans la file. Réponse 503 avec `waiting: { videoId, tries, nextAt }`.
+- Reprise (`retryWaiting`) : relance le MÊME sujet, remet la vidéo en `draft`
+  si un fournisseur répond, incrémente le compteur sinon. Un texte imposé
+  n'est jamais réécrit.
+- Tableau de bord : carte « Créations en attente » (sujet, raison, heure du
+  prochain essai, « essai n sur 6 »). Lecture de `state.queue` ajoutée à
+  /api/state. Non regardée dans un navigateur.
+
+LIMITE VUE EN TEST RÉEL, À ARBITRER :
+Le pipeline ne laisse presque jamais remonter PROVIDER_DOWN. Quand le modèle
+gratuit se tait, `generateScript` produit un script « hors-ligne » écrit par le
+moteur intégré et rend 200. Deux appels réels l'ont montré :
+  - provider « free » : 200 après 59 s ;
+  - provider volontairement inconnu, secours coupés : 200, script hors-ligne,
+    après 132 s.
+Donc la file est câblée et testée, mais en pratique elle ne se remplit que si
+le moteur hors-ligne échoue aussi. Si Claude veut l'état « en attente » dès que
+le modèle ne répond pas (au lieu du script hors-ligne), c'est un changement de
+comportement à décider : les deux ne peuvent pas se produire en même temps.
+
+5. TESTS ET BUILDS
+==================
+- `bun test server/__tests__` : 81 tests passent, 0 échec, 285 vérifications
+  (dont compat.test.ts, import.test.ts, file.test.ts nouveaux).
+- `bun build server/index.ts` : code 0. `bun build web/js/app.js` : code 0.
+- Serveur relancé sur 4399, /api/health OK, réglages relus.
+
+CE QUI N'EST PAS VÉRIFIÉ
+- Rendu visuel des nouveaux champs de réglages et de la carte d'import : pas
+  ouverts dans un navigateur.
+- Aucun appel réel à un service compatible OpenAI : aucune clé n'existe, donc
+  le chemin n'a été testé qu'avec une fonction d'appel injectée.
+- La relance automatique de la file après 5 minutes : testée avec une horloge
+  injectée, pas attendue en vrai.
+
+RIEN N'A ÉTÉ PUBLIÉ. Autopilote désactivé.

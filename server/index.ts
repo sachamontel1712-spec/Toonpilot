@@ -19,6 +19,8 @@ import {
 import { STYLES, getStyle } from "./styles";
 import { buildPrompt, generateScript, isQuotaError, suggestTopicGroups, suggestTopics } from "./llm";
 import { sceneForVideo } from "./scenePayload";
+import { checkImportedScript, parseImportedScript } from "./importScript";
+import { enqueue, nextDelay, queueState, startQueue } from "./queue";
 import { AGENTS } from "./agents";
 import { VOICES, elevenUsage, getVoice, synthesize } from "./tts";
 import { topicGroupsFor, topicsFor } from "./topicsEn";
@@ -130,7 +132,53 @@ function statePayload() {
     profiles,
     logs: db.logs.slice(0, 40),
     topicsUsed: db.topicsUsed.length,
+    // Les vidéos en attente de fournisseur : la carte du tableau de bord les
+    // montre avec leur raison et leur prochain essai.
+    queue: queueState(),
     port: PORT,
+  };
+}
+
+/**
+ * Fabrique une vidéo à partir d'un corps de requête. Extrait de POST /api/videos
+ * pour que l'import d'un script passe par EXACTEMENT le même chemin (mêmes
+ * champs, même héros, même marque « hors-ligne »). Ne pousse pas dans la base.
+ */
+function buildVideo(body: any): Video {
+  const style = getStyle(body.styleId || body.style || "roblox");
+  const now = new Date().toISOString();
+  return {
+    id: "v_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    title: String(body.title || body.topic || "Nouvelle vidéo").slice(0, 120),
+    hook: String(body.hook || ""),
+    caption: String(body.caption || ""),
+    hashtags: Array.isArray(body.hashtags) ? body.hashtags : [],
+    styleId: style.id,
+    voiceId: body.voiceId || style.voice,
+    // le sexe du héros suit TOUJOURS la voix choisie : un héros féminin avec
+    // une voix d'homme (ou l'inverse) casse l'histoire dès la première
+    // seconde. Avant, ce champ restait absent et valait « ? » dans les preuves.
+    heroSex: /femme/i.test(String(body.voiceId || style.voice)) ? "f" : "m",
+    // Les champs de structure (temps, ton, fait, cause) suivent la scène
+    // jusqu'à la vidéo : sans eux, le contrôle d'histoire ne pouvait plus
+    // vérifier les six temps, et le rapport par scène était vide.
+    scenes: (body.scenes || []).map((s: any) => sceneForVideo(s, style)) as any,
+    serie: body.serie
+      ? {
+          id: String(body.serie.id || "s_" + Date.now().toString(36)),
+          titre: String(body.serie.titre || body.title || "Série").slice(0, 90),
+          partie: Math.max(1, Number(body.serie.partie) || 1),
+          total: Math.max(1, Number(body.serie.total) || 3),
+        }
+      : undefined,
+    status: "draft",
+    // Un script écrit par les modèles intégrés ne doit jamais passer pour une
+    // vidéo de l'IA : la vidéo garde la marque « hors-ligne ».
+    source: body.source === "offline" || body.offline === true || body.scriptOffline === true ? "offline" : "ai",
+    createdAt: now,
+    updatedAt: now,
+    platforms: [],
+    scheduledAt: body.scheduledAt,
   };
 }
 
@@ -216,6 +264,26 @@ async function api(req: Request, url: URL): Promise<Response> {
       // « fournisseur injoignable » n'est pas une faute du client : c'est un
       // 503, comme le quota. Sinon l'app affichait « sujet refusé ».
       const down = isQuotaError(e) || e?.code === "PROVIDER_DOWN";
+      // Panne de fournisseur (aucun ne répond) : ce n'est pas un refus de
+      // sujet. On garde le sujet en attente et la file le relance seule avec
+      // un délai croissant, plutôt que de faire retaper Sacha à la main.
+      // Le quota, lui, n'est pas une panne : il n'entre pas dans la file.
+      if (e?.code === "PROVIDER_DOWN") {
+        const raison = String(e?.message || e).slice(0, 200);
+        const attente = buildVideo({ title: topic, topic, styleId: style.id, voiceId: body.voiceId, scenes: [] } as any);
+        attente.status = "waiting" as any;
+        attente.error = raison;
+        db.videos.unshift(attente);
+        save();
+        enqueue({ videoId: attente.id, topic, reason: raison });
+        return json(
+          {
+            error: raison,
+            waiting: { videoId: attente.id, tries: 0, nextAt: Date.now() + nextDelay(0) },
+          },
+          503,
+        );
+      }
       return fail(e?.message || "L'IA n'a pas répondu", down ? 503 : 400);
     }
   }
@@ -227,45 +295,47 @@ async function api(req: Request, url: URL): Promise<Response> {
 
   if (p === "/api/videos" && method === "POST") {
     const body: any = await req.json();
-    const style = getStyle(body.styleId || "roblox");
-    const now = new Date().toISOString();
-    const video: Video = {
-      id: "v_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      title: String(body.title || body.topic || "Nouvelle vidéo").slice(0, 120),
-      hook: String(body.hook || ""),
-      caption: String(body.caption || ""),
-      hashtags: Array.isArray(body.hashtags) ? body.hashtags : [],
-      styleId: style.id,
-      voiceId: body.voiceId || style.voice,
-      // le sexe du héros suit TOUJOURS la voix choisie : un héros féminin avec
-      // une voix d'homme (ou l'inverse) casse l'histoire dès la première
-      // seconde. Avant, ce champ restait absent et valait « ? » dans les preuves.
-      heroSex: /femme/i.test(String(body.voiceId || style.voice)) ? "f" : "m",
-      // Les champs de structure (temps, ton, fait, cause) suivent la scène
-      // jusqu'à la vidéo : sans eux, le contrôle d'histoire ne pouvait plus
-      // vérifier les six temps, et le rapport par scène était vide.
-      scenes: (body.scenes || []).map((s: any) => sceneForVideo(s, style)) as any,
-      serie: body.serie
-        ? {
-            id: String(body.serie.id || "s_" + Date.now().toString(36)),
-            titre: String(body.serie.titre || body.title || "Série").slice(0, 90),
-            partie: Math.max(1, Number(body.serie.partie) || 1),
-            total: Math.max(1, Number(body.serie.total) || 3),
-          }
-        : undefined,
-      status: "draft",
-      // Un script écrit par les modèles intégrés ne doit jamais passer pour une
-      // vidéo de l'IA : la vidéo garde la marque « hors-ligne ».
-      source: body.source === "offline" || body.offline === true || body.scriptOffline === true ? "offline" : "ai",
-      createdAt: now,
-      updatedAt: now,
-      platforms: [],
-      scheduledAt: body.scheduledAt,
-    };
+    const video = buildVideo(body);
     if (!video.scenes.length) return fail("Aucune scène");
     db.videos.unshift(video);
     save();
     return json({ video });
+  }
+
+  /**
+   * Import d'un script déjà écrit : aucun appel au modèle de texte.
+   * Le texte passe les mêmes contrôles que la génération (six temps, 86-94 s),
+   * puis la vidéo suit le chemin normal (voix, rendu). Un texte importé n'est
+   * jamais réécrit : si un contrôle échoue, on refuse au lieu de corriger.
+   */
+  if (p === "/api/videos/import" && method === "POST") {
+    const body: any = await req.json().catch(() => ({}));
+    const source = body.text ?? body.script ?? body.json ?? body.contenu;
+    if (source === undefined || source === null || source === "") {
+      return fail("Aucun script reçu : envoie le texte dans « text » ou l'objet dans « script ».");
+    }
+    const script = parseImportedScript(source);
+    const checks = checkImportedScript(script);
+    const reponseChecks = { temps: checks.temps, durationS: checks.durationS, scenes: script.scenes.length, words: checks.words };
+    if (!checks.ok) {
+      return json({ error: "Script refusé : les contrôles ne passent pas.", problems: checks.problems, checks: reponseChecks }, 400);
+    }
+    const video = buildVideo({
+      ...script,
+      title: body.title || script.title || "Script importé",
+      styleId: body.styleId || body.style || script.styleId || "roblox",
+      voiceId: body.voiceId || script.voiceId,
+      // Un script écrit à la main n'est jamais une vidéo de l'IA.
+      scriptOffline: true,
+    });
+    // Le plan importé (objectif, objet clé, six temps) suit la vidéo : il est
+    // relu au rendu et dans le rapport, même sans le modèle de texte.
+    (video as any).plan = script.plan;
+    (video as any).importe = true;
+    db.videos.unshift(video);
+    save();
+    log("info", `Script importé : « ${video.title} », ${video.scenes.length} scènes, ${checks.durationS} s estimées (temps ${checks.temps}).`);
+    return json({ ok: true, video, checks: reponseChecks, problems: [] });
   }
 
   const vMatch = p.match(/^\/api\/videos\/([\w-]+)(?:\/(voice|file|thumb|publish|render|duplicate|reset))?$/);
@@ -664,4 +734,44 @@ Bun.serve({
 });
 
 startScheduler();
+
+/**
+ * Reprise d'une création mise en attente faute de fournisseur.
+ * La file rappelle cette fonction avec un délai croissant (5, 15, 45 min…),
+ * six fois au maximum. Le sujet est réessayé tel quel : aucun texte n'existe
+ * encore, donc rien d'imposé n'est réécrit.
+ */
+async function retryWaiting(item: { videoId: string; reason?: string }): Promise<boolean> {
+  const db = getDB();
+  const video = db.videos.find((v) => v.id === item.videoId);
+  if (!video) return true; // la vidéo a été supprimée : l'entrée n'a plus d'objet
+  if (video.status !== "waiting") return true; // déjà reprise ou rendue à la main
+  try {
+    const script = await generateScript({
+      topic: video.title,
+      style: getStyle(video.styleId),
+      lang: db.settings.lang,
+      llm: db.settings.llm,
+      targetSeconds: 90,
+      sceneCount: video.scenes?.length || undefined,
+    });
+    video.scenes = (script.scenes || []).map((s: any) => sceneForVideo(s, getStyle(video.styleId))) as any;
+    video.hook = script.hook || video.hook;
+    video.caption = script.caption || video.caption;
+    video.hashtags = script.hashtags?.length ? script.hashtags : video.hashtags;
+    video.status = "draft";
+    video.error = undefined;
+    video.updatedAt = new Date().toISOString();
+    save();
+    log("info", `File : « ${video.title} » reprise, ${video.scenes.length} scènes.`);
+    return true;
+  } catch (e: any) {
+    video.error = String(e?.message || e).slice(0, 200);
+    video.updatedAt = new Date().toISOString();
+    save();
+    return false;
+  }
+}
+
+startQueue(retryWaiting);
 console.log(`\n  Autotoons — http://${HOST}:${PORT}\n`);

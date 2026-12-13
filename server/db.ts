@@ -102,6 +102,11 @@ export type Settings = {
     ollamaUrl: string;
     /** Secours local (Ollama) : sans compte, sans clé, sans réseau. */
     fallback: { enabled: boolean; url: string; model: string };
+    /**
+     * Service compatible OpenAI, au choix de Sacha. Sans clé, il n'est jamais
+     * appelé. La clé reste dans data\ et n'est jamais journalisée.
+     */
+    compat: { enabled: boolean; baseUrl: string; model: string; apiKey: string };
   };
   voice: {
     provider: string;
@@ -192,8 +197,11 @@ export const DEFAULT_SETTINGS: Settings = {
     apiKey: "",
     model: "",
     ollamaUrl: "http://127.0.0.1:11434",
-    // Modèle local léger et courant : 3 B, tient dans 4 Go de RAM.
-    fallback: { enabled: true, url: "http://127.0.0.1:11434", model: "qwen2.5:3b" },
+    // Modèle local désactivé par défaut : le PC de Sacha ne le supporte pas.
+    // Le code reste là ; la case est décochée dans les réglages.
+    fallback: { enabled: false, url: "http://127.0.0.1:11434", model: "qwen2.5:3b" },
+    // Service compatible OpenAI : vide au départ, à remplir par Sacha.
+    compat: { enabled: false, baseUrl: "", model: "", apiKey: "" },
   },
   voice: {
     provider: "eleven",
@@ -248,22 +256,31 @@ function deepMerge<T>(base: T, patch: any): T {
 }
 
 /**
- * Complète les réglages du modèle : une base écrite avant le secours local
- * n'a pas le champ `fallback`. On le pose au chargement, sans toucher au
- * reste et sans jamais écrire de clé.
+ * Complète les réglages du modèle : une base écrite avant le secours local n'a
+ * pas le champ `fallback`, et une base écrite avant le service compatible n'a
+ * pas le champ `compat`. On les pose au chargement, sans toucher au reste et
+ * sans jamais écrire de clé ailleurs que dans data\.
  */
 export function withFallbackConfig<T extends { llm?: any }>(settings: T): T {
   const llm: any = (settings as any)?.llm || {};
   const fb: any = llm.fallback || {};
+  const cp: any = llm.compat || {};
   return {
     ...(settings as any),
     llm: {
       ...llm,
       fallback: {
-        // actif par défaut : un secours coupé ne sert à rien le jour de la panne
-        enabled: fb.enabled !== false,
+        // Désactivé par défaut : le secours local n'est pas installé sur ce PC.
+        // Un secours déjà activé par l'utilisateur reste activé.
+        enabled: fb.enabled === true,
         url: String(fb.url || "http://127.0.0.1:11434"),
         model: String(fb.model || "qwen2.5:3b"),
+      },
+      compat: {
+        enabled: cp.enabled === true,
+        baseUrl: String(cp.baseUrl || ""),
+        model: String(cp.model || ""),
+        apiKey: String(cp.apiKey || ""),
       },
     },
   } as T;

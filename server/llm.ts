@@ -980,9 +980,11 @@ export async function callOllama(prompt: string, baseUrl: string, model: string,
 }
 
 /**
- * Réglages du modèle de texte. `fallback` est le secours LOCAL (Ollama) :
- * il ne demande ni compte, ni clé, ni réseau. Il n'est jamais affiché avec un
- * secret, puisqu'il n'en a pas.
+ * Réglages du modèle de texte.
+ * - `fallback` est le secours LOCAL (Ollama) : il ne demande ni compte, ni clé.
+ * - `compat` est un service compatible OpenAI (adresse, modèle, clé) que Sacha
+ *   remplit s'il crée un compte gratuit où il veut. Sans clé, il n'est jamais
+ *   appelé : aucune requête ne part.
  */
 type LlmSettings = {
   provider: string;
@@ -990,15 +992,17 @@ type LlmSettings = {
   model: string;
   ollamaUrl: string;
   fallback?: { enabled?: boolean; url?: string; model?: string };
+  compat?: { enabled?: boolean; baseUrl?: string; model?: string; apiKey?: string };
 };
 
-/** Délais : le principal d'abord et court, le secours ensuite et plus long. */
+/** Délais : le principal d'abord et court, les secours ensuite. */
 export const PRIMARY_TIMEOUT_MS = 60_000;
+export const COMPAT_TIMEOUT_MS = 60_000;
 export const FALLBACK_TIMEOUT_MS = 120_000;
 
 /** Un essai transmis à la fonction d'appel : le test peut l'inspecter. */
 export type ProviderAttempt = {
-  role: "primary" | "fallback";
+  role: "primary" | "compat" | "fallback";
   provider: string;
   prompt: string;
   timeoutMs: number;
@@ -1022,6 +1026,44 @@ export function noProvider(causes: any[] = []): Error {
   return err;
 }
 
+/**
+ * Appel d'un service compatible OpenAI (`POST {baseUrl}/chat/completions`).
+ * La clé ne sort jamais d'ici : elle n'est ni journalisée, ni recopiée dans un
+ * message d'erreur (masquée `[masqué]` si le service la cite en écho).
+ */
+export async function callCompatOpenAi(
+  prompt: string,
+  baseUrl: string,
+  model: string,
+  apiKey: string,
+  timeoutMs = COMPAT_TIMEOUT_MS,
+): Promise<string> {
+  const url = `${String(baseUrl || "").replace(/\/$/, "")}/chat/completions`;
+  const key = String(apiKey || "").trim();
+  if (!key) throw new Error("Fournisseur compatible : pas de clé, aucun appel");
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      model: model || "gpt-4o-mini",
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.95,
+    }),
+    signal: AbortSignal.timeout(Math.min(COMPAT_TIMEOUT_MS, timeoutMs)),
+  });
+  if (!res.ok) {
+    const body = String(await res.text()).slice(0, 160).split(key).join("[masqué]");
+    throw new Error(`Fournisseur compatible ${res.status} ${body.split(key).join("[masqué]")}`);
+  }
+  const json: any = await res.json();
+  return json?.choices?.[0]?.message?.content || "";
+}
+
+/** Un service compatible est-il prêt ? Activé, adresse et clé présentes. */
+export function compatReady(compat: any): boolean {
+  return compat?.enabled === true && !!String(compat?.baseUrl || "").trim() && !!String(compat?.apiKey || "").trim();
+}
+
 /** Course entre un appel et son délai : le délai gagne, l'appel est abandonné. */
 function raceTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
@@ -1038,20 +1080,22 @@ function raceTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
 }
 
 /**
- * Ordre d'essai, une seule passe : principal (60 s), puis secours local
- * (120 s), puis « aucun fournisseur disponible ». Aucune boucle, aucune
- * reprise silencieuse : un texte imposé n'est jamais réécrit.
+ * Ordre d'essai, une seule passe : principal (60 s), puis service compatible
+ * OpenAI (60 s, seulement s'il est prêt), puis secours local (120 s), puis
+ * « aucun fournisseur disponible ». Aucune boucle, aucune reprise silencieuse :
+ * un texte imposé n'est jamais réécrit.
  * `call` est injecté pour que les tests vérifient l'ordre et les délais.
  */
 export async function callWithFallback(
   prompt: string,
   llm: LlmSettings,
   call: (a: ProviderAttempt) => Promise<string>,
-  /** Délais, injectables pour les tests (par défaut 60 s puis 120 s). */
-  timeouts: { primary?: number; fallback?: number } = {},
+  /** Délais, injectables pour les tests (60 s, 60 s, 120 s par défaut). */
+  timeouts: { primary?: number; compat?: number; fallback?: number } = {},
 ): Promise<{ text: string; provider: string }> {
   const primary = llm?.provider || "free";
   const primaryMs = timeouts.primary ?? PRIMARY_TIMEOUT_MS;
+  const compatMs = timeouts.compat ?? COMPAT_TIMEOUT_MS;
   const fallbackMs = timeouts.fallback ?? FALLBACK_TIMEOUT_MS;
   const failures: any[] = [];
   try {
@@ -1061,6 +1105,17 @@ export async function callWithFallback(
     failures.push(new Error("réponse vide du fournisseur principal"));
   } catch (e) {
     failures.push(e);
+  }
+  // Service compatible OpenAI : jamais appelé sans clé ni adresse.
+  if (compatReady(llm?.compat)) {
+    try {
+      const attempt: ProviderAttempt = { role: "compat", provider: "compat", prompt, timeoutMs: compatMs };
+      const text = await raceTimeout(call(attempt), compatMs, "Fournisseur compatible");
+      if (String(text || "").trim()) return { text, provider: "compat" };
+      failures.push(new Error("réponse vide du fournisseur compatible"));
+    } catch (e) {
+      failures.push(e);
+    }
   }
   const fb = llm?.fallback;
   const url = String(fb?.url || "").trim();
@@ -1320,11 +1375,17 @@ export function providerDown(cause?: any): Error {
  */
 async function callLlm(attempt: ProviderAttempt, llm: LlmSettings): Promise<string> {
   const { prompt, timeoutMs } = attempt;
+  if (attempt.role === "compat") {
+    const c = llm.compat || {};
+    return callCompatOpenAi(prompt, String(c.baseUrl || ""), String(c.model || ""), String(c.apiKey || ""), timeoutMs);
+  }
   if (attempt.role === "fallback") {
     const fb = llm.fallback || {};
     return callOllama(prompt, String(fb.url || llm.ollamaUrl || "http://127.0.0.1:11434"), String(fb.model || llm.model || ""), timeoutMs);
   }
   switch (llm.provider) {
+    case "compat":
+      return callCompatOpenAi(prompt, String(llm.compat?.baseUrl || ""), String(llm.compat?.model || llm.model || ""), String(llm.compat?.apiKey || ""), timeoutMs);
     case "gemini":
       return callGemini(prompt, llm.apiKey, llm.model, timeoutMs);
     case "groq":

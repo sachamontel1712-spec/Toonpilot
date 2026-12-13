@@ -24,6 +24,31 @@ export default {
       ["Ta 1re vidéo", "Sujet, script, voix, montage", s.videos.length > 0, "create"],
       ["Posts automatiques", "Un réseau connecté ou l'autopilote armé", !!(s.accounts.youtube.connected || s.accounts.tiktok.connected || s.settings.autopilot.enabled), "autopilot"],
     ];
+    // File d'attente : les créations qu'aucun fournisseur n'a pu écrire.
+    // On lit state.queue ; si le serveur ne l'envoie pas, la carte disparaît
+    // au lieu de casser la page.
+    const queue = s.queue && typeof s.queue.pending === "number" ? s.queue : null;
+    const queueItems = Array.isArray(queue?.items) ? queue.items : [];
+    const heureCourte = (ts) =>
+      new Date(Number(ts) || 0).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    const queueCard = !queue
+      ? ""
+      : `<div class="card" style="margin-top:14px">
+          <div class="card-head">
+            <div><div class="card-title">Créations en attente</div>
+            <div class="card-sub">Le script n'a pas pu s'écrire : la création attend son tour et repart seule.</div></div>
+            <span class="badge ${queue.pending ? "queue" : "ready"}">${queue.pending ? queue.pending + " en attente" : "à jour"}</span>
+          </div>
+          ${queue.pending
+            ? queueItems.map((it) => `
+              <div style="margin-bottom:12px">
+                <div style="font-weight:650;font-size:13px">${esc(it.topic || it.videoId)}</div>
+                <div class="small muted" style="margin-top:3px">${esc(it.reason || "aucun fournisseur disponible")}</div>
+                <div class="small dim" style="margin-top:3px">Prochain essai à ${esc(heureCourte(it.nextAt))} · essai ${Number(it.tries || 0) + 1} sur 6</div>
+              </div>`).join("")
+            : `<div class="muted small">Aucune création en attente.</div>`}
+        </div>`;
+
     const ready = steps.filter((st) => st[2]).length;
     const nextStep = steps.find((st) => !st[2]);
 
@@ -85,6 +110,8 @@ export default {
         <div class="kpi"><div class="kpi-label">Prêtes à poster</div><div class="kpi-value">${s.counts.ready}</div><div class="kpi-note">rendues, en attente</div></div>
         <div class="kpi"><div class="kpi-label">Autopilote</div><div class="kpi-value">${s.settings.autopilot.enabled ? "armé" : "pause"}</div><div class="kpi-note">${(s.settings.autopilot.hours || []).length} créneau(x) par jour</div></div>
       </div>
+
+      ${queueCard}
 
       <div class="grid c2" style="margin-top:14px">
         <div class="card">

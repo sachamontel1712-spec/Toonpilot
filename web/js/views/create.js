@@ -162,7 +162,31 @@ function panelTopic(st) {
       </div>
       <div class="small dim" id="gen-hint" style="margin-top:10px">IA : ${esc(ctxRef.state.profiles[ctxRef.state.settings.llm.provider] || ctxRef.state.settings.llm.provider)}</div>
     </div>
-    ${panelSerie()}`;
+    ${panelSerie()}
+    ${panelImport()}`;
+}
+
+/**
+ * Import : un script déjà écrit (JSON ou texte structuré) passe les contrôles
+ * du serveur (six temps, durée 86-94 s) puis la voix et le rendu, sans jamais
+ * appeler le modèle texte. Utile quand tous les fournisseurs se taisent.
+ */
+function panelImport() {
+  return `
+    <div class="card">
+      <div class="card-head"><div><div class="card-title">Importer un script déjà écrit</div>
+      <div class="card-sub">JSON ou texte structuré : objectif, plan en six temps, scènes avec lieu, heure, action et texte. Aucun appel à l'IA.</div></div></div>
+      <div class="field"><label class="label">Fichier (.json, .txt)</label>
+        <input class="input" type="file" id="imp-file" accept=".json,.txt" /></div>
+      <div class="field" style="margin-top:10px"><label class="label">ou colle le script ici</label>
+        <textarea class="textarea" id="imp-text" rows="6" placeholder='{ "objectif": "…", "temps": [ { "id": "a", "resume": "…" } … ], "scenes": [ { "temps": "a", "lieu": "street", "heure": "jour", "action": "frapper", "narration": "…", "text": "…" } ] }'></textarea></div>
+      <div class="row" style="margin-top:10px;gap:10px">
+        <button class="btn btn-primary" id="imp-go">Importer</button>
+        <span class="small dim" id="imp-status"></span>
+      </div>
+      <div class="hint" style="margin-top:8px">Le serveur vérifie les six temps (a → f) et une durée de 86 à 94 s. Si un point manque, il le dit ligne par ligne et n'importe rien.</div>
+      <div id="imp-result" style="margin-top:10px"></div>
+    </div>`;
 }
 
 /** Série : la même histoire découpée en parties 1, 2, 3… */
@@ -589,6 +613,65 @@ function bind(root, st, s) {
       const gen = root.querySelector("#gen-script");
       if (gen) gen.click();
     };
+  // Import : on lit le fichier choisi, sinon la zone de texte collée. Le POST
+  // est fait avec fetch pour pouvoir lire `problems` (la liste des défauts),
+  // que le helper api() ne remonte pas.
+  const impGo = root.querySelector("#imp-go");
+  if (impGo)
+    impGo.onclick = async () => {
+      const fileEl = root.querySelector("#imp-file");
+      const textEl = root.querySelector("#imp-text");
+      const status = root.querySelector("#imp-status");
+      const box = root.querySelector("#imp-result");
+      let text = (textEl?.value || "").trim();
+      const file = fileEl?.files?.[0];
+      if (file) {
+        try {
+          text = (await file.text()).trim();
+        } catch (e) {
+          toast("Lecture du fichier impossible : " + e.message, "err");
+          return;
+        }
+      }
+      if (!text) return toast("Choisis un fichier ou colle un script.", "err");
+      impGo.disabled = true;
+      if (status) status.textContent = "Import en cours…";
+      if (box) box.innerHTML = "";
+      try {
+        const res = await fetch("/api/videos/import", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, style: draft.styleId }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const problems = Array.isArray(data.problems) ? data.problems : [];
+          if (status) status.textContent = "";
+          if (box)
+            box.innerHTML = `<div class="small bad" style="font-weight:700">${esc(data.error || "Import refusé (" + res.status + ")")}</div>
+              ${problems.length ? `<ul class="small" style="margin:8px 0 0 18px;line-height:1.7">${problems.map((p) => `<li>${esc(String(p))}</li>`).join("")}</ul>` : ""}`;
+          return;
+        }
+        const c = data.checks || {};
+        if (status) status.textContent = "";
+        if (box)
+          box.innerHTML = `<div class="small good" style="font-weight:700">Script importé : ${esc(String(c.scenes ?? "?"))} scènes, temps ${esc(String(c.temps ?? "?"))}, durée ≈ ${esc(String(c.durationS ?? "?"))} s.</div>
+            <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+              <a class="btn btn-sm btn-primary" href="#/library">Ouvrir la bibliothèque</a>
+              <span class="small dim">La voix et le rendu s'enclenchent depuis la bibliothèque, sans IA.</span>
+            </div>`;
+        toast("Script importé : " + (c.scenes ?? "?") + " scènes.", "ok");
+        if (textEl) textEl.value = "";
+        if (fileEl) fileEl.value = "";
+        await ctxRef.refresh();
+      } catch (e) {
+        toast("Import : " + e.message, "err");
+        if (status) status.textContent = "";
+      } finally {
+        impGo.disabled = false;
+      }
+    };
+
   const restart = root.querySelector("#restart");
   const testAll = root.querySelector("#test-all");
   if (testAll)

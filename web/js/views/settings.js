@@ -10,6 +10,10 @@ export default {
     // Secours local : une base ancienne n'a pas encore ces champs, on part des
     // valeurs par défaut du serveur pour ne rien casser.
     const fb = st.llm.fallback || { enabled: false, url: "http://127.0.0.1:11434", model: "qwen2.5:3b" };
+    // Fournisseur compatible OpenAI : la clé ne sort jamais du serveur en clair.
+    // On lit seulement si une clé existe (« [masqué] ») et l'input reste vide.
+    const compat = st.llm.compat || { baseUrl: "", model: "", hasKey: false, apiKey: "" };
+    const compatHasKey = compat.hasKey === true || !!compat.apiKey;
 
     root.innerHTML = `
       <div class="page-head">
@@ -59,9 +63,23 @@ export default {
                  <input class="input" id="model" value="${esc(st.llm.model)}" placeholder="ex : gemini-2.0-flash / llama-3.3-70b-versatile" /></div>`
               : ""}
             <div class="field" style="margin-top:16px">
+              <div class="card-title" style="font-size:13px">Fournisseur compatible OpenAI (facultatif)</div>
+              <div class="hint" style="margin:6px 0 10px">
+                Facultatif. Utilisé seulement si la clé et l'adresse sont remplies, après le fournisseur principal.
+              </div>
+              <label class="label">Adresse (ex. https://…/v1)</label>
+              <input class="input" id="compat-url" value="${esc(compat.baseUrl || "")}" placeholder="https://api.exemple.com/v1" />
+            </div>
+            <div class="field" style="margin-top:10px"><label class="label">Modèle</label>
+              <input class="input" id="compat-model" value="${esc(compat.model || "")}" placeholder="ex : llama-3.1-8b-instant" /></div>
+            <div class="field" style="margin-top:10px"><label class="label">Clé API ${compatHasKey ? '<span class="mono dim">[masqué]</span>' : ""}</label>
+              <input class="input" id="compat-key" type="password" value=""
+                placeholder="${compatHasKey ? "laisser vide pour garder la clé" : "clé…"}" autocomplete="off" />
+              <div class="hint">La clé reste sur ce PC, dans <span class="mono">data/</span>. Elle n'est jamais affichée ni envoyée ailleurs qu'à ce service.</div></div>
+            <div class="field" style="margin-top:16px">
               <label class="label" style="display:flex;align-items:center;gap:8px;cursor:pointer">
                 <input type="checkbox" id="fb-enabled" ${fb.enabled ? "checked" : ""} />
-                Fournisseur de secours local (Ollama)
+                Fournisseur de secours local (Ollama) (désactivé par défaut)
               </label>
               <div class="hint" style="margin-top:8px">
                 Utilisé seulement si le fournisseur principal ne répond pas en 60 s.
@@ -263,6 +281,16 @@ export default {
             url: (root.querySelector("#fb-url")?.value || "").trim() || fb.url,
             model: (root.querySelector("#fb-model")?.value || "").trim() || fb.model,
           },
+          // La clé n'est envoyée que si Sacha en tape une : vider le champ
+          // ne doit pas effacer une clé déjà enregistrée.
+          ...(() => {
+            const typed = (root.querySelector("#compat-key")?.value || "").trim();
+            const next = {
+              baseUrl: (root.querySelector("#compat-url")?.value || "").trim(),
+              model: (root.querySelector("#compat-model")?.value || "").trim(),
+            };
+            return typed ? { compat: { ...next, apiKey: typed } } : { compat: next };
+          })(),
         },
       }, false);
       ctx.go("settings");

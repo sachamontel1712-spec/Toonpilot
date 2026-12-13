@@ -115,7 +115,9 @@ describe("ordre d'essai des fournisseurs", () => {
 describe("réglages du secours local", () => {
   it("ajoute le secours à une base écrite avant lui", () => {
     const vieux = withFallbackConfig({ llm: { provider: "free", apiKey: "", model: "", ollamaUrl: "http://127.0.0.1:11434" } } as any);
-    expect(vieux.llm.fallback.enabled).toBe(true);
+    // Désactivé par défaut : le PC de Sacha ne supporte pas le modèle local.
+    expect(vieux.llm.fallback.enabled).toBe(false);
+    expect(vieux.llm.compat.apiKey).toBe("");
     expect(vieux.llm.fallback.url).toBe("http://127.0.0.1:11434");
     expect(vieux.llm.fallback.model).toBe("qwen2.5:3b");
     expect(vieux.llm.provider).toBe("free");
@@ -129,7 +131,7 @@ describe("réglages du secours local", () => {
 
   it("remplit un secours à moitié écrit", () => {
     const partiel = withFallbackConfig({ llm: { fallback: { url: "http://127.0.0.1:11435" } } } as any);
-    expect(partiel.llm.fallback.enabled).toBe(true);
+    expect(partiel.llm.fallback.enabled).toBe(false);
     expect(partiel.llm.fallback.model).toBe("qwen2.5:3b");
   });
 });
