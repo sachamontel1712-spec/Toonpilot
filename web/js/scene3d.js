@@ -6516,6 +6516,9 @@ export function createStage3D(W, H, style, video, timeline) {
           if (o.name === "bras") bras = Math.max(bras, Math.abs(o.rotation.x) + Math.abs(o.rotation.z));
         });
         persos.push({
+          // Trace : quel maillage est mesuré et avec quel matériau.
+          maille: root.name,
+          matId: mat ? String(mat.uuid).slice(0, 8) : "aucun",
           bras: +((bras * 180) / Math.PI).toFixed(1),
           nom,
           role,
