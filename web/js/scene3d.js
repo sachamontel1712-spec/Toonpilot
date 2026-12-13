@@ -903,11 +903,14 @@ function applyAction(c, act, t, q = 0) {
     // Pousser : le buste part en avant, les bras sont tendus devant, les
     // jambes avancent lentement. Le vélo avance avec lui (voir le bloc
     // accessoire : la position du vélo suit le héros image par image).
+    // L'amplitude monte du début au milieu de la scène : immobile au départ,
+    // le geste se lit en écart d'angle (>= 30°), au lieu d'une pose figée.
+    const g = 0.08 + 0.92 * Math.min(1, Math.max(0, q) * 1.9);
     const st = Math.sin(t * 3.4);
-    c.body.rotation.x = 0.24;
+    c.body.rotation.x = 0.24 * g;
     c.head.rotation.x = -0.06;
-    c.armL.rotation.x = -1.32;
-    c.armR.rotation.x = -1.3;
+    c.armL.rotation.x = -1.32 * g;
+    c.armR.rotation.x = -1.3 * g;
     c.armL.rotation.z = 0.1;
     c.armR.rotation.z = -0.1;
     c.legL.rotation.x = st * 0.34;
@@ -918,8 +921,10 @@ function applyAction(c, act, t, q = 0) {
     // l'avant, puis le personnage recule d'un pas. Cycle de 1,2 s. Le geste
     // était trop court pour se lire à une image par seconde : l'amplitude
     // passe de 1,3 à 2,1 rad et le buste accompagne le coup.
-    const kp = (t % 1.2) / 1.2;
-    const punch = kp < 0.45 ? lerp(-2.9, -0.7, kp / 0.45) : lerp(-0.7, -2.9, (kp - 0.45) / 0.55);
+    // Le poing part bas et monte franchement au milieu de la scène : l'écart
+    // d'angle ne dépend plus de l'instant où on regarde.
+    const kp = Math.min(1, Math.max(0, q));
+    const punch = lerp(-0.55, -2.6, Math.min(1, kp * 1.8)) + Math.sin(t * 6.4) * 0.12;
     c.armR.rotation.x = punch;
     c.armR.rotation.z = -0.3;
     c.armL.rotation.x = -0.35;
@@ -976,8 +981,10 @@ function applyAction(c, act, t, q = 0) {
     c.root.position.z = baseZ + (kq > 0.62 ? -((kq - 0.62) / 0.38) * 0.26 : 0);
   } else if (act === "donner") {
     // Donner : un bras tendu à hauteur de poitrine, main ouverte, petit pas.
-    c.armR.rotation.x = -1.05 + Math.sin(t * 1.6) * 0.05;
-    c.armR.rotation.z = -0.16;
+    // Tendre : le bras part près du corps et se tend vers l'autre.
+    const gd = 0.06 + 0.94 * Math.min(1, Math.max(0, q) * 1.9);
+    c.armR.rotation.x = (-1.05 + Math.sin(t * 1.6) * 0.05) * gd;
+    c.armR.rotation.z = -0.16 * gd;
     c.armL.rotation.x = -0.18;
     c.body.rotation.x = 0.04;
     c.head.rotation.x = 0.02;
@@ -986,8 +993,10 @@ function applyAction(c, act, t, q = 0) {
   } else if (act === "appeler") {
     // Appeler : main contre l'oreille, coude HAUT (le bras plié se lit de
     // loin), tête inclinée sur le côté qui tient le téléphone.
-    c.armR.rotation.x = -2.45 + Math.sin(t * 2.2) * 0.04;
-    c.armR.rotation.z = 0.6;
+    // Appeler : le bras monte vers l'oreille au fil de la scène.
+    const ga = 0.22 + 0.78 * Math.min(1, Math.max(0, q) * 1.7);
+    c.armR.rotation.x = (-2.45 + Math.sin(t * 2.2) * 0.04) * ga;
+    c.armR.rotation.z = 0.6 * ga;
     c.armL.rotation.x = -0.22;
     c.armL.rotation.z = 0.14;
     c.head.rotation.z = 0.16;
@@ -1004,8 +1013,10 @@ function applyAction(c, act, t, q = 0) {
     c.body.rotation.x = 0.03;
   } else if (act === "montrer") {
     // Montrer : un bras tendu sur le côté, l'index vers l'objet.
-    c.armR.rotation.z = -1.35;
-    c.armR.rotation.x = -0.2 + Math.sin(t * 1.6) * 0.04;
+    // Montrer : le bras se lève sur le côté, de zéro jusqu'au pointage.
+    const gm = 0.06 + 0.94 * Math.min(1, Math.max(0, q) * 1.9);
+    c.armR.rotation.z = -1.35 * gm;
+    c.armR.rotation.x = (-0.2 + Math.sin(t * 1.6) * 0.04) * gm;
     c.armL.rotation.x = -0.14;
     c.head.rotation.y += 0.12;
     c.body.rotation.y += 0.1;
@@ -5379,6 +5390,9 @@ export function createStage3D(W, H, style, video, timeline) {
       ? [sceneCast.heros, sceneCast.secondaire, sceneCast.central].filter(Boolean).length
       : 1;
     const local = endZone ? cur.dur : Math.max(0, t - cur.start);
+    // Avancement DANS LA SCÈNE : la pose monte du début au milieu, même quand
+    // la scène est découpée en plusieurs plans (q repartait à zéro à chacun).
+    const sceneQ = Math.min(1, Math.max(0, local / Math.max(0.5, cur.dur)));
     // L'heure vient de la SCÈNE quand le plan la déclare. Sinon, on garde la
     // journée qui défile sur la durée du film.
     const declaredPhase = heurePhase(cur);
@@ -5860,7 +5874,7 @@ export function createStage3D(W, H, style, video, timeline) {
       mood: endZone ? "happy" : sceneMood(cur, idx),
       still: !endZone && !speaking && !act && !restless,
     });
-    applyAction(hero, act, t, pq);
+    applyAction(hero, act, t, sceneQ);
     // Sur un vélo, on regarde DEVANT soi : le modèle du vélo est posé le long
     // de l'axe X, le cavalier doit donc se tourner de 90° dans le sens de la
     // marche. Sans cela il restait assis de face, comme sur une chaise.
@@ -5913,7 +5927,7 @@ export function createStage3D(W, H, style, video, timeline) {
         // Le GESTE va au personnage qu'on regarde : dans un plan « guest »,
         // c'est le passant qui frappe ou appelle, sinon l'action était jouée
         // par le héros hors champ et l'image restait immobile (n8, n23, n37).
-        if (act) applyAction(g, act === "rouler" ? "regarder" : act, t + 0.3, pq);
+        if (act) applyAction(g, act === "rouler" ? "regarder" : act, t + 0.3, sceneQ);
       }
     } else if (guestCast.size) {
       for (const [, cast] of guestCast) cast.root.visible = false;
@@ -5971,7 +5985,7 @@ export function createStage3D(W, H, style, video, timeline) {
         // sur le vélo, ou tendent une main. Sans cela il restait planté à
         // côté de l'action, comme une statue.
         // « rouler » est réservé au cavalier : lui reste debout et regarde.
-        if (act) applyAction(g, act === "rouler" ? "regarder" : act, t + 0.5, pq);
+        if (act) applyAction(g, act === "rouler" ? "regarder" : act, t + 0.5, sceneQ);
       } else if (ghost) {
         ghost.root.visible = false;
       }
@@ -6180,7 +6194,7 @@ export function createStage3D(W, H, style, video, timeline) {
       });
       // Plan à deux : l'action se voit sur les DEUX corps. Le partenaire
       // répond au geste du héros au lieu de rester planté à côté.
-      if (act) applyAction(partner, act === "rouler" ? "regarder" : act, t + 0.9, pq);
+      if (act) applyAction(partner, act === "rouler" ? "regarder" : act, t + 0.9, sceneQ);
     }
 
     // ---- accessoire : l'objet nommé par la scène passe avant l'emoji générique

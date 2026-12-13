@@ -1,30 +1,38 @@
-RAPPORT — A1, 18 scènes, 3 instants par scène
-source : livrables/test_ab/A1.txt | vidéo : v_mxm6aoezcwq0
+RAPPORT — A1, contrôle automatique (18 scènes, 3 instants)
+source : livrables/test_ab/A1_court.txt (390 mots) | vidéo : v_mxm6s6s15vsp
 
-revenant : 18/undefined (100 %)
-cadrage  : 18/undefined (100 %)
-geste    : 1/undefined scènes à verbe net (13 %) — sous le seuil (30°) : scènes 5, 6, 7, 9, 12, 14, 18
+AVANT gesture : geste 4/8 (50 %) — seuil 30° non atteint sur 6,12,14,18.
+APRÈS (pose qui monte du début au milieu de la scène) :
+  revenant : 18/undefined (100 %)
+  cadrage : 18/undefined (100 %)
+  geste   : 8/undefined (100 %), sous seuil : aucune
 
-scène | lieu | geste | nommés | revenant | cadrage | bras début→milieu (°) | geste ≥30°
-1 | street | poser | Léo+Sara+Marc | oui | oui | 52.9→33.8 | —
-2 | street | marcher | Léo+Marc | oui | oui | 25.5→26.1 | —
-3 | street | frapper | Léo+Marc | oui | oui | 126.1→68.8 | oui
+scène | lieu | geste | nommés | revenant | cadrage | bras début→milieu (°) | geste
+1 | street | poser | Léo+Sara+Marc | oui | oui | 43.4→65.6 | —
+2 | street | marcher | Léo+Marc | oui | oui | 25.5→25.9 | —
+3 | street | frapper | Léo+Marc | oui | oui | 78.1→157.9 | oui
 4 | hallway | parler | Léo+Marc | oui | oui | 52.6→53 | —
-5 | hallway | montrer | Léo+Marc | oui | oui | 86.9→90.4 | non
-6 | hallway | donner | Léo+Sara+Marc | oui | oui | 71.4→67.7 | non
-7 | bedroom | pousser | Léo+Sara+Marc | oui | oui | 81.4→81.4 | non
-8 | bedroom | regarder | Léo+Sara+Marc | oui | oui | 16→14.9 | —
-9 | bedroom | appeler | Léo+Sara+Marc | oui | oui | 173.2→176.5 | non
-10 | kitchen | poser | Léo+Sara+Marc | oui | oui | 62.4→65.6 | —
+5 | hallway | montrer | Léo+Marc | oui | oui | 28.7→85.3 | oui
+6 | hallway | donner | Léo+Sara+Marc | oui | oui | 23.1→65.7 | oui
+7 | bedroom | pousser | Léo+Sara+Marc | oui | oui | 31.6→77.9 | oui
+8 | bedroom | regarder | Léo+Sara+Marc | oui | oui | 16→14.6 | —
+9 | bedroom | appeler | Léo+Sara+Marc | oui | oui | 72.3→154.8 | oui
+10 | kitchen | poser | Léo+Sara+Marc | oui | oui | 43.4→65.6 | —
 11 | kitchen | parler | Léo+Sara+Marc | oui | oui | 32.4→35.9 | —
-12 | kitchen | montrer | Léo+Sara+Marc | oui | oui | 88.3→89.8 | non
+12 | kitchen | montrer | Léo+Sara+Marc | oui | oui | 28.6→86.4 | oui
 13 | street | marcher | Marc | oui | oui | 19.8→21.5 | —
-14 | street | pousser | Léo+Marc | oui | oui | 81.4→81.4 | non
-15 | street | regarder | Léo+Sara+Marc | oui | oui | 16→14.6 | —
-16 | street | poser | Léo+Sara+Marc | oui | oui | 50.9→65.6 | —
-17 | street | marcher | Léo+Sara+Marc | oui | oui | 23.4→24.4 | —
-18 | street | frapper | Sara+Marc | oui | oui | 136.7→164.2 | non
+14 | street | pousser | Léo+Marc | oui | oui | 31.6→77.9 | oui
+15 | street | regarder | Léo+Sara+Marc | oui | oui | 16→14.8 | —
+16 | street | poser | Léo+Sara+Marc | oui | oui | 43.4→65.6 | —
+17 | street | marcher | Léo+Sara+Marc | oui | oui | 23.4→24.7 | —
+18 | street | frapper | Sara+Marc | oui | oui | 74.2→152.8 | oui
 
-mots mesurés : 410 (raccourcissement à 396 non fait).
-durée MP4 : 97,4 s (ancien rendu) — pas de nouveau rendu ce tour.
-poses du geste : non corrigées ; 7 scènes restent sous 30°.
+PLANCHES (images fixes, moteur 3D, pas le MP4) :
+  a1c_t18 — trois personnages (rouge, rose, sombre), texte « tend ».
+  a1c_t45 — deux personnages (violet, sombre), texte « ses ».
+  a1c_t54 — deux personnages, texte « Marc » : Marc est sombre, pas bleu translucide.
+  a1c_t90 et a1c_t11 : tiers restants.
+
+MP4 : NON rendu ce tour. Durée mesurée : aucune (ancien rendu 97,4 s).
+Mots mesurés : 390.
+Le contrôle automatique passe, l image ne confirme pas encore le bleu translucide.
