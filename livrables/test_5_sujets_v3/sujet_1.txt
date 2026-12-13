@@ -1,0 +1,23 @@
+SUJET 1 : Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts.
+
+1. Dans la rue, Clara, robe blanche se heurte à un obstacle : Le retour soudain perturbe la circulation habituelle..  [CLARA APPARAÎT SEULE] street/aube marcher ⚠
+2. Marc ajuste ses lunettes sous la pluie. Clara, robe blanche, apparaît enfin. Lucie noue son foulard rouge : le temps file, elle repartira.  [MARC RECONNAÎT] street/aube regarder
+3. Marc et Lucie se retrouvent devant la porte. Clara attend, sa robe blanche frissonne. Ils frappent ensemble avant que le temps manque.  [ILS SE RETROUVENT] hallway/aube frapper
+4. Marc fixe Clara. Il cherche les lettres. Elle réclame ces mots anciens.  [CLARA DEMANDE] bedroom/jour parler ⚠
+5. Dans la chambre, Clara, robe blanche se heurte à un obstacle : Les tiroirs fermés cachent trop de regrets..  [LUCIE CHERCHE] bedroom/jour montrer ⚠
+6. Marc tend les lettres retrouvées. Clara saisit le papier fragile. Il se déchire sous leurs doigts tremblants.  [MARC DONNE] bedroom/jour donner
+7. Le silence envahit soudain toute la pièce. La main de Clara devient translucide. Marc fixe les lettres tombant au sol.  [SILENCE ENVAHIT SOUDAIN] kitchen/jour poser
+8. Dans la cuisine, Clara, robe blanche se heurte à un obstacle : La réalité du mois suivant impose ses limites..  [LUCIE TENTE] kitchen/soir pousser ⚠
+9. Marc appelle Clara dans la cuisine vide. Personne ne répond à ses cris. Il implore le destin de rester clément.  [MARC IMPLORE] kitchen/soir appeler
+10. Dans la rue, Clara, robe blanche se heurte à un obstacle : Le temps s'écoule inexorablement vers la fin..  [ILS COLLENT] street/soir reparer ⚠
+11. Clara murmure ses secrets au creux d'eux. Marc écoute, ses lunettes rondes tremblent. Les souvenirs s'effacent déjà dans la nuit.  [CLARA MURMURE] street/nuit parler
+12. Marc et Lucie tendent les lettres. Clara montre le papier tremblant. Les mots apparaissent clairement sur le papier.  [MOTS APPARAISSENT CLAIREMENT] street/nuit montrer
+13. Marc observe Clara quittant le trottoir humide. La silhouette en robe blanche s'éloigne lentement. Le temps presse pour le retour final.  [CLARA SE DIRIGE] street/nuit marcher
+14. Dans la rue, Clara, robe blanche se heurte à un obstacle : La séparation est gravée dans le marbre..  [ELLE REND] street/nuit donner ⚠
+15. Sous le soleil, Marc ajuste ses lunettes rondes. Lucie, foulard rouge, observe Clara en robe blanche s'évaporer sur le trottoir enfin désert.  [MARC CONTEMPLE] street/nuit regarder ⚠
+16. Chaque mois, quelqu'un du quartier revient. Marc attend devant Clara, robe blanche. Le cycle reprend sans aucune fin possible.  [CYCLE REPREND] street/aube marcher
+17. Marc et Lucie attendent le retour. Clara pose les lettres sur le sol. Le quartier observe les morts revenir.  [QUARTIER ATTEND] street/aube poser
+18. Clara sourit, Marc retire ses lunettes. Lucie reste, le mois s'éternise.  [VINGT-QUATRE HEURES SE] street/aube regarder
+
+OBJECTIF : Rendre les lettres d'amour jamais lues par Clara.
+DURÉE ESTIMÉE : 72 s — 340 mots

@@ -1,0 +1,23 @@
+SUJET 2 : Dans cet immeuble, l'ascenseur ne monte que si on dit la vérité.
+
+1. Paul réapparaît dans le couloir. Marc marche vers l'ascenseur bloqué. L'appareil exige confession pour monter.  [PAUL RÉAPPARAÎT] hallway/nuit marcher
+2. Paul effleure la paroi, le métal rejette sa main. Il veut monter, mais son hésitation verrouille l'ascenseur.  [PAUL FRAPPE VIOLEMMENT] elevator/nuit frapper
+3. Marc fixe les boutons muets. L'ascenseur exige une confession pour monter. Paul attend le dernier étage pour avouer son crime.  [PAUL HÉSITE DEVANT] elevator/nuit parler
+4. Dans le couloir, Paul, un manteau gris se heurte à un obstacle : l'ascenseur ignore les appels de Marc..  [MARC OBSERVE PAUL] hallway/jour regarder ⚠
+5. Dans le couloir, Paul, un manteau gris se heurte à un obstacle : le mensonge empêche le mécanisme de démarrer..  [MARC INTERROGE PAUL] hallway/jour poser ⚠
+6. Dans l'ascenseur, Paul, un manteau gris se heurte à un obstacle : l'ascenseur exige toujours la vérité pure..  [LÉA TENTE D'ACTIVER] elevator/soir appeler ⚠
+7. Léa pousse les portes de métal. Marc reste immobile. Le dernier étage refuse Léa.  [LÉA SE HEURTE] hallway/nuit pousser ⚠
+8. Paul, en manteau gris, hurle un mensonge grossier. L'ascenseur reste immobile, ignorant sa voix, sous les regards de Marc et Léa.  [PAUL CRIE] hallway/nuit parler ⚠
+9. Marc frappe violemment la paroi métallique. La lumière vacille dans la cabine. Paul reste desesperement bloque rez-de-chaussee pour avouer crime.  [LUMIÈRE VACILLE] elevator/nuit frapper
+10. Paul serre son manteau gris. Il murmure son secret honteux. L'ascenseur monte vers le dernier étage.  [PAUL MURMURE] elevator/aube parler ⚠
+11. Le moteur émet un bruit sourd. Paul regarde Marc, son écharpe rouge. Léa vérifie son badge, l'ascenseur analyse la vérité.  [MOTEUR ÉMET] elevator/aube regarder
+12. Marc regarde la cabine s'élever. Paul ajuste son manteau gris. Léa observe cette ascension vers le haut.  [MARC REGARDE] hallway/aube marcher
+13. Léa appelle Paul dans l'ascenseur. Marc, écharpe rouge, reste bloqué. Le manteau gris monte, seul, sans lui.  [LÉA APPELLE PAUL] elevator/jour appeler ⚠
+14. Paul pose son manteau gris au sol. Marc serre son écharpe rouge nerveusement. Paul avoue le crime devant la porte.  [PAUL AVOUE] elevator/jour donner
+15. Paul tente l'ascenseur, mais la porte se verrouille. Sa confession bloque tout espoir d'élévation.  [MARC POINTE L'ASCENSEUR] hallway/jour montrer
+16. Marc pose son écharpe rouge au sol. Paul observe le mécanisme qui se brise. L'ascenseur reste bloqué au rez-de-chaussée.  [MÉCANISME SE BRISE] elevator/nuit poser
+17. Paul agrippe la poignée, sa mission intacte. Il fixe Marc, refusant de céder.  [PAUL S'EFFONDRE] elevator/nuit parler
+18. Paul avoue. Marc et Léa montent enfin dans l'ascenseur, délivrés.  [ASCENSEUR BLOQUÉ] elevator/nuit regarder
+
+OBJECTIF : Atteindre le dernier étage pour avouer son crime.
+DURÉE ESTIMÉE : 66 s — 310 mots

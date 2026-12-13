@@ -1,0 +1,80 @@
+RAPPORT — second passage après les quatre corrections
+13 décembre 2026 — scripts seuls, AUCUN RENDU, aucune publication.
+Modèle : gemini-3.1-flash-lite, un appel toutes les 4,5 s. Deux sujets lancés (1 et 5), comme demandé.
+
+TABLEAU
+sujet | durée | mots | appels | relances | storycheck | relecteur (3 questions, preuves) | fragile
+1. Les morts 24 h | 72 s | 340 | 40 | 13 + 3 durée | aucun défaut journalisé | oui / oui / oui — règle [1,5,8,10,14,16], but [4,6,12], chute [18] | 7 scènes
+5. L'ascenseur | 66 s | 310 | 44 | 12 + 3 durée | aucun défaut journalisé | NON / NON / oui — règle fausse, preuves [1,3] ; but faux, preuves [1,14,16] ; chute [18] | 7 scènes
+
+CE QUI ÉCHOUE
+1. LES DEUX DURÉES SORTENT DE LA CIBLE (72 s et 66 s). Les nouvelles règles refusent beaucoup de scènes ;
+   la phrase de secours est courte, donc le total tombe à 340 et 310 mots au lieu de 430-465.
+2. LA PHRASE DE SECOURS SE RÉPÈTE : « … se heurte à un obstacle : … » dans 5 scènes du sujet 1 et 7 du sujet 5.
+   Elle garde en plus la majuscule du plan (« : Le retour soudain… ») et double le point.
+3. LA RÈGLE DU SUJET N'EST PAS MONTREE dans le sujet 5 : le relecteur le dit (règle fausse, scènes 2-3 seulement),
+   et le but du héros se contredit (scène 16, ascenseur bloqué). C'est la réponse attendue du relecteur strict.
+4. ÉTIQUETTES ENCORE DÉCALÉES quand la scène ne suit pas le plan : « LÉA TENTE D'ACTIVER » sur une scène de Paul,
+   « ASCENSEUR BLOQUÉ » sur la chute où il monte. La cause est le fait du plan, pas l'indice.
+5. FRANÇAIS ABÎMÉ par le modèle : « Paul reste desesperement bloque rez-de-chaussee pour avouer crime » (sujet 5, scène 9).
+6. SUJET 5 : « Léa » et « Marc » changent de rôle visible (Marc héros puis spectateur) ; la distribution tient les noms,
+   pas la fonction.
+
+CE QUI MARCHE
+• Aucun objet étranger : plus de vélo, ruban, brocante, neige ni vendeuse dans les deux scripts.
+• Phrases courtes : 2 ou 3 phrases par scène, 5 à 14 mots, presque partout.
+• Le relecteur répond aux trois questions avec des numéros de scène, et il refuse le sujet 5 au lieu de dire « 0 relance ».
+• La chute n'introduit plus de lieu ni d'objet hors plan (sujet 1 : lettres ; sujet 5 : ascenseur).
+
+TESTS : 277 passent, 0 échoue. Builds serveur et navigateur : 0 erreur.
+Les trois autres sujets n'ont pas été lancés : les deux premiers ne tiennent pas la durée ni la règle racontée.
+
+========================================================================
+SUJET 1 : Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts.
+
+1. Dans la rue, Clara, robe blanche se heurte à un obstacle : Le retour soudain perturbe la circulation habituelle..  [CLARA APPARAÎT SEULE] street/aube marcher ⚠
+2. Marc ajuste ses lunettes sous la pluie. Clara, robe blanche, apparaît enfin. Lucie noue son foulard rouge : le temps file, elle repartira.  [MARC RECONNAÎT] street/aube regarder
+3. Marc et Lucie se retrouvent devant la porte. Clara attend, sa robe blanche frissonne. Ils frappent ensemble avant que le temps manque.  [ILS SE RETROUVENT] hallway/aube frapper
+4. Marc fixe Clara. Il cherche les lettres. Elle réclame ces mots anciens.  [CLARA DEMANDE] bedroom/jour parler ⚠
+5. Dans la chambre, Clara, robe blanche se heurte à un obstacle : Les tiroirs fermés cachent trop de regrets..  [LUCIE CHERCHE] bedroom/jour montrer ⚠
+6. Marc tend les lettres retrouvées. Clara saisit le papier fragile. Il se déchire sous leurs doigts tremblants.  [MARC DONNE] bedroom/jour donner
+7. Le silence envahit soudain toute la pièce. La main de Clara devient translucide. Marc fixe les lettres tombant au sol.  [SILENCE ENVAHIT SOUDAIN] kitchen/jour poser
+8. Dans la cuisine, Clara, robe blanche se heurte à un obstacle : La réalité du mois suivant impose ses limites..  [LUCIE TENTE] kitchen/soir pousser ⚠
+9. Marc appelle Clara dans la cuisine vide. Personne ne répond à ses cris. Il implore le destin de rester clément.  [MARC IMPLORE] kitchen/soir appeler
+10. Dans la rue, Clara, robe blanche se heurte à un obstacle : Le temps s'écoule inexorablement vers la fin..  [ILS COLLENT] street/soir reparer ⚠
+11. Clara murmure ses secrets au creux d'eux. Marc écoute, ses lunettes rondes tremblent. Les souvenirs s'effacent déjà dans la nuit.  [CLARA MURMURE] street/nuit parler
+12. Marc et Lucie tendent les lettres. Clara montre le papier tremblant. Les mots apparaissent clairement sur le papier.  [MOTS APPARAISSENT CLAIREMENT] street/nuit montrer
+13. Marc observe Clara quittant le trottoir humide. La silhouette en robe blanche s'éloigne lentement. Le temps presse pour le retour final.  [CLARA SE DIRIGE] street/nuit marcher
+14. Dans la rue, Clara, robe blanche se heurte à un obstacle : La séparation est gravée dans le marbre..  [ELLE REND] street/nuit donner ⚠
+15. Sous le soleil, Marc ajuste ses lunettes rondes. Lucie, foulard rouge, observe Clara en robe blanche s'évaporer sur le trottoir enfin désert.  [MARC CONTEMPLE] street/nuit regarder ⚠
+16. Chaque mois, quelqu'un du quartier revient. Marc attend devant Clara, robe blanche. Le cycle reprend sans aucune fin possible.  [CYCLE REPREND] street/aube marcher
+17. Marc et Lucie attendent le retour. Clara pose les lettres sur le sol. Le quartier observe les morts revenir.  [QUARTIER ATTEND] street/aube poser
+18. Clara sourit, Marc retire ses lunettes. Lucie reste, le mois s'éternise.  [VINGT-QUATRE HEURES SE] street/aube regarder
+
+OBJECTIF : Rendre les lettres d'amour jamais lues par Clara.
+DURÉE ESTIMÉE : 72 s — 340 mots
+
+========================================================================
+SUJET 2 : Dans cet immeuble, l'ascenseur ne monte que si on dit la vérité.
+
+1. Paul réapparaît dans le couloir. Marc marche vers l'ascenseur bloqué. L'appareil exige confession pour monter.  [PAUL RÉAPPARAÎT] hallway/nuit marcher
+2. Paul effleure la paroi, le métal rejette sa main. Il veut monter, mais son hésitation verrouille l'ascenseur.  [PAUL FRAPPE VIOLEMMENT] elevator/nuit frapper
+3. Marc fixe les boutons muets. L'ascenseur exige une confession pour monter. Paul attend le dernier étage pour avouer son crime.  [PAUL HÉSITE DEVANT] elevator/nuit parler
+4. Dans le couloir, Paul, un manteau gris se heurte à un obstacle : l'ascenseur ignore les appels de Marc..  [MARC OBSERVE PAUL] hallway/jour regarder ⚠
+5. Dans le couloir, Paul, un manteau gris se heurte à un obstacle : le mensonge empêche le mécanisme de démarrer..  [MARC INTERROGE PAUL] hallway/jour poser ⚠
+6. Dans l'ascenseur, Paul, un manteau gris se heurte à un obstacle : l'ascenseur exige toujours la vérité pure..  [LÉA TENTE D'ACTIVER] elevator/soir appeler ⚠
+7. Léa pousse les portes de métal. Marc reste immobile. Le dernier étage refuse Léa.  [LÉA SE HEURTE] hallway/nuit pousser ⚠
+8. Paul, en manteau gris, hurle un mensonge grossier. L'ascenseur reste immobile, ignorant sa voix, sous les regards de Marc et Léa.  [PAUL CRIE] hallway/nuit parler ⚠
+9. Marc frappe violemment la paroi métallique. La lumière vacille dans la cabine. Paul reste desesperement bloque rez-de-chaussee pour avouer crime.  [LUMIÈRE VACILLE] elevator/nuit frapper
+10. Paul serre son manteau gris. Il murmure son secret honteux. L'ascenseur monte vers le dernier étage.  [PAUL MURMURE] elevator/aube parler ⚠
+11. Le moteur émet un bruit sourd. Paul regarde Marc, son écharpe rouge. Léa vérifie son badge, l'ascenseur analyse la vérité.  [MOTEUR ÉMET] elevator/aube regarder
+12. Marc regarde la cabine s'élever. Paul ajuste son manteau gris. Léa observe cette ascension vers le haut.  [MARC REGARDE] hallway/aube marcher
+13. Léa appelle Paul dans l'ascenseur. Marc, écharpe rouge, reste bloqué. Le manteau gris monte, seul, sans lui.  [LÉA APPELLE PAUL] elevator/jour appeler ⚠
+14. Paul pose son manteau gris au sol. Marc serre son écharpe rouge nerveusement. Paul avoue le crime devant la porte.  [PAUL AVOUE] elevator/jour donner
+15. Paul tente l'ascenseur, mais la porte se verrouille. Sa confession bloque tout espoir d'élévation.  [MARC POINTE L'ASCENSEUR] hallway/jour montrer
+16. Marc pose son écharpe rouge au sol. Paul observe le mécanisme qui se brise. L'ascenseur reste bloqué au rez-de-chaussée.  [MÉCANISME SE BRISE] elevator/nuit poser
+17. Paul agrippe la poignée, sa mission intacte. Il fixe Marc, refusant de céder.  [PAUL S'EFFONDRE] elevator/nuit parler
+18. Paul avoue. Marc et Léa montent enfin dans l'ascenseur, délivrés.  [ASCENSEUR BLOQUÉ] elevator/nuit regarder
+
+OBJECTIF : Atteindre le dernier étage pour avouer son crime.
+DURÉE ESTIMÉE : 66 s — 310 mots
