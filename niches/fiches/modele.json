@@ -12,7 +12,7 @@
     "liste"
   ],
   "_compte": {
-    "questions": 57,
+    "questions": 58,
     "feuille": 53
   },
   "_photos": "Une photo = un fichier du commerce (src) + une description (alt) + le métier concerné. Aucune image reprise d'un autre site, aucune image générique : sans fichier ou sans description, rien ne s'affiche.",
@@ -97,6 +97,19 @@
           "max": 160,
           "feuille": false,
           "etat": "public_sur",
+          "valeur": ""
+        },
+        {
+          "id": "activite",
+          "question": "Que fait l'entreprise, en une phrase ?",
+          "horsSite": true,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 120,
+          "feuille": false,
+          "court": "Activité de l'entreprise",
+          "etat": "a_demander",
           "valeur": ""
         },
         {

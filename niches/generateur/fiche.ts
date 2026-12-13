@@ -55,6 +55,8 @@ const fabrique = new Function(
     versFiche: (p: unknown) => Fiche;
     depuisFiche: (f: Fiche) => Record<string, unknown>;
     ouvertes: (f: Fiche) => { groupe: string; id: string; question: string; etat: string }[];
+    aCompleter: (f: Fiche) => { groupe: string; id: string; question: string; etat: string }[];
+    IDS_PREFILL: string[];
     question: (id: string) => {
       id: string;
       question: string;
@@ -344,6 +346,49 @@ remis.groupes.forEach((g) =>
   })
 );
 verifier("« à demander » ne sort toujours pas", fabrique.fiche.valeur(remis, "ville") === "" && fabrique.fiche.ouvertes(remis).some((q) => q.id === "ville"), "l'ancienne valeur est ignorée");
+
+console.log("\nL'activité et la phrase d'accroche sont deux champs :");
+const deux = fabrique.fiche.vide();
+deux.groupes.forEach((g) =>
+  g.questions.forEach((q) => {
+    if (q.id === "accroche") {
+      q.valeur = "Le pain cuit ici, chaque matin.";
+      q.etat = "saisi";
+    }
+  })
+);
+verifier(
+  "accroche remplie : la question d'activité reste ouverte",
+  fabrique.fiche.ouvertes(deux).some((q) => q.id === "activite"),
+  "l'accroche ne répond pas à l'activité"
+);
+verifier("les deux textes restent séparés", fabrique.fiche.valeur(deux, "activite") === "" && fabrique.fiche.valeur(deux, "accroche") === "Le pain cuit ici, chaque matin.", "deux champs, deux valeurs");
+
+console.log("\nAu rendez-vous, une ligne par question :");
+const rv = fabrique.fiche.vide();
+let laissees = 0;
+rv.groupes.forEach((g) =>
+  g.questions.forEach((q) => {
+    if (g.id === "horaires" && laissees < 6) {
+      laissees++;
+      return;
+    }
+    q.valeur = q.genre === "liste" ? [{ nom: "réponse" }] : "réponse";
+    q.etat = "saisi";
+  })
+);
+const lignes = fabrique.fiche.aCompleter(rv);
+verifier("six questions ouvertes : six lignes", lignes.length === 6, String(lignes.length));
+verifier("chaque ligne porte sa question", lignes.every((l) => !!String(l.question).trim()), "pas seulement le titre du groupe");
+const tousRepondus = fabrique.fiche.vide();
+tousRepondus.groupes.forEach((g) =>
+  g.questions.forEach((q) => {
+    q.valeur = q.genre === "liste" ? [{ nom: "réponse" }] : "réponse";
+    q.etat = "saisi";
+  })
+);
+verifier("tout répondu : la liste au rendez-vous est vide", fabrique.fiche.aCompleter(tousRepondus).length === 0, String(fabrique.fiche.aCompleter(tousRepondus).length));
+verifier("le pré-remplissage reste hors de cette liste", fabrique.fiche.IDS_PREFILL.length === 8 && fabrique.fiche.aCompleter(fabrique.fiche.vide()).every((l) => fabrique.fiche.IDS_PREFILL.indexOf(l.id) < 0), "les huit champs publics ne s'y mélangent pas");
 verifier("état manquant compris", fabrique.fiche.depuisFiche(cachee).nom === "", "depuisFiche rend une chaîne vide");
 
 console.log("\nUne fiche remplie sort ses valeurs :");
@@ -514,8 +559,8 @@ verifier(
 );
 const servicesPlus = fabrique.fiche.GROUPES.flatMap((g) => g.questions).filter((q) => q.horsSite === true);
 verifier(
-  "cinq notes internes marquées horsSite",
-  servicesPlus.length === 5,
+  "six notes internes marquées horsSite",
+  servicesPlus.length === 6,
   servicesPlus.length + " questions horsSite : " + servicesPlus.map((q) => q.question).join(", ")
 );
 const hebergeurQ = fabrique.fiche.question("m_hebergeurChoix");

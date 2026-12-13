@@ -84,6 +84,7 @@
   .pub-manque b{font-weight:600}
   .pub-manque-b{background:none;border:0;padding:0;font:inherit;color:var(--texte);text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
   .pub-manque-t{margin-top:8px!important;color:var(--muted)}
+  .pub-manque-g{margin:6px 0 0!important;font-weight:600}
   .pub-msg.ok{color:var(--ok)} .pub-msg.err{color:var(--err)} .pub-msg.warn{color:var(--warn)}
   .palette{display:none;margin-top:10px;font-size:12px;color:var(--muted)}
   .palette.on{display:block}
@@ -474,7 +475,6 @@
 
   var manquantsPublies = [];
   var blocPublie = false;
-  var CHAMP_DE_LA_QUESTION = { activite: "accroche" };
 
   function viderManquants() {
     var b = $("pubManque");
@@ -489,15 +489,14 @@
   function afficherManquants(manquants) {
     var box = $("pubManque");
     box.innerHTML = "";
-    /* Une question déjà répondue à la main quitte la liste. */
+    /* Une question déjà répondue à la main quitte la liste. L'activité est son
+       propre champ : une phrase d'accroche déjà écrite ne la remplace pas. */
     var liste = (manquants || []).filter(function (m) {
-      var q = qFiche(CHAMP_DE_LA_QUESTION[m.id] || m.id);
+      var q = qFiche(m.id);
       return !q || !String(q.valeur || "").trim();
     });
     blocPublie = true;
-    var ouverts = MontajFiche.ouvertes(fiche).filter(function (q) {
-      return ["nom", "adresse", "codePostal", "ville", "m_siret", "m_rcs", "m_siege", "activite"].indexOf(q.id) < 0;
-    });
+    var ouverts = MontajFiche.aCompleter(fiche);
     if (!liste.length && !ouverts.length) {
       box.className = "pub-manque";
       return;
@@ -529,18 +528,22 @@
       t2.className = "pub-manque-t";
       t2.textContent = "À compléter au rendez-vous, à demander au commerçant :";
       box.appendChild(t2);
-      var vus = {};
-      var ul2 = document.createElement("ul");
+      var groupeVus = "";
+      var ul2 = null;
       ouverts.forEach(function (q) {
-        if (vus[q.groupe]) return;
-        vus[q.groupe] = true;
+        if (q.groupe !== groupeVus) {
+          groupeVus = q.groupe;
+          var t3 = document.createElement("p");
+          t3.className = "pub-manque-g";
+          t3.textContent = q.groupe;
+          box.appendChild(t3);
+          ul2 = document.createElement("ul");
+          box.appendChild(ul2);
+        }
         var li2 = document.createElement("li");
-        var b2 = document.createElement("b");
-        b2.textContent = q.groupe;
-        li2.appendChild(b2);
+        li2.textContent = q.question;
         ul2.appendChild(li2);
       });
-      box.appendChild(ul2);
     }
     box.className = "pub-manque on";
   }

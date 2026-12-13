@@ -89,6 +89,17 @@
           pour: "phrase sous le premier titre",
         },
         {
+          id: "activite",
+          question: "Que fait l'entreprise, en une phrase ?",
+          court: "Activité de l'entreprise",
+          aide: "Ce que l'entreprise fait vraiment, au registre. Différent de la phrase d'accroche, qui donne le ton du site.",
+          genre: "texte",
+          max: 120,
+          feuille: false,
+          horsSite: true,
+          pour: "à savoir avant d'écrire ; ne s'affiche pas tel quel",
+        },
+        {
           id: "presentation",
           question: "Trois phrases pour présenter le commerce et la personne.",
           court: "Présentation (3 phrases)",
@@ -792,6 +803,15 @@
     return out;
   }
 
+  /* Les questions qui restent à poser au rendez-vous : tout ce qui est ouvert,
+     sauf ce que le registre public remplit déjà. Une ligne par question. */
+  var IDS_PREFILL = ["nom", "adresse", "codePostal", "ville", "m_siret", "m_rcs", "m_siege", "activite"];
+  function aCompleter(f) {
+    return ouvertes(f).filter(function (q) {
+      return IDS_PREFILL.indexOf(q.id) < 0;
+    });
+  }
+
   var api = {
     ETATS: ETATS,
     REPONDU: REPONDU,
@@ -806,6 +826,8 @@
     depuisFiche: depuisFiche,
     versFiche: versFiche,
     ouvertes: ouvertes,
+    aCompleter: aCompleter,
+    IDS_PREFILL: IDS_PREFILL,
   };
 
   root.MontajFiche = api;

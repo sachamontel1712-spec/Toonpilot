@@ -83,6 +83,19 @@
           "valeur": "Coupe, couleur et soins, sur rendez-vous du mardi au samedi."
         },
         {
+          "id": "activite",
+          "question": "Que fait l'entreprise, en une phrase ?",
+          "horsSite": true,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 120,
+          "feuille": false,
+          "court": "Activité de l'entreprise",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
           "id": "presentation",
           "question": "Trois phrases pour présenter le commerce et la personne.",
           "horsSite": false,

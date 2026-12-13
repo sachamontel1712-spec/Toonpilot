@@ -263,8 +263,9 @@ Chaque valeur porte : la source (nom + lien), la date de lecture, et l'état
    modifié à la main perd son badge et devient une réponse de Sacha.
 6. Ce que le registre ne donne pas devient une question dans la fiche (adresse, code
    postal, commune, SIRET, SIREN, activité non traduite), avec le champ saisissable en
-   dessous. Téléphone, horaires, prix, photos, mentions restent groupés sous « À compléter
-   au rendez-vous ». Aucune déduction depuis le nom.
+   dessous. L'activité est un champ à part : une phrase d'accroche déjà écrite ne la
+   remplace pas. Téléphone, horaires, prix, photos, mentions restent groupés sous « À
+   compléter au rendez-vous », une ligne par question. Aucune déduction depuis le nom.
 7. Une valeur tapée par Sacha passe « Saisi par toi » : sans badge de source, modifiable.
 8. La fiche garde un journal des sources : `{champ, valeur, source, url, date, confirme}`.
    Le site livré n'affiche jamais ce journal ; les mentions légales citent seulement

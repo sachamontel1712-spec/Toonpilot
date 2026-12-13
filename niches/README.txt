@@ -86,8 +86,10 @@ Une valeur arrive en gris « public, a confirmer — source, date » ; l'etat re
 Ce qui manque au registre devient une question, jamais un champ muet : adresse
   absente ou incomplete, code postal, commune, SIRET, SIREN, activite non
   traduite. « Le registre ne donne pas : » liste ces questions ; elles sont
-  cliquees et le champ est juste en dessous. Le reste (telephone, horaires,
-  prix, photos, mentions) est groupe sous « A completer au rendez-vous ».
+  cliquees et le champ est juste en dessous. L'activite est son propre champ :
+  une phrase d'accroche deja ecrite ne la remplace pas.
+Le reste (telephone, horaires, prix, photos, mentions) est groupe sous « A
+  completer au rendez-vous », une ligne par question, sous le titre du groupe.
 Une valeur tapee a la main n'est plus publique : elle passe « Saisi par toi »,
   perd son badge de source et reste modifiable. Un champ saisie et un champ
   public ne se melangent jamais dans la meme ligne.
