@@ -1,0 +1,76 @@
+[AGENT: HISTOIRES] LES FORMES D'ATLAS, LES COULEURS DE MONTAJ
+Date : 13 décembre 2026 — correction de Sacha à 15h20 : « pas les couleurs, juste la forme »
+
+LES HUIT FORMES REPRISES
+========================
+1. Barre latérale détachée : un panneau avec 12 px de marge autour, coins
+   arrondis 22 px, une bordure fine. Elle n'est plus collée au bord.
+2. Voile et transparence : la barre est à 92 % de sa couleur, les cartes à 88 %,
+   le bandeau à 92 %, avec un flou de 8 à 14 px derrière (CSS seul, aucun
+   script). Le fond se devine, le texte reste net.
+3. Cartes : coins arrondis 20 px, bordure 1 px très discrète, 22 px de marge
+   intérieure, 14 px entre les blocs. Aucune ombre marquée.
+4. Boutons en pilule : rayon complet, hauteur inchangée (38 / 32 / 44 px), un
+   seul plein par bloc, les autres en contour fin.
+5. Titres d'écran en Georgia (Cambria et Times New Roman en repli, polices du
+   poste), 34 px. Le sous-titre reste petit, et ce qui est cliquable y est
+   souligné (par exemple « ouvrir la page » sur la fiche).
+6. Barres de progression : 6 px de haut, bouts arrondis, piste sombre,
+   remplissage plein.
+7. Bandeau : bloc arrondi 20 px, plus clair que le fond, avec une icône dans un
+   rond. Voir « ce que j'ai adapté ».
+8. Entrée active de la barre : un liseré clair arrondi autour de l'entrée, sans
+   fond plein. Le bouton « Réglages » suit la même règle.
+
+CE QUE J'AI ADAPTÉ FAUTE D'ÉQUIVALENT
+=====================================
+- Le bandeau d'Atlas a un texte et deux ou trois boutons. Montaj n'a aucun
+  bandeau de ce genre ; ajouter des boutons aurait ajouté une fonction. J'ai
+  donc donné cette forme à la carte de message qui existe déjà, « Créations en
+  attente » sur l'accueil : icône, texte, étiquette, et aucun nouveau bouton.
+- Atlas a une barre latérale de 270 px avec un titre et un sous-titre. Montaj
+  garde « Montaj » et les noms d'écrans ; le sous-titre n'existe pas ici et n'a
+  pas été inventé.
+- La coche ronde d'Atlas en bas de carte n'a pas d'équivalent dans Montaj ; les
+  étiquettes d'état (« PRÊTE », « à jour ») jouent déjà ce rôle.
+
+PREUVE QUE LES COULEURS N'ONT PAS CHANGÉ
+========================================
+`git diff web/app.css` ne contient aucune couleur nouvelle : les seules lignes
+de couleur sont des suppressions (`#ffffff` sur les barres, maintenant
+`var(--fill)` qui vaut `#ffffff`). Les deux thèmes gardent leurs valeurs :
+- « Noir et blanc » : fond #000000, cartes #0b0b0b, bordure blanc 9 %, texte
+  #f5f5f5, secondaire #8d8d8d, barre #182238.
+- « Bleu nuit » : fond #05070f, cartes #0b1020, texte #eef2ff, secondaire
+  #97a3c2, barre #182238.
+Aucun brun, aucun orange saumon, aucun crème n'est entré dans la page.
+
+CONTRASTES MESURÉS (voile compris)
+==================================
+Mesure sur la couleur composée du panneau au-dessus du fond, seuil 4,5:1.
+Thème noir : texte 18,16:1 sur une carte, 17,32:1 sur le bandeau ; texte
+secondaire 5,97:1 sur une carte, 5,69:1 sur le bandeau ; barre : nom d'écran
+12,18:1, texte 11,11:1, texte gris 4,78:1.
+Thème bleu nuit : texte 17,07:1 ; secondaire 7,58:1 sur une carte, 7,05:1 sur
+le bandeau ; barre : 12,06 / 11,01 / 4,73:1.
+Le voile ne coûte rien : chaque valeur est égale ou meilleure qu'avec le panneau
+opaque (par exemple 18,16:1 contre 18,05:1).
+Un seul cas reste sous 4,5:1 : la couleur « discrète » #5d5d5d (3,01:1 en noir,
+3,94:1 en nuit), qui sert aux petites mentions. Elle était déjà à 2,99 et 3,90
+avant ce travail : ce n'est pas une régression, et je ne l'ai pas changée
+puisque les couleurs ne devaient pas bouger.
+
+LE 375 px
+=========
+Mesuré avec le protocole de débogage de Chrome : document 375, vue 375,
+débordement 0, sur l'accueil, la fiche et les réglages. La barre passe en haut,
+en panneau arrondi qui défile ; les titres sont entiers, les boutons restent
+utilisables. Captures : captures/formes/accueil_1280.png, accueil_375.png,
+fiche_1280.png, reglages_1280.png (elles ont été regardées).
+
+VÉRIFICATIONS
+=============
+- Tests : 160 passent, 0 échec.
+- Build serveur : code 0. Build app : code 0. App : 200.
+- niches/ intact (git status vide). data/clients/ vidé de la fiche d'essai.
+- Aucune police distante, aucune dépendance, rien de publié.

@@ -33,20 +33,23 @@ export default {
       new Date(Number(ts) || 0).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     const queueCard = !queue
       ? ""
-      : `<div class="card" style="margin-top:14px">
-          <div class="card-head">
-            <div><div class="card-title">Créations en attente</div>
-            <div class="card-sub">Le script n'a pas pu s'écrire : la création attend son tour et repart seule.</div></div>
-            <span class="badge ${queue.pending ? "queue" : "ready"}">${queue.pending ? queue.pending + " en attente" : "à jour"}</span>
+      : `<div class="bandeau" style="margin-top:14px">
+          <span class="bandeau-ic" aria-hidden="true">⏳</span>
+          <div class="bandeau-corps">
+            <div class="card-head" style="margin-bottom:10px">
+              <div><div class="card-title">Créations en attente</div>
+              <div class="card-sub">Le script n'a pas pu s'écrire : la création attend son tour et repart seule.</div></div>
+              <span class="badge ${queue.pending ? "queue" : "ready"}">${queue.pending ? queue.pending + " en attente" : "à jour"}</span>
+            </div>
+            ${queue.pending
+              ? queueItems.map((it) => `
+                <div style="margin-bottom:12px">
+                  <div style="font-weight:650;font-size:13px">${esc(it.topic || it.videoId)}</div>
+                  <div class="small muted" style="margin-top:3px">${esc(it.reason || "aucun fournisseur disponible")}</div>
+                  <div class="small dim" style="margin-top:3px">Prochain essai à ${esc(heureCourte(it.nextAt))} · essai ${Number(it.tries || 0) + 1} sur 6</div>
+                </div>`).join("")
+              : `<div class="muted small">Aucune création en attente.</div>`}
           </div>
-          ${queue.pending
-            ? queueItems.map((it) => `
-              <div style="margin-bottom:12px">
-                <div style="font-weight:650;font-size:13px">${esc(it.topic || it.videoId)}</div>
-                <div class="small muted" style="margin-top:3px">${esc(it.reason || "aucun fournisseur disponible")}</div>
-                <div class="small dim" style="margin-top:3px">Prochain essai à ${esc(heureCourte(it.nextAt))} · essai ${Number(it.tries || 0) + 1} sur 6</div>
-              </div>`).join("")
-            : `<div class="muted small">Aucune création en attente.</div>`}
         </div>`;
 
     const ready = steps.filter((st) => st[2]).length;
