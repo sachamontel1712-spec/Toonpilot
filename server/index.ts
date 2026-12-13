@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, normalize, sep } from "node:path";
 import type { Video } from "./db";
 import {
@@ -29,6 +29,17 @@ import { publishVideo, youtubeAuthUrl, youtubeExchange } from "./publish";
 import { createAutoVideo, fitToTarget, startScheduler, synthesizeScenes, tick } from "./scheduler";
 import { applyStrategy, getStrategy } from "./strategy";
 import {
+  Guichet,
+  cheminLibre,
+  cookieEfface,
+  cookieSession,
+  entetesSur,
+  estHttps,
+  lireCookie,
+  vientDuLien,
+} from "./acces";
+import { PAGE_ENTREE } from "./entree";
+import {
   adresseLocale,
   ajouterPhoto,
   creerClient,
@@ -52,6 +63,56 @@ const ORIGIN = `http://${HOST}:${PORT}`;
 /** Origines autorisées pour les écritures : l'app locale seulement. */
 const ALLOWED_ORIGINS = new Set([`http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`]);
 const WEB_DIR = join(ROOT, "web");
+
+/** Le code d'accès : actif pour le lien public, jamais écrit sur le disque. */
+const LIEN = process.env.MONTAJ_LIEN === "1";
+const acces = new Guichet();
+
+function sessionDe(req: Request) {
+  return acces.session(lireCookie(req.headers.get("cookie")));
+}
+
+/** Faut-il demander le code pour cette requête ? */
+function porteActive(req: Request): boolean {
+  return LIEN || vientDuLien(req);
+}
+
+/** Toutes les réponses portent les mêmes en-têtes : pas d'index, pas de cache. */
+function avecEntetes(reponse: Response): Response {
+  const entetes = new Headers(reponse.headers);
+  for (const [cle, valeur] of Object.entries(entetesSur())) entetes.set(cle, valeur);
+  return new Response(reponse.body, { status: reponse.status, statusText: reponse.statusText, headers: entetes });
+}
+
+/** L'envoi du code : limite par adresse, cookie httpOnly en retour. */
+async function entreeApi(req: Request): Promise<Response> {
+  const corps: any = await req.json().catch(() => ({}));
+  const adresse = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for") || "local";
+  const essai = acces.essayer(corps?.code, adresse);
+  if (!essai.ok) {
+    const erreur =
+      essai.motif === "bloque"
+        ? "Trop d'essais. Réessaie dans une minute."
+        : essai.motif === "forme"
+          ? "Le code fait six chiffres."
+          : `Code refusé. ${essai.essaisRestants} essai${(essai.essaisRestants || 0) > 1 ? "s" : ""} avant le blocage.`;
+    return new Response(JSON.stringify({ erreur, motif: essai.motif }), {
+      status: essai.motif === "bloque" ? 429 : 401,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+  essai.session.parLien = vientDuLien(req);
+  const r = json({ ok: true, expireLe: essai.session.expire });
+  r.headers.set("Set-Cookie", cookieSession(essai.session.jeton, estHttps(req)));
+  return r;
+}
+
+function pageEntree(): Response {
+  return new Response(PAGE_ENTREE, {
+    status: 200,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
 
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -115,8 +176,9 @@ function compteList() {
   });
 }
 
-function statePayload() {
+function statePayload(req?: Request) {
   const db = getDB();
+  const session = req ? sessionDe(req) : null;
   const counts = {
     total: db.videos.length,
     ready: db.videos.filter((v) => v.status === "ready").length,
@@ -155,6 +217,8 @@ function statePayload() {
     clients: listeClients(),
     lan: { enabled: HOST === "0.0.0.0", url: adresseLocale(PORT) },
     port: PORT,
+    // Ce que l'écran sait de la session : venue d'un lien public, et fin.
+    acces: session ? { parLien: session.parLien, expireLe: session.expire } : null,
   };
 }
 
@@ -221,7 +285,7 @@ async function api(req: Request, url: URL): Promise<Response> {
   }
 
   // ---------- état ----------
-  if (p === "/api/state" && method === "GET") return json(statePayload());
+  if (p === "/api/state" && method === "GET") return json(statePayload(req));
   if (p === "/api/health") return json({ ok: true, port: PORT });
 
   if (p === "/api/settings" && method === "PATCH") {
@@ -794,6 +858,24 @@ Bun.serve({
   async fetch(req) {
     const url = new URL(req.url);
     const p = url.pathname;
+
+    // ---- la porte du lien public : le code d'accès, et rien d'autre ----
+    if (p === "/api/entree" && req.method === "POST") return avecEntetes(await entreeApi(req));
+    if (cheminLibre(p)) return avecEntetes(pageEntree());
+    const active = porteActive(req);
+    if (active && !sessionDe(req)) {
+      // Une page renvoie l'écran d'entrée ; une interface renvoie un refus net.
+      if (p.startsWith("/api/")) return avecEntetes(json({ erreur: "Code d'accès demandé." }, 401));
+      return avecEntetes(pageEntree());
+    }
+    if (active && p === "/api/session/quitter" && req.method === "POST") {
+      acces.fermer(lireCookie(req.headers.get("cookie")));
+      const r = json({ ok: true });
+      r.headers.set("Set-Cookie", cookieEfface(estHttps(req)));
+      return avecEntetes(r);
+    }
+
+    const reponse = await (async () => {
     try {
       if (p.startsWith("/api/")) return await api(req, url);
       if (p === "/feuille" || p === "/feuille/") {
@@ -840,6 +922,8 @@ Bun.serve({
       console.error("Erreur requête", p, e);
       return fail(e?.message || "Erreur serveur", 500);
     }
+    })();
+    return avecEntetes(reponse);
   },
 });
 
@@ -885,6 +969,31 @@ async function retryWaiting(item: { videoId: string; reason?: string }): Promise
 
 startQueue(retryWaiting);
 console.log(`\n  Montaj — http://${HOST}:${PORT}\n`);
+if (LIEN) {
+  // Le code ne vit qu'ici : la fenêtre du lanceur, et nulle part ailleurs.
+  console.log(`  CODE D'ACCES : ${acces.code}\n`);
+}
+
+// Lanceur fermé d'un coup : le serveur ne doit pas rester seul, ni le tunnel.
+const PARENT = Number(process.env.MONTAJ_PARENT_PID) || 0;
+if (PARENT) {
+  const minuterie = setInterval(() => {
+    let vivant = true;
+    try {
+      process.kill(PARENT, 0);
+    } catch {
+      vivant = false;
+    }
+    if (vivant) return;
+    clearInterval(minuterie);
+    try {
+      const pid = Number(readFileSync(join(ROOT, "outils", "cloudflared", "tunnel.pid"), "utf8"));
+      if (pid) Bun.spawnSync({ cmd: ["taskkill", "/PID", String(pid), "/T", "/F"], stdout: "ignore", stderr: "ignore" });
+    } catch {}
+    console.log("  Fenêtre du lanceur fermée : Montaj s'arrête.");
+    process.exit(0);
+  }, 2000);
+}
 if (HOST === "0.0.0.0") console.log(`  Réseau local (téléphone) : ${adresseLocale(PORT)}\n`);
 if (HOST === "0.0.0.0") {
   console.log(`  Réseau local (téléphone) : ${adresseLocale(PORT)}\n`);

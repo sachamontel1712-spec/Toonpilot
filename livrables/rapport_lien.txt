@@ -1,0 +1,98 @@
+MONTAJ — LIEN PUBLIC AVEC CODE D'ACCES
+======================================
+13 décembre 2026
+
+
+CE QUE FAIT `lancer-lien.cmd`
+------------------------------
+Double-clic. La fenêtre :
+1. vérifie que Bun est là ;
+2. télécharge cloudflared une seule fois (adresse officielle GitHub, ~53 Mo)
+   dans `outils\cloudflared\` (dossier local, jamais versionné) ;
+3. démarre Montaj avec le code obligatoire ;
+4. ouvre un quick tunnel (sans compte, gratuit, sans droits administrateur) ;
+5. affiche le lien https public, le code à six chiffres, l'avertissement.
+
+Rien n'est demandé : ni compte, ni carte, ni mot de passe.
+
+
+COMMENT LE CODE PROTEGE
+-----------------------
+- A chaque lancement, le serveur tire un code à six chiffres. Il vit en
+  mémoire seulement : aucun fichier, aucune URL, aucun journal.
+- Le code s'affiche dans la fenêtre du lanceur et nulle part ailleurs.
+- Toute page demande le code : `/`, `/feuille`, `/sites/<id>`, et toutes les
+  adresses de l'app. Sans session valide, la réponse est l'écran d'entrée
+  (200) : jamais le contenu d'une fiche, jamais la liste des fiches.
+- Toute adresse `/api/*` sans session renvoie 401 : aucune énumération.
+- Bon code : cookie `montaj_acces`, httpOnly, SameSite=Strict, Secure en
+  https, deux heures. Révocable par le bouton « Fermer la session ».
+- Trois codes faux d'affilée : l'adresse est bloquée une minute (429).
+- En-têtes sur toutes les réponses : `X-Robots-Tag: noindex, nofollow`,
+  `Cache-Control: no-store`.
+
+Vérifié en direct sur le tunnel réel :
+  page sans code            200 (écran d'entrée, pas l'app)
+  /api/clients sans cookie  401
+  bon code                  ok + Set-Cookie ... HttpOnly; SameSite=Strict; Secure
+  avec cookie               /api/clients 200, /api/state 200, /feuille 200
+
+
+CE QUE VOIT QUELQU'UN QUI AURAIT LE LIEN SANS LE CODE
+-----------------------------------------------------
+L'écran d'entrée : un titre, six cases, un bouton « Entrer », la mention
+« Session de deux heures » et le bouton Clair/Sombre. Rien d'autre : aucun
+nom de commerce, aucune fiche, aucune liste, aucune adresse interne.
+Son adresse IP est comptée : trois essais faux et il attend une minute.
+Le lien lui-même expire : il meurt dès que la fenêtre du lanceur se ferme.
+
+
+COMMENT ON COUPE
+----------------
+Fermer la fenêtre du lanceur. Le lanceur arrête le tunnel et le serveur.
+
+Vérifié : fenêtre tuée d'un coup (sans fermeture propre) → le serveur
+constate la disparition de son lanceur, tue cloudflared et s'arrête. Le port
+4399 ne répond plus, et le lien public renvoie 530 (« origine introuvable »).
+
+Pour vérifier soi-même :
+1. fermer la fenêtre Montaj ;
+2. rouvrir le lien sur le téléphone : la page ne charge plus (erreur 530) ;
+3. sur le PC : `netstat -ano | findstr :4399` ne renvoie rien.
+Il suffit que le point 2 échoue pour que tout soit coupé.
+
+
+ECRAN D'ENTREE, ETATS
+---------------------
+390 px, clair  : document 390, vue 390, débordement 0. Carte centrée,
+                 champ 6 chiffres, bouton pleine largeur.
+375 px, sombre : document 375, vue 375, débordement 0. Même carte, palette
+                 sombre, contraste conservé.
+Vus sur les captures `captures/lien/entree_390.png` et `entree_375.png`.
+Accueil sur le téléphone par le lien : bandeau « Ce lien est public —
+ferme la fenêtre Montaj pour le couper. La session se termine à 18:23. »,
+débordement 0 à 390 px.
+
+
+REGLAGES
+--------
+Nouvelle carte « Accès par lien » : heure de fin de session et bouton
+« Fermer la session » (révoque le cookie côté serveur, puis recharge).
+
+
+ESSAIS
+------
+202 pass, 0 fail (17 fichiers). Dont 13 nouveaux sur : code à six chiffres,
+forme du code, session valide/expirée, révocation, cookie httpOnly/SameSite/
+Secure, blocage après trois essais, chemins libres, en-têtes.
+Builds : serveur 0, app 0, lanceur (server/lien.ts) 0. App 200.
+
+Note : le test `clients.test.ts` attendait encore 56 questions alors que le
+modèle en compte 57 depuis le commit e9c0a80 (question « hébergeur »). Il est
+remis à 57 : c'était la seule barre rouge.
+
+
+CE QU'IL FAUT A SACHA
+---------------------
+Rien à installer. Double-clic sur `lancer-lien.cmd`, puis lire le lien et le
+code dans la fenêtre. Garder la fenêtre ouverte pendant l'usage.

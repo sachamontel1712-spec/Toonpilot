@@ -63,3 +63,5 @@ venv/
 
 # Copie de récupération des 52 fichiers de l ancienne copie Freebuff (local, jamais versionné)
 livrables/recuperation-freebuff/
+outils
+captures/

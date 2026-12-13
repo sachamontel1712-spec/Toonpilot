@@ -17,6 +17,11 @@ export default {
     };
     const videos = ctx.state.counts?.total || 0;
     const tel = ligneTelephone({ lan: ctx.state.lan, hote: location.hostname, port: ctx.state.port });
+    // Venue d'un lien public : la session se coupe, et on le dit.
+    const lien = ctx.state.acces?.parLien ? ctx.state.acces : null;
+    const finSession = lien
+      ? new Date(lien.expireLe).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+      : "";
     const iconeCopier =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>';
     const aCompleter = f.liste.filter((c) => c.manquent > 0);
@@ -62,6 +67,18 @@ export default {
           )
           .join("")}
       </div>
+
+      ${
+        lien
+          ? `<div class="bandeau" style="margin-top:14px">
+              <span class="bandeau-ic" aria-hidden="true">🔗</span>
+              <div class="bandeau-corps">
+                <div class="card-title">Ce lien est public</div>
+                <div class="small muted" style="margin-top:4px">Ferme la fenêtre Montaj pour le couper. La session se termine à <b>${esc(finSession)}</b>.</div>
+              </div>
+            </div>`
+          : ""
+      }
 
       <div class="h-section">Où aller maintenant</div>
       <div class="grid c2" style="align-items:stretch">

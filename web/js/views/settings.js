@@ -187,6 +187,17 @@ export default {
           </div>
 
           <div class="card">
+            <div class="card-head"><div><div class="card-title">Accès par lien</div>
+            <div class="card-sub">La session ouverte sur le téléphone, et sa fin.</div></div></div>
+            ${s.acces
+              ? `<div class="small">Session ouverte ${s.acces.parLien ? "depuis le lien public" : "sur ce PC"}, jusqu'à
+                   <b>${new Date(s.acces.expireLe).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</b>.</div>
+                 ${s.acces.parLien ? `<div class="small muted" style="margin-top:6px">Ce lien est public : ferme la fenêtre Montaj pour le couper tout de suite.</div>` : ""}
+                 <button class="btn btn-sm btn-danger" id="quitter-session" style="margin-top:10px">Fermer la session</button>`
+              : `<div class="small muted">Aucune session par lien. Ce bouton n'apparaît que si un code d'accès a été demandé.</div>`}
+          </div>
+
+          <div class="card">
             <div class="card-head"><div><div class="card-title">Comptes de publication</div>
             <div class="card-sub">Avec une app développeur, ou sans clé en mode navigateur (l'app prépare tout, tu valides en 1 clic)</div></div></div>
 
@@ -519,6 +530,17 @@ export default {
           await reloadSettings();
         });
       };
+    });
+    root.querySelector("#quitter-session")?.addEventListener("click", async (e) => {
+      const b = e.currentTarget;
+      b.disabled = true;
+      try {
+        await api("/api/session/quitter", { method: "POST", body: {} });
+        location.reload();
+      } catch (err) {
+        toast(err.message, "err");
+        b.disabled = false;
+      }
     });
     root.querySelectorAll("[data-del]").forEach((b) => {
       b.onclick = async () => {

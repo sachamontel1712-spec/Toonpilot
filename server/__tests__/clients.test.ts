@@ -148,12 +148,12 @@ describe("création d'une fiche", () => {
     expect(p.repondues + p.manquent.length + p.notes.length).toBe(p.total);
   });
 
-  test("le compte affiché est celui du fichier : 56 questions, 53 sur la feuille", () => {
+  test("le compte affiché est celui du fichier : 57 questions, 53 sur la feuille", () => {
     const brut = JSON.parse(readFileSync(MODELE, "utf8"));
     const p = progression(lireClient(id)!.fiche);
     expect(p.total).toBe(brut._compte.questions);
     expect(p.feuille).toBe(brut._compte.feuille);
-    expect(p.total).toBe(56);
+    expect(p.total).toBe(57);
     expect(p.feuille).toBe(53);
   });
 
