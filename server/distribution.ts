@@ -160,6 +160,44 @@ export function motDuSujet(narration: string, sujet: string): string | null {
   return null;
 }
 
+/** Mots vides : ils ne disent rien d'un objet ou d'un lieu. */
+const VIDES = new Set(
+  (
+    "le la les un une des du de d au aux a et ou puis mais donc car que qui quoi dont je tu il elle on nous vous ils elles " +
+    "me te se lui leur mon ma mes ton ta tes son sa ses ce cet cette ces dans sur sous avec sans pour par vers chez est sont " +
+    "etait etre avoir ai as plus moins tres trop encore deja tout tous toute toutes meme aussi comme si ne pas moi toi"
+  ).split(/\s+/),
+);
+
+/**
+ * Les défauts de la chute : trop longue, sans mot du sujet, ou porteuse d'un
+ * lieu ou d'un mot qui n'existe ni dans le plan ni dans les scènes d'avant
+ * (vu sur un vrai script : un « guichet » arrivé dans la dernière scène).
+ */
+export function chuteProblemes(narration: string, sujet: string, lieuxPlan: string[], texteConnu: string): string[] {
+  const problems: string[] = [];
+  const texte = String(narration || "");
+  if (texte.split(/\s+/).filter(Boolean).length > 12) problems.push("La chute fait 12 mots au maximum.");
+  if (!motDuSujet(texte, sujet)) problems.push("La chute doit reprendre un mot du sujet.");
+
+  // On ne regarde que les noms introduits par un déterminant (« le guichet »,
+  // « une piscine ») : les verbes et les adverbes ne sont pas des objets.
+  const connu = simple(texteConnu);
+  const lieux = new Set(lieuxPlan.map((l) => simple(l)));
+  const inconnus: string[] = [];
+  for (const m of simple(texte).matchAll(/(?:^|\s)(?:le|la|les|un|une|des|du|au|aux|l|d)\s+([a-z]{5,})/g)) {
+    const mot = m[1];
+    if (VIDES.has(mot)) continue;
+    if (new RegExp(`\\b${mot}\\b`).test(connu)) continue;
+    if ([...lieux].some((l) => l.includes(mot) || mot.includes(l.split(" ").pop() || ""))) continue;
+    if (!inconnus.includes(mot)) inconnus.push(mot);
+  }
+  if (inconnus.length) {
+    problems.push(`La chute introduit un mot absent du plan : « ${inconnus.slice(0, 3).join(", ")} ».`);
+  }
+  return problems;
+}
+
 /** La phrase de la distribution pour les prompts. */
 export function distributionPrompt(dist: Distribution): string {
   return [

@@ -11,7 +11,7 @@ import { createBudget } from "../budget";
 import { getStyle } from "../styles";
 import { ACTION_IDS } from "../llm";
 import { SET_IDS_SERVER } from "../decors";
-import { groupeTropRepete, etiquetteDepuisFait, motDuSujet } from "../distribution";
+import { groupeTropRepete, etiquetteDepuisFait, motDuSujet, chuteProblemes } from "../distribution";
 
 const style = getStyle("roblox");
 const ACTIONS = [...ACTION_IDS];
@@ -119,7 +119,18 @@ describe("la chute", () => {
     );
     const derniere: any = script.scenes[script.scenes.length - 1];
     const texte = (derniere.problems || []).join(" ");
-    expect(texte).toMatch(/lieu absent du plan|reprendre un mot du sujet/);
+    expect(texte).toMatch(/mot absent du plan|reprendre un mot du sujet/);
+  });
+
+  test("un mot nouveau dans la chute est refusé (cas du guichet)", () => {
+    const connu = SUJET + " Marc tire la corde devant Léo, le soleil monte dans le ciel.";
+    const p = chuteProblemes("Marc gagne le soleil, le guichet ferme enfin ses volets.", SUJET, ["la rue"], connu);
+    expect(p.join(" ")).toMatch(/mot absent du plan.*guichet/);
+  });
+
+  test("une chute qui reste dans le plan passe les contrôles", () => {
+    const connu = SUJET + " Marc tire la corde devant Léo, le soleil monte dans le ciel.";
+    expect(chuteProblemes("Marc gagne le soleil devant Léo, la corde tombe enfin au sol.", SUJET, ["la rue"], connu)).toEqual([]);
   });
 
   test("le mot du sujet se retrouve dans une chute juste", () => {

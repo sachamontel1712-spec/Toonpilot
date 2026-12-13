@@ -23,7 +23,7 @@ import {
   etiquetteDepuisFait,
   groupeTropRepete,
   lireDistribution,
-  motDuSujet,
+  chuteProblemes,
   nommeHeros,
   nomsInconnus,
   partHeros,
@@ -279,17 +279,9 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       const groupe = groupeTropRepete(narration, texteAvant);
       if (groupe) recit.push(`Groupe de mots déjà dit plus de deux fois : « ${groupe} ». Dis-le autrement.`);
       if (i === n - 1) {
-        if (narration.split(/\s+/).filter(Boolean).length > 12) recit.push("La chute fait 12 mots au maximum.");
-        if (!motDuSujet(narration, topic)) recit.push("La chute doit reprendre un mot du sujet.");
-        const lieuxPlan = new Set(planScene.map((s) => decorPhrase(s.lieu)));
-        for (const lieu of SET_IDS_SERVER) {
-          const phraseLieu = decorPhrase(lieu);
-          if (lieuxPlan.has(phraseLieu)) continue;
-          if (new RegExp(`(^|[^a-zéèêàùçûôîï])${phraseLieu}([^a-zéèêàùçûôîï]|$)`, "i").test(narration)) {
-            recit.push(`La chute ne peut pas introduire un lieu absent du plan (« ${phraseLieu} »).`);
-            break;
-          }
-        }
+        // Ce qui existe déjà : le sujet, les faits du plan, les scènes d'avant.
+        const connu = [topic, objectif, ...planScene.map((s) => s.fait), texteAvant].join(" ");
+        recit.push(...chuteProblemes(narration, topic, planScene.map((s) => decorPhrase(s.lieu)), connu));
       }
       const tout = [...check.problems, ...recit];
       if (!best) best = { narration, text: etiquetteDepuisFait(cell.fait || narration) };
