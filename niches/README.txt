@@ -44,9 +44,15 @@ CONTENU
 - exemples/      trois sites generes : boulanger, artisan et coiffeur (fictifs).
 
 UTILISER LE GENERATEUR
-1. Ouvrir niches/generateur/index.html dans Chrome, Edge ou Firefox
-   (double-clic suffit : rien a installer, aucun serveur). Aucune requete ne part
-   tant que le bouton « Chercher les informations publiques » n'est pas clique.
+1. Ouvrir niches/generateur/index.html dans Chrome, Edge ou Firefox.
+   Deux facons, meme page :
+   - double-clic : rien a installer, aucun serveur. La page interroge la source
+     elle-meme, donc avec l'en-tete du navigateur ;
+   - bun run niches/generateur/serveur.ts, puis http://127.0.0.1:4173/ : la
+     requete part du serveur Bun, signee « Montaj/1.0 », et rien ne sort du
+     navigateur. C'est la facon propre pour le pre-remplissage.
+   Aucune requete ne part tant que le bouton « Chercher les informations
+   publiques » n'est pas clique.
 2. Choisir l'offre, remplir les champs. L'apercu se met a jour tout seul.
 3. « Verifier les 20 regles » : affiche reussi / rate / non verifie pour la fiche
    en cours. Le telechargement est refuse si une regle verifiable echoue.
@@ -71,8 +77,11 @@ Une valeur arrive en gris « public, a confirmer — source, date » ; l'etat re
   valeur tapee a la main perd son badge.
 Statut de diffusion « P » (personne qui s'oppose) ou opposition commerciale :
   aucun pre-remplissage, message explicite. Une entreprise « cedee » aussi.
-Le navigateur ne peut pas changer l'en-tete User-Agent ; l'API le recommande sans
-  l'exiger. Hors navigateur (Bun), l'en-tete est « Montaj/1.0 ».
+L'en-tete User-Agent « Montaj/1.0 » part du serveur local (serveur.ts), pas de la
+  page : un navigateur interdit de le changer. Servie par le serveur, la page
+  appelle la route /api/recherche ; ouverte par double-clic, elle interroge la
+  source directement, avec l'en-tete du navigateur. Verifie : un clic sur la page
+  servie fait un seul appel a la source, vu avec « Montaj/1.0 ».
 Aucun balayage de ville : une recherche = un nom + une commune, 5 resultats au plus.
 
 TROIS TEMPLATES (la forme du site, pas les regles)
@@ -494,6 +503,12 @@ jusqu'a 4,5:1, le menu a 4 entrees, un seul bouton principal par section. Le
 controle le reverifie apres coup.
 
 REGENERER LES EXEMPLES (apres une modification du moteur)
+    bun run niches/generateur/serveur.ts
+Sert le generateur sur http://127.0.0.1:4173/ et expose /api/recherche : la requete
+publique part du serveur, avec User-Agent Montaj/1.0, une par seconde, cache en
+memoire. C'est la seule route reseau. Variables d'essai : PORT, MONTAJ_API,
+MONTAJ_OSM (les essais les pointent vers un faux serveur, jamais vers le vrai).
+
     bun run niches/generateur/exemples.ts
 Le script ecrit donnees-demo.js, les trois dossiers de exemples/ (index.html,
 style.css, mentions-legales.html), puis lance les 20 controles sur chaque site et
@@ -544,6 +559,8 @@ FICHIERS
                              affiche la provenance sous chaque champ pre-rempli.
 - generateur/recherche.js     deux sources publiques, cache, delai, liste blanche
                              des champs (jamais de dirigeant).
+- generateur/serveur.ts       sert la page en http et fait partir la requete du
+                             serveur (User-Agent Montaj/1.0).
 - generateur/essais-recherche.ts  46 essais du pre-remplissage, faux serveur local.
 - generateur/fiche.ts         exemples JSON, feuilles par metier, 42 controles.
 - fiches/                     GENERE : modele.json et exemple-*.json.

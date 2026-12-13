@@ -159,7 +159,7 @@
         <button type="button" class="btn" id="pubChercher" style="margin-top:10px;width:100%">Chercher les informations publiques</button>
         <button type="button" class="btn" id="pubEffacer" style="margin-top:6px;width:100%">Effacer les propositions non confirmées</button>
         <p class="pub-msg" id="pubMsg" role="status" aria-live="polite"></p>
-        <div class="hint">Une requête à l'API Recherche d'entreprises, et une à OpenStreetMap seulement si l'adresse manque. Une par seconde au plus, mise en cache sept jours. Les dirigeants ne sont jamais copiés. Une valeur proposée reste « public, à confirmer » et ne sort pas dans la page avant votre clic.</div>
+        <div class="hint">Une requête à l'API Recherche d'entreprises, et une à OpenStreetMap seulement si l'adresse manque. Une par seconde au plus, mise en cache sept jours. Les dirigeants ne sont jamais copiés. Une valeur proposée reste « public, à confirmer » et ne sort pas dans la page avant votre clic. Lancée par <code>bun run niches/generateur/serveur.ts</code>, la page envoie la requête au serveur local, qui la signe « Montaj/1.0 » ; ouverte par double-clic, la page interroge la source elle-même.</div>
       </fieldset>
 
       <fieldset>
@@ -421,6 +421,20 @@
     return n;
   }
 
+  /* Servie par serveur.ts (http://127.0.0.1:4173), la requête part du serveur et
+     porte User-Agent Montaj/1.0. Ouverte par double-clic (file://), la page doit
+     interroger la source elle-même : un navigateur ne peut pas changer
+     User-Agent. Le résultat a la même forme dans les deux cas. */
+  function demander(nom, ville) {
+    if (location.protocol === "file:") return MontajRecherche.chercher({ nom: nom, ville: ville });
+    return fetch("/api/recherche?nom=" + encodeURIComponent(nom) + "&ville=" + encodeURIComponent(ville), {
+      headers: { Accept: "application/json" },
+    }).then(function (r) {
+      if (!r.ok) throw new Error("route " + r.status);
+      return r.json();
+    });
+  }
+
   function chercherPubliques() {
     var nom = $("pubNom").value.trim() || MontajFiche.texte(fiche, "nom");
     var ville = $("pubVille").value.trim() || MontajFiche.texte(fiche, "ville");
@@ -428,7 +442,7 @@
     msg.className = "pub-msg";
     msg.textContent = "Recherche en cours…";
     $("pubChercher").disabled = true;
-    MontajRecherche.chercher({ nom: nom, ville: ville })
+    demander(nom, ville)
       .then(function (res) {
         $("pubChercher").disabled = false;
         if (res.etat !== "ok") {
