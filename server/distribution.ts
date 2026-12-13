@@ -67,10 +67,21 @@ export function noms(dist: Distribution): string[] {
 }
 
 /** Les prénoms cités dans une phrase. */
+const MOTS_COMMUNS = new Set(
+  (
+    "les le la un une des ce cette ces il elle ils elles on mais puis alors quand dans sur sous avec sans pour par " +
+    "tout tous toute toutes rien personne soudain devant derriere pres loin ici la-bas ensuite enfin deja encore"
+  ).split(/\s+/),
+);
+
 export function prenomsCites(narration: string): string[] {
   const mots = String(narration || "").split(/[^A-Za-zÀ-ÿ'-]+/).filter(Boolean);
   const cites: string[] = [];
   mots.forEach((mot, i) => {
+    // « L'homme », « D'abord », « J'ai » : un article élidé n'est pas un prénom.
+    if (/^(l|d|j|m|n|s|t|c|qu|lorsqu|puisqu)'/i.test(mot)) return;
+    // « Les morts restent » : un mot courant en tête de phrase n'est pas un prénom.
+    if (MOTS_COMMUNS.has(simple(mot))) return;
     if (!/^[A-ZÀ-Ý]/.test(mot)) return;
     const nu = mot.replace(/[^A-Za-zÀ-ÿ'-]/g, "");
     if (!nu) return;
@@ -141,17 +152,24 @@ export function groupeTropRepete(narration: string, texteAvant: string, taille =
   return null;
 }
 
+/** Mots qui ne peuvent pas finir une étiquette : elle resterait en suspens. */
+const SUSPENDUS = /^(le|la|les|l|un|une|des|du|de|d|au|aux|a|et|ou|en|sur|sous|dans|par|pour|avec|sans|vers|chez|qui|que|qu|dont|ou|car|mais|puis|si|ne|pas|plus|tres|son|sa|ses|leur|leurs|ce|cet|cette|ces|mon|ma|mes|ton|ta|tes)$/i;
+
 /**
- * L'étiquette à l'écran : 3 mots au plus, tirés du fait de la scène. Un
- * article en tête ne fait pas une étiquette.
+ * L'étiquette à l'écran : 3 mots au plus, tirés du fait de CETTE scène, et
+ * jamais finie sur un article (« NEIGE RECOUVRE LE » n'est pas une phrase).
  */
 export function etiquetteDepuisFait(fait: string): string {
   const mots = String(fait || "")
     .replace(/[«»"”“]/g, "")
     .split(/[\s,.;:!?]+/)
     .filter(Boolean);
-  while (mots.length > 1 && /^(le|la|les|un|une|des|du|de)$/i.test(mots[0])) mots.shift();
-  return mots.slice(0, 3).join(" ").toUpperCase();
+  while (mots.length > 1 && /^(le|la|les|un|une|des|du|de|l|d)$/i.test(mots[0])) mots.shift();
+  let garde = mots.slice(0, 3);
+  while (garde.length > 1 && SUSPENDUS.test(garde[garde.length - 1])) garde = garde.slice(0, -1);
+  // Une étiquette d'un seul mot vide (« le ») ne dit rien : on garde le fait brut.
+  if (garde.length <= 1 && garde[0] && SUSPENDUS.test(garde[0])) garde = mots.slice(0, 2);
+  return garde.join(" ").toUpperCase();
 }
 
 /** Le mot du sujet que la chute reprend, s'il existe. */
@@ -173,6 +191,40 @@ const VIDES = new Set(
 );
 
 /**
+ * Les noms ordinaires qui ne sont ni un objet ni un lieu d'histoire : ils
+ * peuvent entrer dans une phrase sans venir du plan (parties du corps, temps,
+ * bruit, parole). Tout le reste (vélo, ruban, brocante) doit venir du sujet.
+ */
+const NEUTRES = new Set(
+  (
+    "main mains pied pieds tete yeux visage voix bras jambe jambes doigt doigts dos epaule epaules bouche coeur souffle " +
+    "matin midi soir nuit aube jour heure heures minute minutes seconde secondes temps moment instant " +
+    "porte fenetre mur murs sol ciel air bruit silence lumiere ombre foule rue rues trottoir place " +
+    "mot mots phrase phrases question reponse nom noms regard geste gestes pas cote cote " +
+    "homme femme enfant enfants voisin voisins passant passants client clients monde ville village quartier " +
+    "chose choses partie fin debut milieu raison tort fois tour coup point " +
+    "cuisine chambre couloir salle classe bureau garage palier escalier marches toit jardin cour magasin boutique atelier quai gare train voiture camion bus"
+  ).split(/\s+/),
+);
+
+/**
+ * Les noms d'objet ou de lieu d'une phrase qui ne viennent ni du plan ni du
+ * sujet (vu en vrai : « vélo », « ruban bleu », « brocante » dans un film sur
+ * un ascenseur).
+ */
+export function elementsEtrangers(narration: string, connus: string): string[] {
+  const su = simple(connus);
+  const trouves: string[] = [];
+  for (const m of simple(narration).matchAll(/(?:^|\s)(?:le|la|les|un|une|des|du|au|aux|l|d)\s+([a-z]{4,})/g)) {
+    const mot = m[1];
+    if (VIDES.has(mot) || NEUTRES.has(mot)) continue;
+    if (new RegExp(`\\b${mot}\\b`).test(su)) continue;
+    if (!trouves.includes(mot)) trouves.push(mot);
+  }
+  return trouves;
+}
+
+/**
  * Les défauts de la chute : trop longue, sans mot du sujet, ou porteuse d'un
  * lieu ou d'un mot qui n'existe ni dans le plan ni dans les scènes d'avant
  * (vu sur un vrai script : un « guichet » arrivé dans la dernière scène).
@@ -183,18 +235,8 @@ export function chuteProblemes(narration: string, sujet: string, lieuxPlan: stri
   if (texte.split(/\s+/).filter(Boolean).length > 12) problems.push("La chute fait 12 mots au maximum.");
   if (!motDuSujet(texte, sujet)) problems.push("La chute doit reprendre un mot du sujet.");
 
-  // On ne regarde que les noms introduits par un déterminant (« le guichet »,
-  // « une piscine ») : les verbes et les adverbes ne sont pas des objets.
-  const connu = simple(texteConnu);
-  const lieux = new Set(lieuxPlan.map((l) => simple(l)));
-  const inconnus: string[] = [];
-  for (const m of simple(texte).matchAll(/(?:^|\s)(?:le|la|les|un|une|des|du|au|aux|l|d)\s+([a-z]{5,})/g)) {
-    const mot = m[1];
-    if (VIDES.has(mot)) continue;
-    if (new RegExp(`\\b${mot}\\b`).test(connu)) continue;
-    if ([...lieux].some((l) => l.includes(mot) || mot.includes(l.split(" ").pop() || ""))) continue;
-    if (!inconnus.includes(mot)) inconnus.push(mot);
-  }
+  const lieux = lieuxPlan.map((l) => simple(l)).join(" ");
+  const inconnus = elementsEtrangers(texte, `${texteConnu} ${lieux}`);
   if (inconnus.length) {
     problems.push(`La chute introduit un mot absent du plan : « ${inconnus.slice(0, 3).join(", ")} ».`);
   }
