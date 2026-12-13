@@ -1,0 +1,203 @@
+[AGENT: NICHES] — ETUDE.txt
+Étude de 5 métiers pour l'outil « site vitrine + fiche à jour » de Montaj.
+Date : 2026-12-12. Branche : niches-proto. Dossier : niches/
+
+COMMENT LIRE CE FICHIER
+- « Constat » = ce qu'on peut observer sans mesure payante (le métier, la tâche, la
+  façon dont elle se fait aujourd'hui). Ce n'est pas un chiffre de marché.
+- « Hypothèse » = une idée à tester auprès de vrais professionnels. Rien ici n'est
+  mesuré : aucun prix, aucun taux, aucune taille de marché n'est vérifié.
+- Aucun chiffre de client, de commerçant ou de revenu n'est cité. Les prix sont des
+  fourchettes à tester, pas des tarifs Montaj.
+- Concurrents cités = produits qui existent publiquement. Aucun prix concurrent n'est
+  affirmé ici (il change et il dépend du pays) : à relever le jour du test.
+
+MÉTHODE DE TEST PROPOSÉE (la même pour les 5)
+1. 3 entretiens de 15 min par métier avec QUESTIONS.txt.
+2. Une seule question de prix : « à quel montant mensuel ce service vous ferait-il
+   gagner du temps sans réfléchir ? ». On note la réponse, on ne la suggère pas.
+3. On retient le métier qui donne : la tâche la plus douloureuse, le plus petit outil,
+   le plus grand nombre de professionnels joignables en une semaine.
+
+---------------------------------------------------------------------------
+1. RESTAURATEUR / BOULANGER
+---------------------------------------------------------------------------
+
+Tâches qui font perdre du temps (constat)
+- Tenir à jour les horaires et les fermetures exceptionnelles à 3 endroits : la fiche
+  Google, la page Facebook/Instagram, l'ardoise devant la porte. Un oubli = clients
+  devant une porte fermée.
+- Répondre toujours aux mêmes questions au téléphone : « vous êtes ouverts le lundi ? »,
+  « vous faites des commandes ? », « vous avez du sans gluten ? ».
+- Envoyer la carte ou les formules : photo floue de l'ardoise, PDF scanné, message
+  WhatsApp différent à chaque client.
+
+Outil le plus simple qui les règle
+- Une page unique, lisible sur téléphone : nom, photo, horaires, fermetures, contact,
+  lien vers la carte. Un seul endroit à corriger, un lien à mettre partout (Google,
+  réseaux, QR code sur la vitrine).
+- Pas de commande en ligne, pas de réservation : ça ajoute des intégrations et des
+  commissions, donc des dépendances.
+
+Prix mensuel plausible à tester (hypothèse)
+- 9 à 19 €/mois, ou 79 à 149 €/an. Hypothèse : le boulanger paie pour la carte et les
+  horaires, pas pour du marketing. À valider, non vérifié.
+
+Concurrents connus
+- Google Business Profile (gratuit, la fiche existe déjà), Wix, Squarespace,
+  Instagram, TheFork et Zenchef (réservation, autre besoin), les imprimeurs locaux
+  (carte papier + site offert).
+
+Risque principal
+- « C'est déjà gratuit avec Google » : l'outil doit montrer ce que la fiche Google ne
+  fait pas (carte, formules, page propre, plusieurs langues).
+
+---------------------------------------------------------------------------
+2. ARTISAN DU BÂTIMENT (plombier, électricien, carreleur, rénovation)
+---------------------------------------------------------------------------
+
+Tâches qui font perdre du temps (constat)
+- Faire les devis le soir, dans un traitement de texte, avec les mêmes lignes recopiées
+  et des erreurs de report (main-d'œuvre, TVA, déplacement).
+- Relancer les devis sans réponse : personne ne suit, le chantier part chez un autre.
+- Prouver le sérieux et la zone d'intervention : pas de site, un numéro qui ne dit pas
+  où il travaille, des photos de chantiers éparpillées dans le téléphone.
+
+Outil le plus simple qui les règle
+- Une page « artisan » : photo de chantier, 3 prestations, zone d'intervention, tel
+  cliquable, formulaire court (nom, téléphone, photo du problème).
+- Un devis pré-rempli par type de chantier, à sortir en 2 minutes. C'est le vrai gain :
+  le deuxième outil, vendu à part.
+
+Prix mensuel plausible à tester (hypothèse)
+- 15 à 29 €/mois pour la page seule ; 25 à 49 €/mois avec le devis. Hypothèse à
+  valider : l'artisan compare au coût d'un devis raté, pas au prix d'un site.
+
+Concurrents connus
+- Tolteck, Batappli, Henrri, EBP (devis et factures), Google Business Profile,
+  PagesJaunes, Wix, les réseaux d'artisans (fédérations, plateformes de mise en
+  relation).
+
+Risque principal
+- Le devis et la facture touchent à la comptabilité et à la TVA : erreur = client
+  perdu. Le prototype ne doit produire qu'un brouillon à relire.
+
+---------------------------------------------------------------------------
+3. COIFFEUR / ESTHÉTICIENNE
+---------------------------------------------------------------------------
+
+Tâches qui font perdre du temps (constat)
+- Le téléphone pendant les prestations : les mains sont occupées, l'appel est perdu.
+- Les rendez-vous oubliés et les annulations de dernière minute, gérés sur un carnet
+  papier ou par messages.
+- Les tarifs et les photos de réalisations à jour : prix différents entre la vitrine,
+  Instagram et la caisse.
+
+Outil le plus simple qui les règle
+- Page vitrine avec prestations, tarifs, photos, adresse et lien de réservation
+  existant. Pas de moteur de réservation maison : trop de dépendances, et la place est
+  déjà prise.
+- Version suivante : rappel automatique par SMS avant le rendez-vous. Vendu à part.
+
+Prix mensuel plausible à tester (hypothèse)
+- 15 à 29 €/mois. Hypothèse : le lien de réservation existant est déjà payant, l'outil
+  doit s'y ajouter sans le remplacer. À valider.
+
+Concurrents connus
+- Planity, Treatwell, Booksy (réservation), Google Business Profile, Instagram,
+  Wix, Squarespace.
+
+Risque principal
+- Marché très occupé par les plateformes de réservation : la page seule doit être
+  vendue comme un complément, pas comme un remplaçant.
+
+---------------------------------------------------------------------------
+4. ASSOCIATION (club sportif, amicale, association culturelle)
+---------------------------------------------------------------------------
+
+Tâches qui font perdre du temps (constat)
+- Chercher les informations dans des fils WhatsApp, des mails et un PDF de saison :
+  horaires, salles, cotisations, contact du responsable.
+- Collecter les adhésions et les justificatifs, souvent par chèque et papier.
+- Publier les actualités et les résultats : personne n'a le temps, la page reste vide.
+
+Outil le plus simple qui les règle
+- Une page publique : présentation, horaires, lieux, tarifs des cotisations, contact,
+  lien d'inscription vers un formulaire existant.
+- Deuxième outil : une page d'actualités remplie par 2 ou 3 bénévoles, avec une seule
+  liste de diffusion.
+
+Prix mensuel plausible à tester (hypothèse)
+- 0 à 9 €/mois, ou un don annuel. Hypothèse : budget proche de zéro, décision en
+  réunion, donc cycle long. À valider, et peut-être à écarter.
+
+Concurrents connus
+- HelloAsso, AssoConnect (adhésions et paiement), Google Forms + Google Sheets,
+  WhatsApp, Facebook, Wix.
+
+Risque principal
+- Pas de budget et une décision collective : mauvais premier métier, bon terrain
+  d'essai gratuit pour la qualité du générateur.
+
+---------------------------------------------------------------------------
+5. PROF / COACH (soutien scolaire, coach sportif, consultant indépendant)
+---------------------------------------------------------------------------
+
+Tâches qui font perdre du temps (constat)
+- Répéter l'offre et les tarifs par message, puis renvoyer un lien de paiement et un
+  lien de visio.
+- Caler les créneaux : allers-retours de messages pour trouver une heure commune.
+- Restituer le suivi : notes, programmes, bilans, éparpillés entre le téléphone et des
+  fichiers.
+
+Outil le plus simple qui les règle
+- Une page d'offre : méthode, 3 formules avec prix, preuves (avis, résultats),
+  calendrier de réservation existant, bouton « réserver un appel ».
+- Deuxième outil : un modèle de bilan ou de programme rempli en 5 minutes.
+
+Prix mensuel plausible à tester (hypothèse)
+- 9 à 19 €/mois. Hypothèse : ce métier est déjà habitué aux outils payants, donc plus
+  facile à convaincre, mais plus exigeant sur le rendu. À valider.
+
+Concurrents connus
+- Calendly, Stripe Payment Links, Systeme.io, Teachable, Podia, Notion, Google Agenda,
+  Wix, Squarespace.
+
+Risque principal
+- Le professionnel sait déjà bricoler sa page : il faut une vraie différence de temps
+  gagné (une page en 10 minutes, pas une page plus belle).
+
+---------------------------------------------------------------------------
+TABLEAU DE COMPARAISON (lecture rapide)
+---------------------------------------------------------------------------
+
+Métier                | Douleur n°1              | Outil minimal          | Prix test*   | Concurrent principal
+----------------------|--------------------------|------------------------|--------------|---------------------
+Restaurateur/boulanger| horaires à 3 endroits    | page unique + carte    | 9-19 €/mois  | Google Business
+Artisan du bâtiment   | devis le soir            | page + devis brouillon | 15-29 €/mois | Tolteck, Batappli
+Coiffeur/esthéticienne| téléphone pendant soin   | page + lien résa       | 15-29 €/mois | Planity, Treatwell
+Association           | infos dispersées         | page + actu            | 0-9 €/mois   | HelloAsso
+Prof/coach            | répéter l'offre          | page d'offre + résa    | 9-19 €/mois  | Calendly, systeme.io
+
+* fourchette d'HYPOTHÈSE, non vérifiée. À remplacer par les réponses des entretiens.
+
+---------------------------------------------------------------------------
+CE QUI EST COMMUN AUX 5 (et justifie le prototype)
+---------------------------------------------------------------------------
+1. La même tâche revient partout : tenir à jour une page lisible sur téléphone, avec
+   horaires, tarifs, contact et zone d'intervention.
+2. Le même obstacle revient partout : le professionnel n'a pas envie d'apprendre un
+   outil. Un formulaire de 6 champs et un fichier prêt à ouvrir, c'est le maximum
+   acceptable.
+3. La même défense revient partout : « j'ai déjà Google / Instagram / Wix ». La réponse
+   n'est pas le prix, c'est le temps : 10 minutes contre une soirée.
+
+---------------------------------------------------------------------------
+CE QUI RESTE À PROUVER (aucune de ces lignes n'est mesurée)
+---------------------------------------------------------------------------
+- Le prix acceptable par métier (entretiens, question unique).
+- Le nombre de professionnels réellement joignables en une semaine par métier.
+- La différence de temps perçu entre la page Montaj et Google Business Profile.
+- La valeur du deuxième outil (devis, SMS de rappel, actualités) : hypothèse non testée.
+- Le canal d'acquisition : bouche-à-oreille local, démarchage, ou vente par un
+  intermédiaire (imprimeur, comptable, fédération). Non tranché.

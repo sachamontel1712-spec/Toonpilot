@@ -1,0 +1,224 @@
+[AGENT: NICHES] — README du dossier niches/
+Branche : niches-proto. Date : 2026-12-13 (v3 : trois templates, palette de marque).
+
+Ce dossier contient le premier outil vendable de Montaj : un generateur de site
+vitrine statique pour professionnels, plus l'etude qui choisit le metier a viser.
+
+DEUX OFFRES, PAS TROIS
+- « Site neuf » : le commerce n'a pas de site, ou un site mort.
+- « Refonte faite par nous » : le commerce a un site, on le refait.
+L'audit n'est PAS un produit. C'est un argument de vente : il montre au commercant
+ce qui cloche, puis on vend le site neuf ou la refonte.
+
+REGLE DE CONTENU (a lire avant toute refonte)
+Contenu fourni par le client, accord ecrit avant toute reprise.
+- On n'utilise jamais les textes, les photos, les logos ou les codes d'un ancien
+  site sans que le commercant les ait fournis lui-meme.
+- Une refonte demande deux cases cochees dans le formulaire : « textes et photos
+  fournis par le commercant » et « accord ecrit avant toute reprise ».
+- Sans ces deux cases, le generateur refuse de telecharger le site.
+- Les photos viennent du commercant. Elles sont reduites a 1200 px et compressees
+  dans le navigateur. Sans description ecrite par le client, la photo n'entre pas
+  dans la page (regle A4).
+- Aucune donnee client reelle dans ce dossier : les trois exemples sont fictifs et
+  le disent a l'ecran.
+
+CONTENU
+- ETUDE.txt      comparaison de 5 metiers. Hypotheses signalees, aucun chiffre invente.
+- QUESTIONS.txt  8 questions pour 8 entretiens reels (15 min chacun).
+- generateur/    l'outil : formulaire, moteur de generation, palette (aucune dependance).
+- controle/      page de test : lance le controle des 20 regles sur chaque site genere.
+- audit/         script d'audit d'une page publique (une page, une requete).
+- captures/      captures d'ecran des trois exemples, a 375 px et en ordinateur,
+                 plus la page sans photo (section « Vos photos arriveront ici »).
+- mesure/        mesure des couleurs d'une capture : outil et resultats.
+- SKILLS.txt     inventaire des skills disponibles, et ce qu'ils apportent.
+- REFERENCE_FREEBUFF_SITES.md  note de Sacha sur Freebuff Sites (templates, publication).
+- COMPARAISON_SAAS_LANDING.txt nos templates face a la forme saas-landing, et ce
+                               que la note change pour nous.
+- EXEMPLES_GITHUB.txt        depots GitHub retenus (pages de sujets), tries par usage.
+- VIDEOS_EXEMPLES.txt  analyse de 4 videos de createurs (lecture locale, sans son).
+- videos_exemples/     une planche de 12 images par video analysee. Non versionnee
+                       (le .gitignore du depot ignore les .jpg) : elle reste locale.
+- exemples/      trois sites generes : boulanger, artisan et coiffeur (fictifs).
+
+UTILISER LE GENERATEUR
+1. Ouvrir niches/generateur/index.html dans Chrome, Edge ou Firefox
+   (double-clic suffit : rien a installer, aucun serveur, aucune requete reseau).
+2. Choisir l'offre, remplir les champs. L'apercu se met a jour tout seul.
+3. « Verifier les 20 regles » : affiche reussi / rate / non verifie pour la fiche
+   en cours. Le telechargement est refuse si une regle verifiable echoue.
+4. « Telecharger le site » :
+   - Chrome / Edge : choix du dossier, le site est ecrit en index.html,
+     style.css et mentions-legales.html.
+   - Autres navigateurs : un seul fichier .html, CSS inclus (sans la page de
+     mentions legales, qui demande un dossier).
+5. Le dossier obtenu s'ouvre en local (double-clic sur index.html) et se depose tel
+   quel sur n'importe quel hebergement statique.
+
+TROIS TEMPLATES (la forme du site, pas les regles)
+- bouche : commerce de bouche. Cartes de produits, galerie, horaires et prix.
+- artisan : artisan. Premier ecran pleine largeur, liste d'interventions avec le
+  prix de depart, telephone en tete.
+- rdv : service a rendez-vous. Premier ecran centre, prestations en liste avec le
+  prix, la duree ou ce qui est compris.
+Le template se choisit dans le formulaire. Les 20 regles sont les memes partout.
+
+COULEURS DE LA MARQUE (remplace l'ancienne regle C1)
+Entree : une ou deux couleurs donnees par le client (hex, ou lues dans son logo
+par le navigateur ; le logo n'est ni garde ni envoye).
+- Les couleurs de la marque ne sont JAMAIS modifiees.
+- Deux analogues : la teinte de la marque et une voisine a 30 degres, ou les deux
+  couleurs du client quand elles sont proches (60 degres au plus).
+- Deux couleurs a plus de 60 degres d'ecart : les deux sont gardees telles quelles,
+  et l'ecran affiche un avertissement. On ne tranche pas a la place du client.
+- Accent complementaire a 180 degres. Seule sa clarte bouge, jamais sa teinte,
+  jusqu'a 4,5:1 sur le fond et sous le texte du bouton.
+- Repartition 60/30/10 : dominante 60 % (barre et bande des horaires), secondaire
+  30 % (carte horaires et prix, pied de page), accent 10 % (boutons, liens).
+- Marque grise ou noire : ses neutres sont gardes, l'accent vient de la teinte du
+  secteur (orange pour la bouche, bleu pour l'artisanat, violet pour le rendez-vous).
+- Le CSS ecrit la palette dans un commentaire @palette. Le controle la relit :
+  ecart des teintes, fond neutre, 60/30/10, contraste du texte sur chaque couleur.
+- Le logo du client est lu dans le navigateur (canvas 40 x 40, groupes de 15°).
+  La fonction lireLogo est dans palette.js : elle est essayee sur un logo PNG
+  fictif a deux couleurs, sans navigateur (mesure/essais.ts). Le logo n'est ni
+  garde ni envoye.
+
+MESURE DES COULEURS (avant de fixer les seuils de la regle C1)
+    bun run niches/mesure/palette.ts niches/captures/*.png
+    bun run niches/mesure/palette.ts niches/captures/*.png --txt niches/mesure/RESULTATS.txt
+
+Pour chaque capture, l'outil compte :
+- les teintes dominantes, groupees par 30° (une teinte compte des 3 % des pixels
+  colores) ;
+- la saturation moyenne des pixels colores ;
+- la part de pixels tres satures, texte exclu ;
+- la part de surface de la 1re, de la 2e et de la 3e teinte ;
+- la part de neutres (blanc, gris, noir).
+« Colore » veut dire saturation >= 0,15 et clarte entre 0,12 et 0,94 : le texte
+noir et le fond blanc sortent du compte. C'est une approximation, pas un masque de
+texte, et le fichier de resultats le dit.
+
+Resultats des captures actuelles : mesure/RESULTATS.txt (six captures plus la page
+sans photo). Ils servent de point de depart. Les seuils de C1 ne changent pas tant
+que Sacha n'a pas envoye ses exemples de sites : ils seront mesures de la meme
+facon, et c'est cette mesure qui fixera les seuils, pas un chiffre devine.
+
+CE QUI S'AFFICHE QUAND IL MANQUE QUELQUE CHOSE
+- Sans photo du client, la section photos reste en place et annonce « Vos photos
+  arriveront ici », avec une phrase qui dit ce qui manque. Rien ne fait semblant.
+- Le message d'etat sous le bouton d'appel est vide au depart : il n'apparait
+  qu'apres une action. La zone role="status" aria-live existe des le chargement,
+  donc un lecteur d'ecran annonce le message quand il arrive.
+- Le vide sous le premier ecran passe d'environ 140 px a 44 px en ordinateur
+  (mesure dans Chrome a 1280 px).
+
+ZONES TACTILES ET SKILLS
+Pour les zones tactiles, le complement est le skill apple-design, qui vise
+44 x 44 pt par defaut et 28 x 28 pt au minimum. Il sert de repere : ses textes ne
+sont pas recopies dans le produit, et la reference reste WCAG (contraste, taille
+des zones, ordre de lecture).
+Applique et verifie : boutons, menu, telephone et lien de marque font 44 px de
+haut au moins (mesure dans Chrome a 375 et 1280 px).
+Non tranche, a decider par Sacha : les liens de texte (adresse, contact, pied de
+page) font 18 a 21 px de haut. Les passer a 44 px change la mise en page ; WCAG
+2.2 demande 24 px au minimum.
+Inventaire des skills, ce que chacun executerait et ce qu'il apporterait :
+voir SKILLS.txt. Deux chemins ont ete verifies : C:\IA\skills est absent, et
+skill_plugging (a la racine du depot) ne contient que quatre videos, sans une
+ligne de documentation. Le skill apple-design du compte a ses instructions mais
+pas ses pages HIG : aucune page n'a donc ete citee, et SKILLS.txt le dit.
+A. Etre trouve sur Google
+ A1  Titre de page : 60 caracteres au plus, avec le metier et la ville.
+ A2  Description de page : une phrase, 160 caracteres au plus.
+ A3  Un seul h1, et il contient le metier.
+ A4  Un texte de remplacement sur chaque image.
+ A5  Donnees de commerce local en JSON-LD : nom, adresse, horaires, telephone.
+ A6  Vitesse : plus grand element <= 2,5 s, decalage <= 0,1, reactivite <= 200 ms,
+     images compressees, aux bonnes dimensions, en chargement differe.
+     Ces trois cibles sont marquees « a mesurer » : l'outil ne les mesure pas.
+B. Faire rester
+ B1  Trois lignes par bloc de texte (120 caracteres, coupe a 3 lignes en CSS).
+ B2  Aucun paragraphe de plus de 60 mots.
+ B3  Cinq entrees de menu au plus, nommees par ce que le client cherche.
+ B4  Une seule action principale par ecran.
+ B5  Horaires et prix visibles en haut, apres le nom et le metier.
+ B6  Etats visibles : le bouton montre qu'il travaille, le resultat s'ecrit a l'ecran.
+C. Mise en forme
+ C1  Deux analogues (30 degres) et un accent complementaire (180), repartis
+     60/30/10, plus des neutres pour le fond et le texte.
+ C2  Une ou deux polices.
+ C3  Images grandes et regulieres : cadre 4/3 commun, largeur et hauteur declarees.
+ C4  Apparitions douces de 150 a 250 ms. BONUS : facultatif.
+D. Ajouts
+ D1  Telephone et adresse cliquables (lien tel: et lien vers la carte).
+ D2  Page de mentions legales : modele a completer, sans conseil juridique.
+ D3  Contraste du texte calcule : 4,5 au moins.
+ D4  Nom, adresse et telephone identiques dans le titre, le JSON-LD et la page.
+
+L'outil applique ces regles par construction : le titre est coupe a 60, le h1 est
+compose avec le metier, la palette est deduite de la marque et l'accent assombri
+jusqu'a 4,5:1, le menu a 4 entrees, un seul bouton principal par section. Le
+controle le reverifie apres coup.
+
+REGENERER LES EXEMPLES (apres une modification du moteur)
+    bun run niches/generateur/exemples.ts
+Le script ecrit donnees-demo.js, les trois dossiers de exemples/ (index.html,
+style.css, mentions-legales.html), puis lance les 20 controles sur chaque site et
+affiche la palette de chacun. Il verifie aussi cinq points de forme (pas de
+« Pret. » affiche, zone de message vide, section photos sans photo, lien Photos
+au menu, pas d'annonce quand les photos existent). Code de sortie 1 si une regle
+verifiable echoue.
+
+    bun run niches/mesure/essais.ts
+Trois essais hors navigateur : lecture d'un logo PNG fictif a deux couleurs,
+marque a deux teintes eloignees (alerte attendue), marque grise (accent du
+secteur).
+
+VERIFIER LES REGLES DANS LE NAVIGATEUR
+    ouvrir niches/controle/index.html (double-clic)
+La page genere les trois exemples avec le moteur, puis affiche un tableau
+reussi / rate / non verifie pour chaque regle. Trois sites, 60 controles.
+
+AUDITER UN SITE PUBLIC (argument de vente, pas un produit)
+    bun run niches/audit/audit.ts https://exemple.fr
+    bun run niches/audit/audit.ts https://exemple.fr --fichier page.html   (essai hors ligne)
+Une page, une seule requete, aucun cookie, aucune relance. Aucune protection
+controunee : si le site repond 403 ou 429, le script le dit et s'arrete. Rien n'est
+enregistre, rien n'est publie, aucune capture. Les regles qui demandent une mesure
+ou un coup d'oeil sortent en « non verifie », avec une phrase par defaut pour le
+commercant.
+
+Resultat garde : audit/resultats/patisserie-lbh.txt (2026-12-13, accueil seule,
+3 reussi, 11 rate, 6 non verifie). Le fichier reste dans niches/, il n'est envoye
+a personne.
+
+FICHIERS
+- generateur/moteur.js        source unique du HTML, du CSS et des mentions legales.
+- generateur/palette.js       couleurs de la marque : analogues, accent, 60/30/10.
+- generateur/regles.js        les 20 regles et leur controle (navigateur et Bun).
+- generateur/donnees-*.json   fiches d'exemple (fictives, marquees demo:true).
+- generateur/donnees-demo.js  GENERE : ne pas modifier a la main.
+                             Pour changer les exemples, editez donnees-*.json puis
+                             relancez le script ci-dessus. Toute modification faite
+                             dans donnees-demo.js est perdue au prochain lancement.
+- generateur/exemples.ts      script de generation et de controle (66 controles).
+- SKILLS.txt                  inventaire des skills et seuils retenus.
+- mesure/png.ts               lecture et ecriture de PNG, sans dependance.
+- mesure/palette.ts           mesure des couleurs d'une capture d'ecran.
+- mesure/RESULTATS.txt        GENERE : tableau des captures mesurees.
+- mesure/essais.ts            essais : logo PNG fictif, marque a deux teintes, marque grise.
+- mesure/logo-fictif.png      GENERE : logo d'essai a deux couleurs (fabrique ici).
+- controle/index.html         page de test des 20 regles.
+- audit/audit.ts              audit d'une page publique.
+- audit/resultats/            resultats gardes, un fichier par site (rien n'est envoye).
+
+CE QUE L'OUTIL NE FAIT PAS (volontairement)
+- Pas de publication, pas de compte, pas d'hebergement, pas de formulaire qui envoie
+  un message : le site est statique.
+- Pas de reservation, pas de paiement, pas de connexion a Google.
+- Pas de mesure de vitesse, pas de mesure de contraste sur un site tiers : ces points
+  restent « non verifie » et demandent un outil de mesure.
+- Pas de conseil juridique : la page de mentions legales est un modele a completer.
+- Pas de donnee client reelle. Les trois exemples sont fictifs et le disent a l'ecran.

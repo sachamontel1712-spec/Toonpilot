@@ -1,0 +1,78 @@
+[AGENT: NICHES] — NOS TEMPLATES FACE A LA FORME « SAAS-LANDING »
+Date : 2026-12-13. Aucune publication, aucun site cree, aucun domaine branche.
+Source : niches/REFERENCE_FREEBUFF_SITES.md (note de Sacha, lue ce jour).
+
+1. CE QUE LA NOTE DIT DE SAAS-LANDING
+La note le decrit en trois mots : page de vente ou d'atterrissage, avec des
+sections, des prix et un appel a l'action. Elle ne donne pas la liste de ses
+sections. La comparaison ci-dessous porte donc sur cette forme, pas sur un
+fichier que je n'ai pas lu.
+
+2. NOS TROIS TEMPLATES, POUR MEMOIRE
+Les trois partagent le meme socle, seul l'ordre et la forme changent :
+- barre : nom, metier, ville, 4 entrees de menu, telephone cliquable ;
+- premier ecran : h1 metier + ville, accroche, un bouton principal et un
+  secondaire, carte « horaires et prix » avec les prix du jour ;
+- prestations : cartes (bouche) ou liste de prix (artisan, rendez-vous) ;
+- photos : les photos du client, ou « Vos photos arriveront ici » ;
+- horaires et acces : tableau des 7 jours, contact, bouton d'appel ;
+- pied de page, plus une page de mentions legales separee.
+Poids : environ 11 Ko de HTML et 8 Ko de CSS, sans dependance ni script de
+lecture.
+
+3. CE QUE LE NOTRE FAIT MIEUX
+- L'information qui fait venir : horaires du jour, telephone, adresse avec lien
+  vers la carte, prix visibles des le premier ecran.
+- Une seule action principale par ecran, 4 entrees de menu au plus.
+- Une page de mentions legales prete, des contrastes calcules, des zones
+  tactiles de 44 px.
+- Aucune dependance : la page se lit sans JavaScript, se depose telle quelle.
+- Trois formes pour trois metiers, avec les memes regles.
+
+4. CE QUI LUI MANQUE, FACE A UNE PAGE DE VENTE
+- Pas de section « formules » a trois niveaux : nos prix sont a la ligne, pas
+  en paliers (essentiel, confort, premium).
+- Pas de page de tarifs separee : tout tient sur une page. C'est un choix pour
+  un commerce local, mais un artisan qui vend des forfaits aurait besoin d'une
+  page a part.
+- Pas de rappel d'appel a l'action au milieu de la page : un bouton par section,
+  mais aucune bande entre deux sections.
+- Pas de preuve sociale : avis, nombre de clients, annees d'activite.
+- Pas de questions frequentes.
+- Pas de section « comment ca se passe » en trois etapes.
+
+5. CE QU'ON PEUT REPRENDRE SANS CHANGER LA CHARTE
+Deux teintes proches et un accent, plus blanc, gris et noir : tout ce qui suit
+tient dans cette palette.
+- Une section « Nos formules » a trois paliers. La formule mise en avant prend
+  la dominante en fond, son bouton prend l'accent. Les deux autres restent sur
+  fond blanc avec un trait gris.
+- Une bande d'appel a l'action entre les prestations et les photos : fond
+  dominante, un seul bouton accent, une phrase courte.
+- Une section « Comment ca se passe » en trois etapes numerotees, sur fond
+  blanc, chiffres en accent.
+- Une courte FAQ de quatre questions, en texte simple, sans accordeon.
+- Une page de tarifs separee, seulement pour le template rendez-vous, en
+  reutilisant la meme feuille de style.
+
+Ce qu'on ne reprend pas : les sections propres a un logiciel (fonctionnalites,
+integrations, captures de produit), les paliers mensuels et annuels, les logos
+de clients. Ce n'est pas notre metier.
+
+6. CE QUE LA NOTE CHANGE POUR NOUS (liste courte)
+- Publication gratuite : un site statique, comme ceux que produit le
+  generateur, se publie sans configuration sur Freebuff Sites, a une adresse
+  du type nom.freebuff.page. 20 sites gratuits.
+- Domaine du commercant : un sous-domaine propre par site, par CNAME chez son
+  registrar, delai de 24 a 48 h. Domaines racine et jokers refuses.
+- Preview n'est pas prive : une adresse publiee est joignable depuis internet.
+  Jamais de donnee client, de cle, ni de fonction inachevee. Pour montrer un
+  exemple a Sacha, une capture d'ecran, pas une adresse publique.
+- Instructions d'agents coupees a 64 000 caracteres, sans avertissement : court
+  et verifiable, avec la commande de build, la commande de test, les
+  conventions et les chemins a ne pas toucher.
+- La publication reste manuelle : aucun site ne part en ligne sans l'accord
+  ecrit de Sacha.
+- Import d'un template : archive de 64 Mio au plus, 512 Mio decompresse, 20 000
+  fichiers au plus.
+- Aucun hebergement a payer avant la vente : le cout de depart reste zero.

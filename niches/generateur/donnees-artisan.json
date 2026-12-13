@@ -1,0 +1,42 @@
+{
+  "demo": true,
+  "offre": "refonte",
+  "accordEcrit": true,
+  "contenuFourni": true,
+  "template": "artisan",
+  "metier": "artisan",
+  "nom": "Atelier Morel",
+  "accroche": "Une fuite, un ballon mort : on intervient dans la journée.",
+  "presentation": "Artisan installé depuis 2009, deux salariés, interventions dans un rayon de 25 km. Le devis est gratuit après visite, et le brouillon est remis le soir même.",
+  "adresse": "4 impasse des Faubourgs",
+  "codePostal": "37000",
+  "ville": "Exemple-sur-Loire",
+  "telephone": "01 23 45 67 90",
+  "email": "atelier@exemple-morel.fr",
+  "couleur": "#1d4ed8",
+  "couleur2": "#3b82f6",
+  "horaires": {
+    "lundi": "8h–12h, 14h–18h",
+    "mardi": "8h–12h, 14h–18h",
+    "mercredi": "8h–12h, 14h–18h",
+    "jeudi": "8h–12h, 14h–18h",
+    "vendredi": "8h–12h, 14h–17h",
+    "samedi": "9h–12h",
+    "dimanche": "Fermé"
+  },
+  "services": [
+    { "nom": "Dépannage fuite", "description": "Recherche de fuite, réparation, remise en eau. Déplacement compris.", "prix": "dès 89 €" },
+    { "nom": "Remplacement de ballon", "description": "Dépose, fourniture et pose d'un chauffe-eau de 100 à 200 L.", "prix": "sur devis" },
+    { "nom": "Rénovation de salle de bain", "description": "Plomberie, sanitaires et raccordements, avec le carreleur.", "prix": "sur devis" },
+    { "nom": "Entretien annuel", "description": "Chaudière gaz, contrôle et attestation d'entretien.", "prix": "129 €" }
+  ],
+  "mentions": {
+    "editeur": "",
+    "forme": "",
+    "siret": "",
+    "directeur": "",
+    "hebergeur": "",
+    "hebergeurAdresse": "",
+    "hebergeurTel": ""
+  }
+}

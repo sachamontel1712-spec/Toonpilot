@@ -1,0 +1,93 @@
+[AGENT: NICHES] — SKILLS DISPONIBLES POUR LES SITES MONTAJ
+Date : 2026-12-13 (v2). Lecture seule. Rien n'a ete lance ni modifie hors de niches/.
+Aucune cle lue, aucun contenu de data\ lu, rien de publie.
+
+1. CE QUI EXISTE (verifie le 2026-12-13)
+- C:\Autotoons-niches\skill_plugging : le dossier existe, mais il ne contient
+  aucune documentation de skill. Quatre fichiers video, et rien d'autre :
+    Video by abyane_nb.mp4        8,4 Mo
+    Video by alloprospect.mp4     3,2 Mo
+    Video by antoineblanco99.mp4  6,9 Mo
+    Video by igao.ia.mp4          3,4 Mo
+  Aucun SKILL.md, aucun sous-dossier, aucun fichier de reference (recherche
+  jusqu'a 3 niveaux). Consequence : je ne peux pas les lire (aucun lecteur video
+  dans mes outils, ffmpeg absent de la machine), donc je ne peux en citer aucun
+  titre ni en tirer un seuil.
+- C:\IA\skills : toujours absent. Le skill apple-design garde avec le compte
+  Freebuff renvoie encore a ce chemin : il est faux.
+- C:\Users\SACHA.MONTEL\.codex\skills : vide (seul un plugin-creator existe
+  a cote). Aucun dossier apple-design ailleurs sur C:.
+
+2. INVENTAIRE
+source                     nature                    description                         references
+skill_plugging (dossier)   4 videos mp4              contenu inconnu, aucun texte        aucune
+apple-design (compte)      instructions seules       revue UI/UX ancree dans les HIG     aucune page locale
+                                                     d'Apple : accessibilite, contraste,
+                                                     typographie, zones tactiles
+
+Utile aux sites Montaj : design et mise en page, accessibilite, contraste,
+typographie, zones tactiles, couleurs. Toujours aucun skill pour le referencement,
+la redaction de page, la conversion, ni l'harmonie des couleurs.
+
+3. CE QUI SERAIT EXECUTE
+- skill_plugging : rien. Quatre videos ne s'executent pas et ne contiennent pas
+  d'instructions lisibles.
+- apple-design : aucun script, aucune commande, aucun paquet. Il demande de lire
+  des fichiers markdown. Reseau : non. Cle : non. Compte : non.
+- Aucun script n'a ete lance, aucune commande venue de skill_plugging.
+- skill_plugging n'a pas ete modifie (lecture du dossier seulement).
+
+4. INSTRUCTIONS HORS CADRE
+- Aucune : le dossier ne contient aucun texte a suivre.
+- Une seule affirmation fausse reste a signaler : « skill installe ici :
+  C:\IA\skills\apple-design ». Ce chemin n'existe pas sur cette machine.
+- Le skill demande de citer « fichier.md > Titre ». Impossible aujourd'hui :
+  aucune page locale. Les seuils ci-dessous viennent des instructions lues,
+  pas d'une page citee. Ce document ne fabrique pas de citation.
+
+5. CE QUE LES SKILLS APPORTERAIENT, REGLE PAR REGLE
+regle    seuil ou verification                              source
+A1-A2    rien : le SEO n'est pas couvert                    -
+A3       rien de chiffre                                    -
+A4       un libelle pour chaque controle icone              instructions apple-design
+B1-B5    rien de chiffre                                    -
+B6       un etat lisible sans la couleur                    instructions apple-design
+C1       contraste 4,5:1 jusqu'a 17 pt, 3:1 au-dela ou gras instructions apple-design
+         (D3 demande 4,5:1 partout : plus strict, inchange)
+C2       tailles de texte : 17 pt par defaut sur mobile,    instructions apple-design
+         11 pt minimum ; 13 pt et 10 pt sur ordinateur      (valeurs natives Apple,
+         (nos pages : 16 px et 14,5 px)                     a transposer)
+C3       rien de chiffre                                    -
+C4       mouvement, transparence et contraste reduits       instructions apple-design
+         ont une reponse (prefers-reduced-motion deja en place)
+D1       zones tactiles : 44 x 44 par defaut sur mobile,    instructions apple-design
+         28 x 28 minimum
+D3       4,5:1 (deja verifie)                               instructions apple-design
+D4       rien de chiffre                                    -
+palette  rien n'est porte par la couleur seule              instructions apple-design
+templates tailles de texte et de zones tactiles             instructions apple-design
+
+Aucune ligne ne vient des videos : elles ne sont pas lisibles ici.
+
+6. SEUILS DEJA DECIDES, VERIFIES (rien de nouveau applique)
+- Contraste 4,5:1 : verifie par D3 sur cinq couples, et par la palette.
+- Zones tactiles 44 px : declares dans le CSS, verifies par exemples.ts, et
+  mesures dans Chrome a 375 px et a 1280 px : bouton 49 px, menu 44 px,
+  telephone 44 px, lien de marque 44 px.
+- 66 controles, 0 en echec ; 3 essais de palette, 0 en echec.
+- Seuils de C1 : inchanges, en attente des exemples de sites de Sacha.
+
+7. A DECIDER PAR SACHA (deux valeurs possibles, effet a l'ecran)
+- Dossier des skills : installer les pages HIG, ou rester sans citation.
+  Aucun effet a l'ecran ; effet sur ce que je peux prouver.
+  Alternative : dire si les 4 videos sont les « skills » et ce qu'elles montrent.
+- Liens de texte (adresse, contact, pied de page) : 24 px (minimum WCAG 2.2)
+  ou 44 px (seuil Apple). A 24 px, rien ne bouge visuellement. A 44 px, chaque
+  lien devient une zone plus haute : le bloc contact et le pied de page prennent
+  une ligne de plus.
+- Texte courant : 16 px (aujourd'hui) ou 17 px (defaut Apple sur mobile).
+  A 17 px, le texte grossit legerement et les paragraphes peuvent passer a une
+  ligne de plus.
+- Titres : tailles actuelles, ou une echelle fixe en px pour tous les templates.
+  Une echelle fixe rend les trois templates plus proches ; les tailles fluides
+  gardent chaque template avec sa personnalite.

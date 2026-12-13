@@ -1,0 +1,15 @@
+Voici les 5 meilleurs plugins à installer dans CloudCode, tout de suite.
+Le premier, c'est Free LLM API.
+Il donne un CloudCode des milliards de tokens gratuites sur plus de 600 modèles via,
+il va s'utiliser tout seul sur le meilleur modèle dès que tu atteintes à limite.
+Le deuxième, c'est l'émot aux plus carres.
+Il apprend à CloudCode à animer dans plus de 60 styles.
+Tu peux faire ces vidéos explicatives animées qu'on voit partout en ce moment.
+Le troisième, c'est Ponytail.
+Il optimise ce que seurt CloudCode et réduite la consommation de presque moitié sans perdre en qualité.
+Le 4ème, c'est Skill Spector de Nvidia.
+C'est un anti-virus pour des Skill Clodes, il repère le code malvigant caché avant que tu l'installe.
+Et le 5ème, c'est Plukit.
+Il branche Cloud sur tous tes réseaux par les appels officiels.
+Il pubit des postes, répond à TDM, des commentaires et remplace même minutiaire.
+Si tu veux tous les liens, commente plugin et je te les envoie en message privé.

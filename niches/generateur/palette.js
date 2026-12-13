@@ -1,0 +1,399 @@
+/*
+ * Moteur de couleurs — Montaj / outil « Niches ».
+ * Version : 2026-12-13 (v3, trois templates).
+ *
+ * Entrée  : { couleur, couleur2, secteur }  (hex, 1 ou 2 couleurs de marque)
+ * Sortie  : une palette prête à écrire dans le CSS, plus ses notes.
+ *
+ * Ce que fait ce fichier :
+ *  - garde les couleurs de la marque, telles quelles, jamais modifiées ;
+ *  - construit deux analogues (la teinte de la marque et une voisine à 30°,
+ *    ou les deux couleurs de la marque si elles sont proches) ;
+ *  - calcule un accent complémentaire (180°) et règle seulement sa clarté pour
+ *    que le texte passe 4,5:1 dessus et que l'accent passe 4,5:1 sur le fond ;
+ *  - garde les neutres de la marque si elle est grise ou noire, et prend
+ *    l'accent dans la teinte du secteur ;
+ *  - signale, sans rien changer, deux couleurs de marque à plus de 60° d'écart.
+ *
+ * Aucune dépendance, aucune requête. Sert au navigateur et à Bun.
+ */
+(function (root) {
+  "use strict";
+
+  /* Teinte de secours par secteur, pour une marque grise ou noire. */
+  var SECTEURS = {
+    bouche: { teinte: 24, nom: "orange" },
+    artisan: { teinte: 212, nom: "bleu" },
+    rdv: { teinte: 288, nom: "violet" },
+  };
+
+  var BLANC = "#ffffff";
+  var NOIR = "#000000";
+
+  /* ---------------- conversions ---------------- */
+
+  function txt(v) {
+    return String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+  }
+
+  function normaliserHex(v) {
+    var s = txt(v).replace("#", "").toLowerCase();
+    if (s.length === 3) s = s.charAt(0) + s.charAt(0) + s.charAt(1) + s.charAt(1) + s.charAt(2) + s.charAt(2);
+    return /^[0-9a-f]{6}$/.test(s) ? "#" + s : "";
+  }
+
+  function hexRgb(h) {
+    var s = normaliserHex(h).slice(1) || "000000";
+    return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
+  }
+
+  function rgbHex(rgb) {
+    return (
+      "#" +
+      rgb
+        .map(function (v) {
+          var n = Math.max(0, Math.min(255, Math.round(v)));
+          return ("0" + n.toString(16)).slice(-2);
+        })
+        .join("")
+    );
+  }
+
+  /* hex -> { h: 0..360, s: 0..1, l: 0..1 } */
+  function versHsl(hex) {
+    var c = hexRgb(hex).map(function (v) {
+      return v / 255;
+    });
+    var max = Math.max(c[0], c[1], c[2]);
+    var min = Math.min(c[0], c[1], c[2]);
+    var l = (max + min) / 2;
+    var d = max - min;
+    var h = 0;
+    var s = 0;
+    if (d > 0.00001) {
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === c[0]) h = ((c[1] - c[2]) / d + (c[1] < c[2] ? 6 : 0)) * 60;
+      else if (max === c[1]) h = ((c[2] - c[0]) / d + 2) * 60;
+      else h = ((c[0] - c[1]) / d + 4) * 60;
+    }
+    return { h: h, s: s, l: l };
+  }
+
+  function versHex(hsl) {
+    var h = ((hsl.h % 360) + 360) % 360;
+    var s = Math.max(0, Math.min(1, hsl.s));
+    var l = Math.max(0, Math.min(1, hsl.l));
+    var c = (1 - Math.abs(2 * l - 1)) * s;
+    var x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    var m = l - c / 2;
+    var rgb;
+    if (h < 60) rgb = [c, x, 0];
+    else if (h < 120) rgb = [x, c, 0];
+    else if (h < 180) rgb = [0, c, x];
+    else if (h < 240) rgb = [0, x, c];
+    else if (h < 300) rgb = [x, 0, c];
+    else rgb = [c, 0, x];
+    return rgbHex(rgb.map(function (v) {
+      return (v + m) * 255;
+    }));
+  }
+
+  function arrondi(v, n) {
+    var p = Math.pow(10, n);
+    return Math.round(v * p) / p;
+  }
+
+  /* Écart de teinte entre deux couleurs, de 0 à 180°. */
+  function ecartTeinte(a, b) {
+    var d = Math.abs((((a - b) % 360) + 360) % 360);
+    return d > 180 ? 360 - d : d;
+  }
+
+  /* ---------------- contraste (WCAG 2.1) ---------------- */
+
+  function luminance(hex) {
+    var c = hexRgb(hex).map(function (v) {
+      var s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+
+  function contraste(a, b) {
+    var l1 = luminance(a);
+    var l2 = luminance(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+
+  function melange(a, b, t) {
+    var ca = hexRgb(a);
+    var cb = hexRgb(b);
+    return rgbHex([0, 1, 2].map(function (i) {
+      return ca[i] * (1 - t) + cb[i] * t;
+    }));
+  }
+
+  /* ---------------- choix du texte ---------------- */
+
+  /* Le texte le plus lisible sur une surface, parmi deux candidats. */
+  function meilleurTexte(surface, candidats) {
+    var best = { couleur: candidats[0], ratio: 0 };
+    candidats.forEach(function (c) {
+      var r = contraste(c, surface);
+      if (r > best.ratio) best = { couleur: c, ratio: r };
+    });
+    return best;
+  }
+
+  /* Une couleur est neutre si elle est grise, noire ou blanche. */
+  function estNeutre(hsl) {
+    return hsl.s < 0.13 || hsl.l < 0.1 || hsl.l > 0.94;
+  }
+
+  /*
+   * L'accent est calculé : on règle sa clarté, jamais sa teinte, jusqu'à ce que
+   * le texte posé dessus tienne 4,5:1 et que l'accent tienne 4,5:1 sur le fond.
+   */
+  function accentLisible(teinte, saturation, fond, candidats) {
+    for (var l = 0.52; l >= 0.14; l -= 0.01) {
+      var c = versHex({ h: teinte, s: saturation, l: l });
+      var t = meilleurTexte(c, candidats);
+      if (contraste(c, fond) >= 4.6 && t.ratio >= 4.6) {
+        return { hex: c, sur: t.couleur, ratio: t.ratio, surFond: contraste(c, fond) };
+      }
+    }
+    var bas = versHex({ h: teinte, s: saturation, l: 0.14 });
+    var tb = meilleurTexte(bas, candidats);
+    return { hex: bas, sur: tb.couleur, ratio: tb.ratio, surFond: contraste(bas, fond), alerte: true };
+  }
+
+  /* ---------------- lecture d'un logo ---------------- */
+
+  /*
+   * Lit les couleurs vives d'un logo déjà dessiné dans un canvas.
+   * donnees : pixels RGBA (0–255), 4 octets par pixel.
+   *
+   * Le gris, le noir, le blanc et les pixels transparents sont ignorés.
+   * Les teintes sont groupées par 15°. Deux couleurs retournées sont toujours
+   * à 30° d'écart au moins : deux groupes voisins, c'est la même couleur.
+   *
+   * Renvoie { saturants, teintes, couleurs } : le nombre de pixels vifs, la
+   * liste des teintes et la moyenne des deux groupes principaux, en hex.
+   */
+  function lireLogo(donnees, largeur, hauteur) {
+    var seaux = {};
+    var saturants = 0;
+    var n = Math.min(donnees.length, (largeur || 0) * (hauteur || 0) * 4) || donnees.length;
+
+    for (var i = 0; i + 3 < n; i += 4) {
+      if (donnees[i + 3] < 200) continue;
+      var r = donnees[i];
+      var v = donnees[i + 1];
+      var b = donnees[i + 2];
+      var max = Math.max(r, v, b);
+      var min = Math.min(r, v, b);
+      if (max - min < 24) continue;
+      saturants++;
+      var teinte =
+        Math.round(
+          (((max === r
+            ? (v - b) / (max - min)
+            : max === v
+            ? (b - r) / (max - min) + 2
+            : (r - v) / (max - min) + 4) *
+            60 +
+            360) %
+            360) /
+            15
+        ) * 15;
+      var cle = teinte % 360;
+      if (!seaux[cle]) seaux[cle] = { n: 0, r: 0, v: 0, b: 0, teinte: cle };
+      seaux[cle].n++;
+      seaux[cle].r += r;
+      seaux[cle].v += v;
+      seaux[cle].b += b;
+    }
+
+    var groupes = Object.keys(seaux)
+      .map(function (k) {
+        return seaux[k];
+      })
+      .sort(function (a, b) {
+        return b.n - a.n || a.teinte - b.teinte;
+      });
+
+    var choisis = [];
+    groupes.forEach(function (g) {
+      if (choisis.length >= 2) return;
+      var trop = choisis.some(function (c) {
+        return ecartTeinte(c.teinte, g.teinte) < 30;
+      });
+      if (!trop) choisis.push(g);
+    });
+
+    return {
+      saturants: saturants,
+      teintes: groupes.map(function (g) {
+        return { teinte: g.teinte, part: saturants ? g.n / saturants : 0 };
+      }),
+      couleurs: choisis.map(function (g) {
+        return rgbHex([g.r / g.n, g.v / g.n, g.b / g.n]);
+      }),
+    };
+  }
+
+  /* ---------------- palette ---------------- */
+
+  function construire(entree) {
+    var e = entree || {};
+    var secteurCle = txt(e.secteur) || "bouche";
+    var secteur = SECTEURS[secteurCle] || SECTEURS.bouche;
+    var notes = [];
+    var marque = [normaliserHex(e.couleur), normaliserHex(e.couleur2)]
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(function (h) {
+        return { hex: h, hsl: versHsl(h) };
+      });
+
+    var neutre = !marque.length || marque.every(function (m) {
+      return estNeutre(m.hsl);
+    });
+
+    var dominante = "";
+    var secondaire = "";
+    var source = "";
+    var ecart = 0;
+    var alerte = 0;
+
+    if (neutre) {
+      /* La marque est grise ou noire : on garde ses neutres. */
+      dominante = marque.length ? marque[0].hex : "#3b3f45";
+      var gris = versHsl(dominante);
+      secondaire = marque[1]
+        ? marque[1].hex
+        : versHex({ h: secteur.teinte, s: Math.min(0.16, gris.s + 0.05), l: Math.min(0.9, Math.max(0.3, gris.l + 0.34)) });
+      source = "neutres-marque";
+      notes.push(
+        "Marque grise ou noire : ses neutres sont gardés, sans retouche. L'accent vient de la teinte du secteur (" +
+          secteur.nom +
+          ")."
+      );
+    } else if (marque.length === 2) {
+      ecart = Math.round(ecartTeinte(marque[0].hsl.h, marque[1].hsl.h));
+      dominante = marque[0].hex;
+      secondaire = marque[1].hex;
+      source = "marque";
+      if (ecart > 60) {
+        alerte = 1;
+        notes.push(
+          "Les deux couleurs de la marque sont à " +
+            ecart +
+            "° l'une de l'autre (plus de 60°). Elles sont gardées telles quelles : la page ne respecte pas la règle des analogues, et le dit."
+        );
+      }
+    } else {
+      dominante = marque[0].hex;
+      var h1 = marque[0].hsl;
+      secondaire = versHex({
+        h: h1.h + 30,
+        s: Math.max(0.25, Math.min(0.8, h1.s)),
+        l: Math.max(0.2, Math.min(0.62, h1.l)),
+      });
+      source = "derivee";
+      ecart = 30;
+      notes.push("Une seule couleur de marque : la voisine à 30° est dérivée, la couleur de marque reste intacte.");
+    }
+
+    var hDom = versHsl(dominante).h;
+    var fond = versHex({ h: neutre ? secteur.teinte : hDom, s: 0.05, l: 0.975 });
+    var texte = versHex({ h: neutre ? secteur.teinte : hDom, s: 0.1, l: 0.09 });
+    var candidats = [texte, BLANC];
+
+    var surDominante = meilleurTexte(dominante, candidats);
+    var surSecondaire = meilleurTexte(secondaire, candidats);
+    if (surDominante.ratio < 4.5) {
+      alerte = 1;
+      notes.push(
+        "Le texte sur la couleur de marque ne passe pas 4,5:1 (" +
+          arrondi(surDominante.ratio, 2) +
+          ":1). La marque n'est pas modifiée : cette couleur doit rester en aplat, sans texte posé dessus."
+      );
+    }
+    if (surSecondaire.ratio < 4.5) {
+      alerte = 1;
+      notes.push(
+        "Le texte sur la seconde couleur ne passe pas 4,5:1 (" +
+          arrondi(surSecondaire.ratio, 2) +
+          ":1). Cette couleur reste en aplat."
+      );
+    }
+
+    var teinteAccent = neutre ? secteur.teinte : (hDom + 180) % 360;
+    var satAccent = neutre ? 0.62 : Math.max(0.45, Math.min(0.8, versHsl(dominante).s));
+    var accent = accentLisible(teinteAccent, satAccent, fond, candidats);
+    if (accent.alerte) {
+      alerte = 1;
+      notes.push("L'accent ne tient pas 4,5:1 même au plus sombre : à voir avec le client.");
+    }
+
+    var p = {
+      secteur: secteurCle,
+      fond: fond,
+      texte: texte,
+      dominante: dominante,
+      secondaire: secondaire,
+      accent: accent.hex,
+      surDominante: surDominante.couleur,
+      surSecondaire: surSecondaire.couleur,
+      surAccent: accent.sur,
+      ecart: ecart,
+      source: source,
+      alerte: alerte,
+      notes: notes,
+      ratios: {
+        texteFond: arrondi(contraste(texte, fond), 2),
+        dominante: arrondi(surDominante.ratio, 2),
+        secondaire: arrondi(surSecondaire.ratio, 2),
+        accent: arrondi(accent.ratio, 2),
+        accentFond: arrondi(accent.surFond, 2),
+      },
+      parts: { dominante: 60, secondaire: 30, accent: 10 },
+    };
+    p.marqueur = marqueur(p);
+    return p;
+  }
+
+  /* Écrit dans le CSS ce que le contrôle relit. Une seule ligne, facile à lire. */
+  function marqueur(p) {
+    return (
+      "/*@palette dominante:" +
+      p.dominante +
+      " secondaire:" +
+      p.secondaire +
+      " accent:" +
+      p.accent +
+      " ecart:" +
+      p.ecart +
+      " source:" +
+      p.source +
+      " alerte:" +
+      (p.alerte ? 1 : 0) +
+      " parts:60/30/10*/"
+    );
+  }
+
+  root.MontajPalette = {
+    SECTEURS: SECTEURS,
+    lireLogo: lireLogo,
+    construire: construire,
+    marqueur: marqueur,
+    contraste: contraste,
+    ecartTeinte: ecartTeinte,
+    versHsl: versHsl,
+    versHex: versHex,
+    normaliserHex: normaliserHex,
+    melange: melange,
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = root.MontajPalette;
+})(typeof globalThis !== "undefined" ? globalThis : this);

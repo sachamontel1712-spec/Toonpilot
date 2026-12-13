@@ -1,0 +1,117 @@
+[AGENT: NICHES] — QUATRE PAGES GITHUB, CE QUI PEUT SERVIR
+Date : 2026-12-13. Lecture seule : aucun depot clone, rien installe, aucun code
+recopie. Licences, tailles et etoiles verifiees par l'API GitHub ce jour.
+
+1. METHODE
+- Les quatre pages de sujets ont ete lues : cybersecurity-projects,
+  cyber-security, website, website-design. Chacune montre une vingtaine de
+  depots, pas la liste complete.
+- J'ai retenu les depots utiles, pas les plus etoiles. Pour chacun, la licence,
+  la taille et les etoiles viennent de l'API GitHub.
+- Aucun fichier de depot n'a ete ouvert ni copie. Les phrases ci-dessous
+  viennent des descriptions publiques.
+
+2. UTILE POUR NOS PAGES DE COMMERCANTS
+- uisual/freebies — github.com/uisual/freebies — MIT — 63 Ko — 465 etoiles.
+  Modeles de pages d'atterrissage en HTML et CSS, un nouveau par semaine.
+  Pourquoi : la forme des sections (accroche, preuve, prix, appel a l'action)
+  se lit vite, et la licence MIT permet de s'en inspirer sans risque.
+- lorenmt/clarity-template — github.com/lorenmt/clarity-template — CC0 — 17,5 Mo
+  — 243 etoiles. Modele de page sobre pour presenter des travaux.
+  Pourquoi : une seule colonne, typographie calme, aucune decoration inutile.
+  Utile pour la retenue, pas pour le contenu.
+- bedimcode/responsive-website-restaurant — github.com/bedimcode/
+  responsive-website-restaurant — aucune licence — 571 Ko — 663 etoiles.
+  Site de restaurant complet en HTML, CSS et JavaScript : menu, galerie,
+  horaires.
+  Pourquoi : proche de notre template « commerce de bouche ». A lire pour la
+  structure seulement : sans licence, on ne reprend pas le code.
+
+3. UTILE POUR NOTRE AUDIT DE SITE
+- bekkaze/abusebox — github.com/bekkaze/abusebox — MIT — 79 Mo — 91 etoiles.
+  Surveillance auto-hebergee d'un domaine : listes noires, expiration du
+  certificat et du domaine, SPF, DKIM, DMARC, disponibilite, avec un score de
+  risque qui classe ce qu'il faut corriger d'abord.
+  Pourquoi : c'est exactement la partie « securite et domaine » d'un audit de
+  site de commercant. Demande une installation (Docker ou serveur).
+- Aucun depot de ces quatre pages ne fait le contraste, le referencement ou la
+  vitesse. Pour ces trois points, nos regles et niches/audit/audit.ts restent
+  la reference.
+
+4. UTILE POUR L'OUTIL CYBER DE SACHA
+- decalage2/awesome-security-hardening — github.com/decalage2/
+  awesome-security-hardening — aucune licence — 171 Ko — 6 637 etoiles.
+  Guides de durcissement par systeme et par service.
+  Pourquoi : liste de controle a lire avant de livrer un serveur ou un poste.
+- A-poc/BlueTeam-Tools — github.com/A-poc/BlueTeam-Tools — aucune licence —
+  141 Ko — 5 179 etoiles. Outils et techniques de defense et de reponse a
+  incident, classes par tache.
+  Pourquoi : la partie « que faire quand quelque chose cloche » manque souvent
+  aux listes de securite.
+- brootware/awesome-cyber-security-university — github.com/brootware/
+  awesome-cyber-security-university — CC0 — 212 Ko — 3 942 etoiles.
+  Cours et parcours gratuits, verifies.
+  Pourquoi : formation sans payer, licence libre.
+- Hamed233/Cybersecurity-Mastery-Roadmap — github.com/Hamed233/
+  Cybersecurity-Mastery-Roadmap — aucune licence — 2 Mo — 4 032 etoiles.
+  Parcours du debutant a l'expert, avec ressources et conseils de carriere.
+  Pourquoi : donne un ordre d'apprentissage. A lire, pas a recopier.
+- Ak-cybe/soc-roadmap-2026 — github.com/Ak-cybe/soc-roadmap-2026 — MIT —
+  214 Ko — 280 etoiles. Parcours d'analyste SOC en 14 projets pratiques
+  (SIEM, SOAR, renseignement, apprentissage automatique).
+  Pourquoi : projets concrets, licence permissive, taille raisonnable.
+- CarterPerez-dev/Cybersecurity-Projects — github.com/CarterPerez-dev/
+  Cybersecurity-Projects — AGPL-3.0 — 115 Mo — 10 057 etoiles.
+  70 projets du debutant a l'avance, utilisables comme reference.
+  Pourquoi : beaucoup d'exemples. Attention : licence AGPL, donc pas de copie
+  dans un produit ferme.
+- fabionoth/awesome-cyber-security — github.com/fabionoth/
+  awesome-cyber-security — aucune licence — 100 Ko — 1 993 etoiles.
+  Liste generale de logiciels, livres et ressources.
+  Pourquoi : point d'entree pour chercher un outil precis.
+
+5. INTERESSANT MAIS PAS MAINTENANT
+- foundation/yeti — github.com/foundation/yeti — licence particuliere
+  (NOASSERTION) — 150 Mo — 29 825 etoiles. Cadre de mise en page CSS sans
+  compilation.
+  Pourquoi pas : 150 Mo et une licence a lire avant tout usage. Nos pages
+  tiennent en 8 Ko de CSS.
+- TencentEdgeOne/pages-templates — github.com/TencentEdgeOne/pages-templates —
+  aucune licence — 71 Mo — 217 etoiles. Collection de modeles de pages.
+  Pourquoi pas : poids, licence absente, et nos trois templates suffisent.
+- CoreBunch/Instatic — github.com/CoreBunch/Instatic — alternative libre a
+  Webflow, auto-hebergee.
+  Pourquoi pas : demande un serveur et une base. Nous produisons du statique.
+
+6. SECURITE : CE QUI SE LIT TOUT DE SUITE, CE QUI S'INSTALLE
+Utilisable tout de suite, sans rien installer (ce sont des listes ou des
+guides) :
+- decalage2/awesome-security-hardening
+- A-poc/BlueTeam-Tools
+- brootware/awesome-cyber-security-university
+- Hamed233/Cybersecurity-Mastery-Roadmap
+- Ak-cybe/soc-roadmap-2026
+- fabionoth/awesome-cyber-security
+- CarterPerez-dev/Cybersecurity-Projects (lecture ; AGPL pour le code)
+
+Demande une installation ou un serveur :
+- bekkaze/abusebox : Docker ou serveur, pour surveiller un domaine.
+- Piyush-2975/Advanced-WAF-WAFinity : pare-feu applicatif a deployer.
+- Security-Onion-Solutions/securityonion : plateforme complete de detection,
+  lourde.
+- intelowlproject/IntelOwl : renseignement sur les menaces, a heberger.
+- tirrenotechnologies/tirreno : couche de securite applicative, a integrer.
+- BlackArch/blackarch : distribution Linux complete, pas un outil.
+
+7. CE QU'ON NE PREND PAS
+Les pages « cybersecurity-projects » et « cyber-security » contiennent aussi des
+outils d'attaque : enregistreurs de frappe, rootkit Windows, brouilleurs Wi-Fi,
+collecteurs de mots de passe. Aucune licence claire, et un usage contre un tiers
+est illegal. Rien de tout cela n'entre dans le projet, ni en code, ni en idee.
+
+8. LIMITES
+- Une page de sujet montre une vingtaine de depots, tries par pertinence : ma
+  liste n'est pas exhaustive.
+- Je n'ai pas ouvert le code des depots retenus. Les licences viennent de l'API
+  GitHub, pas d'une lecture du fichier LICENSE.
+- Aucun depot n'a ete clone, aucun outil installe.

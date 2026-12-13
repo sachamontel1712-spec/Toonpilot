@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montaj · contrôle des 20 règles</title>
+<style>
+  :root{--fond:#ffffff;--texte:#15181d;--accent:#b45309;--doux:#5c6470;--trait:#e3e5e9;--ok:#1f7a4d;--err:#b3261e;--att:#8a6a1f}
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  h1,h2,h3{margin:0;line-height:1.2}
+  .largeur{width:min(980px,92vw);margin:0 auto;padding:32px 0 64px}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:800}
+  h1{font-size:clamp(1.6rem,3vw,2.1rem);margin-top:6px}
+  .sous{color:var(--doux);margin-top:8px;max-width:70ch}
+  .site{border:1px solid var(--trait);border-radius:12px;padding:18px;margin-top:22px}
+  .site-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;justify-content:space-between}
+  .site-t h2{font-size:1.15rem}
+  .compte{font-size:14px;font-weight:700}
+  .compte.ok{color:var(--ok)} .compte.err{color:var(--err)}
+  table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--trait);vertical-align:top}
+  th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--doux);font-weight:800;border-top:0}
+  td.id{font-weight:800;white-space:nowrap;width:52px}
+  .etat{white-space:nowrap;font-weight:700;font-size:13px}
+  .etat.reussi{color:var(--ok)} .etat.rate{color:var(--err)} .etat.non_verifie{color:var(--att)}
+  .msg{color:var(--doux)}
+  .nom{font-weight:600}
+  .local{font-weight:700;font-size:13.5px;margin-top:6px}
+  .exp{margin-top:14px;border-left:3px solid var(--accent);padding-left:12px;color:var(--doux);font-size:14px}
+  footer{border-top:1px solid var(--trait);margin-top:40px;padding-top:18px;color:var(--doux);font-size:13.5px}
+  a{color:var(--accent)}
+  @media (max-width:640px){th:nth-child(3),td.msg{display:none}}
+</style>
+</head>
+<body>
+<div class="largeur">
+  <div class="kicker">Montaj · outil Niches</div>
+  <h1>Contrôle des 20 règles sur les trois templates</h1>
+  <p class="sous">Cette page génère les trois exemples avec le moteur, un par template, puis lance le contrôle des règles sur chaque page.
+     Rien n'est envoyé, rien n'est publié. Ouvrez-la en double-clic : elle marche sans serveur.</p>
+  <div id="sortie"><p class="sous">Chargement…</p></div>
+  <footer>
+    « non vérifié » veut dire que la règle demande une mesure ou un coup d'œil : la vitesse, la position à l'écran.
+    Le contrôle automatique ne remplace pas la vérification à 375 px de large.
+  </footer>
+</div>
+
+<script src="../generateur/palette.js"></script>
+<script src="../generateur/moteur.js"></script>
+<script src="../generateur/regles.js"></script>
+<script src="../generateur/donnees-demo.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var LIBELLE = { reussi: "réussi", rate: "raté", non_verifie: "non vérifié" };
+  var sortie = document.getElementById("sortie");
+
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  if (!window.MontajVitrine || !window.MontajRegles || !window.DEMOS) {
+    sortie.innerHTML = '<p class="sous" style="color:#b3261e">Fichiers manquants. Lancez d\'abord : bun run niches/generateur/exemples.ts</p>';
+    return;
+  }
+
+  var total = { reussi: 0, rate: 0, non_verifie: 0, sites: 0 };
+
+  window.DEMOS.forEach(function (fiche) {
+    var site = MontajVitrine.construireSite(fiche, { inlineCss: false });
+    var normalisee = MontajVitrine.normaliser(fiche);
+    var res = MontajRegles.verifier({ html: site.html, css: site.css, legalHtml: site.legalHtml, fiche: normalisee, mode: "genere" });
+    var r = MontajRegles.resume(res);
+    total.reussi += r.reussi; total.rate += r.rate; total.non_verifie += r.non_verifie; total.sites++;
+
+    var lignes = res.map(function (x) {
+      return "<tr><td class=\"id\">" + x.id + "</td>" +
+        "<td><span class=\"nom\">" + esc(x.titre) + "</span>" + (x.bonus ? ' <em>(bonus)</em>' : "") +
+        '<div class="msg">' + esc(x.message) + "</div></td>" +
+        '<td class="etat ' + x.statut + '">' + LIBELLE[x.statut] + "</td></tr>";
+    }).join("");
+
+    var bloc = document.createElement("div");
+    bloc.className = "site";
+    bloc.innerHTML =
+      '<div class="site-t"><h2>' + esc(normalisee.nom) + " — " + esc(normalisee.metierLong) + "</h2>" +
+      '<span class="compte ' + (r.rate ? "err" : "ok") + '">' + r.reussi + " réussi · " + r.rate + " raté · " +
+      r.non_verifie + " non vérifié</span></div>" +
+      '<div class="msg">' + esc(site.html.match(/<title>([\s\S]*?)<\/title>/)[1]) + " · " +
+      Math.round(site.html.length / 1024) + " Ko html · " + Math.round(site.css.length / 1024) + " Ko css</div>" +
+      "<table><thead><tr><th>Règle</th><th>Ce qui a été vu</th><th>État</th></tr></thead><tbody>" + lignes + "</tbody></table>" +
+      '<div class="exp"><b>À regarder à la main :</b> ouvrez <code>niches/exemples/' +
+      esc(fiche.metier) + '/index.html</code> à 375 px de large. Vérifiez la lisibilité, la place des horaires et des prix, et l\'apparition au clic du message d\'état.</div>';
+    sortie.appendChild(bloc);
+  });
+
+  var resume = document.createElement("p");
+  resume.className = "local";
+  resume.style.color = total.rate ? "#b3261e" : "#1f7a4d";
+  resume.textContent = total.sites + " sites · " + total.reussi + " réussi · " + total.rate + " raté · " +
+    total.non_verifie + " non vérifié · " + (total.rate ? "il reste des règles en échec." : "toutes les règles vérifiables passent.");
+  sortie.insertBefore(resume, sortie.firstChild);
+})();
+</script>
+</body>
+</html>

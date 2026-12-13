@@ -1,0 +1,178 @@
+/* FICHIER GENERE — NE PAS MODIFIER A LA MAIN.
+ * Ecrit par niches/generateur/exemples.ts a chaque execution.
+ * Pour changer les exemples : editez donnees-boulanger.json ou
+ * donnees-artisan.json, puis lancez : bun run niches/generateur/exemples.ts
+ * Toute modification faite dans ce fichier est perdue au prochain lancement.
+ */
+window.DEMOS = [
+  {
+    "demo": true,
+    "offre": "neuf",
+    "contenuFourni": true,
+    "template": "bouche",
+    "metier": "boulanger",
+    "nom": "Boulangerie des Quatre Coins",
+    "accroche": "Le pain cuit ici, chaque matin, dès 6 h 30.",
+    "presentation": "Farines de deux moulins, levain gardé depuis huit ans. Viennoiseries au beurre, cuites sur place. Les commandes de fêtes se passent 48 h à l'avance, par téléphone.",
+    "adresse": "12 rue des Tanneurs",
+    "codePostal": "37000",
+    "ville": "Exemple-sur-Loire",
+    "telephone": "01 23 45 67 89",
+    "email": "contact@exemple-boulangerie.fr",
+    "couleur": "#1f7a4d",
+    "horaires": {
+      "lundi": "Fermé",
+      "mardi": "6h30–13h, 15h30–19h30",
+      "mercredi": "6h30–13h, 15h30–19h30",
+      "jeudi": "6h30–13h, 15h30–19h30",
+      "vendredi": "6h30–13h, 15h30–19h30",
+      "samedi": "6h30–13h, 15h30–19h30",
+      "dimanche": "7h–13h"
+    },
+    "services": [
+      {
+        "nom": "Baguette de tradition",
+        "description": "Pétrie et façonnée sur place, cuisson toutes les 90 minutes.",
+        "prix": "1,30 €"
+      },
+      {
+        "nom": "Pain au levain",
+        "description": "Miche de 800 g, croûte épaisse, conservation 3 jours.",
+        "prix": "4,20 €"
+      },
+      {
+        "nom": "Viennoiseries au beurre",
+        "description": "Croissants, pains au chocolat, chaussons aux pommes.",
+        "prix": "à partir de 1,20 €"
+      },
+      {
+        "nom": "Commandes de fêtes",
+        "description": "Bûches, tartes et buffets salés. Réservation 48 h à l'avance.",
+        "prix": "sur devis"
+      }
+    ],
+    "mentions": {
+      "editeur": "",
+      "forme": "",
+      "siret": "",
+      "directeur": "",
+      "hebergeur": "",
+      "hebergeurAdresse": "",
+      "hebergeurTel": ""
+    }
+  },
+  {
+    "demo": true,
+    "offre": "refonte",
+    "accordEcrit": true,
+    "contenuFourni": true,
+    "template": "artisan",
+    "metier": "artisan",
+    "nom": "Atelier Morel",
+    "accroche": "Une fuite, un ballon mort : on intervient dans la journée.",
+    "presentation": "Artisan installé depuis 2009, deux salariés, interventions dans un rayon de 25 km. Le devis est gratuit après visite, et le brouillon est remis le soir même.",
+    "adresse": "4 impasse des Faubourgs",
+    "codePostal": "37000",
+    "ville": "Exemple-sur-Loire",
+    "telephone": "01 23 45 67 90",
+    "email": "atelier@exemple-morel.fr",
+    "couleur": "#1d4ed8",
+    "couleur2": "#3b82f6",
+    "horaires": {
+      "lundi": "8h–12h, 14h–18h",
+      "mardi": "8h–12h, 14h–18h",
+      "mercredi": "8h–12h, 14h–18h",
+      "jeudi": "8h–12h, 14h–18h",
+      "vendredi": "8h–12h, 14h–17h",
+      "samedi": "9h–12h",
+      "dimanche": "Fermé"
+    },
+    "services": [
+      {
+        "nom": "Dépannage fuite",
+        "description": "Recherche de fuite, réparation, remise en eau. Déplacement compris.",
+        "prix": "dès 89 €"
+      },
+      {
+        "nom": "Remplacement de ballon",
+        "description": "Dépose, fourniture et pose d'un chauffe-eau de 100 à 200 L.",
+        "prix": "sur devis"
+      },
+      {
+        "nom": "Rénovation de salle de bain",
+        "description": "Plomberie, sanitaires et raccordements, avec le carreleur.",
+        "prix": "sur devis"
+      },
+      {
+        "nom": "Entretien annuel",
+        "description": "Chaudière gaz, contrôle et attestation d'entretien.",
+        "prix": "129 €"
+      }
+    ],
+    "mentions": {
+      "editeur": "",
+      "forme": "",
+      "siret": "",
+      "directeur": "",
+      "hebergeur": "",
+      "hebergeurAdresse": "",
+      "hebergeurTel": ""
+    }
+  },
+  {
+    "demo": true,
+    "offre": "neuf",
+    "contenuFourni": true,
+    "template": "rdv",
+    "metier": "coiffeur",
+    "nom": "Studio Neuf",
+    "accroche": "Coupe, couleur et soins, sur rendez-vous du mardi au samedi.",
+    "presentation": "Deux fauteuils, une équipe de trois. On prend le temps du diagnostic avant la coupe, et on note la formule pour la fois suivante. Le rendez-vous se prend par téléphone ou en passant.",
+    "adresse": "8 place du Marché",
+    "codePostal": "37000",
+    "ville": "Exemple-sur-Loire",
+    "telephone": "01 23 45 67 91",
+    "email": "bonjour@exemple-studio.fr",
+    "couleur": "#c2410c",
+    "horaires": {
+      "lundi": "Fermé",
+      "mardi": "9h–19h",
+      "mercredi": "9h–19h",
+      "jeudi": "9h–20h",
+      "vendredi": "9h–20h",
+      "samedi": "9h–17h",
+      "dimanche": "Fermé"
+    },
+    "services": [
+      {
+        "nom": "Coupe et brushing",
+        "description": "Diagnostic, shampoing, coupe et finition. 45 minutes.",
+        "prix": "34 €"
+      },
+      {
+        "nom": "Couleur végétale",
+        "description": "Pose, temps de pause et rinçage. 1 heure 30.",
+        "prix": "dès 62 €"
+      },
+      {
+        "nom": "Coupe enfant",
+        "description": "Jusqu'à 10 ans, sans rendez-vous le mercredi matin.",
+        "prix": "18 €"
+      },
+      {
+        "nom": "Soin du cuir chevelu",
+        "description": "Masque et massage, 20 minutes, à ajouter à une coupe.",
+        "prix": "12 €"
+      }
+    ],
+    "mentions": {
+      "editeur": "",
+      "forme": "",
+      "siret": "",
+      "directeur": "",
+      "hebergeur": "",
+      "hebergeurAdresse": "",
+      "hebergeurTel": ""
+    }
+  }
+];

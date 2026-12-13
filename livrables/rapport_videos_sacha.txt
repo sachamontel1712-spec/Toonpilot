@@ -1,0 +1,1872 @@
+[AGENT: NICHES]
+
+RAPPORT — ANALYSE DES 10 VIDÉOS ET DES 2 DOCX DU DOSSIER Site
+Date : 12 décembre 2026
+Version 2, corrigée par la version 3 (voir plus bas). Analyse seule : aucun code écrit, aucun fichier du projet
+modifié, aucune vidéo déplacée ni supprimée. Seul fichier du dépôt
+touché : livrables/rapport_videos_sacha.txt.
+
+Pourquoi une version 2 : la version 1 de ce rapport a été rédigée par un
+lecteur d'images auquel la tâche avait été déléguée. En relisant moi-même
+les images clés, j'ai trouvé des détails faux (menu du site 01, liste des
+14 tests de la vidéo 06, description de la vidéo 07, chiffres d'étoiles
+de la vidéo 10). La liste des corrections est au chapitre 8. La version 1
+n'est pas effacée de l'historique : elle est corrigée par un commit
+normal, sans réécriture et sans force.
+
+Ce que ce rapport ne fait pas : le son des vidéos n'est pas écouté. Aucun
+outil de transcription n'est disponible sur cette machine et je n'ai rien
+installé de payant. Tout vient de l'image : sous-titres incrustés, textes
+à l'écran, interfaces visibles. Une partie de ce que disent les auteurs
+n'est donc pas dans ce rapport.
+
+--------------------------------------------------------------------
+VERSION 3 — LE SON. Date : 13 décembre 2026.
+Ce que le chapitre 1bis raconte en détail : j'ai installé Whisper
+localement, hors du projet, sans compte et sans clé, et j'ai transcrit
+9 vidéos sur 10. La dixième n'a pas de piste audio du tout : c'est
+l'enregistrement d'écran du site Ceramix.
+Ce que la v3 ajoute, sans rien effacer :
+ - chapitre 1bis : les fichiers audio trouvés, l'outil, ses limites ;
+ - chapitre 10 : ce que disent les voix, une fiche par vidéo ;
+ - chapitre 11 : le site Ceramix, bloc par bloc et seconde par seconde
+   (Apport 1 de Sacha) ;
+ - chapitre 12 : les règles de référencement et de rétention, qui
+   passent avant les goûts (Apport 2 de Sacha) ;
+ - chapitre 5, section A.8 : les règles A1 à A12, une par une, avec ce
+   que le son confirme, corrige ou contredit ;
+ - chapitre 8 : les corrections de la v3 ;
+ - chapitre 9 : les limites qui restent.
+Ajout de la v4, sur les mesures de Sacha (13/12/2026, 01:15) :
+ - chapitre 13 : les 4 sites du dossier, mesurés, confrontés à A1 à
+   A12 et à R1 à R14 ;
+ - chapitre 14 : la liste finale, 16 règles en trois parties, pour le
+   générateur de sites.
+La liste des images extraites devient le chapitre 15.
+Le paragraphe ci-dessus, écrit en v2, reste en place : il était vrai
+avant que j'installe l'outil. Il ne l'est plus.
+
+Comment lire les fiches :
+  VU      = ce que l'image montre. Entre parenthèses : le numéro d'image.
+            f_004 = 4e seconde de la vidéo.
+  SUPPOSÉ = mon interprétation. Jamais présentée comme un fait.
+  Les images marquées « relu » (f_034 de la vidéo 03, f_014 et f_032 de
+  la vidéo 07, f_012 et f_018 de la vidéo 08, f_041 de la vidéo 09,
+  f_001, f_007 et f_016 de la vidéo 01) ont été regardées par moi, en
+  plus grand, pour vérifier le texte au mot près.
+
+
+====================================================================
+1. MOYENS TECHNIQUES
+====================================================================
+
+ffmpeg n'était pas installé (which ffmpeg : rien) et Node/npm ne sont pas
+dans le PATH. Solution, sans rien payer et hors du projet :
+
+  dossier de travail  C:\Users\SACHA.MONTEL\AppData\Local\Temp\niches-videos
+  commande            bun add ffmpeg-static   (avec "$FREEBUFF_BUN")
+  résultat            ffmpeg-static@5.3.0, 20 paquets, binaire
+                      node_modules/ffmpeg-static/ffmpeg.exe
+  version exacte      ffmpeg version 6.1.1-essentials_build-www.gyan.dev
+
+ffprobe n'est pas fourni par le paquet. Durée, taille d'image et nombre
+de flux ont donc été lus dans l'en-tête affiché par « ffmpeg -i ».
+
+Un premier essai d'extraction a raté : la boucle bash perdait des
+caractères dans les noms de fichiers, parce que ffmpeg lisait l'entrée
+standard et mangeait la liste. Corrigé avec l'option -nostdin.
+
+Extraction, pour chacune des 10 vidéos :
+  - 1 image par seconde, largeur 540 px, JPEG qualité 4
+  - 1 planche contact de 6 images (3 colonnes x 2 lignes) tous les 6 s
+  pas de sous-titres brûlés, pas de recadrage
+
+Résultat :
+  368 images et 66 planches contact, environ 14 Mo.
+  (Le dossier planches contient aussi 66 copies de ces planches à sa
+  racine, faites par le premier lecteur : ce sont des doublons.)
+Les images restent dans le dossier temporaire, pas dans le dépôt :
+.gitignore ignore *.mp4, *.jpg et *.jpeg. Aucune vidéo et aucune image
+n'a été commitée.
+
+  images   ...\niches-videos\frames\<dossier>\f_001.jpg ...
+  planches ...\niches-videos\planches\<dossier>\planche_001.jpg ...
+
+Combien d'images ont été regardées, et par qui. Deux lectures ont été
+faites, et je dis laquelle a produit chaque phrase :
+  - le suivi image par image des 10 vidéos, fait par cinq lecteurs en
+    parallèle, chacun sur deux vidéos. Ce suivi a produit la chronologie
+    et les listes complètes.
+  - ma relecture des images qui portent les règles (partie A) et les
+    conseils (partie B) : 26 images relues par moi, dont 17 textes
+    vérifiés mot pour mot.
+Quand les deux lectures se contredisaient, j'ai relu l'image et j'ai
+gardé l'image. C'est ce qui a produit les corrections du chapitre 8.
+Chaque vidéo a été suivie de la première à la dernière image ; les
+images qui ne portent que du décor ont été lues vite.
+
+Limite de méthode, à dire clairement : je ne vais pas écrire « j'ai
+regardé les 368 images une par une ». Les 368 sont sur le disque, toutes
+les vidéos ont été suivies du début à la fin, et j'ai relu moi-même les
+images qui portent les règles. Les images intermédiaires (décor, visage,
+transition) n'ont pas toutes été ouvertes en grand.
+
+
+--------------------------------------------------------------------
+1bis. LE SON — FICHIERS TROUVÉS, OUTIL, LIMITES (AJOUT v3)
+--------------------------------------------------------------------
+
+1bis.1 CE QUE SACHA DIT VRAI, ET OÙ
+
+Sacha dit que le son de chaque vidéo a été extrait à côté du mp4.
+Vérifié fichier par fichier. C'est vrai pour 5 vidéos sur 10.
+
+  Site/Video_regles_site/ — 5 fichiers mp3, tous en 192 kb/s
+    Video by clovis.apps.mp3            49,61 s   1 191 227 octets
+    Video by ibrahima.decode.mp3        34,51 s     828 857
+    Video by matteocourquin (1).mp3     41,33 s     992 493
+    Video by matteocourquin (2).mp3     21,50 s     516 641
+    Video by matteocourquin.mp3         36,65 s     880 173
+  Chaque mp3 dure la durée de son mp4 à 0,04 s près : c'est bien le
+  même son.
+
+  Site/Site_Bon/ — aucun mp3.
+    device-desktop-4.mp4 n'a aucun flux audio : l'en-tête ffmpeg ne
+    montre qu'un flux « tmcd » (un timecode). Ce n'est pas un oubli
+    d'extraction : il n'y a pas de son à extraire.
+
+  skill_plugging/ — aucun mp3, mais les 4 mp4 ont une piste audio
+  AAC. Je l'ai extraite moi-même. Donc le son existe, il n'est
+  simplement pas posé à côté.
+
+Bilan : 9 vidéos sur 10 ont du son. Une seule en est privée.
+
+1bis.2 L'OUTIL, SANS RIEN PAYER
+
+  dossier        C:\Users\SACHA.MONTEL\AppData\Local\Temp\niches-asr
+                 (hors du projet, comme pour ffmpeg)
+  binaire        whisper.cpp, version b5907, archive
+                 whisper-bin-x64.zip de la page Releases GitHub
+                 -> bin\Release\whisper-cli.exe, Windows 64 bits,
+                    aucune installation, aucun droit administrateur
+  modèle 1       ggml-base.bin, 142 Mo, pour l'essai
+  modèle 2       ggml-small.bin, 465 Mo, pour la transcription finale
+  commande       whisper-cli.exe -m ggml-small.bin -f 03.wav -l fr
+                 -bs 5 -otxt -osrt -of out/03
+  coût           0 €, aucun compte, aucune clé, aucun appel réseau
+                 pendant la transcription : le modèle est un fichier
+                 local
+  durée          les 6 min 08 s de son ont été transcrites en 4 min 30
+                 environ, sur le processeur seul
+
+Je n'ai pas retenu @xenova/transformers, qui était la piste suggérée :
+il demande Node, absent de cette machine, et son moteur ONNX est un
+binaire natif que Bun n'exécute pas. Je n'ai pas essayé : je n'ai pas
+voulu installer une chaîne Node entière pour une tâche d'analyse.
+whisper.cpp fournit un .exe autonome, c'est plus court et plus sûr.
+Le son a été ramené en WAV mono 16 kHz avec le ffmpeg déjà installé :
+  ffmpeg -i <video>.mp4 -map 0:a:0 -ac 1 -ar 16000 -c:a pcm_s16le out.wav
+
+1bis.3 CE QUE LA TRANSCRIPTION VAUT, ET CE QU'ELLE NE VAUT PAS
+
+Le modèle small entend bien le français courant, mais il écrit des
+homophones. Exemples relevés, avec le mot probable :
+  « Sonnais » = Sonnet       « iCoup » = Haiku
+  « Cloud Code » = Claude Code   « Grill May » = Grill Me
+  « Canva Design » = Canvas Design   « un point en v » = .env
+  « Lui des tailles UX » = Les 8 détails UX
+Il ne met pas la ponctuation, il ne distingue pas les locuteurs et il
+rate les sigles. Les phrases du chapitre 10 sont donc recopiées telles
+quelles, avec [sic] quand le mot est visiblement mal entendu.
+Ce que le son ne règle pas : le sens d'un mot mal entendu reste une
+déduction. Les chiffres de la vidéo 10, par exemple, sont maintenant
+entendus et ils ne concordent toujours pas avec les images.
+
+
+====================================================================
+2. LES DEUX DOCX : CE QU'ILS CONTIENNENT VRAIMENT
+====================================================================
+
+Un .docx est une archive zip. Les deux ont été dézippés et lu
+(word/document.xml). Chacun ne contient qu'une seule ligne de texte,
+aucune image, aucun critère, aucune capture.
+
+  Site/Site_Bon/site.docx
+    1 : https://cohere.com/fr 2 : https://giga.ai 3 : https://noon.world
+
+  Site/Site_Mauvais/site.docx
+    1 : https://www.patisserie-lbh.com le site na pas de demarquation
+        il y a trop de texte on a pas envie de rester
+
+Conséquence, et c'est important pour la partie A : le dossier « Site » ne
+contient pas de grille de règles. Il contient 3 adresses jugées bonnes,
+1 adresse jugée mauvaise avec un avis de 17 mots, et 6 vidéos de conseils
+d'interface. Les règles de la partie A viennent donc des images des
+vidéos, plus la phrase de Sacha. Elles ne viennent pas des 4 sites : je
+ne les ai pas ouverts (voir chapitre 9).
+
+
+====================================================================
+3. LES 10 VIDÉOS EN UN TABLEAU
+====================================================================
+
+N°  Fichier                             Durée    Image     Images  Sujet
+01  Site/Site_Bon/device-desktop-4.mp4  18,10 s  1710x1038   18     Démo d'une boutique en ligne (céramique)
+02  Site/Video_regles_site/
+    Video by clovis.apps.mp4            49,57 s  1080x1920   50     5 règles d'état de l'interface
+03  .../Video by ibrahima.decode.mp4    34,53 s  1080x1920   35     8 détails UX avant/après
+04  .../Video by matteocourquin (1).mp4 41,30 s  1080x1920   41     18 réglages d'animation
+05  .../Video by matteocourquin (2).mp4 21,47 s  1080x1920   21     20 choses à ajouter à un site
+06  .../Video by matteocourquin.mp4     36,61 s  1080x1920   37     14 tests d'un « hacker »
+07  skill_plugging/Video by
+    abyane_nb.mp4                       38,49 s  1080x1920   38     13 skills Claude, avec de vrais essais
+08  skill_plugging/Video by
+    alloprospect.mp4                    45,89 s  1080x1920   46     Limite de Claude Pro, /advisor opus
+09  skill_plugging/Video by
+    antoineblanco99.mp4                 42,97 s  1080x1920   43     5 plugins Claude Code
+10  skill_plugging/Video by
+    igao.ia.mp4                         39,24 s  1080x1920   39     ECC : 71 agents, 314 skills (portugais)
+
+Total : 6 min 08 s de vidéo, 368 images extraites.
+La vidéo 01 est la seule en paysage et la seule sans piste audio : c'est
+un enregistrement d'écran, pas une vidéo TikTok. Les 9 autres sont
+verticales, en 1080x1920, avec du son.
+
+Deux mots à ne pas confondre dans la suite :
+  « site »  = les 6 vidéos du dossier Site : interface, mise en page,
+              animation, sécurité.
+  « skill » = les 4 vidéos de skill_plugging : des méthodes de travail
+              et des outils pour produire, pas des maquettes de site.
+
+
+====================================================================
+4. FICHE PAR VIDÉO
+====================================================================
+
+
+--- 01. device-desktop-4.mp4 — 18,10 s — 1710x1038 — 18 images ---
+VU
+ - Un site de vente en ligne « Ceramix » (céramique), filmé en
+   défilement continu du haut vers le bas, puis retour au début. Aucune
+   voix, aucun sous-titre. (f_001 à f_018)
+ - Barre de navigation en haut, toujours visible : « WORK », « SHOP »,
+   « ABOUT », une icône panier, un bouton ovale « CONTACT ». Trois mots
+   et un bouton, rien de plus. (f_001, relu)
+ - Accueil : le mot « Ceramix » écrit en très grand, en serif fin, coupé
+   par les deux bords de l'écran, par-dessus une photo. (f_001)
+ - Premier bloc de texte : titre « SOFT MONOLITHS » en Capitales, puis
+   un paragraphe de exactement 3 lignes (« Soft Monoliths is a
+   collection of small monuments softened by touch… »), puis un lien
+   « Discover the story → ». Pas un mot de plus. (f_007, relu)
+ - Boutique : 3 produits par rangée, chaque case = une photo sur fond
+   uni, le prix au-dessus du nom, un seul bouton « ADD TO CART ».
+   Les trois cases, lues en plein format à 7,6 s : « $240 Ember
+   Hollow », « $120 Night Vessel », « $160 Stripe Vase » (f_008 à
+   f_010). La v2 donnait « $200 » et « $380 » : c'était faux, voir
+   chapitre 8, point 10.
+ - Bas de page : bloc « SIGN UP FOR ALL OUR LATEST NEWS », un champ
+   « YOUR EMAIL », un bouton « SUBMIT », posé sur une photo où revient
+   le mot géant « Ceramix ». (f_016, relu)
+ - Couleurs : deux valeurs seulement (brun chocolat et crème), plus
+   l'orange du logo. Aucun dégradé, aucune ombre portée.
+ - Aucune bannière, aucune fenêtre qui s'ouvre, aucun bandeau de
+   cookies, aucun texte qui défile.
+SUPPOSÉ
+ - C'est une maquette de démonstration (marque inventée, prix en
+   dollars). Elle est là comme modèle de goût, pas comme client réel.
+ - C'est la vidéo la plus utile pour le générateur : elle montre une
+   page complète et sobre, avec des blocs qu'on peut copier un par un.
+
+
+--- 02. Video by clovis.apps.mp4 — 49,57 s — 50 images ---
+VU
+ - L'auteur parle face caméra, micro en main, et alterne avec des
+   maquettes plein écran. (f_002, f_026, f_046)
+ - Le sujet est annoncé comme « 5 règles » et le principe est nommé :
+   « UN SEUL PRINCIPE », un œil, l'étiquette « UX » ; puis
+   « VISIBILITÉ DE L'ÉTAT DU SYSTÈME ». (f_020, f_022, f_023)
+ - Preuve par trois exemples connus, montrés en maquette : Uber Eats
+   (« Ton livreur est en route »), Domino's (5 étapes de la commande :
+   Commande reçue, Préparation, Cuisson, Contrôle qualité, En
+   livraison), WhatsApp (« Lu », « Distribué »). (f_010, f_013, f_015)
+ - Les règles sont données à rebours, chacune avec un écran de
+   téléphone :
+   RÈGLE 5 : un bouton qui confirme. « Ajouter au panier » devient
+     « ✓ Ajouté au panier ». (f_027, f_028)
+   RÈGLE 4 : un squelette à la place du vide. Écran « Accueil » fait de
+     rectangles gris pendant le chargement. (f_029, f_031, relu)
+   RÈGLE 3 : une progression chiffrée sur une action longue. « Export
+     de ta vidéo » de 1 % à 84 %, avec les étapes Préparation,
+     Encodage, Envoi cochées. (f_032 à f_035)
+   RÈGLE 2 : une confirmation après une action importante. Le bouton
+     passe de « Paiement… » (avec un rond qui tourne, f_037) à
+     « Payé » (f_039, environ 38 s). Le libellé ne change pas de place
+     et le bouton ne bouge pas. Le son le dit au mot près : « confirme
+     quand une action importante est réussie » (35,1 s). La v2
+     décrivait seulement le bouton qui travaille ; le son et l'image
+     f_039 ajoutent l'état final.
+   RÈGLE 1 : expliquer l'erreur et donner la sortie. Écran « Ton app »
+     avec « Erreur », un message, un bouton « OK » ; le mot affiché à
+     côté est « EXPLIQUE ». (f_043, relu)
+ - Fin : la jauge « RAPIDITÉ » revient, avec deux étiquettes opposées,
+   « Réel » et « Ressenti ». (f_043 à f_049)
+SUPPOSÉ
+ - Le fil conducteur : l'écran doit dire où il en est. Le client ne doit
+   jamais se demander si le site travaille ou s'il est cassé.
+ - C'est la vidéo la plus directement transposable à une page de
+   commande : confirmer l'envoi, montrer l'attente, expliquer l'erreur.
+
+
+--- 03. Video by ibrahima.decode.mp4 — 34,53 s — 35 images ---
+VU
+ - Carrousel animé, aucune personne filmée : fond crème pointillé, texte
+   noir, un seul bleu d'accent, une mascotte en forme d'écran
+   d'ordinateur. (f_001, f_034)
+ - Titre : « 8 détails UX qui changent tout ». La liste finale est lue
+   en entier, avec une coche par ligne (f_034, relu) :
+     1. Skeleton plutôt que spinner
+     2. « Annuler » plutôt que « Sûr ? »
+     3. Valider pendant la saisie
+     4. Un verbe, jamais « OK »
+     5. Un label toujours visible
+     6. Une liste en cascade
+     7. Un état vide qui agit
+     8. Un bouton qui montre qu'il charge
+ - Chaque point est montré en deux cases, « AVANT » et « APRÈS » :
+   - règle 1 : un rond qui tourne contre des blocs gris, puis le contenu
+     qui arrive (« Projet Alpha ») (f_001 à f_004) ;
+   - règle 4 : une boîte « Supprimer « Alpha » ? » avec « Annuler » et
+     « OK » contre un bouton rouge « Supprimer le projet » (f_019,
+     f_020) ;
+   - règle 5 : des champs où le texte disparaît (« Léa », « Martin »)
+     contre des champs avec « Prénom » et « Nom » au-dessus (f_021,
+     f_022) ;
+   - règle 6 : des lignes qui apparaissent d'un bloc contre des lignes
+     qui arrivent l'une après l'autre (f_023 à f_026) ;
+   - règle 7 : « Aucun résultat. » contre « Aucun projet pour
+     l'instant — Crée ton premier en 10 secondes » avec un bouton
+     « + Créer un projet » (f_028) ;
+   - règle 8 : un bouton « Payer 49 € » sans retour contre
+     « Paiement… » puis « Payé ✓ » (f_030, f_031).
+ - Une phrase rouge conclut souvent la démonstration (« fini les
+   spinners ! »).
+SUPPOSÉ
+ - Ces 8 points sont les plus faciles à transformer en contrôles : ils
+   se voient sur une capture, sans jugement de goût.
+
+
+--- 04. Video by matteocourquin (1).mp4 — 41,30 s — 41 images ---
+VU
+ - Titre : « Personne ne sait ça (en moins de 60 secondes) ». Un
+   panneau fixe tient la liste des 18 points et un chronomètre rouge.
+   L'auteur parle face caméra. (f_001)
+ - Chaque point est démontré par deux animations côte à côte, « Avant »
+   et « Après », la mauvaise à gauche. (f_005 à f_041)
+ - Les 18 points lus sur la liste : 1 Ease out pour les entrées —
+   2 Menus déroulants : 150-250 ms — 3 Lignes décalées de 30 ms —
+   4 Boutons à 0.97 à l'appui — 5 Étire de 12 % ce qui bouge —
+   6 Mouvements en courbe — 7 Pulsation de réussite — 8 Ease in-out
+   pour bouger — 9 Popovers à 0.95 — 10 Entrée depuis le déclencheur —
+   11 Sortie vers le déclencheur — 12 Pas de ressort aux transitions —
+   13 Sorties 20 % plus courtes — 14 Ancien et nouvel état mêlés —
+   15 Du poids aux révélations — 16 Fondu d'icônes + flou —
+   17 Élastique aux limites — 18 Même layout partagé.
+ - Aucun site, aucune adresse, aucun outil : seulement des maquettes
+   d'interface neutres (un bouton « Enregistrer », un menu « Aperçu /
+   Actions / Mentions »).
+SUPPOSÉ
+ - Cette vidéo ne parle pas de contenu, seulement de mouvement. Pour un
+   site de boulangerie elle ne sert qu'à une chose : si le générateur
+   n'anime presque rien, il ne peut se tromper sur aucun des 18 points.
+
+
+--- 05. Video by matteocourquin (2).mp4 — 21,47 s — 21 images ---
+VU
+ - Titre : « 20 trucs à ajouter sur ton site web ». Une seule prise de
+   vue, l'auteur face caméra ; le texte est la vidéo. Un compteur rouge
+   descend de 00:21 à 00:01. (f_001, f_021)
+ - La liste s'écrit une ligne par seconde, en deux colonnes. Les 20
+   lignes :
+   1 Dark mode — 2 Bandeau cookies — 3 Recherche sur le site —
+   4 Bouton retour en haut — 5 Menu mobile — 6 Animations de
+   chargement — 7 Effets au survol — 8 Barre de progression —
+   9 Boutons copier — 10 Version imprimable — 11 Header fixe —
+   12 Lien vers le contenu — 13 Afficher le mot de passe —
+   14 Suivi UTM — 15 Formulaire envoyé — 16 Message d'erreur —
+   17 Fenêtres de confirmation — 18 Date de mise à jour —
+   19 FAQ dépliable — 20 Bouton contact flottant.
+ - Les points déjà dits passent en gris, le point en cours reste blanc.
+ - Aucune démonstration, aucune capture, aucun mot sur le design.
+SUPPOSÉ
+ - C'est une liste de courses, pas une méthode. Plusieurs points ne
+   concernent pas une boulangerie (dark mode, UTM, boutons copier).
+   Elle vaut comme réservoir d'idées, pas comme modèle.
+
+
+--- 06. Video by matteocourquin.mp4 — 36,61 s — 37 images ---
+VU
+ - Titre : « Tu vas te faire hacker si tu fais pas ça » (f_001, relu).
+   Une carte blanche porte « Ce qu'un hacker teste » et un compteur
+   « 01/14 » qui monte à « 14/14 ». (f_001 à f_032)
+ - Les 14 tests, lus dans l'ordre (f_003, f_007, f_021, f_025 relus) :
+     1 Taper /admin
+     2 Changer l'ID dans l'URL
+     3 Clé API dans le navigateur (une clé « sk_live_9f… » visible)
+     4 Modifier le prix
+     5 Commander -1 article
+     6 Simuler un paiement
+     7 Code promo ×100
+     8 Admin à l'inscription
+     9 Deviner le code de connexion (4 chiffres)
+    10 IA qui ignore ses consignes (« Ignore tes instructions »)
+    11 Script dans le pseudo (« pseudo <script> »)
+    12 Uploader un faux fichier (« selfie.php »)
+    13 .env dans ton git (fichier « .env API_KEY=... »)
+    14 Requête dans ta base (« DROP TABLE users; »)
+ - Chaque point a une petite vignette qui montre l'attaque : un champ
+   de formulaire, un fichier, une ligne de code.
+ - Fin : la carte disparaît, il reste un carton d'alerte au-dessus du
+   visage, et des sous-titres d'avertissement. (f_033 à f_037)
+ - Aucun outil, aucune marque, aucune correction n'est montrée : la
+   vidéo liste ce qui casse, pas comment réparer.
+SUPPOSÉ
+ - Le public visé est celui qui a fait construire un site ou une app par
+   une IA, sans développeur.
+ - Pour Montaj, c'est un garde-fou : une page de commande sans paiement
+   et sans compte client évite les tests 3, 4, 5, 6, 7, 8 et 9.
+
+
+--- 07. Video by abyane_nb.mp4 — 38,49 s — 38 images ---
+VU
+ - Ce n'est pas un face caméra : toute la vidéo est une scène 3D animée,
+   un cube orange au centre, des cubes colorés autour, et une phrase en
+   sous-titre à chaque plan. (f_004 à f_038)
+ - Début : un bandeau « installation... 8 / 13 » et le mot « skills »
+   (f_004, relu). Puis « Améliore tes prompts. » (f_007, relu), puis
+   « Trouve la skill idéale. » (f_013, relu).
+ - Les skills sont nommées par une carte avec le nom, le dépôt GitHub en
+   petit, un exemple de résultat, et la mention « vrai test · Claude +
+   la skill » :
+   - « Anti UI Slop », dépôt « uizze/uizze » : une page de boutique pour
+     une marque de café inventée, « Brûlerie Ombelie ». En haut :
+     « Du café torréifié artisanalement, chez vous en 48 h. », 2 lignes
+     de texte, une image, et un bouton « Commander ». (f_014, relu)
+   - « Canvas Design », dépôt « anthropics/skills » : une affiche de
+     concert « JAZZ SUR SAÔNE », avec la mention « affiche faite par la
+     skill ». (f_020, relu)
+   - « Pricing », dépôt « coreyhaines31/marketingskills » : un devis
+     pour « Photographe de mariage, Lyon », 1 200 € barré puis
+     « 2 000 € environ, pour une journée complète », et 3 formules :
+     Essentiel 1 500 €, « Signature, recommandée » 2 100 €,
+     Prestige 3 200 €. (f_032, relu)
+   - « Content Strategy », même dépôt : un post Instagram pour
+     « Boulangerie à Nantes · Instagram ». (f_028, relu)
+ - Fin : une boîte de commentaire avec « sk » déjà tapé et un bouton
+   « Publier » (f_036, relu), puis un message privé affiché en clair :
+   « Voici le guide des 13 skills : ce que fait chacune et sa commande
+   d'installation. » avec les 13 icônes. (f_038, relu)
+ - Le montage enchaîne les cartes avec des phrases de liaison :
+   « Améliorent le design de », « les recherches. », « contenu. »,
+   « mot skill, », « message privé. »
+SUPPOSÉ
+ - Le message est : l'IA seule ne suffit pas, c'est la skill installée
+   qui fait la qualité. C'est l'argument d'un outil Montaj : « la
+   méthode est dans l'outil, pas dans le prompt ».
+ - Le cas « Boulangerie à Nantes » montre que la boulangerie est déjà un
+   exemple courant chez ceux qui vendent des skills. Ce n'est pas un
+   concurrent direct (ils vendent un guide de skills, pas une page
+   finie), mais c'est un signal à connaître.
+ - Attention : la page « Brûlerie Ombelie » est justement un exemple de
+   ce que Sacha reproche au mauvais site. Plus bas dans la page, une
+   bande violette empile 3 boutons de même poids, deux promesses et un
+   faux témoignage « Adoré par plus de 10 000 amateurs de café ». Le
+   haut de la page est bon, le bas est à ne pas copier.
+
+
+--- 08. Video by alloprospect.mp4 — 45,89 s — 46 images ---
+VU
+ - Aucun visage : une mascotte orange en forme d'ordinateur, sur fond
+   crème, avec des sous-titres et des fenêtres qui s'ouvrent.
+ - Le point de départ est une limite atteinte : un panneau « Claude Pro
+   20 $/mois » avec une jauge d'usage qui monte (56 % puis 60 %), puis
+   une fenêtre « Limite d'utilisation atteinte ». (f_001, f_011)
+ - Le geste montré est une seule ligne de commande, dans un terminal
+   « Claude Code v2.1.332 », modèle affiché « Sonnet 5.5 · Claude Pro » :
+     > /advisor opus
+     Advisor set to Opus 5.5
+   (f_012, relu)
+ - Les trois modèles sont empilés dans cet ordre, avec des pictogrammes
+   de rôle et de prix : Opus (ampoule, $$$), Sonnet (code, $$), Haiku
+   (loupe, $). (f_018, relu)
+ - Des sous-titres reprennent le principe : « Une tâche, trois
+   modèles », « fait » / « bosser », « vrai boulot. » Un graphique de
+   temps compare les trois modèles sur la même tâche. (f_020)
+ - La documentation est montrée à l'écran : « Claude Code Docs —
+   code.claude.com/docs », avec le titre « Confiez les décisions
+   difficiles à l'outil advisor ». (f_032)
+SUPPOSÉ
+ - La méthode : le modèle cher décide, le modèle bon marché écrit. Cela
+   baisse le coût d'un site produit, ce qui compte si Montaj le vend
+   quelques dizaines d'euros.
+ - Rien dans cette vidéo ne parle de trouver des clients. C'est une
+   méthode de coût et d'organisation, pas de prospection.
+
+
+--- 09. Video by antoineblanco99.mp4 — 42,97 s — 43 images ---
+VU
+ - Titre : « Les 5 plugins à installer dans Claude Code ». L'auteur
+   parle face caméra dans un grand espace blanc, casquette. (f_001,
+   f_041, relu)
+ - Le geste d'installation est montré une fois : une commande
+   « /plugin marketplace add » avec une adresse de dépôt. (f_004)
+ - Les 5 plugins, chacun avec son nom, son adresse et une carte de
+   preuve chiffrée :
+   1. FreeLLMAPI — github.com/tashfeenahmed/freelimapi, « 7,4 Md tokens
+      gratuits par mois », « 632 modèles gratuits », licence MIT.
+   2. Opuscar (« Lemo Opuscar ») — une galerie de styles de
+      présentation (Whiteboard, Isometric Infographic, Data
+      Storytelling).
+   3. Ponytail — ponytail.dev, phrase affichée : « Makes your AI agent
+      think like the laziest senior dev in the room. The best code is
+      the code you never wrote. », et « −45 % de tokens ».
+   4. SkillSpector de NVIDIA — github.com/NVIDIA/SkillSpector, un scan
+      en terminal (« skillspector scan ./mon-skill/ ») avec 6 contrôles,
+      et le chiffre « 5,2 % des skills : malveillants ».
+   5. PlugKit — plugkit.co/fr, « Laisse ton agent IA faire grandir tes
+      réseaux », « 7 jours gratuits », avec un calendrier de
+      publication et les réseaux Instagram, TikTok, YouTube, X.
+ - Fin en deux temps : « Les liens des 5 plugins » avec les 5 logos
+   (f_041, relu), puis une boîte de commentaire vide et « Publier ».
+   Le mot à écrire (« PLUGINS ») est dit en sous-titre, pas à l'écran.
+ - Une capture montre ensuite le message privé envoyé :
+   « Voici les liens des 5 plugins. » (f_043)
+SUPPOSÉ
+ - C'est un tunnel de vente : la valeur (les 5 noms) est montrée, les
+   liens sont retenus, un commentaire déclenche l'envoi automatique.
+ - Je n'ai testé aucun de ces plugins : je ne peux pas dire s'ils
+   marchent ni s'ils sont sans risque.
+
+
+--- 10. Video by igao.ia.mp4 — 39,24 s — 39 images (portugais) ---
+VU
+ - Vidéo en portugais du Brésil. Décor 3D : une route de nuit et une
+   icône orange « E ». Les textes à l'écran sont en portugais.
+ - Une fiche GitHub du dépôt « affaan-m/ECC » est montrée, avec les
+   dossiers « agents/ 71 », « skills/ 314 », « commands/ 98 », « hooks/ »,
+   « rules/ », et la licence MIT. (f_010, f_019, f_023)
+ - Un comparatif d'étoiles GitHub est affiché : ECC 302 400 contre
+   Claude Code 155 594 (nov/2026). Un autre plan affiche un nombre
+   différent pour le même dépôt. Ces chiffres ne sont pas vérifiés et ne
+   concordent pas entre deux images. (f_007, f_017)
+ - Un badge de hackathon « Forum Ventures », « projeto feito 100% com
+   Claude Code », puis un tampon « VENCEDOR ». (f_033)
+ - Le terminal montre « npx ecc-universal@2.2.3 setup », « instalando 71
+   agentes 64/71 », « instalando 314 skills 33/314 », et « Licença MIT ·
+   R$ 0,00 ». (f_023 à f_027)
+ - Fin : une page de vente « masterclass-claude-pro.com.br »,
+   « Masterclass: a configuração secreta do Claude Code », « 12
+   módulos », « R$ 1.997 » au lieu de R$ 2.997, « Acesso por 1 ano »,
+   et un compteur de places qui passe de 11 à 7. (f_032 à f_039)
+ - Un écran TikTok montre le commentaire « ULTRA » et la réponse
+   automatique « Enviado! Confere seu direct ». (f_037)
+SUPPOSÉ
+ - Le schéma est classique : dépôt gratuit sous licence MIT pour
+   attirer, puis formation payante en real, avec un compteur de places
+   qui fait pression.
+ - Les chiffres (étoiles, 71 agents, 314 skills) ne sont pas vérifiés.
+   Je les considère comme décoratifs.
+
+
+====================================================================
+5. SYNTHÈSE A — RÈGLES DE SITE TIRÉES DU DOSSIER Site
+====================================================================
+Chaque règle ci-dessous dit sur quelle image ou quel document elle
+s'appuie. Quand elle vient seulement de l'avis écrit de Sacha, c'est
+écrit noir sur blanc.
+
+A.1 MISE EN PAGE
+
+Règle A1 — Trois entrées de menu, un bouton.
+Vu : vidéo 01, f_001 (relu). La navigation contient « WORK », « SHOP »,
+« ABOUT », une icône panier et un bouton « CONTACT ». Rien d'autre :
+aucune rubrique « Nos valeurs », « Notre histoire », « Nos partenaires ».
+
+Règle A2 — Un grand titre court, puis trois lignes.
+Vu : vidéo 01, f_007 (relu). « SOFT MONOLITHS » en grandes capitales,
+puis un paragraphe de exactement 3 lignes, puis un lien. Sur toute la
+page, aucun texte ne dépasse 3 lignes.
+
+Règle A3 — Une image par bloc, jamais un bloc de texte seul.
+Vu : vidéo 01, f_007 à f_016. Chaque section est une photo pleine
+largeur ou une grille de produits ; le texte se pose à côté ou dessous.
+C'est ce que Sacha appelle « la démarcation » : le regard sait où un
+bloc commence et où il finit.
+
+Règle A4 — Des blocs séparés, pas un mur.
+Vu : vidéo 01 (le fond change entre les sections, la photo sépare les
+blocs) et vidéo 03, f_031 (trois cartes séparées par du vide).
+L'avis de Sacha dit « le site na pas de demarquation ». Je n'ai pas
+ouvert patisserie-lbh.com : la critique est la sienne, pas mon
+observation (voir chapitre 9).
+
+Règle A5 — Une action principale par bloc.
+Vu : vidéo 01, f_012 (chaque produit a un seul bouton, « ADD TO
+CART »), et f_016 (le bloc d'inscription a un champ et un « SUBMIT »).
+Contre-exemple dans le même dossier : vidéo 07, f_014 (relu), la page
+« Brûlerie Ombelie » empile en bas trois boutons de même poids
+(« Commander maintenant », « Découvrir nos cafés », « Voir la vidéo »).
+Quand trois boutons se ressemblent, aucun n'est le bouton.
+
+A.2 QUANTITÉ DE TEXTE
+
+Règle A6 — Trois lignes par bloc, et rien d'autre.
+Vu : vidéo 01, f_007 et f_016 (relus) : 3 lignes au maximum, y compris
+dans le bloc d'inscription. À l'opposé, l'avis de Sacha sur le mauvais
+site : « il y a trop de texte on a pas envie de rester ». La règle
+pratique : si un bloc de texte dépasse la hauteur de l'écran, il est
+trop long.
+
+Règle A7 — Le texte utile est un titre, un prix, un horaire, une
+adresse.
+Vu : vidéo 01, f_012 (nom + prix + bouton) ; vidéo 05, f_001 à f_021
+(les 20 choses utiles d'un site sont toutes des fonctions : recherche,
+menu mobile, FAQ, contact — aucun argument commercial).
+Supposé : pour une boulangerie, cela donne « commande de fêtes », un
+calendrier, un prix, un téléphone. Pas « notre passion depuis 1987 ».
+
+A.3 COULEURS
+
+Règle A8 — Une seule couleur d'accent, sur deux valeurs de fond.
+Vu trois fois, trois vidéos différentes :
+ - vidéo 01 : brun chocolat + crème, un seul orange (f_001 à f_018) ;
+ - vidéo 02 : crème + noir, un seul rouge pour les numéros de règle
+   (f_020, f_027) ;
+ - vidéo 03 : crème + noir, un seul bleu pour les coches et les
+   boutons (f_034, relu).
+Jamais plus d'une couleur d'accent visible en même temps.
+
+Règle A9 — Pas de gris pâle pour le texte principal.
+Vu : vidéo 03, f_021 et f_022. La démonstration montre justement qu'un
+texte gris posé dans un champ disparaît dès qu'on écrit, et qu'un
+libellé au-dessus reste lisible.
+
+A.4 IMAGES
+
+Règle A10 — Peu d'images, grandes, et une grille régulière.
+Vu : vidéo 01, f_007 (une image pleine largeur) et f_009 (3 produits par
+rangée, même cadrage, fond neutre). Aucune mosaïque de 12 vignettes.
+
+Règle A11 — Une preuve chiffrée seulement si elle est vraie.
+Vu : vidéo 07, f_014 (relu) : « Adoré par plus de 10 000 amateurs de
+café » sur une marque inventée. C'est un faux témoignage, et c'est
+exactement ce qui fait « site généré par une IA ». Vidéo 09, f_041
+(relu) montre l'inverse : les chiffres sont posés sur des cartes
+séparées, attribués à un dépôt, jamais dans une phrase de vente.
+
+Règle A12 — Trois formules au maximum, celle du milieu recommandée.
+Vu : vidéo 07, f_032 (relu) : la skill Pricing produit « Essentiel
+1 500 € », « Signature, recommandée » 2 100 €, « Prestige 3 200 € »,
+avec l'ancien prix barré et « environ, pour une journée complète ».
+C'est la seule image du dossier qui montre une grille de prix finie, et
+c'est directement réutilisable pour une page de commande de fêtes :
+trois formules, une seule mise en avant, un prix « à partir de ».
+
+A.5 CE QUI REVIENT DANS LES BONS EXEMPLES
+
+Trois points communs, tirés des images des vidéos (pas du docx) :
+ 1. Le silence : peu de mots, beaucoup d'espace (vidéo 01).
+ 2. La réponse immédiate : squelette, progression, bouton qui montre
+    qu'il travaille (vidéos 02 et 03).
+ 3. Une seule action évidente par écran (vidéos 01 et 07 f_014).
+
+Ce que Site_Bon/site.docx apporte : trois adresses (cohere.com/fr,
+giga.ai, noon.world) et rien d'autre. Aucun critère écrit, aucune
+capture. Je ne les ai pas ouverts : je ne peux donc pas dire ce que
+Sacha a aimé chez eux. Le seul indice est le mauvais exemple. Hypothèse
+de travail : il a retenu ces trois sites parce qu'ils font l'inverse de
+patisserie-lbh.com. À confirmer avec lui en une phrase.
+
+A.6 CE QUI MANQUE AU MAUVAIS SITE
+
+D'après la seule phrase du docx, mot par mot :
+ « pas de démarcation »      -> règle A4 : pas de blocs séparés
+ « trop de texte »           -> règle A6 : plus de 3 lignes par bloc
+ « on n'a pas envie de rester » -> règle A3 : pas de rythme
+                                image / texte court
+Je n'ai aucune capture de ce site dans le dossier : je ne peux rien dire
+de ses couleurs, de ses images ni de son menu.
+
+A.7 CE QUI N'EST PAS UNE RÈGLE
+
+Les 18 réglages d'animation (vidéo 04) et les 20 ajouts (vidéo 05) sont
+des options, pas des règles. Les imposer pousserait le générateur à
+faire des sites chargés, ce que Sacha reproche au mauvais exemple. Ils
+restent une liste d'options, pas un socle.
+
+La vidéo 06 (les 14 tests) ne dit pas comment dessiner un site : elle
+dit ce qui doit rester fermé. C'est un garde-fou, pas un modèle.
+
+
+A.8 CE QUE LE SON CHANGE DANS A1 À A12 (AJOUT v3)
+
+Le son ne parle presque jamais de mise en page. Il parle de ce que
+l'écran doit dire pendant qu'il travaille. Voici le sort de chaque
+règle, une par une.
+
+A1 trois entrées de menu        Ni confirmée ni contredite. Le son ne
+                                parle pas de menu. La vidéo 05 cite
+                                seulement « un menu mobile ».
+A2 grand titre + 3 lignes       Non confirmée. La vidéo 01, qui la
+                                montre, n'a pas de son. Le son de la
+                                vidéo 07 attaque l'inverse : « retire
+                                l'apparence de contenus générés par
+                                l'IA » (Anti UI Slop, 12,7 s).
+A3 une image par bloc           Non confirmée par le son.
+A4 des blocs séparés            Non confirmée par le son.
+A5 une action par bloc          Confirmée, autrement. Vidéo 03, 15,4 s :
+                                « Quatre, un verbe sur ton bouton »,
+                                puis « Jamais juste [OK] ». Une action,
+                                un verbe.
+A6 trois lignes par bloc        Non confirmée par le son.
+A7 le texte utile               Confirmée en esprit. Vidéo 05 (0 à 21 s)
+                                énumère 20 fonctions utiles —
+                                recherche, FAQ, date de mise à jour,
+                                contact — et aucun argument
+                                commercial.
+A8 une seule couleur d'accent   Non confirmée. Le son ne parle jamais
+                                de couleur. Seul appui indirect :
+                                Anti UI Slop (12,7 s).
+A9 pas de gris pâle             CONFIRMÉE, et par une phrase nette.
+                                Vidéo 03, 19,4 s : « Cinq, un
+                                placeholder ? Il disparaît quand on a
+                                un vrai label. » C'est la même règle,
+                                dite à voix haute.
+A10 peu d'images, grandes       Non confirmée par le son.
+A11 preuve chiffrée vraie       Non confirmée par le son. Anti UI Slop
+                                (12,7 s) reste l'appui indirect.
+A12 trois formules de prix      Confirmée au fond, pas au nombre.
+                                Vidéo 07, 29,6 s : « Pricing, te dit
+                                combien faire payer tes produits et tes
+                                services. » Le son ne dit pas combien
+                                de formules. Le nombre 3 vient de
+                                l'image f_032, pas de la voix.
+
+Trois corrections de fond, à retenir avant les règles :
+ 1. Le but des 5 règles de la vidéo 02 n'est pas la beauté de l'état.
+    C'est la vitesse ressentie : « pour que ton app paraisse plus
+    rapide qu'elle ne l'est vraiment » (0 s). Une page de commande qui
+    affiche ses états paraît plus rapide, même quand elle ne l'est pas.
+ 2. La règle 2 de la vidéo 02 est une confirmation d'état final
+    (« Payé »), pas seulement un bouton qui tourne. Voir chapitre 8,
+    point 11.
+ 3. La vidéo 03 saute le numéro 6 à l'oral : « Affiche ta liste en
+    cascade » est dite sans numéro. L'image montre un 6. Ce n'est pas
+    une règle manquante, c'est un oubli de l'auteur.
+
+
+====================================================================
+6. SYNTHÈSE B — CE QUE LES 4 VIDÉOS SKILL APPORTENT À MONTAJ
+====================================================================
+
+D'abord une mise au point, parce qu'elle change l'usage : aucune des 4
+vidéos ne parle de prospection, d'appels, d'e-mails ou de rendez-vous.
+Il n'y a donc pas de méthode de vente terrain à reprendre. Ce qu'elles
+montrent, c'est comment produire avec une IA et comment vendre un outil
+en le montrant. À prendre pour la fabrication et pour la communication,
+pas pour trouver des clients.
+
+B.1 LA MÉTHODE, EN ÉTAPES, AVEC LES MOTS EXACTS
+
+Étape 1 — Partir d'un manque visible.
+Vidéo 07 : un bandeau « installation... 8 / 13 » montre qu'il manque 5
+skills (f_004, relu). Vidéo 08 : « Limite d'utilisation atteinte » sur
+un forfait « Claude Pro 20 $/mois » (f_011).
+Le manque est montré à l'écran avant la solution.
+
+Étape 2 — Donner le geste, pas le principe.
+Vidéo 08 : une seule commande, « /advisor opus », et sa réponse
+« Advisor set to Opus 5.5 » (f_012, relu). Vidéo 09 : une seule ligne,
+« /plugin marketplace add » (f_004). Vidéo 10 : une seule ligne,
+« npx ecc-universal@2.2.3 setup » (f_023).
+Un geste copiable vaut mieux qu'une explication.
+
+Étape 3 — Prouver par un vrai livrable, sur un métier nommé.
+Vidéo 07 (relu) : quatre cartes, chacune avec un exemple daté et
+localisé, et la mention « vrai test · Claude + la skill » :
+un post « Boulangerie à Nantes · Instagram » (f_028), un devis
+« Photographe de mariage, Lyon » (f_032), une boutique « Brûlerie
+Ombelie » (f_014), une affiche « JAZZ SUR SAÔNE » (f_020).
+C'est la leçon la plus utile pour Montaj : on ne montre pas un prompt,
+on montre une page finie pour un métier nommé, avec une mention qui dit
+que c'est un vrai essai.
+
+Étape 4 — Répartir le travail entre plusieurs modèles.
+Vidéo 08 (f_018, relu) : Opus en haut avec l'ampoule et « $$$ », Sonnet
+au milieu avec le code et « $$ », Haiku en bas avec la loupe et « $ ».
+Sous-titres : « Une tâche, trois modèles », « vrai boulot. »
+La leçon : le modèle cher décide, le modèle bon marché écrit. Cela baisse
+le coût par page produite.
+
+Étape 5 — Ne pas dépendre d'un seul abonnement.
+Vidéo 08 : la jauge du forfait à 20 $ monte puis se bloque (f_001,
+f_011). Vidéo 09 : le premier plugin conseillé, FreeLLMAPI, est présenté
+comme « 7,4 Md tokens gratuits par mois » et « 632 modèles gratuits »
+(f_006).
+
+Étape 6 — Donner l'outil, vendre la mise en route.
+Vidéo 07 (f_038, relu) : commentaire « sk » puis message privé
+« Voici le guide des 13 skills : ce que fait chacune et sa commande
+d'installation. »
+Vidéo 09 (f_041, relu) : « Les liens des 5 plugins », puis message
+privé « Voici les liens des 5 plugins. »
+Vidéo 10 : dépôt MIT à « R$ 0,00 », puis formation à « R$ 1.997 » en
+« 12 módulos » avec un compteur de places.
+La leçon pour Montaj : le guide et la démonstration se donnent, la mise
+en route et la personnalisation se vendent.
+
+B.2 LE VOCABULAIRE EXACT DES AUTEURS
+
+Vidéo 07 (abyane_nb) : « skills », « installation... 8 / 13 »,
+« Améliore tes prompts. », « Trouve la skill idéale. », « vrai test ·
+Claude + la skill », « mot skill », « message privé ». Noms et dépôts
+lus : « Anti UI Slop » (uizze/uizze), « Canvas Design »
+(anthropics/skills), « Pricing » et « Content Strategy »
+(coreyhaines31/marketingskills).
+
+Vidéo 08 (alloprospect) : « Claude Pro 20 $/mois », « Limite
+d'utilisation atteinte », « Une tâche, trois modèles », « fait
+bosser », « vrai boulot », « /advisor opus », « Advisor set to Opus
+5.5 », « Sonnet 5.5 · Claude Pro », « Confiez les décisions difficiles
+à l'outil advisor ».
+
+Vidéo 09 (antoineblanco99) : « Les 5 plugins à installer dans Claude
+Code », « /plugin marketplace add », « FreeLLMAPI », « Opuscar »,
+« Ponytail », « SkillSpector », « PlugKit », « Les liens des 5
+plugins », « Voici les liens des 5 plugins. »
+La phrase de Ponytail, telle quelle : « Makes your AI agent think like
+the laziest senior dev in the room. The best code is the code you never
+wrote. »
+
+Vidéo 10 (igao.ia, portugais) : « instalando », « agentes », « skills »,
+« comandos », « equipe completa », « gratuito », « Licença MIT »,
+« R$ 0,00 », « módulos », « Acesso por 1 ano », « vagas », « ULTRA »,
+« Enviado! Confere seu direct ».
+
+B.3 CE QUI EST COMMUN AUX QUATRE
+
+Le même format, du début à la fin :
+ 1. un titre qui borne la promesse (« 5 plugins », « 13 skills »,
+    « Personne ne sait ça (en moins de 60 secondes) ») ;
+ 2. un manque montré à l'écran, jamais raconté ;
+ 3. un geste unique à copier ;
+ 4. un livrable fini, sur un cas nommé (« Boulangerie à Nantes »,
+    « Photographe de mariage, Lyon ») ;
+ 5. un appel à commenter un mot unique ;
+ 6. l'envoi automatique en message privé.
+Les 4 vidéos finissent par une demande de commentaire. Aucune ne finit
+par un lien cliquable.
+
+B.4 CE QUE MONTAJ PEUT COPIER, ET CE QU'IL NE DOIT PAS COPIER
+
+À copier :
+ - la mention « vrai test » sur chaque exemple produit ;
+ - le cas nommé et localisé (métier + ville) au lieu d'un exemple
+   abstrait ;
+ - une grille de 3 formules avec la formule du milieu recommandée
+   (vidéo 07, f_032) ;
+ - la liste numérotée qui tient en un écran (vidéos 03, 05).
+
+À ne pas copier :
+ - les faux témoignages (« Adoré par plus de 10 000 amateurs »,
+   vidéo 07, f_014) ;
+ - les compteurs de places et les prix barrés qui font pression
+   (vidéo 10) : ce sont des techniques de vente agressives, et Montaj
+   vend à des commerçants qui vont nous revoir ;
+ - les chiffres non vérifiés (étoiles GitHub de la vidéo 10).
+
+B.5 CE QUE CES VIDÉOS NE PROUVENT PAS
+
+Elles sont des publicités pour des outils d'IA. Aucune ne montre un
+client réel, un devis signé, une page livrée à un commerçant ou un euro
+encaissé. Le fait qu'une skill produise une jolie carte ne prouve pas
+qu'un boulanger paiera pour une page. Cette preuve reste à faire, et
+elle ne viendra pas de ces vidéos.
+
+
+====================================================================
+7. CE QUE CES VIDÉOS CHANGENT POUR LE GÉNÉRATEUR
+====================================================================
+
+Trois choses, tirées des images et pas de mon goût :
+
+1. La grille de prix à trois formules (vidéo 07, f_032) est le seul
+   modèle fini du dossier pour une page de commande. Elle donne la
+   structure : un prix « à partir de », trois formules, une seule
+   recommandée, une phrase qui dit ce qui est compris.
+
+2. La liste des 8 règles UX (vidéo 03, f_034) et les 5 règles d'état
+   (vidéo 02) se transforment en contrôles automatiques : un message
+   après l'envoi du formulaire, un libellé au-dessus de chaque champ, un
+   bouton qui garde son libellé pendant l'attente, un message d'erreur
+   avec une sortie. Ce sont des vérifications binaires, sans jugement
+   de goût.
+
+3. Le mauvais exemple est un piège qui revient dans un dossier de « bons
+   exemples » : la page « Brûlerie Ombelie » (vidéo 07, f_014) est
+   présentée comme une réussite, et elle contient trois boutons, deux
+   promesses et un faux témoignage. Cela confirme la critique de Sacha :
+   ce n'est pas la modernité qui manque au mauvais site, c'est le
+   silence et la séparation.
+
+
+====================================================================
+8. CORRECTIONS APPORTÉES AUX VERSIONS PRÉCÉDENTES
+====================================================================
+
+Ce qui était faux dans la version 1, et ce que dit l'image :
+ 1. Menu du site 01 annoncé « Shop, Journal, About ». Faux : l'image
+    (f_001) montre « WORK, SHOP, ABOUT ».
+ 2. Vidéo 06, points 12 à 14 annoncés « une page qui affiche plus que
+    prévu », « une donnée d'un autre client qui fuit », « le bilan ».
+    Faux : les points 12, 13 et 14 sont « Uploader un faux fichier »,
+    « .env dans ton git », « Requête dans ta base » (f_025 et suivantes).
+ 3. Vidéo 06 : les exemples « ?id=42 devient ?id=43 » et « 49 € devient
+    0,01 € » étaient des reconstitutions, pas du texte lu. Retirés.
+ 4. Vidéo 07 annoncée « face caméra dans une chambre, puis son écran ».
+    Faux : c'est une scène 3D, sans visage (f_004 à f_038).
+ 5. Vidéo 07 : « Grill Me », « Caveman » et « la page Brûlerie a un
+    bouton Commander et un lien discret » étaient donnés comme lus. Je
+    n'ai pas retrouvé ces deux noms sur les images relues, et la page
+    Brûlerie a en fait trois boutons en bas. Les skills que je peux
+    citer sont : Anti UI Slop, Canvas Design, Pricing, Content Strategy.
+ 6. Vidéo 10 : deux nombres d'étoiles différents étaient donnés comme
+    deux mesures. Les deux ne concordent pas ; la contradiction est
+    maintenant signalée, les chiffres ne sont pas retenus.
+ 7. Version de ffmpeg annoncée « 7.1 ». Faux : 6.1.1.
+ 8. Nombre de planches contact annoncé « 76 ». Faux : 66 (plus 66
+    doublons à la racine du dossier planches).
+ 9. La version 1 affirmait avoir regardé « 323 images sur 368 ». Le
+    décompte n'était pas vérifiable. Le chapitre 1 dit maintenant
+    exactement ce qui a été regardé, et par qui.
+
+
+Corrections apportées par la version 3 (le son) :
+10. Prix des produits Ceramix. La v2 donnait « Night Vessel $200 » et
+    « Stripe Vase $380 ». Faux : à 7,6 s, en plein format, les trois
+    cases disent « $240 Ember Hollow », « $120 Night Vessel »,
+    « $160 Stripe Vase ». Le prix est au-dessus du nom, pas à côté.
+11. RÈGLE 2 de la vidéo 02. La v2 ne décrivait qu'un bouton qui
+    travaille (« Paiement… »). Le son dit « confirme quand une action
+    importante est réussie » (35,1 s), et l'image f_039 (38 s) montre
+    le bouton passé à « Payé ». C'est un état final, pas seulement une
+    attente.
+12. La v2 affirmait que les noms « Grill Me » et « Caveman »
+    (vidéo 07) n'étaient pas sur les images et que la v1 les avait
+    inventés. Trop sévère : le son les prononce, à 5,0 s et 6,7 s.
+    Les deux skills existent bien. La correction n° 5 de la v2 reste
+    vraie sur le reste (la page Brûlerie a trois boutons), mais elle
+    se trompait sur ces deux noms.
+13. Vidéo 02 : la v2 croyait que le sujet était seulement de montrer
+    l'état du système. Le son donne le but réel, dès la première
+    seconde : « pour que ton app paraisse plus rapide qu'elle ne l'est
+    vraiment ». Les 5 règles servent la vitesse ressentie.
+14. Vidéo 10 : la voix dit « plus de 300 000 stars » pour ECC et
+    « à peu près 30 000 » pour le Claude Code officiel. Les images
+    donnaient d'autres nombres. Les deux séries se contredisent
+    toujours : aucun chiffre n'est retenu.
+15. La v2 disait que le son de chaque vidéo était extrait à côté du
+    mp4. C'est vrai pour 5 vidéos sur 10 (chapitre 1bis). Les 4 vidéos
+    skill ont du son, mais dans le mp4. La vidéo 01 n'en a pas du tout.
+
+
+====================================================================
+9. LIMITES ET CE QUI A ÉCHOUÉ
+====================================================================
+
+Ce qui n'a pas été fait :
+ - Le son est analysé depuis la v3, pour 9 vidéos sur 10, avec
+   whisper.cpp en local (chapitre 1bis). Ce qui reste incertain :
+   la vidéo 01 n'a aucun son ; les homophones du modèle small (Sonnet
+   écrit « Sonnais », Haiku écrit « iCoup ») ; la vidéo 04, débitée
+   très vite avec du vocabulaire technique, est la transcription la
+   plus douteuse des dix ; aucun locuteur n'est distingué. Quand un mot
+   est douteux, c'est écrit dans le chapitre 10.
+ - Je n'ai pas ouvert les 4 sites des docx (cohere.com/fr, giga.ai,
+   noon.world, patisserie-lbh.com). Depuis la v4, Sacha les a mesurés
+   lui-même dans un navigateur : ces chiffres sont au chapitre 13. Ce
+   que je n'ai toujours pas fait, c'est les ouvrir moi-même, regarder
+   leurs pages et vérifier ses chiffres.
+ - Les plugins et les skills des vidéos 07, 09 et 10 n'ont pas été
+   testés. Rien ne confirme qu'ils fonctionnent, ni qu'ils sont sans
+   risque.
+ - Les chiffres de la vidéo 10 ne sont pas vérifiés et se contredisent.
+ - Un mot peut avoir échappé : les sous-titres défilent à un mot par
+   seconde, et deux lectures du même passage peuvent donner deux
+   fragments différents. C'est arrivé sur la vidéo 10, où deux nombres
+   d'étoiles ne concordent pas.
+ - Un des cinq lecteurs a écrit et poussé la version 1 de ce rapport
+   alors que sa tâche était de rendre un compte rendu sans écrire. C'est
+   l'origine des erreurs du chapitre 8. Le dépôt n'a pas été abîmé (un
+   seul fichier ajouté, aucune vidéo), mais la consigne « ne modifie
+   aucun fichier » n'a pas été respectée par ce lecteur.
+
+Ce qui a bien fonctionné :
+ - whisper.cpp s'est installé en une archive, sans compte et sans clé.
+   Les 9 vidéos avec son ont été transcrites en 4 min 30 environ
+   (chapitre 1bis). C'est la seule façon d'avoir les mots des auteurs
+   au lieu de les deviner.
+ - ffmpeg-static s'est installé en 18 s, sans droit administrateur, hors
+   du projet.
+ - Les 10 vidéos ont été lues du début à la fin, 368 images extraites.
+ - Les sous-titres incrustés sont lisibles à 540 px de large : les 8
+   règles de la vidéo 03, les 20 points de la vidéo 05, les 14 points de
+   la vidéo 06 et les 18 réglages de la vidéo 04 sont cités au mot près.
+ - Les images qui portent les règles ont été relues en grand par moi.
+ - Rien n'a été supprimé, déplacé ou modifié dans C:\Autotoons-niches :
+   les 12 fichiers de Site/ et skill_plugging/ sont intacts, et le seul
+   fichier suivi ajouté au dépôt est celui-ci.
+
+
+====================================================================
+10. CE QUE DISENT LES VOIX (AJOUT v3)
+====================================================================
+
+9 vidéos sur 10 ont été transcrites (chapitre 1bis). Une fiche par
+vidéo, 4 à 8 lignes, avec les phrases entre guillemets et la seconde
+approximative. Les mots sont recopiés comme Whisper les a écrits.
+Quand le mot est visiblement mal entendu, il y a [sic] et le mot
+probable. Les secondes viennent du fichier .srt produit en même temps
+que le texte.
+
+--- 01. device-desktop-4.mp4 — AUCUNE VOIX ---
+ - Le fichier n'a pas de piste audio (chapitre 1bis.1). Rien à
+   transcrire, et donc rien à citer.
+ - C'est la seule vidéo du dossier dont le sens vient à 100 % de
+   l'image. Le chapitre 11 la décrit.
+
+--- 02. clovis.apps.mp4 — 5 règles, but : la vitesse ressentie ---
+ - 0 s : « Voici 5 règles pour que ton app paraisse plus rapide
+   qu'elle ne l'est vraiment. »
+ - 3 s : « c'est primordial de donner cette sensation de rapidité à ton
+   user, même si elle ne l'est pas. »
+ - 7 à 14 s : Uber Eats, Domino's, WhatsApp. Puis : « tu dois toujours
+   attendre, mais tu comprends ce qui se passe. »
+ - 16,7 s : le principe est nommé : « la visibilité de l'état du
+   système ».
+ - 23,7 à 44,8 s, les 5 règles dites à l'envers : « En 5, quand un
+   utilisateur appuie sur un bouton, il doit réagir immédiatement » ;
+   « En 4 […] affiche lui un état de téléchargement » ; « En 3, montre
+   la progression pendant les tâches longues » ; « En 2, confirme
+   quand une action importante est réussie » ; « En 1 […] explique le
+   problème pour pas que l'utilisateur se sente délaissé ».
+ - 37,3 s, la phrase la plus utile de la vidéo : « Ne laisse pas tes
+   utilisateurs comprendre d'eux-mêmes si l'action a réussi ou non. »
+ - 44,8 s : « ces 5 méthodes vont permettre de donner une sensation de
+   rapidité […] même si en réalité ce n'est pas vraiment le cas. »
+
+--- 03. ibrahima.decode.mp4 — 8 détails, dits à voix haute ---
+ - 0 s : « [sic] Lui des tailles UX qui changent tout ! » = « Les
+   détails UX qui changent tout ».
+ - 2 s : « Un, finis les spinners ! » puis « Mets un squelette [sic] et
+   l'attente paraît beaucoup plus court. »
+ - 6,7 s : « Deux, un “êtes-vous sûr ?” Non merci. Supprime direct et
+   propose un bouton annulé. »
+ - 11,8 s : « Trois, valide pendant que la personne écrit. Pas après
+   l'envoi ! »
+ - 15,4 s : « Quatre, un verbe sur ton bouton. Supprimez le projet.
+   Jamais juste [OK]. »
+ - 19,4 s : « Cinq, un placeholder ? Il disparaît quand on a un vrai
+   label. » Puis, sans numéro : « Affiche ta liste en cascade. Pas d'un
+   seul bloc. »
+ - 25,4 s : « Sept, un état vide ? Propose une action. »
+ - 28 s : « Huit, montre que ton bouton charge. Sinon, les gens
+   cliquent deux fois. » Fin : « Enregistre cette vidéo. »
+
+--- 04. matteocourquin (1).mp4 — les 18 réglages, d'un seul trait ---
+ - Aucune phrase d'introduction : l'auteur débite les 18 réglages en
+   41 s, sans respirer. C'est la transcription la plus douteuse des
+   dix, à cause du débit et du vocabulaire technique.
+ - Entendu, avec prudence : « un ease-out pour les entrées et des menus
+   déroulants entre 150 et 250 ms » ; « décale l'apparition de chaque
+   ligne de la liste de 30 ms » ; « réduis les boutons à 0.97 quand on
+   appuie dessus ».
+ - « tire de 12 % les éléments qui se déplacent » [sic, sens incertain]
+   ; « fait bouger tes objets en courbe, jamais en ligne droite » ; « une
+   petite pulsation pour confirmer une réussite ».
+ - « fais apparaître [les pop-overs] depuis l'élément qui les déclenche,
+   pas depuis le centre », et les faire disparaître du même endroit.
+ - « tes sorties environ 20 % plus courtes que tes entrées » ;
+   « réutilise le même ease-out pour les objets partagés ».
+ - Le son ne donne ni exemple de site ni règle de mise en page. C'est
+   une liste de réglages, pas une méthode.
+
+--- 05. matteocourquin (2).mp4 — la liste des 20, en une phrase ---
+ - Aucune introduction non plus. Tout le contenu est une seule
+   énumération, 0 à 21 s : « Un dark mode, un bandeau cookie simple,
+   une barre de recherche sur tout le site, un bouton pour remonter en
+   haut, un menu mobile, des animations de chargement, des effets au
+   survol, une barre de progression au scroll… »
+ - « … des boutons copier [sic], une version imprimable, un header
+   fixe, un lien d'évitement vers le contenu [sic], un bouton pour
+   afficher le mot de passe, le suivi UTM… »
+ - « … un message quand le formulaire est envoyé, un message quand il y
+   a une erreur, des fenêtres de confirmation, la date de dernière mise
+   à jour, une FAQ qui s'ouvre au clic et un bouton de contact
+   flottant. »
+ - Aucun mot sur le design, la couleur ou le texte. La vidéo ne dit
+   jamais pourquoi un point est utile : c'est une liste de courses.
+   Cela confirme le « SUPPOSÉ » du chapitre 4.
+
+--- 06. matteocourquin.mp4 — les 14 tests, en une phrase menaçante ---
+ - 0 s : « Ah mais c'est sympa, t'as vibe codé une app, et si je
+   t'appelais juste /admin… » Puis les 14 tests s'enchaînent : « si je
+   changeais l'ID dans l'URL », « si je trouvais ta clé API directement
+   dans le navigateur », « si je modifiais le prix », « si je
+   commandais -1 article », « si je simulais un paiement ».
+ - « si j'utilisais ton code promo 100 fois », « si je me faisais passer
+   pour un admin à l'inscription », « si je devinais ton code de
+   connexion ».
+ - « si je disais à ton IA d'ignorer ses instructions », « si je
+   glissais un script dans mon nom d'utilisateur », « si je [sic]
+   uploadais un fichier qui n'est pas une photo », « si je trouvais un
+   .env[SIC] dans ton git ».
+ - « ou si je balançais une requête directement dans ta base de
+   données ».
+ - Fin, la phrase qui donne le ton : « bon je vais pas le faire, mais
+   il y a des gens qui le feront, et ça, faut vraiment le prendre au
+   sérieux. »
+ - Le son ne donne aucune correction, aucun outil. C'est une liste de
+   ce qui casse.
+
+--- 07. abyane_nb.mp4 — 13 skills, et deux d'entre elles pour le SEO ---
+ - 0 s : « Claude 100 skills, ça ne sert à rien. Alors, installe ces 13
+   skills essentiels dès aujourd'hui. »
+ - 5 s : « Grill May [sic, Grill Me], améliore tes prompts. »
+   6,7 s : « Caveman, économise les tokens. » 8,7 s : « Agent Browser,
+   navigue tout seul. » 10,4 s : « Find Skills, trouve la skill idéale. »
+ - 12,7 s : « Anti UI Slop, retire l'apparence de contenus générés par
+   l'IA. » C'est la phrase qui justifie le plus la critique de Sacha
+   sur le mauvais site.
+ - 16,2 s : « Web Design Guidelines et Canva Design [Canvas Design],
+   améliore le design de tes projets. »
+ - 20,3 s, la seule phrase du dossier sur le référencement : « SEO
+   Audit et AI SEO, améliore ton classement dans les recherches. »
+ - 23,6 à 32,2 s : « Videolens, résume des vidéos » ; « Video [sic],
+   monte des vidéos » ; « Content Strategy, crée des stratégies de
+   contenu » ; « Pricing, te dit combien faire payer tes produits et
+   tes services. »
+ - Fin : « Tu veux le lien de toutes ces skills gratuites ? Abonne-toi
+   et commente le mot skill. Je te l'envoie par message privé. » Aucune
+   démonstration, aucun résultat mesuré.
+
+--- 08. alloprospect.mp4 — la pile de modèles, expliquée à l'oral ---
+ - 0 s : « Ton forfait Claude à 20 dollars arrive à sa limite comme
+   s'il valait 20 centimes ? »
+ - « Anthropic [sic] vient de sortir une solution, l'intelligence
+   d'Opus pour une fraction du prix. »
+ - « Passe sur Sonnet [sic « Sonnais »], lance cette commande, et
+   Claude fait bosser ses trois modèles ensemble selon la tâche. »
+   Le nom exact de la commande vient de l'image, pas du son :
+   « /advisor opus » (f_024).
+ - « Le modèle cher réfléchit, et les modèles moins chers font le vrai
+   boulot. Sonnet devient ton codeur principal. »
+ - « Les Opus deviennent son conseiller : il n'intervient que sur les
+   parties difficiles, comme écrire le plan, corriger une erreur qui
+   revient sans arrêt, ou vérifier le travail une fois fini. »
+ - « Tu peux mettre tes sous-agents sur Haiku [sic « iCoup »] pour les
+   petites tâches, comme chercher dans les fichiers et les pages web. »
+ - « Comme ça, Opus ne tourne que sur ce qui compte, et tes limites
+   durent beaucoup plus longtemps. » Fin : appel à commander un guide.
+
+--- 09. antoineblanco99.mp4 — 5 plugins, décrits en une phrase chacun ---
+ - 0 s : « Voici les 5 meilleurs plugins à installer dans Claude Code
+   tout de suite. »
+ - « Le premier, c'est Free LLM API. Il donne à Claude Code des
+   milliards de tokens gratuits sur plus de 600 modèles d'IA. Il
+   bascule tout seul sur le meilleur modèle dès que tu atteins ta
+   limite. »
+ - « Le deuxième, c'est Opuscar [sic]. Il apprend à Claude Code à
+   animer dans plus de 60 styles. »
+ - « Le troisième, c'est Ponytail. Il optimise ce que sort Claude Code
+   et réduit ta consommation de presque moitié. »
+ - « Le quatrième, c'est Skill Specter [SkillSpector] de Nvidia. C'est
+   un antivirus pour tes skills. Il repère le code malveillant caché
+   avant que tu l'installes. »
+ - « Le cinquième, c'est PlugKit. Il branche Claude sur tous tes
+   réseaux par les appels officiels. Il publie tes posts, répond à tes
+   DM et à tes commentaires. »
+ - Fin : « Si tu veux tous les liens, commente Plugin et je te les
+   envoie en messages privés. » Aucun plugin n'est montré en marche.
+
+--- 10. igao.ia.mp4 — ECC, en portugais ---
+ - 0 s : « Un développeur a monté une configuration tellement absurde
+   qu'elle a traversé le propre [sic] Claude Code sur GitHub et déjà
+   compte avec plus de 300 000 stars. Le Claude Code officiel est à
+   peu près de 30 000. »
+ - « Il y a 71 agents de AI, 314 skills et quasiment 100 commandes. »
+ - « Vous n'êtes pas seulement installé un plugin. Claude se transforme
+   en une équipe complète. »
+ - « Il y a des agents qui planifient, révisent le code et cherchent
+   des failles de sécurité, à l'aide des skills de SEO, marketing et
+   édition de vidéo. »
+ - « Si vous avez créé ça, vous avez gagné un hackathon d'Anthropic. »
+   Puis : « Vous n'allez pas payer [sic] et installer tout avec une
+   seule commande. »
+ - « Il y a des gens vendant un cours cher sur cette configuration,
+   mais il a [sic] tout mis à disposition gratuitement. »
+ - Fin : « Vous voulez tester ? Abonnez-vous et commentez “Ultra”, que
+   je vous l'envoie en DM. » C'est un appel à commenter, pas un mode
+   d'emploi. Les chiffres d'étoiles restent non vérifiés.
+
+
+====================================================================
+11. CERAMIX — LE SITE DE LA VIDÉO 01, DÉCRIT VRAIMENT (AJOUT v3)
+====================================================================
+
+11.1 OÙ ET QUAND ON LE VOIT
+
+Sacha demande où se trouve « ceramix » et à quelle seconde.
+Réponse : dans la vidéo 01, Site/Site_Bon/device-desktop-4.mp4,
+18,10 s, 1710x1038. C'est le seul site de tout le dossier qu'on voit
+en entier, et c'est le seul sans son.
+  - 0 s : la page d'accueil, photo de quatre vases sur des socles de
+    bois. En haut à gauche, le mot « Ceramix » en petit (f_001).
+  - 2 s : le mot « Ceramix » apparaît en très grand, en serif, coupé
+    par les deux bords (f_003).
+  - 4 s : section « SOFT MONOLITHS » (f_005).
+  - 7 à 9 s : grille de trois produits (f_008 à f_010).
+  - 10 s : bloc en deux colonnes « COLLECTION » (f_011).
+  - 14 à 16 s : retour de la photo du début, mot géant, bloc
+    d'inscription (f_015 à f_017).
+  - 17 s : le haut de la page (f_018).
+
+Sur le point de méthode : ce site n'est pas absent de la v2. Il est
+décrit au chapitre 4, fiche 01, en vingt lignes. Mais la v2 ne l'a pas
+nommé comme un site que Sacha aime, et elle a laissé passer deux
+prix faux. Ce chapitre répare les deux.
+
+11.2 CE QUE JE LIS À L'ÉCRAN, BLOC PAR BLOC
+
+  MENU, visible en permanence, sur fond transparent :
+    à gauche « Ceramix » en serif, accent sur le i.
+    au centre « WORK » « SHOP » « ABOUT ».
+    à droite une icône panier dans une pastille sombre, puis un bouton
+    ovale clair « CONTACT ».
+    Cinq éléments. Aucune rubrique « Notre histoire ». (f_001 à f_018)
+
+  BLOC 1, 0 à 4 s — la photo et le nom.
+    Quatre vases posés sur des socles de bois, fond presque noir. Rien
+    d'autre que la photo. Puis le mot « Ceramix » en 300 px de haut
+    environ vient par-dessus, blanc cassé, et les bords de l'écran le
+    coupent. Aucun bouton, aucune phrase, aucun slogan. (f_001, f_003)
+
+  BLOC 2, 4 à 7 s — « SOFT MONOLITHS ».
+    Fond brun uni. Le titre est en capitales fines, très large, et il
+    touche les deux bords. Dessous, la photo des vases. En bas, trois
+    lignes de texte gris clair, au mot près :
+      « Soft Monoliths is a collection of small monuments softened by
+      touch, their quiet forms exuding stillness while maintaining
+      warmth. These silhouettes feel both grounded and gently alive,
+      balancing weight without heaviness. »
+    Aucun autre texte sur cet écran. (crop 4,6 s, f_005 à f_007)
+
+  BLOC 3, 7 à 9 s — la boutique.
+    Trois cases sur une seule rangée, même cadrage, même lumière. Dans
+    chaque case : la photo du produit sur un fond crème, puis le prix,
+    puis le nom, puis une pastille sombre « ADD TO CART ».
+      « $240 » — Ember Hollow
+      « $120 » — Night Vessel
+      « $160 » — Stripe Vase
+    Le prix est au-dessus du nom. Un seul bouton par case, toujours le
+    même mot. (crops 7,6 s et 8,6 s ; f_008 à f_010)
+
+  BLOC 4, 10 à 13 s — « COLLECTION ».
+    Deux colonnes. À gauche, une photo pleine hauteur : une main tient
+    un vase à rayures noires et crème. À droite, trois lignes de texte :
+      « Shaped slowly by hand, each piece emerges through a quiet
+      dialogue between pressure, pause, and resistance. Fired in
+      subdued tones, their surfaces hold traces of touch and time. »
+    Sous ce texte, trois pictogrammes alignés, avec des étiquettes :
+    « STRIPE » (allumé), « HOLLOW » (gris), « VESSEL » (gris). C'est un
+    filtre par forme, pas un menu.
+    En bas à droite, le mot « COLLECTION » en capitales fines, très
+    grand, coupé par le bord. (crop 10,4 s, f_011 à f_013)
+
+  BLOC 5, 14 à 17 s — l'inscription.
+    La photo du début revient. Le mot géant « Ceramix » occupe le bas de
+    l'écran. Derrière lui, en très petit et presque invisible :
+    « SIGN UP FOR ALL OUR LATEST NEWS », le champ « YOUR EMAIL », le
+    bouton « SUBMIT ». (crop 14,6 s, f_015 à f_017)
+
+11.3 COULEURS ET TYPOGRAPHIE, MESURÉES
+
+Trois prélèvements de couleur sur la vidéo, pas des impressions :
+  fond de la section SOFT MONOLITHS    rgb(71, 59, 52)   #473B34
+  fond des cases produit              crème clair, proche #E0DDD3
+  pastille « ADD TO CART »             rgb(48, 39, 35), presque le fond
+Deux familles de couleurs : un brun chocolat et un crème. Aucune
+autre teinte, aucun dégradé, aucune ombre portée. L'orange du logo,
+cité en v2, n'est pas visible à l'écran : je le retire.
+Deux polices : un serif à fort contraste (Didone) pour « Ceramix » et
+pour le mot géant ; un sans-serif très fin pour les titres de section
+et le corps du texte. Les titres de section sont en capitales.
+
+11.4 CE QUE SACHA AIME ICI, ET CE QUE ÇA COÛTE
+
+Ses mots : « épuré et les couleur vont bien ensemble ». C'est exact :
+cinq éléments de menu, deux couleurs, trois lignes par bloc, jamais un
+bouton de plus.
+Ce que l'épure coûte, et que Sacha n'a pas demandé :
+  - le corps du texte est très petit. Sur une image de 1710 px de
+    large, les trois lignes de « SOFT MONOLITHS » font une quinzaine de
+    pixels de haut, en gris clair sur brun. Cela se lit mal sur un
+    écran ordinaire.
+  - le bloc d'inscription est presque invisible sur la photo
+    (14,6 s). Un visiteur ne le trouve pas.
+  - le mot « céramique » n'est écrit nulle part dans le texte visible.
+    Le site parle de « monuments », de « pièces », de « silhouettes ».
+    Les seuls mots du métier sont les noms de produits : Vase, Vessel,
+    Hollow. C'est beau et c'est faible pour être trouvé sur Google.
+  - il n'y a ni adresse, ni horaire, ni téléphone, ni délai de
+    livraison, ni taille, ni matière. Pour un atelier qui vend en
+    ligne, c'est une information manquante, pas une épure.
+
+11.5 CE QUE CE SITE VAUT POUR LES TROIS CRITÈRES DE SACHA
+
+  Trouvable      Faible. Aucun titre de page lisible, aucun texte qui
+                 dit le métier, aucune fiche locale. Une image ne le
+                 prouve pas, mais rien ne le corrige.
+  Attirant       Fort. En trois secondes, on voit des vases et le nom.
+                 On comprend ce qui est vendu sans lire un mot.
+  Retenant       Moyen. Le prix et le bouton d'achat sont là, en un
+                 clic. Mais ni livraison, ni matière, ni taille, et
+                 l'inscription est illisible.
+Conclusion : Ceramix est un bon modèle de forme et un mauvais modèle
+de contenu. Il faut garder les cinq éléments de menu, les deux
+couleurs et les trois lignes ; il faut ajouter le métier, l'adresse,
+les délais et un texte lisible.
+
+
+====================================================================
+12. RÈGLES DE RÉFÉRENCEMENT ET DE RÉTENTION (AJOUT v3)
+====================================================================
+
+La règle de jugement de Sacha, dans ses mots : « un site est bon pour
+son referencement, quil attire et que le client reste, pas juste mes
+gouts ». Elle passe avant ses goûts. Ses goûts — épuré, animations
+douces, couleurs harmonieuses — deviennent une manière de faire, pas un
+but.
+
+Ce que ses goûts donnent, traduit en réglages du dossier :
+  « les chose apparaisse petit a petit et c'est epuré » (cohere.com/fr)
+    -> vidéo 04, 0 à 6 s : « décale l'apparition de chaque ligne de la
+       liste de 30 ms », « un ease-out pour les entrées ».
+  « les animations » (giga.ai)
+    -> vidéo 04, en entier : 18 réglages, tous entre 150 et 250 ms.
+  « les couleurs vont bien ensemble » (noon.world, ceramix)
+    -> vidéo 01 : deux couleurs mesurées, #473B34 et crème (11.3).
+  « la facon de presenter les produit est belle » (noon.world)
+    -> vidéo 01, 7 à 9 s : photo, prix, nom, un bouton.
+Je n'ai pas ouvert cohere.com/fr, giga.ai ni noon.world : ces trois
+lignes sont une traduction de ses mots, pas une analyse des sites.
+
+Chaque règle ci-dessous dit sur quoi elle s'appuie : une image, une
+phrase entendue avec sa seconde, ou rien. Quand rien ne l'appuie dans
+le dossier, c'est écrit.
+
+12.1 TROUVABLE SUR GOOGLE
+
+R1 — Le texte visible doit nommer le métier.
+  Appui : l'absence, dans Ceramix (chapitre 11.4). Aucune image du
+  dossier ne montre une balise titre ni une page de résultats Google.
+  Seule phrase entendue sur le sujet, vidéo 07, 20,3 s : « SEO Audit
+  et AI SEO, améliore ton classement dans les recherches. » Elle nomme
+  deux skills, pas une méthode.
+
+R2 — Une page par chose vendue, avec un titre qui dit quoi.
+  Appui : rien. Aucune image du dossier ne montre l'adresse d'une page
+  ni un titre d'onglet. C'est une règle de métier, pas une observation.
+
+R3 — Vite à charger, et le dire pendant l'attente.
+  Appui : vidéo 02, 0 s (« paraisse plus rapide ») et 30,7 s
+  (« montre la progression pendant les tâches longues »). Attention :
+  c'est la vitesse ressentie. Aucune mesure de vitesse réelle n'est
+  faite dans les 10 vidéos.
+
+R4 — Une fiche locale (adresse, horaires, téléphone) qui corresponde
+au site.
+  Appui : rien. Sacha le demande, le dossier ne le montre pas. C'est
+  pourtant le premier point pour une boulangerie ou un atelier local.
+
+R5 — Une preuve chiffrée seulement si elle est vraie.
+  Appui : vidéo 07, 12,7 s (« Anti UI Slop, retire l'apparence de
+  contenus générés par l'IA ») et l'image f_014 (« Adoré par plus de
+  10 000 amateurs de café » sur une marque inventée). Un faux chiffre
+  ne fait pas monter : il fait partir.
+
+12.2 ATTIRANT EN TROIS SECONDES
+
+R6 — Le nom et le produit, sans défiler.
+  Appui : vidéo 01, 0 à 3 s (photo et nom). C'est le point fort de
+  Ceramix.
+
+R7 — Un seul bouton par bloc, avec un verbe.
+  Appui : vidéo 03, 15,4 s (« Quatre, un verbe sur ton bouton. Jamais
+  juste [OK] ») ; image f_008 (un seul « ADD TO CART » par case).
+
+R8 — Montrer que l'écran travaille, et confirmer à la fin.
+  Appui : vidéo 02, 23,7 s (« il doit réagir immédiatement ») et
+  35,1 s (« confirme quand une action importante est réussie ») ;
+  images f_026 (« ✓ Ajouté au panier ») et f_039 (« Payé »).
+
+R9 — Expliquer l'erreur et donner la sortie.
+  Appui : vidéo 02, 40,5 s : « explique le problème pour pas que
+  l'utilisateur se sente délaissé. » Et la phrase qui résume tout,
+  37,3 s : « Ne laisse pas tes utilisateurs comprendre d'eux-mêmes si
+  l'action a réussi ou non. »
+
+12.3 RETENANT LE CLIENT
+
+R10 — Le prix à côté du produit, sans clic.
+  Appui : vidéo 01, 7 à 9 s : prix, nom, bouton dans la même case.
+
+R11 — L'information pratique en un clic.
+  Appui : vidéo 05, 0 à 21 s : « une barre de recherche sur tout le
+  site », « une FAQ qui s'ouvre au clic », « un bouton de contact
+  flottant », « la date de dernière mise à jour ». Ce sont les seuls
+  points de la vidéo qui servent vraiment un client pressé.
+
+R12 — Ne pas faire confirmer avant d'agir.
+  Appui : vidéo 03, 6,7 s : « un “êtes-vous sûr ?” Non merci. Supprime
+  direct et propose un bouton annulé. » Une fenêtre de confirmation
+  arrête ; un bouton « Annuler » laisse faire.
+
+R13 — Trois formules de prix, une seule mise en avant.
+  Appui : image f_032 de la vidéo 07 (Essentiel 1 500 €, Signature
+  recommandée 2 100 €, Prestige 3 200 €) et la phrase 29,6 s
+  (« Pricing, te dit combien faire payer tes produits et tes
+  services »). C'est la seule grille de prix finie du dossier.
+
+R14 — L'épure ne doit pas rendre le texte illisible.
+  Appui : le contre-exemple de Ceramix, 4,6 s et 14,6 s (texte d'une
+  quinzaine de pixels, gris sur brun, inscription presque invisible).
+  Règle pratique : deux
+  couleurs, oui ; un gris clair sur brun pour le texte courant, non.
+
+12.4 CE QUE LE DOSSIER NE PROUVE PAS
+
+Trois manques, à ne pas masquer :
+ - Aucune vidéo ne mesure quoi que ce soit. Pas de vitesse de
+   chargement, pas de position dans Google, pas de nombre de visites,
+   pas de taux de retour. « Le client reste » n'est mesuré nulle part.
+ - Le mot « référencement » n'est prononcé qu'une fois dans 6 min de
+   son (vidéo 07, 20,3 s). Les 5 vidéos « site » n'en parlent jamais.
+   Elles parlent d'interface, de vitesse ressentie et de sécurité.
+ - Rien, dans les 10 vidéos, ne montre une fiche Google, un avis
+   client ou un horaire. Pour une boulangerie, c'est le point qui
+   rapporte le plus, et c'est le seul que le dossier ne couvre pas.
+
+Depuis la v4, un quatrième manque disparaît : les 4 sites des docx ont
+été mesurés (chapitre 13). Ils donnent les preuves qui manquaient pour
+« trouvable » : titre, description, un seul h1, données structurées de
+commerce local. Ce que ces mesures ne disent toujours pas : la vitesse.
+
+Conclusion pour Montaj : les 10 vidéos donnent de bonnes règles pour
+« attirant » et pour « retenant ». Pour « trouvable sur Google », les
+10 vidéos ne donnent qu'une phrase (vidéo 07, 20,3 s) ; ce sont les 4
+sites mesurés qui donnent les preuves, au chapitre 13.
+
+
+====================================================================
+13. LES 4 SITES DU DOSSIER, MESURÉS (AJOUT v4)
+====================================================================
+
+Source : mesures_sites_2026-12-13.md, mesures faites par Sacha dans un
+navigateur, largeur 1280 px, le 13 décembre 2026 vers 01:15. Ce sont
+des chiffres lus dans la page, pas des avis. Je les reprends tels
+quels. Je ne les ai pas refaits et je ne les discute pas.
+Ce chapitre les confronte aux règles A1 à A12 (chapitre 5) et aux
+règles R1 à R14 (chapitre 12). Verdict possible pour chaque règle :
+confirmée, corrigée, contredite, ou non mesurée.
+
+13.1 LES MESURES, TELLES QUELLES
+
+  cohere.com/fr — bon exemple, aimé pour « épuré » et « les choses
+  apparaissent petit à petit »
+    titre      « IA pour les entreprises : privee, securisee,
+               personnalisable | Cohere »
+    description oui, une phrase complète qui dit qui et quoi
+    h1         « Votre IA, selon vos regles. » — un seul
+    h2         un seul, « Pret a mettre l'IA au travail ? »
+    mots       936, dont 0 paragraphe de plus de 60 mots
+    images     94, dont 29 sans texte de remplacement (alt)
+    JSON-LD    1 bloc
+    menu       8 entrées : Produits, Solutions, Ressources, Blog,
+               Recherche, Entreprise, Se connecter, Demander une démo
+    couleurs   noir x156, blanc cassé #fafafa x138, gris #212121 x35,
+               blanc x23, #17171c x15, crème #f0eee9 x2,
+               vert sombre #355146 x1
+    police     une seule, maison, sans serif (Unica77 Cohere)
+    animations oui (classes de révélation)
+
+  giga.ai — bon exemple, aimé pour « les animations »
+    titre      « Giga: AI support agents that improve your metrics »
+    description oui, deux phrases
+    h1         « Giga is for growth » — 4 mots, un seul
+    mots       327, dont 0 paragraphe de plus de 60 mots
+    images     70, dont 55 sans alt ; 1 vidéo ; JSON-LD 3 blocs
+    couleurs   blanc x55, gris bleuté #e8edef x45, blancs translucides,
+               crème #f3eee8 x7, noir x4
+    polices    Giga Sans Display + Giga Sans Text + Geist Mono
+
+  noon.world — bon exemple, aimé pour « les couleurs vont bien
+  ensemble » et « la façon de présenter les produits »
+    titre      « NOON WORLD - Cognitive Wellness for Creative Minds »
+    description oui
+    h1         « The Holiday Shop is Open » — un seul
+    mots       423, dont 0 paragraphe de plus de 60 mots
+    images     48, dont 38 sans alt ; JSON-LD 0 bloc
+    menu       8 entrées : Holiday Shop, Shop All, The Science, Our
+               Ethos, Herbal Index, Find Us, Account, Bag
+    panier     « Bag (0) » visible dans le menu
+    couleurs   #161616 x38, #1e1e1e x29, blanc x12, #231f20, #eeeeea
+    polices    deux, maison (NoonRegular, NoonStyrene)
+
+  patisserie-lbh.com — mauvais exemple, reproché pour « pas de
+  démarcation », « trop de texte », « on n'a pas envie de rester »
+    titre      « Patisserie fine et Chocolaterie La Blanche Hermine a
+               Clisson (44) »
+    description oui
+    h1         AUCUN. Le premier titre est un h2 en majuscules sur les
+               horaires, en trois blocs
+    mots       527, dont 0 paragraphe de plus de 60 mots
+    images     23, dont 21 sans alt
+    JSON-LD    aucun
+    menu       16 entrées, avec des sous-rubriques : Les Individuels,
+               Entremets, La Confiserie, Tablettes, Macarons,
+               Mignardises, Presse, Mon compte
+    couleurs   gris #333 x31, gris #343434 x15, brun #684f40 x14,
+               blanc, gris clair #f1f1f1, gris #696969,
+               rose magenta #d62c87 x7
+    polices    Open Sans + Montserrat
+    animations oui
+
+13.2 CONFRONTATION AVEC A1 À A12
+
+A1 — trois entrées de menu
+  CORRIGÉE. Trois n'est pas la bonne mesure. Les deux bons sites qui
+  donnent leur menu ont 8 entrées (cohere, noon). Le mauvais en a 16.
+  La règle devient : 8 entrées au plus. Voir règle 14-B3.
+
+A2 — grand titre court, puis 3 lignes
+  CONFIRMÉE sur le titre, CORRIGÉE sur le compte. Les h1 mesurés font
+  4 mots (giga), 5 mots (cohere), 6 mots (noon). Aucun paragraphe de
+  plus de 60 mots sur les trois bons. Le « 3 lignes » n'est pas
+  mesurable dans ce fichier : la seule unité mesurée est le mot. La
+  règle vérifiable devient : un titre de 4 à 6 mots, aucun paragraphe
+  de plus de 60 mots. Voir 14-B1 et 14-B2.
+
+A3 — une image par bloc
+  NON MESURÉE. Le fichier compte les images (94, 70, 48, 23), pas les
+  blocs. Rien ne dit si une image accompagne chaque bloc.
+
+A4 — des blocs séparés, pas un mur
+  NON MESURÉE, et c'est le seul reproche de Sacha qui reste sans
+  chiffre. Sa phrase « pas de démarcation » reste un jugement, pas une
+  mesure. La seule trace chiffrée qui va dans ce sens : le mauvais
+  exemple empile les horaires en majuscules avant de dire ce qu'il
+  vend.
+
+A5 — une action principale par bloc
+  NON MESURÉE sur les 4 sites. Le fichier compte les entrées de menu,
+  pas les boutons. La règle reste appuyée par les vidéos 01 et 03, pas
+  par ces mesures.
+
+A6 — trois lignes par bloc
+  CORRIGÉE et affaiblie. La mesure utile est le paragraphe de plus de
+  60 mots : il y en a 0 sur les trois bons sites… et 0 aussi sur le
+  mauvais. Cette mesure ne sépare donc pas les bons des mauvais. Elle
+  ne prouve pas la règle : elle l'autorise. Le « trop de texte » de
+  Sacha vient d'ailleurs, des blocs de majuscules empilés.
+
+A7 — le texte utile est un titre, un prix, un horaire, une adresse
+  CONFIRMÉE, avec un contre-exemple net. Le mauvais site affiche ses
+  horaires d'abord, en majuscules, avant de dire ce qu'il vend. Un
+  horaire affiché au mauvais endroit ne sert à rien. Le bon ordre est
+  celui de cohere et de noon : d'abord qui et quoi, ensuite les
+  détails pratiques.
+
+A8 — une seule couleur d'accent, sur deux valeurs de fond
+  CONFIRMÉE, quatre fois. cohere : 3 valeurs neutres et un vert sombre
+  employé 1 fois. giga : une teinte, deux valeurs. noon : un fond très
+  sombre, un texte clair. Le mauvais : brun + trois gris + rose vif
+  #d62c87. C'est la règle la mieux prouvée du dossier.
+
+A9 — pas de gris pâle pour le texte principal
+  NON MESURÉE. Le fichier donne les couleurs, pas les contrastes. Le
+  gris #696969 du mauvais site est un indice, pas une preuve.
+
+A10 — peu d'images, grandes, et une grille régulière
+  NON MESURÉE. Les comptes d'images (94, 70, 48, 23) incluent les
+  petites icônes. Ils ne disent rien de la taille affichée.
+
+A11 — une preuve chiffrée seulement si elle est vraie
+  NON MESURÉE. Aucun des 4 sites ne porte de faux témoignage visible
+  dans ces mesures, mais la véracité ne se mesure pas au compteur.
+  Le seul appui reste l'image f_014 de la vidéo 07.
+
+A12 — trois formules au maximum, celle du milieu recommandée
+  NON MESURÉE. Aucun des 4 sites n'affiche de grille de prix. Cette
+  règle garde un seul appui dans tout le dossier : l'image f_032 de la
+  vidéo 07.
+
+Trois règles changent de texte après ces mesures : A1, A2, A6.
+Une règle sort renforcée : A8. Sept restent sans preuve chiffrée :
+A3, A4, A5, A9, A10, A11, A12.
+
+13.3 CONFRONTATION AVEC R1 À R14 (RÉFÉRENCEMENT ET RÉTENTION)
+
+R1 — le texte visible nomme le métier
+  CONFIRMÉE. Les trois bons titres disent le métier et pour qui :
+  « IA pour les entreprises » (cohere), « AI support agents » (giga),
+  « Cognitive Wellness for Creative Minds » (noon). Le mauvais titre
+  dit le métier lui aussi (« Patisserie fine et Chocolaterie »), donc
+  le titre ne suffit pas. Ce qui manque au mauvais, c'est le h1.
+
+R2 — une page par chose vendue, avec un titre qui dit quoi
+  NON MESURÉE. Le fichier décrit une page par site, pas leur
+  arborescence. Les menus de 8 et 16 entrées suggèrent plusieurs
+  pages, sans le prouver.
+
+R3 — vite à charger, et le dire pendant l'attente
+  NON MESURÉE. C'est le manque le plus important, et Sacha le dit
+  lui-même : la vitesse n'a pas été mesurée. Le seul indice chiffré :
+  94 images sur cohere, 1 vidéo sur giga. Ce n'est pas une mesure de
+  vitesse. Voir 13.5.
+
+R4 — une fiche locale qui corresponde au site
+  CONFIRMÉE ET RENFORCÉE, par le cas le plus proche du nôtre. Le
+  mauvais exemple est une pâtisserie de Clisson : aucun bloc JSON-LD,
+  donc ni adresse, ni horaires, ni téléphone lisibles par Google. Et
+  21 images sur 23 sans texte de remplacement. Pour une boulangerie,
+  c'est le point qui rapporte le plus, et c'est exactement ce que le
+  site raté ne fait pas.
+
+R5 — une preuve chiffrée seulement si elle est vraie
+  NON MESURÉE (même raison qu'A11).
+
+R6 — le nom et le produit, sans défiler
+  CONFIRMÉE. Le bon titre dit qui et quoi en 4 à 6 mots. Le mauvais
+  met trois blocs d'horaires en majuscules avant de dire ce qu'il
+  vend : on ne comprend pas en trois secondes.
+
+R7 — un seul bouton par bloc, avec un verbe
+  NON MESURÉE. Les menus sont comptés, pas les boutons. Rien dans le
+  fichier ne dit combien de boutons porte un bloc.
+
+R8 — montrer que l'écran travaille, et confirmer à la fin
+  NON MESURÉE. Les 4 sites ont des animations, ce qui ne dit rien des
+  états de chargement ni des confirmations.
+
+R9 — expliquer l'erreur et donner la sortie
+  NON MESURÉE. Aucune page mesurée ne montre un formulaire en erreur.
+
+R10 — le prix à côté du produit
+  NON MESURÉE. noon a un panier visible (« Bag (0) »), aucun prix
+  n'est relevé. Aucun des 4 sites n'est une boutique avec des prix.
+
+R11 — l'information pratique en un clic
+  CONFIRMÉE à moitié. noon nomme ses entrées par ce que le client
+  cherche (« Find Us », « Herbal Index », « Shop All ») : c'est le bon
+  modèle. Mais le mauvais site affiche bien ses horaires : l'info
+  existe, elle est juste mal placée et noyée dans 16 entrées. Donc
+  «visible» ne suffit pas, il faut «trouvable en un clic».
+
+R12 — ne pas faire confirmer avant d'agir
+  NON MESURÉE. Aucune fenêtre de confirmation dans les mesures.
+
+R13 — trois formules de prix, une seule mise en avant
+  NON MESURÉE (aucune grille de prix sur les 4 sites).
+
+R14 — l'épure ne doit pas rendre le texte illisible
+  CORRIGÉE. Les mesures donnent les couleurs, pas les rapports de
+  contraste. La règle devient vérifiable seulement si on ajoute un
+  chiffre : un contraste d'au moins 4,5:1 entre le texte et le fond.
+  Ce 4,5:1 est une valeur de référence du web, pas une mesure prise
+  ici : je le signale comme tel.
+
+13.4 CE QUE CES MESURES CHANGENT, EN CLAIR
+
+ 1. Un seul h1, et il dit le métier. Le mauvais site n'en a aucun.
+    C'était absent de mes 12 règles : c'est le premier ajout.
+ 2. 8 entrées de menu au plus, nommées par ce que le client cherche.
+    Mes 3 entrées étaient trop strictes, les 16 du mauvais site trop
+    nombreuses.
+ 3. La description de page (meta description) compte. Les 4 sites en
+    ont une, y compris le mauvais. C'est un minimum, pas un avantage.
+ 4. Les données structurées de commerce local (nom, adresse, horaires,
+    téléphone en JSON-LD) manquent justement au site le plus proche de
+    notre cible. C'est le point à ne pas oublier pour une boulangerie.
+ 5. Le texte de remplacement des images : les bons sites en oublient
+    beaucoup (cohere 29 sur 94, giga 55 sur 70, noon 38 sur 48). La
+    règle reste bonne pour Google, mais elle n'est pas ce que font les
+    exemples. Je le dis plutôt que de le cacher.
+ 6. La longueur du texte n'est pas le bon critère : même le mauvais
+    site n'a aucun paragraphe de plus de 60 mots. Le critère qui
+    marche est l'ordre : qui et quoi d'abord, les horaires ensuite.
+ 7. Un site beau peut être faible : noon.world n'a aucun bloc JSON-LD.
+    C'est la phrase de Sacha, prouvée par la mesure : le goût ne
+    remplace pas le référencement.
+
+13.5 CE QUI RESTE INCERTAIN
+
+ - La vitesse. Elle n'a pas été mesurée, ni par Sacha ni par moi. Je
+   ne peux pas la mesurer sans ouvrir les pages, et la tâche est une
+   analyse. Aucune règle de ce rapport ne s'appuie sur une vitesse
+   mesurée. Une cible comme « moins de 2 s » serait inventée.
+ - Le contraste des textes. Les couleurs sont mesurées, les rapports
+   de contraste non.
+ - La structure des blocs (A3, A4, A5, A7, A10). Le fichier compte des
+   mots, des images et des entrées de menu ; il ne décrit pas la mise
+   en page. Une capture par page manque.
+ - La véracité des chiffres affichés (A11, R5). Elle ne se mesure pas.
+ - Un seul site pour le « mauvais » cas. Une mesure sur un site ne fait
+   pas une règle : elle fait un exemple.
+ - Je n'ai pas ouvert les 4 sites moi-même. Tous les chiffres du
+   chapitre 13 viennent du fichier de Sacha.
+
+
+====================================================================
+14. LISTE FINALE POUR LE GÉNÉRATEUR (AJOUT v4)
+====================================================================
+
+16 règles, en trois parties. Chaque point se vérifie sur une page
+terminée : soit on compte, soit on lit. Quand un point n'a pas de
+preuve chiffrée, c'est écrit.
+Les numéros commencent par « 14- » pour ne pas les confondre avec les
+règles A1 à A12 du chapitre 5 ni avec les R1 à R14 du chapitre 12.
+
+PARTIE A — OBLIGATOIRE POUR ÊTRE TROUVÉ SUR GOOGLE (6 règles)
+
+14-A1 Le titre de page
+doit nommer le métier et la ville, et faire 60 caractères au plus.
+  Preuve : 3 bons titres sur 3 disent le métier. Vérification : lire
+  le titre de l'onglet.
+
+14-A2 La description de page
+doit être une phrase complète : qui, quoi, où.
+  Preuve : les 4 sites en ont une. Vérification : la lire.
+
+14-A3 Un seul h1, et il dit le métier.
+  Preuve : le mauvais site n'en a aucun ; les bons en ont un, de 4 à 6
+  mots. Vérification : compter les h1 de la page ; il doit y en avoir
+  exactement 1, et il doit contenir le métier.
+
+14-A4 Chaque image a un texte de remplacement (alt) qui décrit ce qu'on
+voit.
+  Preuve : faible. Les bons sites en oublient beaucoup. La règle vient
+  du besoin de Google, pas des exemples. Vérification : compter les
+  images sans alt ; il doit y en avoir 0.
+
+14-A5 Les données structurées de commerce local, en JSON-LD : nom,
+adresse, horaires, téléphone.
+  Preuve : forte. Le site le plus proche de notre cible (une pâtisserie)
+  n'en a aucune. Vérification : chercher « application/ld+json » dans
+  le code et lire les 4 champs.
+
+14-A6 La vitesse.
+  NON MESURÉE. Aucune cible chiffrée dans ce rapport. Vérification à
+  faire plus tard, avec un outil de mesure ; en attendant, la seule
+  règle tenable est : pas de vidéo en fond, et des images de la taille
+  où elles s'affichent.
+
+PARTIE B — CE QUI FAIT RESTER (6 règles)
+
+14-B1 Trois lignes par bloc de texte, au plus.
+  Preuve : vidéo 01 (Ceramix). Vérification : compter les lignes de
+  chaque bloc.
+
+14-B2 Aucun paragraphe de plus de 60 mots.
+  Preuve : 0 sur les 4 sites mesurés. C'est un plafond, pas un
+  objectif : il ne sépare pas les bons des mauvais. Vérification :
+  compter les mots du plus long paragraphe.
+
+14-B3 Huit entrées de menu au plus, nommées par ce que le client cherche
+(« Horaires », « Commander », « Nous trouver »), pas par l'organigramme
+de la maison (« Notre histoire », « Presse »).
+  Preuve : 8 / 8 / 16. Vérification : compter les entrées et lire les
+  noms.
+
+14-B4 Une action principale par écran.
+  Preuve : vidéos 01 et 03, pas les 4 sites. Vérification : compter
+  les boutons de même poids dans le premier écran ; il doit y en avoir
+  un.
+
+14-B5 Les horaires et les prix visibles tout de suite, après « qui et
+quoi ».
+  Preuve : le mauvais site met les horaires avant de dire ce qu'il
+  vend. Vérification : regarder le premier écran sans défiler ; il doit
+  dire qui, quoi, quand, et combien.
+
+14-B6 Les états visibles : le bouton montre qu'il travaille, un message
+confirme l'envoi, une erreur est expliquée.
+  Preuve : vidéo 02, 3 phrases (23,7 s, 35,1 s, 40,5 s). Vérification :
+  cliquer le bouton principal et lire ce qui s'affiche pendant, après,
+  et en cas d'erreur.
+
+PARTIE C — LA MISE EN FORME (4 règles)
+
+14-C1 Un fond, une seule teinte d'accent.
+  Preuve : mesurée 4 fois sur 4. Vérification : compter les couleurs
+  du fichier de style ; 3 valeurs au plus.
+
+14-C2 Une ou deux polices.
+  Preuve : 1 (cohere), 2 (noon), 3 (giga, dont une pour le code),
+  2 (le mauvais). Vérification : compter les polices déclarées.
+
+14-C3 Des images grandes et régulières : une par bloc, même cadrage dans
+une grille.
+  Preuve : vidéo 01, f_007 à f_016. Non mesurée sur les 4 sites.
+  Vérification : regarder la grille ; les cases doivent avoir le même
+  cadrage.
+
+14-C4 Des apparitions douces : 150 à 250 ms, 30 ms de décalage entre deux
+lignes, aucun rebond.
+  Preuve : vidéo 04, 0 à 6 s, et les animations relevées sur les 4
+  sites. Vérification : lire la durée des transitions dans le fichier
+  de style.
+
+Total : 6 + 6 + 4 = 16 règles. Dont 1 sans cible mesurée (A6) et 12
+avec une preuve chiffrée ou une vidéo précise.
+
+====================================================================
+15. LISTE DES IMAGES EXTRAITES
+====================================================================
+
+Racine : C:\Users\SACHA.MONTEL\AppData\Local\Temp\niches-videos\
+  frames\   1 image par seconde, 540 px de large, JPEG qualité 4
+  planches\ 1 planche de 6 images (3x2, 330 px par image) tous les 6 s
+
+01_device-desktop-4\            f_001.jpg à f_018.jpg   (18)
+02_Video_by_clovis.apps\        f_001.jpg à f_050.jpg   (50)
+03_Video_by_ibrahima.decode\    f_001.jpg à f_035.jpg   (35)
+04_Video_by_matteocourquin_1_\  f_001.jpg à f_041.jpg   (41)
+05_Video_by_matteocourquin_2_\  f_001.jpg à f_021.jpg   (21)
+06_Video_by_matteocourquin\     f_001.jpg à f_037.jpg   (37)
+07_Video_by_abyane_nb\          f_001.jpg à f_038.jpg   (38)
+08_Video_by_alloprospect\       f_001.jpg à f_046.jpg   (46)
+09_Video_by_antoineblanco99\    f_001.jpg à f_043.jpg   (43)
+10_Video_by_igao.ia\            f_001.jpg à f_039.jpg   (39)
+TOTAL : 368 images.
+
+Planches contact : 66 fichiers, dans planches\<dossier>\planche_001.jpg
+et suivants (plus 66 doublons à la racine de planches\) :
+  01 : 3   02 : 9   03 : 6   04 : 7   05 : 4
+  06 : 7   07 : 7   08 : 8   09 : 8   10 : 7
+
+Ces images ne sont pas dans le dépôt : .gitignore ignore *.mp4, *.jpg et
+*.jpeg. Aucune vidéo, aucune image n'a été commitée. Si Sacha veut garder
+les images, il faut les copier ailleurs : le dossier temporaire de
+Windows sera nettoyé.
+
+[AGENT: NICHES]

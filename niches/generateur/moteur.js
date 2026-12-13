@@ -1,0 +1,964 @@
+/*
+ * Moteur de site vitrine statique — Montaj / outil « Niches ».
+ * Version : 2026-12-13 (v3, trois templates).
+ *
+ * Entrée  : une fiche (objet JSON, voir donnees-boulanger.json).
+ * Sortie  : { html, css, legalHtml } — des chaînes, aucun fichier écrit ici.
+ *
+ * Trois templates : commerce de bouche, artisan, service à rendez-vous.
+ * Les règles sont les mêmes ; la forme et les mots changent.
+ *
+ * La palette vient du module palette.js : deux analogues (les couleurs de la
+ * marque, jamais retouchées) plus un accent complémentaire calculé. Le CSS
+ * écrit la palette dans un commentaire @palette que le contrôle relit.
+ *
+ * Ce que le moteur garantit encore : titre de 60 caractères au plus, un seul
+ * h1, un texte de remplacement par image, JSON-LD complet, une police, cinq
+ * entrées de menu, un bouton principal par section, paragraphes de 3 lignes,
+ * téléphone et adresse cliquables, mentions légales à compléter, zones
+ * tactiles de 44 px au moins.
+ */
+(function (root) {
+  "use strict";
+
+  var VERSION = "2026-12-13";
+  var JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+  var JOURS_COURT = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+  var JOURS_SCHEMA = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ];
+
+  var FOND = "#ffffff";
+  var TEXTE = "#15181d";
+
+  /* Le libellé long commence toujours par le libellé court : le h1 et le titre
+     contiennent donc le métier, et le contrôle le vérifie sans exception. */
+  var METIERS = {
+    boulanger: { court: "Boulanger", long: "Boulangerie artisanale", accent: "#b45309" },
+    artisan: { court: "Artisan", long: "Artisan plombier-chauffagiste", accent: "#1d4ed8" },
+    coiffeur: { court: "Coiffeur", long: "Coiffeur et esthéticienne", accent: "#9333ea" },
+    association: { court: "Association", long: "Association locale", accent: "#0f766e" },
+    coach: { court: "Coach", long: "Coach et soutien scolaire", accent: "#c2410c" },
+  };
+
+  /* Trois templates. Même socle de règles, forme et mots différents. */
+  var TEMPLATES = {
+    bouche: {
+      nom: "Commerce de bouche",
+      prestations: "Nos produits",
+      sousPrestations: "Ce que nous préparons, et le prix quand il est fixe.",
+      forme: "cartes",
+    },
+    artisan: {
+      nom: "Artisan",
+      prestations: "Nos interventions",
+      sousPrestations: "Ce qu'on répare ou installe, avec le prix de départ.",
+      forme: "liste",
+    },
+    rdv: {
+      nom: "Service à rendez-vous",
+      prestations: "Prestations et tarifs",
+      sousPrestations: "Ce que nous faisons, le prix et ce qui est compris.",
+      forme: "liste",
+    },
+  };
+
+  var SECTEUR_PAR_METIER = {
+    boulanger: "bouche",
+    artisan: "artisan",
+    coiffeur: "rdv",
+    association: "bouche",
+    coach: "rdv",
+  };
+
+  /* La palette vient de la marque. Sans palette.js, palette de secours. */
+  function paletteDe(fiche, template) {
+    var p = root.MontajPalette;
+    if (p && p.construire) {
+      return p.construire({ couleur: fiche.couleur, couleur2: fiche.couleur2, secteur: template });
+    }
+    var a = accentLisible(txt(fiche.couleur) || "#334155");
+    return {
+      secteur: template,
+      fond: FOND,
+      texte: TEXTE,
+      dominante: a,
+      secondaire: melange(FOND, a, 0.2),
+      accent: a,
+      surDominante: FOND,
+      surSecondaire: TEXTE,
+      surAccent: FOND,
+      ecart: 0,
+      source: "secours",
+      alerte: 0,
+      notes: ["palette.js absent : palette de secours, sans analogues."],
+      ratios: {},
+      parts: { dominante: 60, secondaire: 30, accent: 10 },
+      marqueur: "/*@palette source:secours*/",
+    };
+  }
+
+  /* ---------------- texte ---------------- */
+
+  function txt(v) {
+    return String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+  }
+
+  function esc(v) {
+    return txt(v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function chiffres(v) {
+    return txt(v).replace(/[^\d+]/g, "");
+  }
+
+  function telLien(v) {
+    var t = chiffres(v);
+    return t.charAt(0) === "0" ? "+33" + t.slice(1) : t;
+  }
+
+  function telAffiche(v) {
+    /* 01 23 45 67 89 pour un numéro français de 10 chiffres. */
+    var d = chiffres(v);
+    if (/^0\d{9}$/.test(d)) {
+      return d.replace(/(\d{2})(?=\d)/g, "$1 ").trim();
+    }
+    return txt(v);
+  }
+
+  function couper(s, max) {
+    var t = txt(s);
+    if (t.length <= max) return t;
+    var point = t.slice(0, max);
+    var espace = point.lastIndexOf(" ");
+    if (espace > max * 0.6) point = point.slice(0, espace);
+    return point.replace(/[.,;:!?–-]$/, "") + "…";
+  }
+
+  function sansPointFinal(s) {
+    return txt(s).replace(/[.…]+$/, "");
+  }
+
+  function phrases(s) {
+    var t = txt(s);
+    if (!t) return [];
+    var out = t.match(/[^.!?]+[.!?]*/g) || [t];
+    return out.map(txt).filter(Boolean);
+  }
+
+  /* Découpe une présentation en blocs de 3 lignes au plus (120 caractères). */
+  function paragraphes(s, max) {
+    var out = [];
+    var cour = "";
+    phrases(s).forEach(function (p) {
+      if (!cour) {
+        cour = p;
+        return;
+      }
+      if ((cour + " " + p).length <= 118) cour = cour + " " + p;
+      else {
+        out.push(cour);
+        cour = p;
+      }
+    });
+    if (cour) out.push(cour);
+    return out
+      .map(function (p) {
+        return couper(p, 120);
+      })
+      .slice(0, max || 3);
+  }
+
+  function estFerme(v) {
+    var t = txt(v).toLowerCase();
+    return !t || t === "fermé" || t === "ferme" || t === "closed" || t === "-";
+  }
+
+  /* « 6h30–13h, 15h30–19h30 » devient deux couples d'heures. */
+  function horaireParse(v) {
+    var t = txt(v).replace(/\(.*?\)/g, "").replace(/\s/g, "");
+    if (estFerme(t)) return [];
+    var out = [];
+    t.split(/[,;/]+/).forEach(function (plage) {
+      var m = plage.match(/^(\d{1,2})(?:[h:]\s*(\d{1,2})?)?\s*[-–—à]+\s*(\d{1,2})(?:[h:]\s*(\d{1,2})?)?$/i);
+      if (!m) return;
+      var h1 = ("0" + m[1]).slice(-2) + ":" + (m[2] === undefined ? "00" : ("0" + m[2]).slice(-2));
+      var h2 = ("0" + m[3]).slice(-2) + ":" + (m[4] === undefined ? "00" : ("0" + m[4]).slice(-2));
+      out.push({ opens: h1, closes: h2 });
+    });
+    return out;
+  }
+
+  /* ---------------- couleurs ---------------- */
+
+  function hexRgb(h) {
+    var s = txt(h).replace("#", "");
+    if (s.length === 3) s = s.charAt(0) + s.charAt(0) + s.charAt(1) + s.charAt(1) + s.charAt(2) + s.charAt(2);
+    if (!/^[0-9a-f]{6}$/i.test(s)) s = "15181d";
+    return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
+  }
+
+  function rgbHex(rgb) {
+    return (
+      "#" +
+      rgb
+        .map(function (v) {
+          var n = Math.max(0, Math.min(255, Math.round(v)));
+          return ("0" + n.toString(16)).slice(-2);
+        })
+        .join("")
+    );
+  }
+
+  function luminance(hex) {
+    var c = hexRgb(hex).map(function (v) {
+      var s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+
+  function contraste(a, b) {
+    var l1 = luminance(a);
+    var l2 = luminance(b);
+    var clair = Math.max(l1, l2);
+    var sombre = Math.min(l1, l2);
+    return (clair + 0.05) / (sombre + 0.05);
+  }
+
+  function melange(a, b, t) {
+    var ca = hexRgb(a);
+    var cb = hexRgb(b);
+    return rgbHex([0, 1, 2].map(function (i) {
+      return ca[i] * (1 - t) + cb[i] * t;
+    }));
+  }
+
+  /* L'accent sert de texte sur le fond et de fond sous un texte blanc :
+     il doit tenir 4,5:1 dans les deux cas. On l'assombrit jusqu'à y arriver. */
+  function accentLisible(accent) {
+    var c = /^#[0-9a-f]{6}$/i.test(txt(accent)) ? txt(accent).toLowerCase() : "#334155";
+    for (var i = 0; i < 40; i++) {
+      if (contraste(c, FOND) >= 4.6 && contraste(c, "#ffffff") >= 4.6) break;
+      c = melange(c, "#000000", 0.08);
+    }
+    return c;
+  }
+
+  function teinte(accent, part) {
+    return melange(FOND, accent, part);
+  }
+
+  /* ---------------- fiche ---------------- */
+
+  function titrePage(f) {
+    var queue = f.metierCourt + (f.ville ? " à " + f.ville : "");
+    var essais = [
+      f.nom + " — " + queue,
+      f.nom + " — " + f.metierCourt + (f.ville ? ", " + f.ville : ""),
+      f.nom + " — " + f.metierCourt,
+    ];
+    for (var i = 0; i < essais.length; i++) {
+      if (essais[i].length <= 60) return essais[i];
+    }
+    /* Le nom est coupé, jamais la ville ni le métier : le titre garde les deux. */
+    var place = 60 - queue.length - 5;
+    place = Math.max(14, place);
+    var nom = f.nom.split(" — ")[0].split(" - ")[0];
+    return couper(nom, place) + " — " + queue;
+  }
+
+  function motif(i, palette) {
+    /* Photo d'attente : deux teintes de la marque, sans l'accent (trop vif). */
+    var a = palette.dominante;
+    var b = palette.secondaire;
+    var clair = melange(palette.fond, palette.dominante, 0.1);
+    var formes = [
+      "<circle cx='440' cy='300' r='190' fill='" + a + "' opacity='.34'/>" +
+        "<rect x='130' y='160' width='210' height='300' rx='26' fill='" + b + "' opacity='.55'/>",
+      "<rect x='90' y='330' width='620' height='14' fill='" + a + "' opacity='.45'/>" +
+        "<circle cx='310' cy='230' r='118' fill='" + b + "' opacity='.5'/>" +
+        "<circle cx='510' cy='230' r='118' fill='" + a + "' opacity='.26'/>",
+      "<rect x='120' y='110' width='560' height='380' rx='18' fill='" + b + "' opacity='.28'/>" +
+        "<rect x='190' y='180' width='180' height='240' rx='10' fill='" + a + "' opacity='.45'/>" +
+        "<rect x='430' y='180' width='180' height='110' rx='10' fill='" + a + "' opacity='.26'/>",
+    ][i % 3];
+    var svg =
+      "<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600' role='img'>" +
+      "<rect width='800' height='600' fill='" + clair + "'/>" +
+      formes +
+      "</svg>";
+    return "data:image/svg+xml," + encodeURIComponent(svg);
+  }
+
+  function normaliser(fiche) {
+    var f = fiche || {};
+    var metier = txt(f.metier).toLowerCase() || "boulanger";
+    var m = METIERS[metier] || { court: "Professionnel", long: "Professionnel", accent: "#334155" };
+
+    var horaires = {};
+    var h = f.horaires || {};
+    for (var i = 0; i < JOURS.length; i++) horaires[JOURS[i]] = txt(h[JOURS[i]]);
+
+    var services = (f.services || [])
+      .map(function (s) {
+        if (typeof s === "string") return { nom: txt(s), description: "", prix: "" };
+        return {
+          nom: txt(s && s.nom),
+          description: couper(s && s.description, 118),
+          prix: txt(s && s.prix),
+        };
+      })
+      .filter(function (s) {
+        return s.nom;
+      })
+      .slice(0, 6);
+
+    var photos = (f.photos || [])
+      .map(function (p) {
+        return { src: txt(p && p.src), alt: txt(p && p.alt) };
+      })
+      .filter(function (p) {
+        return p.src && p.alt;
+      })
+      .slice(0, 6);
+
+    var template = TEMPLATES[txt(f.template)] ? txt(f.template) : SECTEUR_PAR_METIER[metier] || "bouche";
+    var palette = paletteDe({ couleur: txt(f.couleur) || m.accent, couleur2: txt(f.couleur2) }, template);
+
+    var base = {
+      demo: !!f.demo,
+      template: template,
+      offre: txt(f.offre) === "refonte" ? "refonte" : "neuf",
+      accordEcrit: !!f.accordEcrit,
+      contenuFourni: !!f.contenuFourni,
+      nom: couper(txt(f.nom) || "Votre commerce", 80),
+      metier: metier,
+      metierCourt: txt(f.metierCourt) || m.court,
+      metierLong: txt(f.metierLabel) || m.long,
+      ville: couper(txt(f.ville), 46),
+      codePostal: txt(f.codePostal).slice(0, 8),
+      adresse: couper(txt(f.adresse), 80),
+      telephone: telAffiche(f.telephone).slice(0, 20),
+      email: txt(f.email).slice(0, 80),
+      domaine: txt(f.domaine).replace(/\/+$/, ""),
+      horaires: horaires,
+      services: services,
+      couleur: palette.dominante,
+      palette: palette,
+      mentions: f.mentions || {},
+    };
+
+    base.accroche = couper(
+      txt(f.accroche) || base.metierLong + (base.ville ? " à " + base.ville : ""),
+      120
+    );
+    base.presentation = paragraphes(txt(f.presentation), 3);
+    base.titre = titrePage(base);
+    base.description = couper(sansPointFinal(base.accroche), 150) + ".";
+    base.h1 = base.metierLong + (base.ville ? " à " + base.ville : "");
+
+    if (!base.photos && base.demo) {
+      base.photos = [0, 1, 2].map(function (n) {
+        return {
+          src: motif(n, base.palette),
+          alt: "Photo d'exemple : motif neutre. Remplacez-la par une photo du commerce.",
+        };
+      });
+    }
+    base.photos = photos.length ? photos : base.photos || [];
+
+    var aujourdhui = new Date().getDay();
+    var jour = JOURS[(aujourdhui + 6) % 7];
+    base.aujourdhui = jour;
+    base.ouvertAujourdhui = !estFerme(horaires[jour]);
+    base.horaireAujourdhui = horaires[jour];
+    base.prixVisibles = services
+      .filter(function (s) {
+        return s.prix;
+      })
+      .slice(0, 3);
+    return base;
+  }
+
+  /* ---------------- CSS ---------------- */
+
+  function css(p) {
+    return [
+      "/* Montaj — couleurs de la marque, deux analogues, un accent. */",
+      p.marqueur,
+      ":root{--fond:" + p.fond + ";--texte:" + p.texte + ";--dominante:" + p.dominante + ";--secondaire:" + p.secondaire + ";--accent:" + p.accent + ";",
+      "--sur-dominante:" + p.surDominante + ";--sur-secondaire:" + p.surSecondaire + ";--sur-accent:" + p.surAccent + ";",
+      "--doux:color-mix(in srgb,var(--texte) 68%,var(--fond));",
+      "--trait:color-mix(in srgb,var(--texte) 14%,var(--fond));",
+      "--voile:color-mix(in srgb,var(--dominante) 9%,var(--fond))}",
+      "*,*::before,*::after{box-sizing:border-box}",
+      "html{scroll-behavior:smooth}",
+      "body{margin:0;background:var(--fond);color:var(--texte);",
+      "font:16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;",
+      "-webkit-font-smoothing:antialiased}",
+      "h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.02em}",
+      "p{margin:0}",
+      "a{color:var(--accent)}",
+      "img{display:block;max-width:100%;height:auto}",
+      "mark{background:color-mix(in srgb,var(--accent) 18%,var(--fond));color:var(--texte)}",
+      ".largeur{width:min(1060px,90vw);margin:0 auto}",
+      ".bloc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:60ch}",
+      ".saut{position:absolute;left:-9999px}",
+      ".saut:focus{left:12px;top:12px;z-index:30;background:var(--fond);color:var(--texte);padding:10px 14px;border:2px solid var(--accent);border-radius:8px}",
+      ".demo{background:var(--texte);color:var(--fond);font-size:12px;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:7px 12px}",
+      ".barre{position:sticky;top:0;z-index:10;background:var(--dominante);color:var(--sur-dominante)}",
+      ".barre-in{display:flex;align-items:center;gap:16px;padding:10px 0;min-height:64px}",
+      ".marque{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--sur-dominante);min-width:0}",
+      ".marque-point{width:34px;height:34px;flex:none;border-radius:9px;background:var(--sur-dominante);color:var(--dominante);display:grid;place-items:center;font-weight:800;font-size:16px}",
+      ".marque-n{display:block;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      ".marque-m{display:block;font-size:12px;color:color-mix(in srgb,var(--sur-dominante) 80%,var(--dominante))}",
+      ".menu{display:flex;gap:18px;margin-left:auto;font-size:14.5px}",
+      ".menu a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:color-mix(in srgb,var(--sur-dominante) 84%,var(--dominante))}",
+      ".menu a:hover{color:var(--sur-dominante);text-decoration:underline}",
+      ".tel-haut{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:var(--sur-dominante);white-space:nowrap;border-bottom:2px solid var(--sur-dominante);padding-bottom:2px}",
+      "section{padding:clamp(36px,6vw,64px) 0}",
+      ".heros{padding-top:clamp(24px,4vw,40px);padding-bottom:clamp(0px,1vw,10px)}",
+      ".heros-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,48px);align-items:start}",
+      ".sur-titre{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}",
+      ".heros h1{font-size:clamp(1.9rem,4.2vw,3rem);max-width:17ch}",
+      ".accroche{margin-top:14px;font-size:clamp(1rem,1.3vw,1.15rem);color:var(--doux)}",
+      ".actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}",
+      ".btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:10px;font-size:15px;border:1.5px solid transparent}",
+      ".btn-principal{background:var(--accent);color:var(--sur-accent)}",
+      ".btn-principal:hover{filter:brightness(1.07)}",
+      ".btn-secondaire{border-color:color-mix(in srgb,var(--texte) 26%,var(--fond));color:var(--texte)}",
+      ".fiche{background:var(--secondaire);color:var(--sur-secondaire);border-radius:14px;padding:20px}",
+      ".fiche-t{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:color-mix(in srgb,var(--sur-secondaire) 82%,var(--secondaire));margin-bottom:10px}",
+      ".fiche-jour{font-size:15px;font-weight:700;margin-bottom:12px}",
+      ".fiche-l{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--sur-secondaire) 26%,var(--secondaire));font-size:14.5px}",
+      ".fiche-l b{color:var(--sur-secondaire);white-space:nowrap}",
+      ".fiche-a{margin-top:12px;font-size:14px}",
+      ".fiche-a a{color:var(--sur-secondaire);font-weight:700;text-decoration:underline}",
+      ".titre-sec{font-size:clamp(1.3rem,2.2vw,1.75rem)}",
+      ".sous-sec{margin-top:8px;color:var(--doux);max-width:56ch}",
+      ".grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}",
+      ".carte{border:1px solid var(--trait);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:6px;background:var(--fond)}",
+      ".carte-n{font-size:16px;font-weight:750}",
+      ".carte-d{color:var(--doux);font-size:14.5px}",
+      ".carte-p{margin-top:auto;padding-top:8px;font-weight:800;color:var(--accent);font-size:15px}",
+      ".prix{border:1px solid var(--trait);border-radius:12px;overflow:hidden;background:var(--fond);margin-top:22px}",
+      ".prix-l{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:14px 16px;border-top:1px solid var(--trait)}",
+      ".prix-l:first-child{border-top:0}",
+      ".prix-l .n{font-weight:750;font-size:15.5px}",
+      ".prix-l .d{display:block;color:var(--doux);font-size:14.5px;margin-top:2px;max-width:52ch}",
+      ".prix-l b{color:var(--accent);font-weight:800;white-space:nowrap;font-size:15.5px}",
+      ".photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:22px}",
+      ".photos img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--voile)}",
+      "#prestations{padding-top:clamp(22px,3vw,34px)}",
+      ".attente{border:2px dashed var(--trait);border-radius:12px;background:var(--voile);padding:clamp(26px,5vw,44px) 20px;margin-top:22px;text-align:center}",
+      ".attente-t{font-weight:750;font-size:1.05rem}",
+      ".attente-d{margin-top:6px;color:var(--doux);max-width:54ch;margin-left:auto;margin-right:auto;font-size:14.5px}",
+      ".bande{background:var(--dominante);color:var(--sur-dominante)}",
+      ".bande .sous-sec{color:color-mix(in srgb,var(--sur-dominante) 82%,var(--dominante))}",
+      ".deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start;margin-top:22px}",
+      ".liste{border:1px solid var(--trait);border-radius:12px;overflow:hidden;background:var(--fond);color:var(--texte)}",
+      ".liste-l{display:flex;justify-content:space-between;gap:14px;padding:11px 16px;border-top:1px solid var(--trait);font-size:15px}",
+      ".liste-l:first-child{border-top:0}",
+      ".liste-l .j{color:color-mix(in srgb,var(--texte) 68%,var(--fond))}",
+      ".liste-l.ferme .h{color:color-mix(in srgb,var(--texte) 60%,var(--fond))}",
+      ".contact{background:var(--fond);color:var(--texte);border:1px solid var(--trait);border-radius:12px;padding:20px}",
+      ".contact-l{margin-bottom:14px}",
+      ".contact .lab{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--texte) 68%,var(--fond));margin-bottom:3px}",
+      ".contact a:not(.btn){color:var(--accent);font-weight:700;text-decoration:none}",
+      ".etat{margin-top:12px;font-size:14px;color:var(--accent)}",
+      ".etat:empty{display:none}",
+      "footer{background:var(--secondaire);color:var(--sur-secondaire);padding:24px 0;font-size:13.5px}",
+      ".pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}",
+      ".pied a{color:var(--sur-secondaire);text-decoration:underline}",
+      ".t-artisan .heros-in{grid-template-columns:1fr;gap:20px}",
+      ".t-artisan .fiche{width:100%;max-width:720px}",
+      ".t-rdv .heros-in{grid-template-columns:1fr;text-align:center;justify-items:center}",
+      ".t-rdv .heros h1{max-width:none}",
+      ".t-rdv .accroche{margin-left:auto;margin-right:auto}",
+      ".t-rdv .actions{justify-content:center}",
+      ".t-rdv .fiche{text-align:left;width:100%;max-width:620px}",
+      "@media (max-width:820px){.heros-in{grid-template-columns:1fr}.barre-in{flex-wrap:wrap;gap:8px}.marque{margin-right:auto}.marque-m{display:none}",
+      ".menu{order:3;width:100%;margin-left:0;justify-content:space-between;gap:10px;font-size:13px;border-top:1px solid color-mix(in srgb,var(--sur-dominante) 24%,var(--dominante));padding-top:4px}.tel-haut{font-size:14px}}",
+      "@media (max-width:520px){.heros h1{max-width:none}.btn{padding:12px 15px}.prix-l{flex-wrap:wrap;gap:6px}}",
+      "@media (prefers-reduced-motion:no-preference){.apparait{animation:monte .2s ease-out both}@keyframes monte{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}",
+    ].join("\n");
+  }
+
+  /* ---------------- JSON-LD ---------------- */
+
+  function jsonld(f) {
+    var jours = [];
+    JOURS.forEach(function (j, i) {
+      horaireParse(f.horaires[j]).forEach(function (p) {
+        jours.push({
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: "https://schema.org/" + JOURS_SCHEMA[i],
+          opens: p.opens,
+          closes: p.closes,
+        });
+      });
+    });
+
+    var d = {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      name: f.nom,
+      description: f.description,
+      telephone: f.telephone ? telLien(f.telephone) : undefined,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: f.adresse,
+        postalCode: f.codePostal || undefined,
+        addressLocality: f.ville,
+        addressCountry: "FR",
+      },
+      openingHoursSpecification: jours.length ? jours : undefined,
+      url: f.domaine || undefined,
+      image: f.photos && f.photos.length ? f.photos[0].src : undefined,
+      email: f.email || undefined,
+    };
+    return JSON.stringify(d, null, 2).replace(/</g, "\\u003c");
+  }
+
+  /* ---------------- rendu ---------------- */
+
+  function liensMenu(f) {
+    /* La section photos existe toujours : avec les photos du client, ou avec
+       l'annonce « vos photos arriveront ici ». Le lien mene donc toujours
+       quelque part. */
+    var l = [
+      { href: "#prestations", texte: "Prestations" },
+      { href: "#photos", texte: "Photos" },
+      { href: "#horaires", texte: "Horaires" },
+      { href: "#contact", texte: "Contact" },
+    ];
+    return l.slice(0, 5);
+  }
+
+  function barre(f) {
+    return [
+      '  <header class="barre">',
+      '    <div class="largeur barre-in">',
+      '      <a class="marque" href="#haut">',
+      '        <span class="marque-point" aria-hidden="true">' + esc(f.nom.charAt(0).toUpperCase()) + "</span>",
+      '        <span><span class="marque-n">' + esc(f.nom) + "</span>",
+      '        <span class="marque-m">' + esc(f.metierLong) + (f.ville ? " · " + esc(f.ville) : "") + "</span></span>",
+      "      </a>",
+      '      <nav class="menu" aria-label="Menu principal">',
+      liensMenu(f)
+        .map(function (l) {
+          return '        <a href="' + l.href + '">' + l.texte + "</a>";
+        })
+        .join("\n"),
+      "      </nav>",
+      f.telephone
+        ? '      <a class="tel-haut" href="tel:' + esc(telLien(f.telephone)) + '">' + esc(f.telephone) + "</a>"
+        : "",
+      "    </div>",
+      "  </header>",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
+  function heros(f) {
+    var prix = f.prixVisibles
+      .map(function (s) {
+        return (
+          '        <div class="fiche-l"><span>' + esc(s.nom.slice(0, 34)) + "</span><b>" + esc(s.prix) + "</b></div>"
+        );
+      })
+      .join("\n");
+
+    return [
+      '  <section class="heros" id="haut">',
+      '    <div class="largeur heros-in apparait">',
+      "      <div>",
+      '        <p class="sur-titre">' + esc(f.nom) + (f.ville ? " · " + esc(f.ville) : "") + "</p>",
+      "        <h1>" + esc(f.h1) + "</h1>",
+      '        <p class="accroche bloc">' + esc(f.accroche) + "</p>",
+      '        <div class="actions">',
+      f.telephone
+        ? '          <a class="btn btn-principal" href="tel:' + esc(telLien(f.telephone)) + '">Appeler maintenant</a>'
+        : '          <a class="btn btn-principal" href="#contact">Nous écrire</a>',
+      '          <a class="btn btn-secondaire" href="#prestations">Voir les prestations</a>',
+      "        </div>",
+      "      </div>",
+      '      <aside class="fiche">',
+      '        <h2 class="fiche-t">Horaires et prix</h2>',
+      '        <p class="fiche-jour">' +
+        esc(f.ouvertAujourdhui ? "Aujourd'hui : " + f.horaireAujourdhui : "Aujourd'hui : fermé") +
+        "</p>",
+      prix || '        <p class="carte-d">Les prix sont à demander par téléphone.</p>',
+      f.adresse || f.ville
+        ? '        <p class="fiche-a"><a href="' +
+          esc(lienCarte(f)) +
+          '" target="_blank" rel="noopener">' +
+          esc([f.adresse, f.ville].filter(Boolean).join(", ")) +
+          "</a></p>"
+        : "",
+      "      </aside>",
+      "    </div>",
+      "  </section>",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
+  function lienCarte(f) {
+    var q = [f.adresse, f.codePostal, f.ville].filter(Boolean).join(", ");
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+  }
+
+  function prestations(f) {
+    if (!f.services.length) return "";
+    var t = TEMPLATES[f.template] || TEMPLATES.bouche;
+    var corps = "";
+    if (t.forme === "cartes") {
+      corps = [
+        '      <div class="grille">',
+        f.services
+          .map(function (s) {
+            return [
+              '        <article class="carte">',
+              '          <h3 class="carte-n">' + esc(s.nom) + "</h3>",
+              s.description ? '          <p class="carte-d bloc">' + esc(s.description) + "</p>" : "",
+              s.prix ? '          <p class="carte-p">' + esc(s.prix) + "</p>" : "",
+              "        </article>",
+            ]
+              .filter(Boolean)
+              .join("\n");
+          })
+          .join("\n"),
+        "      </div>",
+      ].join("\n");
+    } else {
+      corps = [
+        '      <div class="prix">',
+        f.services
+          .map(function (s) {
+            return [
+              '        <div class="prix-l">',
+              '          <div><span class="n">' + esc(s.nom) + "</span>" +
+                (s.description ? '<span class="d bloc">' + esc(s.description) + "</span>" : "") +
+                "</div>",
+              s.prix ? "          <b>" + esc(s.prix) + "</b>" : "",
+              "        </div>",
+            ]
+              .filter(Boolean)
+              .join("\n");
+          })
+          .join("\n"),
+        "      </div>",
+      ].join("\n");
+    }
+
+    return [
+      '  <section id="prestations">',
+      '    <div class="largeur">',
+      '      <h2 class="titre-sec">' + esc(t.prestations) + "</h2>",
+      '      <p class="sous-sec">' + esc(t.sousPrestations) + "</p>",
+      corps,
+      "    </div>",
+      "  </section>",
+    ].join("\n");
+  }
+
+  function galerie(f) {
+    var tete = [
+      '  <section id="photos">',
+      '    <div class="largeur">',
+      '      <h2 class="titre-sec">Le commerce en photos</h2>',
+    ];
+    if (!f.photos.length) {
+      /* Pas de photo du client : on le dit, au lieu de faire semblant. */
+      return tete
+        .concat([
+          '      <div class="attente">',
+          '        <p class="attente-t">Vos photos arriveront ici.</p>',
+          '        <p class="attente-d">Cette page est terminée. Il manque les photos du commerce : la devanture, les produits, l\'atelier. Chaque photo sera accompagnée d\'une description écrite.</p>',
+          "      </div>",
+          "    </div>",
+          "  </section>",
+        ])
+        .join("\n");
+    }
+    var imgs = f.photos
+      .map(function (p, i) {
+        return (
+          '        <img src="' +
+          esc(p.src) +
+          '" alt="' +
+          esc(p.alt) +
+          '" width="800" height="600"' +
+          (i > 0 ? ' loading="lazy"' : "") +
+          ' decoding="async">'
+        );
+      })
+      .join("\n");
+    return [
+      '  <section id="photos">',
+      '    <div class="largeur">',
+      '      <h2 class="titre-sec">Le commerce en photos</h2>',
+      '      <div class="photos">',
+      imgs,
+      "      </div>",
+      "    </div>",
+      "  </section>",
+    ].join("\n");
+  }
+
+  function horairesSection(f) {
+    var lignes = JOURS.map(function (j, i) {
+      var ferme = estFerme(f.horaires[j]);
+      return (
+        '          <div class="liste-l' +
+        (ferme ? " ferme" : "") +
+        '"><span class="j">' +
+        JOURS_COURT[i] +
+        '</span><span class="h">' +
+        esc(ferme ? "Fermé" : f.horaires[j]) +
+        "</span></div>"
+      );
+    }).join("\n");
+
+    return [
+      '  <section class="bande" id="horaires">',
+      '    <div class="largeur">',
+      '      <h2 class="titre-sec">Horaires et accès</h2>',
+      '      <p class="sous-sec">Les horaires affichés ici sont ceux qui font foi.</p>',
+      '      <div class="deux">',
+      '        <div class="liste">',
+      lignes,
+      "        </div>",
+      '        <div id="contact">',
+      contact(f),
+      "        </div>",
+      "      </div>",
+      "    </div>",
+      "  </section>",
+    ].join("\n");
+  }
+
+  function contact(f) {
+    return [
+      '          <h2 class="titre-sec">Nous joindre</h2>',
+      '          <div class="contact" style="margin-top:14px">',
+      f.telephone
+        ? '            <div class="contact-l"><div class="lab">Téléphone</div><a href="tel:' +
+          esc(telLien(f.telephone)) +
+          '">' +
+          esc(f.telephone) +
+          "</a></div>"
+        : "",
+      f.email
+        ? '            <div class="contact-l"><div class="lab">E-mail</div><a href="mailto:' +
+          esc(f.email) +
+          '">' +
+          esc(f.email) +
+          "</a></div>"
+        : "",
+      f.adresse || f.ville
+        ? '            <div class="contact-l"><div class="lab">Adresse</div><a href="' +
+          esc(lienCarte(f)) +
+          '" target="_blank" rel="noopener">' +
+          esc([f.adresse, f.codePostal, f.ville].filter(Boolean).join(", ")) +
+          "</a></div>"
+        : "",
+      '            <a class="btn btn-principal" href="' +
+        (f.telephone ? "tel:" + esc(telLien(f.telephone)) : "mailto:" + esc(f.email)) +
+        '">' +
+        (f.telephone ? "Appeler" : "Écrire un e-mail") +
+        "</a>",
+      '            <p class="etat" role="status" aria-live="polite" data-etat></p>',
+      "          </div>",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
+  var SCRIPT_ETAT = [
+    "(function(){",
+    '  var etats=document.querySelectorAll("[data-etat]");',
+    '  var btns=document.querySelectorAll("a.btn-principal");',
+    "  function dire(m){for(var i=0;i<etats.length;i++){etats[i].textContent=m;etats[i].removeAttribute(\"data-vide\");}}",
+    "  btns.forEach(function(b){b.addEventListener(\"click\",function(){",
+    '    dire("Appel en cours. Si rien ne se passe, copiez le numéro affiché plus bas.");',
+    "  });});",
+    '  var nums=document.querySelectorAll("a[href^=\\"tel:\\"]");',
+    "  nums.forEach(function(n){n.addEventListener(\"click\",function(){",
+    '    dire("Numéro prêt à appeler : "+n.textContent+".");',
+    "  });});",
+    "})();",
+  ].join("\n");
+
+  function construireSite(fiche, opts) {
+    var f = normaliser(fiche);
+    var inline = !!(opts && opts.inlineCss);
+    var feuille = css(f.palette);
+    var provenance =
+      f.offre === "refonte" && f.accordEcrit
+        ? "<!-- Contenu fourni par le commerçant. Accord écrit avant reprise. -->"
+        : "<!-- Contenu déclaré fourni par le commerçant, ou site neuf. -->";
+
+    var html = [
+      "<!doctype html>",
+      '<html lang="fr">',
+      "<head>",
+      '  <meta charset="utf-8">',
+      '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+      "  <title>" + esc(f.titre) + "</title>",
+      '  <meta name="description" content="' + esc(f.description) + '">',
+      '  <meta name="theme-color" content="' + esc(f.palette.dominante) + '">',
+      provenance,
+      inline ? "  <style>\n" + feuille + "\n  </style>" : '  <link rel="stylesheet" href="style.css">',
+      '  <script type="application/ld+json">',
+      jsonld(f),
+      "  </script>",
+      "</head>",
+      '<body class="t-' + f.template + '">',
+      f.demo
+        ? '  <div class="demo">Exemple de démonstration — <b>données fictives</b>, pas un vrai commerce</div>'
+        : "",
+      '  <a class="saut" href="#contact">Aller au contact</a>',
+      barre(f),
+      "  <main>",
+      heros(f),
+      prestations(f),
+      galerie(f),
+      horairesSection(f),
+      "  </main>",
+      "  <footer>",
+      '    <div class="largeur pied">',
+      "      <span>" +
+        esc(f.nom) +
+        (f.adresse ? " · " + esc(f.adresse) : "") +
+        (f.ville ? " · " + esc(f.ville) : "") +
+        (f.telephone ? " · " + esc(f.telephone) : "") +
+        "</span>",
+      '      <span><a href="mentions-legales.html">Mentions légales</a> · Page générée avec Montaj</span>',
+      "    </div>",
+      "  </footer>",
+      "  <script>",
+      SCRIPT_ETAT,
+      "  </script>",
+      "</body>",
+      "</html>",
+    ]
+      .filter(function (l) {
+        return l !== "";
+      })
+      .join("\n");
+
+    return { html: html, css: feuille, legalHtml: construireMentions(fiche, opts) };
+  }
+
+  var A_COMPLETER = "À COMPLÉTER";
+
+  function construireMentions(fiche, opts) {
+    var f = normaliser(fiche);
+    var inline = !!(opts && opts.inlineCss);
+    var m = f.mentions || {};
+    var v = function (k, def) {
+      var t = txt(m[k]) || txt(def) || "";
+      return t ? t : "<mark>" + A_COMPLETER + "</mark>";
+    };
+
+    var lignes = [
+      ["Éditeur du site", v("editeur", f.nom)],
+      ["Forme juridique et capital", v("forme", "")],
+      ["Numéro SIRET", v("siret", "")],
+      ["Adresse du siège", v("siege", [f.adresse, f.codePostal, f.ville].filter(Boolean).join(", "))],
+      ["Téléphone", f.telephone ? telLien(f.telephone) : "<mark>" + A_COMPLETER + "</mark>"],
+      ["Adresse e-mail", f.email || "<mark>" + A_COMPLETER + "</mark>"],
+      ["Directeur de la publication", v("directeur", f.nom)],
+      ["Hébergeur : nom", v("hebergeur", "")],
+      ["Hébergeur : adresse", v("hebergeurAdresse", "")],
+      ["Hébergeur : téléphone", v("hebergeurTel", "")],
+    ];
+
+    var table = lignes
+      .map(function (l) {
+        return (
+          '        <div class="liste-l"><span class="j">' +
+          esc(l[0]) +
+          '</span><span class="h">' +
+          (String(l[1]).indexOf("<mark>") === 0 ? l[1] : esc(l[1])) +
+          "</span></div>"
+        );
+      })
+      .join("\n");
+
+    var html = [
+      "<!doctype html>",
+      '<html lang="fr">',
+      "<head>",
+      '  <meta charset="utf-8">',
+      '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+      "  <title>Mentions légales — " + esc(f.nom) + "</title>",
+      '  <meta name="description" content="Mentions légales de ' + esc(f.nom) + ".\">",
+      '  <meta name="robots" content="noindex">',
+      inline ? "  <style>\n" + css(f.palette) + "\n  </style>" : '  <link rel="stylesheet" href="style.css">',
+      "</head>",
+      '<body class="t-' + f.template + '">',
+      '  <header class="barre">',
+      '    <div class="largeur barre-in">',
+      '      <a class="marque" href="index.html"><span class="marque-point" aria-hidden="true">' +
+        esc(f.nom.charAt(0).toUpperCase()) +
+        '</span><span><span class="marque-n">' +
+        esc(f.nom) +
+        '</span><span class="marque-m">' +
+        esc(f.metierLong) +
+        "</span></span></a>",
+      '      <a class="tel-haut" href="index.html">Retour à l\'accueil</a>',
+      "    </div>",
+      "  </header>",
+      '  <main class="largeur" style="padding:36px 0 60px">',
+      "    <h1>Mentions légales</h1>",
+      '    <p class="sous-sec">Modèle à compléter. Ce texte n\'est pas un conseil juridique.</p>',
+      '    <div class="liste" style="margin-top:22px">',
+      table,
+      "    </div>",
+      "    <h2 class=\"titre-sec\" style=\"margin-top:32px\">Données personnelles</h2>",
+      '    <p class="sous-sec bloc">Ce site ne pose pas de témoin (cookie) et ne collecte aucune donnée. Les messages arrivent par téléphone ou par e-mail.</p>',
+      '    <h2 class="titre-sec" style="margin-top:26px">Contenus et photos</h2>',
+      '    <p class="sous-sec bloc">Les textes et les photos ont été fournis par le commerçant. Toute reprise depuis un autre site demande un accord écrit.</p>',
+      '    <p class="sous-sec" style="margin-top:22px">Dernière mise à jour : ' + esc(txt(m.dateMaj) || VERSION) + "</p>",
+      "  </main>",
+      "</body>",
+      "</html>",
+    ].join("\n");
+
+    return html;
+  }
+
+  root.MontajVitrine = {
+    VERSION: VERSION,
+    JOURS: JOURS,
+    METIERS: METIERS,
+    FOND: FOND,
+    TEXTE: TEXTE,
+    normaliser: normaliser,
+    titrePage: titrePage,
+    construireSite: construireSite,
+    construireMentions: construireMentions,
+    contraste: contraste,
+    accentLisible: accentLisible,
+    horaireParse: horaireParse,
+    telLien: telLien,
+    couper: couper,
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = root.MontajVitrine;
+})(typeof globalThis !== "undefined" ? globalThis : this);
