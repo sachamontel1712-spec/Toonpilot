@@ -376,6 +376,22 @@
     return "https://" + t;
   }
 
+  /* Le module palette : posé par la page, ou chargé sous Bun. Sans lui, pas
+     de mode sombre calculé ; on ne devine pas les couleurs. */
+  var PALETTE = null;
+  function paletteLib() {
+    if (PALETTE) return PALETTE;
+    if (root.MontajPalette) return (PALETTE = root.MontajPalette);
+    if (typeof require !== "undefined") {
+      try {
+        PALETTE = require("./palette.js");
+      } catch (e) {
+        PALETTE = null;
+      }
+    }
+    return PALETTE;
+  }
+
   function normaliser(fiche) {
     var f = fiche || {};
     var metier = txt(f.metier).toLowerCase() || "professionnel";
@@ -471,8 +487,8 @@
       fondSombre: txt(f.fondSombre),
       texteSombre: txt(f.texteSombre),
       paletteSombre:
-        root.MontajPalette && root.MontajPalette.sombre
-          ? root.MontajPalette.sombre(palette, { fond: txt(f.fondSombre), texte: txt(f.texteSombre) })
+        paletteLib() && paletteLib().sombre
+          ? paletteLib().sombre(palette, { fond: txt(f.fondSombre), texte: txt(f.texteSombre) })
           : null,
       palette: palette,
       mentions: f.mentions || {},
@@ -1417,13 +1433,50 @@
     ].join("\n");
   }
 
+  /* Les pages légales, dans le fichier unique : chacun de leurs textes devient
+     une section du même document. Rien à côté, rien à charger. */
+  function legalDansLeFichier(html, pages) {
+    var liens = { mentions: "mentions-legales.html", confidentialite: "confidentialite.html", cgv: "cgv.html" };
+    var sections = [];
+    var sortie = html;
+    pages.forEach(function (p) {
+      var id = p[0], doc = String(p[1] || "");
+      if (!doc) return;
+      var corps = doc.match(/<main[^>]*>([\s\S]*?)<\/main>/);
+      if (!corps) return;
+      var texte = corps[1].split('href="index.html"').join('href="#"');
+      Object.keys(liens).forEach(function (j) {
+        texte = texte.split('href="' + liens[j] + '"').join('href="#' + j + '"');
+      });
+      sections.push('<section class="page-legale largeur page" id="' + id + '" hidden>' + texte + "</section>");
+      sortie = sortie.split('href="' + liens[id] + '"').join('href="#' + id + '"');
+    });
+    if (!sections.length) return sortie;
+    Object.keys(liens).forEach(function (id) {
+      sortie = sortie.split('href="' + liens[id] + '"').join('href="#' + id + '"');
+    });
+    var css = "<style>.legal main.page{display:none}</style>";
+    var js =
+      "<script>(function(){var s=[].slice.call(document.querySelectorAll('.page-legale'));function m(){var h=location.hash.slice(1),v=s.filter(function(x){return x.id===h})[0];s.forEach(function(x){x.hidden=x!==v});document.body.classList.toggle('legal',!!v);if(v)window.scrollTo(0,0)}addEventListener('hashchange',m);m()})()<\/script>";
+    return sortie.replace("</body>", sections.join("\n") + css + js + "\n</body>");
+  }
+
   /* Le paquet complet : ce qui part chez l'hebergeur, rien de plus. */
   function paquet(html, feuille, fiche, f, opts) {
     var inline = !!(opts && opts.inlineCss);
+    var legalHtml = construireMentions(fiche, opts);
+    var confidentialite = construireConfidentialite(fiche, opts);
+    var cgv = construireCgv(fiche, opts);
     return {
-      html: html,
+      html: inline
+        ? legalDansLeFichier(html, [
+            ["mentions", legalHtml],
+            ["confidentialite", confidentialite],
+            ["cgv", cgv],
+          ])
+        : html,
       css: feuille,
-      legalHtml: construireMentions(fiche, opts),
+      legalHtml: legalHtml,
       js: inline ? "" : SCRIPT_ETAT + "\n",
       jsMode: inline ? "" : SCRIPT_MODE_BOOT + "\n",
       entetes: entetes(),

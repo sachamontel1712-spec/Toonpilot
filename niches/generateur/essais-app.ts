@@ -496,5 +496,70 @@ if (await Bun.file(chrome).exists()) {
   try { rmSync(fichier, { force: true }); } catch {}
   ajouter("aucun fond clair dans la page sombre", clairs === "[]", clairs.slice(0, 240));
 }
+/* --------------------------- le fichier unique */
+const VITRINE = require("./moteur.js");
+const FICHE = require("./fiche.js");
+const exempleB = require("../fiches/exemple-boulanger.json");
+const seul = VITRINE.construireSite(FICHE.depuisFiche(exempleB), { inlineCss: true });
+const seulHtml: string = seul.html;
+ajouter("le fichier unique porte le script du mode", seulHtml.indexOf("montaj-mode") > 0 && seulHtml.indexOf("prefers-color-scheme") > 0);
+ajouter("le fichier unique porte les deux jeux de variables", (seulHtml.match(/--fond:/g) || []).length >= 2 && seulHtml.indexOf('data-mode="sombre"]{') > 0);
+const sections = seulHtml.match(/class="page-legale/g) || [];
+ajouter("les pages légales sont dans le fichier", sections.length >= 2, sections.length + " section(s)");
+ajouter("aucun lien vers une page légale à côté", !/href="(mentions-legales|confidentialite|cgv)\.html"/.test(seulHtml));
+const sources = [...seulHtml.matchAll(/src="([^"]*)"/g)].map((m) => m[1]);
+const dehors = sources.filter((u) => u.indexOf("http") === 0 || u.slice(0, 2) === "//");
+const cssExterne = seulHtml.indexOf("url(http") >= 0 || seulHtml.indexOf("@import") >= 0;
+ajouter("aucune ressource extérieure dans le fichier", dehors.length === 0 && !cssExterne, dehors.slice(0, 3).join(", "));
+ajouter("le fichier n'appelle pas le serveur", !/\/api\/|\/sites\//.test(seulHtml));
+
+/* La page mentions du fichier unique, ouverte seule, en mode sombre. */
+if (await Bun.file(chrome).exists()) {
+  const fichierSeul = join(tmpdir(), "montaj-seul-" + Date.now() + ".html");
+  await Bun.write(fichierSeul, seulHtml);
+  const port3 = 9471;
+  const profil3 = join(tmpdir(), "montaj-seul-profil-" + Date.now());
+  const proc3 = Bun.spawn([chrome, "--headless=new", "--disable-gpu", "--remote-debugging-port=" + port3, "--user-data-dir=" + profil3, "--window-size=1400,1000", "file:///" + fichierSeul.replace(/\\/g, "/") + "#mentions"]);
+  const dort3 = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let page3: any = null;
+  for (let i = 0; i < 60 && !page3; i++) {
+    try {
+      const liste: any = await (await fetch("http://127.0.0.1:" + port3 + "/json")).json();
+      page3 = liste.find((c: any) => c.type === "page" && String(c.url).indexOf("montaj-seul") >= 0);
+    } catch {}
+    await dort3(250);
+  }
+  let etat = "navigateur absent";
+  if (page3) {
+    const ws3 = new WebSocket(page3.webSocketDebuggerUrl);
+    await new Promise((r) => (ws3.onopen = r));
+    await dort3(2500);
+    const rep4: any = await new Promise((res) => {
+      ws3.addEventListener("message", (e: any) => {
+        const m = JSON.parse(e.data);
+        if (m.id === 1) res(m);
+      });
+      ws3.send(
+        JSON.stringify({
+          id: 1,
+          method: "Runtime.evaluate",
+          params: {
+            expression:
+              `(function(){document.documentElement.setAttribute("data-mode","sombre");var lin=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};var lum=function(c){var m=c.match(/[0-9.]+/g);if(!m)return 0;return 0.2126*lin(+m[0])+0.7152*lin(+m[1])+0.0722*lin(+m[2])};var sec=document.querySelector("#mentions");var montre=!!(sec&&!sec.hidden);var cache=!!document.querySelector("body.legal");var l=[];[].forEach.call(document.querySelectorAll("*"),function(e){var s=getComputedStyle(e);if(s.backgroundColor.indexOf("rgba(0, 0, 0, 0)")===0)return;var b=e.getBoundingClientRect();if(b.height<24)return;if(lum(s.backgroundColor)>0.5)l.push(e.tagName.toLowerCase())});return JSON.stringify({montre:montre,cache:cache,clairs:l.length,titre:document.title,"bouton":!!document.querySelector("[data-mode-bouton]")})})()`,
+            returnByValue: true,
+          },
+        }),
+      );
+    });
+    etat = rep4?.result?.result?.value || "";
+    ws3.close();
+  }
+  proc3.kill();
+  await dort3(700);
+  try { rmSync(profil3, { recursive: true, force: true }); } catch {}
+  ajouter("la page mentions s'ouvre seule et suit le mode", etat.indexOf('"montre":true') > 0 && etat.indexOf('"bouton":true') > 0, etat);
+  ajouter("aucun fond clair sur la page mentions en sombre", etat.indexOf('"clairs":0') > 0, etat);
+  ajouter("le fichier s'ouvre sans le serveur", etat.indexOf("Frangins") > -1 || etat.indexOf('"titre"') > -1, etat.slice(0, 60));
+}
 console.log(`\n${controles} essais de l'app, ${echecs} en échec.`);
 finir(echecs ? 1 : 0);
