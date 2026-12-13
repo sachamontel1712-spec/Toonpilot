@@ -1,0 +1,23 @@
+SUJET 2 : Dans cette ville, il est interdit de dire bonjour avant midi.
+
+1. Léo, lunettes rondes, erre dans cette ville déserte à l'aube, il marche lentement sur le trottoir pour chercher Tom, celui qui porte la cicatrice joue.  [LÉO ERRE DANS] street/aube marcher
+2. Léo, lunettes rondes, fixe Tom, cicatrice en barre, derrière la vitre close. Le silence pèse : il est interdit de saluer avant midi.  [IL NE RESTE] bakery/aube regarder
+3. Léo, lunettes rondes, pousse vigoureusement la porte de la boulangerie tandis que Tom, cicatrice joue, bloque le passage pour empêcher toute salutation avant le midi.  [TOM BLOQUE LA] bakery/aube pousser
+4. Léo, lunettes rondes, presse le poignet contre le torse de Tom, cicatrice joue, pour pointer l'aiguille de sa montre indiquant qu'il est seulement dix heures.  [LÉO MONTRE SA] shopfront/jour montrer
+5. Léo rattrape Maya devant la vitrine, il lui attrape le bras pour lui parler mais elle se dégage brutalement, terrifiée, et s'enfuit dans la rue.  [MAYA CRAINT LA] shopfront/jour parler ⚠
+6. Léo, lunettes rondes, saisit la poignée glacée. Maya, foulard rouge, se fige de peur. Tom, cicatrice à la joue, les observe au loin.  [BUS DE DIX-SEPT] shopfront/jour poser
+7. Léo tend sa main gantée vers Tom, mais celui-ci détourne brusquement son regard, rejetant violemment le salut du héros malgré la cicatrice sur sa joue.  [TOM REFUSE LE] park/jour donner
+8. Léo, lunettes rondes, pousse Tom, cicatrice joue, vers Maya foulard rouge, tandis qu'un livreur bouscule leur chariot avant de fuir en silence vers midi onze.  [L'INTERDIT EMPÊCHE TOUT] park/jour pousser
+9. Léo, lunettes rondes, s'agenouille nerveusement sur le pavé, puis frappe le sol avec force, cherchant désespérément à briser la malédiction avant que le temps presse.  [TOM FRAPPE LE] park/jour frapper
+10. Léo, lunettes rondes, presse Maya au foulard rouge : le cachet sauvera Tom, cicatrice joue, mais chut, il n'est pas encore midi.  [GUICHET RÉCLAME UN] townhall/jour courir
+11. Léo attrape nerveusement son téléphone pour appeler Maya, ignorant le règlement qui exige son silence absolu avant midi afin de sauver Tom, le revenant marqué.  [MAYA FUIT LE] townhall/jour appeler
+12. Léo, Maya et Tom poussent ensemble la lourde barrière métallique de la mairie tandis que le silence imposé empêche physiquement leur passage vers l'entrée principale.  [RÈGLE BLOQUE L'ACCÈS] townhall/jour barriere
+13. Léo, lunettes rondes, pousse le chariot en gare et court vers le train qui part, espérant croiser Tom, cicatrice joue, pour enfin le saluer.  [LÉO COURT VERS] station/jour rouler
+14. Léo, lunettes rondes, tente d'emmener Tom, cicatrice joue, vers la sortie alors que la neige recouvre tout et que le retard condamne son ultime tentative.  [RETARD CONDAMNE LÉO] station/jour emmener
+15. Léo, lunettes rondes, observe Tom, cicatrice joue, debout sur le quai, tandis que le train démarre dans un silence pesant sous le ciel gris de midi.  [TOM OBSERVE LE] station/jour regarder
+16. Léo, lunettes rondes, s'approche de Tom, cicatrice joue, fixe intensément le cadran de sa montre, puis s'exclame enfin bonjour juste avant que midi ne sonne.  [IL S'EXCLAME ENFIN] street/jour parler
+17. Léo, lunettes rondes, bouscule Maya, foulard rouge, et fonce vers Tom, cicatrice joue, pour saluer avant midi et briser la malédiction par un cri libérateur.  [LOI TOMBE LE] street/jour marcher
+18. Léo, lunettes rondes, hurle un bonjour libérateur à Tom, cicatrice joue, tandis que Maya, foulard rouge, sourit, enfin la malédiction brisée dans cette ville maudite.  [ENFIN LIBRE LE] street/jour reparer ⚠
+
+OBJECTIF : Saluer avant midi pour briser la malédiction
+DURÉE ESTIMÉE : 94 s — 443 mots

@@ -1,0 +1,23 @@
+SUJET 4 : Chaque nuit, le lampadaire de la rue change de place.
+
+1. Léo, lunettes rondes, observe depuis sa fenêtre le lampadaire qui change seul de place chaque nuit, tandis qu'Arthur, manteau gris, erre dans la rue sombre.  [LÉO OBSERVE LE] street/nuit regarder
+2. Léo, portant ses lunettes rondes, sort sa boussole et la montre vers le lampadaire nomade, tandis qu'Arthur au manteau gris observe ce geste glacial.  [ARTHUR MONTRE LA] street/nuit montrer
+3. Léo ajuste ses lunettes rondes, interpelle Mia, écharpe rouge, pour comprendre pourquoi le lampadaire nomade change de place chaque nuit sous le regard immobile d'Arthur.  [LÉO INTERROGE MIA] street/nuit parler
+4. Léo aux lunettes rondes et Mia, écharpe rouge, suivent Arthur en manteau gris traquant le lampadaire glissant le long des vitrines sombres.  [CLÉ DE L'ATELIER] shopfront/soir marcher
+5. Léo cogne ses poings contre la devanture du magasin tandis qu'Arthur, en manteau gris, reste immobile devant le trottoir privé que le gardien bloque fermement.  [GARDIEN INTERDIT L'ACCÈS] shopfront/soir frapper
+6. Léo, lunettes rondes, plaque ses mains contre le métal froid pour pousser le mât vers l'angle, ignorant Arthur, manteau gris, qui observe la scène immobile.  [LÉO TENTE DE] shopfront/soir pousser
+7. Léo, lunettes rondes, court vers Mia, écharpe rouge. Arthur, manteau gris, regarde le lampadaire fuir la rue, insensible aux efforts du garçon.  [BROCANTE REMPLIT LA] street/nuit courir
+8. Arthur, en manteau gris, pousse Léo tandis que la foule dense forme un mur infranchissable, empêchant tout accès physique au lampadaire qui change de place.  [FOULE BLOQUE LE] street/nuit rouler
+9. Mia pointe son doigt vers le lampadaire nomade, désormais figé au milieu du square, sous les yeux surpris de Léo qui ajuste ses lunettes rondes, immobile.  [MIA MONTRE LE] street/nuit montrer
+10. Léo, lunettes rondes, presse de toutes ses forces Arthur, manteau gris, contre le sol pour immobiliser le lampadaire nomade avant que le temps ne s'épuise.  [ARTHUR TENTE DE] park/nuit reparer
+11. Léo, lunettes rondes, tente de poser Arthur, manteau gris, au sol, mais la pluie fine rend la fixation du lampadaire nomade impossible à maintenir durablement.  [PLUIE FINE EMPÊCHE] park/nuit poser
+12. Sous une pluie battante, Mia tend la boussole à Léo pour orienter le lampadaire nomade tandis qu'Arthur, en manteau gris, observe la fixation enfin réussie.  [MIA DONNE LA] park/nuit donner
+13. Léo aux lunettes rondes, Mia et Arthur au manteau gris marchent péniblement vers le lampadaire nomade, s'approchant enfin du point fixe malgré leur immense fatigue nocturne.  [TRIO FATIGUE MAIS] street/aube marcher
+14. Léo, lunettes rondes, appelle Mia, écharpe rouge, pour qu'elle montre l'autorisation officielle au responsable Arthur, manteau gris, afin de fixer enfin le lampadaire nomade.  [RESPONSABLE EXIGE UNE] street/aube appeler
+15. Léo, lunettes rondes, saisit fermement Arthur, manteau gris, et l'emmène de force vers le socle originel pour enfin fixer le lampadaire nomade à sa place.  [LÉO ENTRAÎNE ARTHUR] street/aube emmener
+16. Léo, Mia et Arthur enfoncent ensemble les derniers boulons rouillés dans le béton pour sceller enfin le socle sous le lampadaire devant leur vélo garé.  [ILS SCELLENT ENFIN] street/aube reparer
+17. Léo, lunettes rondes, regarde avec insistance Arthur, manteau gris, tandis qu'une file de clients bloque leur vélo, confirmant que le lampadaire ne bouge plus désormais.  [LAMPADAIRE NE CHANGE] street/aube regarder
+18. Léo, lunettes rondes, pose sa main sur le métal froid tandis qu'Arthur, manteau gris, regarde le lampadaire enfin immobile sous le soleil qui se lève.  [LAMPADAIRE EST IMMOBILE] street/aube poser ⚠
+
+OBJECTIF : Fixer le lampadaire nomade à sa place initiale
+DURÉE ESTIMÉE : 94 s — 444 mots

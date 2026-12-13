@@ -1,0 +1,161 @@
+RAPPORT — second passage, 5 sujets imposés
+13 décembre 2026 — scripts seuls, AUCUN RENDU, aucune publication.
+
+Fournisseur : Gemini, modèle gemini-3.1-flash-lite (le modèle enregistré, gemini-2.5-flash,
+répond 404 chez Google : le bouton « Tester le fournisseur » le dit maintenant en une phrase).
+Un appel toutes les 4,5 s au minimum, une seule pause sur quota. 5 sujets sur 5 rendus, aucun arrêt.
+
+TABLEAU
+sujet | durée estimée | mots | appels | relances | storycheck | relecteur
+1. Les morts 24 h | 92 | 434 | 35 | 10 relances + 5 réécritures de durée | OK (aucun défaut journalisé) | 0 relance, Agent Scénariste ok
+2. Bonjour avant midi | 94 | 443 | 30 | 8 relances + 3 réécritures de durée | OK | 0 relance, Agent Scénariste ok
+3. Le pain des perdants | 94 | 442 | 30 | 8 relances + 3 réécritures de durée | OK | 0 relance, Agent Scénariste ok
+4. Le lampadaire nomade | 94 | 444 | 26 | 4 relances + 2 réécritures de durée | OK | 0 relance, Agent Scénariste ok
+5. L'ascenseur véridique | 93 | 438 | 30 | 5 relances + 5 réécritures de durée | OK | 0 relance, Agent Scénariste ok
+
+Durée cible 86-94 s : 5 sur 5 dedans (92, 94, 94, 94, 93). Budget 430-465 mots : 5 sur 5 dedans.
+La durée n'est plus obtenue en refaisant le film : seules 2 à 6 scènes sont réécrites après coup.
+
+CE QUI ÉCHOUE ENCORE
+1. LA CHUTE, 5 scripts sur 5. La scène 18 dépasse 12 mots partout (le contrôle le signale, le modèle ne corrige pas).
+2. RÉPÉTITIONS. Des groupes de 4 mots reviennent plus de 2 fois dans les sujets 1, 3 et 5
+   (« cicatrice au sourcil droit » ×4, « léo son tablier taché » ×3, « a son ancien appartement » ×3). Signalés, non corrigés.
+3. MOTS HORS PLAN dans la chute : sujet 1 (ruban, guidon, boîte), sujet 3 (derniers, habitants).
+4. DÉCOR ANGLAIS. Sujet 2, scène 5 : « shopfront » écrit tel quel dans la phrase.
+5. HÉROS NON NOMMÉ. Une ou deux scènes par script (sujets 3 et 5) ne nomment pas Léo : relancées, puis laissées fragiles.
+6. FAUX POSITIF. Sujet 5 : « L'homme » pris pour un prénom hors distribution.
+7. ÉTIQUETTES. Elles viennent bien du plan, mais certaines sont décalées (« BUS DE DIX-SEPT », « NEIGE RECOUVRE LE »).
+8. HISTOIRE. Sujet 1 dérive (foule, brocante, vélo réparé) ; sujet 3 change de but en route (mémoire perdue, serrure) ;
+   sujet 5 fait dire la vérité mais l'ascenseur reste bloqué. Le sujet est cité, pas toujours raconté jusqu'au bout.
+9. SCÈNES FRAGILES : 1, 2, 3, 1, 3 (sur 18). Aucune scène vide, aucun prénom hors distribution dans une scène gardée.
+
+DEUX TESTS HORS SUJET ÉCHOUENT : server/__tests__/clients.test.ts « photos » (2 tests).
+Le générateur de sites ne montre plus jamais la section photos vide (choix de niches/generateur/moteur.js),
+ces deux tests attendent encore le texte d'attente. Fichiers non touchés par ce tour.
+
+TESTS ET BUILDS : 258 tests passent, 2 échouent (ceux ci-dessus). Build serveur et navigateur : 0 erreur. App : 200.
+
+========================================================================
+SUJET 1 : Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts.
+
+1. Sous le réverbère du quartier, Marc, marqué d'une cicatrice au sourcil droit, apparaît soudainement, les pieds nus sur le bitume froid de cette aube glacée.  [MARC RÉAPPARAÎT SOUS] street/aube marcher
+2. Marc, cicatrice au sourcil droit, tambourine violemment contre la porte de Léo, dont les mains tachées d'encre tremblent derrière le bois sombre du couloir étroit.  [MARC TAMBOURINE À] hallway/jour frapper
+3. Léo, mains tachées d'encre, ouvre la porte. Marc le fixe, sa cicatrice au sourcil droit révélée par la lumière crue du palier.  [L'ENFANT SE CACHE] hallway/jour parler
+4. Marc pose sa main sur la table et désigne du doigt la lettre jaunie, Léo observe les taches d'encre sur ses paumes en restant immobile.  [MARC MONTRE LA] kitchen/jour montrer
+5. Léo pose ses mains tachées d'encre sur le comptoir de la cuisine, fixant l'enveloppe jaunie dont l'adresse est devenue illisible à cause du mauvais temps.  [LÉO HÉSITE DEVANT] kitchen/jour poser
+6. Léo, mains tachées, observe Zoé. Ses lunettes rouges scrutent le registre : Marc, avec sa cicatrice, doit être retrouvé avant l'aube fatidique.  [VENT SOULÈVE LA] bedroom/soir regarder
+7. Léo, mains tachées d'encre, force le passage. Marc, cicatrice au sourcil, et Zoé, lunettes rouges, hurlent en vain dans la foule dense.  [GARDIEN REFUSE L'ATELIER] street/soir rouler
+8. Léo, Marc et Zoé poussent contre la masse compacte, mais la foule avance dos à dos, rendant impossible tout mouvement vers la porte de l'atelier.  [FOULE AVANCE DOS] street/soir pousser
+9. Léo, Zoé et Marc s'engouffrent dans l'étroite ruelle sombre, leurs pas résonnent contre les murs humides alors qu'ils courent pour échapper à cette foule compacte.  [ILS TENTENT UN] street/nuit courir
+10. Léo, mains encrées, martèle la vitre. Zoé, lunettes rouges, et Marc, sourcil balafré, supplient le boulanger endormi d'ouvrir cette nuit funeste.  [BUS DE DIX-SEPT] bakery/nuit frapper
+11. Marc tend la lettre aux mains tachées d'encre de Léo pendant que Zoé, effrayée, recule d'un pas alors que la vendeuse s'approche de la porte.  [VENDEUSE RECULE D'UN] bakery/nuit donner
+12. Léo saisit fermement le poignet de Marc, dont l'arcade droite porte une marque ancienne, pour l'entraîner précipitamment vers la sortie de secours derrière la boulangerie.  [LÉO GUIDE MARC] bakery/nuit emmener
+13. Devant la porte close de la boulangerie, Marc pose lentement la lettre aux mains tachées d'encre de Léo pendant que la lumière de l'aube apparaît.  [MARC DÉPOSE LA] street/aube parler
+14. Léo observe, les mains tachées d'encre, Marc s'effacer lentement dans le brouillard tandis que l'homme à l'entaille sur le sourcil disparaît enfin de ce quartier.  [LÉO OBSERVE MARC] street/aube regarder
+15. Léo, mains tachées d'encre, regarde Zoé et ses lunettes rouges observer Marc s'effacer, piégé par la foule dense de la brocante.  [BROCANTE REMPLIT LA] street/aube marcher
+16. Léo, les mains tachées d'encre, regarde la neige recouvrir le vélo abandonné alors que la lettre, désormais vide, confirme que Marc a tout emporté avec lui.  [LETTRE EST VIDE] street/aube regarder
+17. Léo, dont les doigts portent encore des traces sombres de calligraphie, dépose délicatement l'enveloppe vide devant le panneau sens interdit pour clore ce cycle cruel.  [LÉO SOURIT LE] street/aube poser
+18. Léo et Zoé réparent ensemble le ruban bleu sur le guidon, tandis que la cicatrice au sourcil droit de Marc disparaît définitivement avec l'aube naissante.  [MORT EST PARTI] street/aube reparer ⚠
+
+OBJECTIF : rendre la lettre non lue à son destinataire
+DURÉE ESTIMÉE : 92 s — 434 mots
+
+========================================================================
+SUJET 2 : Dans cette ville, il est interdit de dire bonjour avant midi.
+
+1. Léo, lunettes rondes, erre dans cette ville déserte à l'aube, il marche lentement sur le trottoir pour chercher Tom, celui qui porte la cicatrice joue.  [LÉO ERRE DANS] street/aube marcher
+2. Léo, lunettes rondes, fixe Tom, cicatrice en barre, derrière la vitre close. Le silence pèse : il est interdit de saluer avant midi.  [IL NE RESTE] bakery/aube regarder
+3. Léo, lunettes rondes, pousse vigoureusement la porte de la boulangerie tandis que Tom, cicatrice joue, bloque le passage pour empêcher toute salutation avant le midi.  [TOM BLOQUE LA] bakery/aube pousser
+4. Léo, lunettes rondes, presse le poignet contre le torse de Tom, cicatrice joue, pour pointer l'aiguille de sa montre indiquant qu'il est seulement dix heures.  [LÉO MONTRE SA] shopfront/jour montrer
+5. Léo rattrape Maya devant la vitrine, il lui attrape le bras pour lui parler mais elle se dégage brutalement, terrifiée, et s'enfuit dans la rue.  [MAYA CRAINT LA] shopfront/jour parler ⚠
+6. Léo, lunettes rondes, saisit la poignée glacée. Maya, foulard rouge, se fige de peur. Tom, cicatrice à la joue, les observe au loin.  [BUS DE DIX-SEPT] shopfront/jour poser
+7. Léo tend sa main gantée vers Tom, mais celui-ci détourne brusquement son regard, rejetant violemment le salut du héros malgré la cicatrice sur sa joue.  [TOM REFUSE LE] park/jour donner
+8. Léo, lunettes rondes, pousse Tom, cicatrice joue, vers Maya foulard rouge, tandis qu'un livreur bouscule leur chariot avant de fuir en silence vers midi onze.  [L'INTERDIT EMPÊCHE TOUT] park/jour pousser
+9. Léo, lunettes rondes, s'agenouille nerveusement sur le pavé, puis frappe le sol avec force, cherchant désespérément à briser la malédiction avant que le temps presse.  [TOM FRAPPE LE] park/jour frapper
+10. Léo, lunettes rondes, presse Maya au foulard rouge : le cachet sauvera Tom, cicatrice joue, mais chut, il n'est pas encore midi.  [GUICHET RÉCLAME UN] townhall/jour courir
+11. Léo attrape nerveusement son téléphone pour appeler Maya, ignorant le règlement qui exige son silence absolu avant midi afin de sauver Tom, le revenant marqué.  [MAYA FUIT LE] townhall/jour appeler
+12. Léo, Maya et Tom poussent ensemble la lourde barrière métallique de la mairie tandis que le silence imposé empêche physiquement leur passage vers l'entrée principale.  [RÈGLE BLOQUE L'ACCÈS] townhall/jour barriere
+13. Léo, lunettes rondes, pousse le chariot en gare et court vers le train qui part, espérant croiser Tom, cicatrice joue, pour enfin le saluer.  [LÉO COURT VERS] station/jour rouler
+14. Léo, lunettes rondes, tente d'emmener Tom, cicatrice joue, vers la sortie alors que la neige recouvre tout et que le retard condamne son ultime tentative.  [RETARD CONDAMNE LÉO] station/jour emmener
+15. Léo, lunettes rondes, observe Tom, cicatrice joue, debout sur le quai, tandis que le train démarre dans un silence pesant sous le ciel gris de midi.  [TOM OBSERVE LE] station/jour regarder
+16. Léo, lunettes rondes, s'approche de Tom, cicatrice joue, fixe intensément le cadran de sa montre, puis s'exclame enfin bonjour juste avant que midi ne sonne.  [IL S'EXCLAME ENFIN] street/jour parler
+17. Léo, lunettes rondes, bouscule Maya, foulard rouge, et fonce vers Tom, cicatrice joue, pour saluer avant midi et briser la malédiction par un cri libérateur.  [LOI TOMBE LE] street/jour marcher
+18. Léo, lunettes rondes, hurle un bonjour libérateur à Tom, cicatrice joue, tandis que Maya, foulard rouge, sourit, enfin la malédiction brisée dans cette ville maudite.  [ENFIN LIBRE LE] street/jour reparer ⚠
+
+OBJECTIF : Saluer avant midi pour briser la malédiction
+DURÉE ESTIMÉE : 94 s — 443 mots
+
+========================================================================
+SUJET 3 : Le boulanger du village ne vend du pain qu'à ceux qui ont perdu quelque chose.
+
+1. Sous une aube grise, Léo guette Marc aux lunettes cassées. Il refuse son pain, attendant qu'Anna, en robe déchirée, ait tout perdu.  [AVERSE NOIE L'ÉTABLI] bakery/aube regarder
+2. Léo, le boulanger au tablier taché, observe Anna en robe déchirée qui tend une main vide, suppliant pour un pain sans avoir la moindre monnaie.  [ANNA DEMANDE UN] bakery/aube parler
+3. Léo pointe du doigt le tablier taché d'Anna, exigeant qu'elle prouve la perte réelle de sa mémoire perdue pour obtenir enfin son pain du village.  [LÉO EXIGE UNE] bakery/aube montrer
+4. Léo, tablier taché, attend. Anna, robe déchirée, fouille nerveusement. Marc, ses lunettes cassées, observe ce ticket de mémoire perdue enfin trouvé.  [BOULANGÈRE EXIGE LE] bakery/jour marcher
+5. Léo, son tablier taché, pointe le panneau sens interdit vers Marc, qui confirme d'un signe de tête avoir vu Anna perdre sa mémoire perdue, hébétée.  [MARC CONFIRME AVOIR] bakery/jour parler
+6. Léo, le boulanger au tablier taché, tend une clé rouillée à Anna, dont la robe déchirée symbolise le vide immense de sa propre mémoire perdue.  [LÉO DONNE UNE] bakery/jour donner
+7. Sous l'orage, Léo traverse la rue inondée ; Marc hurle au vol, pointant ses lunettes cassées et l'échelle qu'Anna, robe déchirée, dérobe.  [PASSANT PREND SON] street/jour marcher
+8. Léo, le tablier taché, plaque ses mains contre la porte vitrée qui reste figée, ignorant les clients qui bloquent le passage de son vélo encombrant.  [PORTE REFUSE DE] street/jour pousser
+9. Anna, dans sa robe dechirée, frappe violemment contre la porte en bois du boulanger pendant que Léo, au tablier taché, hésite derrière la vitre fermée.  [ANNA FRAPPE VIOLEMMENT] street/jour frapper
+10. Léo aux taches de farine ajuste le ressort rouillé avec une pince fine, concentré sur le mécanisme complexe de cette serrure bloquée du vieil atelier.  [LÉO RÉPARE LE] workshop/soir reparer
+11. Léo, tablier taché, observe Marc qui retire lentement le plan froissé dissimulé sous son manteau sombre, révélant enfin l'emplacement exact de la robe déchirée d'Anna.  [MARC APPORTE LE] workshop/soir montrer
+12. Léo, le boulanger au tablier farineux, insère une vieille tige métallique dans le mécanisme grippé, puis la clé enfin tourne dans la serrure rouillée, grinçant violemment.  [CLÉ ENFIN TOURNE] workshop/soir poser
+13. Anna, sa robe dechiree flottant dans le vent du soir, se met a courir desesperement vers la boutique pour enfin retrouver sa memoire perdue par Léo.  [ANNA COURT VERS] bakery/soir courir
+14. Léo, le boulanger au tablier taché, tend délicatement le pain chaud à Anna dont la robe déchirée tremble, espérant enfin lui rendre sa mémoire perdue.  [LÉO REMET LE] bakery/soir donner ⚠
+15. Léo, le boulanger au tablier taché, fixe intensément Marc qui observe Anna, la femme à la robe déchirée, retrouver enfin sa mémoire perdue en mangeant.  [MARC OBSERVE LE] bakery/soir regarder ⚠
+16. Léo observe Anna qui range le ruban bleu de son guidon dans la boîte à couture, tandis qu'elle sourit en comprenant qu'elle a tout récupéré.  [ANNA SOURIT EN] bakery/nuit parler
+17. Léo, dont le tablier est couvert de taches de farine, pose son dernier pain sur le comptoir en réalisant que lui seul a tout perdu.  [BOULANGER RÉALISE QU'IL] bakery/nuit poser
+18. Léo, Anna et Marc distribuent gratuitement le pain aux enfants du village, offrant enfin cette nourriture salvatrice à ceux qui ont vraiment perdu quelque chose.  [BOULANGER NE VEND] bakery/nuit donner ⚠
+
+OBJECTIF : retrouver sa mémoire perdue pour manger son pain
+DURÉE ESTIMÉE : 94 s — 442 mots
+
+========================================================================
+SUJET 4 : Chaque nuit, le lampadaire de la rue change de place.
+
+1. Léo, lunettes rondes, observe depuis sa fenêtre le lampadaire qui change seul de place chaque nuit, tandis qu'Arthur, manteau gris, erre dans la rue sombre.  [LÉO OBSERVE LE] street/nuit regarder
+2. Léo, portant ses lunettes rondes, sort sa boussole et la montre vers le lampadaire nomade, tandis qu'Arthur au manteau gris observe ce geste glacial.  [ARTHUR MONTRE LA] street/nuit montrer
+3. Léo ajuste ses lunettes rondes, interpelle Mia, écharpe rouge, pour comprendre pourquoi le lampadaire nomade change de place chaque nuit sous le regard immobile d'Arthur.  [LÉO INTERROGE MIA] street/nuit parler
+4. Léo aux lunettes rondes et Mia, écharpe rouge, suivent Arthur en manteau gris traquant le lampadaire glissant le long des vitrines sombres.  [CLÉ DE L'ATELIER] shopfront/soir marcher
+5. Léo cogne ses poings contre la devanture du magasin tandis qu'Arthur, en manteau gris, reste immobile devant le trottoir privé que le gardien bloque fermement.  [GARDIEN INTERDIT L'ACCÈS] shopfront/soir frapper
+6. Léo, lunettes rondes, plaque ses mains contre le métal froid pour pousser le mât vers l'angle, ignorant Arthur, manteau gris, qui observe la scène immobile.  [LÉO TENTE DE] shopfront/soir pousser
+7. Léo, lunettes rondes, court vers Mia, écharpe rouge. Arthur, manteau gris, regarde le lampadaire fuir la rue, insensible aux efforts du garçon.  [BROCANTE REMPLIT LA] street/nuit courir
+8. Arthur, en manteau gris, pousse Léo tandis que la foule dense forme un mur infranchissable, empêchant tout accès physique au lampadaire qui change de place.  [FOULE BLOQUE LE] street/nuit rouler
+9. Mia pointe son doigt vers le lampadaire nomade, désormais figé au milieu du square, sous les yeux surpris de Léo qui ajuste ses lunettes rondes, immobile.  [MIA MONTRE LE] street/nuit montrer
+10. Léo, lunettes rondes, presse de toutes ses forces Arthur, manteau gris, contre le sol pour immobiliser le lampadaire nomade avant que le temps ne s'épuise.  [ARTHUR TENTE DE] park/nuit reparer
+11. Léo, lunettes rondes, tente de poser Arthur, manteau gris, au sol, mais la pluie fine rend la fixation du lampadaire nomade impossible à maintenir durablement.  [PLUIE FINE EMPÊCHE] park/nuit poser
+12. Sous une pluie battante, Mia tend la boussole à Léo pour orienter le lampadaire nomade tandis qu'Arthur, en manteau gris, observe la fixation enfin réussie.  [MIA DONNE LA] park/nuit donner
+13. Léo aux lunettes rondes, Mia et Arthur au manteau gris marchent péniblement vers le lampadaire nomade, s'approchant enfin du point fixe malgré leur immense fatigue nocturne.  [TRIO FATIGUE MAIS] street/aube marcher
+14. Léo, lunettes rondes, appelle Mia, écharpe rouge, pour qu'elle montre l'autorisation officielle au responsable Arthur, manteau gris, afin de fixer enfin le lampadaire nomade.  [RESPONSABLE EXIGE UNE] street/aube appeler
+15. Léo, lunettes rondes, saisit fermement Arthur, manteau gris, et l'emmène de force vers le socle originel pour enfin fixer le lampadaire nomade à sa place.  [LÉO ENTRAÎNE ARTHUR] street/aube emmener
+16. Léo, Mia et Arthur enfoncent ensemble les derniers boulons rouillés dans le béton pour sceller enfin le socle sous le lampadaire devant leur vélo garé.  [ILS SCELLENT ENFIN] street/aube reparer
+17. Léo, lunettes rondes, regarde avec insistance Arthur, manteau gris, tandis qu'une file de clients bloque leur vélo, confirmant que le lampadaire ne bouge plus désormais.  [LAMPADAIRE NE CHANGE] street/aube regarder
+18. Léo, lunettes rondes, pose sa main sur le métal froid tandis qu'Arthur, manteau gris, regarde le lampadaire enfin immobile sous le soleil qui se lève.  [LAMPADAIRE EST IMMOBILE] street/aube poser ⚠
+
+OBJECTIF : Fixer le lampadaire nomade à sa place initiale
+DURÉE ESTIMÉE : 94 s — 444 mots
+
+========================================================================
+SUJET 5 : Dans cet immeuble, l'ascenseur ne monte que si on dit la vérité.
+
+1. Léo, lunettes épaisses, marche vers son ancien immeuble dans la rue sombre, ignorant le panneau sens interdit qui bloque l'accès direct vers son destin tragique.  [LÉO REVIENT DEVANT] street/soir marcher
+2. Léo, lunettes épaisses, frappe avec insistance à la porte de Marc, son ancien voisin, alors que Luc, manteau gris, observe la scène dans l'ombre sombre.  [LÉO FRAPPE À] landing/soir frapper
+3. Léo, lunettes épaisses, supplie Marc, veste en cuir, d'ouvrir la porte, mais celui-ci refuse obstinément de laisser entrer Luc, manteau gris, dans son ancien appartement.  [MARC REFUSE DE] landing/soir parler
+4. Léo, ses lunettes épaisses glissant sur son nez, s'approche de la paroi métallique et fixe attentivement l'inscription gravée qui exige la vérité pour monter enfin.  [LÉO LIT LA] elevator/nuit regarder ⚠
+5. Léo ajuste ses lunettes épaisses. Devant Luc au manteau gris, il tremble et avoue : « J'ai volé la clé de mon appartement. »  [NEIGE RECOUVRE LE] elevator/nuit parler
+6. Léo pose nerveusement le ruban bleu décousu dans la boîte à couture, mais malgré son aveu sincère, l'ascenseur reste bloqué devant Luc en manteau gris.  [L'ASCENSEUR RESTE BLOQUÉ] elevator/nuit poser
+7. Léo, lunettes épaisses, fixe le métal immobile. Soudain, le reflet de Luc, en manteau gris, apparaît. L’ascenseur refuse toujours de monter.  [VENDEUSE RECULE D'UN] elevator/nuit regarder
+8. Léo ajuste ses lunettes épaisses en observant l'homme au manteau gris qui hésite, tandis que Luc demande enfin pourquoi il veut vraiment monter si haut.  [LUC DEMANDE POURQUOI] elevator/nuit parler
+9. Léo, les lunettes épaisses glissant sur son nez, montre fébrilement à Luc le formulaire où Marc exige la signature du propriétaire pour sortir le vélo.  [PEUR PARALYSE LÉO] elevator/nuit montrer
+10. Léo, lunettes glissant, tremble devant Luc au manteau gris ; il avoue enfin ses erreurs passées, et l'ascenseur s'élève vers l'étage.  [CLIENT CROIT QUE] elevator/nuit parler
+11. Léo pose ses lunettes sur le métal. Marc, en veste de cuir, observe : Luc et son manteau gris exigent la feuille signée.  [GARDIEN REFUSE L'ATELIER] elevator/nuit poser
+12. Léo, ses lunettes épaisses posées au sol, pousse de toutes ses forces les lourdes portes métalliques de l'ascenseur pour rejoindre Luc dans son ancien appartement.  [LÉO TENTE DE] elevator/nuit pousser
+13. Léo, lunettes tremblantes, compose le numéro de Marc en cuir tandis que Luc, manteau gris, l’observe dans cet ascenseur exigeant la vérité.  [MINUIT APPROCHE ET] elevator/nuit appeler ⚠
+14. Léo tend nerveusement une clé rouillée vers Marc, mais celui-ci recule brusquement, terrifié à l'idée de confronter le passé sombre dissimulé derrière cette porte verrouillée.  [MARC REFUSE PAR] elevator/nuit donner
+15. Léo, lunettes épaisses, observe Luc, manteau gris, qui reste immobile, puis il abandonne l'idée de monter seul, regardant tristement l'ascenseur bloqué dans cet immeuble sombre.  [LÉO ABANDONNE L'IDÉE] elevator/nuit regarder
+16. Luc, manteau gris, fouille fébrilement dans sa poche, en extrait la clé oubliée de l'atelier sous le regard médusé de Léo, lunettes épaisses, qui observe tout.  [LUC SOURIT] elevator/nuit parler
+17. Luc, manteau gris, fixe Léo, lunettes épaisses, tandis que l'ascenseur descend lentement vers le rez-de-chaussée pour permettre enfin d'accéder à son ancien appartement en disant vrai.  [L'ASCENSEUR DESCEND] elevator/nuit parler
+18. Dans cet immeuble, Luc, manteau gris, et Léo, lunettes épaisses, s'avouent leurs fautes, mais l'ascenseur reste bloqué, car la vérité brute interdit ici tout accès.  [L'ASCENSEUR NE MONTE] elevator/nuit parler ⚠
+
+OBJECTIF : Accéder à son ancien appartement en disant vrai.
+DURÉE ESTIMÉE : 93 s — 438 mots

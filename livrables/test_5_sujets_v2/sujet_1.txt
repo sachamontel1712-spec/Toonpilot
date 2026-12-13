@@ -1,0 +1,23 @@
+SUJET 1 : Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts.
+
+1. Sous le réverbère du quartier, Marc, marqué d'une cicatrice au sourcil droit, apparaît soudainement, les pieds nus sur le bitume froid de cette aube glacée.  [MARC RÉAPPARAÎT SOUS] street/aube marcher
+2. Marc, cicatrice au sourcil droit, tambourine violemment contre la porte de Léo, dont les mains tachées d'encre tremblent derrière le bois sombre du couloir étroit.  [MARC TAMBOURINE À] hallway/jour frapper
+3. Léo, mains tachées d'encre, ouvre la porte. Marc le fixe, sa cicatrice au sourcil droit révélée par la lumière crue du palier.  [L'ENFANT SE CACHE] hallway/jour parler
+4. Marc pose sa main sur la table et désigne du doigt la lettre jaunie, Léo observe les taches d'encre sur ses paumes en restant immobile.  [MARC MONTRE LA] kitchen/jour montrer
+5. Léo pose ses mains tachées d'encre sur le comptoir de la cuisine, fixant l'enveloppe jaunie dont l'adresse est devenue illisible à cause du mauvais temps.  [LÉO HÉSITE DEVANT] kitchen/jour poser
+6. Léo, mains tachées, observe Zoé. Ses lunettes rouges scrutent le registre : Marc, avec sa cicatrice, doit être retrouvé avant l'aube fatidique.  [VENT SOULÈVE LA] bedroom/soir regarder
+7. Léo, mains tachées d'encre, force le passage. Marc, cicatrice au sourcil, et Zoé, lunettes rouges, hurlent en vain dans la foule dense.  [GARDIEN REFUSE L'ATELIER] street/soir rouler
+8. Léo, Marc et Zoé poussent contre la masse compacte, mais la foule avance dos à dos, rendant impossible tout mouvement vers la porte de l'atelier.  [FOULE AVANCE DOS] street/soir pousser
+9. Léo, Zoé et Marc s'engouffrent dans l'étroite ruelle sombre, leurs pas résonnent contre les murs humides alors qu'ils courent pour échapper à cette foule compacte.  [ILS TENTENT UN] street/nuit courir
+10. Léo, mains encrées, martèle la vitre. Zoé, lunettes rouges, et Marc, sourcil balafré, supplient le boulanger endormi d'ouvrir cette nuit funeste.  [BUS DE DIX-SEPT] bakery/nuit frapper
+11. Marc tend la lettre aux mains tachées d'encre de Léo pendant que Zoé, effrayée, recule d'un pas alors que la vendeuse s'approche de la porte.  [VENDEUSE RECULE D'UN] bakery/nuit donner
+12. Léo saisit fermement le poignet de Marc, dont l'arcade droite porte une marque ancienne, pour l'entraîner précipitamment vers la sortie de secours derrière la boulangerie.  [LÉO GUIDE MARC] bakery/nuit emmener
+13. Devant la porte close de la boulangerie, Marc pose lentement la lettre aux mains tachées d'encre de Léo pendant que la lumière de l'aube apparaît.  [MARC DÉPOSE LA] street/aube parler
+14. Léo observe, les mains tachées d'encre, Marc s'effacer lentement dans le brouillard tandis que l'homme à l'entaille sur le sourcil disparaît enfin de ce quartier.  [LÉO OBSERVE MARC] street/aube regarder
+15. Léo, mains tachées d'encre, regarde Zoé et ses lunettes rouges observer Marc s'effacer, piégé par la foule dense de la brocante.  [BROCANTE REMPLIT LA] street/aube marcher
+16. Léo, les mains tachées d'encre, regarde la neige recouvrir le vélo abandonné alors que la lettre, désormais vide, confirme que Marc a tout emporté avec lui.  [LETTRE EST VIDE] street/aube regarder
+17. Léo, dont les doigts portent encore des traces sombres de calligraphie, dépose délicatement l'enveloppe vide devant le panneau sens interdit pour clore ce cycle cruel.  [LÉO SOURIT LE] street/aube poser
+18. Léo et Zoé réparent ensemble le ruban bleu sur le guidon, tandis que la cicatrice au sourcil droit de Marc disparaît définitivement avec l'aube naissante.  [MORT EST PARTI] street/aube reparer ⚠
+
+OBJECTIF : rendre la lettre non lue à son destinataire
+DURÉE ESTIMÉE : 92 s — 434 mots

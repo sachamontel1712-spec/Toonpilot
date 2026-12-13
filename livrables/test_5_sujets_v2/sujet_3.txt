@@ -1,0 +1,23 @@
+SUJET 3 : Le boulanger du village ne vend du pain qu'à ceux qui ont perdu quelque chose.
+
+1. Sous une aube grise, Léo guette Marc aux lunettes cassées. Il refuse son pain, attendant qu'Anna, en robe déchirée, ait tout perdu.  [AVERSE NOIE L'ÉTABLI] bakery/aube regarder
+2. Léo, le boulanger au tablier taché, observe Anna en robe déchirée qui tend une main vide, suppliant pour un pain sans avoir la moindre monnaie.  [ANNA DEMANDE UN] bakery/aube parler
+3. Léo pointe du doigt le tablier taché d'Anna, exigeant qu'elle prouve la perte réelle de sa mémoire perdue pour obtenir enfin son pain du village.  [LÉO EXIGE UNE] bakery/aube montrer
+4. Léo, tablier taché, attend. Anna, robe déchirée, fouille nerveusement. Marc, ses lunettes cassées, observe ce ticket de mémoire perdue enfin trouvé.  [BOULANGÈRE EXIGE LE] bakery/jour marcher
+5. Léo, son tablier taché, pointe le panneau sens interdit vers Marc, qui confirme d'un signe de tête avoir vu Anna perdre sa mémoire perdue, hébétée.  [MARC CONFIRME AVOIR] bakery/jour parler
+6. Léo, le boulanger au tablier taché, tend une clé rouillée à Anna, dont la robe déchirée symbolise le vide immense de sa propre mémoire perdue.  [LÉO DONNE UNE] bakery/jour donner
+7. Sous l'orage, Léo traverse la rue inondée ; Marc hurle au vol, pointant ses lunettes cassées et l'échelle qu'Anna, robe déchirée, dérobe.  [PASSANT PREND SON] street/jour marcher
+8. Léo, le tablier taché, plaque ses mains contre la porte vitrée qui reste figée, ignorant les clients qui bloquent le passage de son vélo encombrant.  [PORTE REFUSE DE] street/jour pousser
+9. Anna, dans sa robe dechirée, frappe violemment contre la porte en bois du boulanger pendant que Léo, au tablier taché, hésite derrière la vitre fermée.  [ANNA FRAPPE VIOLEMMENT] street/jour frapper
+10. Léo aux taches de farine ajuste le ressort rouillé avec une pince fine, concentré sur le mécanisme complexe de cette serrure bloquée du vieil atelier.  [LÉO RÉPARE LE] workshop/soir reparer
+11. Léo, tablier taché, observe Marc qui retire lentement le plan froissé dissimulé sous son manteau sombre, révélant enfin l'emplacement exact de la robe déchirée d'Anna.  [MARC APPORTE LE] workshop/soir montrer
+12. Léo, le boulanger au tablier farineux, insère une vieille tige métallique dans le mécanisme grippé, puis la clé enfin tourne dans la serrure rouillée, grinçant violemment.  [CLÉ ENFIN TOURNE] workshop/soir poser
+13. Anna, sa robe dechiree flottant dans le vent du soir, se met a courir desesperement vers la boutique pour enfin retrouver sa memoire perdue par Léo.  [ANNA COURT VERS] bakery/soir courir
+14. Léo, le boulanger au tablier taché, tend délicatement le pain chaud à Anna dont la robe déchirée tremble, espérant enfin lui rendre sa mémoire perdue.  [LÉO REMET LE] bakery/soir donner ⚠
+15. Léo, le boulanger au tablier taché, fixe intensément Marc qui observe Anna, la femme à la robe déchirée, retrouver enfin sa mémoire perdue en mangeant.  [MARC OBSERVE LE] bakery/soir regarder ⚠
+16. Léo observe Anna qui range le ruban bleu de son guidon dans la boîte à couture, tandis qu'elle sourit en comprenant qu'elle a tout récupéré.  [ANNA SOURIT EN] bakery/nuit parler
+17. Léo, dont le tablier est couvert de taches de farine, pose son dernier pain sur le comptoir en réalisant que lui seul a tout perdu.  [BOULANGER RÉALISE QU'IL] bakery/nuit poser
+18. Léo, Anna et Marc distribuent gratuitement le pain aux enfants du village, offrant enfin cette nourriture salvatrice à ceux qui ont vraiment perdu quelque chose.  [BOULANGER NE VEND] bakery/nuit donner ⚠
+
+OBJECTIF : retrouver sa mémoire perdue pour manger son pain
+DURÉE ESTIMÉE : 94 s — 442 mots

@@ -1,0 +1,23 @@
+SUJET 5 : Dans cet immeuble, l'ascenseur ne monte que si on dit la vérité.
+
+1. Léo, lunettes épaisses, marche vers son ancien immeuble dans la rue sombre, ignorant le panneau sens interdit qui bloque l'accès direct vers son destin tragique.  [LÉO REVIENT DEVANT] street/soir marcher
+2. Léo, lunettes épaisses, frappe avec insistance à la porte de Marc, son ancien voisin, alors que Luc, manteau gris, observe la scène dans l'ombre sombre.  [LÉO FRAPPE À] landing/soir frapper
+3. Léo, lunettes épaisses, supplie Marc, veste en cuir, d'ouvrir la porte, mais celui-ci refuse obstinément de laisser entrer Luc, manteau gris, dans son ancien appartement.  [MARC REFUSE DE] landing/soir parler
+4. Léo, ses lunettes épaisses glissant sur son nez, s'approche de la paroi métallique et fixe attentivement l'inscription gravée qui exige la vérité pour monter enfin.  [LÉO LIT LA] elevator/nuit regarder ⚠
+5. Léo ajuste ses lunettes épaisses. Devant Luc au manteau gris, il tremble et avoue : « J'ai volé la clé de mon appartement. »  [NEIGE RECOUVRE LE] elevator/nuit parler
+6. Léo pose nerveusement le ruban bleu décousu dans la boîte à couture, mais malgré son aveu sincère, l'ascenseur reste bloqué devant Luc en manteau gris.  [L'ASCENSEUR RESTE BLOQUÉ] elevator/nuit poser
+7. Léo, lunettes épaisses, fixe le métal immobile. Soudain, le reflet de Luc, en manteau gris, apparaît. L’ascenseur refuse toujours de monter.  [VENDEUSE RECULE D'UN] elevator/nuit regarder
+8. Léo ajuste ses lunettes épaisses en observant l'homme au manteau gris qui hésite, tandis que Luc demande enfin pourquoi il veut vraiment monter si haut.  [LUC DEMANDE POURQUOI] elevator/nuit parler
+9. Léo, les lunettes épaisses glissant sur son nez, montre fébrilement à Luc le formulaire où Marc exige la signature du propriétaire pour sortir le vélo.  [PEUR PARALYSE LÉO] elevator/nuit montrer
+10. Léo, lunettes glissant, tremble devant Luc au manteau gris ; il avoue enfin ses erreurs passées, et l'ascenseur s'élève vers l'étage.  [CLIENT CROIT QUE] elevator/nuit parler
+11. Léo pose ses lunettes sur le métal. Marc, en veste de cuir, observe : Luc et son manteau gris exigent la feuille signée.  [GARDIEN REFUSE L'ATELIER] elevator/nuit poser
+12. Léo, ses lunettes épaisses posées au sol, pousse de toutes ses forces les lourdes portes métalliques de l'ascenseur pour rejoindre Luc dans son ancien appartement.  [LÉO TENTE DE] elevator/nuit pousser
+13. Léo, lunettes tremblantes, compose le numéro de Marc en cuir tandis que Luc, manteau gris, l’observe dans cet ascenseur exigeant la vérité.  [MINUIT APPROCHE ET] elevator/nuit appeler ⚠
+14. Léo tend nerveusement une clé rouillée vers Marc, mais celui-ci recule brusquement, terrifié à l'idée de confronter le passé sombre dissimulé derrière cette porte verrouillée.  [MARC REFUSE PAR] elevator/nuit donner
+15. Léo, lunettes épaisses, observe Luc, manteau gris, qui reste immobile, puis il abandonne l'idée de monter seul, regardant tristement l'ascenseur bloqué dans cet immeuble sombre.  [LÉO ABANDONNE L'IDÉE] elevator/nuit regarder
+16. Luc, manteau gris, fouille fébrilement dans sa poche, en extrait la clé oubliée de l'atelier sous le regard médusé de Léo, lunettes épaisses, qui observe tout.  [LUC SOURIT] elevator/nuit parler
+17. Luc, manteau gris, fixe Léo, lunettes épaisses, tandis que l'ascenseur descend lentement vers le rez-de-chaussée pour permettre enfin d'accéder à son ancien appartement en disant vrai.  [L'ASCENSEUR DESCEND] elevator/nuit parler
+18. Dans cet immeuble, Luc, manteau gris, et Léo, lunettes épaisses, s'avouent leurs fautes, mais l'ascenseur reste bloqué, car la vérité brute interdit ici tout accès.  [L'ASCENSEUR NE MONTE] elevator/nuit parler ⚠
+
+OBJECTIF : Accéder à son ancien appartement en disant vrai.
+DURÉE ESTIMÉE : 93 s — 438 mots
