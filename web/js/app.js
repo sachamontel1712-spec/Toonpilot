@@ -84,11 +84,11 @@ function renderSidebar() {
   const ready = setupSteps.filter(Boolean).length;
   const comptes = s?.comptes || [];
   const active = comptes.find((c) => c.active);
-  const acctName = active?.name || s?.settings?.channelName || "Autotoons";
+  const acctName = active?.name || s?.settings?.channelName || "Montaj";
   const nbReseaux = active?.connected || 0;
 
   document.getElementById("sidebar").innerHTML = `
-    <button class="rail-brand" data-route="dashboard" title="Autotoons">🎬</button>
+    <button class="rail-brand" data-route="dashboard" title="Montaj">🎬</button>
     ${nav}
     <div class="rail-foot">
       <span class="dot ${yt || ytb ? "" : "off"}" title="YouTube ${yt ? "connecté" : ytb ? "navigateur" : "non connecté"}"></span>

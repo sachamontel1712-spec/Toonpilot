@@ -774,4 +774,4 @@ async function retryWaiting(item: { videoId: string; reason?: string }): Promise
 }
 
 startQueue(retryWaiting);
-console.log(`\n  Autotoons — http://${HOST}:${PORT}\n`);
+console.log(`\n  Montaj — http://${HOST}:${PORT}\n`);

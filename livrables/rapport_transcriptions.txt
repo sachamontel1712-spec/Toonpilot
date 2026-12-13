@@ -1,0 +1,82 @@
+[AGENT: HISTOIRES] TRANSCRIPTION DES 17 AUDIOS D'EXEMPLE
+Date : 13 décembre 2026 — accord de Sacha du 13/12 13h19
+
+1. NOM AFFICHÉ DE L'APP : AUTOTOONS → MONTAJ
+============================================
+Quatre endroits, aucun changement de comportement :
+- web/index.html : titre de la page « Montaj — ta chaîne s'anime et poste toute
+  seule » (vérifié sur la page servie par le serveur).
+- web/js/app.js : nom de chaîne par défaut et infobulle du bouton d'accueil.
+- server/index.ts : ligne affichée au démarrage « Montaj — http://… ».
+- server/publish.ts : signature « Généré et posté automatiquement par Montaj. »
+`server/decors.ts` garde l'ancien chemin C:/Autotoons en second repli : ce n'est
+qu'un secours, les chemins relatifs passent avant.
+
+2. TRANSCRIPTION
+================
+Outil : whisper.cpp déjà installé dans C:\Outils\whisper (modèle ggml-base.bin),
+en local, sans réseau, sans compte, sans clé. Rien à installer.
+Méthode : un passage par paire, langue imposée au français.
+Difficulté rencontrée : whisper-cli refuse les chemins qui contiennent une
+apostrophe. Neuf fichiers ont donc été transcrits une deuxième fois par copie
+sous un nom simple, puis renommés. Aucune retranscription à la main : le texte
+est celui de whisper, fautes comprises.
+
+3. CE QUI EST RANGÉ (dossier local, hors dépôt)
+===============================================
+Dossier : C:\Montaj\medias\exemples_videos\transcriptions\
+- 17 fichiers texte numérotés (01 à 17), un par paire. Chacun donne : la paire
+  (dossier), la vidéo, le son, la durée, le nombre de mots, le sujet en une
+  phrase, l'accroche des trois premières secondes, puis le texte complet.
+- INDEX.txt : une ligne par paire (numéro, durée, mots, dossier, sujet).
+- brut\ : les sorties brutes de whisper et les durées mesurées.
+- logs\ : les journaux de whisper.
+- OBSERVATIONS.txt : la liste courte de ce qui revient dans ces vidéos.
+CES FICHIERS NE PARTENT PAS DANS UN COMMIT : ils contiennent le texte de
+créateurs. Le dossier `medias/exemples_videos/` est déjà ignoré par .gitignore,
+donc `transcriptions/` l'est aussi. Vérifié avec `git check-ignore`.
+
+4. LES 17 PAIRES (durée du son et sujet)
+========================================
+| n° | durée | sujet |
+|---|---|---|
+| 01 | 2 min 07 | une ville gagne le soleil au tir à la corde ; les riches trichent avec un tracteur |
+| 02 | 2 min 16 | une ville vit dans la bouche d'un crocodile géant qu'il faut brosser |
+| 03 | 2 min 13 | les traces de pas s'allument selon qui marche ; deux inconnues entrent |
+| 04 | 1 min 02 | tous les enfants ressemblent à leur père, sauf un : le facteur |
+| 05 | 1 min 21 | chaque fois qu'on dit ton prénom, tu gagnes un euro |
+| 06 | 1 min 45 | le premier réveillé devient roi et fait une loi par jour |
+| 07 | 0 min 59 | les applaudissements sont interdits, mais on entend des claquements |
+| 08 | 2 min 43 | toute la ville salue un géant ; celui qui ne salue pas disparaît |
+| 09 | 1 min 00 | tous les pères reviennent avec le lait en 5 minutes, sauf un |
+| 10 | 1 min 46 | la ville fait la fête pour tout, lui passe un entretien |
+| 11 | 1 min 02 | pastille courte sur la formule « huss huss » |
+| 12 | 3 min 44 | 100 ans de coma : tu entends tout autour de toi |
+| 13 | 4 min 57 | deux ados échangent leurs rêves la nuit |
+| 14 | 1 min 06 | version anglaise : toute la ville joue à GTA 6 sauf lui |
+| 15 | 3 min 06 | deux ados coincés dans la même chambre plusieurs jours |
+| 16 | 1 min 53 | trois erreurs, trois cœurs : il n'en reste qu'un |
+| 17 | 1 min 56 | suite : 24 heures dans le corps de son ou sa partenaire |
+
+5. CE QUI REVIENT (résumé, liste complète dans OBSERVATIONS.txt)
+================================================================
+- Accroche : « Dans cette ville, + règle absurde » pour 10 vidéos sur 17, puis
+  la conséquence dans la même phrase.
+- Une image par phrase, 5 à 9 mots, un chiffre concret pour rendre la règle
+  crédible (3 650 victoires, 25 kg, 3 erreurs, 400 burgers).
+- La règle se prouve en la montrant : comptage, essais ratés, objet visible.
+  Un personnage triche toujours (le tracteur, le facteur, les dix ans de glace).
+- Milieu : découverte d'un mécanisme caché derrière la règle.
+- Fin : la phrase d'ouverture revient changée de sens, plus un twist d'une
+  phrase. Les séries finissent sur une question au spectateur.
+- Aucune de ces 17 vidéos ne présente un outil : ce sont des histoires. La
+  seule vidéo outil du dossier n'a pas de son.
+
+6. VÉRIFICATIONS DU CHANGEMENT DE NOM
+=====================================
+- App : http://127.0.0.1:4399 répond 200, titre « Montaj » dans la page servie.
+- Tests : 131 passent, 0 échec. Build serveur : code 0. Build app : code 0.
+- Rien fusionné dans main. data\, .git et C:\Autotoons-niches intacts.
+- Copie Freebuff de 2 Go laissée en place, comme demandé.
+
+RIEN N'A ÉTÉ PUBLIÉ. Autopilote désactivé.

@@ -94,7 +94,7 @@ export async function uploadYouTube(db: DB, video: Video): Promise<string> {
   const title = (isShort ? `${video.title} #Shorts` : video.title).slice(0, 95);
   const description =
     `${video.hook}\n\n${video.caption}\n\n${video.hashtags.join(" ")}\n\n` +
-    `Généré et posté automatiquement par Autotoons.`;
+    `Généré et posté automatiquement par Montaj.`;
 
   const init = await fetch(
     "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
