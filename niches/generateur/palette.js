@@ -280,31 +280,42 @@
           secteur.nom +
           ")."
       );
-    } else if (marque.length === 2) {
-      ecart = Math.round(ecartTeinte(marque[0].hsl.h, marque[1].hsl.h));
-      dominante = marque[0].hex;
-      secondaire = marque[1].hex;
-      source = "marque";
-      if (ecart > 60) {
-        alerte = 1;
+    } else {
+      /* Une teinte de marque + sa version claire + sa version foncée. La teinte
+         de la marque n'est jamais retouchée. Deux couleurs voisines (30° ou
+         moins) restent ensemble ; deux couleurs qui se battent (plus de 30°)
+         n'en laissent qu'une, et la seconde devient sa version claire. */
+      var m0 = marque[0];
+      ecart = marque[1] ? Math.round(ecartTeinte(m0.hsl.h, marque[1].hsl.h)) : 0;
+      dominante = m0.hex;
+      if (marque[1] && ecart <= 30) {
+        secondaire = marque[1].hex;
+        source = "marque";
+        notes.push("Deux couleurs de marque voisines (" + ecart + "°) : elles restent toutes les deux.");
+      } else {
+        secondaire = versHex({
+          h: m0.hsl.h,
+          s: Math.max(0.12, m0.hsl.s * 0.55),
+          l: Math.min(0.94, Math.max(0.6, m0.hsl.l + 0.34)),
+        });
+        source = marque[1] ? "une-teinte" : "derivee";
         notes.push(
-          "Les deux couleurs de la marque sont à " +
-            ecart +
-            "° l'une de l'autre (plus de 60°). Elles sont gardées telles quelles : la page ne respecte pas la règle des analogues, et le dit."
+          marque[1]
+            ? "Les deux couleurs de la marque sont à " +
+              ecart +
+              "° l'une de l'autre : elles se battent. Une seule teinte est gardée ; sa version claire devient la seconde."
+            : "Une seule couleur de marque : sa version claire devient la seconde, la teinte ne change pas."
         );
       }
-    } else {
-      dominante = marque[0].hex;
-      var h1 = marque[0].hsl;
-      secondaire = versHex({
-        h: h1.h + 30,
-        s: Math.max(0.25, Math.min(0.8, h1.s)),
-        l: Math.max(0.2, Math.min(0.62, h1.l)),
-      });
-      source = "derivee";
-      ecart = 30;
-      notes.push("Une seule couleur de marque : la voisine à 30° est dérivée, la couleur de marque reste intacte.");
     }
+
+    /* Version foncée de la dominante : même teinte, plus sombre. Elle sert au
+       dégradé de l'en-tête et aux traits, jamais de texte sur le fond. */
+    var profonde = versHex({
+      h: versHsl(dominante).h,
+      s: versHsl(dominante).s,
+      l: Math.max(0.12, versHsl(dominante).l - 0.13),
+    });
 
     var hDom = versHsl(dominante).h;
     var fond = versHex({ h: neutre ? secteur.teinte : hDom, s: 0.05, l: 0.975 });
@@ -330,22 +341,47 @@
       );
     }
 
-    /* L'accent est complémentaire et lisible. Sa saturation reste entre 0,45 et
-       0,60 : plus bas, il devient terne ; plus haut, il crie.
-       La plage 50-90° (jaune-vert) rend un olive ou une boue dès qu'on l'assombrit
-       pour le contraste : on la décale vers l'ambre (40°) ou l'orange (25°).
-       Il ne sert qu'au bouton principal, aux liens et à de petits détails. */
-    var teinteAccent = neutre ? secteur.teinte : (hDom + 180) % 360;
-    /* Dès 40°, l'ambre assombri pour le contraste vire à l'olive : on ramène
-       toute la plage 40-90° vers 30° (cuivre-orangé). */
-    if (teinteAccent >= 40 && teinteAccent <= 90) teinteAccent = 30;
+    /* L'accent se choisit parmi trois candidats de la roue : le complémentaire
+       (180°), un analogue décalé (162°) et une triade proche (198°). On garde
+       celui qui passe le contraste, puis le plus proche en teinte du reste de la
+       palette. La plage 40-90° rend un olive dès qu'on l'assombrit : elle est
+       ramenée à 30° (cuivre-orangé). Il ne sert qu'au bouton principal, aux
+       liens et à de petits détails. */
+    var teintesAccent = neutre
+      ? [secteur.teinte]
+      : [(hDom + 162) % 360, (hDom + 180) % 360, (hDom + 198) % 360];
+    teintesAccent = teintesAccent
+      .map(function (t) {
+        t = ((t % 360) + 360) % 360;
+        if (t >= 40 && t <= 90) t = 30;
+        return t;
+      })
+      /* Le complémentaire doit rester à 180° ± 30° de la dominante. */
+      .filter(function (t) {
+        return neutre || (ecartTeinte(t, hDom) >= 150 && ecartTeinte(t, hDom) <= 210);
+      });
+    if (!teintesAccent.length) teintesAccent = [((hDom + 180) % 360 + 360) % 360];
     var satAccent = neutre ? 0.5 : Math.max(0.45, Math.min(0.6, versHsl(dominante).s * 0.8));
-    var accent = accentLisible(teinteAccent, satAccent, fond, candidats, 0.46);
+    var candidatsAccent = teintesAccent.map(function (t) {
+      return { teinte: t, a: accentLisible(t, satAccent, fond, candidats, 0.46), distance: ecartTeinte(t, hDom) };
+    });
+    candidatsAccent.sort(function (x, y) {
+      if (x.a.alerte !== y.a.alerte) return x.a.alerte ? 1 : -1;
+      if (Math.round(x.distance) !== Math.round(y.distance)) return x.distance - y.distance;
+      return y.a.surFond - x.a.surFond;
+    });
+    var choisi = candidatsAccent[0];
+    var teinteAccent = choisi.teinte;
+    var accent = choisi.a;
     notes.push(
-      "Accent complémentaire à " +
+      "Accent à " +
         Math.round(teinteAccent) +
         "° (saturation " +
         arrondi(satAccent, 2) +
+        ", " +
+        candidatsAccent.length +
+        " candidat" +
+        (candidatsAccent.length > 1 ? "s" : "") +
         ") : bouton principal, liens et petits détails seulement, jamais les prix ni les grands aplats."
     );
     if (accent.alerte) {
@@ -359,6 +395,7 @@
       texte: texte,
       dominante: dominante,
       secondaire: secondaire,
+      profonde: profonde,
       accent: accent.hex,
       surDominante: surDominante.couleur,
       surSecondaire: surSecondaire.couleur,

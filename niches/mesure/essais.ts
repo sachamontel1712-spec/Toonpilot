@@ -7,8 +7,8 @@
  *  1. un logo PNG fictif à deux couleurs, fabriqué ici, est relu par la même
  *     fonction que le formulaire (MontajPalette.lireLogo) : deux hex, chacune
  *     proche de la couleur posée ;
- *  2. une marque fictive à deux teintes éloignées (bleu + orange) donne bien
- *     une alerte de palette et une note, sans modifier les deux couleurs ;
+ *  2. une marque fictive à deux teintes éloignées (bleu + orange) n'en garde
+ *     qu'une : la seconde devient sa version claire, sans alerte ;
  *  3. une marque grise garde ses neutres et prend son accent dans le secteur.
  *
  * Aucun fichier d'un vrai site n'est lu. Le PNG d'essai est fabriqué ici.
@@ -92,15 +92,18 @@ essai(
 /* ---------- 2. marque à deux teintes éloignées ---------- */
 
 const ecartee = palette.construire({ couleur: "#1d4ed8", couleur2: "#c2410c", secteur: "artisan" });
-const noteEcart = ecartee.notes.some((n) => /60°/.test(n));
+const noteEcart = ecartee.notes.some((n) => /se battent/.test(n));
+const hDomEcartee = palette.versHsl(ecartee.dominante).h;
+const hSecEcartee = palette.versHsl(ecartee.secondaire).h;
 essai(
   "marque à deux teintes éloignées",
-  ecartee.alerte === 1 &&
+  ecartee.alerte === 0 &&
     ecartee.ecart > 60 &&
     ecartee.dominante === "#1d4ed8" &&
-    ecartee.secondaire === "#c2410c" &&
+    ecartee.secondaire !== "#c2410c" &&
+    palette.ecartTeinte(hDomEcartee, hSecEcartee) < 5 &&
     noteEcart,
-  "écart " + ecartee.ecart + "°, alerte " + ecartee.alerte + ", couleurs gardées : " + ecartee.dominante + " + " + ecartee.secondaire
+  "écart " + ecartee.ecart + "°, une seule teinte gardée : " + ecartee.dominante + " + " + ecartee.secondaire + " (même teinte)"
 );
 
 /* ---------- 3. marque grise ---------- */

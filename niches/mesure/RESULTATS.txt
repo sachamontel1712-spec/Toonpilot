@@ -15,297 +15,144 @@ de texte : un aplat sombre très coloré compte comme coloré.
 
 fichier | taille | teintes | S moy. | très sat. | 1re | 2e | 3e | neutres
 ------------------------------------------------------------------------------------------------
-boulanger-375.png | 375×3438 | 2 | 0.43 | 1.4 % | 32.0 % (vert-émeraude) | 10.3 % (cyan) | 1.3 % (rose) | 54.7 %
-artisan-375.png | 375×3340 | 2 | 0.71 | 30.0 % | 42.1 % (azur) | 1.7 % (orange) | 0.7 % (cyan) | 54.7 %
-coiffeur-375.png | 375×3283 | 3 | 0.68 | 24.0 % | 28.9 % (rouge) | 14.6 % (orange) | 1.8 % (cyan) | 54.1 %
-boulanger-ordi.png | 1280×1831 | 2 | 0.49 | 0.8 % | 30.8 % (vert-émeraude) | 8.7 % (cyan) | 0.8 % (rose) | 58.7 %
-artisan-ordi.png | 1280×2294 | 1 | 0.75 | 28.3 % | 33.8 % (azur) | 0.8 % (orange) | 0.3 % (cyan) | 64.8 %
-coiffeur-ordi.png | 1280×2189 | 2 | 0.75 | 25.8 % | 24.3 % (rouge) | 10.5 % (orange) | 0.8 % (cyan) | 64.1 %
-sans-photos-375.png | 375×2781 | 3 | 0.54 | 1.7 % | 20.1 % (vert-émeraude) | 12.7 % (cyan) | 1.7 % (rose) | 63.2 %
-sans-photos-ordi.png | 1280×1731 | 2 | 0.51 | 0.8 % | 29.2 % (vert-émeraude) | 9.3 % (cyan) | 0.8 % (rose) | 59.6 %
+artisan-375.png | 375×5739 | 2 | 0.56 | 8.2 % | 29.7 % (azur) | 3.0 % (rouge) | 0.9 % (cyan) | 65.0 %
+artisan-ordi.png | 1280×4324 | 1 | 0.53 | 4.0 % | 25.2 % (azur) | 0.6 % (rouge) | 0.3 % (cyan) | 73.3 %
+boulanger-375.png | 375×5802 | 3 | 0.29 | 2.1 % | 32.5 % (vert-émeraude) | 2.7 % (rose) | 1.2 % (vert) | 60.6 %
+boulanger-ordi.png | 1280×3834 | 1 | 0.26 | 0.9 % | 27.8 % (vert-émeraude) | 0.8 % (vert) | 0.6 % (rose) | 69.6 %
+coiffeur-375.png | 375×5638 | 2 | 0.50 | 6.5 % | 30.7 % (rouge) | 3.1 % (azur) | 0.9 % (orange) | 64.0 %
+coiffeur-ordi.png | 1280×4232 | 1 | 0.48 | 2.8 % | 26.7 % (rouge) | 0.6 % (azur) | 0.3 % (orange) | 71.9 %
+milieu-artisan-375.png | 375×760 | 2 | 0.64 | 14.3 % | 24.1 % (azur) | 1.0 % (rouge) | 0.1 % (cyan) | 74.6 %
+sans-photos-375.png | 375×4833 | 3 | 0.32 | 2.4 % | 24.3 % (vert-émeraude) | 3.2 % (rose) | 1.4 % (vert) | 67.6 %
+sans-photos-ordi.png | 1280×3360 | 2 | 0.27 | 0.8 % | 25.6 % (vert-émeraude) | 0.9 % (vert) | 0.7 % (rose) | 71.9 %
 
 Détail des teintes (part des pixels colorés / part de la surface)
 
-boulanger-375.png — 375×3438
-  150° vert-émeraude  70.7 % des colorés ·  32.0 % de l'image
-  180° cyan           22.7 % des colorés ·  10.3 % de l'image
-  330° rose            3.0 % des colorés ·   1.3 % de l'image
-  000° rouge           0.9 % des colorés ·   0.4 % de l'image
-  030° orange          0.9 % des colorés ·   0.4 % de l'image
-  210° azur            0.9 % des colorés ·   0.4 % de l'image
-  060° jaune           0.6 % des colorés ·   0.2 % de l'image
-  300° magenta         0.2 % des colorés ·   0.1 % de l'image
-  240° bleu            0.1 % des colorés ·   0.0 % de l'image
-  270° violet          0.1 % des colorés ·   0.0 % de l'image
-  120° vert            0.1 % des colorés ·   0.0 % de l'image
-  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
-
-artisan-375.png — 375×3340
-  210° azur           92.9 % des colorés ·  42.1 % de l'image
-  030° orange          3.9 % des colorés ·   1.7 % de l'image
-  180° cyan            1.6 % des colorés ·   0.7 % de l'image
-  060° jaune           0.5 % des colorés ·   0.2 % de l'image
-  000° rouge           0.4 % des colorés ·   0.2 % de l'image
-  240° bleu            0.3 % des colorés ·   0.2 % de l'image
-  330° rose            0.3 % des colorés ·   0.1 % de l'image
-  270° violet          0.1 % des colorés ·   0.0 % de l'image
-  120° vert            0.1 % des colorés ·   0.0 % de l'image
-  300° magenta         0.0 % des colorés ·   0.0 % de l'image
-  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
-  150° vert-émeraude   0.0 % des colorés ·   0.0 % de l'image
-
-coiffeur-375.png — 375×3283
-  000° rouge          63.0 % des colorés ·  28.9 % de l'image
-  030° orange         31.8 % des colorés ·  14.6 % de l'image
-  180° cyan            4.0 % des colorés ·   1.8 % de l'image
-  210° azur            0.4 % des colorés ·   0.2 % de l'image
-  240° bleu            0.3 % des colorés ·   0.1 % de l'image
-  330° rose            0.2 % des colorés ·   0.1 % de l'image
-  300° magenta         0.1 % des colorés ·   0.1 % de l'image
-  060° jaune           0.1 % des colorés ·   0.1 % de l'image
-  090° jaune-vert      0.1 % des colorés ·   0.1 % de l'image
-  270° violet          0.0 % des colorés ·   0.0 % de l'image
-  150° vert-émeraude   0.0 % des colorés ·   0.0 % de l'image
-  120° vert            0.0 % des colorés ·   0.0 % de l'image
-
-boulanger-ordi.png — 1280×1831
-  150° vert-émeraude  74.6 % des colorés ·  30.8 % de l'image
-  180° cyan           21.2 % des colorés ·   8.7 % de l'image
-  330° rose            1.9 % des colorés ·   0.8 % de l'image
-  000° rouge           0.6 % des colorés ·   0.2 % de l'image
-  030° orange          0.5 % des colorés ·   0.2 % de l'image
-  210° azur            0.5 % des colorés ·   0.2 % de l'image
-  060° jaune           0.4 % des colorés ·   0.2 % de l'image
-  300° magenta         0.1 % des colorés ·   0.0 % de l'image
-  270° violet          0.1 % des colorés ·   0.0 % de l'image
-  240° bleu            0.1 % des colorés ·   0.0 % de l'image
-  120° vert            0.1 % des colorés ·   0.0 % de l'image
-  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
-
-artisan-ordi.png — 1280×2294
-  210° azur           95.9 % des colorés ·  33.8 % de l'image
-  030° orange          2.2 % des colorés ·   0.8 % de l'image
-  180° cyan            0.9 % des colorés ·   0.3 % de l'image
-  060° jaune           0.2 % des colorés ·   0.1 % de l'image
-  240° bleu            0.2 % des colorés ·   0.1 % de l'image
-  000° rouge           0.2 % des colorés ·   0.1 % de l'image
-  330° rose            0.1 % des colorés ·   0.1 % de l'image
-  270° violet          0.0 % des colorés ·   0.0 % de l'image
-  120° vert            0.0 % des colorés ·   0.0 % de l'image
-  300° magenta         0.0 % des colorés ·   0.0 % de l'image
-  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
-  150° vert-émeraude   0.0 % des colorés ·   0.0 % de l'image
-
-coiffeur-ordi.png — 1280×2189
-  000° rouge          67.6 % des colorés ·  24.3 % de l'image
-  030° orange         29.3 % des colorés ·  10.5 % de l'image
-  180° cyan            2.3 % des colorés ·   0.8 % de l'image
-  210° azur            0.2 % des colorés ·   0.1 % de l'image
-  240° bleu            0.2 % des colorés ·   0.1 % de l'image
-  330° rose            0.2 % des colorés ·   0.1 % de l'image
-  060° jaune           0.1 % des colorés ·   0.0 % de l'image
-  300° magenta         0.1 % des colorés ·   0.0 % de l'image
-  090° jaune-vert      0.1 % des colorés ·   0.0 % de l'image
-  270° violet          0.0 % des colorés ·   0.0 % de l'image
-  120° vert            0.0 % des colorés ·   0.0 % de l'image
-  150° vert-émeraude   0.0 % des colorés ·   0.0 % de l'image
-
-sans-photos-375.png — 375×2781
-  150° vert-émeraude  54.6 % des colorés ·  20.1 % de l'image
-  180° cyan           34.6 % des colorés ·  12.7 % de l'image
-  330° rose            4.5 % des colorés ·   1.7 % de l'image
-  000° rouge           1.6 % des colorés ·   0.6 % de l'image
-  210° azur            1.5 % des colorés ·   0.6 % de l'image
-  030° orange          1.4 % des colorés ·   0.5 % de l'image
+artisan-375.png — 375×5739
+  210° azur           84.7 % des colorés ·  29.7 % de l'image
+  000° rouge           8.7 % des colorés ·   3.0 % de l'image
+  180° cyan            2.6 % des colorés ·   0.9 % de l'image
+  030° orange          1.8 % des colorés ·   0.6 % de l'image
   060° jaune           1.0 % des colorés ·   0.4 % de l'image
-  300° magenta         0.3 % des colorés ·   0.1 % de l'image
-  240° bleu            0.2 % des colorés ·   0.1 % de l'image
+  330° rose            0.6 % des colorés ·   0.2 % de l'image
+  240° bleu            0.4 % des colorés ·   0.1 % de l'image
   270° violet          0.1 % des colorés ·   0.0 % de l'image
-  090° jaune-vert      0.1 % des colorés ·   0.0 % de l'image
-  120° vert            0.1 % des colorés ·   0.0 % de l'image
+  300° magenta         0.1 % des colorés ·   0.0 % de l'image
+  120° vert            0.0 % des colorés ·   0.0 % de l'image
+  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
+  150° vert-émeraude   0.0 % des colorés ·   0.0 % de l'image
 
-sans-photos-ordi.png — 1280×1731
-  150° vert-émeraude  72.3 % des colorés ·  29.2 % de l'image
-  180° cyan           22.9 % des colorés ·   9.3 % de l'image
-  330° rose            2.0 % des colorés ·   0.8 % de l'image
-  000° rouge           0.7 % des colorés ·   0.3 % de l'image
-  210° azur            0.6 % des colorés ·   0.3 % de l'image
-  030° orange          0.6 % des colorés ·   0.3 % de l'image
-  060° jaune           0.5 % des colorés ·   0.2 % de l'image
+artisan-ordi.png — 1280×4324
+  210° azur           94.7 % des colorés ·  25.2 % de l'image
+  000° rouge           2.4 % des colorés ·   0.6 % de l'image
+  180° cyan            1.1 % des colorés ·   0.3 % de l'image
+  030° orange          0.8 % des colorés ·   0.2 % de l'image
+  060° jaune           0.4 % des colorés ·   0.1 % de l'image
+  330° rose            0.3 % des colorés ·   0.1 % de l'image
+  240° bleu            0.2 % des colorés ·   0.0 % de l'image
+  270° violet          0.0 % des colorés ·   0.0 % de l'image
+  300° magenta         0.0 % des colorés ·   0.0 % de l'image
+  120° vert            0.0 % des colorés ·   0.0 % de l'image
+  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
+  150° vert-émeraude   0.0 % des colorés ·   0.0 % de l'image
+
+boulanger-375.png — 375×5802
+  150° vert-émeraude  82.5 % des colorés ·  32.5 % de l'image
+  330° rose            6.8 % des colorés ·   2.7 % de l'image
+  120° vert            3.1 % des colorés ·   1.2 % de l'image
+  210° azur            1.8 % des colorés ·   0.7 % de l'image
+  000° rouge           1.7 % des colorés ·   0.7 % de l'image
+  180° cyan            1.7 % des colorés ·   0.7 % de l'image
+  030° orange          1.3 % des colorés ·   0.5 % de l'image
+  060° jaune           0.9 % des colorés ·   0.4 % de l'image
+  240° bleu            0.1 % des colorés ·   0.1 % de l'image
+  270° violet          0.1 % des colorés ·   0.0 % de l'image
+  300° magenta         0.0 % des colorés ·   0.0 % de l'image
+  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
+
+boulanger-ordi.png — 1280×3834
+  150° vert-émeraude  91.6 % des colorés ·  27.8 % de l'image
+  120° vert            2.6 % des colorés ·   0.8 % de l'image
+  330° rose            2.0 % des colorés ·   0.6 % de l'image
+  180° cyan            0.8 % des colorés ·   0.3 % de l'image
+  210° azur            0.8 % des colorés ·   0.3 % de l'image
+  000° rouge           0.8 % des colorés ·   0.2 % de l'image
+  030° orange          0.7 % des colorés ·   0.2 % de l'image
+  060° jaune           0.5 % des colorés ·   0.1 % de l'image
+  240° bleu            0.1 % des colorés ·   0.0 % de l'image
+  270° violet          0.0 % des colorés ·   0.0 % de l'image
+  300° magenta         0.0 % des colorés ·   0.0 % de l'image
+  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
+
+coiffeur-375.png — 375×5638
+  000° rouge          85.4 % des colorés ·  30.7 % de l'image
+  210° azur            8.6 % des colorés ·   3.1 % de l'image
+  030° orange          2.4 % des colorés ·   0.9 % de l'image
+  180° cyan            2.1 % des colorés ·   0.8 % de l'image
+  240° bleu            0.7 % des colorés ·   0.3 % de l'image
+  150° vert-émeraude   0.5 % des colorés ·   0.2 % de l'image
+  330° rose            0.1 % des colorés ·   0.0 % de l'image
   300° magenta         0.1 % des colorés ·   0.0 % de l'image
   270° violet          0.1 % des colorés ·   0.0 % de l'image
-  240° bleu            0.1 % des colorés ·   0.0 % de l'image
   090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
+  060° jaune           0.0 % des colorés ·   0.0 % de l'image
   120° vert            0.0 % des colorés ·   0.0 % de l'image
+
+coiffeur-ordi.png — 1280×4232
+  000° rouge          95.1 % des colorés ·  26.7 % de l'image
+  210° azur            2.3 % des colorés ·   0.6 % de l'image
+  030° orange          1.0 % des colorés ·   0.3 % de l'image
+  180° cyan            0.9 % des colorés ·   0.3 % de l'image
+  240° bleu            0.3 % des colorés ·   0.1 % de l'image
+  150° vert-émeraude   0.3 % des colorés ·   0.1 % de l'image
+  330° rose            0.1 % des colorés ·   0.0 % de l'image
+  300° magenta         0.0 % des colorés ·   0.0 % de l'image
+  270° violet          0.0 % des colorés ·   0.0 % de l'image
+  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
+  060° jaune           0.0 % des colorés ·   0.0 % de l'image
+  120° vert            0.0 % des colorés ·   0.0 % de l'image
+
+milieu-artisan-375.png — 375×760
+  210° azur           94.9 % des colorés ·  24.1 % de l'image
+  000° rouge           4.0 % des colorés ·   1.0 % de l'image
+  180° cyan            0.4 % des colorés ·   0.1 % de l'image
+  030° orange          0.4 % des colorés ·   0.1 % de l'image
+  330° rose            0.2 % des colorés ·   0.0 % de l'image
+  060° jaune           0.1 % des colorés ·   0.0 % de l'image
+  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
+  240° bleu            0.0 % des colorés ·   0.0 % de l'image
+  150° vert-émeraude   0.0 % des colorés ·   0.0 % de l'image
+  120° vert            0.0 % des colorés ·   0.0 % de l'image
+
+sans-photos-375.png — 375×4833
+  150° vert-émeraude  75.0 % des colorés ·  24.3 % de l'image
+  330° rose            9.9 % des colorés ·   3.2 % de l'image
+  120° vert            4.4 % des colorés ·   1.4 % de l'image
+  210° azur            2.5 % des colorés ·   0.8 % de l'image
+  000° rouge           2.4 % des colorés ·   0.8 % de l'image
+  180° cyan            2.3 % des colorés ·   0.7 % de l'image
+  030° orange          1.8 % des colorés ·   0.6 % de l'image
+  060° jaune           1.3 % des colorés ·   0.4 % de l'image
+  240° bleu            0.2 % des colorés ·   0.1 % de l'image
+  270° violet          0.1 % des colorés ·   0.0 % de l'image
+  300° magenta         0.1 % des colorés ·   0.0 % de l'image
+  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
+
+sans-photos-ordi.png — 1280×3360
+  150° vert-émeraude  90.8 % des colorés ·  25.6 % de l'image
+  120° vert            3.0 % des colorés ·   0.9 % de l'image
+  330° rose            2.4 % des colorés ·   0.7 % de l'image
+  180° cyan            0.8 % des colorés ·   0.2 % de l'image
+  000° rouge           0.8 % des colorés ·   0.2 % de l'image
+  210° azur            0.8 % des colorés ·   0.2 % de l'image
+  030° orange          0.7 % des colorés ·   0.2 % de l'image
+  060° jaune           0.5 % des colorés ·   0.1 % de l'image
+  240° bleu            0.1 % des colorés ·   0.0 % de l'image
+  270° violet          0.1 % des colorés ·   0.0 % de l'image
+  300° magenta         0.0 % des colorés ·   0.0 % de l'image
+  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
 
 Ce que ces mesures ne disent pas
   - elles ne séparent pas les textes des aplats : la clarté fait le tri ;
   - une capture contient le bandeau de démonstration et tout l'écran, pas
     seulement le premier écran ;
   - elles ne jugent ni la lisibilité ni le goût. Elles comptent.
-ACCENT COMPLEMENTAIRE — AVANT / APRES (2026-12-13)
-
-Regle appliquee : la marque reste visible ; blanc, gris et noir servent de base ;
-pas de neon, pas de teintes qui se battent, pas de grand aplat tres sature.
-L'accent complementaire ne sert qu'au bouton principal et a de petits details,
-jamais aux prix ni aux titres.
-
-Ce qui a change dans le code
-- palette.js : l'accent reste a 180° de la dominante (regle C1 inchangee), mais sa
-  saturation est plafonnee (0,32 au plus, 0,26 au moins) et il part plus sombre.
-- moteur.js : les prix (.carte-p, .prix-l b, .formule .tarif) passent en texte
-  fonce ; l'accent ne sert plus qu'au bouton principal, aux liens, aux puces
-  numerotees, aux badges et au trait du bandeau « modele ».
-
-Les trois accents
-exemple     avant      apres      saturation apres   contraste accent / fond
-boulanger   #c7337c    #703d56    0,30               7,99:1
-artisan     #8b6c13    #72643b    0,30               5,49:1
-coiffeur    #1277a1    #3b6272    0,30               6,24:1
-
-Les trois exemples, meme page, meme largeur, meme capture (Chrome headless,
-375 px et 1280 px). « avant » = pages construites avec les fichiers du commit
-precedent. Mesure : niches/mesure/palette.ts, 12 captures.
-
-fichier              | S moy. | tres sat. | 1re teinte            | 2e teinte
-------------------------------------------------------------------------------------
-avant-boulanger-375  | 0,48   | 1,9 %     | 24,8 % vert-emeraude  | 6,9 % cyan
-apres-boulanger-375  | 0,45   | 2,0 %     | 24,9 % vert-emeraude  | 7,0 % cyan
-avant-boulanger-1280 | 0,52   | 0,9 %     | 21,8 % vert-emeraude  | 4,4 % cyan
-apres-boulanger-1280 | 0,52   | 0,9 %     | 21,8 % vert-emeraude  | 4,4 % cyan
-avant-artisan-375    | 0,70   | 23,2 %    | 31,3 % azur           | 1,8 % orange
-apres-artisan-375    | 0,67   | 21,6 %    | 31,5 % azur           | 3,0 % orange
-avant-artisan-1280   | 0,74   | 21,2 %    | 24,5 % azur           | 0,7 % orange
-apres-artisan-1280   | 0,73   | 20,7 %    | 24,5 % azur           | 0,7 % orange
-avant-coiffeur-375   | 0,70   | 21,9 %    | 24,7 % rouge          | 7,7 % orange
-apres-coiffeur-375   | 0,66   | 20,3 %    | 24,8 % rouge          | 7,9 % orange
-avant-coiffeur-1280  | 0,77   | 20,6 %    | 19,9 % rouge          | 5,1 % orange
-apres-coiffeur-1280  | 0,77   | 20,1 %    | 19,9 % rouge          | 5,1 % orange
-
-Comment lire ces chiffres, sans exagerer
-- La saturation moyenne baisse de 0,02 a 0,04, et les pixels tres satures de 0,5
-  a 1,6 point. C'est peu, et c'est normal : l'accent occupe 1 a 3 % de l'image.
-  Le changement visible est la couleur du bouton, pas la surface de la page.
-- La 1re teinte ne bouge pas : c'est la couleur de la marque (vert, azur, rouge),
-  gardee telle quelle. C'est voulu.
-- Le reste du poids colore vient du vert de la marque et de ses analogues, pas de
-  l'accent. Une page a grand aplat de marque reste donc « coloree » : la mesure le
-  dit, et la regle ne demande pas de laver la marque.
-- Ces captures sont dans le dossier temporaire de la machine, pas dans le depot :
-  aucun media n'est commite. Les chiffres ci-dessus suffisent a refaire la mesure.
-
-Seuils de C1 : inchanges (60° entre analogues, 150-210° pour l'accent, 60/30/10).
-Ils ne bougeront qu'avec les sites d'exemple de Sacha, mesures de la meme facon.
-Aucun chiffre n'a ete devine.
-
-GRANDS APLATS DE MARQUE — AVANT / APRES (2026-12-13)
-
-Regle : un seul grand aplat de marque par page. L'en-tete garde la couleur pleine ;
-la bande d'appel, la bande horaires et le pied de page passent en teinte tres claire
-de la marque avec un trait de 4 px. La carte « Horaires et prix » devient blanche,
-avec le meme trait. La carte « Mise en avant » prend la seconde couleur de la marque.
-Les prix restent en texte fonce.
-
-Ce qui ne change pas : les couleurs de depart (coiffeur : orange et moutarde ; artisan :
-deux bleus ; boulanger : vert). C'est la repartition qui change, pas la palette.
-
-8 captures regenerees depuis le code de ce commit, memes pages, memes largeurs.
-
-fichier        | S moy. av | S moy. ap | tres sat. av | tres sat. ap | 1re teinte av | 1re teinte ap
-----------------------------------------------------------------------------------------------------
-boulanger-375  | 0,45      | 0,33      | 2,0 %        | 2,0 %        | 24,9 %        | 25,1 %
-artisan-375    | 0,67      | 0,56      | 21,6 %       | 8,1 %        | 31,5 %        | 27,7 %
-coiffeur-375   | 0,66      | 0,51      | 20,3 %       | 6,5 %        | 24,8 %        | 24,9 %
-sans-photos-375| 0,57      | 0,39      | 2,2 %        | 2,3 %        | 15,1 %        | 15,4 %
-boulanger-ordi | 0,52      | 0,29      | 0,9 %        | 0,9 %        | 21,8 %        | 22,8 %
-artisan-ordi   | 0,73      | 0,55      | 20,7 %       | 4,1 %        | 24,5 %        | 21,5 %
-coiffeur-ordi  | 0,77      | 0,50      | 20,1 %       | 3,5 %        | 19,9 %        | 20,7 %
-sans-photos-ordi| 0,59     | 0,31      | 1,0 %        | 1,0 %        | 18,7 %        | 19,8 %
-
-Ce que ces chiffres disent
-- Les pages a marque vive (artisan bleu, coiffeur orange) perdent 12 a 17 points de
-  pixels tres satures : la bande, la bande horaires et le pied ne sont plus des
-  aplats pleins. C'est le changement visible.
-- Le boulanger ne bouge pas : son vert est sombre, il n'etait deja pas compte comme
-  tres sature. Sa page est simplement plus claire (saturation moyenne 0,45 -> 0,33).
-- La 1re teinte reste la couleur de la marque : le vert, l'azur et le rouge restent
-  en tete. La marque reste donc visible, comme la regle le demande.
-- La carte « Mise en avant » de l'artisan reste l'element le plus vif de la page
-  (#3b82f6, texte fonce). C'est une carte, pas un aplat de page. A arbitrer si Sacha
-  la veut claire elle aussi.
-
-Plafond propose pour le controle : 12 % de pixels tres satures par capture. La page
-la plus vive mesure 8,1 % (artisan a 375 px) : 3,9 points de marge. Ce chiffre est une
-proposition. Le seuil final de C1 reste a Sacha, avec ses sites d'exemple : ils
-manquent toujours.
-
-CARTE « MISE EN AVANT » ET PHOTOS DE DEMO — AVANT / APRES (2026-12-13, 2e passage)
-
-Ce qui change
-- La carte « Mise en avant » perd son aplat plein : teinte tres claire de la marque,
-  trait de 4 px de la seconde couleur, etiquette « Mise en avant ». Plus de bleu vif
-  chez l'artisan, plus de moutarde pleine chez le coiffeur.
-- Les motifs de demonstration ne sont plus en chargement differe (ce ne sont pas des
-  fichiers, mais des images integrees). Les trois cadres sont donc remplis dans les
-  captures. Une vraie photo du commerce reste en chargement differe.
-
-8 captures refaites depuis ce code. Memes pages, memes largeurs.
-
-fichier          | S moy. av | S moy. ap | tres sat. av | tres sat. ap | 1re teinte av | 1re teinte ap
-------------------------------------------------------------------------------------------------------
-boulanger-375    | 0,33      | 0,31      | 2,0 %        | 2,0 %        | 25,1 %        | 27,3 %
-artisan-375      | 0,56      | 0,56      | 8,1 %        | 8,2 %        | 27,7 %        | 27,6 %
-coiffeur-375     | 0,51      | 0,50      | 6,5 %        | 4,2 %        | 24,9 %        | 25,5 %
-sans-photos-375  | 0,39      | 0,35      | 2,3 %        | 2,3 %        | 15,4 %        | 18,0 %
-boulanger-ordi   | 0,29      | 0,28      | 0,9 %        | 0,9 %        | 22,8 %        | 23,8 %
-artisan-ordi     | 0,55      | 0,55      | 4,1 %        | 4,1 %        | 21,5 %        | 21,5 %
-coiffeur-ordi    | 0,50      | 0,49      | 3,5 %        | 2,6 %        | 20,7 %        | 20,9 %
-sans-photos-ordi | 0,31      | 0,29      | 1,0 %        | 1,0 %        | 19,8 %        | 21,0 %
-
-Ce que ces chiffres disent
-- Coiffeur : 6,5 % -> 4,2 % a 375 px, 3,5 % -> 2,6 % en ordinateur. La carte moutarde
-  pleine disparait, la page perd sa derniere surface vive en dehors de l'en-tete.
-- Artisan : 8,1 % -> 8,2 %. Quasi stable, et c'est logique : la carte vif est petite,
-  et les trois motifs de photos sont maintenant affiches, ce qui ajoute du bleu.
-- La 1re teinte monte un peu sur le boulanger et le sans-photos (25,1 -> 27,3 % et
-  15,4 -> 18,0 %) : ce sont les motifs de photos qui s'affichent enfin. Ce n'est pas
-  une couleur plus vive, c'est une surface colorée en plus.
-- Plafond inchange et toujours tenu : 12 % (page la plus vive : 8,2 %). Provisoire.
-
-ACCENT DU BOUTON — AVANT / APRES (2026-12-13, 3e passage)
-
-Regle appliquee
-- Saturation de l'accent entre 0,45 et 0,60 (avant : 0,26 a 0,32, d'ou l'olive terne).
-- Teinte : complementaire a 180°, sauf dans la plage 40-90° ou l'ambre assombri vire
-  a l'olive. Toute cette plage est ramenee a 30° (cuivre-orange).
-- Clarte reglee pour 4,5:1 au moins entre l'accent et le texte du bouton.
-- L'accent ne sert qu'au bouton principal, aux liens et a de petits details.
-
-Les trois accents
-exemple    avant      apres      teinte apres   saturation   contraste texte/bouton
-boulanger  #703d56    #ad3d75    330°           0,48         5,67:1
-artisan    #72643b    #9f6328    30°            0,60         4,90:1
-coiffeur   #3b6272    #27799b    198°           0,60         4,89:1
-
-8 captures refaites depuis ce code. Memes pages, memes largeurs.
-
-fichier          | S moy. av | S moy. ap | tres sat. av | tres sat. ap | 1re teinte av | 1re teinte ap
-------------------------------------------------------------------------------------------------------
-boulanger-375    | 0,31      | 0,32      | 2,0 %        | 2,0 %        | 27,3 %        | 27,3 %
-artisan-375      | 0,56      | 0,58      | 8,2 %        | 8,3 %        | 27,6 %        | 27,6 %
-coiffeur-375     | 0,50      | 0,52      | 4,2 %        | 4,2 %        | 25,5 %        | 25,5 %
-sans-photos-375  | 0,35      | 0,37      | 2,3 %        | 2,3 %        | 18,0 %        | 18,0 %
-boulanger-ordi   | 0,28      | 0,28      | 0,9 %        | 0,9 %        | 23,8 %        | 23,8 %
-artisan-ordi     | 0,55      | 0,55      | 4,1 %        | 4,2 %        | 21,5 %        | 21,5 %
-coiffeur-ordi    | 0,49      | 0,50      | 2,6 %        | 2,6 %        | 20,9 %        | 20,9 %
-sans-photos-ordi | 0,29      | 0,30      | 1,0 %        | 1,0 %        | 21,0 %        | 21,0 %
-
-Ce que ces chiffres disent
-- La saturation moyenne monte de 0,01 a 0,02 : le bouton et les liens prennent un
-  peu plus de couleur. Les pixels tres satures ne bougent presque pas (au pire
-  +0,1 point), parce que l'accent reste une petite surface.
-- Plafond de 12 % tenu : la page la plus vive mesure 8,3 % (artisan a 375 px).
-- La teinte du boulanger reste un prune (330°), celle du coiffeur un bleu-vert
-  (198°). L'artisan passe de l'olive au cuivre-orange (30°). Assombri pour tenir
-  4,5:1 sous le texte blanc, cet accent reste un cuivre fonce : c'est la limite
-  de ce que demande le contraste, pas un choix esthetique.

@@ -383,7 +383,7 @@ for (const [nom, ok, detail] of essaisSections) {
 const essai = fabrique.palette.construire({ couleur: "#1d4ed8", couleur2: "#c2410c", secteur: "artisan" });
 console.log(
   `\nEssai palette écartée : écart ${essai.ecart}°, alerte ${essai.alerte}, ` +
-    `${essai.dominante} et ${essai.secondaire} gardées telles quelles.`
+    `une seule teinte gardée : ${essai.dominante} et sa version claire ${essai.secondaire}.`
 );
 for (const note of essai.notes) console.log(`  ${note}`);
 

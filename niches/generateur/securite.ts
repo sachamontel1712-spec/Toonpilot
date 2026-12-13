@@ -23,6 +23,7 @@ const fabrique = new Function(
 )() as {
   site: {
     LIGNE_MODELE: string;
+    contraste: (a: string, b: string) => number;
     construireSite: (f: unknown, o?: { inlineCss?: boolean }) => Paquet;
     entetes: () => string;
     CSP_SITE: string;
@@ -217,7 +218,11 @@ function analyse(p: Paquet): Controle[] {
      pied de page gardent une teinte très claire et un trait de marque. */
   const aplatsPleins = ["body", "main", ".barre", ".bande", "footer"].filter((sel) => {
     const blocs = p.css.match(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\{[^}]*\\}", "g")) || [];
-    return blocs.some((b) => /background:var\(--(dominante|secondaire)\)/.test(b));
+    return blocs.some(
+      (b) =>
+        /background:var\(--(dominante|secondaire)\)/.test(b) ||
+        /background:linear-gradient\([^}]*var\(--(dominante|profonde)\)/.test(b)
+    );
   });
   ajouter(
     "aplat-unique",
@@ -225,6 +230,53 @@ function analyse(p: Paquet): Controle[] {
     aplatsPleins.length <= 1
       ? "un seul grand aplat de marque : " + (aplatsPleins[0] || "aucun")
       : aplatsPleins.length + " grands aplats de marque : " + aplatsPleins.join(", ")
+  );
+
+  /* 9 quater. Suivi de lecture : menu d'ancres, section courante, progression. */
+  const nav = (p.html.match(/<nav class="menu"[\s\S]*?<\/nav>/) || [""])[0];
+  const ancres = [...nav.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+  const ancresMortes = ancres.filter((a) => !new RegExp(`id="${a}"`).test(p.html));
+  ajouter(
+    "menu-ancres",
+    ancres.length >= 3 && ancresMortes.length === 0,
+    `${ancres.length} ancre(s) de menu, ${ancresMortes.length} sans cible`
+  );
+  ajouter(
+    "suivi-lecture",
+    /class="progres"/.test(p.html) && /aria-current/.test(p.js) && /pageYOffset|scrollY/.test(p.js),
+    "barre de progression et section courante pilotées par le script du site"
+  );
+  ajouter("ancre-decalage", /scroll-margin-top:/.test(p.css), "les ancres s'arrêtent sous l'en-tête collant");
+
+  /* 9 quinquies. Mouvement : respecté, jamais indispensable. */
+  const debutAnim = p.css.indexOf("@media (prefers-reduced-motion:no-preference)");
+  const avantAnim = debutAnim >= 0 ? p.css.slice(0, debutAnim) : p.css;
+  ajouter(
+    "mouvement-reduit",
+    debutAnim >= 0 &&
+      /@media \(prefers-reduced-motion:reduce\)/.test(p.css) &&
+      /prefers-reduced-motion: reduce/.test(p.js),
+    "animations dans le bloc no-preference, script qui s'arrête si le mouvement est réduit"
+  );
+  ajouter(
+    "sans-js",
+    !/opacity:0/.test(avantAnim) && !/\bhidden(?:="")?[\s>]/.test(p.html.replace(/aria-hidden/g, "")),
+    "aucun contenu caché hors du bloc d'animation : la page reste entière sans script"
+  );
+
+  /* 9 sexies. Le dégradé d'en-tête garde le contraste du texte. */
+  const hex = (nom: string) => (p.css.match(new RegExp("--" + nom + ":(#[0-9a-f]{6})")) || [])[1] || "";
+  const degradeOk =
+    !/text-shadow/.test(p.css) &&
+    !!hex("sur-dominante") &&
+    !!hex("dominante") &&
+    !!hex("profonde") &&
+    fabrique.site.contraste(hex("sur-dominante"), hex("dominante")) >= 4.5 &&
+    fabrique.site.contraste(hex("sur-dominante"), hex("profonde")) >= 4.5;
+  ajouter(
+    "contraste-degrade",
+    degradeOk,
+    "texte de l'en-tête sur les deux bords du dégradé, sans ombre portée sur le texte"
   );
 
   /* 10. Page des données personnelles : présente, liée, factuelle. */
@@ -248,8 +300,8 @@ function analyse(p: Paquet): Controle[] {
   const poidsJs = new TextEncoder().encode(p.js).length;
   ajouter(
     "poids",
-    poidsHtml + poidsCss < 30000,
-    `page de ${poidsHtml + poidsCss} o (html + css, plafond 30 000) · script ${poidsJs} o`
+    poidsHtml + poidsCss + poidsJs < 45000,
+    `page de ${poidsHtml + poidsCss + poidsJs} o (html + css + script, plafond 45 000)`
   );
   let ld = 0;
   try {
@@ -316,6 +368,34 @@ const essais: [string, boolean][] = [
   [
     "un second aplat de marque est refusé",
     !analyse({ ...base, css: base.css + "\nfooter{background:var(--dominante);color:var(--sur-dominante)}" }).every((r) => r.ok),
+  ],
+  [
+    "un menu d'ancre cassé est refusé",
+    !analyse({ ...base, html: base.html.replace('href="#prestations"', 'href="#absente"') }).every((r) => r.ok),
+  ],
+  [
+    "un suivi de lecture absent est refusé",
+    !analyse({ ...base, js: base.js.replace(/aria-current/g, "aria-courant") }).every((r) => r.ok),
+  ],
+  [
+    "une ancre sans décalage est refusée",
+    !analyse({ ...base, css: base.css.replace("scroll-margin-top:var(--decalage)", "margin-top:var(--decalage)") }).every((r) => r.ok),
+  ],
+  [
+    "un mouvement réduit ignoré est refusé",
+    !analyse({ ...base, js: base.js.replace("prefers-reduced-motion: reduce", "screen") }).every((r) => r.ok),
+  ],
+  [
+    "un contenu caché sans JS est refusé",
+    !analyse({ ...base, css: ".cache{opacity:0}\n" + base.css }).every((r) => r.ok),
+  ],
+  [
+    "une ombre sur le texte est refusée",
+    !analyse({ ...base, css: base.css + "\nh1{text-shadow:0 1px 0 #fff}" }).every((r) => r.ok),
+  ],
+  [
+    "une page trop lourde est refusée",
+    !analyse({ ...base, html: base.html.replace("</main>", "<!--" + "x".repeat(30000) + "--></main>") }).every((r) => r.ok),
   ],
 ];
 
