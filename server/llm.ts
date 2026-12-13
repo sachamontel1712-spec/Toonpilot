@@ -877,14 +877,20 @@ async function waitFreeSlot() {
   lastFreeCall = Date.now();
 }
 
-async function callFree(prompt: string): Promise<string> {
+async function callFree(prompt: string, timeoutMs = 60000): Promise<string> {
+  // L'attente du créneau gratuit compte dans le délai : sinon un appel bloqué
+  // occupait la place du secours local et l'écran attendait sans fin.
+  const started = Date.now();
   await waitFreeSlot();
+  if (Date.now() - started > timeoutMs - 3000) {
+    throw new Error("IA gratuite : quota — le créneau de 45 s n'entre pas dans le délai");
+  }
   // Route POST : pas de limite de longueur d'URL pour les prompts longs.
   const res = await fetch("https://text.pollinations.ai/openai", {
     method: "POST",
     headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0" },
     body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: prompt }] }),
-    signal: AbortSignal.timeout(120000),
+    signal: AbortSignal.timeout(Math.min(120000, timeoutMs)),
   });
   const text = await res.text();
   if (res.status === 402) {
@@ -903,13 +909,13 @@ async function callFree(prompt: string): Promise<string> {
   const url = `https://text.pollinations.ai/${encodeURIComponent(prompt.slice(0, 1200))}?model=openai`;
   const g = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0", Accept: "text/plain" },
-    signal: AbortSignal.timeout(75000),
+    signal: AbortSignal.timeout(Math.min(75000, timeoutMs)),
   });
   if (!g.ok) throw new Error(`IA gratuite ${res.status}`);
   return await g.text();
 }
 
-async function callGemini(prompt: string, key: string, model: string): Promise<string> {
+async function callGemini(prompt: string, key: string, model: string, timeoutMs = 60000): Promise<string> {
   const m = model || "gemini-2.0-flash";
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,
@@ -920,7 +926,7 @@ async function callGemini(prompt: string, key: string, model: string): Promise<s
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: { temperature: 0.95, responseMimeType: "application/json" },
       }),
-      signal: AbortSignal.timeout(70000),
+      signal: AbortSignal.timeout(Math.min(120000, timeoutMs)),
     }
   );
   if (!res.ok) throw new Error(`Gemini ${res.status} ${(await res.text()).slice(0, 160)}`);
@@ -928,7 +934,7 @@ async function callGemini(prompt: string, key: string, model: string): Promise<s
   return json?.candidates?.[0]?.content?.parts?.map((p: any) => p.text).join("") || "";
 }
 
-async function callGroq(prompt: string, key: string, model: string): Promise<string> {
+async function callGroq(prompt: string, key: string, model: string, timeoutMs = 60000): Promise<string> {
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -938,14 +944,14 @@ async function callGroq(prompt: string, key: string, model: string): Promise<str
       temperature: 0.95,
       response_format: { type: "json_object" },
     }),
-    signal: AbortSignal.timeout(70000),
+    signal: AbortSignal.timeout(Math.min(120000, timeoutMs)),
   });
   if (!res.ok) throw new Error(`Groq ${res.status} ${(await res.text()).slice(0, 160)}`);
   const json: any = await res.json();
   return json?.choices?.[0]?.message?.content || "";
 }
 
-async function callOpenRouter(prompt: string, key: string, model: string): Promise<string> {
+async function callOpenRouter(prompt: string, key: string, model: string, timeoutMs = 60000): Promise<string> {
   const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -954,26 +960,122 @@ async function callOpenRouter(prompt: string, key: string, model: string): Promi
       messages: [{ role: "user", content: prompt }],
       temperature: 0.95,
     }),
-    signal: AbortSignal.timeout(70000),
+    signal: AbortSignal.timeout(Math.min(120000, timeoutMs)),
   });
   if (!res.ok) throw new Error(`OpenRouter ${res.status} ${(await res.text()).slice(0, 160)}`);
   const json: any = await res.json();
   return json?.choices?.[0]?.message?.content || "";
 }
 
-async function callOllama(prompt: string, baseUrl: string, model: string): Promise<string> {
+export async function callOllama(prompt: string, baseUrl: string, model: string, timeoutMs = 120000): Promise<string> {
   const res = await fetch(`${baseUrl.replace(/\/$/, "")}/api/generate`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ model: model || "llama3.1", prompt, stream: false, format: "json" }),
-    signal: AbortSignal.timeout(120000),
+    signal: AbortSignal.timeout(Math.min(180000, timeoutMs)),
   });
   if (!res.ok) throw new Error(`Ollama ${res.status} — est-il lancé ?`);
   const json: any = await res.json();
   return json?.response || "";
 }
 
-type LlmSettings = { provider: string; apiKey: string; model: string; ollamaUrl: string };
+/**
+ * Réglages du modèle de texte. `fallback` est le secours LOCAL (Ollama) :
+ * il ne demande ni compte, ni clé, ni réseau. Il n'est jamais affiché avec un
+ * secret, puisqu'il n'en a pas.
+ */
+type LlmSettings = {
+  provider: string;
+  apiKey: string;
+  model: string;
+  ollamaUrl: string;
+  fallback?: { enabled?: boolean; url?: string; model?: string };
+};
+
+/** Délais : le principal d'abord et court, le secours ensuite et plus long. */
+export const PRIMARY_TIMEOUT_MS = 60_000;
+export const FALLBACK_TIMEOUT_MS = 120_000;
+
+/** Un essai transmis à la fonction d'appel : le test peut l'inspecter. */
+export type ProviderAttempt = {
+  role: "primary" | "fallback";
+  provider: string;
+  prompt: string;
+  timeoutMs: number;
+};
+
+/**
+ * « Aucun fournisseur disponible » : le principal et le secours ont échoué.
+ * Le code reste PROVIDER_DOWN pour que le serveur réponde 503 et non 400.
+ */
+export function noProvider(causes: any[] = []): Error {
+  const detail = causes
+    .map((c) => String(c?.message || c || ""))
+    .filter(Boolean)
+    .join(" · ")
+    .slice(0, 200);
+  const err = new Error(
+    `Aucun fournisseur disponible : le fournisseur principal et le secours local n'ont pas répondu.${detail ? ` (${detail})` : ""}`,
+  );
+  (err as any).code = "PROVIDER_DOWN";
+  (err as any).kind = "NO_PROVIDER";
+  return err;
+}
+
+/** Course entre un appel et son délai : le délai gagne, l'appel est abandonné. */
+function raceTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const id = setTimeout(() => {
+      const err = new Error(`${label} : pas de réponse en ${Math.round(ms / 1000)} s`);
+      (err as any).code = "TIMEOUT";
+      reject(err);
+    }, ms);
+    promise.then(
+      (v) => { clearTimeout(id); resolve(v); },
+      (e) => { clearTimeout(id); reject(e); },
+    );
+  });
+}
+
+/**
+ * Ordre d'essai, une seule passe : principal (60 s), puis secours local
+ * (120 s), puis « aucun fournisseur disponible ». Aucune boucle, aucune
+ * reprise silencieuse : un texte imposé n'est jamais réécrit.
+ * `call` est injecté pour que les tests vérifient l'ordre et les délais.
+ */
+export async function callWithFallback(
+  prompt: string,
+  llm: LlmSettings,
+  call: (a: ProviderAttempt) => Promise<string>,
+  /** Délais, injectables pour les tests (par défaut 60 s puis 120 s). */
+  timeouts: { primary?: number; fallback?: number } = {},
+): Promise<{ text: string; provider: string }> {
+  const primary = llm?.provider || "free";
+  const primaryMs = timeouts.primary ?? PRIMARY_TIMEOUT_MS;
+  const fallbackMs = timeouts.fallback ?? FALLBACK_TIMEOUT_MS;
+  const failures: any[] = [];
+  try {
+    const attempt: ProviderAttempt = { role: "primary", provider: primary, prompt, timeoutMs: primaryMs };
+    const text = await raceTimeout(call(attempt), primaryMs, "Fournisseur principal");
+    if (String(text || "").trim()) return { text, provider: primary };
+    failures.push(new Error("réponse vide du fournisseur principal"));
+  } catch (e) {
+    failures.push(e);
+  }
+  const fb = llm?.fallback;
+  const url = String(fb?.url || "").trim();
+  if (fb?.enabled === true && url) {
+    try {
+      const attempt: ProviderAttempt = { role: "fallback", provider: "ollama", prompt, timeoutMs: fallbackMs };
+      const text = await raceTimeout(call(attempt), fallbackMs, "Secours local");
+      if (String(text || "").trim()) return { text, provider: "ollama" };
+      failures.push(new Error("réponse vide du secours local"));
+    } catch (e) {
+      failures.push(e);
+    }
+  }
+  throw noProvider(failures);
+}
 
 /** Le refus vient-il du quota du modèle gratuit (et non d'une panne) ? */
 export function isQuotaError(e: any): boolean {
@@ -1190,24 +1292,14 @@ export function actionFromText(text: any): string {
  * toujours sur ce quota : la vidéo sortait à 78 s au lieu de 90. On attend le
  * créneau au lieu d'abandonner.
  */
-async function callLlmWaited(prompt: string, llm: LlmSettings, tries = 2): Promise<string> {
-  let last: any = null;
-  // Deux essais au maximum : une génération toutes les 45 s sur le gratuit,
-  // donc au-delà de deux tentatives l'attente dépasse la minute et demie et
-  // l'écran reste bloqué sans rien dire.
-  const total = Math.max(1, Math.min(2, tries));
-  for (let i = 0; i < total; i++) {
-    try {
-      return await callLlm(prompt, llm);
-    } catch (e: any) {
-      last = e;
-      const wait = /une seule génération|réessaie|quota/i.test(String(e?.message || ""));
-      if (!wait) throw providerDown(e);
-      if (i === total - 1) break;
-      await new Promise((r) => setTimeout(r, 50000));
-    }
-  }
-  throw providerDown(last);
+/**
+ * Un appel au modèle, avec le secours local derrière. Le paramètre `tries`
+ * reste accepté pour les appelants existants, mais il ne produit plus de
+ * boucle : une passe, un principal, un secours, puis une erreur claire.
+ */
+async function callLlmWaited(prompt: string, llm: LlmSettings, _tries = 1): Promise<string> {
+  const res = await callWithFallback(prompt, llm, (a) => callLlm(a, llm));
+  return res.text;
 }
 
 /**
@@ -1221,18 +1313,28 @@ export function providerDown(cause?: any): Error {
   return err;
 }
 
-async function callLlm(prompt: string, llm: LlmSettings): Promise<string> {
+/**
+ * Un essai : route l'appel vers le fournisseur demandé, avec le délai reçu.
+ * Le secours local prend toujours son URL et son modèle des réglages du
+ * secours, jamais de la clé API : il n'en a pas besoin.
+ */
+async function callLlm(attempt: ProviderAttempt, llm: LlmSettings): Promise<string> {
+  const { prompt, timeoutMs } = attempt;
+  if (attempt.role === "fallback") {
+    const fb = llm.fallback || {};
+    return callOllama(prompt, String(fb.url || llm.ollamaUrl || "http://127.0.0.1:11434"), String(fb.model || llm.model || ""), timeoutMs);
+  }
   switch (llm.provider) {
     case "gemini":
-      return callGemini(prompt, llm.apiKey, llm.model);
+      return callGemini(prompt, llm.apiKey, llm.model, timeoutMs);
     case "groq":
-      return callGroq(prompt, llm.apiKey, llm.model);
+      return callGroq(prompt, llm.apiKey, llm.model, timeoutMs);
     case "openrouter":
-      return callOpenRouter(prompt, llm.apiKey, llm.model);
+      return callOpenRouter(prompt, llm.apiKey, llm.model, timeoutMs);
     case "ollama":
-      return callOllama(prompt, llm.ollamaUrl, llm.model);
+      return callOllama(prompt, llm.ollamaUrl, llm.model, timeoutMs);
     default:
-      return callFree(prompt);
+      return callFree(prompt, timeoutMs);
   }
 }
 

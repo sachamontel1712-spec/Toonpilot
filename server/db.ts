@@ -95,7 +95,14 @@ export type Settings = {
   channelName: string;
   lang: string;
   timezone: string;
-  llm: { provider: string; apiKey: string; model: string; ollamaUrl: string };
+  llm: {
+    provider: string;
+    apiKey: string;
+    model: string;
+    ollamaUrl: string;
+    /** Secours local (Ollama) : sans compte, sans clé, sans réseau. */
+    fallback: { enabled: boolean; url: string; model: string };
+  };
   voice: {
     provider: string;
     voiceId: string;
@@ -180,7 +187,14 @@ export const DEFAULT_SETTINGS: Settings = {
   channelName: "ma_chaine",
   lang: "en",
   timezone: "Europe/Paris",
-  llm: { provider: "free", apiKey: "", model: "", ollamaUrl: "http://127.0.0.1:11434" },
+  llm: {
+    provider: "free",
+    apiKey: "",
+    model: "",
+    ollamaUrl: "http://127.0.0.1:11434",
+    // Modèle local léger et courant : 3 B, tient dans 4 Go de RAM.
+    fallback: { enabled: true, url: "http://127.0.0.1:11434", model: "qwen2.5:3b" },
+  },
   voice: {
     provider: "eleven",
     voiceId: "en-homme",
@@ -233,13 +247,35 @@ function deepMerge<T>(base: T, patch: any): T {
   return patch === undefined ? base : (patch as T);
 }
 
+/**
+ * Complète les réglages du modèle : une base écrite avant le secours local
+ * n'a pas le champ `fallback`. On le pose au chargement, sans toucher au
+ * reste et sans jamais écrire de clé.
+ */
+export function withFallbackConfig<T extends { llm?: any }>(settings: T): T {
+  const llm: any = (settings as any)?.llm || {};
+  const fb: any = llm.fallback || {};
+  return {
+    ...(settings as any),
+    llm: {
+      ...llm,
+      fallback: {
+        // actif par défaut : un secours coupé ne sert à rien le jour de la panne
+        enabled: fb.enabled !== false,
+        url: String(fb.url || "http://127.0.0.1:11434"),
+        model: String(fb.model || "qwen2.5:3b"),
+      },
+    },
+  } as T;
+}
+
 let db: DB = load();
 
 function load(): DB {
   if (!existsSync(DB_FILE)) return structuredClone(EMPTY);
   try {
     const raw = JSON.parse(readFileSync(DB_FILE, "utf8"));
-    const merged = deepMerge(structuredClone(EMPTY), raw);
+    const merged = withFallbackConfig(deepMerge(structuredClone(EMPTY), raw));
     if (!merged.videos) merged.videos = [];
     if (!merged.posts) merged.posts = [];
     // les identifiants de styles ont changé : on ne garde que ceux qui existent encore

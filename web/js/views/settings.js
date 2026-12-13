@@ -7,6 +7,9 @@ export default {
     const s = ctx.state;
     const st = s.settings;
     const { tracks } = await api("/api/music").catch(() => ({ tracks: [] }));
+    // Secours local : une base ancienne n'a pas encore ces champs, on part des
+    // valeurs par défaut du serveur pour ne rien casser.
+    const fb = st.llm.fallback || { enabled: false, url: "http://127.0.0.1:11434", model: "qwen2.5:3b" };
 
     root.innerHTML = `
       <div class="page-head">
@@ -55,6 +58,20 @@ export default {
               ? `<div class="field" style="margin-top:10px"><label class="label">Modèle (optionnel)</label>
                  <input class="input" id="model" value="${esc(st.llm.model)}" placeholder="ex : gemini-2.0-flash / llama-3.3-70b-versatile" /></div>`
               : ""}
+            <div class="field" style="margin-top:16px">
+              <label class="label" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                <input type="checkbox" id="fb-enabled" ${fb.enabled ? "checked" : ""} />
+                Fournisseur de secours local (Ollama)
+              </label>
+              <div class="hint" style="margin-top:8px">
+                Utilisé seulement si le fournisseur principal ne répond pas en 60 s.
+                Aucun envoi sur Internet : le modèle tourne sur ce PC.
+              </div>
+            </div>
+            <div class="field" style="margin-top:10px"><label class="label">Adresse du secours</label>
+              <input class="input" id="fb-url" value="${esc(fb.url)}" placeholder="http://127.0.0.1:11434" /></div>
+            <div class="field" style="margin-top:10px"><label class="label">Modèle du secours</label>
+              <input class="input" id="fb-model" value="${esc(fb.model)}" placeholder="ex : qwen2.5:3b" /></div>
             <div class="row" style="margin-top:12px">
               <button class="btn btn-primary" id="save-llm">Enregistrer</button>
               <button class="btn btn-ghost" id="test-llm">Tester l'écriture</button>
@@ -241,6 +258,11 @@ export default {
           apiKey: root.querySelector("#apikey")?.value ?? st.llm.apiKey,
           model: root.querySelector("#model")?.value ?? st.llm.model,
           ollamaUrl: root.querySelector("#ollama")?.value ?? st.llm.ollamaUrl,
+          fallback: {
+            enabled: !!root.querySelector("#fb-enabled")?.checked,
+            url: (root.querySelector("#fb-url")?.value || "").trim() || fb.url,
+            model: (root.querySelector("#fb-model")?.value || "").trim() || fb.model,
+          },
         },
       }, false);
       ctx.go("settings");

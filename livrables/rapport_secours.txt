@@ -1,0 +1,81 @@
+[AGENT: HISTOIRES] FOURNISSEUR DE SECOURS
+Date : 13 décembre 2026
+
+1. MODÈLE LOCAL DÉJÀ INSTALLÉ ? NON
+===================================
+Vérifié sur ce PC :
+- binaire `ollama` absent du PATH ;
+- rien qui écoute sur 127.0.0.1:11434 (Ollama) ni sur 127.0.0.1:1234 (LM Studio) ;
+- aucun dossier Ollama / LM Studio / GPT4All / Jan dans Program Files,
+  ni dans %LOCALAPPDATA%\Programs, ni dans ~/.ollama.
+Conclusion : aucun modèle local n'est disponible. Je n'ai rien téléchargé.
+
+2. ORDRE D'ESSAI (une seule passe, aucune boucle)
+=================================================
+1. fournisseur principal, délai maximum 60 s ;
+2. si échec (délai, erreur réseau, quota) et si le secours est activé :
+   secours local Ollama, délai maximum 120 s ;
+3. si les deux échouent :
+   « Aucun fournisseur disponible : le fournisseur principal et le secours
+   local n'ont pas répondu. » (code PROVIDER_DOWN, donc 503 côté app).
+Aucune reprise silencieuse : un texte imposé n'est jamais réécrit.
+L'attente du créneau gratuit (45 s) compte dans le budget de 60 s.
+
+3. RÉGLAGES
+===========
+- `settings.llm.fallback = { enabled, url, model }`, défaut
+  { true, "http://127.0.0.1:11434", "qwen2.5:3b" }.
+- Une base de données ancienne reçoit ce champ au chargement ; un secours
+  coupé par l'utilisateur reste coupé.
+- Page des réglages, carte « Cerveau (écriture des scripts) » : case
+  « Fournisseur de secours local (Ollama) », champ « Adresse du secours »,
+  champ « Modèle du secours », et la phrase d'aide (utilisé seulement si le
+  principal ne répond pas en 60 s, aucun envoi sur Internet).
+- La clé API n'est ni affichée, ni écrite, ni journalisée. Aucun secret dans
+  ce rapport.
+
+4. TEST RÉEL DU CÂBLAGE (avec un BOUCHON, pas un modèle)
+========================================================
+Aucun modèle local n'étant installé, j'ai lancé mon propre serveur bouchon
+sur 127.0.0.1:11434 qui répond comme Ollama (/api/generate, stream=false)
+avec un plan et un script écrits à la main. Résultats mesurés :
+
+- Ordre respecté : appels = principal « free » à 60 000 ms, puis secours
+  « ollama » à 120 000 ms. Le secours a répondu, provider = ollama.
+- Les deux fournisseurs muets : erreur
+  « Aucun fournisseur disponible : le fournisseur principal et le secours
+  local n'ont pas répondu. », code PROVIDER_DOWN.
+- Plan à six temps : `planFromRaw` rend bien temps a→f, objectif, objet clé,
+  action, lieu, heure et `fin:true` sur la dernière scène.
+- Génération d'un script court (3 scènes) avec le fournisseur local :
+  3 scènes produites, provider = ollama.
+  Remarque : un plan à 6 scènes et un script à 3 laisse le plan de côté
+  (comportement voulu : le découpage doit correspondre au nombre de scènes).
+
+QUALITÉ DU TEXTE : je ne peux pas la juger. Le bouchon écrit un texte que
+j'ai rédigé moi-même, pas un modèle. Aucun modèle local n'est installé, donc
+je n'ai aucune mesure honnête à donner sur la qualité du secours.
+
+5. TESTS ET BUILDS
+==================
+- `bun test server/__tests__` : 47 tests passent, 0 échec (11 nouveaux dans
+  secours.test.ts : ordre, non-appel du secours, délais exacts, erreur claire,
+  migration des réglages, appel Ollama avec stream=false).
+- `bun build server/index.ts` : code 0.
+- `bun build web/js/app.js` : code 0.
+- Page des réglages non ouverte dans un navigateur : l'affichage des trois
+  champs n'est pas vérifié visuellement.
+
+6. CE QU'IL FAUT DEMANDER À SACHA (accord écrit avant tout téléchargement)
+=========================================================================
+Option proposée : Ollama + un modèle léger, 100 % local, gratuit, sans compte.
+- Logiciel : Ollama (Windows), gratuit, sans inscription.
+- Modèle : `qwen2.5:3b` — environ 2 Go de téléchargement.
+- Matériel : processeur seul suffit ; 4 Go de RAM minimum, 8 Go conseillés.
+  Pas de carte graphique obligatoire (plus rapide avec).
+- Une fois installé, rien à configurer : le secours est déjà réglé sur
+  http://127.0.0.1:11434 et qwen2.5:3b. La page des réglages permet de changer
+  l'adresse ou le modèle.
+Je n'installe rien et ne télécharge rien sans ton accord écrit.
+
+RIEN N'A ÉTÉ PUBLIÉ. Autopilote désactivé.
