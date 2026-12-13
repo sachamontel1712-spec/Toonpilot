@@ -1,0 +1,77 @@
+[AGENT: HISTOIRES] RENDU MARCEL — CINQUIÈME PASSE (LA FIN)
+Date : 13 décembre 2026
+Vidéo : v_mxl7b44rz4m7 — même script, même voix, aucun appel au modèle texte
+Durée : 88,87 s (pipeline) / 89,14 s (fichier relu) — fourchette 86-94 s OK
+
+CHEMIN DU MP4 (demandé par le relais)
+=====================================
+C:\Autotoons\data\media\v_mxl7b44rz4m7.mp4
+Taille : 89 999 711 octets
+Écrit : 13 décembre 2026, 04:16
+
+RÉPONSE AUX TROIS POINTS
+========================
+1. L'ENFANT SUR LE VÉLO, LE HÉROS À CÔTÉ — PARTIEL
+   Sur n177 (t=88,0 s, image pleine taille n177_t88.0s.jpg) : la robe JAUNE
+   et les tresses sont sur le vélo, les deux roues sont visibles, et le héros
+   (tee-shirt orange, cheveux violets) est à gauche, debout, séparé d'au moins
+   une largeur d'épaule. C'est la bonne image.
+   MAIS au début de la même scène, n171 (t=85,0 s) et n173 (t=86,0 s), c'est
+   ENCORE le héros qui est sur le vélo : tee-shirt orange, cheveux violets,
+   jambes de part et d'autre du cadre. Le passage d'un cavalier à l'autre se
+   fait donc au milieu de la scène. Ce n'est pas corrigé pour toute la scène.
+2. PAS DE SUPERPOSITION À L'ÉCRAN — PARTIEL
+   Sur n177, les deux corps sont séparés et complets : c'est réglé.
+   Ailleurs, n095 (t=47,0 s, scène 10) montre le second personnage coupé par
+   le bord droit du cadre : il n'est plus superposé, mais il est à moitié
+   sorti de l'image.
+3. LES QUATRE SCÈNES STATIQUES — PARTIEL
+   - S2 « frapper » (n015, t=7,0 s) : le héros est penché de côté, un bras
+     replié ; on ne voit pas de poing levé contre une porte.
+   - S5 « frapper » (n045, t=22,0 s) : le héros est de profil, un bras vers
+     une petite table ; pas de coup frappé.
+   - S8 « appeler » (n074, t=36,5 s) : le héros tient un petit objet sombre à
+     hauteur de poitrine, main levée. On dirait un téléphone, mais il n'est
+     pas contre l'oreille.
+   - S10 « emmener » (n095) : le héros est debout, le second personnage est
+     coupé au bord du cadre ; aucun bras qui tire.
+   Donc : un début de geste visible, aucune des quatre scènes n'est nette.
+
+CE QUE J'AI VU, IMAGE PAR IMAGE (179 images, une toutes les 0,5 s)
+=================================================================
+- Fin : n171 et n173 le héros roule ; n177 l'enfant roule, héros à côté.
+- S2 : n011-n021, personnages dans l'atelier, gestes faibles.
+- S5 : n041-n050, personnages debout au palier.
+- S8 : n071-n080, le héros tient un objet en main (n074).
+- S10 : n091-n100, second personnage coupé au bord du cadre (n095).
+
+CE QUI N'A PAS BOUGÉ (et qui marchait)
+======================================
+Un mot à la fois à l'écran, vélo rouge, revenant bleu, nuit intérieure,
+pose « réparer » (buste 29°, tête 13°), barrière qui se lève (n142-n146),
+durée 88,87 s.
+
+CE QUE J'AI CHANGÉ
+==================
+- web/js/scene3d.js : palette et coiffure de l'enfant (robe jaune #f7cf3a,
+  tresses), cavalier de la fin, écart de 2,3 à 3,5 m entre l'enfant et le
+  héros, nouvelle fonction separateOnScreen(a, b, minGap) qui écarte deux
+  personnages de 1,6 m au plus quand ils se chevauchent à l'image, gestes
+  frapper/appeler/emmener renforcés et plans passés en « medium ».
+- Aucun autre fichier du projet n'a changé.
+
+CE QUE JE N'AI PAS VÉRIFIÉ
+==========================
+- Le son (aucune écoute possible ici).
+- Le rendu sur un autre script : tout est vérifié sur le script Marcel.
+- Pourquoi le héros roule encore à n171 : je n'ai pas cherché la cause, je
+  constate l'image. Probablement le rendu de la scène de fin commence avant
+  que le cavalier ne soit remplacé.
+
+RIEN N'A ÉTÉ PUBLIÉ. Autopilote désactivé.
+
+PLANCHES ET IMAGES
+==================
+livrables/marcel_v8/planche_num_01_n1-20.jpg … planche_num_09_n161-179.jpg
+Pleine taille : n015_t7.0s.jpg, n045_t22.0s.jpg, n074_t36.5s.jpg,
+n095_t47.0s.jpg, n171_t85.0s.jpg, n173_t86.0s.jpg, n177_t88.0s.jpg

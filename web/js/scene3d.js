@@ -902,20 +902,23 @@ function applyAction(c, act, t, q = 0) {
     c.legL.rotation.x = st * 0.34;
     c.legR.rotation.x = -st * 0.34;
     c.root.position.y = Math.abs(st) * 0.02;
-  } else if (act === "frapper") {
-    // Frapper : le poing monte près de la tête, descend vers l'avant, puis le
-    // personnage recule d'un pas. Cycle de 1,2 s, lisible à 1 image/s.
+  } else     if (act === "frapper") {
+    // Frapper : le poing monte HAUT (au-dessus de l'épaule), descend vers
+    // l'avant, puis le personnage recule d'un pas. Cycle de 1,2 s. Le geste
+    // était trop court pour se lire à une image par seconde : l'amplitude
+    // passe de 1,3 à 2,1 rad et le buste accompagne le coup.
     const kp = (t % 1.2) / 1.2;
-    const punch = kp < 0.45 ? lerp(-2.15, -0.85, kp / 0.45) : lerp(-0.85, -2.15, (kp - 0.45) / 0.55);
+    const punch = kp < 0.45 ? lerp(-2.9, -0.7, kp / 0.45) : lerp(-0.7, -2.9, (kp - 0.45) / 0.55);
     c.armR.rotation.x = punch;
-    c.armR.rotation.z = -0.18;
-    c.armL.rotation.x = -0.2;
-    c.body.rotation.x = 0.1 + (kp > 0.45 ? 0.1 : 0);
-    c.head.rotation.x = -0.06;
-    c.legL.rotation.x = 0.14;
-    c.legR.rotation.x = -0.14;
+    c.armR.rotation.z = -0.3;
+    c.armL.rotation.x = -0.35;
+    c.body.rotation.x = 0.06 + (kp > 0.45 ? 0.2 : 0);
+    c.body.rotation.y = (kp > 0.45 ? 0.1 : -0.08);
+    c.head.rotation.x = -0.1;
+    c.legL.rotation.x = 0.2;
+    c.legR.rotation.x = -0.2;
     // le pas de recul : le personnage s'éloigne de la porte à la fin du geste
-    c.root.position.z = baseZ + (kp > 0.78 ? -((kp - 0.78) / 0.22) * 0.28 : 0);
+    c.root.position.z = baseZ + (kp > 0.78 ? -((kp - 0.78) / 0.22) * 0.34 : 0);
   } else if (act === "rouler") {
     // Rouler : assis sur la selle, jambes de part et d'autre du cadre, mains
     // au guidon. La hauteur du bassin est posée pour la selle du vélo (0,9
@@ -970,12 +973,16 @@ function applyAction(c, act, t, q = 0) {
     c.legL.rotation.x = 0.14;
     c.legR.rotation.x = -0.12;
   } else if (act === "appeler") {
-    // Appeler : main contre l'oreille, coude plié, micro-oscillation.
-    c.armR.rotation.x = -2.0 + Math.sin(t * 2.2) * 0.03;
-    c.armR.rotation.z = 0.42;
-    c.armL.rotation.x = -0.16;
-    c.head.rotation.z = 0.08;
-    c.body.rotation.x = 0.02;
+    // Appeler : main contre l'oreille, coude HAUT (le bras plié se lit de
+    // loin), tête inclinée sur le côté qui tient le téléphone.
+    c.armR.rotation.x = -2.45 + Math.sin(t * 2.2) * 0.04;
+    c.armR.rotation.z = 0.6;
+    c.armL.rotation.x = -0.22;
+    c.armL.rotation.z = 0.14;
+    c.head.rotation.z = 0.16;
+    c.head.rotation.x = -0.04;
+    c.body.rotation.x = 0.03;
+    c.body.rotation.y = -0.1;
   } else if (act === "parler") {
     // Parler : gestes courts des deux bras, tête qui hoche.
     c.armR.rotation.x = -0.5 + Math.sin(t * 2.6) * 0.22;
@@ -993,15 +1000,23 @@ function applyAction(c, act, t, q = 0) {
     c.body.rotation.y += 0.1;
     c.body.rotation.x = 0.02;
   } else if (act === "emmener") {
-    // Emmener : on tire quelqu'un derrière soi, buste en avant, marche lente.
-    const ew = Math.sin(t * 3.2);
-    c.body.rotation.x = 0.16;
-    c.armL.rotation.x = 0.95 + ew * 0.12;
-    c.armL.rotation.z = 0.2;
-    c.armR.rotation.x = -0.3;
-    c.legL.rotation.x = ew * 0.32;
-    c.legR.rotation.x = -ew * 0.32;
-    c.head.rotation.y += 0.1;
+    // Emmener : l'enfant est derrière, la main tire en arrière, le buste
+    // avance. Sans le bras tendu vers l'arrière, la scène ressemblait à deux
+    // personnes qui marchent côte à côte.
+    {
+      const pull = Math.sin(t * 3.1);
+      c.armL.rotation.x = 1.15 + pull * 0.16;
+      c.armL.rotation.z = 0.2;
+      c.armR.rotation.x = -0.55 - pull * 0.2;
+      c.body.rotation.x = 0.24;
+      c.body.rotation.y = 0.12;
+      c.head.rotation.y = 0.2;
+      c.legL.rotation.x = pull * 0.4;
+      c.legR.rotation.x = -pull * 0.4;
+      c.root.position.y = Math.abs(pull) * 0.02;
+    }
+    // (le geste est décrit ci-dessus : un seul bloc, sinon le second écrasait
+    // le premier et le bras retombait)
   } else if (act === "regarder") {
     // Regarder : buste penché vers l'objet, tête baissée, bras le long du corps.
     c.body.rotation.x = 0.32;
@@ -4834,10 +4849,16 @@ export function createStage3D(W, H, style, video, timeline) {
     finalKid = makeCharacter(pal, seedBase + 19, {
       sex: "f",
       age: 9,
-      shirt: "#f2c14e",
+      // Lila doit se lire d'un coup d'œil : robe jaune franche, tresses, teint
+      // et cheveux différents du héros. Avec « long » (coupe refusée pour une
+      // enfant) et sans teint imposé, elle prenait la coupe et les couleurs
+      // du héros : sur les images n173 et n176, le cavalier portait le
+      // tee-shirt orange et les cheveux violets.
+      shirt: "#f7cf3a",
       pants: "#3f5b8f",
-      cut: "long",
-      hair: "#3a2418",
+      skin: "#c88f5e",
+      cut: "braids",
+      hair: "#2a1a12",
     });
     finalKid.root.name = "enfant";
     finalKid.root.visible = false;
@@ -5133,6 +5154,38 @@ export function createStage3D(W, H, style, video, timeline) {
    * opposé au décalage de la caméra. Sert à poser un personnage À CÔTÉ du héros
    * sans jamais couper la ligne de visée, quel que soit l'angle du plan.
    */
+  /**
+   * Deux personnages ne se superposent jamais à l'écran. On mesure leur écart
+   * horizontal SUR L'IMAGE (x monde pondéré par la distance à la caméra) et,
+   * si les silhouettes se touchent, on écarte le second du premier, dans le
+   * sens latéral, jusqu'à retrouver un écart d'une largeur d'épaule.
+   * Un décalage seulement en monde ne suffisait pas : en perspective, deux
+   * corps à 1,5 m l'un de l'autre se recouvraient encore au fond du plan.
+   */
+  function separateOnScreen(a, b, minGap = 0.34) {
+    if (!a || !b || !a.root.visible || !b.root.visible) return;
+    const cam = camera.position;
+    const sx = (o) => {
+      const depth = Math.max(0.6, cam.z - o.position.z);
+      return (o.position.x - cam.x) / depth;
+    };
+    let shifted = 0;
+    for (let guard = 0; guard < 3; guard++) {
+      const dx = sx(b.root) - sx(a.root);
+      if (Math.abs(dx) >= minGap) break;
+      // sx est un écart en monde divisé par la distance : pour obtenir un écart
+      // d'écran, il faut multiplier par la profondeur. Le décalage est plafonné
+      // à 1,6 m au total : sans plafond, un personnage au fond du plan sautait
+      // de trois mètres d'un coup.
+      const need = (minGap - Math.abs(dx)) * Math.max(0.6, cam.z - b.root.position.z);
+      const step = Math.min(need + 0.2, 1.6 - shifted);
+      if (step <= 0.02) break;
+      // on écarte du côté où b se trouve déjà, sans jamais passer derrière a
+      b.root.position.x += (dx >= 0 ? 1 : -1) * step;
+      shifted += step;
+    }
+  }
+
   function offAxisFrom(hx, hz) {
     const dx = hx - camera.position.x;
     const dz = hz - camera.position.z;
@@ -5362,6 +5415,15 @@ export function createStage3D(W, H, style, video, timeline) {
       }
     }
     const q = clamp(planLocal / Math.max(0.5, plans.dur));
+    // « frapper », « appeler » et « emmener » ne se lisent pas en gros plan :
+    // le bras sort du cadre et la scène paraît immobile. On ouvre le plan pour
+    // montrer le corps entier de celui qui agit.
+    const GESTE_LARGE = ["frapper", "appeler", "emmener"];
+    if (!endZone && GESTE_LARGE.includes(String(cur?.action || "").toLowerCase())
+      && ["close", "face", "insert"].includes(planShotCur.kind)) {
+      planShotCur.kind = "medium";
+      planKindOverride = "medium";
+    }
     // ce que la scène raconte : courir, se cacher, s'asseoir, pleurer…
     // L'action vient du texte. Un objet nommé sans verbe se tend vers la caméra :
     // le héros ne reste jamais planté, les mains vides, face à l'objectif.
@@ -5691,6 +5753,8 @@ export function createStage3D(W, H, style, video, timeline) {
       partnerWalk = isTwo ? clamp((1.05 * (6 * pq * (1 - pq))) / planDur / 1.15) : 0;
       partner.root.position.set(partnerX + place.x, 0, 0.12 + place.z);
       partner.root.rotation.y = 0.55 * dir;
+      // deux corps ne se touchent jamais à l'écran
+      separateOnScreen(hero, partner, 0.34);
     }
 
     // ---- regard : vers l'autre, vers l'accessoire, ou de côté — jamais dans l'objectif
@@ -5778,6 +5842,7 @@ export function createStage3D(W, H, style, video, timeline) {
         g.root.position.set(gx + place.x, 0, -0.15 + place.z);
         const faceYaw = Math.atan2(heroX + place.x - (gx + place.x), Math.max(0.25, heroZ + 0.15));
         g.root.rotation.y = clamp(faceYaw, -1.2, 1.2);
+        separateOnScreen(hero, g, 0.36);
         poseCharacter(g, {
           t: t + 0.7,
           walk: 0.28 + (quoted ? 0.12 : 0),
@@ -5830,6 +5895,7 @@ export function createStage3D(W, H, style, video, timeline) {
         g.root.position.set(gx, 0.06 + Math.sin(t * 1.7) * 0.03, gz);
         g.root.rotation.y = Math.atan2(heroX + place.x - gx, heroZ + place.z - gz);
         g.root.visible = true;
+        separateOnScreen(hero, g, 0.34);
         const halo = g.root.getObjectByName("ghostHalo");
         if (halo) halo.rotation.y = t * 0.6;
         poseCharacter(g, {
@@ -5868,10 +5934,13 @@ export function createStage3D(W, H, style, video, timeline) {
       // La chute : Lila MONTE sur le vélo et roule quelques mètres dans le
       // cadre. Avant, l'enfant était debout à côté et la phrase « Lila roule
       // sur le vélo rouge » n'avait pas d'image.
-      // L'avance suit la durée du dernier plan : elle traverse l'image.
-      const roll = clamp(planLocal / Math.max(0.8, plans.dur)) * 1.7;
-      const kx = heroX - 1.5 * dir + roll * dir;
-      const kz = heroZ + 0.15;
+      // Elle démarre à 2,3 m du héros et s'éloigne : avec un départ à 1,5 m
+      // elle passait DEVANT lui et les deux corps se confondaient (n173 : on
+      // croyait que le héros était sur le vélo ; n176 : les silhouettes).
+      const roll = clamp(planLocal / Math.max(0.8, plans.dur)) * 1.2;
+      const kx = heroX - (2.3 + roll) * dir;
+      // un peu en avant du héros : elle passe devant et ne se superpose pas
+      const kz = heroZ + 0.45;
       kidRide.on = true;
       kidRide.x = kx;
       kidRide.z = kz;
@@ -5879,6 +5948,21 @@ export function createStage3D(W, H, style, video, timeline) {
       kid.root.position.set(kx + place.x, 0, kz + place.z);
       // elle regarde devant elle, dans le sens de la course
       kid.root.rotation.y = dir > 0 ? -Math.PI / 2 : Math.PI / 2;
+      // Un seul enfant sur le vélo : ni le revenant ni l'ami ne doivent entrer
+      // dans l'image de fin et se mêler à elle.
+      partner.root.visible = false;
+      if (ghost) ghost.root.visible = false;
+      // La caméra de la chute cadre les DEUX personnages : le héros à droite,
+      // l'enfant sur le vélo à gauche, séparés par une bonne largeur.
+      if (!api.override) {
+        // 12 m de recul : à 9,6 le vélo de 1,9 m sortait du cadre à droite et
+        // la tête du héros touchait le bord. Le portrait est étroit.
+        const mid = (heroX + place.x + kx + place.x) / 2;
+        camPos.set(mid + 0.2 * dir, 2.4, heroZ + place.z + 12.0);
+        target.set(mid, 1.7, kz - 0.2);
+        camera.position.copy(camPos);
+        camera.lookAt(target);
+      }
       poseCharacter(kid, {
         t: t + 0.4,
         walk: 0,

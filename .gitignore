@@ -48,3 +48,5 @@ venv/
 !livrables/marcel_v6/*.jpg
 !livrables/marcel_v7/
 !livrables/marcel_v7/*.jpg
+!livrables/marcel_v8/
+!livrables/marcel_v8/*.jpg
