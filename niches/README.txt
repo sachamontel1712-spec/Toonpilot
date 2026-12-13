@@ -152,18 +152,24 @@ rendez-vous telephonique, et chaque question porte son etat.
   meme si une ancienne saisie traine dans le fichier.
 - manquant : personne ne l'a. La valeur ne sort pas non plus.
 
-LES GROUPES, DANS L'ORDRE
-1. Identite du commerce : nom, activite, commune, phrase d'accroche, presentation.
+LES GROUPES, DANS L'ORDRE (39 questions, 36 posees au telephone)
+1. Identite : nom, activite, commune, accroche, presentation.
+   Nom, activite et accroche sont « public et sur » par defaut et ne s'impriment
+   pas : on ne pose pas une question dont on connait la reponse.
 2. Contact et acces : telephone, e-mail, adresse, code postal, adresse du site.
 3. Horaires : un champ par jour, « ferme » accepte.
 4. Prestations et prix : six au plus, prix facultatif.
 5. Formules : trois paliers, une seule mise en avant.
 6. Paiement : moyens acceptes.
-7. Comment ca se passe : trois etapes, dans les mots du commercant.
-8. Photos : celles du commerce, une description par photo.
-9. Avis : deux au plus, citation, prenom, date.
-10. Zone d'intervention : six communes au plus.
-11. Mentions legales : editeur, forme, SIRET, siege, responsable, hebergeur.
+7. Services en plus : reservations, commande a emporter, click and collect,
+   carte de fidelite, prise de rendez-vous. Un champ par service, une phrase.
+   Ces notes ne sortent JAMAIS sur le site : elles servent a savoir ce qui
+   manque, pas a construire quelque chose.
+8. Comment ca se passe : trois etapes, dans les mots du commercant.
+9. Photos : celles du commerce, une description par photo.
+10. Avis : deux au plus, citation, prenom, date.
+11. Zone d'intervention : six communes au plus.
+12. Mentions legales : editeur, forme, SIRET, siege, responsable, hebergeur.
 
 CE QUE LA PAGE MONTRE QUAND UNE REPONSE MANQUE
 - Le telephone absent s'ecrit « a completer » dans le contact, jamais un faux
@@ -180,12 +186,15 @@ OU VIVENT LES FICHIERS
 - fiches/modele.json : la fiche vide, avec les trois etats et un mode d'emploi.
 - fiches/exemple-*.json : les trois exemples, etats compris.
 - rendez-vous/questions.html : la feuille d'une page, imprimable, deux colonnes
-  en impression (mesuree a 1 006 px de haut, sous la page A4 de 1 123 px).
+  en impression. Mesuree a 1 084 px de haut, sous la page A4 de 1 123 px.
+  Elle porte 36 des 39 questions, une zone de notes libres, les types de photos
+  utiles par metier (« s'il en a ») et un exemple de reformulation des trois
+  etapes a lire au commercant.
 - SOURCES_PUBLIQUES.txt : ce qu'on a le droit d'utiliser avant l'appel.
 
 COMMANDES
     bun run niches/generateur/fiche.ts       ecrit fiches/ et la feuille, puis
-                                             lance 19 controles de fiche.
+                                             lance 24 controles de fiche.
 Le formulaire du generateur (index.html) ne contient plus de champs ecrits a la
 main : il est construit a partir de fiche.js (formulaire.js), avec le selecteur
 d'Etat a cote de chaque question. Ecrire une reponse la passe a « Public et sur ».

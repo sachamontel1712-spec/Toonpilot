@@ -43,20 +43,24 @@
       questions: [
         {
           id: "nom",
-          question: "Quel est le nom exact du commerce ?",
-          aide: "Comme sur la vitrine ou la carte de visite.",
+          question: "Nom exact du commerce",
+          aide: "Déjà connu : on ne le demande pas au téléphone. À vérifier en ligne.",
           genre: "texte",
           max: 80,
           champ: "nom",
+          defaut: "public_sur",
+          feuille: false,
           pour: "titre de page, en-tête, pied de page, données de commerce",
         },
         {
           id: "metier",
-          question: "Quelle est l'activité principale ?",
-          aide: "Un seul métier. Le reste ira dans la présentation.",
+          question: "Activité principale",
+          aide: "Déjà connue (boulangerie, restaurant, artisan…). On ne la demande pas.",
           genre: "choix",
           options: METIERS,
           champ: "metier",
+          defaut: "public_sur",
+          feuille: false,
           pour: "titre, premier titre, mise en page",
         },
         {
@@ -71,10 +75,12 @@
         {
           id: "accroche",
           question: "En une phrase, que fait le commerce ?",
-          aide: "Le commerçant la dit mieux que nous. Ne pas la fabriquer.",
+          aide: "Déjà connue : on ne pose pas la question dont on a la réponse.",
           genre: "texte",
           max: 160,
           champ: "accroche",
+          defaut: "public_sur",
+          feuille: false,
           pour: "phrase sous le premier titre",
         },
         {
@@ -219,6 +225,60 @@
       ],
     },
     {
+      id: "services_en_plus",
+      titre: "Services en plus",
+      quand: "Pendant le rendez-vous, en une phrase chacun",
+      aide: "On note seulement ce que le commerce a déjà, ou pas. Rien ne se construit ici, et rien ne part sur le site.",
+      horsSite: true,
+      questions: [
+        {
+          id: "svc_reservation",
+          question: "Prend-il des réservations ?",
+          aide: "Oui, non, ou seulement le soir. Une phrase suffit.",
+          genre: "texte",
+          max: 80,
+          horsSite: true,
+          pour: "note interne : petit outil de réservations à étudier plus tard",
+        },
+        {
+          id: "svc_emporter",
+          question: "Fait-il de la commande à emporter ?",
+          aide: "À emporter, ou sur place seulement.",
+          genre: "texte",
+          max: 80,
+          horsSite: true,
+          pour: "note interne, pas sur le site",
+        },
+        {
+          id: "svc_click",
+          question: "Propose-t-il le click and collect ?",
+          aide: "Commander en ligne et venir chercher.",
+          genre: "texte",
+          max: 80,
+          horsSite: true,
+          pour: "note interne, pas sur le site",
+        },
+        {
+          id: "svc_fidelite",
+          question: "A-t-il une carte de fidélité ?",
+          aide: "Papier, application, ou aucune.",
+          genre: "texte",
+          max: 80,
+          horsSite: true,
+          pour: "note interne, pas sur le site",
+        },
+        {
+          id: "svc_rdv",
+          question: "Prend-il les rendez-vous lui-même ?",
+          aide: "Par téléphone, par agenda en ligne, ou sans rendez-vous.",
+          genre: "texte",
+          max: 80,
+          horsSite: true,
+          pour: "note interne, pas sur le site",
+        },
+      ],
+    },
+    {
       id: "etapes",
       titre: "Comment ça se passe",
       quand: "À demander pendant le rendez-vous",
@@ -245,6 +305,12 @@
             { id: "alt", question: "Ce qu'on voit", max: 118 },
           ],
           champ: "photos",
+          exemples: [
+            ["Restaurant", "plats, salle, terrasse"],
+            ["Boulangerie", "vitrine, pains, pâtisseries"],
+            ["Artisan", "chantiers ou réalisations, atelier"],
+            ["Coiffeur", "salon, réalisations"],
+          ],
           pour: "section photos",
         },
       ],
@@ -329,11 +395,16 @@
   function vide() {
     var f = { version: 1, etats: ETATS, groupes: [] };
     GROUPES.forEach(function (g) {
-      f.groupes.push({
+              f.groupes.push({
         id: g.id,
         titre: g.titre,
         questions: g.questions.map(function (q) {
-          return { id: q.id, question: q.question, etat: "a_demander", valeur: q.genre === "liste" || q.genre === "photos" || q.genre === "liste-simple" ? [] : "" };
+          return {
+            id: q.id,
+            question: q.question,
+            etat: q.defaut || "a_demander",
+            valeur: q.genre === "liste" || q.genre === "photos" || q.genre === "liste-simple" ? [] : "",
+          };
         }),
       });
     });

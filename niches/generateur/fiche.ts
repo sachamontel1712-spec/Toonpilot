@@ -24,7 +24,23 @@ const fabrique = new Function(
 )() as {
   fiche: {
     ETATS: Record<string, string>;
-    GROUPES: { id: string; titre: string; quand: string; aide: string; questions: { id: string; question: string; genre: string; champ?: string }[] }[];
+    GROUPES: {
+      id: string;
+      titre: string;
+      quand: string;
+      aide: string;
+      horsSite?: boolean;
+      questions: {
+        id: string;
+        question: string;
+        genre: string;
+        champ?: string;
+        feuille?: boolean;
+        horsSite?: boolean;
+        defaut?: string;
+        exemples?: [string, string][];
+      }[];
+    }[];
     vide: () => Fiche;
     versFiche: (p: unknown) => Fiche;
     depuisFiche: (f: Fiche) => Record<string, unknown>;
@@ -112,7 +128,7 @@ const feuille = [
   "    .aide{color:var(--muted);font-size:10.5px;margin-top:2px}",
   "    .pied{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}",
   "    .corps{columns:1}",
-  "    @media print{body{font-size:9.5px;line-height:1.25}.page{width:auto;padding:0}h2{margin-top:5px;font-size:9.5px}.quand{font-size:8px;margin-bottom:2px}.q{margin-bottom:2px}.ligne{height:11px}.ligne.double{height:20px}.corps{column-count:2;column-gap:7mm}.pied{font-size:8px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}",
+  "    @media print{body{font-size:9.5px;line-height:1.25}.page{width:auto;padding:0}h2{margin-top:5px;font-size:9.5px}.quand{font-size:8px;margin-bottom:2px}.q{margin-bottom:1px}.ligne{height:9px}.ligne.double{height:16px}.corps{column-count:2;column-gap:7mm}.pied{font-size:8px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}",
   "  </style>",
   "</head>",
   "<body>",
@@ -123,8 +139,14 @@ const feuille = [
   '    <div class="entete"><span>Téléphone</span><span>Offre : site neuf / refonte</span><span>Prix annoncé</span></div>',
 ].join("\n");
 
+/* Ce qui s'imprime : on ne pose pas une question dont on connaît la réponse.
+   Les trois questions déjà connues (nom, activité, accroche) restent dans la
+   fiche, avec l'état « public et sûr » par défaut. */
+const imprimables = fabrique.fiche.GROUPES.flatMap((g) => g.questions.filter((q) => q.feuille !== false));
+const totalQuestions = fabrique.fiche.GROUPES.flatMap((g) => g.questions).length;
 const feuilleGroupes = fabrique.fiche.GROUPES.map((g) => {
-  const lignes = g.questions.map((q) => {
+  const questions = g.questions.filter((q) => q.feuille !== false);
+  const lignes = questions.map((q) => {
     const long = q.genre === "long" || q.genre === "liste" || q.genre === "photos" || q.genre === "liste-simple";
     return [
       '    <div class="q">',
@@ -136,6 +158,18 @@ const feuilleGroupes = fabrique.fiche.GROUPES.map((g) => {
       "    </div>",
     ].join("\n");
   });
+
+  let extra = "";
+  if (g.id === "photos") {
+    extra =
+      '\n    <p class="aide">Photos utiles, s\'il en a : ' +
+      (g.questions[0].exemples || []).map((e) => e[0] + " — " + e[1]).join(" ; ") +
+      '. Prendre seulement celles qu\'il a.</p>';
+  }
+  if (g.id === "etapes") {
+    extra =
+      '\n    <p class="aide">Exemple de reformulation à lui proposer : « Vous appelez, je vous dis si c\'est possible, on fixe un passage, et le règlement se fait sur place. C\'est bien ça ? »</p>';
+  }
   return (
     "    <h2>" +
     g.titre +
@@ -145,11 +179,17 @@ const feuilleGroupes = fabrique.fiche.GROUPES.map((g) => {
     " — " +
     g.aide +
     "</p>\n" +
-    lignes.join("\n")
+    lignes.join("\n") +
+    extra
   );
 });
 
 const feuilleFin = [
+  "",
+  '    <h2>Notes libres pendant l\'appel</h2>',
+  '    <div class="ligne"></div>',
+  '    <div class="ligne"></div>',
+  '    <div class="ligne"></div>',
   "",
   '    <h2>Après l\'appel</h2>',
   '    <div class="q"><label>Photos reçues (nombre, description)</label><div class="ligne double"></div></div>',
@@ -227,6 +267,7 @@ fabrique.fiche.GROUPES.forEach((g) =>
   g.questions.forEach((q) => {
     if (ids.has(q.id)) doublon = q.id;
     ids.add(q.id);
+    if (q.horsSite) return;
     if (!q.champ || !champsConnus.has(q.champ)) sansChamp = q.id;
   })
 );
@@ -241,9 +282,37 @@ const ordreOk = fabrique.fiche.GROUPES.every((g, i, arr) => {
   return ici > htmlFeuille.indexOf(arr[i - 1].titre);
 });
 verifier("feuille dans l'ordre", ordreOk, fabrique.fiche.GROUPES.map((g) => g.titre).join(" → "));
-const questionsManquantes = fabrique.fiche.GROUPES.flatMap((g) => g.questions).filter((q) => !htmlFeuille.includes(q.question));
-verifier("toutes les questions sur la feuille", questionsManquantes.length === 0, questionsManquantes.length ? questionsManquantes.length + " absentes" : ids.size + " questions imprimées");
+const questionsManquantes = imprimables.filter((q) => !htmlFeuille.includes(q.question));
+verifier(
+  "toutes les questions à poser sont sur la feuille",
+  questionsManquantes.length === 0,
+  questionsManquantes.length ? questionsManquantes.length + " absentes" : imprimables.length + " questions imprimées sur " + totalQuestions
+);
+const connues = ["Nom exact du commerce", "Activité principale", "En une phrase, que fait le commerce ?"];
+const restees = connues.filter((t) => htmlFeuille.includes(t));
+verifier("pas de question déjà connue", restees.length === 0, restees.length ? "encore imprimées : " + restees.join(", ") : "nom, activité et accroche ne s'impriment plus");
+verifier("notes libres", /Notes libres pendant l'appel/.test(htmlFeuille), "une zone pour écrire pendant l'appel");
+verifier("photos guidées par métier", /Restaurant — plats, salle, terrasse/.test(htmlFeuille) && /s'il en a/.test(htmlFeuille), "types de photos, et « s'il en a »");
+verifier("reformulation proposée", /reformulation/.test(htmlFeuille), "un exemple à lire au commerçant sous les trois étapes");
 verifier("feuille imprimable", /@media print/.test(htmlFeuille) && /@page/.test(htmlFeuille), "règle d'impression et marge de page");
+
+/* Les services en plus ne construisent rien : ils ne sortent jamais dans la page. */
+const avecServices = fabrique.fiche.versFiche({});
+avecServices.groupes.forEach((g) =>
+  g.questions.forEach((q) => {
+    if (q.id.indexOf("svc_") === 0) {
+      q.valeur = "Note interne confidentielle du commerce";
+      q.etat = "public_sur";
+    }
+  })
+);
+const hServices = fabrique.site.construireSite(fabrique.fiche.depuisFiche(avecServices), { inlineCss: false });
+verifier(
+  "services en plus hors du site",
+  !(hServices.html + hServices.legalHtml).includes("Note interne confidentielle"),
+  "réservations, emporter, click and collect, fidélité, rendez-vous : notes seulement"
+);
+console.log(`  ${totalQuestions} questions dans la fiche, ${imprimables.length} sur la feuille.`);
 
 console.log(`\n${controles} contrôles de fiche, ${echecs} en échec.`);
 if (echecs) {

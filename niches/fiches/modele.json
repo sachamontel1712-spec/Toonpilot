@@ -18,14 +18,14 @@
       "questions": [
         {
           "id": "nom",
-          "question": "Quel est le nom exact du commerce ?",
-          "etat": "a_demander",
+          "question": "Nom exact du commerce",
+          "etat": "public_sur",
           "valeur": ""
         },
         {
           "id": "metier",
-          "question": "Quelle est l'activité principale ?",
-          "etat": "a_demander",
+          "question": "Activité principale",
+          "etat": "public_sur",
           "valeur": ""
         },
         {
@@ -37,7 +37,7 @@
         {
           "id": "accroche",
           "question": "En une phrase, que fait le commerce ?",
-          "etat": "a_demander",
+          "etat": "public_sur",
           "valeur": ""
         },
         {
@@ -163,6 +163,42 @@
         {
           "id": "paiements",
           "question": "Quels moyens de paiement sont acceptés ?",
+          "etat": "a_demander",
+          "valeur": ""
+        }
+      ]
+    },
+    {
+      "id": "services_en_plus",
+      "titre": "Services en plus",
+      "questions": [
+        {
+          "id": "svc_reservation",
+          "question": "Prend-il des réservations ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "svc_emporter",
+          "question": "Fait-il de la commande à emporter ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "svc_click",
+          "question": "Propose-t-il le click and collect ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "svc_fidelite",
+          "question": "A-t-il une carte de fidélité ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "svc_rdv",
+          "question": "Prend-il les rendez-vous lui-même ?",
           "etat": "a_demander",
           "valeur": ""
         }
