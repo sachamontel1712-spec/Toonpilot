@@ -4,6 +4,8 @@ import { renderAndUpload, isRendering } from "./pipeline.js";
 import dashboard from "./views/dashboard.js";
 import create from "./views/create.js";
 import clients from "./views/clients.js";
+import sites from "./views/sites.js";
+import videos from "./views/videos.js";
 import library from "./views/library.js";
 import analytics from "./views/analytics.js";
 import autopilot from "./views/autopilot.js";
@@ -11,7 +13,7 @@ import voices from "./views/voices.js";
 import styles from "./views/styles.js";
 import settings from "./views/settings.js";
 
-const ROUTES = { dashboard, create, clients, library, analytics, autopilot, voices, styles, settings };
+const ROUTES = { dashboard, clients, sites, videos, create, library, analytics, autopilot, voices, styles, settings };
 
 const ICONS = {
   home: '<path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/>',
@@ -22,22 +24,28 @@ const ICONS = {
   bolt: '<path d="M13 2 4.5 13.5H10l-1 8.5L17.5 10H12z"/>',
   mic: '<path d="M12 3.5a2.8 2.8 0 0 1 2.8 2.8v5.4a2.8 2.8 0 0 1-5.6 0V6.3A2.8 2.8 0 0 1 12 3.5z"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
   spark: '<path d="M12 3.5 14 9l5.5 2L14 13l-2 5.5L10 13l-5.5-2L10 9z"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5S14.4 18.2 12 20.5c-2.4-2.3-3.6-5.1-3.6-8.5S9.6 5.8 12 3.5z"/>',
   gear: '<circle cx="12" cy="12" r="3.2"/><path d="M19.5 12a7.5 7.5 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7.6 7.6 0 0 0-2-1.2L14.7 3h-4l-.4 2.7a7.6 7.6 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7.5 7.5 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7.6 7.6 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7.6 7.6 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/>',
 };
 
+/* L'ordre suit le travail : d'abord les commerces et leurs sites, ensuite les
+   vidéos, rangées derrière une seule entrée. Réglages reste en bas de la barre. */
 const NAV = [
-  { id: "dashboard", label: "Tableau de bord", icon: "home" },
-  { id: "create", label: "Créer une vidéo", icon: "plus" },
+  { id: "dashboard", label: "Accueil", icon: "home" },
   { id: "clients", label: "Clients", icon: "users" },
-  { id: "library", label: "Bibliothèque", icon: "film", sep: true },
-  { id: "analytics", label: "Analyse de l'algo", icon: "chart" },
-  { id: "autopilot", label: "Autopilote", icon: "bolt", sep: true },
-  { id: "voices", label: "Voix", icon: "mic" },
-  { id: "styles", label: "Styles", icon: "spark" },
+  { id: "sites", label: "Sites", icon: "globe" },
+  { id: "videos", label: "Vidéos", icon: "film", sep: true },
 ];
 
+/* Les écrans vidéo restent joignables, mais par une seule entrée. */
+const ROUTES_VIDEO = ["create", "library", "analytics", "autopilot", "voices", "styles"];
+
+function themeActuel() {
+  return document.documentElement.dataset.theme === "sombre" ? "sombre" : "clair";
+}
+
 function setTheme(theme) {
-  const t = theme === "nuit" ? "nuit" : "noir";
+  const t = theme === "sombre" ? "sombre" : "clair";
   document.documentElement.dataset.theme = t;
   try {
     localStorage.setItem("autotoons.theme", t);
@@ -47,11 +55,14 @@ function setTheme(theme) {
 
 const ctx = {
   state: null,
+  /* Le résumé des commerces, lu une fois par rafraîchissement. */
+  fichiers: { liste: [], total: 0, prets: 0, aCompleter: 0, manquantes: 0 },
   api,
   go: (id) => (location.hash = "#/" + id),
   refresh,
   toast,
   renderQueueItem,
+  chargerFichiers,
 };
 
 function renderSidebar() {
@@ -60,12 +71,13 @@ function renderSidebar() {
   const route = currentRoute();
   const nav = NAV.map((it) => {
     const badge =
-      it.id === "library" && counts.queue
+      it.id === "videos" && counts.queue
         ? `<span class="nav-badge">${counts.queue}</span>`
-        : it.id === "autopilot" && s?.settings?.autopilot?.enabled
-          ? `<span class="nav-badge">on</span>`
+        : it.id === "clients" && ctx.fichiers?.aCompleter
+          ? `<span class="nav-badge">${ctx.fichiers.aCompleter}</span>`
           : "";
-    return `<button class="rail-item ${it.id === route ? "on" : ""}" data-route="${it.id}" aria-label="${it.label}">
+    const actif = it.id === route || (it.id === "videos" && ROUTES_VIDEO.includes(route));
+    return `<button class="rail-item ${actif ? "on" : ""}" data-route="${it.id}" aria-label="${it.label}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[it.icon]}</svg>
       <span class="rail-lb">${esc(it.label)}</span>${badge}
     </button>${it.sep ? '<div class="rail-sep"></div>' : ""}`;
@@ -92,7 +104,11 @@ function renderSidebar() {
 
   document.getElementById("sidebar").innerHTML = `
     <button class="rail-brand" data-route="dashboard" title="Montaj">
-      <span class="rail-logo">🎬</span><span class="rail-name-brand">Montaj</span>
+      <span class="rail-logo">🏪</span>
+      <span class="rail-marque">
+        <span class="rail-name-brand">Montaj</span>
+        <span class="rail-sous-titre">Les sites de tes commerces</span>
+      </span>
     </button>
     <div class="rail-nav">${nav}</div>
     <div class="rail-foot">
@@ -121,19 +137,19 @@ function renderSidebar() {
     </button>
     <div class="topbar-right">
       <div class="topbar-stats">
-        <span><b>${counts.published || 0}</b> publiées</span>
-        <span><b>${counts.total || 0}</b> vidéos</span>
-        <span><b>${ready}/5</b> réglé</span>
+        <span><b>${ctx.fichiers?.total ?? 0}</b> commerces</span>
+        <span><b>${ctx.fichiers?.prets ?? 0}</b> sites prêts</span>
+        <span><b>${ctx.fichiers?.aCompleter ?? 0}</b> fiches à compléter</span>
       </div>
       <div class="theme-switch">
-        <button class="theme-opt" data-theme-set="noir">Noir et blanc</button>
-        <button class="theme-opt" data-theme-set="nuit"><i></i> Bleu nuit</button>
+        <button class="theme-opt" data-theme-set="clair">Clair</button>
+        <button class="theme-opt" data-theme-set="sombre">Sombre</button>
       </div>
     </div>`;
   document.querySelectorAll("[data-theme-set]").forEach((b) => {
     b.onclick = () => setTheme(b.dataset.themeSet);
   });
-  setTheme(document.documentElement.dataset.theme);
+  setTheme(themeActuel());
   const acct = document.getElementById("acct");
   if (acct) acct.onclick = (e) => {
     e.stopPropagation();
@@ -242,8 +258,28 @@ function currentRoute() {
   return ROUTES[r] ? r : "dashboard";
 }
 
+/* Le résumé des commerces sert à la barre et au tableau de bord : une seule
+   lecture, mise à jour à chaque rafraîchissement. */
+async function chargerFichiers() {
+  try {
+    const { clients: liste } = await api("/api/clients");
+    const aCompleter = liste.filter((c) => c.manquent > 0).length;
+    ctx.fichiers = {
+      liste,
+      total: liste.length,
+      prets: liste.filter((c) => c.manquent === 0 && c.siteAt).length,
+      aCompleter,
+      manquantes: liste.reduce((n, c) => n + (c.manquent || 0), 0),
+    };
+  } catch {
+    ctx.fichiers = { liste: [], total: 0, prets: 0, aCompleter: 0, manquantes: 0 };
+  }
+  return ctx.fichiers;
+}
+
 async function refresh() {
   ctx.state = await api("/api/state");
+  await chargerFichiers();
   renderSidebar();
 }
 

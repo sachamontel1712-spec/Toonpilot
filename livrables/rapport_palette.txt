@@ -1,0 +1,111 @@
+[AGENT: HISTOIRES] PALETTE DEUX MODES, TABLEAU DE BORD, BARRE RÉORGANISÉE
+Date : 13 décembre 2026 — demande de Sacha à 15h27 et 15h30
+
+1. LA PALETTE
+=============
+Cinq couleurs, deux modes. Rien d'autre n'entre dans la page.
+
+Jeton       Valeur     Rôle
+--c1        #F5F1E8    crème : fond du mode clair, texte du mode sombre
+--c2        #C8A96A    doré : remplissages, barres, traits, accent
+--c3        #3A3A3A    gris : texte secondaire du clair
+--c4        #1E1E1E    noir doux : texte du clair, carte du sombre
+--c5        #121212    noir : fond du sombre
+--acc-deep  #856427    doré foncé : texte et traits fins sur fond clair
+--panel-lift #FFFDF8   carte du mode clair, un cran plus claire que le fond
+
+Mode clair : fond #F5F1E8, cartes #FFFDF8, texte #1E1E1E, secondaire #3A3A3A,
+bordures = gris à 16 %, accent doré (remplissage) et doré foncé (texte).
+Mode sombre : fond #121212, cartes #1E1E1E, texte #F5F1E8, secondaire =
+crème à 68 % mêlée de gris (gris chaud), bordures = crème à 14 %, accent doré.
+Les transparences et les mélanges (color-mix) remplacent toutes les anciennes
+teintes : turquoise, bleu nuit, violet, vert, rouge, ambre ont disparu. Un essai
+le vérifie.
+
+CONTRASTES MESURÉS (seuil 4,5:1)
+================================
+Mode clair :
+- texte / fond 14,79:1 · texte / carte 16,40:1
+- secondaire / carte 11,19:1 · secondaire / fond 10,09:1
+- texte discret / carte 5,32:1
+- doré foncé / carte 5,37:1 · doré foncé / fond 4,84:1
+- texte sur bouton doré 7,41:1 (noir doux sur doré)
+- titre sur bandeau doré clair 13,81:1
+Mode sombre :
+- texte / fond 16,62:1 · texte / carte 14,79:1
+- secondaire / carte 8,24:1 · secondaire / fond 9,26:1
+- texte discret / carte 4,89:1
+- doré clair / carte 8,39:1 · doré pur / carte 7,41:1
+- texte sur bouton doré 8,33:1
+
+CE QUE J'AI ADAPTÉ POUR LE DORÉ
+==============================
+- Le doré pur #C8A96A ne donne que 2,21:1 sur une carte claire : il ne porte
+  jamais de texte en mode clair. Il remplit les boutons, les barres et les
+  traits, et c'est tout.
+- Pour le texte et les liens sur fond clair, j'ai pris #856427. Le #8A6A2A
+  proposé donnait 4,46:1 sur la crème, juste sous le seuil ; #856427 donne
+  4,84:1 sur la crème et 5,37:1 sur la carte.
+- Sur un bouton doré, le texte est #1E1E1E en clair et #121212 en sombre :
+  7,41:1 et 8,33:1.
+- En sombre, le doré pur reste lisible (7,41:1) et sert aussi au texte ; le
+  lien prend une version éclaircie (crème à 16 %) pour se détacher.
+- Les couleurs de rôle (vert, rouge, ambre, violet) sont devenues des
+  variantes du doré et du gris. Un badge « prêt » et un badge « en attente »
+  se distinguent par le remplissage et le texte, pas par une sixième couleur.
+
+2. LE MODE SE RETIENT
+=====================
+Le choix s'écrit dans localStorage sous autotoons.theme (« clair » ou
+« sombre ») et s'applique avant le premier dessin de la page. Les anciennes
+valeurs sont traduites : « nuit » devient « sombre », « noir » devient « clair ».
+Le mode clair est celui par défaut.
+
+3. LE TABLEAU DE BORD
+=====================
+L'accueil montre quatre chiffres en haut :
+- commerces suivis ;
+- sites prêts à montrer (aucune réponse ne manque et le site est écrit) ;
+- fiches à compléter ;
+- réponses manquantes, toutes fiches confondues.
+Puis quatre blocs, chacun cliquable en entier, avec un titre, le chiffre, une
+phrase courte et un lien souligné qui annonce la destination :
+- « Fiches à compléter » → Clients, filtré sur ce qui manque
+  (#/clients?filtre=manque) ;
+- « Sites prêts à montrer » → Sites (#/sites) ;
+- « Derniers commerces » → la fiche du commerce touché, et « Voir tous les
+  commerces » vers Clients ;
+- « Vidéos » → l'écran des vidéos (#/videos), en dernier.
+En bas, un bloc « Ce qui manque » liste les fiches à compléter. Zéro affiche
+zéro : chaque nombre vient de /api/clients, donc des fiches et des sites réels.
+Un seul bouton plein sur la page (« Nouvelle fiche ») ; les blocs portent un
+lien souligné, pas un bouton de plus.
+
+4. LA BARRE LATÉRALE
+====================
+Ordre : Accueil, Clients, Sites, Vidéos, puis Réglages en bas. Prospection
+n'existe pas encore : je ne l'ai pas inventée. L'entrée Vidéos ouvre un écran
+qui range les six outils vidéo déjà présents (Créer, Bibliothèque, Analyse de
+l'algo, Autopilote, Voix, Styles) ; aucun n'est perdu, et l'entrée reste
+surlignée quand on est dans l'un d'eux. Le badge de la file de rendu passe sur
+Vidéos, et le badge des fiches à compléter sur Clients.
+La marque dit « Montaj » avec le sous-titre « Les sites de tes commerces ». Le
+titre de l'onglet devient « Montaj — les sites de tes commerces ». Les
+statistiques du haut parlent commerces et sites : commerces, sites prêts,
+fiches à compléter.
+
+5. CE QUI N'A PAS CHANGÉ
+========================
+Les formes du commit 64c0345 restent : barre détachée de 14 px de marge et
+28 px de rayon, cartes arrondies 22 px, boutons pilule, titres à empattements,
+flous et saturations d'Atlas. Seules les couleurs ont bougé.
+
+VÉRIFICATIONS
+=============
+- Tests : 172 passent, 0 échec (166 avant, 6 ajoutés sur la palette).
+- Build serveur : 0. Build app : 0. App : 200.
+- 375 px : document 375, vue 375, débordement 0 sur l'accueil en clair et en
+  sombre, sur les sites, les vidéos et la liste filtrée des clients.
+- niches/ intact. data/clients/ vidé après l'essai. Aucune dépendance.
+- Captures regardées : captures/palette/ (accueil clair et sombre en 1280 et
+  375, sites, vidéos, clients filtrés).

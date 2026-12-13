@@ -1,15 +1,18 @@
 <!doctype html>
-<html lang="fr" data-theme="noir">
+<html lang="fr" data-theme="clair">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Montaj — ta chaîne s'anime et poste toute seule</title>
+  <title>Montaj — les sites de tes commerces</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>" />
   <link rel="stylesheet" href="/app.css" />
   <script>
     try {
       var t = localStorage.getItem("autotoons.theme");
-      if (t === "nuit" || t === "noir") document.documentElement.dataset.theme = t;
+      /* les anciennes valeurs (noir, nuit) gardent un sens : on les traduit */
+      if (t === "nuit") t = "sombre";
+      if (t === "noir") t = "clair";
+      if (t === "clair" || t === "sombre") document.documentElement.dataset.theme = t;
     } catch (e) {}
   </script>
 </head>

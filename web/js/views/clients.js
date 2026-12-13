@@ -463,19 +463,31 @@ async function fiche(root, ctx, id) {
 
 async function liste(root, ctx) {
   const { clients, lan } = await api("/api/clients");
-  const total = clients.length;
+  // Le tableau de bord arrive ici par « Fiches à compléter » : le filtre est
+  // dans l'adresse, donc il survit à un rechargement et au bouton retour.
+  const filtre = new URLSearchParams(location.hash.split("?")[1] || "").get("filtre") || "";
+  const aCompleter = filtre === "manque";
+  const vus = aCompleter ? clients.filter((c) => c.manquent > 0) : clients;
+  const total = vus.length;
   root.innerHTML = `
     <div class="page-head">
       <div>
         <h1 class="page-title">Clients</h1>
-        <div class="page-sub">${total} fiche${total > 1 ? "s" : ""} · le site est écrit dès la création, puis à chaque réponse</div>
+        <div class="page-sub">${
+          aCompleter
+            ? total + " fiche" + (total > 1 ? "s" : "") + " à compléter · les autres sont prêtes"
+            : total + " fiche" + (total > 1 ? "s" : "") + " · le site est écrit dès la création, puis à chaque réponse"
+        }</div>
       </div>
-      <div class="row"><button class="btn btn-primary" id="nouveau">＋ Nouveau commerce</button></div>
+      <div class="row">
+        ${aCompleter ? `<button class="btn" id="tout">Voir tous les commerces</button>` : ""}
+        <button class="btn btn-primary" id="nouveau">＋ Nouveau commerce</button>
+      </div>
     </div>
 
     ${
       total
-        ? `<div class="grid c3">${clients
+        ? `<div class="grid c3">${vus
             .map(
               (c) => `<div class="card">
             <div class="card-head"><div>
@@ -494,7 +506,10 @@ async function liste(root, ctx) {
           </div>`
             )
             .join("")}</div>`
-        : `<div class="empty"><div class="big">🏪</div>Aucune fiche pour l'instant.<br>
+        : aCompleter
+          ? `<div class="empty"><div class="big">✅</div>Aucune fiche à compléter : tout est répondu.<br>
+            <button class="btn" style="margin-top:12px" id="tout">Voir tous les commerces</button></div>`
+          : `<div class="empty"><div class="big">🏪</div>Aucune fiche pour l'instant.<br>
             <button class="btn btn-primary" style="margin-top:12px" id="nouveau2">Créer la première</button></div>`
     }
 
@@ -559,6 +574,7 @@ async function liste(root, ctx) {
   };
   root.querySelector("#nouveau")?.addEventListener("click", nouveau);
   root.querySelector("#nouveau2")?.addEventListener("click", nouveau);
+  root.querySelectorAll("#tout").forEach((b) => (b.onclick = () => (location.hash = "#/clients")));
   root.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => (location.hash = "#/clients?fiche=" + b.dataset.open)));
 }
 
