@@ -158,6 +158,11 @@ const essais: [string, boolean, string][] = [
   ],
   ["photos au menu quand il y en a", /href="#photos"/.test(avecPhotos), "le lien mène à la section"],
   [
+    "démos : trois cadres chargés tout de suite",
+    (avecPhotos.match(/<img src="data:image\/svg\+xml/g) || []).length === 3 && !/loading="lazy"/.test(avecPhotos),
+    "aucun cadre vide : les motifs ne sont pas différés, les vraies photos si",
+  ],
+  [
     "pas d'annonce quand les photos existent",
     !/Vos photos arriveront ici/.test(avecPhotos),
     "la démonstration garde ses motifs, sans texte d'attente",

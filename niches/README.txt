@@ -281,7 +281,8 @@ CE QUE LA PAGE CONTIENT MAINTENANT (2026-12-13)
 Ordre des sections, du haut vers le bas :
 1. premier ecran : nom, metier, ville, horaires du jour, prix, un bouton principal ;
 2. prestations (cartes pour la bouche, liste de prix pour l'artisan et le rendez-vous) ;
-3. formules : trois paliers au plus, une seule mise en avant (seconde couleur) ;
+3. formules : trois paliers au plus, une seule mise en avant (teinte claire et
+   trait de la seconde couleur, etiquette « Mise en avant », pas d'aplat plein) ;
 4. comment ca se passe : trois etapes numerotees, mots propres au metier ;
 5. bande d'appel : teinte tres claire, trait de marque, une phrase, un bouton ;
 6. photos du commerce ; sans photo, la section et son lien de menu disparaissent ;
@@ -414,7 +415,9 @@ REGENERER LES EXEMPLES (apres une modification du moteur)
     bun run niches/generateur/exemples.ts
 Le script ecrit donnees-demo.js, les trois dossiers de exemples/ (index.html,
 style.css, mentions-legales.html), puis lance les 20 controles sur chaque site et
-affiche la palette de chacun. Il verifie aussi cinq points de forme (pas de
+affiche la palette de chacun. Les motifs de demonstration se chargent tout de
+suite : aucune capture ne montre de cadre vide. Il verifie aussi six points de
+forme (pas de
 « Pret. » affiche, zone de message vide, site livre sans photo (section et lien
 retires), lien Photos quand une photo existe, pas d'annonce quand les photos
 existent). Code de sortie 1 si une regle

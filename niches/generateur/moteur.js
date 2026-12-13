@@ -594,10 +594,10 @@
       ".formule .nom{font-size:15.5px;font-weight:750}",
       ".formule .tarif{font-size:1.35rem;font-weight:800;color:var(--texte)}",
       ".formule .detail{font-size:14.5px;color:var(--doux)}",
-      ".formule.elue{background:var(--secondaire);border-color:var(--secondaire);color:var(--sur-secondaire)}",
-      ".formule.elue .tarif{color:var(--sur-secondaire)}",
-      ".formule.elue .detail{color:color-mix(in srgb,var(--sur-secondaire) 84%,var(--secondaire))}",
-      ".drapeau{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:color-mix(in srgb,var(--sur-secondaire) 80%,var(--secondaire))}",
+      ".formule.elue{background:var(--voile);border-color:var(--trait);border-top:4px solid var(--secondaire);color:var(--texte)}",
+      ".formule.elue .tarif{color:var(--texte)}",
+      ".formule.elue .detail{color:var(--doux)}",
+      ".drapeau{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:color-mix(in srgb,var(--secondaire) 55%,var(--texte))}",
       ".etapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:16px;margin-top:22px}",
       ".etape{display:flex;gap:12px;align-items:flex-start}",
       ".etape p{font-size:14.5px;color:var(--doux)}",
@@ -849,7 +849,10 @@
           '" alt="' +
           esc(p.alt) +
           '" width="800" height="600"' +
-          (i > 0 ? ' loading="lazy"' : "") +
+          /* Un motif de démonstration est un data URI : il se charge tout de
+             suite, sinon une capture montre des cadres vides. Une vraie photo,
+             elle, reste en chargement différé. */
+          (i > 0 && p.src.indexOf("data:") !== 0 ? ' loading="lazy"' : "") +
           ' decoding="async">'
         );
       })
