@@ -168,7 +168,33 @@ function litBloc(lignes: string[]): ImportedScene | null {
 
 /** Texte structuré : blocs « SCÈNE n » ou paragraphes séparés par une ligne vide. */
 function parseTexte(texte: string): ImportedScript {
-  const lignes = texte.replace(/\r/g, "").split("\n");
+  // Un script numéroté (« 1. … street/nuit poser ») se lit comme des blocs :
+  // c'est le format des scripts déjà acceptés (livrables/test_ab/A1.txt).
+  // Sans cette lecture, le fichier entier passait pour un titre et zero scène
+  // en sortait, donc aucune distribution et aucun décor déclaré.
+  const NUM = /^\s*(\d{1,2})\s*[.)]\s+(.+)$/;
+  const source: string[] = [];
+  for (const brute of texte.replace(/\r/g, "").split("\n")) {
+    const m = brute.match(NUM);
+    if (!m) {
+      source.push(brute);
+      continue;
+    }
+    let corps = m[2].replace(/\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
+    let lieu = "", heure = "", action = "";
+    // Fin de ligne : « street/nuit poser », parfois suivie d'un symbole (⚠).
+    const queue = corps.match(/([a-zà-ÿ-]+)\/([a-zà-ÿ-]+)\s+([a-zà-ÿ-]+)(?=[^a-zà-ÿ]*$)/i);
+    if (queue) {
+      lieu = queue[1];
+      heure = queue[2];
+      action = queue[3];
+      corps = corps.slice(0, queue.index).trim();
+    }
+    source.push(`SCENE ${m[1]}`, `narration: ${corps}`);
+    if (lieu) source.push(`lieu: ${lieu}`, `heure: ${heure}`, `action: ${action}`);
+    source.push("");
+  }
+  const lignes = source;
   const champs: Record<string, string> = {};
   const blocs: string[][] = [];
   let courant: string[] = [];

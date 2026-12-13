@@ -281,3 +281,68 @@ export function distributionPrompt(dist: Distribution): string {
     `- Élément central (revenant ou objet de l'histoire) : ${dist.central.nom}${dist.central.trait ? `, ${dist.central.trait}` : ""}`,
   ].join("\n");
 }
+
+/**
+ * La distribution lue dans un script DÉJÀ ÉCRIT (import). On ne devine pas un
+ * nom hors du texte : on compte les prénoms cités, on prend leur trait dans la
+ * phrase (costume gris, veste en cuir, foulard rouge), et le revenant est celui
+ * que le texte appelle « revenant » ou « mort ».
+ *
+ * Aucun nom ne vient d'une autre vidéo : deux imports qui se suivent restent
+ * deux distributions séparées.
+ */
+export function distributionDuTexte(scenes: Array<{ narration?: string; text?: string; qui?: string }> | null | undefined): Distribution | null {
+  const list = Array.isArray(scenes) ? scenes : [];
+  const texte = list.map((s) => `${s?.narration || ""} ${s?.text || ""}`).join("\n");
+  if (!texte.trim()) return null;
+
+  // 1. les prénoms cités, comptés.
+  const compte = new Map<string, { nom: string; n: number }>();
+  for (const phrase of texte.split(/[.!?\n]+/)) {
+    for (const nom of prenomsCites(phrase)) {
+      const cle = simple(nom);
+      const hit = compte.get(cle);
+      if (hit) hit.n += 1;
+      else compte.set(cle, { nom, n: 1 });
+    }
+  }
+  const classes = [...compte.values()].sort((a, b) => b.n - a.n);
+  if (classes.length < 2) return null;
+
+  // 2. le trait : les mots justes après le prénom, sinon autour.
+  const TRAITS = /(revenant|mort|costume|veste|cuir|foulard|echarpe|pull|robe|manteau|tablier|casquette|bleu|gris|rouge|noir|jaune|vert|chemise)/;
+  const traitDe = (nom: string): string => {
+    let trait = "";
+    for (const phrase of texte.split(/[.!?\n]+/)) {
+      if (!prenomsCites(phrase).some((p) => simple(p) === simple(nom))) continue;
+      const mots = phrase.split(/[\s,;:!?]+/).filter(Boolean);
+      const at = mots.findIndex((m) => simple(m) === simple(nom));
+      if (at < 0) continue;
+      const autour = mots.slice(at + 1, at + 7).map((m) => simple(m));
+      const cue = autour.filter((m) => TRAITS.test(m));
+      if (cue.length > (trait ? trait.split(" ").length : 0)) trait = cue.slice(0, 4).join(" ");
+    }
+    return trait;
+  };
+  // 3. le revenant : le prénom que le texte appelle ainsi.
+  const revenant = classes.find(({ nom }) => {
+    const re = new RegExp(`${simple(nom)}[^.!?\n]{0,40}(revenant|mort|defunt|fantome)|(revenant|mort|defunt|fantome)[^.!?\n]{0,25}${simple(nom)}`);
+    return re.test(simple(texte));
+  });
+  const vivants = classes.filter((c) => c !== revenant);
+  const heros = vivants[0] || classes[0];
+  const secondaire = vivants[1] || classes.find((c) => c !== heros) || classes[1];
+  const central = revenant || classes.find((c) => c !== heros && c !== secondaire);
+  if (!heros || !secondaire || !central) return null;
+  if (new Set([heros.nom, secondaire.nom, central.nom].map(simple)).size < 3) return null;
+
+  const perso = (c: typeof heros, role: Role, extra = ""): Personnage => {
+    const trait = [extra, traitDe(c.nom)].filter(Boolean).join(", ");
+    return { nom: c.nom, trait: trait.slice(0, 80), role };
+  };
+  return {
+    heros: perso(heros, "heros"),
+    secondaire: perso(secondaire, "secondaire"),
+    central: perso(central, "central", revenant ? "revenant" : ""),
+  };
+}

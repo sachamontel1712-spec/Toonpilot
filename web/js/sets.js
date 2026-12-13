@@ -1051,6 +1051,24 @@ const SET_OBJECT = {
 };
 
 /** L'objet à montrer quand la scène ne nomme rien : celui du lieu. */
+/**
+ * Le décor d'une scène d'après le lieu DÉCLARÉ par le plan.
+ *
+ * Règle : un lieu déclaré et connu du moteur donne exactement ce décor, sans
+ * plafond ni remplacement par un voisin. Un lieu inconnu prend un décor de la
+ * même famille (rue pour l'extérieur, couloir pour l'intérieur) et le rapport
+ * reçoit un avertissement. Jamais un décor tiré au hasard.
+ */
+export function decorPourScene(scene) {
+  const declare = String(scene?.lieu || "").trim().toLowerCase();
+  if (!declare) return { id: "", declare: "", repli: false, avertissement: "" };
+  const id = resolveLieu(declare);
+  if (id) return { id, declare, repli: false, avertissement: "" };
+  const dehors = /rue|place|parc|jardin|cour|toit|terrasse|quai|foret|bois|pont|trottoir|ville|marche|port|plage|champ|hangar|entrepot|parking|quai/.test(declare);
+  const famille = dehors ? "street" : "hallway";
+  return { id: famille, declare, repli: true, avertissement: `Décor « ${declare} » inconnu du moteur : repli ${famille}.` };
+}
+
 export function objectForSet(id) {
   return SET_OBJECT[String(id || "")] || "";
 }

@@ -25,6 +25,7 @@ import { sceneForVideo } from "./scenePayload";
 import { checkImportedScript, parseImportedScript } from "./importScript";
 import { enqueue, nextDelay, queueState, startQueue } from "./queue";
 import { AGENTS } from "./agents";
+import { distributionDuTexte, lireDistribution } from "./distribution";
 import { VOICES, elevenUsage, getVoice, synthesize } from "./tts";
 import { topicGroupsFor, topicsFor } from "./topicsEn";
 import { importCsv, insights, syncYouTube } from "./insights";
@@ -494,8 +495,12 @@ async function api(req: Request, url: URL): Promise<Response> {
     if (!checks.ok) {
       return json({ error: "Script refusé : les contrôles ne passent pas.", problems: checks.problems, checks: reponseChecks }, 400);
     }
+    // La distribution vient du script IMPORTÉ, jamais d'une autre vidéo :
+    // on la lit dans ses propres phrases (noms cités + traits écrits).
+    const distribution = lireDistribution(body.distribution) || distributionDuTexte(script.scenes);
     const video = buildVideo({
       ...script,
+      distribution: distribution || undefined,
       title: body.title || script.title || "Script importé",
       styleId: body.styleId || body.style || script.styleId || "roblox",
       voiceId: body.voiceId || script.voiceId,

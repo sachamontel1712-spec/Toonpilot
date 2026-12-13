@@ -9,7 +9,7 @@
  */
 
 import * as THREE from "../vendor/three.module.js";
-import { sceneSet, sceneAction, sceneGuest, sceneProp, isIndoorSet, objectForSet, altSetsFor, namedSet } from "./sets.js";
+import { sceneSet, sceneAction, sceneGuest, sceneProp, isIndoorSet, objectForSet, altSetsFor, namedSet, decorPourScene } from "./sets.js";
 import { aspectDe, castDeScene, estRevenant, figurantsDe } from "./casting.js";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -4713,6 +4713,14 @@ export function createStage3D(W, H, style, video, timeline) {
     const capFor = (id) => (id === "street" ? 5 : 3);
     const used = new Map();
     return list.map((s, i) => {
+      // Le lieu DÉCLARÉ fait foi : exactement ce décor, sans plafond ni
+      // remplacement par un voisin (« bar au lieu de la mairie »).
+      const declare = decorPourScene(s);
+      if (declare.avertissement) console.warn(declare.avertissement);
+      if (declare.id) {
+        used.set(declare.id, (used.get(declare.id) || 0) + 1);
+        return declare.id;
+      }
       let id = sceneSet(s, video, i);
       // Un lieu nommé par la phrase garde son décor : le plafond de deux scènes
       // ne remplace plus la mairie par un bureau ni la boulangerie par un parc.
