@@ -990,6 +990,21 @@ function applyAction(c, act, t, q = 0) {
     c.head.rotation.x = 0.02;
     c.legL.rotation.x = 0.14;
     c.legR.rotation.x = -0.12;
+  } else if (act === "tendre") {
+    // Tendre : le bras part le long du corps, puis se tend vers l'avant, à
+    // hauteur de poitrine, main ouverte. Sans cette pose, l'action « tendre »
+    // tombait sur la pose de repos : 4,5° d'écart, sous les 30° attendus.
+    // L'amplitude va de -0,15 rad (bras le long du corps) à -1,60 rad (bras
+    // tendu devant) : environ 83° d'écart, stable quel que soit l'instant.
+    const gt = Math.min(1, Math.max(0, q) * 1.9);
+    c.armR.rotation.x = lerp(-0.15, -1.6, gt);
+    c.armR.rotation.z = -0.12 * gt;
+    c.armL.rotation.x = -0.12;
+    c.armL.rotation.z = 0.1;
+    c.body.rotation.x = 0.03;
+    c.head.rotation.x = 0.04;
+    c.legL.rotation.x = 0.1;
+    c.legR.rotation.x = -0.08;
   } else if (act === "appeler") {
     // Appeler : main contre l'oreille, coude HAUT (le bras plié se lit de
     // loin), tête inclinée sur le côté qui tient le téléphone.
