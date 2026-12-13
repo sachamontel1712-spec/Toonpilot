@@ -1,0 +1,86 @@
+[AGENT: HISTOIRES] L'ÉCRAN DE FICHE SUIT LE MODÈLE
+Date : 13 décembre 2026 — modèle complété par niches/ (commit b140fb7)
+
+CE QUI S'AFFICHE MAINTENANT
+===========================
+L'écran lit le modèle à chaque appel et dessine le champ demandé :
+- `saisie` = `texte` → un champ d'une ligne ;
+- `saisie` = `email` → un champ e-mail ;
+- `saisie` = `tel` → un champ téléphone ;
+- `saisie` = `horaire` → un champ avec l'exemple « 9h–12h30, 14h–19h » ;
+- `saisie` = `choix` → une liste déroulante, avec les `options` du modèle ;
+- `saisie` = `case` → une case à cocher (oui / vide) ;
+- `saisie` = `liste` → une ligne par élément, avec les sous-champs **nommés**
+  du modèle (Prestations, Formules, Avis, Zone), bouton « Ajouter une ligne »
+  et bouton « Retirer cette ligne » ;
+- `saisie` = `liste-simple` → une zone, une ligne par élément ;
+- `saisie` = `photos` → le bloc photo (voir plus bas).
+Le genre `long` donne une zone de plusieurs lignes. Les titres de groupe
+affichent `quand` et `aide` quand le modèle les donne.
+
+LE COMPTE
+=========
+Le compte affiché vient de `_compte` du modèle, pas d'un calcul local :
+« 4 / 56 » sur une fiche neuve. La liste « ce qui manque avant la mise en ligne »
+affiche 47 entrées (56 − 4 réponses − 5 notes internes).
+
+LE BLOC DES CINQ NOTES
+======================
+Les cinq questions `svc_` ne sont plus dans « à compléter ». Elles sont rangées
+dans un bloc à part, en bas : « Notes pour toi, ne vont pas sur le site », avec
+la phrase « Cinq questions de service. Elles restent dans la fiche, elles
+n'entrent jamais dans la page. » Chaque note garde son champ pour écrire.
+
+L'IMPORT D'UNE PHOTO
+====================
+Dans le bloc « Photos » : un sélecteur de fichier (JPG, PNG ou WebP), un champ
+« Ce qu'on voit sur la photo », un champ « Métier concerné (facultatif) », puis
+« ＋ Ajouter la photo ». L'écran refuse une photo sans fichier ou sans
+description, et le serveur refuse aussi (une image de moins de 1 ko, un autre
+format, une description de moins de 3 lettres : rien n'entre). On répète
+l'opération pour une deuxième photo. Chaque photo entrée s'affiche en vignette,
+avec sa description, son métier et un bouton « Retirer ».
+Les fichiers vont dans data/clients/<fiche>/photos/ : hors du dépôt, jamais
+publiés, servis seulement par l'app locale sur /sites/<fiche>/photos/<fichier>.
+Aucune image n'est inventée : sans fichier et sans description, la page dit
+« Vos photos arriveront ici » (c'est le moteur de niches qui l'écrit), et pas
+une image générique.
+
+CE QUE J'AI VU À L'ÉCRAN
+========================
+Captures regardées : captures/clients/champs_1280.png, bas_2400.png,
+bas_4200.png (bloc Photos avec sa vignette), bas_6200.png (bloc des cinq notes),
+champs_375.png. Le site dans le cadre montre la photo et sa description dès
+qu'elle est complète, et « Vos photos arriveront ici » quand il n'y en a pas.
+
+LE MODÈLE NE DONNE PAS ENCORE TOUT
+==================================
+`niches/fiches/modele.json` porte bien `_genres`, `_compte` et `_photos`, mais
+les questions n'ont toujours que `id`, `question`, `etat`, `valeur` :
+- pas de `genre` par question ;
+- pas de `saisie` ;
+- pas de `champs` (les sous-champs nommés) ;
+- pas de `horsSite` ;
+- pas de `options`, `max`, `defaut`, `feuille`, ni `quand` / `aide` sur les
+  groupes.
+`fiche.ts` vérifie ces propriétés sur les groupes de `fiche.js`, mais `vide()`
+ne les recopie pas dans le fichier écrit. Résultat aujourd'hui : l'écran sait
+dessiner les sous-champs nommés, mais il ne les reçoit pas ; prestations,
+formules, avis et zone restent des zones de texte (« Une ligne par élément »).
+Deux points de contournement, à retirer dès que le modèle les portera :
+le drapeau `horsSite` est remplacé par la règle « identifiant qui commence par
+svc_ », et le compte des notes est celui de ces cinq identifiants.
+Ce qu'il faut : que `vide()` recopie dans chaque question `genre`, `saisie`,
+`champs`, `options`, `max`, `defaut`, `horsSite`, `feuille`, et dans chaque
+groupe `quand`, `aide`. Je n'ai pas touché à niches/.
+
+VÉRIFICATIONS
+=============
+- Tests : 160 passent, 0 échec (150 avant, 10 de plus), 1 087 vérifications.
+  Nouveaux essais : compte lu dans `_compte`, cinq notes reconnues, photos
+  (refus sans description, refus d'un fichier vide, refus d'un PDF, entrée dans
+  la page, rangement dans le dossier de la fiche, retrait, adresse douteuse).
+- Build serveur : code 0. Build app : code 0. App : 200.
+- 375 px mesuré avec le protocole de débogage : document 375, débordement 0.
+- niches/ intact (git status vide). data/clients/ vidé de la fiche d'essai.
+- Aucune publication, aucune donnée de client réelle, aucune image inventée.

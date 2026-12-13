@@ -5,9 +5,10 @@
  * « public et sûr » sortent dans la page, tout le reste est marqué « à compléter ».
  * Chaque réponse réécrit la page, pour que Sacha voie tout de suite l'effet.
  *
- * La liste des questions vient de niches/fiches/modele.json, lu à chaque appel :
- * si le modèle change, l'écran suit sans qu'on recopie quoi que ce soit.
- * Les fiches vivent dans data/clients/ : jamais commitées, jamais publiées.
+ * La description des questions vient de niches/fiches/modele.json, lu à chaque
+ * appel : genre, saisie, sous-champs, drapeau « hors site », compte officiel.
+ * Les fiches et les photos vivent dans data/clients/ : jamais commitées, jamais
+ * publiées.
  */
 import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -18,6 +19,7 @@ import { DATA_DIR } from "./db";
 const requireCjs = createRequire(import.meta.url);
 const ROOT = join(import.meta.dir, "..");
 const MODELE_FILE = join(ROOT, "niches", "fiches", "modele.json");
+
 /**
  * Le dossier des fiches. Les tests donnent MONTAJ_CLIENTS_DIR pour travailler
  * dans un dossier temporaire, sans jamais écrire dans les fiches réelles.
@@ -28,10 +30,37 @@ export function clientsDir(): string {
   return dir;
 }
 
-/* ---------------- le modèle et les outils de niches ---------------- */
+/* ---------------- les types ---------------- */
 
-export type FicheQuestion = { id: string; question: string; etat: string; valeur: unknown };
-export type FicheGroupe = { id: string; titre: string; questions: FicheQuestion[] };
+/** Un sous-champ de liste, tel que le modèle le décrit : nom lisible, clé rangée. */
+export type SousChamp = { cle: string; nom: string; genre?: string; max?: number };
+
+export type FicheQuestion = {
+  id: string;
+  question: string;
+  etat: string;
+  valeur: unknown;
+  /** `court`, `long`, `liste` (le modèle). Absent : l'écran devine. */
+  genre?: string;
+  /** `texte`, `email`, `tel`, `horaire`, `choix`, `case`, `liste`, `liste-simple`, `photos`. */
+  saisie?: string;
+  champs?: SousChamp[];
+  options?: [string, string][];
+  max?: number;
+  /** Vrai = note interne, jamais dans la page. */
+  horsSite?: boolean;
+  defaut?: string;
+  feuille?: boolean;
+};
+
+export type FicheGroupe = {
+  id: string;
+  titre: string;
+  quand?: string;
+  aide?: string;
+  questions: FicheQuestion[];
+};
+
 export type Fiche = { version: number; groupes: FicheGroupe[]; reglages?: Record<string, unknown> };
 
 export type ClientFiche = {
@@ -41,6 +70,17 @@ export type ClientFiche = {
   siteAt?: string;
   fiche: Fiche;
 };
+
+export type Modele = {
+  etats: Record<string, string>;
+  genres: string[];
+  /** Le compte officiel du modèle : c'est lui que l'écran affiche. */
+  compte: { questions: number; feuille: number };
+  photosRegle: string;
+  groupes: FicheGroupe[];
+};
+
+/* ---------------- le modèle et les outils de niches ---------------- */
 
 let outils: {
   fiche: {
@@ -62,21 +102,49 @@ function libs() {
 }
 
 /** Le modèle de questions, tel qu'il est écrit dans niches/fiches/modele.json. */
-export function modele(): { etats: Record<string, string>; groupes: FicheGroupe[] } {
+export function modele(): Modele {
   const brut = JSON.parse(readFileSync(MODELE_FILE, "utf8"));
-  return {
-    etats: brut.etats || brut._etats || {},
-    groupes: (brut.groupes || []).map((g: FicheGroupe) => ({
-      id: g.id,
-      titre: g.titre,
-      questions: g.questions.map((q) => ({
-        id: q.id,
-        question: q.question,
-        etat: q.etat || "a_demander",
-        valeur: q.valeur ?? "",
-      })),
+  const groupes: FicheGroupe[] = (brut.groupes || []).map((g: any) => ({
+    id: g.id,
+    titre: g.titre,
+    ...(g.quand ? { quand: g.quand } : {}),
+    ...(g.aide ? { aide: g.aide } : {}),
+    questions: (g.questions || []).map((q: any) => ({
+      id: q.id,
+      question: q.question,
+      etat: q.etat || q.defaut || "a_demander",
+      valeur: q.valeur ?? "",
+      ...(q.genre ? { genre: q.genre } : {}),
+      ...(q.saisie ? { saisie: q.saisie } : {}),
+      ...(q.champs ? { champs: q.champs } : {}),
+      ...(q.options ? { options: q.options } : {}),
+      ...(q.max ? { max: q.max } : {}),
+      ...(q.horsSite ? { horsSite: true } : {}),
+      ...(q.defaut ? { defaut: q.defaut } : {}),
+      ...(q.feuille === false ? { feuille: false } : {}),
     })),
+  }));
+  const totalLignes = groupes.reduce((n, g) => n + g.questions.length, 0);
+  const surFeuille = groupes.reduce((n, g) => n + g.questions.filter((q) => q.feuille !== false).length, 0);
+  return {
+    etats: brut._etats || brut.etats || {},
+    genres: brut._genres || ["court", "long", "liste"],
+    compte: {
+      questions: brut._compte?.questions ?? totalLignes,
+      feuille: brut._compte?.feuille ?? surFeuille,
+    },
+    photosRegle: brut._photos || "",
+    groupes,
   };
+}
+
+/**
+ * Une question est une note interne quand le modèle le dit. Tant que
+ * modele.json ne porte pas encore `horsSite`, les cinq questions `svc_` sont
+ * reconnues à leur identifiant : elles ne vont pas sur le site.
+ */
+export function estHorsSite(q: FicheQuestion): boolean {
+  return q.horsSite === true || /^svc_/.test(q.id);
 }
 
 /* ---------------- petites aides ---------------- */
@@ -95,32 +163,58 @@ function repondue(q: FicheQuestion): boolean {
   return q.etat === "public_sur" && rempli(q.valeur);
 }
 
+/**
+ * Le bilan d'une fiche.
+ * - `manquent` : ce qui bloque la mise en ligne (les notes internes n'y sont pas) ;
+ * - `notes` : les questions « hors site », rangées à part ;
+ * - `total` : le compte officiel du modèle, jamais un calcul local.
+ */
 export function progression(fiche: Fiche) {
   const toutes = fiche.groupes.flatMap((g) => g.questions);
   const faites = toutes.filter(repondue).length;
+  const construire = (q: FicheQuestion, groupe: string) => ({
+    groupe,
+    id: q.id,
+    question: q.question,
+    etat: q.etat,
+  });
   const manquent = fiche.groupes.flatMap((g) =>
-    g.questions
-      .filter((q) => !repondue(q))
-      .map((q) => ({ groupe: g.titre, id: q.id, question: q.question, etat: q.etat }))
+    g.questions.filter((q) => !repondue(q) && !estHorsSite(q)).map((q) => construire(q, g.titre))
   );
-  return { repondues: faites, total: toutes.length, manquent };
+  const notes = fiche.groupes.flatMap((g) => g.questions.filter(estHorsSite).map((q) => construire(q, g.titre)));
+  let compte: { questions: number; feuille: number } | null = null;
+  try {
+    compte = modele().compte;
+  } catch {
+    compte = null;
+  }
+  return {
+    repondues: faites,
+    total: compte?.questions ?? toutes.length,
+    faitesSurFeuille: toutes.filter((q) => repondue(q) && q.feuille !== false).length,
+    feuille: compte?.feuille ?? toutes.filter((q) => q.feuille !== false).length,
+    manquent,
+    notes,
+  };
 }
 
 /**
- * La fiche telle que l'écran la montre : l'ordre et les intitulés viennent du
- * modèle (modele.json), les réponses viennent de la fiche enregistrée. Une
- * question ajoutée au modèle apparaît donc toute seule, en « à demander ».
+ * La fiche telle que l'écran la montre : l'ordre, les intitulés et la façon de
+ * saisir viennent du modèle (modele.json), les réponses viennent de la fiche
+ * enregistrée. Une question ajoutée au modèle apparaît toute seule.
  */
-export function fichePourEcran(client: ClientFiche): { groupes: FicheGroupe[]; repondues: number; total: number; manquent: { groupe: string; id: string; question: string; etat: string }[] } {
+export function fichePourEcran(client: ClientFiche) {
   const m = modele();
   const sauve = new Map<string, FicheQuestion>();
   for (const g of client.fiche.groupes) for (const q of g.questions) sauve.set(q.id, q);
-  const groupes = m.groupes.map((g) => ({
+  const groupes: FicheGroupe[] = m.groupes.map((g) => ({
     id: g.id,
     titre: g.titre,
+    ...(g.quand ? { quand: g.quand } : {}),
+    ...(g.aide ? { aide: g.aide } : {}),
     questions: g.questions.map((q) => {
       const s = sauve.get(q.id);
-      return { id: q.id, question: q.question, etat: s?.etat || q.etat, valeur: s ? s.valeur : q.valeur };
+      return { ...q, etat: s?.etat || q.etat, valeur: s ? s.valeur : q.valeur };
     }),
   }));
   const dansModele = new Set(m.groupes.flatMap((g) => g.questions.map((q) => q.id)));
@@ -129,9 +223,8 @@ export function fichePourEcran(client: ClientFiche): { groupes: FicheGroupe[]; r
     if (!cible) continue;
     for (const q of g.questions) if (!dansModele.has(q.id)) cible.questions.push(q);
   }
-  const fiche: Fiche = { version: client.fiche.version, groupes };
-  const p = progression(fiche);
-  return { groupes, ...p };
+  const p = progression({ version: client.fiche.version, groupes });
+  return { groupes, ...p, compte: m.compte };
 }
 
 /* ---------------- stockage ---------------- */
@@ -172,6 +265,7 @@ export function listeClients() {
       repondues: p.repondues,
       total: p.total,
       manquent: p.manquent.length,
+      notes: p.notes.length,
       createdAt: client.createdAt,
       updatedAt: client.updatedAt,
       siteAt: client.siteAt || null,
@@ -261,7 +355,7 @@ export function repondre(
       if (!q) continue;
       const cible = client.fiche.groupes.find((x) => x.id === g.id) || client.fiche.groupes[0];
       if (!cible) break;
-      const neuve: FicheQuestion = { id: q.id, question: q.question, etat: q.etat, valeur: q.valeur };
+      const neuve: FicheQuestion = { ...q };
       cible.questions.push(neuve);
       trouve = poser(neuve);
       break;
@@ -274,12 +368,94 @@ export function repondre(
   return lireClient(client.id) || client;
 }
 
+/* ---------------- photos ---------------- */
+
+const EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+/**
+ * Une photo n'entre que complète : un fichier image, et une description écrite.
+ * Le métier concerné est noté quand il est donné. Aucune image n'est inventée.
+ */
+export function ajouterPhoto(
+  id: string,
+  entree: { octets: Uint8Array; type: string; alt: string; metier?: string }
+): ClientFiche {
+  const client = lireClient(id);
+  if (!client) throw new Error("Fiche introuvable");
+  const ext = EXTENSIONS[String(entree.type || "").toLowerCase()];
+  if (!ext) throw new Error("Format refusé : prends un JPG, un PNG ou un WebP");
+  if (!entree.octets || entree.octets.byteLength < 1000) throw new Error("Fichier vide ou trop petit");
+  const alt = String(entree.alt || "").trim();
+  if (alt.length < 3) throw new Error("Il faut écrire ce qu'on voit sur la photo");
+
+  const dossier = join(clientsDir(), id, "photos");
+  if (!existsSync(dossier)) mkdirSync(dossier, { recursive: true });
+  const nom = `p_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}.${ext}`;
+  writeFileSync(join(dossier, nom), entree.octets);
+
+  const src = `/sites/${id}/photos/${nom}`;
+  const photo = { src, alt, metier: String(entree.metier || "").trim() };
+  for (const g of client.fiche.groupes) {
+    for (const q of g.questions) {
+      if (q.id !== "photos") continue;
+      const liste = Array.isArray(q.valeur) ? (q.valeur as unknown[]) : [];
+      q.valeur = [...liste, photo].slice(0, 6);
+      q.etat = "public_sur";
+    }
+  }
+  client.updatedAt = new Date().toISOString();
+  ecrire(client);
+  regenerer(client.id);
+  return lireClient(client.id) || client;
+}
+
+/** Retire une photo (fichier + ligne de la fiche), puis réécrit la page. */
+export function supprimerPhoto(id: string, src: string): ClientFiche {
+  const client = lireClient(id);
+  if (!client) throw new Error("Fiche introuvable");
+  const nom = String(src || "").split("/").pop() || "";
+  if (!/^p_[a-z0-9]+\.(jpg|png|webp)$/.test(nom)) throw new Error("Photo inconnue");
+  for (const g of client.fiche.groupes) {
+    for (const q of g.questions) {
+      if (q.id !== "photos" || !Array.isArray(q.valeur)) continue;
+      q.valeur = (q.valeur as { src?: string }[]).filter((p) => p && p.src !== src);
+    }
+  }
+  const fichier = join(clientsDir(), id, "photos", nom);
+  if (existsSync(fichier)) rmSync(fichier, { force: true });
+  client.updatedAt = new Date().toISOString();
+  ecrire(client);
+  regenerer(client.id);
+  return lireClient(client.id) || client;
+}
+
+/** Le chemin d'un fichier photo, s'il est bien dans le dossier de cette fiche. */
+export function fichierPhoto(id: string, nom: string): string | null {
+  if (!idValide(id) || !/^p_[a-z0-9]+\.(jpg|png|webp)$/.test(nom)) return null;
+  const f = join(clientsDir(), id, "photos", nom);
+  return existsSync(f) ? f : null;
+}
+
+/* ---------------- le site ---------------- */
+
+function photosCompletes(fiche: Fiche): { src?: string; alt?: string; metier?: string }[] {
+  const brut = valeurDe(fiche, "photos");
+  if (!Array.isArray(brut)) return [];
+  return brut.filter((p: any) => p && String(p.src || "").trim() && String(p.alt || "").trim().length >= 3);
+}
+
 /** Écrit le site de la fiche dans data/clients/<id>/site.html. */
 export function regenerer(id: string): { html: string; at: string } {
   const client = lireClient(id);
   if (!client) throw new Error("Fiche introuvable");
   const { fiche, vitrine } = libs();
   const plat = fiche.depuisFiche(client.fiche) as Record<string, unknown>;
+  // le moteur ne montre qu'une photo complète ; on ne lui passe que celles-là
+  plat.photos = photosCompletes(client.fiche).map((p) => ({ src: p.src, alt: p.alt }));
   const reglages = client.fiche.reglages || {};
   const site = vitrine.construireSite({ ...plat, ...reglages, demo: false }, { inlineCss: true });
   const dossier = join(clientsDir(), id);
@@ -299,7 +475,7 @@ export function siteDe(id: string): string | null {
   return regenerer(id).html;
 }
 
-/** Efface une fiche et son site. Sert au nettoyage, et à rien d'autre. */
+/** Efface une fiche, ses photos et son site. Sert au nettoyage, et à rien d'autre. */
 export function supprimerClient(id: string): boolean {
   if (!idValide(id)) return false;
   const client = lireClient(id);

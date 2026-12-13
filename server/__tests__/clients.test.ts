@@ -13,16 +13,19 @@ const DIR = process.env.MONTAJ_CLIENTS_DIR;
 const MODELE = join(import.meta.dir, "..", "..", "niches", "fiches", "modele.json");
 
 const {
+  ajouterPhoto,
   creerClient,
+  estHorsSite,
   fichePourEcran,
-  listeClients,
   lireClient,
+  listeClients,
   modele,
   progression,
   regenerer,
   repondre,
   siteDe,
   supprimerClient,
+  supprimerPhoto,
   valeurDepuisTexte,
 } = await import("../clients");
 
@@ -48,6 +51,22 @@ describe("modèle de questions", () => {
   test("les identifiants sont uniques", () => {
     const ids = modele().groupes.flatMap((g) => g.questions.map((q) => q.id));
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  test("le compte vient de _compte, pas d'un calcul local", () => {
+    const m = modele();
+    const ids = m.groupes.flatMap((g) => g.questions.map((q) => q.id));
+    expect(m.compte.questions).toBe(ids.length);
+    expect(m.compte.feuille).toBeGreaterThan(0);
+    expect(m.compte.feuille).toBeLessThanOrEqual(m.compte.questions);
+  });
+
+  test("les cinq notes internes sont reconnues", () => {
+    const svc = modele()
+      .groupes.flatMap((g) => g.questions)
+      .filter((q) => q.id.startsWith("svc_"));
+    expect(svc.length).toBe(5);
+    for (const q of svc) expect(estHorsSite(q)).toBe(true);
   });
 
   test("tout ce qui touche le commerce est « à demander » par défaut", () => {
@@ -80,11 +99,13 @@ describe("création d'une fiche", () => {
     expect(html).not.toContain("Exemple de démonstration");
   });
 
-  test("la progression compte les réponses faites", () => {
+  test("la progression compte les réponses faites, sans les notes internes", () => {
     const p = progression(lireClient(id)!.fiche);
     expect(p.total).toBe(questionsDuFichier.length);
     expect(p.repondues).toBe(3); // nom, métier, commune
-    expect(p.manquent.length).toBe(p.total - 3);
+    expect(p.manquent.some((m) => m.id.startsWith("svc_"))).toBe(false);
+    expect(p.notes.length).toBe(5);
+    expect(p.repondues + p.manquent.length + p.notes.length).toBe(p.total);
   });
 
   test("la liste des clients donne le nom, la commune et les manques", () => {
@@ -141,7 +162,7 @@ describe("une réponse met le site à jour", () => {
   test("la progression suit les réponses", () => {
     const p = progression(lireClient(id)!.fiche);
     expect(p.repondues).toBeGreaterThan(2);
-    expect(p.repondues + p.manquent.length).toBe(p.total);
+    expect(p.repondues + p.manquent.length + p.notes.length).toBe(p.total);
   });
 
   test("l'écran suit le modèle : il montre toutes les questions", () => {
@@ -153,6 +174,61 @@ describe("une réponse met le site à jour", () => {
   test("la page ne contient aucune donnée d'une autre fiche", () => {
     const html = siteDe(id)!;
     expect(html).not.toContain("Boulangerie Martin");
+  });
+});
+
+describe("photos", () => {
+  const client = creerClient({ nom: "Fleuriste Jolie", commune: "Amboise" });
+  const id = client.id;
+  const image = new Uint8Array(2048).fill(7);
+
+  test("sans photo, la page dit que les photos arriveront", () => {
+    const html = siteDe(id)!;
+    expect(html).toContain("Vos photos arriveront ici");
+    expect(html.includes("<img")).toBe(false);
+  });
+
+  test("une photo sans description est refusée", () => {
+    expect(() => ajouterPhoto(id, { octets: image, type: "image/png", alt: "  " })).toThrow();
+  });
+
+  test("un fichier vide est refusé", () => {
+    expect(() => ajouterPhoto(id, { octets: new Uint8Array(10), type: "image/png", alt: "Vitrine" })).toThrow();
+  });
+
+  test("une autre sorte de fichier est refusée", () => {
+    expect(() => ajouterPhoto(id, { octets: image, type: "application/pdf", alt: "Vitrine" })).toThrow();
+  });
+
+  test("une photo complète entre dans la page", () => {
+    const maj = ajouterPhoto(id, { octets: image, type: "image/png", alt: "Vitrine fleurie le matin", metier: "fleuriste" });
+    const photos = maj.fiche.groupes.flatMap((g) => g.questions).find((q) => q.id === "photos")!;
+    expect(Array.isArray(photos.valeur)).toBe(true);
+    expect((photos.valeur as any[]).length).toBe(1);
+    expect(photos.etat).toBe("public_sur");
+    const html = siteDe(id)!;
+    expect(html).toContain("Vitrine fleurie le matin");
+    expect(html).toContain("/photos/p_");
+    expect(html).not.toContain("Vos photos arriveront ici");
+  });
+
+  test("le fichier est rangé dans le dossier de la fiche, jamais ailleurs", () => {
+    const photos = lireClient(id)!.fiche.groupes.flatMap((g) => g.questions).find((q) => q.id === "photos")!;
+    const src = (photos.valeur as any[])[0].src as string;
+    expect(src.startsWith(`/sites/${id}/photos/p_`)).toBe(true);
+    const nom = src.split("/").pop()!;
+    expect(existsSync(join(DIR, id, "photos", nom))).toBe(true);
+  });
+
+  test("une photo retirée sort de la page", () => {
+    const photos = lireClient(id)!.fiche.groupes.flatMap((g) => g.questions).find((q) => q.id === "photos")!;
+    const src = (photos.valeur as any[])[0].src as string;
+    supprimerPhoto(id, src);
+    expect(siteDe(id)!).toContain("Vos photos arriveront ici");
+  });
+
+  test("une adresse de photo douteuse ne sort pas du dossier", () => {
+    expect(() => supprimerPhoto(id, "/sites/x/../../etc/passwd")).toThrow();
   });
 });
 

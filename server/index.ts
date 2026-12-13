@@ -30,14 +30,17 @@ import { createAutoVideo, fitToTarget, startScheduler, synthesizeScenes, tick } 
 import { applyStrategy, getStrategy } from "./strategy";
 import {
   adresseLocale,
+  ajouterPhoto,
   creerClient,
   fichePourEcran,
+  fichierPhoto,
   lireClient,
   listeClients,
   modele as modeleFiches,
   regenerer,
   repondre as repondreQuestion,
   siteDe,
+  supprimerPhoto,
 } from "./clients";
 
 const PORT = Number(process.env.AUTOTOONS_PORT) || Number(process.env.PORT) || 4399;
@@ -715,6 +718,36 @@ async function api(req: Request, url: URL): Promise<Response> {
       return json({ ok: true, at: res.at, bytes: res.html.length, client: lireClient(id) });
     }
   }
+  // ---------- photos d'une fiche : le fichier arrive en corps de requête ----------
+  const photoMatch = p.match(/^\/api\/clients\/([\w-]+)\/photos(?:\/(supprimer))?$/);
+  if (photoMatch) {
+    const id = photoMatch[1];
+    if (!lireClient(id)) return fail("Fiche introuvable", 404);
+    if (photoMatch[2] === "supprimer" && method === "POST") {
+      const body: any = await req.json().catch(() => ({}));
+      try {
+        const maj = supprimerPhoto(id, String(body.src || ""));
+        return json({ client: maj, ecran: fichePourEcran(maj) });
+      } catch (e: any) {
+        return fail(e?.message || "Photo non retirée");
+      }
+    }
+    if (!photoMatch[2] && method === "POST") {
+      try {
+        const octets = new Uint8Array(await req.arrayBuffer());
+        const maj = ajouterPhoto(id, {
+          octets,
+          type: String(req.headers.get("content-type") || ""),
+          alt: decodeURIComponent(String(req.headers.get("x-alt") || "")),
+          metier: decodeURIComponent(String(req.headers.get("x-metier") || "")),
+        });
+        log("info", `Photo ajoutée à la fiche ${id} (${Math.round(octets.byteLength / 1024)} ko)`);
+        return json({ client: maj, ecran: fichePourEcran(maj) });
+      } catch (e: any) {
+        return fail(e?.message || "Photo refusée");
+      }
+    }
+  }
 
   return fail("Route inconnue : " + p, 404);
 }
@@ -768,7 +801,15 @@ Bun.serve({
         return serveFile(join(ROOT, "niches", "rendez-vous", "questions.html"));
       }
       if (p.startsWith("/sites/")) {
-        const id = decodeURIComponent(p.slice(7)).replace(/\/$/, "");
+        const reste = decodeURIComponent(p.slice(7)).replace(/\/$/, "");
+        // une photo de la fiche : /sites/<id>/photos/<fichier>
+        const mPhoto = reste.match(/^([\w-]{4,40})\/photos\/([\w.-]{4,60})$/);
+        if (mPhoto) {
+          const fichier = fichierPhoto(mPhoto[1], mPhoto[2]);
+          if (!fichier) return new Response("Photo inconnue", { status: 404 });
+          return serveFile(fichier);
+        }
+        const id = reste;
         if (!/^[\w-]{4,40}$/.test(id)) return new Response("Fiche inconnue", { status: 404 });
         const html = siteDe(id);
         if (html == null) return new Response("Fiche inconnue", { status: 404 });

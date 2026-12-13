@@ -6,8 +6,13 @@ import { esc, toast, modal, timeAgo } from "../ui.js";
  *
  * Le site est écrit dès la création de la fiche, avec ce qui est déjà public et
  * sûr ; le reste est marqué « à compléter » sur la page. Chaque réponse réécrit
- * la page. Les questions viennent du modèle (niches/fiches/modele.json), lu par
- * le serveur : ajouter une question au modèle suffit, l'écran la montre.
+ * la page.
+ *
+ * L'écran ne devine rien : le modèle (niches/fiches/modele.json) dit le genre
+ * (`court`, `long`, `liste`), la saisie (`texte`, `email`, `tel`, `horaire`,
+ * `choix`, `case`, `liste`, `liste-simple`, `photos`), les sous-champs par leur
+ * nom lisible, le drapeau `horsSite`, et le compte officiel. Le serveur relit le
+ * modèle à chaque appel, avec les réponses de la fiche.
  */
 
 const ETATS = ["public_sur", "a_demander", "manquant"];
@@ -15,23 +20,41 @@ const ETAT_LABEL = { public_sur: "Public et sûr", a_demander: "À demander", ma
 
 function ficheId() {
   const q = location.hash.split("?")[1] || "";
-  const p = new URLSearchParams(q);
-  return p.get("fiche") || "";
+  return new URLSearchParams(q).get("fiche") || "";
 }
 
 const enregistreurs = new Map();
 
-/** Enregistre une réponse et réécrit le site, sans bouton « valider ». */
-function planifierSave(ctx, clientId, root, question) {
+/* ---------------- valeurs ---------------- */
+
+function vaut(v) {
+  if (Array.isArray(v)) return v.length > 0;
+  return String(v ?? "").trim() !== "";
+}
+
+function texteDe(v) {
+  return Array.isArray(v) ? "" : String(v ?? "");
+}
+
+/** Ce que l'écran doit dessiner : la saisie du modèle, sinon une déduction. */
+function saisieDe(q) {
+  if (q.saisie) return q.saisie;
+  if (q.genre === "liste") return Array.isArray(q.valeur) && q.valeur.some((x) => x && typeof x === "object") ? "liste" : "liste-simple";
+  if (q.genre === "long") return "texte";
+  if (Array.isArray(q.valeur)) return "liste-simple";
+  return "texte";
+}
+
+/* ---------------- enregistrement ---------------- */
+
+function planifierSave(ctx, clientId, root, question, valeur, etatForce) {
   const cle = question.id;
   clearTimeout(enregistreurs.get(cle));
   const t = setTimeout(async () => {
-    const champ = root.querySelector(`[data-input="${question.id}"]`);
     const select = root.querySelector(`[data-etat="${question.id}"]`);
-    const valeur = champ ? champ.value : undefined;
-    let etat = select ? select.value : "a_demander";
+    let etat = etatForce || (select ? select.value : "a_demander");
     // une réponse tapée vient du commerçant : elle passe « public et sûr »
-    if (valeur !== undefined && String(valeur).trim() !== "" && etat === "a_demander") {
+    if (vaut(valeur) && etat === "a_demander") {
       etat = "public_sur";
       if (select) select.value = etat;
     }
@@ -82,74 +105,300 @@ function HTMLmanques(manquent) {
     .join("");
 }
 
-function champHtml(q) {
-  const v = q.valeur;
+/* ---------------- dessin d'un champ selon la saisie ---------------- */
+
+function champSimple(q, saisie) {
   const id = esc(q.id);
-  const long = Array.isArray(v) || String(v ?? "").length > 70 || q.question.length > 60;
-  const texte = Array.isArray(v)
-    ? v
-        .map((x) => (typeof x === "string" ? x : [x?.nom, x?.prix, x?.detail].filter(Boolean).join(" | ")))
-        .join("\n")
-    : String(v ?? "");
-  if (q.id === "metier") {
-    return `<input class="input" data-input="${id}" value="${esc(texte)}" placeholder="boulanger, artisan, coiffeur…" />`;
+  const v = texteDe(q.valeur);
+  if (saisie === "email") return `<input class="input" type="email" data-input="${id}" value="${esc(v)}" placeholder="contact@exemple.fr" />`;
+  if (saisie === "tel") return `<input class="input" type="tel" data-input="${id}" value="${esc(v)}" placeholder="02 47 00 00 00" />`;
+  if (saisie === "horaire") return `<input class="input" data-input="${id}" value="${esc(v)}" placeholder="9h–12h30, 14h–19h" />`;
+  if (saisie === "case") {
+    const coché = v === "oui" || v === "true" || v === "1";
+    return `<label class="small" style="display:flex;align-items:center;gap:8px">
+      <input type="checkbox" data-case="${id}" ${coché ? "checked" : ""} /> Oui</label>`;
   }
-  if (long) {
-    return `<textarea class="textarea" rows="${Array.isArray(v) ? 4 : 3}" data-input="${id}" placeholder="${
-      Array.isArray(v) ? "Une ligne par élément" : ""
+  if (saisie === "choix" && Array.isArray(q.options) && q.options.length) {
+    return `<select class="input" data-input="${id}">
+      <option value="">—</option>
+      ${q.options.map(([cle, nom]) => `<option value="${esc(cle)}" ${v === cle ? "selected" : ""}>${esc(nom)}</option>`).join("")}
+    </select>`;
+  }
+  if (q.genre === "long" || saisie === "liste-simple" || saisie === "texte-long") {
+    const texte = Array.isArray(q.valeur) ? q.valeur.join("\n") : v;
+    return `<textarea class="textarea" rows="${Array.isArray(q.valeur) ? 4 : 3}" data-input="${id}" placeholder="${
+      Array.isArray(q.valeur) ? "Une ligne par élément" : ""
     }">${esc(texte)}</textarea>`;
   }
-  return `<input class="input" data-input="${id}" value="${esc(texte)}" />`;
+  return `<input class="input" data-input="${id}" value="${esc(v)}" placeholder="${esc(q.genre === "court" ? "" : "")}" />`;
 }
 
-function lignesQuestions(client, ecran) {
-  return ecran.groupes
-    .map(
-      (g) => `
-      <div class="card" style="margin-bottom:12px" data-groupe="${esc(g.id)}">
-        <div class="card-head"><div class="card-title">${esc(g.titre)}</div>
-          <span class="small muted">${g.questions.filter((q) => q.etat === "public_sur" && String(q.valeur ?? "").trim() !== "").length}/${g.questions.length}</span>
-        </div>
-        ${g.questions
-          .map(
-            (q) => `<div class="field" style="margin-top:12px" data-q="${esc(q.id)}">
-            <label class="label" style="display:flex;justify-content:space-between;gap:10px;align-items:baseline">
-              <span>${esc(q.question)}</span>
-              <span class="small" style="display:flex;gap:6px;align-items:center">
-                <span class="small muted" data-save="${esc(q.id)}"></span>
-                <select class="input" style="width:auto;padding:2px 6px;font-size:12px" data-etat="${esc(q.id)}">
-                  ${ETATS.map((e) => `<option value="${e}" ${q.etat === e ? "selected" : ""}>${ETAT_LABEL[e]}</option>`).join("")}
-                </select>
-              </span>
-            </label>
-            ${champHtml(q)}
-          </div>`
-          )
-          .join("")}
-      </div>`
-    )
-    .join("");
+/** Une liste : une ligne par élément, avec les sous-champs nommés du modèle. */
+function champListe(q) {
+  const champs = Array.isArray(q.champs) && q.champs.length
+    ? q.champs
+    : [{ cle: "nom", nom: "Nom", genre: "court" }, { cle: "prix", nom: "Prix", genre: "court" }];
+  const lignes = Array.isArray(q.valeur) ? q.valeur : [];
+  return `<div data-liste="${esc(q.id)}" data-champs="${esc(JSON.stringify(champs.map((c) => c.cle)))}">
+    <div data-lignes="${esc(q.id)}">
+      ${
+        lignes.length
+          ? lignes.map((ligne) => HTMLligne(q.id, champs, ligne || {})).join("")
+          : HTMLligne(q.id, champs, {})
+      }
+    </div>
+    <button class="btn btn-sm" type="button" data-ajout="${esc(q.id)}">＋ Ajouter une ligne</button>
+  </div>`;
 }
+
+function HTMLligne(questionId, champs, ligne) {
+  return `<div class="row" data-ligne="${esc(questionId)}" style="align-items:flex-end;gap:8px;margin-bottom:8px">
+    ${champs
+      .map((c) => {
+        const v = ligne && ligne[c.cle] != null ? String(ligne[c.cle]) : "";
+        const large = c.genre === "long" ? "flex:2 1 220px" : "flex:1 1 130px";
+        const type = c.genre === "case" ? "checkbox" : "text";
+        return `<label class="small" style="${large};min-width:120px">
+          <span class="muted" style="display:block;margin-bottom:2px">${esc(c.nom)}</span>
+          ${
+            type === "checkbox"
+              ? `<input type="checkbox" data-champ="${esc(c.cle)}" ${v === "oui" || v === "true" ? "checked" : ""} />`
+              : `<input class="input" data-champ="${esc(c.cle)}" value="${esc(v)}" />`
+          }
+        </label>`;
+      })
+      .join("")}
+    <button class="btn btn-sm btn-ghost" type="button" data-retire-ligne="1" title="Retirer cette ligne">✕</button>
+  </div>`;
+}
+
+/** Les photos : le fichier, ce qu'on voit, le métier. Une photo sans les deux ne part pas. */
+function champPhotos(q) {
+  const photos = Array.isArray(q.valeur) ? q.valeur.filter((p) => p && p.src) : [];
+  return `<div data-photos="${esc(q.id)}">
+    <div class="grid c3" style="gap:10px;margin-bottom:10px">
+      ${photos
+        .map(
+          (p) => `<div class="card" style="padding:8px">
+        <img src="${esc(p.src)}" alt="${esc(p.alt || "")}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;background:var(--panel-2)" />
+        <div class="small" style="margin-top:6px">${esc(p.alt || "")}</div>
+        <div class="small muted">${esc(p.metier || "métier non précisé")}</div>
+        <button class="btn btn-sm btn-ghost" type="button" data-retire-photo="${esc(p.src)}" style="margin-top:6px">Retirer</button>
+      </div>`
+        )
+        .join("")}
+    </div>
+    ${photos.length ? "" : `<div class="small muted" style="margin-bottom:8px">Aucune photo complète : la page dit que les photos arriveront. Aucune image générique n'est mise à la place.</div>`}
+    <div class="grid c3" style="gap:8px;align-items:end">
+      <label class="small"><span class="muted" style="display:block;margin-bottom:2px">Fichier (JPG, PNG, WebP)</span>
+        <input class="input" type="file" accept="image/jpeg,image/png,image/webp" data-photo-fichier /></label>
+      <label class="small"><span class="muted" style="display:block;margin-bottom:2px">Ce qu'on voit sur la photo</span>
+        <input class="input" data-photo-alt placeholder="Devanture et vitrine, le matin" /></label>
+      <label class="small"><span class="muted" style="display:block;margin-bottom:2px">Métier concerné (facultatif)</span>
+        <input class="input" data-photo-metier placeholder="boulanger" /></label>
+    </div>
+    <button class="btn btn-primary btn-sm" type="button" data-photo-ajout style="margin-top:10px">＋ Ajouter la photo</button>
+  </div>`;
+}
+
+function champHtml(q) {
+  const saisie = saisieDe(q);
+  if (saisie === "photos" || q.id === "photos") return champPhotos(q);
+  if (saisie === "liste") return champListe(q);
+  return champSimple(q, saisie);
+}
+
+/* ---------------- blocs ---------------- */
+
+function blocGroupe(g) {
+  const vues = g.questions.filter((q) => !q.horsSite && !/^svc_/.test(q.id));
+  if (!vues.length) return "";
+  return `<div class="card" style="margin-bottom:12px" data-groupe="${esc(g.id)}">
+    <div class="card-head"><div>
+      <div class="card-title">${esc(g.titre)}</div>
+      ${g.quand ? `<div class="card-sub">${esc(g.quand)}${g.aide ? " · " + esc(g.aide) : ""}</div>` : ""}
+    </div>
+    <span class="small muted">${vues.filter((q) => q.etat === "public_sur" && vaut(q.valeur)).length}/${vues.length}</span>
+    </div>
+    ${vues
+      .map(
+        (q) => `<div class="field" style="margin-top:12px" data-q="${esc(q.id)}">
+        <label class="label" style="display:flex;justify-content:space-between;gap:10px;align-items:baseline">
+          <span>${esc(q.question)}</span>
+          <span class="small" style="display:flex;gap:6px;align-items:center">
+            <span class="small muted" data-save="${esc(q.id)}"></span>
+            <select class="input" style="width:auto;padding:2px 6px;font-size:12px" data-etat="${esc(q.id)}">
+              ${ETATS.map((e) => `<option value="${e}" ${q.etat === e ? "selected" : ""}>${ETAT_LABEL[e]}</option>`).join("")}
+            </select>
+          </span>
+        </label>
+        ${champHtml(q)}
+      </div>`
+      )
+      .join("")}
+  </div>`;
+}
+
+function blocNotes(notes, groupes) {
+  if (!notes.length) return "";
+  const parId = new Map();
+  for (const g of groupes) for (const q of g.questions) parId.set(q.id, q);
+  return `<div class="card" style="margin-bottom:12px" data-notes="1">
+    <div class="card-head"><div>
+      <div class="card-title">Notes pour toi, ne vont pas sur le site</div>
+      <div class="card-sub">Cinq questions de service. Elles restent dans la fiche, elles n'entrent jamais dans la page.</div>
+    </div><span class="badge draft">${notes.length}</span></div>
+    ${notes
+      .map((n) => {
+        const q = parId.get(n.id) || n;
+        return `<div class="field" style="margin-top:12px">
+          <label class="label">${esc(n.question)}</label>
+          <input class="input" data-input="${esc(n.id)}" value="${esc(texteDe(q.valeur))}" placeholder="Note pour toi" />
+          <span class="hint">Hors site : cette réponse n'apparaît pas dans la page.</span>
+        </div>`;
+      })
+      .join("")}
+  </div>`;
+}
+
+/* ---------------- actions ---------------- */
 
 function rafraichirApercu(root) {
   const frame = root.querySelector("#apercu");
   if (frame) frame.src = frame.src.split("?")[0] + "?v=" + Date.now();
 }
 
-async function ouvrirFiche(root, ctx, id) {
-  location.hash = "#/clients?fiche=" + encodeURIComponent(id);
+function brancherChamps(root, ctx, id, ecran) {
+  const questions = ecran.groupes.flatMap((g) => g.questions);
+
+  // champs simples : enregistrement automatique
+  for (const q of questions) {
+    const champ = root.querySelector(`[data-input="${q.id}"]`);
+    const boite = root.querySelector(`[data-case="${q.id}"]`);
+    const select = root.querySelector(`[data-etat="${q.id}"]`);
+    if (champ) {
+      champ.oninput = () => planifierSave(ctx, id, root, q, champ.value);
+      champ.onchange = () => planifierSave(ctx, id, root, q, champ.value);
+    }
+    if (boite) boite.onchange = () => planifierSave(ctx, id, root, q, boite.checked ? "oui" : "");
+    if (select) select.onchange = () => planifierSave(ctx, id, root, q, undefined, select.value);
+
+    // listes : lecture des lignes
+    const liste = root.querySelector(`[data-liste="${q.id}"]`);
+    if (liste) {
+      const lire = () => {
+        const lignes = [];
+        for (const ligne of root.querySelectorAll(`[data-ligne="${q.id}"]`)) {
+          const o = {};
+          ligne.querySelectorAll("[data-champ]").forEach((c) => {
+            o[c.dataset.champ] = c.type === "checkbox" ? (c.checked ? "oui" : "") : c.value.trim();
+          });
+          if (Object.values(o).some((v) => String(v).trim() !== "")) lignes.push(o);
+        }
+        return lignes;
+      };
+      const enregistrer = () => planifierSave(ctx, id, root, q, lire());
+      liste.querySelectorAll("[data-champ]").forEach((c) => (c.oninput = enregistrer));
+      liste.querySelector("[data-ajout]")?.addEventListener("click", () => {
+        const champs = (q.champs && q.champs.length
+          ? q.champs
+          : [{ cle: "nom", nom: "Nom", genre: "court" }, { cle: "prix", nom: "Prix", genre: "court" }]);
+        const zone = root.querySelector(`[data-lignes="${q.id}"]`);
+        zone.insertAdjacentHTML("beforeend", HTMLligne(q.id, champs, {}));
+        zone.querySelector("[data-ligne]:last-child [data-champ]")?.focus();
+        brancherLignes(root, q, lire, enregistrer);
+      });
+      brancherLignes(root, q, lire, enregistrer);
+    }
+
+    // photos : envoi d'un fichier avec sa description
+    const zonePhotos = root.querySelector(`[data-photos="${q.id}"]`);
+    if (zonePhotos) brancherPhotos(root, ctx, id, q);
+  }
 }
+
+function brancherLignes(root, q, lire, enregistrer) {
+  const zone = root.querySelector(`[data-lignes="${q.id}"]`);
+  if (!zone) return;
+  zone.querySelectorAll("[data-champ]").forEach((c) => (c.oninput = enregistrer));
+  zone.querySelectorAll("[data-retire-ligne]").forEach((b) => {
+    b.onclick = () => {
+      const ligne = b.closest("[data-ligne]");
+      if (zone.querySelectorAll("[data-ligne]").length <= 1) {
+        ligne.querySelectorAll("[data-champ]").forEach((c) => (c.value = ""));
+      } else {
+        ligne.remove();
+      }
+      enregistrer();
+    };
+  });
+}
+
+async function brancherPhotos(root, ctx, clientId, q) {
+  const zone = root.querySelector(`[data-photos="${q.id}"]`);
+  const bouton = zone.querySelector("[data-photo-ajout]");
+  zone.querySelectorAll("[data-retire-photo]").forEach((b) => {
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        await api(`/api/clients/${clientId}/photos/supprimer`, { method: "POST", body: { src: b.dataset.retirePhoto } });
+        await recharger(root, ctx, clientId);
+        toast("Photo retirée.", "ok");
+      } catch (e) {
+        toast(e.message, "err");
+        b.disabled = false;
+      }
+    };
+  });
+  if (!bouton) return;
+  bouton.onclick = async () => {
+    const fichier = zone.querySelector("[data-photo-fichier]").files?.[0];
+    const alt = zone.querySelector("[data-photo-alt]").value.trim();
+    const metier = zone.querySelector("[data-photo-metier]").value.trim();
+    if (!fichier) return toast("Choisis d'abord une image.", "err");
+    if (alt.length < 3) return toast("Écris ce qu'on voit sur la photo.", "err");
+    bouton.disabled = true;
+    bouton.innerHTML = `<span class="loader"></span> Envoi…`;
+    try {
+      const res = await fetch(`/api/clients/${clientId}/photos`, {
+        method: "POST",
+        headers: { "Content-Type": fichier.type, "x-alt": encodeURIComponent(alt), "x-metier": encodeURIComponent(metier) },
+        body: fichier,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Photo refusée");
+      await recharger(root, ctx, clientId);
+      toast("Photo ajoutée au site.", "ok");
+    } catch (e) {
+      toast(e.message, "err");
+      bouton.disabled = false;
+      bouton.textContent = "＋ Ajouter la photo";
+    }
+  };
+}
+
+async function recharger(root, ctx, id) {
+  const { client, ecran } = await api(`/api/clients/${id}`);
+  await fiche(root, ctx, id);
+  const frame = root.querySelector("#apercu");
+  if (frame) frame.src = `/sites/${client.id}?v=${Date.now()}`;
+  majProgression(root, ecran);
+}
+
+/* ---------------- écrans ---------------- */
 
 async function fiche(root, ctx, id) {
   const { client, ecran } = await api(`/api/clients/${id}`);
   const siteUrl = `/sites/${client.id}`;
   const lan = ctx.state?.lan || { enabled: false, url: "" };
+  const notes = ecran.notes || [];
+  const nom = String(ecran.groupes.flatMap((g) => g.questions).find((q) => q.id === "nom")?.valeur || "Sans nom");
 
   root.innerHTML = `
     <div class="page-head">
       <div>
         <button class="btn btn-sm" id="retour">← Clients</button>
-        <h1 class="page-title" style="margin-top:10px">${esc(ecran.groupes.flatMap((g) => g.questions).find((q) => q.id === "nom")?.valeur || "Sans nom")}</h1>
+        <h1 class="page-title" style="margin-top:10px">${esc(nom)}</h1>
         <div class="page-sub">Site écrit ${client.siteAt ? timeAgo(client.siteAt) : "—"} · <a href="${siteUrl}" target="_blank" rel="noopener">ouvrir la page</a></div>
       </div>
       <div class="row">
@@ -164,10 +413,11 @@ async function fiche(root, ctx, id) {
           <div class="card-head"><div class="card-title">Progression</div>
             <span class="badge queue"><b id="prog-num">${ecran.repondues}</b> / <span id="prog-total">${ecran.total}</span></span></div>
           <div class="studio-bar" style="margin:8px 0 12px"><i id="prog-bar" style="width:${Math.round((ecran.repondues / Math.max(1, ecran.total)) * 100)}%"></i></div>
-          <div class="small muted" style="margin-bottom:6px">Ce qui manque avant la mise en ligne :</div>
+          <div class="small muted" style="margin-bottom:6px">Ce qui manque avant la mise en ligne (${ecran.manquent.length}) :</div>
           <div id="manque-liste">${HTMLmanques(ecran.manquent)}</div>
         </div>
-        ${lignesQuestions(client, ecran)}
+        ${ecran.groupes.map(blocGroupe).join("")}
+        ${blocNotes(notes, ecran.groupes)}
       </div>
       <div style="position:sticky;top:12px">
         <div class="card" style="padding:8px">
@@ -208,17 +458,7 @@ async function fiche(root, ctx, id) {
     }
   };
 
-  for (const g of ecran.groupes) {
-    for (const q of g.questions) {
-      const champ = root.querySelector(`[data-input="${q.id}"]`);
-      const select = root.querySelector(`[data-etat="${q.id}"]`);
-      if (champ) {
-        champ.oninput = () => planifierSave(ctx, id, root, q);
-        champ.onchange = () => planifierSave(ctx, id, root, q);
-      }
-      if (select) select.onchange = () => planifierSave(ctx, id, root, q);
-    }
-  }
+  brancherChamps(root, ctx, id, ecran);
 }
 
 async function liste(root, ctx) {
@@ -243,7 +483,9 @@ async function liste(root, ctx) {
               <div class="card-sub">${esc(c.commune || "commune à demander")}${c.metier ? " · " + esc(c.metier) : ""}</div>
             </div><span class="badge ${c.manquent ? "queue" : "ready"}">${c.repondues}/${c.total}</span></div>
             <div class="small muted" style="margin:6px 0 12px">${
-              c.manquent ? c.manquent + " réponse(s) à obtenir · site écrit " + timeAgo(c.siteAt) : "Fiche complète · site écrit " + timeAgo(c.siteAt)
+              c.manquent
+                ? c.manquent + " réponse(s) à obtenir" + (c.notes ? " · " + c.notes + " note(s) pour toi" : "") + " · site écrit " + timeAgo(c.siteAt)
+                : "Fiche complète · site écrit " + timeAgo(c.siteAt)
             }</div>
             <div class="row">
               <button class="btn btn-sm btn-primary" data-open="${esc(c.id)}">Ouvrir la fiche</button>
@@ -304,7 +546,7 @@ async function liste(root, ctx) {
               close();
               await ctx.refresh();
               toast(`Fiche créée. Le site est en ligne en local : /sites/${res.client.id}`, "ok");
-              await ouvrirFiche(root, ctx, res.client.id);
+              location.hash = "#/clients?fiche=" + encodeURIComponent(res.client.id);
             } catch (err) {
               toast(err.message, "err");
               b.disabled = false;
@@ -317,7 +559,7 @@ async function liste(root, ctx) {
   };
   root.querySelector("#nouveau")?.addEventListener("click", nouveau);
   root.querySelector("#nouveau2")?.addEventListener("click", nouveau);
-  root.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => ouvrirFiche(root, ctx, b.dataset.open)));
+  root.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => (location.hash = "#/clients?fiche=" + b.dataset.open)));
 }
 
 export default {
