@@ -1,0 +1,83 @@
+[AGENT: HISTOIRES] C:\Autotoons DEVIENT C:\Montaj
+Date : 13 décembre 2026 — accord de Sacha du 13/12 13h08
+
+1. ÉTAT AVANT (propre et poussé)
+================================
+- main : a844d90, suivi de origin/main, aucun fichier modifié.
+- niches-proto : d343265, suivi de origin/niches-proto.
+- worktree C:\Autotoons-niches : branche niches-proto, un seul dossier non
+  suivi `Site\` (32 Mo, travail de l'agent NICHES). Rien de modifié dans les
+  fichiers suivis.
+- Serveur 4399 : arrêté par son PID (6536), port libéré.
+
+2. PORTE FERMÉE AU PREMIER ESSAI
+================================
+Le premier `mv` a été refusé : « Permission denied ». Cause trouvée : trois
+processus oubliés de cette conversation (un bash et un bun qui rendaient une
+vidéo avec `gen4_run.mjs`, un autre bash avec le même travail). Ils avaient le
+dossier ouvert. Je les ai arrêtés un par un par leur PID (aucun taskkill
+global), puis le renommage a réussi.
+
+3. RENOMMAGE
+============
+- C:\Autotoons n'existe plus. C:\Montaj existe.
+- remote inchangé : https://github.com/sachamontel1712-spec/Toonpilot.git
+- `git fsck` : aucune corruption (seulement les objets « dangling » normaux).
+- `git status` : propre.
+- `git worktree repair` lancé depuis C:\Montaj : le fichier
+  C:\Autotoons-niches\.git pointe maintenant sur
+  C:/Montaj/.git/worktrees/Autotoons-niches. Vérifié : `git -C
+  C:\Autotoons-niches log` répond (d343265). Le worktree n'a pas été touché.
+- `git worktree list` :
+  C:/Montaj                  a844d90 [main]
+  C:/Autotoons-niches        d343265 [niches-proto]
+
+4. CHEMINS EN DUR TROUVÉS ET CORRIGÉS
+=====================================
+| fichier | avant | après |
+|---|---|---|
+| server/decors.ts | repli absolu « C:/Autotoons/web/js/sets.js » | « C:/Montaj/… » puis l'ancien chemin en second repli |
+| scratch/start_app.ps1 | $Root = 'C:\Autotoons' | $Root = 'C:\Montaj' |
+| scratch/supprimer_liste.ps1 | liste par défaut sous C:\Autotoons | sous C:\Montaj |
+| scratch/rapport3.ts, rapport4.ts, silences3.ts, frames3.mjs, check_story11.ts, fiche_video.ts, mapcheck.ts, resume12.ts | C:/Autotoons | C:/Montaj |
+| scripts de rendu de la conversation (hors dépôt, dans le dossier temporaire) | C:/Autotoons | C:/Montaj |
+
+Le code de `server/decors.ts` lisait déjà le fichier par chemin relatif en
+premier : le chemin absolu n'était qu'un troisième recours, c'est pourquoi
+l'app démarrait encore après le renommage.
+
+RESTE TEL QUEL, VOLONTAIREMENT :
+- Le nom affiché « Autotoons » dans l'interface (titre de la page, journal du
+  serveur, signature de publication) : la consigne disait de corriger les
+  chemins, pas de renommer la marque. À trancher avec Sacha.
+- C:\Autotoons-niches garde son nom (worktree de l'agent NICHES).
+- Les journaux de Freebuff (state.json.device-operations, desktop-v2.db.browser.json)
+  contiennent encore C:\Autotoons : ce sont des traces d'historique, pas des
+  chemins d'exécution. Je n'y touche pas.
+- `lancer.cmd` utilise `%~dp0` (le dossier du fichier) : rien à corriger.
+- Aucune tâche planifiée, aucun raccourci du Bureau ne pointait sur Autotoons.
+
+5. APRÈS LE RENOMMAGE
+=====================
+- App relancée par C:\Montaj\scratch\start_app.ps1 : http://127.0.0.1:4399
+  répond 200, journal écrit dans C:\Montaj\app4399.log.
+- Tests : 131 passent, 0 échec. Build serveur : code 0. Build app : code 0.
+- Rien n'a été fusionné dans main. niches/ intact. data\ et .git non modifiés
+  à la main.
+
+6. SAUVEGARDE C:\Sauvegardes\Montaj
+===================================
+Elle n'a pas besoin d'être recréée : son remote est GitHub, pas le dossier
+local. Un `git pull --ff-only` suffit. Vérifié : elle est à jour.
+
+7. CE QUI RESTE À SACHA (une seule action)
+==========================================
+Repointer le projet dans Freebuff sur C:\Montaj : ouvrir Freebuff, choisir
+« Ouvrir un dossier » (ou « Nouveau projet depuis un dossier ») et désigner
+C:\Montaj. Le projet actuel de Freebuff pointe sur l'ancienne copie
+local-projects\b72262cf-…, qui contient encore un vieux C:\Autotoons cloné.
+Tant que ce n'est pas fait, cette conversation continue de fonctionner (elle
+utilise des chemins absolus), mais un nouveau projet créé depuis Freebuff
+partirait sur l'ancienne copie.
+
+RIEN N'A ÉTÉ PUBLIÉ. Autopilote désactivé.

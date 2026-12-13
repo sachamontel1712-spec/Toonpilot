@@ -69,6 +69,10 @@ function candidates(): string[] {
   return [
     join(here, "..", "web", "js", "sets.js"),
     join(process.cwd(), "web", "js", "sets.js"),
+    // Dernier recours seulement : le dossier du projet est lu par chemins
+    // relatifs au-dessus. Ancien nom `Autotoons` gardé le temps que Sacha
+    // confirme que rien d'autre ne l'utilise.
+    "C:/Montaj/web/js/sets.js",
     "C:/Autotoons/web/js/sets.js",
   ].filter((p, i, all) => all.indexOf(p) === i);
 }
