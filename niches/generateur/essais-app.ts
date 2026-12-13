@@ -9,7 +9,7 @@
  * Utilisation : bun run niches/generateur/essais-app.ts
  */
 import { join, dirname } from "node:path";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 
 let controles = 0;
@@ -707,5 +707,109 @@ if (await Bun.file(chrome).exists()) {
   try { rmSync(profilC, { recursive: true, force: true }); } catch {}
   ajouter("le clic mène au champ et le met en évidence", /"lien":true/.test(clic) && /"trouve":true/.test(clic) && /"contour":"2px/.test(clic), clic);
 }
+/* --------------------------- le site sur un téléphone, 390 px */
+if (await Bun.file(chrome).exists()) {
+  const ficheTel = require("C:/Montaj/niches/fiches/exemple-boulanger.json");
+  const platTel = Object.assign({}, require("C:/Montaj/niches/generateur/fiche.js").depuisFiche(ficheTel), { vente: { enLigne: "oui" } });
+  const siteTel = require("C:/Montaj/niches/generateur/moteur.js").construireSite(platTel, { inlineCss: false });
+  const dossierTel = join(tmpdir(), "montaj-tel-" + Date.now());
+  mkdirSync(dossierTel, { recursive: true });
+  await Bun.write(join(dossierTel, "style.css"), siteTel.css);
+  await Bun.write(join(dossierTel, "mode.js"), siteTel.jsMode);
+  await Bun.write(join(dossierTel, "etat.js"), siteTel.js);
+  await Bun.write(join(dossierTel, "index.html"), siteTel.html);
+  await Bun.write(join(dossierTel, "mentions-legales.html"), siteTel.legalHtml);
+  if (siteTel.confidentialite) await Bun.write(join(dossierTel, "confidentialite.html"), siteTel.confidentialite);
+  if (siteTel.cgv) await Bun.write(join(dossierTel, "cgv.html"), siteTel.cgv);
+  await Bun.write(join(dossierTel, "404.html"), siteTel.notFound);
+
+  const portTel = 9437;
+  const profilTel = join(tmpdir(), "montaj-tel-profil-" + Date.now());
+  const procTel = Bun.spawn([chrome, "--headless=new", "--disable-gpu", "--remote-debugging-port=" + portTel, "--user-data-dir=" + profilTel, "--window-size=390,844", "file:///" + dossierTel + "/index.html"]);
+  const dortTel = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let pageTel: any = null;
+  for (let i = 0; i < 60 && !pageTel; i++) {
+    try {
+      const liste: any = await (await fetch("http://127.0.0.1:" + portTel + "/json")).json();
+      pageTel = liste.find((c: any) => c.type === "page");
+    } catch {}
+    await dortTel(250);
+  }
+  const pagesTel: Record<string, string> = { accueil: "index.html", mentions: "mentions-legales.html", confidentialite: "confidentialite.html", cgv: "cgv.html", "404": "404.html" };
+  const mesures: Record<string, any> = {};
+  if (pageTel) {
+    const wsTel = new WebSocket(pageTel.webSocketDebuggerUrl);
+    await new Promise((r) => (wsTel.onopen = r));
+    let nTel = 0;
+    const envoi = (m: string, p: any = {}) =>
+      new Promise<any>((res) => {
+        const n = ++nTel;
+        const f = (e: any) => {
+          const x = JSON.parse(e.data);
+          if (x.id === n) {
+            wsTel.removeEventListener("message", f);
+            res(x);
+          }
+        };
+        wsTel.addEventListener("message", f);
+        wsTel.send(JSON.stringify({ id: n, method: m, params: p }));
+      });
+    const mesureTel = "(function(){" +
+      "var vw=window.innerWidth,debord=[],petits=[],boutons=[];" +
+      "[].forEach.call(document.querySelectorAll(\"body *\"),function(e){var r=e.getBoundingClientRect();" +
+      "if(r.width>0&&r.right>vw+1.5)debord.push(e.tagName.toLowerCase()+\".\"+(e.className||\"\"));" +
+      "if(r.width>vw+1.5)debord.push(\"large:\"+e.tagName.toLowerCase()+\".\"+(e.className||\"\"));});" +
+      "[].forEach.call(document.querySelectorAll(\"main p,main li,footer p,footer li\"),function(e){" +
+      "if(/sur-titre|drapeau|fiche-t|badge|modele/.test(e.className))return;" +
+      "var t=(e.textContent||\"\").trim();if(t.length<10)return;" +
+      "if(parseFloat(getComputedStyle(e).fontSize)<16)petits.push(getComputedStyle(e).fontSize+\" \"+t.slice(0,18));});" +
+      "[].forEach.call(document.querySelectorAll(\"main a.btn,main button\"),function(e){" +
+      "var r=e.getBoundingClientRect();if(r.height>0&&r.height<44)boutons.push(Math.round(r.height)+\" \"+e.textContent.trim().slice(0,14));});" +
+      "var menu=document.querySelectorAll(\".menu a\"),petitMenu=[];" +
+      "[].forEach.call(menu,function(a){var r=a.getBoundingClientRect();if(r.height<40)petitMenu.push(Math.round(r.height))});" +
+      "var lire=function(s){return s.match(/[\\d.]+/g).map(Number).slice(0,3)};" +
+      "var fb=getComputedStyle(document.documentElement).backgroundColor;" +
+      "var fond=lire(/rgba\(0, 0, 0, 0\)/.test(getComputedStyle(document.body).backgroundColor)?fb:getComputedStyle(document.body).backgroundColor);" +
+      "var tx=lire(getComputedStyle(document.body).color);" +
+      "var lum=function(c){return c.map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}).reduce(function(a,v,i){return a+v*[0.2126,0.7152,0.0722][i]},0)};" +
+      "var l1=lum(fond),l2=lum(tx);" +
+      "var ratio=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);" +
+      "var barre=document.querySelector(\".barre\");" +
+      "return JSON.stringify({doc:document.documentElement.scrollWidth,vw:vw,debord:debord.slice(0,3),petits:petits.slice(0,3),boutons:boutons.slice(0,3),menu:menu.length,petitMenu:petitMenu,appel:!!document.querySelector('a[href^=\"tel:\"]'),fond:Math.round(l1*100)/100,ratio:Math.round(ratio*10)/10,barre:barre?Math.round(barre.getBoundingClientRect().height):0});" +
+      "})()";
+    await envoi("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    for (const mode of ["clair", "sombre"]) {
+      for (const [nom, fichier] of Object.entries(pagesTel)) {
+        if (!(await Bun.file(join(dossierTel, fichier)).exists())) continue;
+        await envoi("Page.navigate", { url: "file:///" + dossierTel + "/" + fichier });
+        await dortTel(400);
+        await envoi("Runtime.evaluate", { expression: "localStorage.setItem('montaj-mode','" + mode + "')", returnByValue: true });
+        await envoi("Page.reload");
+        await dortTel(700);
+        const r = await envoi("Runtime.evaluate", { expression: mesureTel, returnByValue: true });
+        mesures[mode + " " + nom] = JSON.parse(r?.result?.result?.value || "{}");
+      }
+    }
+    wsTel.close();
+  }
+  procTel.kill();
+  await dortTel(500);
+  try { rmSync(profilTel, { recursive: true, force: true }); } catch {}
+
+  const cles = Object.keys(mesures);
+  const parPage = (fin: string) => cles.filter((k) => k.endsWith(" " + fin));
+  ajouter("à 390 px, aucune page ne dépasse la fenêtre", cles.length >= 8 && cles.every((k) => mesures[k].doc <= 390), cles.map((k) => k + ":" + mesures[k].doc).join(" "));
+  ajouter("à 390 px, rien ne déborde à droite", cles.every((k) => mesures[k].debord.length === 0), cles.filter((k) => mesures[k].debord.length).map((k) => k + " " + mesures[k].debord.join(",")).join(" | "));
+  ajouter("à 390 px, le texte courant fait 16 px", cles.every((k) => mesures[k].petits.length === 0), cles.filter((k) => mesures[k].petits.length).map((k) => k + " " + mesures[k].petits.join(",")).join(" | "));
+  ajouter("à 390 px, les boutons font 44 px de haut", cles.every((k) => mesures[k].boutons.length === 0), cles.filter((k) => mesures[k].boutons.length).map((k) => k + " " + mesures[k].boutons.join(",")).join(" | "));
+  ajouter("à 390 px, le menu est présent et cliquable", parPage("accueil").every((k) => mesures[k].menu === 3 && mesures[k].petitMenu.length === 0), JSON.stringify(mesures["clair accueil"] || {}));
+  ajouter("à 390 px, la barre prend moins de 120 px", parPage("accueil").every((k) => mesures[k].barre > 0 && mesures[k].barre < 120), cles.map((k) => k + ":" + mesures[k].barre).join(" "));
+  ajouter("à 390 px, un appel téléphonique est à portée de pouce", cles.length >= 8 && cles.every((k) => mesures[k].appel), cles.filter((k) => !mesures[k].appel).join(","));
+  const sombres = cles.filter((k) => k.indexOf("sombre ") === 0);
+  ajouter("à 390 px en sombre, le fond reste sombre", sombres.length >= 4 && sombres.every((k) => mesures[k].fond < 0.25), sombres.map((k) => k + ":" + mesures[k].fond).join(" "));
+  ajouter("à 390 px en sombre, le texte tient 7:1", sombres.length >= 4 && sombres.every((k) => mesures[k].ratio >= 7), sombres.map((k) => k + ":" + mesures[k].ratio).join(" "));
+  try { rmSync(dossierTel, { recursive: true, force: true }); } catch {}
+}
+
 console.log(`\n${controles} essais de l'app, ${echecs} en échec.`);
 finir(echecs ? 1 : 0);
