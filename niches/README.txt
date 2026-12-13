@@ -36,6 +36,7 @@ CONTENU
 - REFERENCE_FREEBUFF_SITES.md  note de Sacha sur Freebuff Sites (templates, publication).
 - COMPARAISON_SAAS_LANDING.txt nos templates face a la forme saas-landing, et ce
                                que la note change pour nous.
+- EXEMPLES_GITHUB.txt        depots GitHub retenus (pages de sujets), tries par usage.
 - VIDEOS_EXEMPLES.txt  analyse de 4 videos de createurs (lecture locale, sans son).
 - videos_exemples/     une planche de 12 images par video analysee. Non versionnee
                        (le .gitignore du depot ignore les .jpg) : elle reste locale.
