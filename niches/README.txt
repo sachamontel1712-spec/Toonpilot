@@ -97,6 +97,10 @@ enregistre, rien n'est publie, aucune capture. Les regles qui demandent une mesu
 ou un coup d'oeil sortent en « non verifie », avec une phrase par defaut pour le
 commercant.
 
+Resultat garde : audit/resultats/patisserie-lbh.txt (2026-12-13, accueil seule,
+3 reussi, 11 rate, 6 non verifie). Le fichier reste dans niches/, il n'est envoye
+a personne.
+
 FICHIERS
 - generateur/moteur.js        source unique du HTML, du CSS et des mentions legales.
 - generateur/regles.js        les 20 regles et leur controle (navigateur et Bun).
@@ -108,6 +112,7 @@ FICHIERS
 - generateur/exemples.ts      script de generation et de controle.
 - controle/index.html         page de test des 20 regles.
 - audit/audit.ts              audit d'une page publique.
+- audit/resultats/            resultats gardes, un fichier par site (rien n'est envoye).
 
 CE QUE L'OUTIL NE FAIT PAS (volontairement)
 - Pas de publication, pas de compte, pas d'hebergement, pas de formulaire qui envoie

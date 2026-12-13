@@ -1,0 +1,54 @@
+Resultat garde le 2026-12-13. Page d'accueil seulement. Envoye a personne.
+
+Audit de https://www.patisserie-lbh.com/
+Une page, une requête. Rien n'est enregistré ni publié.
+
+Réponse 200 · 91 Ko de HTML
+
+RÈGLE  ÉTAT          CE QUI A ÉTÉ VU
+──────────────────────────────────────────────────────────────────────────────
+A1    RATÉ        Titre de 65 caractères : « Pâtisserie fine et Chocolaterie La Blanche Hermine à Clisson (44) ».
+A2    réussi      Description de 138 caractères : « Vous y trouverez un large choix de pâtisseries, chocolats et confiseries intégralement faits maison et sur place par Jean-Philippe BOUVET. ».
+A3    RATÉ        Aucun h1 : Google ne sait pas quel est le sujet de la page.
+A4    RATÉ        21 image(s) sans texte de remplacement.
+A5    RATÉ        Le JSON-LD ne déclare aucun commerce.
+A6    RATÉ        Image sans largeur ni hauteur : la page saute au chargement. 23 image(s), 1 sans largeur/hauteur, 5 sans chargement différé.
+B1    RATÉ        2 paragraphe(s) de plus de 120 caractères : plus de trois lignes à coup sûr.
+B2    réussi      Le plus long paragraphe fait 38 mots.
+B3    RATÉ        13 entrées : Accueil, A propos de LBH, La boutique, Jean-Philippe BOUVET, Presse, E-Boutique, Les Individuels, Entremets, La Confiserie, Tablettes de chocolat, La Confiserie Chocolatée, Macarons, Mignardises.
+B4    non vérifié Le nombre de boutons d'un même écran se voit à l'écran, pas dans le HTML.
+B5    non vérifié La position des horaires et des prix se voit à l'écran, pas dans le HTML.
+B6    non vérifié Les états d'un bouton se voient en cliquant, pas dans le HTML.
+C1    RATÉ        21 couleurs : #fff, #32373c, #000000, #abb8c3, #ffffff, #f78da7, #cf2e2e, #ff6900, #fcb900, #7bdcb5, #00d084, #8ed1fc, #0693e3, #9b51e0, #d31c60, #d62c87, #696969, #684f40, #303133, #d6d8db, #28292b.
+C2    RATÉ        4 polices : inter, cardo, open sans, montserrat.
+C3    RATÉ        1 photo(s) sans largeur ni hauteur déclarée.
+C4    non vérifié Aucune apparition animée : ce point est un bonus.
+D1    RATÉ        aucun lien téléphone, aucun lien vers la carte.
+D2    réussi      Lien présent.
+D3    non vérifié Couleurs écrites sans variables : le contraste ne peut pas être calculé ici.
+D4    non vérifié Pas de JSON-LD : rien à comparer.
+──────────────────────────────────────────────────────────────────────────────
+20 règles : 3 réussi, 11 raté, 6 non vérifié.
+
+Ce qui cloche, en clair :
+- A1 Le titre de la page doit faire 60 caractères au plus et dire le métier et la ville.
+- A3 La page doit avoir un seul h1, et ce h1 doit nommer le métier.
+- A4 Chaque image doit avoir un texte de remplacement qui décrit ce qu'on voit.
+- A5 La page doit déclarer le commerce en JSON-LD, avec son nom, son adresse, ses horaires et son téléphone.
+- A6 Le plus grand élément doit s'afficher en 2,5 s au plus, la page ne doit pas sauter, et les images doivent être légères.
+- B1 Un bloc de texte ne doit pas dépasser trois lignes.
+- B3 Le menu doit avoir 5 entrées au plus, nommées par ce que le client cherche.
+- C1 La page ne doit utiliser que trois couleurs : un fond, un texte, une teinte d'accent.
+- C2 La page ne doit pas mélanger plus de deux polices.
+- C3 Les photos doivent être grandes, avec le même cadre, et déclarer leur taille.
+- D1 Le numéro doit s'appeler d'un clic, et l'adresse doit ouvrir la carte.
+
+Non vérifié ici (il faut ouvrir la page ou mesurer) :
+- B4 Une action principale par écran
+- B5 Horaires et prix visibles en haut
+- B6 États visibles : en cours, fini, erreur
+- C4 Apparitions douces (bonus)
+- D3 Contraste du texte calculé : 4,5 au moins
+- D4 Nom, adresse et téléphone identiques partout
+
+Rien n'a été enregistré. Aucune capture, aucune publication.
