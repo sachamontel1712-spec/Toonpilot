@@ -63,6 +63,13 @@
 
   /* provenance */
   .prov{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+  .prov-l{display:none;margin:5px 0 0;font-size:10.5px;color:var(--warn);line-height:1.35}
+  .prov-l.prov-ok{color:var(--dim)}
+  .prov-b{margin-left:6px;font-size:10px;padding:2px 7px;min-height:22px;border-radius:6px;
+    border:1px solid var(--warn);background:transparent;color:var(--warn);cursor:pointer}
+  .prov-b:hover{background:rgba(227,179,65,.12)}
+  .pub-msg{margin:8px 0 0;font-size:11.5px;color:var(--muted);line-height:1.4}
+  .pub-msg.ok{color:var(--ok)} .pub-msg.err{color:var(--err)} .pub-msg.warn{color:var(--warn)}
   .palette{display:none;margin-top:10px;font-size:12px;color:var(--muted)}
   .palette.on{display:block}
   .palette-b{display:flex;gap:6px;margin-bottom:6px}
@@ -133,10 +140,28 @@
     <div class="head">
       <div class="kicker">Montaj · outil Niches</div>
       <h1>Fiche du commerçant</h1>
-      <p>Une seule fiche : remplie avant l'appel avec des sources publiques, puis complétée pendant le rendez-vous. Une réponse « à demander » ne sort jamais dans la page. Rien n'est envoyé.</p>
+      <p>Une seule fiche : remplie avant l'appel avec des sources publiques, puis complétée pendant le rendez-vous. Une réponse « à demander » ne sort jamais dans la page. Rien ne part sur le réseau sans votre clic.</p>
     </div>
 
     <form id="f" autocomplete="off">
+      <fieldset>
+        <legend>1 · Informations publiques</legend>
+        <div class="row">
+          <div>
+            <label for="pubNom">Nom du commerce</label>
+            <input id="pubNom" type="text" maxlength="80" placeholder="Boulangerie des Quatre Coins">
+          </div>
+          <div>
+            <label for="pubVille">Commune</label>
+            <input id="pubVille" type="text" maxlength="46" placeholder="Clisson">
+          </div>
+        </div>
+        <button type="button" class="btn" id="pubChercher" style="margin-top:10px;width:100%">Chercher les informations publiques</button>
+        <button type="button" class="btn" id="pubEffacer" style="margin-top:6px;width:100%">Effacer les propositions non confirmées</button>
+        <p class="pub-msg" id="pubMsg" role="status" aria-live="polite"></p>
+        <div class="hint">Une requête à l'API Recherche d'entreprises, et une à OpenStreetMap seulement si l'adresse manque. Une par seconde au plus, mise en cache sept jours. Les dirigeants ne sont jamais copiés. Une valeur proposée reste « public, à confirmer » et ne sort pas dans la page avant votre clic.</div>
+      </fieldset>
+
       <fieldset>
         <legend>L'offre vendue</legend>
         <select id="offre">
@@ -227,6 +252,7 @@
 </div>
 
 <script src="fiche.js"></script>
+<script src="recherche.js"></script>
 <script src="palette.js"></script>
 <script src="palettes.js"></script>
 <script src="moteur.js"></script>
@@ -327,11 +353,109 @@
     }).catch(function () { dire("Une photo n'a pas pu être lue.", "err"); });
   }
 
+  /* La fiche garde la provenance de chaque valeur pré-remplie, comme elle garde
+     la palette choisie : une source, une date, un état. */
+  function qFiche(id) {
+    for (var g = 0; g < fiche.groupes.length; g++) {
+      var qs = fiche.groupes[g].questions;
+      for (var i = 0; i < qs.length; i++) if (qs[i].id === id) return qs[i];
+    }
+    return null;
+  }
+
+  function confirmerChamp(id) {
+    var q = qFiche(id);
+    if (!q) return;
+    if (!String(q.valeur || "").trim()) { dire("Ce champ est vide : rien à confirmer.", "err"); return; }
+    q.etat = "public_sur";
+    if (fiche.provenance && fiche.provenance[id]) {
+      fiche.provenance[id].etat = "confirme";
+      fiche.provenance[id].confirme = new Date().toISOString().slice(0, 10);
+    }
+    construire();
+    render();
+    dire("Champ confirmé : il sort maintenant dans la page.", "ok");
+  }
+
+  function effacerPropositions() {
+    var prov = fiche.provenance || {};
+    var n = 0;
+    Object.keys(prov).forEach(function (id) {
+      if (prov[id].etat === "confirme") return;
+      var q = qFiche(id);
+      if (q) {
+        q.valeur = q.genre === "liste" ? [] : "";
+        q.etat = "a_demander";
+      }
+      delete prov[id];
+      n++;
+    });
+    construire();
+    render();
+    dire(n ? n + " proposition(s) effacée(s)." : "Aucune proposition à effacer.", n ? "ok" : "warn");
+  }
+
+  /* Une proposition n'écrase jamais un état « public et sûr » déjà confirmé par
+     Sacha : elle arrive « à demander », avec sa source et sa date. */
+  function appliquerPropositions(res) {
+    fiche.provenance = fiche.provenance || {};
+    var n = 0;
+    res.propositions.forEach(function (p) {
+      var q = qFiche(p.id);
+      if (!q) return;
+      q.valeur = p.valeur;
+      q.etat = "a_demander";
+      fiche.provenance[p.id] = {
+        source: p.source.nom,
+        url: p.source.url,
+        licence: p.source.licence,
+        date: p.source.date,
+        valeur: p.valeur,
+        champ: p.champ,
+        etat: "a_confirmer",
+      };
+      n++;
+    });
+    construire();
+    render();
+    return n;
+  }
+
+  function chercherPubliques() {
+    var nom = $("pubNom").value.trim() || MontajFiche.texte(fiche, "nom");
+    var ville = $("pubVille").value.trim() || MontajFiche.texte(fiche, "ville");
+    var msg = $("pubMsg");
+    msg.className = "pub-msg";
+    msg.textContent = "Recherche en cours…";
+    $("pubChercher").disabled = true;
+    MontajRecherche.chercher({ nom: nom, ville: ville })
+      .then(function (res) {
+        $("pubChercher").disabled = false;
+        if (res.etat !== "ok") {
+          msg.className = "pub-msg err";
+          msg.textContent = res.message;
+          return;
+        }
+        var n = appliquerPropositions(res);
+        var texte = n + " champ(s) proposé(s), en gris. Rien n'entre dans la page avant « Confirmer ».";
+        if (res.cache) texte += " Réponse en cache.";
+        if (res.attribution) texte += " Adresse : " + res.attribution + " (licence ODbL).";
+        msg.className = "pub-msg ok";
+        msg.textContent = texte;
+      })
+      .catch(function () {
+        $("pubChercher").disabled = false;
+        msg.className = "pub-msg err";
+        msg.textContent = "La recherche n'a pas abouti. Rien n'est rempli.";
+      });
+  }
+
   function construire() {
     refs = MontajFormulaire.construire({
       hote: $("champs"),
       fiche: fiche,
       surChangement: render,
+      surConfirmer: confirmerChamp,
       surPhotos: {
         ouvrir: function () {
           if (photos.length >= 6) { dire("6 photos maximum.", "err"); return; }
@@ -367,6 +491,7 @@
       ({ bouche: "boulanger", rdv: "coiffeur", artisan: "artisan" })[fiche.reglages.template] ||
       "boulanger";
     photos = ((p && p.photos) || []).slice();
+    fiche.provenance = {};
     construire();
     majOffre();
     render();
@@ -376,6 +501,7 @@
     var p = plat();
     var site = MontajVitrine.construireSite(p, { inlineCss: true });
     $("vf").srcdoc = site.html;
+    MontajFormulaire.majProvenances(fiche, $("champs"), confirmerChamp);
     majPalette(MontajVitrine.normaliser(p).palette);
     majPropal();
   }
@@ -541,6 +667,13 @@
     render();
   };
   $("paletteMetier").onchange = render;
+  $("pubChercher").onclick = chercherPubliques;
+  $("pubEffacer").onclick = effacerPropositions;
+  ["pubNom", "pubVille"].forEach(function (id) {
+    $(id).addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); chercherPubliques(); }
+    });
+  });
   $("logo").addEventListener("change", function (e) {
     var fichier = (e.target.files || [])[0];
     e.target.value = "";

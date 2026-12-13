@@ -45,7 +45,8 @@ CONTENU
 
 UTILISER LE GENERATEUR
 1. Ouvrir niches/generateur/index.html dans Chrome, Edge ou Firefox
-   (double-clic suffit : rien a installer, aucun serveur, aucune requete reseau).
+   (double-clic suffit : rien a installer, aucun serveur). Aucune requete ne part
+   tant que le bouton « Chercher les informations publiques » n'est pas clique.
 2. Choisir l'offre, remplir les champs. L'apercu se met a jour tout seul.
 3. « Verifier les 20 regles » : affiche reussi / rate / non verifie pour la fiche
    en cours. Le telechargement est refuse si une regle verifiable echoue.
@@ -58,6 +59,21 @@ UTILISER LE GENERATEUR
 5. Le dossier obtenu s'ouvre en local (double-clic sur index.html) et se depose tel
    quel sur n'importe quel hebergement statique. La feuille de style se charge
    aussi en local : la politique de securite n'y bloque rien (verifie dans Chrome).
+
+INFORMATIONS PUBLIQUES (pre-remplissage, 2026-12-13)
+Un nom et une commune, puis « Chercher les informations publiques » : une requete
+  a l'API Recherche d'entreprises (DINUM), et une a OpenStreetMap seulement si
+  l'adresse manque. Une par seconde au plus, cache local de sept jours.
+Champs proposes : nom, adresse, code postal, ville, SIRET, SIREN, adresse du siege.
+Jamais : dirigeants, finances, telephone, e-mail, metier, horaires, avis.
+Une valeur arrive en gris « public, a confirmer — source, date » ; l'etat reste
+  « a demander » et rien ne sort dans la page avant le clic « Confirmer ». Une
+  valeur tapee a la main perd son badge.
+Statut de diffusion « P » (personne qui s'oppose) ou opposition commerciale :
+  aucun pre-remplissage, message explicite. Une entreprise « cedee » aussi.
+Le navigateur ne peut pas changer l'en-tete User-Agent ; l'API le recommande sans
+  l'exiger. Hors navigateur (Bun), l'en-tete est « Montaj/1.0 ».
+Aucun balayage de ville : une recherche = un nom + une commune, 5 resultats au plus.
 
 TROIS TEMPLATES (la forme du site, pas les regles)
 - bouche : commerce de bouche. Cartes de produits, galerie, horaires et prix.
@@ -476,6 +492,12 @@ retires), lien Photos quand une photo existe, pas d'annonce quand les photos
 existent). Code de sortie 1 si une regle
 verifiable echoue.
 
+    bun run niches/generateur/essais-recherche.ts
+46 essais avec un faux serveur local : cas normal, non diffusible, opposition
+commerciale, entreprise cedee, 429, 500, adresse manquante et OpenStreetMap,
+cache de sept jours, delai d'une seconde, dirigeant jamais copie. Aucun appel
+reel : tout passe par 127.0.0.1.
+
     bun run niches/mesure/essais.ts
 Trois essais hors navigateur : lecture d'un logo PNG fictif a deux couleurs,
 marque a deux teintes eloignees (une seule teinte gardee, l'autre devient sa
@@ -505,7 +527,11 @@ FICHIERS
 - generateur/palettes.js      trois palettes proposees par metier, verifiees.
 - generateur/regles.js        les 20 regles et leur controle (navigateur et Bun).
 - generateur/fiche.js         la fiche : groupes, questions, etats, conversions.
-- generateur/formulaire.js    construit le formulaire a partir de la fiche.
+- generateur/formulaire.js    construit le formulaire a partir de la fiche, et
+                             affiche la provenance sous chaque champ pre-rempli.
+- generateur/recherche.js     deux sources publiques, cache, delai, liste blanche
+                             des champs (jamais de dirigeant).
+- generateur/essais-recherche.ts  46 essais du pre-remplissage, faux serveur local.
 - generateur/fiche.ts         exemples JSON, feuilles par metier, 42 controles.
 - fiches/                     GENERE : modele.json et exemple-*.json.
 - rendez-vous/questions.html  GENERE : feuille imprimable d'une page (boulanger).

@@ -36,7 +36,11 @@
     return null;
   }
 
-  function marquerPublic(q) {
+  /* Une valeur tapée à la main vient du commerçant : elle passe « public et
+     sûr ». Elle perd aussi son badge de provenance : ce n'est plus la valeur
+     de la source qui est là, c'est celle de Sacha. */
+  function marquerPublic(q, fiche) {
+    if (fiche && fiche.provenance && fiche.provenance[q.id]) delete fiche.provenance[q.id];
     var plein = Array.isArray(q.valeur)
       ? q.valeur.some(function (x) {
           return typeof x === "string" ? x.trim() : x && String(x.nom || x.texte || x.alt || "").trim();
@@ -71,7 +75,7 @@
       entree.value = q.valeur || (quest.options && quest.options[0] && quest.options[0][0]) || "";
       entree.onchange = function () {
         q.valeur = entree.value;
-        marquerPublic(q);
+        marquerPublic(q, fiche);
         surChangement();
       };
     } else if (quest.saisie === "case") {
@@ -79,7 +83,7 @@
       entree.checked = (q.valeur || "") !== "";
       entree.onchange = function () {
         q.valeur = entree.checked ? "oui" : "";
-        marquerPublic(q);
+        marquerPublic(q, fiche);
         surChangement();
       };
     } else if (quest.genre === "long") {
@@ -87,7 +91,7 @@
       entree.value = q.valeur || "";
       entree.oninput = function () {
         q.valeur = entree.value;
-        marquerPublic(q);
+        marquerPublic(q, fiche);
         surChangement();
       };
     } else {
@@ -100,7 +104,7 @@
       entree.value = q.valeur || "";
       entree.oninput = function () {
         q.valeur = entree.value;
-        marquerPublic(q);
+        marquerPublic(q, fiche);
         surChangement();
       };
     }
@@ -146,7 +150,7 @@
         inp.value = item[cle] || "";
         inp.oninput = function () {
           item[cle] = inp.value;
-          marquerPublic(q);
+          marquerPublic(q, fiche);
           surChangement();
         };
         cols.appendChild(inp);
@@ -190,7 +194,7 @@
         inp.value = q.valeur[i] || "";
         inp.oninput = function () {
           q.valeur[i] = inp.value;
-          marquerPublic(q);
+          marquerPublic(q, fiche);
           surChangement();
         };
         boite.appendChild(inp);
@@ -250,6 +254,9 @@
         } else {
           box.appendChild(champSimple(fiche, quest, surChangement));
         }
+        /* La provenance d'une valeur pré-remplie se lit sous le champ, jamais
+           ailleurs : source, date, et le bouton qui confirme. */
+        box.appendChild(el("p", { class: "prov-l", "data-prov": q.id }));
         fs.appendChild(box);
       });
 
@@ -285,5 +292,42 @@
     return refs;
   }
 
-  root.MontajFormulaire = { construire: construire, questionDe: questionDe };
+  /* Remplit les lignes de provenance : « public, à confirmer — source, date ».
+     Appelée à chaque rendu ; une ligne sans provenance reste masquée. */
+  function majProvenances(fiche, hote, surConfirmer) {
+    if (!hote) return;
+    var lignes = hote.querySelectorAll("[data-prov]");
+    for (var i = 0; i < lignes.length; i++) {
+      (function (ligne) {
+        var id = ligne.getAttribute("data-prov");
+        var p = fiche && fiche.provenance ? fiche.provenance[id] : null;
+        ligne.innerHTML = "";
+        if (!p) {
+          ligne.style.display = "none";
+          return;
+        }
+        /* La classe seule ne suffit pas : la ligne est cachée par défaut en CSS. */
+        ligne.style.display = "block";
+        ligne.className = "prov-l" + (p.etat === "confirme" ? " prov-ok" : "");
+        ligne.appendChild(
+          document.createTextNode(
+            (p.etat === "confirme" ? "public et confirmé — " : "public, à confirmer — ") + p.source + ", " + p.date
+          )
+        );
+        if (p.etat !== "confirme") {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "prov-b";
+          b.textContent = "Confirmer";
+          b.setAttribute("aria-label", "Confirmer la valeur proposée pour " + id);
+          b.onclick = function () {
+            if (surConfirmer) surConfirmer(id);
+          };
+          ligne.appendChild(b);
+        }
+      })(lignes[i]);
+    }
+  }
+
+  root.MontajFormulaire = { construire: construire, questionDe: questionDe, majProvenances: majProvenances };
 })(typeof globalThis !== "undefined" ? globalThis : this);

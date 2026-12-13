@@ -205,9 +205,9 @@ Pages lues : https://ai.google.dev/gemini-api/terms (2026-12-13).
 - **Autre limite, citée** : « The Services include experimental technology and may sometimes
   provide inaccurate or offensive content. » D'où la règle : un texte de Gemini n'entre
   jamais dans la fiche sans être comparé mot à mot au texte source.
-- **Décision proposée** : Gemini reste hors du chemin des faits. Au mieux, un bouton
-  « reformuler cette phrase » sur un champ déjà rempli par une source officielle, avec
-  affichage de la source et de la date, et refus si le champ est vide.
+- **Décision de Sacha (2026-12-13)** : Gemini est **retiré** du module sites. Aucune
+  donnée de commerce ne lui est envoyée, ni le nom, ni la ville. Le bouton de
+  reformulation n'est pas construit. Si l'idée revient, il faudra rouvrir ce point.
 
 ## 6. Entrepreneur individuel : une personne physique
 
@@ -262,10 +262,24 @@ Chaque valeur porte : la source (nom + lien), la date de lecture, et l'état
 6. Aucune requête ne part sans clic. Aucune requête en arrière-plan, aucun balayage de
    ville, aucun stockage de liste.
 
-## 9. Ce qui reste à décider (Claude et Sacha)
+## 9. Ce qui a été décidé et construit (2026-12-13)
 
-- Active-t-on l'API Recherche d'entreprises (gratuite, sans clé) ? C'est la seule qui ne
-  demande rien.
+- **Sources validées** : API Recherche d'entreprises et Nominatim seulement (accord écrit
+  de Sacha). Implémenté dans `generateur/recherche.js`.
+- Une recherche = un nom + une commune = **une** requête, puis **une** requête Nominatim
+  si l'adresse manque. Une seconde entre deux requêtes, cache de sept jours.
+- Champs pré-remplis : nom, adresse, code postal, ville, SIRET, SIREN, adresse du siège.
+  Jamais : dirigeants, finances, téléphone, e-mail, métier, horaires, avis.
+- Statut de diffusion « P », opposition commerciale, entreprise cessée : refus net,
+  message à l'écran, aucune valeur.
+- Limite constatée : un navigateur interdit de changer `User-Agent`. L'en-tête
+  « Montaj/1.0 » part depuis Bun ; dans la page, c'est celui du navigateur. L'API le
+  recommande sans l'exiger, donc l'appel reste conforme.
+- Essais : `generateur/essais-recherche.ts`, 46 essais avec un faux serveur local, aucun
+  appel réel. Un seul essai réel a été fait, sur un commerce, sans garder la réponse.
+
+## 10. Ce qui reste à décider (Claude et Sacha)
+
 - Crée-t-on un compte Insee pour l'API Sirene ? Ce n'est pas nécessaire au début.
 - Affiche-t-on un jour une carte OSM sur les sites clients (donc attribution ODbL visible) ?
 - Garde-t-on les propositions non confirmées dans le fichier de fiche, ou les efface-t-on à
@@ -273,7 +287,7 @@ Chaque valeur porte : la source (nom + lien), la date de lecture, et l'état
 - Qui répond d'une erreur de pré-remplissage : la source est citée, mais c'est Sacha qui
   confirme.
 
-## 10. Sources lues ce jour
+## 11. Sources lues ce jour
 
 - API Recherche d'entreprises — https://recherche-entreprises.api.gouv.fr/docs
 - Insee, base Sirene — https://www.insee.fr/fr/information/3591226
