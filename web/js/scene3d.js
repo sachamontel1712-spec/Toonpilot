@@ -5464,11 +5464,11 @@ export function createStage3D(W, H, style, video, timeline) {
     // le personnage secondaire nommé dans la scène a droit à son propre plan
     // Le troisième personnage de la distribution (rôle central non revenant)
     // entre comme un invité nommé, avec sa propre apparence.
-    const role = endZone
-      ? ""
-      : distribution && sceneCast?.central && !sceneCast.revenant
-        ? sceneCast.central.nom
-        : sceneGuest(cur);
+    // Avec une distribution, AUCUN invité n'est créé : chaque personnage nommé
+    // a son propre corps. Avant, la scène 9 dessinait un invité « nom:sara »
+    // en plus du maillage « Sara » : deux corps pour un nom, et le revenant
+    // n'était plus celui qu'on croyait voir sous le sous-titre.
+    const role = endZone || distribution ? "" : sceneGuest(cur);
     const planShotCur = endZone
       ? shot
       : planShotAt(cur, idx, pi, plans.count, seedBase, timeline.scenes.length, !!role, setId, placeId);

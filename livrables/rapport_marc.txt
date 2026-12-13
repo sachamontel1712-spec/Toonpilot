@@ -1,23 +1,20 @@
-RAPPORT — trace du revenant (A1_court, vidéo v_mxm6s6s15vsp)
+RAPPORT — doublon corrigé, Marc toujours pas bleu à l'image
 
-Trace obtenue avec le même démarrage Chrome que scratch/verif_a1.ts (mode trace).
+CORRIGÉ (point 1)
+  Avec une distribution, aucun invité n'est créé. Avant, la scène 9 dessinait
+  le maillage « Sara » invisible ET un invité « nom:sara » visible.
+  Trace après correction, à 54 s : trois corps, trois noms.
+    Léo  | maillage « Léo »  | visible oui | opacité 0,50 | teinte 353
+    Sara | maillage « Sara » | visible oui | opacité 0,50 | teinte 353
+    Marc | maillage « Marc » | visible oui | opacité 0,70 | teinte 227 (bleu)
 
-Scène 54 (scène 9), personnages mesurés :
-  Léo    | maillage "Léo" | mat 5a1fa1cf | visible oui | dans cadre 1,00 | opacité 0,50 | teinte 353
-  Sara   | maillage "Sara" | mat fb44c67d | visible NON | opacité 0,50 | teinte 353
-  Marc   | maillage "Marc" | mat 289d12bd | visible oui | dans cadre 1,00 | opacité 0,70 | teinte 227
-  invité "nom:sara" | mat e2c76fcf | visible oui | opacité 0,50 | teinte 353
-
-Ce que dit la trace : le maillage mesuré pour Marc est bien le revenant
-(opacité 0,70, teinte 227° = bleu). Le contrôle ne mesure donc PAS un autre
-objet. À l'image t54, trois corps apparaissent ; le quatrième (Sara) est
-mesuré mais invisible. Je ne peux pas affirmer que le corps bleu est celui
-qui se lit sous le mot « Marc » : à cette taille, le rendu le montre sombre.
-
-Écart probable : la silhouette bleue est derrière/à côté du corps brun, et le
-sous-titre « Marc » ne désigne pas la bonne silhouette. Ce point n'est pas
-corrigé.
+NON ATTEINT (point 2)
+  Image a1e_t54 : deux corps visibles, un à gauche en rouge sombre, un à
+  droite en chemise blanche et gilet sombre, sous le mot « Marc ». Aucun corps
+  bleu translucide à l'image, alors que la trace mesure Marc en teinte 227°.
+  Le contrôle et l'image ne sont toujours pas d'accord. Positions des corps
+  non relevées (non ajoutées à la trace).
 
 Preuve d'échec du contrôle : NON fournie.
-Images : a1d_t54 (scène 9), a1d_t11 (nuit, Léo). Marc non confirmé bleu.
-MP4 : non rendu. Durée mesurée : aucune. Mots : 390.
+MP4 : NON rendu (point 1 atteint, point 2 non atteint).
+Mots : 390. Durée : aucune mesure.
