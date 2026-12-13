@@ -3,6 +3,7 @@ import { esc, installTap, modal, toast } from "./ui.js";
 import { renderAndUpload, isRendering } from "./pipeline.js";
 import dashboard from "./views/dashboard.js";
 import create from "./views/create.js";
+import clients from "./views/clients.js";
 import library from "./views/library.js";
 import analytics from "./views/analytics.js";
 import autopilot from "./views/autopilot.js";
@@ -10,13 +11,14 @@ import voices from "./views/voices.js";
 import styles from "./views/styles.js";
 import settings from "./views/settings.js";
 
-const ROUTES = { dashboard, create, library, analytics, autopilot, voices, styles, settings };
+const ROUTES = { dashboard, create, clients, library, analytics, autopilot, voices, styles, settings };
 
 const ICONS = {
   home: '<path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   film: '<path d="M3 5h18v14H3z"/><path d="M7.5 5v14M16.5 5v14M3 9.5h4.5M16.5 9.5H21M3 14.5h4.5M16.5 14.5H21"/>',
   chart: '<path d="M3 20h18"/><path d="M6.5 20v-6M12 20V6M17.5 20v-9"/>',
+  users: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.4 14.6a4.4 4.4 0 0 1 4 4.4"/>',
   bolt: '<path d="M13 2 4.5 13.5H10l-1 8.5L17.5 10H12z"/>',
   mic: '<path d="M12 3.5a2.8 2.8 0 0 1 2.8 2.8v5.4a2.8 2.8 0 0 1-5.6 0V6.3A2.8 2.8 0 0 1 12 3.5z"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
   spark: '<path d="M12 3.5 14 9l5.5 2L14 13l-2 5.5L10 13l-5.5-2L10 9z"/>',
@@ -26,6 +28,7 @@ const ICONS = {
 const NAV = [
   { id: "dashboard", label: "Tableau de bord", icon: "home" },
   { id: "create", label: "Créer une vidéo", icon: "plus" },
+  { id: "clients", label: "Clients", icon: "users" },
   { id: "library", label: "Bibliothèque", icon: "film", sep: true },
   { id: "analytics", label: "Analyse de l'algo", icon: "chart" },
   { id: "autopilot", label: "Autopilote", icon: "bolt", sep: true },

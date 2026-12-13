@@ -471,7 +471,9 @@ button, .chip, .tab { position: relative; overflow: hidden; }
 }
 @media (max-width: 900px) {
   .shell { grid-template-columns: 1fr; }
-  .rail { position: sticky; height: auto; flex-direction: row; align-items: center; padding: 8px 10px; border-right: none; border-bottom: 1px solid var(--line); overflow-x: auto; z-index: 45; }
+  /* la barre d'icônes passe en haut : sans min-width: 0, ses dix boutons
+     élargissaient toute la page au lieu de défiler dans la barre. */
+  .rail { position: sticky; height: auto; flex-direction: row; align-items: center; padding: 8px 10px; border-right: none; border-bottom: 1px solid var(--line); overflow-x: auto; z-index: 45; min-width: 0; max-width: 100vw; }
   .rail-brand { margin-bottom: 0; margin-right: 6px; }
   .rail-sep { display: none; }
   .rail-foot { margin: 0 0 0 auto; flex-direction: row; }
@@ -481,4 +483,22 @@ button, .chip, .tab { position: relative; overflow: hidden; }
   .hero-title { font-size: 26px; }
   .grid.c3, .grid.c4, .grid.c2, .hero-next { grid-template-columns: 1fr; }
   .agent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Téléphone : la barre du haut tenait 600 px et poussait toute la page à droite.
+   Ici elle passe sur deux lignes, et la fiche client se lit sans défiler de côté. */
+@media (max-width: 640px) {
+  .topbar { height: auto; min-height: 52px; padding: 8px 12px; gap: 8px; flex-wrap: wrap; }
+  .acct { max-width: 46vw; padding: 4px 8px 4px 4px; }
+  .acct-sub, .acct-caret { display: none; }
+  .topbar-right { gap: 8px; }
+  .theme-opt { font-size: 10.5px; padding: 5px 8px; }
+  /* deux boutons de thème font 200 px : sur un téléphone, ils poussent la page
+     à droite. Le thème se règle sur l'ordinateur. */
+  .theme-switch { display: none; }
+  .main { padding: 16px 12px 80px; }
+  .page-title { font-size: 24px; }
+  .page-head { gap: 10px; margin-bottom: 16px; }
+  .card { padding: 14px; }
+  .view { max-width: 100%; }
+  .mono { word-break: break-all; }
 }

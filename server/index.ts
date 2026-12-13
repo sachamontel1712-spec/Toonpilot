@@ -28,9 +28,23 @@ import { importCsv, insights, syncYouTube } from "./insights";
 import { publishVideo, youtubeAuthUrl, youtubeExchange } from "./publish";
 import { createAutoVideo, fitToTarget, startScheduler, synthesizeScenes, tick } from "./scheduler";
 import { applyStrategy, getStrategy } from "./strategy";
+import {
+  adresseLocale,
+  creerClient,
+  fichePourEcran,
+  lireClient,
+  listeClients,
+  modele as modeleFiches,
+  regenerer,
+  repondre as repondreQuestion,
+  siteDe,
+} from "./clients";
 
 const PORT = Number(process.env.AUTOTOONS_PORT) || Number(process.env.PORT) || 4399;
-const HOST = "127.0.0.1";
+// Le PC ne s'ouvre au réseau local que sur demande : MONTAJ_LAN=1, pour lire
+// une fiche depuis le téléphone pendant un rendez-vous. Par défaut, il reste
+// fermé à la machine.
+const HOST = process.env.MONTAJ_LAN === "1" ? "0.0.0.0" : "127.0.0.1";
 const ORIGIN = `http://${HOST}:${PORT}`;
 /** Origines autorisées pour les écritures : l'app locale seulement. */
 const ALLOWED_ORIGINS = new Set([`http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`]);
@@ -135,6 +149,8 @@ function statePayload() {
     // Les vidéos en attente de fournisseur : la carte du tableau de bord les
     // montre avec leur raison et leur prochain essai.
     queue: queueState(),
+    clients: listeClients(),
+    lan: { enabled: HOST === "0.0.0.0", url: adresseLocale(PORT) },
     port: PORT,
   };
 }
@@ -660,6 +676,46 @@ async function api(req: Request, url: URL): Promise<Response> {
     }
   }
 
+  // ---------- clients : fiches, réponses et site d'exemple ----------
+  if (p === "/api/clients" && method === "GET") {
+    return json({ clients: listeClients(), lan: { enabled: HOST === "0.0.0.0", url: adresseLocale(PORT) } });
+  }
+  if (p === "/api/clients" && method === "POST") {
+    const body: any = await req.json().catch(() => ({}));
+    try {
+      const client = creerClient({ nom: body.nom, commune: body.commune, metier: body.metier });
+      log("info", `Fiche créée : ${client.id} — site écrit tout de suite`);
+      return json({ client, ecran: fichePourEcran(client), clients: listeClients() });
+    } catch (e: any) {
+      return fail(e?.message || "Création impossible");
+    }
+  }
+  if (p === "/api/clients/modele" && method === "GET") return json({ modele: modeleFiches() });
+  const clMatch = p.match(/^\/api\/clients\/([\w-]+)(?:\/(answers|site))?$/);
+  if (clMatch) {
+    const id = clMatch[1];
+    const action = clMatch[2];
+    const client = lireClient(id);
+    if (!client) return fail("Fiche introuvable", 404);
+    if (!action && method === "GET") return json({ client, ecran: fichePourEcran(client) });
+    if (action === "answers" && method === "POST") {
+      const body: any = await req.json().catch(() => ({}));
+      try {
+        const maj = repondreQuestion(id, String(body.id || body.questionId || ""), {
+          valeur: body.valeur,
+          etat: body.etat,
+        });
+        return json({ client: maj, ecran: fichePourEcran(maj), siteAt: maj.siteAt });
+      } catch (e: any) {
+        return fail(e?.message || "Réponse refusée");
+      }
+    }
+    if (action === "site" && method === "POST") {
+      const res = regenerer(id);
+      return json({ ok: true, at: res.at, bytes: res.html.length, client: lireClient(id) });
+    }
+  }
+
   return fail("Route inconnue : " + p, 404);
 }
 
@@ -707,6 +763,19 @@ Bun.serve({
     const p = url.pathname;
     try {
       if (p.startsWith("/api/")) return await api(req, url);
+      if (p === "/feuille" || p === "/feuille/") {
+        // La feuille de rendez-vous à imprimer, telle qu'elle existe dans niches/.
+        return serveFile(join(ROOT, "niches", "rendez-vous", "questions.html"));
+      }
+      if (p.startsWith("/sites/")) {
+        const id = decodeURIComponent(p.slice(7)).replace(/\/$/, "");
+        if (!/^[\w-]{4,40}$/.test(id)) return new Response("Fiche inconnue", { status: 404 });
+        const html = siteDe(id);
+        if (html == null) return new Response("Fiche inconnue", { status: 404 });
+        return new Response(html, {
+          headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+        });
+      }
       if (p.startsWith("/media/")) {
         const name = decodeURIComponent(p.slice(7));
         const full = normalize(join(MEDIA_DIR, name));
@@ -775,3 +844,7 @@ async function retryWaiting(item: { videoId: string; reason?: string }): Promise
 
 startQueue(retryWaiting);
 console.log(`\n  Montaj — http://${HOST}:${PORT}\n`);
+if (HOST === "0.0.0.0") console.log(`  Réseau local (téléphone) : ${adresseLocale(PORT)}\n`);
+if (HOST === "0.0.0.0") {
+  console.log(`  Réseau local (téléphone) : ${adresseLocale(PORT)}\n`);
+}

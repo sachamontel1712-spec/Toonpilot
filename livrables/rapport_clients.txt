@@ -1,0 +1,109 @@
+[AGENT: HISTOIRES] LES FICHES CLIENTS VIVENT DANS MONTAJ
+Date : 13 décembre 2026 — demande de Sacha du 13/12 14h49, corrigée à 14h51
+
+L'ORDRE DEMANDÉ
+===============
+1. Sacha crée la fiche du commerce : nom, commune, activité.
+2. Le site se génère TOUT DE SUITE, sans formulaire à remplir d'abord.
+3. Chaque réponse réécrit la page.
+
+CE QUI A ÉTÉ AJOUTÉ
+===================
+Écran « Clients » (icône dans la barre de gauche) :
+- la liste des fiches : nom, commune, activité, « 4 / 47 » réponses ;
+- un bouton « Nouveau commerce » (nom, commune, activité) ;
+- un bouton « Ouvrir la fiche » et un bouton « Voir le site ».
+
+Écran d'une fiche (#/clients?fiche=<id>) :
+- progression « 4 / 47 » avec une barre ;
+- la liste de ce qui manque avant la mise en ligne, groupe par groupe ;
+- les questions groupées, lues dans niches/fiches/modele.json à chaque appel ;
+- chaque question : un champ et un sélecteur Public et sûr / À demander / Manquant ;
+- réponse enregistrée seule, sans bouton « valider » (600 ms après la frappe) ;
+- une réponse tapée passe d'elle-même en « public et sûr » ; le sélecteur permet
+  de la repasser en « à demander » ou « manquant » ;
+- boutons « Mettre le site à jour » et « Feuille à imprimer » (la feuille de
+  niches/rendez-vous/questions.html, servie sur /feuille) ;
+- le site s'affiche dans un cadre à droite, et se recharge après chaque réponse.
+
+Le site naît dès la création : nom, commune et activité y figurent, le reste
+est marqué « à compléter ». Une valeur en « à demander » ou « manquant » ne sort
+jamais dans la page, même si elle traîne dans la fiche.
+
+LE MODÈLE SUIT TOUT SEUL
+========================
+Les questions ne sont pas recopiées dans l'app : le serveur relit
+niches/fiches/modele.json. Preuve vue en direct : le modèle est passé de 39 à
+47 questions pendant le travail (mentions obligatoires, page des données), et
+l'écran affiche 47 questions et « 4 / 47 » sans une ligne de code en plus.
+
+CE QUI MANQUE AU MODÈLE (à ajouter par la conversation qui le tient)
+====================================================================
+modele.json ne porte que id, question, état et valeur. Il manque :
+- « genre » : texte court, texte long, liste de sous-champs. L'écran devine
+  (valeur tableau = une ligne par élément), mais ne connaît pas les sous-champs
+  nom / prix / détail d'une prestation ;
+- « horsSite » : les cinq questions svc_ (réservations, emporter, click and
+  collect, fidélité, rendez-vous) ne sortent pas dans la page. L'écran ne peut
+  pas le savoir : il les compte dans « à compléter » comme les autres ;
+- les photos : une photo a besoin d'un fichier et d'un texte de remplacement ;
+  la fiche n'a pas d'import d'image. Je ne l'ai pas inventé.
+
+DEUX PETITES CORRECTIONS D'AFFICHAGE
+====================================
+- à moins de 640 px, la barre du haut passe sur deux lignes et le sélecteur de
+  thème s'efface : deux boutons de thème font 200 px et poussaient la page ;
+- à moins de 900 px, la barre d'icônes passe en haut (déjà le cas) et ne force
+  plus la largeur de la page.
+
+ACCÈS DEPUIS LE TÉLÉPHONE
+=========================
+Le PC sert la page sur le réseau local, rien d'autre : pas de tunnel, pas de
+service payant.
+1. Sur le PC, démarre Montaj avec l'accès réseau :
+   MONTAJ_LAN=1  puis le lancement habituel.
+   Le serveur affiche alors deux adresses, dont celle du réseau local.
+2. Sur l'iPhone, même Wi-Fi, ouvre : http://<adresse du PC>:4399/#/clients
+   puis la fiche voulue. Le site est sur http://<adresse du PC>:4399/sites/<id>.
+3. Sans MONTAJ_LAN=1, le serveur n'écoute que sur 127.0.0.1 : le téléphone ne
+   peut pas s'y connecter, et l'écran Clients le dit.
+
+CE QUI A CHANGÉ DANS LES TESTS
+==============================
+150 tests passent (131 avant, 19 de plus), 1 061 vérifications.
+Nouveau fichier server/__tests__/clients.test.ts :
+- le modèle vient bien du fichier, pas d'une copie (nombre et ordre des groupes) ;
+- création : nom et commune retenus, site écrit tout de suite, « à compléter »
+  présent, aucun bandeau de démonstration ;
+- progression : nom + métier + commune = 3 réponses, le reste manque ;
+- une réponse sort dans la page, la repasser en « à demander » l'en retire ;
+- une liste de prestations sort une ligne par prestation ;
+- chaque réponse réécrit et réhorodate le site ;
+- une question inconnue est refusée ; une question ajoutée au modèle est créée
+  à la volée si elle manque à la fiche ;
+- pas de mélange entre deux fiches ;
+- conversion des réponses : listes, formules (nom | prix | détail), texte simple ;
+- nettoyage, et un identifiant douteux ne sort pas du dossier.
+Les essais écrivent dans un dossier temporaire (MONTAJ_CLIENTS_DIR) : jamais
+dans les fiches réelles.
+
+VÉRIFICATIONS
+=============
+- Tests : 150 passent, 0 échec.
+- Build serveur : code 0. Build app : code 0.
+- App : http://127.0.0.1:4399 répond 200.
+- niches/ : intact (git status vide), rien n'y a été modifié.
+- data/clients/ : vidé de la fiche d'essai avant livraison. Aucune donnée de
+  client réelle. data/ reste hors des commits (gitignore).
+- Rien n'est publié. Aucun compte, aucun service payant.
+
+CE QUE J'AI REGARDÉ, ET CE QUE JE N'AI PAS PU REGARDER
+======================================================
+Captures faites et vues : captures/clients/liste_1280.png, fiche_1280.png,
+fiche_375.png. À 1280 : liste et fiche correctes, site dans le cadre, « 4 / 47 ».
+À 375 : attention, Chrome sans fenêtre ne descend pas sous 500 px de large : la
+capture de 375 est un recadrage d'une page de 500. À 500, la fiche tient
+entièrement (aucun débordement). Je n'ai donc pas vu une vraie mise en page de
+390 px : à vérifier sur l'iPhone.
+
+RIEN N'EST PUBLIÉ. Autopilote désactivé.
