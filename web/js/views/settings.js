@@ -12,8 +12,15 @@ export default {
     const fb = st.llm.fallback || { enabled: false, url: "http://127.0.0.1:11434", model: "qwen2.5:3b" };
     // Fournisseur compatible OpenAI : la clé ne sort jamais du serveur en clair.
     // On lit seulement si une clé existe (« [masqué] ») et l'input reste vide.
-    const compat = st.llm.compat || { baseUrl: "", model: "", hasKey: false, apiKey: "" };
-    const compatHasKey = compat.hasKey === true || !!compat.apiKey;
+    const compat = st.llm.compat || { baseUrl: "", model: "" };
+    // Le serveur ne renvoie jamais la clé, seulement « configurée ».
+    const cles = s.cles || {};
+    const aUneCle = (nom) => cles[nom] === true;
+    const compatHasKey = aUneCle("llm.compat.apiKey");
+    const llmHasKey = aUneCle("llm.apiKey");
+    const elevenHasKey = aUneCle("voice.elevenKey");
+    const youtubeHasKey = aUneCle("analyze.youtubeApiKey");
+    const youtubeSecretHasKey = aUneCle("publish.youtube.clientSecret");
     // Budget total d'une création : une base ancienne n'a pas ce champ, on
     // part du défaut du serveur (150 s) pour ne pas afficher « NaN ».
     const budgetS = Number(st.llm.budgetS) > 0 ? Number(st.llm.budgetS) : 150;
@@ -72,8 +79,9 @@ export default {
                   .join("")}
               </select></div>
             ${st.llm.provider !== "free" && st.llm.provider !== "offline" && st.llm.provider !== "ollama"
-              ? `<div class="field" style="margin-top:10px"><label class="label">Clé API</label>
-                 <input class="input" id="apikey" type="password" value="${esc(st.llm.apiKey)}" placeholder="clé…" /></div>`
+              ? `<div class="field" style="margin-top:10px"><label class="label">Clé API ${llmHasKey ? '<span class="mono dim">[configurée]</span>' : ""}</label>
+                 <input class="input" id="apikey" type="password" value="" autocomplete="off"
+                   placeholder="${llmHasKey ? "laisser vide pour garder la clé" : "clé…"}" /></div>`
               : ""}
             ${st.llm.provider === "ollama"
               ? `<div class="field" style="margin-top:10px"><label class="label">URL Ollama</label>
@@ -230,7 +238,7 @@ export default {
               ${!s.accounts.youtube.connected && !s.accounts.youtube.browser ? `
               <div class="stack" style="margin-top:10px">
                 <div class="field"><label class="label">ID client Google</label><input class="input" id="yt-id" value="${esc(st.publish.youtube.clientId)}" /></div>
-                <div class="field"><label class="label">Secret client</label><input class="input" id="yt-secret" type="password" value="${esc(st.publish.youtube.clientSecret)}" /></div>
+                <div class="field"><label class="label">Secret client ${youtubeSecretHasKey ? '<span class="mono dim">[configuré]</span>' : ""}</label><input class="input" id="yt-secret" type="password" value="" autocomplete="off" placeholder="${youtubeSecretHasKey ? "laisser vide pour garder" : "secret…"}" /></div>
                 <div class="hint">Google Cloud Console → API YouTube Data v3 → identifiants OAuth (type « application de bureau »). Ajoute <span class="mono">http://127.0.0.1:4399/api/auth/youtube/callback</span> comme URI de redirection. Plafond gratuit : ~6 uploads/jour.</div>
               </div>` : ""}
             </div>
@@ -258,7 +266,7 @@ export default {
             </div>
 
             <div class="field" style="margin-top:14px"><label class="label">Clé API YouTube (pour l'analyse des stats)</label>
-              <input class="input" id="ytkey" value="${esc(st.analyze.youtubeApiKey)}" placeholder="AIza…" />
+              <input class="input" id="ytkey" value="" autocomplete="off" placeholder="${youtubeHasKey ? "clé déjà configurée — laisser vide" : "AIza…"}" />
               <div class="hint">Gratuite, sans OAuth. Elle lit les vues de tes vidéos pour nourrir l'analyse de l'algo.</div></div>
             <div class="row" style="margin-top:10px"><button class="btn btn-primary" id="save-accounts">Enregistrer</button></div>
           </div>
@@ -312,7 +320,11 @@ export default {
         channelName: root.querySelector("#channel").value,
         llm: {
           provider: root.querySelector("#provider").value,
-          apiKey: root.querySelector("#apikey")?.value ?? st.llm.apiKey,
+          // Jamais la valeur existante : seule une clé tapée ici remplace.
+          ...(() => {
+            const typed = (root.querySelector("#apikey")?.value || "").trim();
+            return typed ? { apiKey: typed } : {};
+          })(),
           model: root.querySelector("#model")?.value ?? st.llm.model,
           ollamaUrl: root.querySelector("#ollama")?.value ?? st.llm.ollamaUrl,
           // Budget total et mode dépannage : les deux bornent ce que l'écriture
@@ -444,8 +456,12 @@ export default {
     root.querySelector("#yt-on")?.addEventListener("click", async () => {
       const clientId = root.querySelector("#yt-id").value.trim();
       const clientSecret = root.querySelector("#yt-secret").value.trim();
-      if (!clientId || !clientSecret) return toast("Renseigne l'ID client et le secret Google.", "err");
-      await save({ publish: { youtube: { enabled: true, clientId, clientSecret } } });
+      if (!clientId) return toast("Renseigne l'ID client Google.", "err");
+      if (!clientSecret && !youtubeSecretHasKey) return toast("Renseigne le secret client Google.", "err");
+      // Un champ vide garde le secret déjà enregistré : on ne l'envoie pas.
+      await save({
+        publish: { youtube: { enabled: true, clientId, ...(clientSecret ? { clientSecret } : {}) } },
+      });
       try {
         const { url } = await api("/api/accounts/youtube/connect");
         window.open(url, "_blank");
@@ -522,8 +538,11 @@ export default {
           },
         });
     });
-    root.querySelector("#save-accounts").onclick = () =>
-      save({ analyze: { youtubeApiKey: root.querySelector("#ytkey").value } }, false);
+    root.querySelector("#save-accounts").onclick = () => {
+      const typed = (root.querySelector("#ytkey")?.value || "").trim();
+      // Vide : on garde la clé existante, elle n'est jamais relue par l'écran.
+      return save(typed ? { analyze: { youtubeApiKey: typed } } : {}, false);
+    };
 
     const reloadSettings = async () => {
       await ctx.refresh();

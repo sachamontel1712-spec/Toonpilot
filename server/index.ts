@@ -8,8 +8,10 @@ import {
   SFX_DIR,
   ROOT,
   addCompte,
+  ajouterSecretsMasques,
   getDB,
   log,
+  logsPublics,
   persistActiveCompte,
   removeCompte,
   save,
@@ -41,6 +43,7 @@ import {
   vientDuLien,
 } from "./acces";
 import { adresseAttendue, estEcriture, messageRefus, verdictEcriture } from "./origine";
+import { masquerReglages, masquerTexte, valeursSecretes } from "./secret";
 import { PAGE_ENTREE } from "./entree";
 import {
   adresseLocale,
@@ -72,6 +75,8 @@ const LIEN = process.env.MONTAJ_LIEN === "1";
 const acces = new Guichet();
 // Un seul tunnel à la fois, ouvert depuis l'app ou repris du lanceur.
 const tunnel = new Tunnel({ port: PORT });
+// Le code d'accès vit en mémoire : on dit aux journaux de le masquer aussi.
+ajouterSecretsMasques(() => [acces.code]);
 
 function sessionDe(req: Request) {
   return acces.session(lireCookie(req.headers.get("cookie")));
@@ -161,8 +166,18 @@ async function serveFile(path: string): Promise<Response> {
   return new Response(file, { headers: { "Content-Type": mimeOf(path), "Cache-Control": "no-cache" } });
 }
 
+/**
+ * Toute réponse JSON passe ici : une clé, un jeton ou un code connus sont
+ * remplacés par « *** » avant l'envoi. Une seule porte, donc aucune route ne
+ * peut oublier le masque.
+ */
 function json(data: unknown, status = 200) {
-  return Response.json(data as any, { status, headers: { "Cache-Control": "no-store" } });
+  const brut = JSON.stringify(data ?? null);
+  const propre = masquerTexte(brut, valeursSecretes(getDB().settings));
+  return new Response(propre, {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  });
 }
 function fail(message: string, status = 400) {
   return json({ error: message }, status);
@@ -197,6 +212,7 @@ function compteList() {
 function statePayload(req?: Request) {
   const db = getDB();
   const session = req ? sessionDe(req) : null;
+  const reglagesPublics = masquerReglages(db.settings);
   const counts = {
     total: db.videos.length,
     ready: db.videos.filter((v) => v.status === "ready").length,
@@ -213,7 +229,9 @@ function statePayload(req?: Request) {
     offline: "Hors-ligne (modèles de scripts intégrés)",
   };
   return {
-    settings: db.settings,
+    // Aucune valeur de clé ne sort : seulement « configurée » ou non.
+    settings: reglagesPublics.settings,
+    cles: reglagesPublics.cles,
     videos: db.videos,
     // les sujets affichés suivent la langue choisie pour les vidéos
     styles: STYLES.map((st) => ({
@@ -227,7 +245,7 @@ function statePayload(req?: Request) {
     activeCompteId: db.activeCompteId,
     counts,
     profiles,
-    logs: db.logs.slice(0, 40),
+    logs: logsPublics().slice(0, 40),
     topicsUsed: db.topicsUsed.length,
     // Les vidéos en attente de fournisseur : la carte du tableau de bord les
     // montre avec leur raison et leur prochain essai.
@@ -332,7 +350,14 @@ async function api(req: Request, url: URL): Promise<Response> {
   }
 
   if (p === "/api/lien/etat" && method === "GET")
-    return json({ lien: tunnel.vue(), code: acces.code, local: `http://127.0.0.1:${PORT}` });
+    return json({
+      lien: tunnel.vue(),
+      // Le code ne sort que vers le PC lui-même : une session du tunnel ne le
+      // relit jamais. Sur le PC, il s'affiche pour être tapé sur le téléphone.
+      code: estLocal(req, PORT, ipDuPair(req)) ? acces.code : null,
+      codeSurLePC: true,
+      local: `http://127.0.0.1:${PORT}`,
+    });
   if (p === "/api/lien/ouvrir" && method === "POST") {
     // On rend la main tout de suite : la carte suit l'ouverture en interrogeant
     // /api/lien/etat. Un second clic retrouve la même ouverture.
@@ -352,7 +377,9 @@ async function api(req: Request, url: URL): Promise<Response> {
   if (p === "/api/settings" && method === "PATCH") {
     const patch = await req.json();
     setSettings(patch);
-    return json({ settings: getDB().settings });
+    // La réponse ne porte jamais la clé : « configurée » suffit à l'écran.
+    const pub = masquerReglages(getDB().settings);
+    return json({ settings: pub.settings, cles: pub.cles });
   }
 
   // ---------- studio : les 5 agents ----------
@@ -784,7 +811,7 @@ async function api(req: Request, url: URL): Promise<Response> {
       return fail(e.message);
     }
   }
-  if (p === "/api/logs" && method === "GET") return json({ logs: db.logs });
+  if (p === "/api/logs" && method === "GET") return json({ logs: logsPublics() });
   if (p === "/api/logs" && method === "DELETE") {
     db.logs = [];
     save();

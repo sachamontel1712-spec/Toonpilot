@@ -48,8 +48,8 @@ export default {
             </div>
             ${st.provider === "eleven" ? `
             <div class="stack" style="margin-top:14px">
-              <div class="field"><label class="label">Clé API ElevenLabs</label>
-                <input class="input" id="ekey" type="password" placeholder="sk_..." value="${esc(st.elevenKey)}" /></div>
+              <div class="field"><label class="label">Clé API ElevenLabs ${ctx.state.cles?.["voice.elevenKey"] ? '<span class="mono dim">[configurée]</span>' : ""}</label>
+                <input class="input" id="ekey" type="password" placeholder="${ctx.state.cles?.["voice.elevenKey"] ? "laisser vide pour garder la clé" : "sk_..."}" value="" autocomplete="off" /></div>
               <div class="field"><label class="label">ID de la voix</label>
                 <input class="input" id="evoice" value="${esc(st.elevenVoice)}" placeholder="21m00Tcm4TlvDq8ikWAM" />
                 <div class="hint">Clé sur elevenlabs.io → Developers → API keys. Colle l'ID d'une autre voix si tu changes. Le plan gratuit impose de créditer « elevenlabs.io » dans le titre ; les voix de la bibliothèque communautaire ne passent pas par l'API en gratuit. Si le quota est épuisé, l'app retombe sur la voix gratuite.</div></div>
@@ -139,7 +139,7 @@ export default {
     };
 
     const loadUsage = async () => {
-      if (!ctx.state.settings.voice.elevenKey) {
+      if (!ctx.state.cles?.["voice.elevenKey"]) {
         usageBox.innerHTML =
           `<div class="small muted">Aucune clé : la voix gratuite ne consomme aucun crédit. Ajoute ta clé ElevenLabs ci-dessus pour suivre les crédits du mois.</div>`;
         return;
@@ -179,8 +179,10 @@ export default {
     root.querySelector("#save").onclick = async () => {
       const ekey = root.querySelector("#ekey");
       const evoice = root.querySelector("#evoice");
+      // Une clé tapée remplace l'ancienne ; un champ vide ne l'efface pas.
+      const tapee = ekey ? ekey.value.trim() : "";
       await saveVoice({
-        elevenKey: ekey ? ekey.value : undefined,
+        ...(tapee ? { elevenKey: tapee } : {}),
         elevenVoice: evoice ? evoice.value : undefined,
         speed: Number(speed.value),
       });

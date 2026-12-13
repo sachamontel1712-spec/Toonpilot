@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { DATA_DIR } from "./db";
+import { DATA_DIR, secretsMasques } from "./db";
+import { masquerTexte } from "./secret";
 
 /**
  * File d'attente des créations qui n'ont pas pu écrire leur script : aucun
@@ -60,7 +61,11 @@ function persist() {
   try {
     mkdirSync(dirname(QUEUE_FILE), { recursive: true });
     const tmp = `${QUEUE_FILE}.tmp`;
-    writeFileSync(tmp, JSON.stringify({ items: [...items.values()] }, null, 2), "utf8");
+    // La raison vient d'un message du fournisseur : on la masque aussi sur
+    // disque, pour qu'une clé citée dans une erreur n'atterrisse pas dans
+    // data/queue.json.
+    const brut = JSON.stringify({ items: [...items.values()] }, null, 2);
+    writeFileSync(tmp, masquerTexte(brut, secretsMasques()), "utf8");
     // rename atomique : jamais de queue.json tronqué si le poste s'éteint.
     renameSync(tmp, QUEUE_FILE);
   } catch {

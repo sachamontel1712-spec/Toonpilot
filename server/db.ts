@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { STYLES, isStyleId } from "./styles";
+import { masquerTexte, sansSecrets, valeursSecretes } from "./secret";
 
 export const ROOT = join(import.meta.dir, "..");
 export const DATA_DIR = join(ROOT, "data");
@@ -364,7 +365,10 @@ export function getDB(): DB {
 }
 
 export function setSettings(patch: any) {
-  db.settings = deepMerge(db.settings, patch);
+  // Un champ vide ou masqué ne remplace jamais une clé déjà enregistrée :
+  // l'écran renvoie « configurée », pas la valeur, et un enregistrement ne
+  // doit donc pas effacer la clé au passage.
+  db.settings = deepMerge(db.settings, sansSecrets(patch));
   if (patch?.channelName) {
     const c = activeCompte();
     if (c) c.channelName = db.settings.channelName;
@@ -429,11 +433,39 @@ export function removeCompte(id: string): boolean {
   return true;
 }
 
+/**
+ * Valeurs secrètes à masquer partout : celles des réglages, plus ce que le
+ * serveur ajoute (le code d'accès, qui vit seulement en mémoire).
+ */
+let valeursEnPlus: () => string[] = () => [];
+export function ajouterSecretsMasques(fn: () => string[]): void {
+  valeursEnPlus = fn;
+}
+
+export function secretsMasques(): string[] {
+  return secretsCourants();
+}
+
+function secretsCourants(): string[] {
+  try {
+    return [...valeursSecretes(db.settings), ...valeursEnPlus()].filter((v) => v && v.length >= 8);
+  } catch {
+    return [];
+  }
+}
+
 export function log(level: LogEntry["level"], msg: string) {
-  db.logs.unshift({ at: new Date().toISOString(), level, msg });
+  const propre = masquerTexte(msg, secretsCourants());
+  db.logs.unshift({ at: new Date().toISOString(), level, msg: propre });
   db.logs = db.logs.slice(0, 300);
   save();
-  console.log(`[${level}] ${msg}`);
+  console.log(`[${level}] ${propre}`);
+}
+
+/** Les journaux tels qu'ils sortent : masqués aussi à la lecture. */
+export function logsPublics(): LogEntry[] {
+  const valeurs = secretsCourants();
+  return db.logs.map((l) => ({ ...l, msg: masquerTexte(l.msg, valeurs) }));
 }
 
 export function newId(prefix = ""): string {
