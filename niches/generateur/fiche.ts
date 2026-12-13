@@ -37,6 +37,9 @@ const fabrique = new Function(
         champ?: string;
         feuille?: boolean;
         court?: string;
+        saisie?: string;
+        champs?: { cle: string; nom: string; genre: string; max?: number }[];
+        max?: number;
         horsSite?: boolean;
         defaut?: string;
         exemples?: [string, string][];
@@ -46,7 +49,14 @@ const fabrique = new Function(
     versFiche: (p: unknown) => Fiche;
     depuisFiche: (f: Fiche) => Record<string, unknown>;
     ouvertes: (f: Fiche) => { groupe: string; id: string; question: string; etat: string }[];
-    question: (id: string) => { id: string; question: string } | null;
+    question: (id: string) => {
+      id: string;
+      question: string;
+      genre: string;
+      saisie?: string;
+      champs?: { cle: string; nom: string; genre: string }[];
+    } | null;
+    GENRES: string[];
   };
   site: {
     construireSite: (f: unknown, o?: { inlineCss?: boolean }) => {
@@ -85,6 +95,13 @@ await Bun.write(
       _lisez_moi:
         "Fiche vide. Chaque question porte un état : public_sur (trouvé et vérifié, ou répondu par le commerçant), a_demander (à poser pendant le rendez-vous), manquant (personne ne l'a). Seul public_sur sort dans la page.",
       _etats: fabrique.fiche.ETATS,
+      _genres: fabrique.fiche.GENRES,
+      _compte: {
+        questions: fabrique.fiche.GROUPES.reduce((n, g) => n + g.questions.length, 0),
+        feuille: fabrique.fiche.GROUPES.reduce((n, g) => n + g.questions.filter((q) => q.feuille !== false).length, 0),
+      },
+      _photos:
+        "Une photo = un fichier du commerce (src) + une description (alt) + le métier concerné. Aucune image reprise d'un autre site, aucune image générique : sans fichier ou sans description, rien ne s'affiche.",
       ...modele,
     },
     null,
@@ -155,7 +172,7 @@ const totalQuestions = fabrique.fiche.GROUPES.flatMap((g) => g.questions).length
 const feuilleGroupes = fabrique.fiche.GROUPES.map((g) => {
   const questions = g.questions.filter((q) => q.feuille !== false);
   const lignes = questions.map((q) => {
-    const long = q.genre === "long" || q.genre === "liste" || q.genre === "photos" || q.genre === "liste-simple";
+    const long = q.genre === "long" || q.genre === "liste";
     return [
       '    <div class="q">',
       '      <div class="int">',
@@ -317,6 +334,53 @@ avecServices.groupes.forEach((g) =>
   })
 );
 const hServices = fabrique.site.construireSite(fabrique.fiche.depuisFiche(avecServices), { inlineCss: false });
+const modeleJson = JSON.parse(await Bun.file(join(RACINE, "fiches", "modele.json")).text());
+
+/* Le modele doit suffire a l'app : genres, sous-champs, drapeaux. */
+const genresValides = new Set(fabrique.fiche.GENRES);
+const sansGenre = fabrique.fiche.GROUPES.flatMap((g) => g.questions).filter((q) => !genresValides.has(q.genre));
+verifier(
+  "genres valides",
+  sansGenre.length === 0,
+  sansGenre.length ? "hors liste : " + sansGenre.map((q) => q.id).join(", ") : fabrique.fiche.GENRES.join(", ")
+);
+const sansSaisie = fabrique.fiche.GROUPES.flatMap((g) => g.questions).filter((q) => !q.saisie);
+verifier("chaque question dit sa saisie", sansSaisie.length === 0, "un champ se dessine sans deviner");
+const listes = fabrique.fiche.GROUPES.flatMap((g) => g.questions).filter((q) => q.genre === "liste");
+const champsManquants = listes.filter((q) => !q.champs || !q.champs.length || q.champs.some((c) => !c.cle || !c.nom));
+verifier(
+  "listes avec sous-champs lisibles",
+  champsManquants.length === 0,
+  listes.length + " listes : " + listes.map((q) => q.id + " (" + q.champs.map((c) => c.nom).join(", ") + ")").join(" · ")
+);
+const servicesPlus = fabrique.fiche.GROUPES.flatMap((g) => g.questions).filter((q) => q.id.indexOf("svc_") === 0);
+verifier(
+  "cinq notes internes marquées horsSite",
+  servicesPlus.length === 5 && servicesPlus.every((q) => q.horsSite === true),
+  servicesPlus.length + " questions svc_, " + servicesPlus.filter((q) => q.horsSite).length + " horsSite"
+);
+const photosQ = fabrique.fiche.question("photos");
+verifier(
+  "photos : fichier, description, métier",
+  !!photosQ && !!photosQ.champs && ["src", "alt", "metier"].every((c) => photosQ.champs.some((x) => x.cle === c)),
+  "src (fichier), alt (ce qu'on voit), metier"
+);
+const avecPhotos = fabrique.site.construireSite(
+  { nom: "Essai", metier: "artisan", ville: "Tours", photos: [{ alt: "Sans fichier" }, { src: "photo.jpg" }, { src: "bonne.jpg", alt: "Chantier fini" }] },
+  { inlineCss: false }
+);
+verifier(
+  "photo sans fichier ou sans description invisible",
+  avecPhotos.html.indexOf("Sans fichier") < 0 && avecPhotos.html.indexOf("photo.jpg") < 0 && avecPhotos.html.indexOf("bonne.jpg") > 0,
+  "une seule photo complète s'affiche"
+);
+const compte = (modeleJson as { _compte: { questions: number; feuille: number } })._compte;
+verifier(
+  "compte du modèle = feuille + 3",
+  compte.questions - 3 === compte.feuille && compte.feuille === imprimables.length,
+  compte.questions + " questions, " + compte.feuille + " sur la feuille, " + imprimables.length + " imprimées"
+);
+
 verifier(
   "vente en ligne après services en plus",
   fabrique.fiche.GROUPES.findIndex((g) => g.id === "vente_en_ligne") === fabrique.fiche.GROUPES.findIndex((g) => g.id === "services_en_plus") + 1,

@@ -63,7 +63,7 @@
   function champSimple(fiche, quest, surChangement) {
     var q = questionDe(fiche, quest.id);
     var entree;
-    if (quest.genre === "choix") {
+    if (quest.saisie === "choix") {
       entree = el("select", { id: "q_" + quest.id });
       (quest.options || []).forEach(function (o) {
         entree.appendChild(el("option", { value: o[0], text: o[1] }));
@@ -74,7 +74,7 @@
         marquerPublic(q);
         surChangement();
       };
-    } else if (quest.genre === "case") {
+    } else if (quest.saisie === "case") {
       entree = el("input", { id: "q_" + quest.id, type: "checkbox" });
       entree.checked = (q.valeur || "") !== "";
       entree.onchange = function () {
@@ -93,9 +93,9 @@
     } else {
       entree = el("input", {
         id: "q_" + quest.id,
-        type: quest.genre === "tel" ? "tel" : quest.genre === "email" ? "email" : "text",
+        type: quest.saisie === "tel" ? "tel" : quest.saisie === "email" ? "email" : "text",
         maxlength: quest.max || 80,
-        placeholder: quest.genre === "horaire" ? "8h–12h, 14h–18h, ou fermé" : "",
+        placeholder: quest.saisie === "horaire" ? "8h–12h, 14h–18h, ou fermé" : "",
       });
       entree.value = q.valeur || "";
       entree.oninput = function () {
@@ -120,7 +120,7 @@
       var row = el("div", { class: "lst" });
       var cols = el("div", { class: "cols" });
       row.appendChild(cols);
-      (quest.sous || []).forEach(function (sous) {
+      (quest.champs || []).forEach(function (sous) {
         if (sous.genre === "case") {
           var lab = el("label", { class: "check" });
           var c = el("input", { type: "radio", name: "elue_" + quest.id, value: String(i) });
@@ -132,19 +132,20 @@
             surChangement();
           };
           lab.appendChild(c);
-          lab.appendChild(document.createTextNode(" " + sous.question));
+          lab.appendChild(document.createTextNode(" " + sous.nom));
           cols.appendChild(lab);
           return;
         }
         var inp = el("input", {
           type: "text",
           maxlength: sous.max || 60,
-          placeholder: sous.question,
-          "aria-label": sous.question + " " + (i + 1),
+          placeholder: sous.nom,
+          "aria-label": sous.nom + " " + (i + 1),
         });
-        inp.value = item[sous.id] || "";
+        var cle = sous.cle;
+        inp.value = item[cle] || "";
         inp.oninput = function () {
-          item[sous.id] = inp.value;
+          item[cle] = inp.value;
           marquerPublic(q);
           surChangement();
         };
@@ -225,7 +226,7 @@
         tete.appendChild(selecteurEtat(fiche, q, surChangement));
         box.appendChild(tete);
 
-        if (quest.genre === "photos") {
+        if (quest.saisie === "photos") {
           var zone = el("div", { class: "photos-q" });
           zone.id = "photos";
           var input = el("input", { type: "file", id: "fichiers", accept: "image/*", multiple: "multiple", style: "display:none" });
@@ -242,9 +243,9 @@
             })
           );
           refs.photos = { zone: zone, input: input, bouton: bouton };
-        } else if (quest.genre === "liste") {
+        } else if (quest.saisie === "liste") {
           box.appendChild(champListe(fiche, quest, surChangement));
-        } else if (quest.genre === "liste-simple") {
+        } else if (quest.saisie === "liste-simple") {
           box.appendChild(champListeSimple(fiche, quest, surChangement));
         } else {
           box.appendChild(champSimple(fiche, quest, surChangement));

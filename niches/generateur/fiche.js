@@ -181,11 +181,6 @@
           aide: "Nom, description courte, prix. Le prix est facultatif.",
           genre: "liste",
           max: 6,
-          sous: [
-            { id: "nom", question: "Prestation", max: 60 },
-            { id: "prix", question: "Prix", max: 24 },
-            { id: "description", question: "Description", max: 118 },
-          ],
           champ: "services",
           pour: "section prestations, premier écran",
         },
@@ -204,12 +199,6 @@
           aide: "Un nom, un prix, ce qui est compris. Une seule formule en avant.",
           genre: "liste",
           max: 3,
-          sous: [
-            { id: "nom", question: "Formule", max: 40 },
-            { id: "prix", question: "Prix", max: 24 },
-            { id: "detail", question: "Ce qui est compris", max: 118 },
-            { id: "elue", question: "Mise en avant", genre: "case" },
-          ],
           champ: "formules",
           pour: "section formules",
         },
@@ -409,9 +398,6 @@
           aide: "Devanture, produits, atelier. Une description écrite par lui.",
           genre: "photos",
           max: 6,
-          sous: [
-            { id: "alt", question: "Ce qu'on voit", max: 118 },
-          ],
           champ: "photos",
           exemples: [
             ["Restaurant", "plats, salle, terrasse"],
@@ -436,11 +422,6 @@
           aide: "Une citation reçue par le commerçant, avec prénom et date.",
           genre: "liste",
           max: 2,
-          sous: [
-            { id: "texte", question: "Citation", max: 118 },
-            { id: "nom", question: "Prénom", max: 40 },
-            { id: "date", question: "Date", max: 20 },
-          ],
           champ: "avis",
           pour: "section avis",
         },
@@ -490,6 +471,74 @@
       ],
     },
   ];
+
+  /* Genres lisibles par l'app et par le generateur : court, long, liste.
+     `saisie` dit quel champ dessiner ; `champs` decrit les sous-champs d'une
+     liste. Un nom lisible accompagne chaque sous-champ : l'app n'a pas a
+     traduire un identifiant technique. */
+  var GENRES = ["court", "long", "liste"];
+
+  var CHAMPS = {
+    services: [
+      { cle: "nom", nom: "Nom de la prestation", genre: "court", max: 60 },
+      { cle: "prix", nom: "Prix", genre: "court", max: 24 },
+      { cle: "description", nom: "Détail", genre: "long", max: 118 },
+    ],
+    formules: [
+      { cle: "nom", nom: "Nom de la formule", genre: "court", max: 40 },
+      { cle: "prix", nom: "Prix", genre: "court", max: 24 },
+      { cle: "detail", nom: "Ce qui est compris", genre: "long", max: 118 },
+      { cle: "elue", nom: "Mise en avant", genre: "case" },
+    ],
+    avis: [
+      { cle: "texte", nom: "Citation", genre: "long", max: 200 },
+      { cle: "nom", nom: "Prénom", genre: "court", max: 40 },
+      { cle: "date", nom: "Date", genre: "court", max: 20 },
+    ],
+    zone: [{ cle: "nom", nom: "Commune", genre: "court", max: 60 }],
+    /* Une photo = un fichier du commerce + une description. Jamais une image
+       reprise d'un autre site, jamais une image generique inventee. */
+    photos: [
+      { cle: "src", nom: "Fichier de la photo", genre: "fichier" },
+      { cle: "alt", nom: "Ce qu'on voit", genre: "court", max: 118 },
+      { cle: "metier", nom: "Métier concerné", genre: "court", max: 40 },
+    ],
+  };
+
+  GROUPES.forEach(function (g) {
+    g.questions.forEach(function (q) {
+      var ancien = q.genre;
+      if (ancien === "photos") {
+        q.genre = "liste";
+        q.saisie = "photos";
+        q.champs = CHAMPS.photos;
+      } else if (ancien === "liste-simple") {
+        q.genre = "liste";
+        q.saisie = "liste-simple";
+        q.champs = CHAMPS[q.id] || CHAMPS.zone;
+      } else if (ancien === "liste") {
+        q.genre = "liste";
+        q.saisie = "liste";
+        q.champs = CHAMPS[q.id];
+      } else if (ancien === "long") {
+        q.genre = "long";
+        q.saisie = "texte";
+      } else if (ancien === "choix") {
+        q.genre = "court";
+        q.saisie = "choix";
+      } else if (ancien === "case") {
+        q.genre = "court";
+        q.saisie = "case";
+      } else if (ancien === "horaire") {
+        q.genre = "court";
+        q.saisie = "horaire";
+      } else {
+        q.genre = "court";
+        q.saisie = "texte";
+      }
+      delete q.sous;
+    });
+  });
 
   function question(id) {
     for (var g = 0; g < GROUPES.length; g++) {
@@ -719,6 +768,8 @@
 
   var api = {
     ETATS: ETATS,
+    GENRES: GENRES,
+    CHAMPS: CHAMPS,
     GROUPES: GROUPES,
     METIERS: METIERS,
     question: question,

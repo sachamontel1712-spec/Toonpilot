@@ -194,6 +194,21 @@ CE QUE LA PAGE MONTRE QUAND UNE REPONSE MANQUE
 
 OU VIVENT LES FICHIERS
 - fiches/modele.json : la fiche vide, avec les trois etats et un mode d'emploi.
+- fiches/modele.md : a quoi sert chaque cle, pour que l'app et le generateur
+  lisent la meme chose. Genre (court, long, liste), saisie, champs, horsSite,
+  etats, groupes, compte des questions, regle des photos.
+- Chaque question porte un genre : court (une ligne), long (plusieurs lignes)
+  ou liste (sous-champs). Une liste declare ses champs avec une cle technique
+  et un nom lisible : prestations (Nom de la prestation, Prix, Detail),
+  formules (Nom de la formule, Prix, Ce qui est compris, Mise en avant),
+  avis (Citation, Prenom, Date), zone (Commune), photos (Fichier de la photo,
+  Ce qu'on voit, Metier concerne).
+- Les cinq questions « Services en plus » portent horsSite: true. Elles sont
+  pour Sacha, jamais pour la page. L'app lit le drapeau, elle ne devine plus
+  d'apres le prefixe svc_.
+- Une photo = un fichier du commerce (src) + une description ecrite par lui
+  (alt) + le metier concerne. Aucune image reprise d'un autre site, aucune
+  image generique. Sans fichier ou sans description, rien ne s'affiche.
 - fiches/exemple-*.json : les trois exemples, etats compris.
 - rendez-vous/questions.html : la feuille d'une page, imprimable, deux colonnes
   en impression. Mesuree a 1 095 px de haut, sous la page A4 de 1 123 px.
@@ -205,7 +220,7 @@ OU VIVENT LES FICHIERS
 
 COMMANDES
     bun run niches/generateur/fiche.ts       ecrit fiches/ et la feuille, puis
-                                             lance 26 controles de fiche.
+                                             lance 33 controles de fiche.
 
 LA VENTE EN LIGNE ET LES CGV (2026-12-13)
 La fiche demande si le commerce vend en ligne. La reponse decide du reste.

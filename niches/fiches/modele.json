@@ -5,6 +5,16 @@
     "a_demander": "À demander",
     "manquant": "Manquant"
   },
+  "_genres": [
+    "court",
+    "long",
+    "liste"
+  ],
+  "_compte": {
+    "questions": 56,
+    "feuille": 53
+  },
+  "_photos": "Une photo = un fichier du commerce (src) + une description (alt) + le métier concerné. Aucune image reprise d'un autre site, aucune image générique : sans fichier ou sans description, rien ne s'affiche.",
   "version": 1,
   "etats": {
     "public_sur": "Public et sûr",
