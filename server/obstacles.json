@@ -1,0 +1,56 @@
+{
+  "_lisez_moi": "Banque d'obstacles et de réactions. Un obstacle par ligne, une formulation = une phrase courte, jouable à l'image, avec un geste ou un objet. Interdits : handicap, maladie, objet absurde sans lien, violence graphique. Ce fichier est versionné exprès : le modifier ne demande aucun redéploiement.",
+  "types": {
+    "regle": [
+      "Le gardien récite l'article 12 du règlement et bloque la porte avec sa chaise.",
+      "La boulangère exige le ticket du mois dernier avant de rendre le pain.",
+      "L'horloge du hall marque dix-neuf heures : la salle ferme pile à cette heure-là.",
+      "Le guichet réclame un cachet que seule la mairie peut donner."
+    ],
+    "malentendu": [
+      "La voisine croit qu'il vient récupérer un colis et lui ferme la porte au nez.",
+      "Un passant prend son échelle pour un objet volé et appelle le gardien.",
+      "Le client croit que le vélo est à vendre et pose déjà des billets sur la selle."
+    ],
+    "peur": [
+      "La vendeuse recule d'un pas et garde la main posée sur le comptoir.",
+      "Le livreur s'excuse, sourit trop fort et s'en va en poussant son chariot.",
+      "L'enfant se cache derrière la jupe de sa mère, sans un bruit."
+    ],
+    "retard": [
+      "Le bus de dix-sept heures passe sans s'arrêter, plein à craquer.",
+      "Le réparateur promis arrive après la fermeture, le cadenas est déjà posé.",
+      "La livraison de la pièce est repoussée au lendemain matin."
+    ],
+    "objet_manquant": [
+      "La clé de l'atelier est restée dans la poche du manteau, chez lui.",
+      "Il ne reste qu'une pédale sur l'établi, la seconde est partie chez le peintre.",
+      "Le ruban bleu du guidon est décousu et rangé dans la boîte à couture."
+    ],
+    "foule": [
+      "La brocante remplit la rue et la foule avance dos à dos.",
+      "Une file de clients sort du magasin et bloque le passage du vélo.",
+      "Les enfants du quartier entourent l'établi pour regarder les outils."
+    ],
+    "interdit": [
+      "Le panneau « sens interdit » cloue la rue : il faut faire tout le tour.",
+      "Le gardien refuse l'atelier à toute personne qui n'a pas signé la feuille.",
+      "Le propriétaire ne prête pas la clef à quelqu'un qui n'est pas sur le bail."
+    ],
+    "meteo": [
+      "Une averse noie l'établi dehors et rouille la chaîne neuve.",
+      "Le vent soulève la bâche et la pose sur le vélo.",
+      "La neige recouvre le trottoir et cache l'emplacement du vélo."
+    ],
+    "autorisation": [
+      "Le responsable exige une signature du propriétaire avant de sortir le vélo.",
+      "La mairie réclame un papier pour occuper le trottoir.",
+      "Le père de l'enfant veut d'abord vérifier que le vélo freine bien."
+    ],
+    "temps": [
+      "Il ne reste que vingt minutes avant la fin de la journée d'emprunt.",
+      "Minuit approche et la règle dit qu'il doit repartir avant le dernier coup.",
+      "Le magasin ferme dans une heure, et la réparation en demande deux."
+    ]
+  }
+}

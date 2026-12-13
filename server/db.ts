@@ -107,6 +107,10 @@ export type Settings = {
      * appelé. La clé reste dans data\ et n'est jamais journalisée.
      */
     compat: { enabled: boolean; baseUrl: string; model: string; apiKey: string };
+    /** Mode dépannage : écrire un script hors-ligne quand aucun fournisseur ne répond. */
+    depannage?: boolean;
+    /** Budget total d'une création, en secondes (plan + scènes). */
+    budgetS?: number;
   };
   voice: {
     provider: string;
@@ -202,6 +206,12 @@ export const DEFAULT_SETTINGS: Settings = {
     fallback: { enabled: false, url: "http://127.0.0.1:11434", model: "qwen2.5:3b" },
     // Service compatible OpenAI : vide au départ, à remplir par Sacha.
     compat: { enabled: false, baseUrl: "", model: "", apiKey: "" },
+    // Le script hors-ligne n'est plus écrit tout seul : sans fournisseur, la
+    // création passe en attente et la file la reprend. Ce mode est un dépannage
+    // explicite, décoché par défaut, et jamais utilisé par l'autopilote.
+    depannage: false,
+    // Budget total d'une création : plan + scènes partagent ces secondes.
+    budgetS: 150,
   },
   voice: {
     provider: "eleven",
@@ -261,6 +271,13 @@ function deepMerge<T>(base: T, patch: any): T {
  * pas le champ `compat`. On les pose au chargement, sans toucher au reste et
  * sans jamais écrire de clé ailleurs que dans data\.
  */
+/** Le budget d'une création, en secondes, borné à une plage utile. */
+export function clampBudgetS(raw: any): number {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return 150;
+  return Math.min(900, Math.max(30, Math.round(n)));
+}
+
 export function withFallbackConfig<T extends { llm?: any }>(settings: T): T {
   const llm: any = (settings as any)?.llm || {};
   const fb: any = llm.fallback || {};
@@ -282,6 +299,12 @@ export function withFallbackConfig<T extends { llm?: any }>(settings: T): T {
         model: String(cp.model || ""),
         apiKey: String(cp.apiKey || ""),
       },
+      // Une base écrite avant le mode dépannage n'a pas le champ : il vaut
+      // faux, sinon l'app écrirait des scripts hors-ligne sans que personne
+      // ne l'ait demandé.
+      depannage: llm.depannage === true,
+      // Budget : 150 s par défaut, jamais moins de 30 s ni plus de 900 s.
+      budgetS: clampBudgetS(llm.budgetS),
     },
   } as T;
 }

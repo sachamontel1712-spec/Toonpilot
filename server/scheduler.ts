@@ -77,7 +77,10 @@ export async function createAutoVideo(opts: {
     topic,
     style,
     lang: db.settings.lang,
-    llm: db.settings.llm,
+    // L'autopilote ne publie jamais un script hors-ligne : si aucun fournisseur
+    // ne répond, la création échoue et la file reprendra plus tard. Le mode
+    // dépannage est un geste manuel, pas une décision automatique.
+    llm: { ...db.settings.llm, depannage: false },
     targetSeconds: plan.format.targetSeconds,
     brief: plan.brief,
   });

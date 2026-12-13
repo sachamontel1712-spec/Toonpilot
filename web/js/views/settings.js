@@ -14,6 +14,11 @@ export default {
     // On lit seulement si une clé existe (« [masqué] ») et l'input reste vide.
     const compat = st.llm.compat || { baseUrl: "", model: "", hasKey: false, apiKey: "" };
     const compatHasKey = compat.hasKey === true || !!compat.apiKey;
+    // Budget total d'une création : une base ancienne n'a pas ce champ, on
+    // part du défaut du serveur (150 s) pour ne pas afficher « NaN ».
+    const budgetS = Number(st.llm.budgetS) > 0 ? Number(st.llm.budgetS) : 150;
+    // Mode dépannage : le script hors-ligne ne doit jamais partir tout seul.
+    const depannage = st.llm.depannage === true;
 
     root.innerHTML = `
       <div class="page-head">
@@ -90,6 +95,18 @@ export default {
               <input class="input" id="fb-url" value="${esc(fb.url)}" placeholder="http://127.0.0.1:11434" /></div>
             <div class="field" style="margin-top:10px"><label class="label">Modèle du secours</label>
               <input class="input" id="fb-model" value="${esc(fb.model)}" placeholder="ex : qwen2.5:3b" /></div>
+            <div class="field" style="margin-top:16px"><label class="label">Budget d'une création (secondes)</label>
+              <input class="input" id="llm-budget" type="number" min="30" max="900" step="10" value="${budgetS}" />
+              <div class="hint">Temps total pour écrire le plan et les scènes. Chaque appel prend dans ce budget.</div></div>
+            <div class="field" style="margin-top:16px">
+              <label class="label" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                <input type="checkbox" id="llm-depannage" ${depannage ? "checked" : ""} />
+                Mode dépannage : écrire un script hors-ligne quand aucun fournisseur ne répond
+              </label>
+              <div class="hint" style="margin-top:8px">
+                Décoché par défaut. Jamais utilisé en autopilote. Sans cette case, la création passe en attente et réessaie plus tard.
+              </div>
+            </div>
             <div class="row" style="margin-top:12px">
               <button class="btn btn-primary" id="save-llm">Enregistrer</button>
               <button class="btn btn-ghost" id="test-llm">Tester l'écriture</button>
@@ -276,6 +293,13 @@ export default {
           apiKey: root.querySelector("#apikey")?.value ?? st.llm.apiKey,
           model: root.querySelector("#model")?.value ?? st.llm.model,
           ollamaUrl: root.querySelector("#ollama")?.value ?? st.llm.ollamaUrl,
+          // Budget total et mode dépannage : les deux bornent ce que l'écriture
+          // a le droit de faire quand les fournisseurs se taisent.
+          budgetS: (() => {
+            const n = Number(root.querySelector("#llm-budget")?.value);
+            return Number.isFinite(n) && n >= 30 ? Math.round(n) : 150;
+          })(),
+          depannage: !!root.querySelector("#llm-depannage")?.checked,
           fallback: {
             enabled: !!root.querySelector("#fb-enabled")?.checked,
             url: (root.querySelector("#fb-url")?.value || "").trim() || fb.url,

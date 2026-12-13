@@ -1,0 +1,106 @@
+[AGENT: HISTOIRES] PETITS APPELS, ATTENTE, BANQUE D'OBSTACLES, MESURE
+Date : 13 décembre 2026 — base 42d8594
+
+1. ATTENTE AU LIEU DU HORS-LIGNE
+================================
+- Nouveau réglage `llm.depannage`, faux par défaut, complété au chargement pour
+  une base ancienne. Nouveau réglage `llm.budgetS`, 150 par défaut, borné
+  30-900 s.
+- Le script hors-ligne ne revient que si `provider === "offline"` (choix
+  explicite) ou si `depannage === true`. Sinon l'erreur remonte.
+- L'autopilote force `depannage: false` : jamais de hors-ligne automatique.
+- `server/index.ts` : PROVIDER_DOWN et BUDGET_EXCEEDED créent la vidéo en état
+  `waiting` avec la raison, l'inscrivent dans la file et rendent 503. La file
+  relance le même sujet à 5, 15 puis 45 minutes, 6 essais au plus.
+- Tests : attente.test.ts (6 tests, sans réseau) : muet + dépannage faux →
+  PROVIDER_DOWN sans script hors-ligne ; dépannage vrai → hors-ligne ;
+  budget dépassé → BUDGET_EXCEEDED ; base ancienne → dépannage faux.
+
+2. BUDGET DE TEMPS
+==================
+`server/budget.ts` : un budget partagé par création (150 s par défaut).
+Chaque appel reçoit `budget.slice(plafond)` comme délai et rend son temps réel
+par `budget.spend`. Sous 3 s restantes, plus aucun appel n'est lancé : erreur
+BUDGET_EXCEEDED, et la création repart en attente. Mesuré sur les 5 créations
+réelles : aucun dépassement du budget fixé.
+
+3. PETITS APPELS
+================
+`server/smallScript.ts` : un appel court de plan (objectif, noms, lieu choisi
+dans les 34 décors réels lus par `server/decors.ts`, heure, action de la liste,
+temps a→f, obstacle pioché), puis un appel PAR scène (temps, obstacle, scène
+d'avant → une phrase). Chaque scène passe `validateScene` (server/sceneValidate.ts) :
+longueur 8-45 mots, mots inventés, lien avec la scène d'avant, lieu et action
+dans les listes, mots interdits, formules creuses, et depuis ce passage : deux
+scènes qui commencent par les mêmes mots sont refusées. Seule la scène fautive
+est réécrite, 2 essais au plus ; une scène irrécupérable est marquée `fragile`
+avec ses problèmes et ne bloque pas les autres.
+
+4. BANQUE D'OBSTACLES
+=====================
+`server/obstacles.json` (versionné) + `server/obstacles.ts` : 10 types
+(règle, malentendu, peur, retard, objet manquant, foule, interdit, météo,
+autorisation, temps), 33 formulations, 3 ou 4 par type, chacune avec un geste
+ou un objet. Tirage déterministe à graine, sans doublon, avec liste d'évitement.
+Interdits tenus : aucun handicap, aucune maladie, aucun objet absurde détaché
+de l'histoire (vérifié par test).
+
+5. MESURE DE FIABILITÉ : 5 CRÉATIONS RÉELLES
+============================================
+Fournisseur gratuit (pollinations), budget 900 s par création (pour laisser la
+place aux appels par scène), 18 scènes, aucun texte injecté.
+Scripts complets : livrables/fiabilite5_scripts.txt
+
+| # | sujet | résultat | temps | appels | régénérées | fragiles |
+|---|-------|----------|-------|--------|------------|----------|
+| 1 | Chaque mois pendant 24 h quelqu'un revient | réussite | 509 s | 23 | 4 | 11 |
+| 2 | Le gardien du marché rend un objet perdu | échec | 30 s | - | - | - |
+| 3 | Un facteur livre une lettre sans adresse | réussite | 430 s | 19 | 0 | 9 |
+| 4 | La boulangère ferme, dernier pain | échec | 30 s | - | - | - |
+| 5 | Deux voisins et le même arbre | réussite | 568 s | 25 | 6 | 12 |
+
+Total : 1 567 s pour 5 créations. 3 réussites, 2 échecs.
+Les deux échecs sont le même cas : « pas de réponse en 30 s », code
+PROVIDER_DOWN. Le fournisseur gratuit accepte une requête toutes les 45 s ;
+le budget de 150 s par défaut ne laisse la place qu'à 3-4 appels, donc en
+réglage normal presque toute création part en attente. C'est le comportement
+demandé, mais c'est la limite réelle de ce fournisseur.
+
+DÉFAUTS VUS DANS LES SCRIPTS (à corriger, non corrigés ici) :
+- Remplissage répété : « Luc, manteau trempé traverse street sans un mot de
+  plus. » revient 8 fois dans le script 1. La règle des formules creuses le
+  refuse, la scène est réessayée, mais la deuxième réponse est aussi creuse :
+  elle finit `fragile`. 9 à 12 scènes sur 18 sont fragiles.
+- L'identifiant de décor fuit dans la phrase : « traverse street »,
+  « traverse postoffice ». Le modèle recopie l'identifiant au lieu du mot
+  français, alors que `decorsPrompt()` fournit les deux.
+- `script.plan.objectif` et `objetCle` n'arrivent pas dans le script rendu
+  (affichés « - »). Le plan est bien appelé, mais son contenu n'est pas
+  recopié dans l'objet final.
+- Le tout dernier script (#5) rend 17 scènes sur 18.
+
+QUALITÉ COMPARÉE AU FOURNISSEUR PRINCIPAL
+Le même fournisseur, en gros appel (ancien chemin), a rendu des scripts plus
+cohérents (voir livrables/marcel*) mais écrits à la main pour la référence.
+Avec les petits appels, la phrase par scène est courte et jouable, mais le
+lien entre scènes est faible : les scènes se suivent sans progression nette.
+Les petits appels coûtent aussi 5 à 9 minutes par création, contre 1 à 2
+minutes en gros appel.
+
+6. TESTS ET BUILDS
+==================
+- `bun test server/__tests__` : 131 tests passent, 0 échec, 1 017 vérifications.
+  Nouveaux : obstacles (10), validate (19), budget (9), attente (6),
+  petits_appels (6).
+- `bun build server/index.ts` : code 0. `bun build web/js/app.js` : code 0.
+- Aucune vidéo rendue : conformément à la consigne, j'attends l'accord.
+
+7. NON VÉRIFIÉ
+==============
+- Les nouveaux réglages à l'écran (budget, mode dépannage, compatible OpenAI,
+  carte d'import, carte de file) : jamais ouverts dans un navigateur.
+- La relance réelle de la file après 5 minutes : testée avec une horloge
+  injectée seulement.
+- Le fournisseur compatible OpenAI : aucune clé, aucun appel réel.
+
+RIEN N'A ÉTÉ PUBLIÉ. Autopilote désactivé.

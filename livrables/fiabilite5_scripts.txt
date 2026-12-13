@@ -1,0 +1,81 @@
+[AGENT: HISTOIRES] 5 CRÉATIONS AUTOMATIQUES — SCRIPTS COMPLETS
+Sujets imposés, aucun texte injecté, fournisseur gratuit, budget 900 s par création.
+
+TABLEAU
+#1 RÉUSSITE | 509 s | appels 23 | scènes régénérées 4 | fragiles 11 | Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts
+#2 ÉCHEC | 30 s | appels - | scènes régénérées - | fragiles - | Le gardien du marché promet de rendre un objet perdu avant l'aube
+#3 RÉUSSITE | 430 s | appels 19 | scènes régénérées 0 | fragiles 9 | Un facteur doit livrer une lettre qui n'a pas d'adresse
+#4 ÉCHEC | 30 s | appels - | scènes régénérées - | fragiles - | La boulangère ferme sa boutique et quelqu'un veut le dernier pain
+#5 RÉUSSITE | 568 s | appels 25 | scènes régénérées 6 | fragiles 12 | Deux voisins se disputent le même arbre depuis vingt ans
+
+Total mesuré : 1567 s.
+
+
+=========== #1 Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts
+provider small | temps aaabbbcccddddeeeef | objectif - | objet -
+1. [a|street|nuit|marcher] Lucie, robe encore couverte de terre traverse street sans un mot de plus.
+2. [a|landing|nuit|frapper] Nassim frappe à la porte du palier ; la vendeuse recule d’un pas, la main posée sur le comptoir.
+3. [a|hallway|nuit|montrer] Nassim montre à Lucie le reçu du guichet, où le cachet manquant est entouré en rouge.
+4. [b|kitchen|aube|donner] Lucie, robe encore couverte de terre traverse kitchen sans un mot de plus.
+5. [b|bedroom|jour|regarder] Dans la chambre, Nassim regarde la main vide de Lucie, tandis que l’horloge affiche onze heures quarante.
+6. [b|street|jour|appeler] Lucie, robe encore couverte de terre traverse street sans un mot de plus.
+7. [c|market|jour|courir] Nassim, veste jaune trop grande, court entre les étals du market, la bague serrée dans son poing.
+8. [c|shopfront|jour|parler] Devant la boutique, Nassim parle au commerçant, la bague serrée dans son poing.
+9. [c|shop|jour|pousser] Lucie, robe encore couverte de terre traverse shop sans un mot de plus.
+10. [d|bakery|jour|montrer] Dans la boulangerie, le vent soulève la bâche et la pose sur le vélo, juste devant Nassim.
+11. [d|bus|jour|emmener] Nassim emmène Lucie en bus jusqu’à son immeuble, la bague de sa sœur serrée dans sa main.
+12. [d|park|soir|marcher] Lucie, robe encore couverte de terre traverse park sans un mot de plus.
+13. [d|workshop|soir|reparer] Nassim répare la bague sous la lampe, tandis que le gardien récite l’article 12 et bloque la porte avec sa chaise.
+14. [e|station|soir|rouler] Le réparateur arrive après la fermeture et roule le cadenas déjà posé devant la station.
+15. [e|stairs|nuit|courir] Lucie, robe encore couverte de terre traverse stairs sans un mot de plus.
+16. [e|rooftop|nuit|regarder] Sur le rooftop, Lucie regarde les outils tandis que les enfants du quartier entourent l’établi.
+17. [e|street|nuit|donner] Lucie, robe encore couverte de terre traverse street sans un mot de plus.
+18. [f|landing|nuit|poser] Sur le landing, Lucie pose la bague dans la main de sa sœur, puis s’efface avant minuit.
+
+=========== #2 Le gardien du marché promet de rendre un objet perdu avant l'aube
+ÉCHEC : Aucun fournisseur disponible : le fournisseur principal et le secours local n'ont pas répondu. (Fournisseur principal : pas de réponse en 30 s) (code PROVIDER_DOWN)
+
+=========== #3 Un facteur doit livrer une lettre qui n'a pas d'adresse
+provider small | temps aaabbbcccdddeeefff | objectif - | objet -
+1. [a|postoffice|aube|poser] Émile, manche gauche trempée traverse postoffice sans un mot de plus.
+2. [a|postoffice|aube|regarder] Émile regarde le panneau « sens interdit » cloué dans la rue, puis serre la lettre sans adresse contre sa sacoche jaune.
+3. [a|street|jour|marcher] Émile, manche gauche trempée traverse street sans un mot de plus.
+4. [b|street|jour|marcher] Émile marche, sacoche jaune contre la hanche, tandis qu’une pédale manque à l’établi du peintre.
+5. [b|shopfront|jour|frapper] Émile, manche gauche trempée traverse shopfront sans un mot de plus.
+6. [b|bakery|jour|parler] Émile parle à Nora, la boulangère, qui lui indique la mairie pour obtenir le cachet exigé au guichet.
+7. [c|shopfront|jour|montrer] Émile, manche gauche trempée traverse shopfront sans un mot de plus.
+8. [c|street|jour|regarder] Émile regarde les passants, sa manche gauche trempée, tandis que sa sacoche jaune bat contre sa hanche.
+9. [c|market|jour|marcher] Émile, manche gauche trempée traverse market sans un mot de plus.
+10. [d|library|soir|appeler] Émile appelle Nora depuis la bibliothèque, la lettre sans adresse posée près du téléphone.
+11. [d|park|soir|regarder] Émile, manche gauche trempée traverse park sans un mot de plus.
+12. [d|street|soir|courir] Émile court dans la rue du soir, sa sacoche jaune serrée contre lui.
+13. [e|station|nuit|emmener] Émile, manche gauche trempée traverse station sans un mot de plus.
+14. [e|stairs|nuit|montrer] Dans l’escalier, Émile montre la boîte à couture où repose le ruban bleu décousu.
+15. [e|landing|nuit|frapper] Émile, manche gauche trempée traverse landing sans un mot de plus.
+16. [f|bedroom|nuit|donner] Émile donne à Nora le ticket froissé du mois dernier, et la boulangère lui rend le pain.
+17. [f|bedroom|nuit|parler] Émile, manche gauche trempée traverse bedroom sans un mot de plus.
+18. [f|bedroom|nuit|regarder] Émile regarde Nora, la lettre serrée contre lui, tandis que minuit approche.
+
+=========== #4 La boulangère ferme sa boutique et quelqu'un veut le dernier pain
+ÉCHEC : Aucun fournisseur disponible : le fournisseur principal et le secours local n'ont pas répondu. (Fournisseur principal : pas de réponse en 30 s) (code PROVIDER_DOWN)
+
+=========== #5 Deux voisins se disputent le même arbre depuis vingt ans
+provider small | temps aaabbbcccdddeeefff | objectif - | objet -
+1. [a|street|nuit|marcher] Luc, manteau trempé traverse street sans un mot de plus.
+2. [a|park|nuit|regarder] Nina, écharpe rouge, regarde l’arbre tandis que Luc consulte l’acte sous la lune.
+3. [a|street|nuit|frapper] Dans la rue, Luc frappe trois coups contre le tronc pendant que l’enfant se cache derrière la jupe de Nina.
+4. [b|kitchen|aube|poser] Luc, manteau trempé traverse kitchen sans un mot de plus.
+5. [b|street|jour|parler] Dos à dos dans la foule de la brocante, Nina et Luc désignent l’arbre en parlant par-dessus les passants.
+6. [b|townhall|jour|montrer] Luc montre l’acte à Nina ; l’horloge du hall marque dix-neuf heures, et l’employée ferme la salle.
+7. [c|park|jour|pousser] Luc, manteau trempé traverse park sans un mot de plus.
+8. [c|street|jour|barriere] Le vent soulève la bâche et la pose sur le vélo, barrant le passage entre les deux voisins.
+9. [c|townhall|jour|appeler] Luc appelle Nina, son nom encore humide sur l’acte posé près du vélo.
+10. [d|park|soir|reparer] Luc, manteau trempé traverse park sans un mot de plus.
+11. [d|street|soir|parler] Nina montre l’acte à Luc et dit qu’il ne prêtera pas la clef sans leurs deux noms sur le bail.
+12. [d|townhall|soir|montrer] Luc montre à Nina l’acte, où deux cases vides attendent leurs noms, tandis que l’horloge marque vingt minutes.
+13. [e|street|nuit|emmener] Luc, manteau trempé traverse street sans un mot de plus.
+14. [e|park|nuit|marcher] Nina et Luc marchent autour de l’arbre ; le cadenas neuf brille, et l’acte reste coincé dessous.
+15. [e|street|nuit|regarder] Luc regarde la file sortir du magasin ; les clients bloquent le vélo et l’acte reste sous le cadenas neuf.
+16. [f|park|aube|donner] Luc, manteau trempé traverse park sans un mot de plus.
+17. [f|park|aube|poser] À l’aube, Luc pose l’échelle près de l’arbre ; un passant croit voir un vol et appelle le gardien.
+18. [f|street|aube|regarder] Sous la neige, Luc et Nina regardent l’acte posé au pied de l’arbre, leurs noms côte à côte.

@@ -264,11 +264,11 @@ async function api(req: Request, url: URL): Promise<Response> {
       // « fournisseur injoignable » n'est pas une faute du client : c'est un
       // 503, comme le quota. Sinon l'app affichait « sujet refusé ».
       const down = isQuotaError(e) || e?.code === "PROVIDER_DOWN";
-      // Panne de fournisseur (aucun ne répond) : ce n'est pas un refus de
-      // sujet. On garde le sujet en attente et la file le relance seule avec
+      // Panne de fournisseur ou budget de temps épuisé : ce n'est pas un refus
+      // de sujet. On garde le sujet en attente et la file le relance seule avec
       // un délai croissant, plutôt que de faire retaper Sacha à la main.
       // Le quota, lui, n'est pas une panne : il n'entre pas dans la file.
-      if (e?.code === "PROVIDER_DOWN") {
+      if (e?.code === "PROVIDER_DOWN" || e?.code === "BUDGET_EXCEEDED") {
         const raison = String(e?.message || e).slice(0, 200);
         const attente = buildVideo({ title: topic, topic, styleId: style.id, voiceId: body.voiceId, scenes: [] } as any);
         attente.status = "waiting" as any;

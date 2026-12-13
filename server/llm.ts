@@ -1,4 +1,6 @@
 import type { Style } from "./styles";
+import { BudgetExceeded, createBudget, type Budget } from "./budget";
+import { smallScript } from "./smallScript";
 import { CTA_EN, NICHE_TAGS_EN } from "./topicsEn";
 import { checkStory, repairTimeLabels, type StoryPlan } from "./storycheck";
 import {
@@ -62,6 +64,13 @@ export type ScriptScene = {
   action?: string;
   /** Vrai sur la dernière scène : c'est l'image de fin. */
   fin?: boolean;
+  /**
+   * Scène que le contrôle en code n'a pas réussi à corriger après deux essais.
+   * Elle reste dans le script : une scène faible ne doit pas en bloquer 17.
+   */
+  fragile?: boolean;
+  /** Ce qui clochait dans cette scène, en clair, pour le rapport. */
+  problems?: string[];
 };
 export type Script = {
   title: string;
@@ -986,13 +995,21 @@ export async function callOllama(prompt: string, baseUrl: string, model: string,
  *   remplit s'il crée un compte gratuit où il veut. Sans clé, il n'est jamais
  *   appelé : aucune requête ne part.
  */
-type LlmSettings = {
+export type LlmSettings = {
   provider: string;
   apiKey: string;
   model: string;
   ollamaUrl: string;
   fallback?: { enabled?: boolean; url?: string; model?: string };
   compat?: { enabled?: boolean; baseUrl?: string; model?: string; apiKey?: string };
+  /** Mode dépannage : écrire un script hors-ligne quand aucun fournisseur ne répond. */
+  depannage?: boolean;
+  /** Budget total d'une création, en secondes. */
+  budgetS?: number;
+  /** Budget partagé, posé par generateScript ou smallScript (jamais persisté). */
+  __budget?: Budget;
+  /** Appel injecté par les tests : aucun réseau alors. */
+  __call?: (prompt: string, timeoutMs: number) => Promise<string>;
 };
 
 /** Délais : le principal d'abord et court, les secours ensuite. */
@@ -1353,8 +1370,60 @@ export function actionFromText(text: any): string {
  * boucle : une passe, un principal, un secours, puis une erreur claire.
  */
 async function callLlmWaited(prompt: string, llm: LlmSettings, _tries = 1): Promise<string> {
-  const res = await callWithFallback(prompt, llm, (a) => callLlm(a, llm));
+  const budget = llm.__budget;
+  // Sans budget rare (appels internes hors création), on garde les délais par défaut.
+  if (!budget) {
+    const res = await callWithFallback(prompt, llm, (a) => callLlm(a, llm));
+    return res.text;
+  }
+  return askWithBudget(prompt, llm, budget);
+}
+
+/**
+ * Un appel qui prend son délai DANS le budget de la création.
+ *
+ * Pourquoi : avant, quatre appels de 60 s pouvaient faire durer une création
+ * quatre minutes et la file d'attente recevait la main trop tard. Ici, le délai
+ * donné au fournisseur est le plus petit entre le plafond demandé et ce qui
+ * reste. Quand il ne reste plus rien, on lève BudgetExceeded : la création
+ * repart en attente au lieu de s'acharner.
+ */
+/**
+ * Un appel aux fournisseurs, avec le délai reçu et rien d'autre.
+ * Le budget est tenu par l'appelant (smallScript le fait scène par scène).
+ */
+export async function callProviders(prompt: string, llm: LlmSettings, timeoutMs: number): Promise<string> {
+  if (llm.__call) return llm.__call(prompt, timeoutMs);
+  const res = await callWithFallback(prompt, llm, (a) => callLlm(a, llm), {
+    primary: timeoutMs,
+    compat: timeoutMs,
+    fallback: timeoutMs,
+  });
   return res.text;
+}
+
+export async function askWithBudget(
+  prompt: string,
+  llm: LlmSettings,
+  budget: Budget,
+  capMs = PRIMARY_TIMEOUT_MS,
+): Promise<string> {
+  if (!budget.canSpend()) throw new BudgetExceeded(budget.totalMs);
+  const timeoutMs = budget.slice(capMs);
+  if (timeoutMs < 3000) throw new BudgetExceeded(budget.totalMs);
+  const t0 = Date.now();
+  try {
+    // Appel injecté (tests) : aucun réseau, mêmes règles de budget.
+    if (llm.__call) return await llm.__call(prompt, timeoutMs);
+    const res = await callWithFallback(prompt, llm, (a) => callLlm(a, llm), {
+      primary: timeoutMs,
+      compat: timeoutMs,
+      fallback: timeoutMs,
+    });
+    return res.text;
+  } finally {
+    budget.spend(Date.now() - t0);
+  }
 }
 
 /**
@@ -2274,9 +2343,15 @@ export async function generateScript(opts: {
   /** Relit l'histoire scène par scène et réécrit les scènes incomprises (défaut : oui). */
   senseReview?: boolean;
 }): Promise<Script> {
-  const { topic, style, lang, llm, serie, brief } = opts;
+  const { topic, style, lang, serie, brief } = opts;
   const senseReview = opts.senseReview !== false;
   if (isTestTopic(topic)) return testScript();
+  // Budget total de la création : plan et scènes prennent tous dans la même
+  // enveloppe (150 s par défaut, réglable). Le `llm` porte le budget pour que
+  // chaque appel le voie sans changer la signature des agents existants.
+  const timeBudget = (opts.llm as LlmSettings).__budget ||
+    createBudget(Math.max(30, Number((opts.llm as any).budgetS) || 150) * 1000);
+  const llm: LlmSettings = { ...(opts.llm as LlmSettings), __budget: timeBudget };
   // les consignes s'ajoutent au sujet dans les prompts seulement : elles ne doivent
   // pas apparaître dans le titre ni dans les scènes
   const english = String(lang || "").toLowerCase().startsWith("en");
@@ -2301,6 +2376,42 @@ export async function generateScript(opts: {
     const script = offlineScript(topic, style, sceneCount, serie, lang);
     script.targetSeconds = targetSeconds;
     return finish(script, null, null, true);
+  }
+
+  // Chemin normal : des PETITS appels — un plan court, puis une scène à la
+  // fois, chacune contrôlée en code et régénérée seule si elle faut. Un gros
+  // appel unique cassait au moindre défaut et coûtait tout le budget.
+  if ((opts as any).small !== false) {
+    try {
+      const draft = await smallScript({
+        topic,
+        style,
+        lang,
+        sceneCount,
+        targetSeconds,
+        serie,
+        // le budget de TEMPS, pas le découpage des scènes
+        budget: timeBudget,
+        // Un appel par scène, chacun prenant son délai dans le budget commun.
+        ask: (prompt: string, capMs?: number) => callProviders(prompt, llm, capMs ?? 30_000),
+        actions: [...ACTION_IDS],
+      });
+      draft.targetSeconds = targetSeconds;
+      return finish(draft, null, null, false);
+    } catch (e: any) {
+      // Le budget dépassé n'est pas une faute du fournisseur : il repart en
+      // attente tel quel, avec sa raison lisible.
+      if (e?.code === "BUDGET_EXCEEDED") throw e;
+      if (llm.depannage === true) {
+        console.warn("Mode dépannage : script hors-ligne.", e?.message);
+        const script = offlineScript(topic, style, sceneCount, serie, lang);
+        script.targetSeconds = targetSeconds;
+        return finish(script, null, null, true);
+      }
+      // Aucun fournisseur, aucun script inventé : la création passe en attente
+      // (la route met le sujet dans la file et répond 503).
+      throw e?.code === "PROVIDER_DOWN" ? e : providerDown(e);
+    }
   }
 
   // Le fournisseur sans clé n'autorise qu'un appel toutes les 45 s : les trois
@@ -2411,7 +2522,11 @@ export async function generateScript(opts: {
         "Quota du modèle gratuit atteint (une génération toutes les 45 s). Aucun script n'a été écrit : attends une minute et relance.",
       );
     }
-    console.warn("Agents écrivains indisponibles, script hors-ligne:", e?.message);
+    // Plus de script hors-ligne automatique : sans fournisseur, la création
+    // passe en attente. Le hors-ligne reste possible, mais seulement si Sacha
+    // a coché « mode dépannage ».
+    if (llm.depannage !== true) throw e?.code === "PROVIDER_DOWN" ? e : providerDown(e);
+    console.warn("Mode dépannage : script hors-ligne.", e?.message);
     return finish(offlineScript(topic, style, sceneCount, undefined, lang), null, null, true);
   }
 
