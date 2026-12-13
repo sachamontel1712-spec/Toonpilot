@@ -463,28 +463,43 @@ function brancherReglages(root, id, reglages, catalogue) {
     aCorriger: ["à corriger", "err"],
     sansObjet: ["sans objet", "muted"],
   };
-  const verifier = async () => {
+  let dernier = null;
+  const montrerListe = (r) => {
+    if (!listeRegles) return;
+    listeRegles.innerHTML =
+      '<ol style="margin:6px 0 0 18px;padding:0">' +
+      r.regles
+        .map((x) => {
+          const m = marques[x.etat] || [x.etat, "muted"];
+          const nom = x.cible
+            ? x.cible.genre === "champ"
+              ? `<a href="#" data-vers="${esc(x.cible.id)}" data-genre="champ">${esc(x.cible.nom)}</a>`
+              : x.cible.genre === "groupe"
+                ? `<a href="#" data-vers="${esc(x.cible.id)}" data-genre="groupe">${esc(x.cible.nom)}</a>`
+                : `<a href="#reg-${esc(x.cible.id)}" data-vers="${esc(x.cible.id)}" data-genre="reglage">Réglage : ${esc(x.cible.nom)}</a>`
+            : "";
+          return (
+            `<li style="margin:3px 0"><b>${esc(x.id)}</b> ${esc(x.titre)} — <span class="${m[1]}">${m[0]}</span>` +
+            (x.etat === "passee" ? "" : `<div class="muted">${esc(x.phrase)}</div>`) +
+            (nom ? `<div>${nom}</div>` : "") +
+            "</li>"
+          );
+        })
+        .join("") +
+      "</ol>";
+  };
+  const verifier = async (montre = false) => {
     etat.className = "small muted";
     etat.textContent = "Vérification…";
     try {
       const r = await api(`/api/clients/${id}/regles`);
+      dernier = r;
       etat.className = r.aCorriger ? "small err" : "small good";
       etat.textContent =
         r.reussi + " passées, " + r.attente + " en attente de contenu, " + r.aCorriger + " à corriger, " + r.sansObjet + " sans objet";
       if (listeRegles) {
-        listeRegles.innerHTML =
-          '<ol style="margin:6px 0 0 18px;padding:0">' +
-          r.regles
-            .map((x) => {
-              const m = marques[x.etat] || [x.etat, "muted"];
-              return (
-                `<li style="margin:3px 0"><b>${esc(x.id)}</b> ${esc(x.titre)} — <span class="${m[1]}">${m[0]}</span>` +
-                (x.etat === "passee" ? "" : `<div class="muted">${esc(x.phrase)}</div>`) +
-                "</li>"
-              );
-            })
-            .join("") +
-          "</ol>";
+        listeRegles.innerHTML = "";
+        if (montre) montrerListe(r);
       }
     } catch (err) {
       etat.className = "small err";
@@ -495,12 +510,50 @@ function brancherReglages(root, id, reglages, catalogue) {
     const b = e.currentTarget;
     b.disabled = true;
     try {
-      await verifier();
+      if (listeRegles.innerHTML) {
+        listeRegles.innerHTML = "";
+        b.textContent = "Vérifier les 20 règles";
+        return;
+      }
+      if (dernier) {
+        montrerListe(dernier);
+        b.textContent = "Masquer le détail";
+      } else {
+        await verifier(true);
+        b.textContent = "Masquer le détail";
+      }
     } finally {
       b.disabled = false;
     }
   };
+  listeRegles &&
+    listeRegles.addEventListener("click", (e) => {
+      const a = e.target.closest("a[data-vers]");
+      if (!a) return;
+      e.preventDefault();
+      const genre = a.dataset.genre;
+      const sel =
+        genre === "reglage"
+          ? "#reg-" + a.dataset.vers
+          : genre === "groupe"
+            ? `[data-groupe="${a.dataset.vers}"]`
+            : `[data-input="${a.dataset.vers}"], [data-case="${a.dataset.vers}"], [data-etat="${a.dataset.vers}"], [data-liste="${a.dataset.vers}"]`;
+      const cible = root.querySelector(sel) || root.querySelector(`[data-input="${a.dataset.vers}"]`) || root.querySelector(`[data-etat="${a.dataset.vers}"]`) || root.querySelector(`[data-liste="${a.dataset.vers}"]`);
+      if (!cible) return;
+      const boite = cible.closest(".card") || cible;
+      boite.scrollIntoView({ block: "center" });
+      const avant = boite.style.outline;
+      boite.style.outline = "2px solid var(--accent)";
+      boite.style.outlineOffset = "3px";
+      setTimeout(() => {
+        boite.style.outline = avant;
+        boite.style.outlineOffset = "";
+      }, 1400);
+      if (genre === "reglage") boite.scrollIntoView({ block: "center" });
+      cible.focus && cible.focus();
+    });
   root.querySelector("#reg-ouvrir").onclick = () => window.open("/sites/" + id, "_blank", "noopener");
+  verifier(false);
   root.querySelector("#reg-fondSombre").onchange = enregistrer;
   root.querySelector("#reg-texteSombre").onchange = enregistrer;
   const apercu = root.querySelector("#reg-apercu");

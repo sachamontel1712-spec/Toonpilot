@@ -434,7 +434,7 @@ if (await Bun.file(chrome).exists()) {
   }
   proc.kill();
   await dormir(300);
-  rmSync(profil, { recursive: true, force: true });
+  try { rmSync(profil, { recursive: true, force: true }); } catch {}
   ajouter("la fiche sans réglages montre la carte dans le navigateur", rendu.indexOf('"carte":true') > 0, rendu);
 }
 /* --------------------------- palettes proposées dans la carte */
@@ -642,6 +642,70 @@ if (await Bun.file(chrome).exists()) {
         etats[1].indexOf('Sombre/Passer en sombre/false') > 0 &&
         etats[2].indexOf('Clair/Passer en clair/true') > 0));
   ajouter("le bouton se lit et se comporte juste dans les deux modes", juste, vue);
+}
+/* --------------------------- chaque règle nomme un champ qui existe */
+const ficheNeuve = (await (await fetch(base + "/api/clients/" + idNeuve)).json()) as any;
+const idsFiche = new Set<string>();
+for (const g of ficheNeuve.ecran?.groupes || []) {
+  for (const q of g.questions || []) idsFiche.add(q.id);
+}
+const sansCible: string[] = [];
+const mortes: string[] = [];
+for (const r of reglesVide.regles || []) {
+  if (r.etat !== "attente" && r.etat !== "aCorriger") continue;
+  if (!r.cible) sansCible.push(r.id);
+  else if (r.cible.genre === "champ" && !idsFiche.has(r.cible.id)) mortes.push(r.id + "→" + r.cible.id);
+  else if (r.cible.genre === "reglage" && r.cible.id !== "palette" && r.cible.id !== "template") mortes.push(r.id + "→" + r.cible.id);
+}
+ajouter("aucun identifiant de champ mort", mortes.length === 0, mortes.join(", "));
+ajouter("une règle peut nommer un champ", sansCible.length < (reglesVide.attente + reglesVide.aCorriger), sansCible.join(", "));
+
+/* Le clic amène au champ. */
+if (await Bun.file(chrome).exists()) {
+  const pageC = join(tmpdir(), "montaj-cible-" + Date.now() + ".tmp");
+  void pageC;
+  const portC = 9531;
+  const profilC = join(tmpdir(), "montaj-cible-profil-" + Date.now());
+  const procC = Bun.spawn([chrome, "--headless=new", "--disable-gpu", "--remote-debugging-port=" + portC, "--user-data-dir=" + profilC, "--window-size=1400,1000", base + "/#/clients?fiche=" + idNeuve]);
+  const dortC = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let pageC2: any = null;
+  for (let i = 0; i < 60 && !pageC2; i++) {
+    try {
+      const liste: any = await (await fetch("http://127.0.0.1:" + portC + "/json")).json();
+      pageC2 = liste.find((c: any) => c.type === "page" && String(c.url).indexOf(String(PORT)) >= 0);
+    } catch {}
+    await dortC(250);
+  }
+  let clic = "navigateur absent";
+  if (pageC2) {
+    const wsC = new WebSocket(pageC2.webSocketDebuggerUrl);
+    await new Promise((r) => (wsC.onopen = r));
+    await dortC(3500);
+    const repC: any = await new Promise((res) => {
+      wsC.addEventListener("message", (e: any) => {
+        const m = JSON.parse(e.data);
+        if (m.id === 9) res(m);
+      });
+      wsC.send(
+        JSON.stringify({
+          id: 9,
+          method: "Runtime.evaluate",
+          params: {
+            expression:
+              `(function(){var b=document.querySelector("#reg-verif");b.click();return new Promise(function(res){setTimeout(function(){var a=document.querySelector("#reg-regles a[data-vers]");if(!a){res(JSON.stringify({lien:false}));return;}var vers=a.getAttribute("data-vers");a.click();setTimeout(function(){var cible=document.querySelector("[data-input=\\""+vers+"\\"]")||document.querySelector("[data-etat=\\""+vers+"\\"]")||document.querySelector("#reg-"+vers);var carte=cible?cible.closest(".card"):null;res(JSON.stringify({lien:true,vers:vers,trouve:!!cible,contour:carte?carte.style.outline:""}))},400)})})})()`,
+            returnByValue: true,
+            awaitPromise: true,
+          },
+        }),
+      );
+    });
+    clic = repC?.result?.result?.value || "";
+    wsC.close();
+  }
+  procC.kill();
+  await dortC(700);
+  try { rmSync(profilC, { recursive: true, force: true }); } catch {}
+  ajouter("le clic mène au champ et le met en évidence", /"lien":true/.test(clic) && /"trouve":true/.test(clic) && /"contour":"2px/.test(clic), clic);
 }
 console.log(`\n${controles} essais de l'app, ${echecs} en échec.`);
 finir(echecs ? 1 : 0);

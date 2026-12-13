@@ -487,6 +487,21 @@ export function regenerer(id: string): { html: string; at: string } {
   return { html: site.html, at };
 }
 
+/* Ce que chaque règle demande : une réponse de la fiche, ou un réglage du site.
+   Un identifiant absent de la fiche ne renvoie rien : la règle garde sa phrase. */
+const CIBLES_REGLES: Record<string, { questions?: string[]; groupe?: string; reglage?: string }> = {
+  A1: { questions: ["metier", "ville"] },
+  A2: { questions: ["accroche"] },
+  A3: { questions: ["metier", "ville"] },
+  A4: { questions: ["photos"] },
+  A5: { questions: ["nom", "adresse", "telephone", "horaires"] },
+  B1: { questions: ["presentation"] },
+  B5: { groupe: "horaires" },
+  C1: { reglage: "Palette proposée" },
+  D1: { questions: ["telephone", "adresse"] },
+  D4: { questions: ["nom", "adresse", "telephone"] },
+};
+
 export function verifierRegles(id: string): {
   total: number;
   reussi: number;
@@ -502,6 +517,8 @@ export function verifierRegles(id: string): {
     statut: string;
     etat: "passee" | "attente" | "aCorriger" | "sansObjet";
     message: string;
+    cible: { genre: "champ" | "reglage" | "groupe"; id: string; nom: string } | null;
+    cibles: { genre: "champ" | "reglage" | "groupe"; id: string; nom: string }[];
   }[];
   rates: { id: string; message: string }[];
 } {
@@ -525,6 +542,27 @@ export function verifierRegles(id: string): {
   /* Une règle qui tombe parce que le contenu manque n'est pas une faute du
      site : elle attend les réponses de la fiche. */
   const manqueContenu = site.html.indexOf("<mark>À COMPLÉTER</mark>") >= 0 || site.legalHtml.indexOf("<mark>À COMPLÉTER</mark>") >= 0;
+  /* Les libellés exacts de la fiche, groupe et question. */
+  const ecran = fichePourEcran(client);
+  const libelles = new Map<string, string>();
+  for (const g of (ecran.groupes || []) as any[]) {
+    for (const q of g.questions || []) libelles.set(q.id, g.titre + " → " + q.question);
+  }
+  const cibles = (rid: string) => {
+    const m = CIBLES_REGLES[rid];
+    const out: { genre: "champ" | "reglage" | "groupe"; id: string; nom: string }[] = [];
+    if (!m) return out;
+    for (const q of m.questions || []) {
+      const nom = libelles.get(q);
+      if (nom) out.push({ genre: "champ", id: q, nom });
+    }
+    if (m.groupe) {
+      const g = ((ecran.groupes || []) as any[]).find((x) => x.id === m.groupe);
+      if (g) out.push({ genre: "groupe", id: m.groupe, nom: g.titre });
+    }
+    if (m.reglage) out.push({ genre: "reglage", id: m.reglage === "Palette proposée" ? "palette" : "template", nom: m.reglage });
+    return out;
+  };
   const detail = liste.map((x) => {
     const etat =
       x.statut === "reussi"
@@ -542,6 +580,8 @@ export function verifierRegles(id: string): {
       statut: x.statut,
       etat,
       message: x.message,
+      cible: etat === "passee" ? null : cibles(x.id)[0] || null,
+      cibles: etat === "passee" ? [] : cibles(x.id),
     } as const;
   });
   const rates = liste.filter((x) => x.statut === "rate").map((x) => ({ id: x.id, message: x.message }));
