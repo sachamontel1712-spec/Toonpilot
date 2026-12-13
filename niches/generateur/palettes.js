@@ -50,7 +50,7 @@
    * Les teintes sont choisies pour le métier, pas copiées d'un article.
    */
   METIERS.boulanger.palettes = [
-    { id: "boulanger-fournil", nom: "Fournil", schema: "mono", couleur: "#7a3f14", fond: "#fdf8f2", texte: "#2b1a0e" },
+    { id: "boulanger-fournil", nom: "Fournil", schema: "mono", couleur: "#6f4a2d", fond: "#fdf8f2", texte: "#2b1a0e" },
     { id: "boulanger-seigle", nom: "Seigle", schema: "analogue", couleur: "#5f4526", couleur2: "#7c3f22", fond: "#fbf6ee", texte: "#251a10", teinteAccent: 186 },
     { id: "boulanger-cuite", nom: "Cuite et cuivre", schema: "divisee", couleur: "#8a4a16", fond: "#fdf9f3", texte: "#2a1a10", teinteAccent: 198 },
   ];
@@ -64,7 +64,7 @@
   METIERS.artisan.palettes = [
     { id: "artisan-ardoise", nom: "Ardoise", schema: "mono", couleur: "#2f4257", fond: "#f7fafc", texte: "#101820" },
     { id: "artisan-brique", nom: "Brique", schema: "divisee", couleur: "#8a3b26", fond: "#fdf7f3", texte: "#2a140d", teinteAccent: 196 },
-    { id: "artisan-terre", nom: "Terre de chantier", schema: "analogue", couleur: "#6b3a20", couleur2: "#8a6620", fond: "#fbf7f2", texte: "#241a12" },
+    { id: "artisan-terre", nom: "Terre de chantier", schema: "divisee", couleur: "#6b4a35", fond: "#fbf7f2", texte: "#241a12", teinteAccent: 210 },
   ];
 
   /* Une palette déclarée devient une palette complète : dominante, version

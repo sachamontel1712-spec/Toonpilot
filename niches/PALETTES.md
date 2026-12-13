@@ -40,14 +40,23 @@ plafonne à **0,70** de saturation (teinte et clarté inchangées) et l'accent g
 la saturation de l'aplat à **0,15** près.
 
 La colonne « Principale » donne l'aplat, c'est-à-dire la couleur déclarée après
-ce plafond : `#793f15` pour un Fournil déclaré `#7a3f14`. La couleur déclarée
-reste dans le CSS (`--marque`) et sur les petits traits.
+ce plafond. Le plafond ne mord que sur une couleur déjà très saturée : la marque
+`#b45309` devient `#a1561c` ; une couleur déclarée sous 0,70 est reprise telle
+quelle. La couleur déclarée reste dans le CSS (`--marque`) et sur les petits
+traits.
+
+Deux réglages du 2026-12-13, après les captures : **Fournil** passe d'un brun
+franc à un brun plus mat (`#7a3f14` → `#6f4a2d`), pour que son accent bleu
+suive et descende de 0,57 à 0,42 de saturation ; **Terre de chantier** quitte
+l'analogue à trois teintes (brun, ocre, bleu) pour une complémentaire divisée
+brun et gris-bleu (`#4c7399`, saturation 0,34) — une seule teinte froide,
+discrète, et plus d'ocre.
 
 ### Boulanger (commerce de bouche)
 
 | Nom | Schéma | Principale | Version claire | Accent | Fond | Texte | Texte/fond | Texte/aplat | Texte/accent |
 |---|---|---|---|---|---|---|---|---|---|
-| Fournil | monochromatique | `#793f15` | `#c49877` | `#3258b8` | `#fdf8f2` | `#2b1a0e` | 15,82 | 8,28 | 6,51 |
+| Fournil | monochromatique | `#6f4a2d` | `#baa290` | `#445ea7` | `#fdf8f2` | `#2b1a0e` | 15,82 | 7,8 | 6,17 |
 | Seigle | analogue | `#5f4526` | `#7c3f22` | `#33787f` | `#fbf6ee` | `#251a10` | 15,82 | 8,88 | 5,08 |
 | Cuite et cuivre | complémentaire divisée | `#884a18` | `#caa383` | `#2a7798` | `#fdf9f3` | `#2a1a10` | 15,97 | 6,91 | 5,01 |
 
@@ -65,7 +74,7 @@ reste dans le CSS (`--marque`) et sur les petits traits.
 |---|---|---|---|---|---|---|---|---|---|
 | Ardoise | monochromatique | `#2f4257` | `#8999aa` | `#986252` | `#f7fafc` | `#101820` | 17,07 | 10,31 | 5 |
 | Brique | complémentaire divisée | `#8a3b26` | `#c8a096` | `#297794` | `#fdf7f3` | `#2a140d` | 16,42 | 7,68 | 5,05 |
-| Terre de chantier | analogue | `#6b3a20` | `#8a6620` | `#3663b5` | `#fbf7f2` | `#241a12` | 15,99 | 9,33 | 5,82 |
+| Terre de chantier | complémentaire divisée | `#6b4a35` | `#b7a396` | `#4c7399` | `#fbf7f2` | `#241a12` | 15,99 | 7,91 | 4,98 |
 
 La version foncée n'est pas dans le tableau : elle est calculée (même teinte,
 clarté − 0,13) et sert au dégradé de l'en-tête. L'accent est calculé, jamais choisi
@@ -101,6 +110,7 @@ seul : aplats `#a1561c`, accent `#3256b8` (224°), seconde `#dab090`, et la note
 « couleur adoucie pour la lisibilité ». Le marine n'est plus dans la page.
 
 Limite : le plafond de 12 % se mesure sur des captures, pas sur une palette.
-Trois des neuf propositions ont été posées sur une page de démonstration et
-mesurées ; les six autres sont vérifiées en contraste et en teinte seulement.
-Une palette posée sur d'autres contenus reste à capturer.
+Les neuf propositions ont été posées sur la page de démonstration et capturées
+à 375 px, haut et milieu ; Fournil et Terre de chantier ont en plus été
+regardées en entier (bas) le 2026-12-13. Une palette posée sur d'autres
+contenus reste à capturer.
