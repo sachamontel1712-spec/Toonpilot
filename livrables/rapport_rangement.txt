@@ -60,8 +60,9 @@ Détails :
 | medias\captures\livrables\diag_final7 | 5,3 Mo | idem | oui |
 | medias\captures\livrables\diag_struct | 5,2 Mo | idem | oui |
 | livrables\audio_final2..8.txt | < 30 Ko | essais remplacés par les rapports livrés | oui |
+| medias\captures\livrables\planche_final3..8.png | 20 Mo | planches d'essai remplacées | oui |
 
-Total envoyé à la Corbeille : 13 éléments, environ 31 Mo.
+Total envoyé à la Corbeille : 19 éléments, environ 51 Mo.
 Conservés : diag_final8 (le plus récent), diag_derniere, diag_occlusion (7
 images uniques).
 
@@ -100,5 +101,17 @@ node_modules\, fichiers de projet.
 - C:\Autotoons n'a PAS été renommé en C:\Montaj (point non tranché, et le
   serveur tourne avec ce chemin).
 - Tests et build avant le commit. Commit sur main, push normal.
+
+7. ÉTAT FINAL
+=============
+- Racine de C:\Autotoons : data\ (4,2 Go, intact), .git, medias\ (780 Mo),
+  livrables\ (188 Mo, dont 188 Mo de copie de récupération locale non
+  versionnée), server\, web\, scratch\, docs\, effets\, niches\, node_modules\.
+- medias\exemples_videos (628 Mo), medias\exemples_audio (49 Mo),
+  medias\captures (154 Mo), medias\documents (32 Ko).
+- Sauvegarde OneDrive : 884 Mo, à jour au commit 408bef7.
+- App : http://127.0.0.1:4399 répond 200 après chaque étape.
+- Tests : 131 passent, 0 échec. Builds serveur et app : code 0.
+- Espace libre sur C: : 14 Go sur 206 Go.
 
 RIEN N'A ÉTÉ PUBLIÉ. Autopilote désactivé.
