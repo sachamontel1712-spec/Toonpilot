@@ -162,6 +162,78 @@ for (const [nom, ok, detail] of essais) {
   console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
 }
 
+/* Sections ajoutées le 2026-12-13 : formules, étapes, bande d'appel, avis,
+   questions fréquentes, qui je suis. Ce qui doit rester vrai les concerne. */
+const htmlBase = fabrique.site.construireSite(ficheBoulanger, { inlineCss: false });
+const sansAvis = fabrique.site.construireSite({ ...ficheBoulanger, avis: [] }, { inlineCss: false });
+const avecAvis = fabrique.site.construireSite(
+  { ...ficheBoulanger, avis: [{ texte: "Citation d'essai fournie par le commerce.", nom: "Essai, Tours" }] },
+  { inlineCss: false }
+);
+const ordreAttendu = ["prestations", "formules", "etapes", "appel", "photos", "apropos", "avis", "questions", "horaires"];
+const positions = ordreAttendu.map((id) => htmlBase.html.indexOf('id="' + id + '"'));
+const pTrop = (htmlBase.html.match(/<p\b[^>]*>([\s\S]*?)<\/p>/gi) || []).filter(
+  (p) => p.replace(/<[^>]+>/g, "").length > 120
+);
+const poidsPage = Buffer.byteLength(htmlBase.html) + Buffer.byteLength(htmlBase.css);
+const essaisSections: [string, boolean, string][] = [
+  [
+    "ordre des sections",
+    positions.every((p, i) => p > 0 && (i === 0 || p > positions[i - 1])),
+    "prestations, formules, étapes, appel, photos, qui je suis, avis, questions, horaires",
+  ],
+  ["un seul h1", (htmlBase.html.match(/<h1[\s>]/g) || []).length === 1, "le titre de page reste unique"],
+  [
+    "avis vides annoncés",
+    /À remplir par le commerce/.test(sansAvis.html) &&
+      (sansAvis.html.match(/class="badge">exemple/g) || []).length === 2,
+    "sans avis : le bloc dit « à remplir » et montre deux exemples marqués",
+  ],
+  [
+    "avis fournis non marqués exemple",
+    !/À remplir par le commerce/.test(avecAvis.html) && !/class="badge">exemple/.test(avecAvis.html),
+    "avec un avis du commerce : plus d'exemple, plus d'annonce à remplir",
+  ],
+  [
+    "aucun avis certifié",
+    !/avis vérifié|avis certifié|avis garanti|client vérifié/i.test(htmlBase.html),
+    "la page ne prétend jamais qu'un avis est vérifié",
+  ],
+  [
+    "trois formules, une seule mise en avant",
+    (htmlBase.html.match(/<article class="formule/g) || []).length === 3 &&
+      (htmlBase.html.match(/class="formule elue"/g) || []).length === 1,
+    "trois paliers au plus, un seul mis en avant",
+  ],
+  [
+    "questions fréquentes courtes",
+    (htmlBase.html.match(/<details>/g) || []).length >= 3 &&
+      (htmlBase.html.match(/<details>/g) || []).length <= 4,
+    "trois ou quatre questions, réponses de moins de trois lignes",
+  ],
+  [
+    "paragraphes de trois lignes",
+    pTrop.length === 0,
+    pTrop.length ? pTrop.length + " paragraphe(s) de plus de 120 caractères" : "tous les paragraphes font 120 caractères au plus",
+  ],
+  [
+    "questions à 44 px",
+    /\.faq summary\{[^}]*min-height:44px/.test(cssForme),
+    "chaque question est une zone tactile de 44 px",
+  ],
+  ["page sous 30 Ko", poidsPage < 30000, `${poidsPage} o de HTML et de CSS (plafond 30 000)`],
+  [
+    "mentions toujours à compléter",
+    /À COMPLÉTER/.test(fabrique.site.construireSite(ficheBoulanger, { inlineCss: false }).legalHtml),
+    "les champs inconnus restent visibles, rien n'est inventé",
+  ],
+];
+controles += essaisSections.length;
+for (const [nom, ok, detail] of essaisSections) {
+  if (!ok) echecs++;
+  console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
+}
+
 /* Essai de la règle 2 : deux couleurs de marque très éloignées. Rien n'est écrit. */
 const essai = fabrique.palette.construire({ couleur: "#1d4ed8", couleur2: "#c2410c", secteur: "artisan" });
 console.log(

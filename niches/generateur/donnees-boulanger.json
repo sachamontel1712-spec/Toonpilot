@@ -1,6 +1,12 @@
 {
   "demo": true,
   "domaine": "https://boulangerie-des-quatre-coins.example",
+  "paiements": "Carte bancaire, espèces, chèques",
+  "formules": [
+    { "nom": "Petit-déjeuner", "prix": "4,50 €", "detail": "Un croissant, un pain au chocolat et un café.", "elue": true },
+    { "nom": "Panier du midi", "prix": "8,90 €", "detail": "Deux sandwichs, une boisson et un dessert." },
+    { "nom": "Commande de fête", "prix": "sur devis", "detail": "Bûche ou buffet salé, à réserver 48 h à l'avance." }
+  ],
   "offre": "neuf",
   "contenuFourni": true,
   "template": "bouche",

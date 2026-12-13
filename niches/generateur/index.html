@@ -233,6 +233,42 @@
       </fieldset>
 
       <fieldset>
+        <legend>Formules, avis, paiement (facultatif)</legend>
+        <label for="paiements">Moyens de paiement</label>
+        <input id="paiements" type="text" placeholder="Carte bancaire, espèces, chèques" maxlength="118">
+        <div class="hint">Affiché dans le contact et dans les questions fréquentes. Laissez vide si le commerce ne le dit pas.</div>
+        <div style="margin-top:14px"><label>Trois formules au plus, une seule mise en avant</label></div>
+        <div class="row" style="margin-top:8px">
+          <div><input id="f_nom1" type="text" placeholder="Nom de la formule" maxlength="40" aria-label="Formule 1, nom"></div>
+          <div><input id="f_prix1" type="text" placeholder="Prix" maxlength="24" aria-label="Formule 1, prix"></div>
+        </div>
+        <input id="f_det1" type="text" placeholder="Ce qui est compris" maxlength="118" style="margin-top:6px" aria-label="Formule 1, détail">
+        <label class="check" style="margin-top:4px"><input type="radio" name="f_elue" id="f_elue1"> Mettre cette formule en avant</label>
+        <div class="row" style="margin-top:10px">
+          <div><input id="f_nom2" type="text" placeholder="Nom de la formule" maxlength="40" aria-label="Formule 2, nom"></div>
+          <div><input id="f_prix2" type="text" placeholder="Prix" maxlength="24" aria-label="Formule 2, prix"></div>
+        </div>
+        <input id="f_det2" type="text" placeholder="Ce qui est compris" maxlength="118" style="margin-top:6px" aria-label="Formule 2, détail">
+        <label class="check" style="margin-top:4px"><input type="radio" name="f_elue" id="f_elue2"> Mettre cette formule en avant</label>
+        <div class="row" style="margin-top:10px">
+          <div><input id="f_nom3" type="text" placeholder="Nom de la formule" maxlength="40" aria-label="Formule 3, nom"></div>
+          <div><input id="f_prix3" type="text" placeholder="Prix" maxlength="24" aria-label="Formule 3, prix"></div>
+        </div>
+        <input id="f_det3" type="text" placeholder="Ce qui est compris" maxlength="118" style="margin-top:6px" aria-label="Formule 3, détail">
+        <label class="check" style="margin-top:4px"><input type="radio" name="f_elue" id="f_elue3"> Mettre cette formule en avant</label>
+        <div style="margin-top:14px"><label>Deux avis du commerce au plus</label></div>
+        <div class="row" style="margin-top:8px">
+          <div><input id="a_txt1" type="text" placeholder="Avis reçu d'un client" maxlength="118" aria-label="Avis 1, texte"></div>
+          <div><input id="a_nom1" type="text" placeholder="Prénom, ville" maxlength="40" aria-label="Avis 1, auteur"></div>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <div><input id="a_txt2" type="text" placeholder="Avis reçu d'un client" maxlength="118" aria-label="Avis 2, texte"></div>
+          <div><input id="a_nom2" type="text" placeholder="Prénom, ville" maxlength="40" aria-label="Avis 2, auteur"></div>
+        </div>
+        <div class="hint">Sans avis, la page montre un bloc « à remplir par le commerce » avec deux exemples marqués « exemple ». Aucun avis n'est inventé.</div>
+      </fieldset>
+
+      <fieldset>
         <legend>Photos du client</legend>
         <div id="photos"></div>
         <input type="file" id="fichiers" accept="image/*" multiple style="display:none">
@@ -440,6 +476,22 @@
       codePostal: $("codePostal").value,
       ville: $("ville").value,
       domaine: $("domaine").value,
+      paiements: $("paiements").value,
+      formules: [1, 2, 3]
+        .map(function (n) {
+          return {
+            nom: $("f_nom" + n).value,
+            prix: $("f_prix" + n).value,
+            detail: $("f_det" + n).value,
+            elue: $("f_elue" + n).checked,
+          };
+        })
+        .filter(function (x) { return x.nom.trim(); }),
+      avis: [1, 2]
+        .map(function (n) {
+          return { texte: $("a_txt" + n).value, nom: $("a_nom" + n).value };
+        })
+        .filter(function (x) { return x.texte.trim(); }),
       services: services,
       horaires: horaires,
       photos: photos.filter(function (p) { return p.alt && p.alt.trim(); }),
@@ -473,6 +525,21 @@
     $("codePostal").value = f.codePostal || "";
     $("ville").value = f.ville || "";
     $("domaine").value = f.domaine || "";
+    $("paiements").value = f.paiements || "";
+    var formules = f.formules || [];
+    [1, 2, 3].forEach(function (n) {
+      var x = formules[n - 1] || {};
+      $("f_nom" + n).value = x.nom || "";
+      $("f_prix" + n).value = x.prix || "";
+      $("f_det" + n).value = x.detail || "";
+      $("f_elue" + n).checked = !!x.elue;
+    });
+    var avis = f.avis || [];
+    [1, 2].forEach(function (n) {
+      var a = avis[n - 1] || {};
+      $("a_txt" + n).value = a.texte || "";
+      $("a_nom" + n).value = a.nom || "";
+    });
     $("services").innerHTML = "";
     (f.services || []).forEach(ajouterService);
     $("horaires").querySelectorAll("input").forEach(function (i) {

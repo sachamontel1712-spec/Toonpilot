@@ -1,6 +1,12 @@
 {
   "demo": true,
   "domaine": "https://plomberie-exemple.example",
+  "paiements": "Carte bancaire, chèque, virement",
+  "formules": [
+    { "nom": "Dépannage simple", "prix": "dès 89 €", "detail": "Recherche de fuite et réparation, déplacement compris.", "elue": true },
+    { "nom": "Ballon d'eau chaude", "prix": "sur devis", "detail": "Fourniture et pose, évacuation de l'ancien appareil." },
+    { "nom": "Entretien annuel", "prix": "129 €", "detail": "Contrôle de la chaudière, attestation remise sur place." }
+  ],
   "offre": "refonte",
   "accordEcrit": true,
   "contenuFourni": true,

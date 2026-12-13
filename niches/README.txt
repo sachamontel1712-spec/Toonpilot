@@ -144,6 +144,61 @@ quand on glisse un script tiers, une image distante, un style en ligne, un
 en-tete manquant, une politique affaiblie, un lien sans rel ou un chemin de
 machine. Code de sortie 1 des qu'un point casse. 121 controles au total.
 
+CE QUE LA PAGE CONTIENT MAINTENANT (2026-12-13)
+Ordre des sections, du haut vers le bas :
+1. premier ecran : nom, metier, ville, horaires du jour, prix, un bouton principal ;
+2. prestations (cartes pour la bouche, liste de prix pour l'artisan et le rendez-vous) ;
+3. formules : trois paliers au plus, une seule mise en avant (fond dominante) ;
+4. comment ca se passe : trois etapes numerotees, mots propres au metier ;
+5. bande d'appel : fond dominante, une phrase, un bouton ;
+6. photos du commerce, ou « vos photos arriveront ici » ;
+7. qui je suis : la presentation deja saisie, en trois blocs courts ;
+8. avis des clients ;
+9. questions frequentes : trois ou quatre, en details/summary, sans JavaScript ;
+10. horaires, adresse, contact, moyens de paiement ;
+11. pied de page et mentions legales.
+
+CE QUI VIENT DES DEPOTS GITHUB (structure seulement, aucun code copie)
+- curve et layer (uisual/freebies, MIT) : pricing, testimonials, faq, close. La bande
+d'appel et la FAQ en viennent ; la grille de formules reprend l'idee du prix mis en
+avant. Aucun de leurs textes ni de leurs feuilles de style n'est repris.
+- responsive-website-restaurant (bedimcode, sans licence) : home, about, services,
+menu, contact. La section « qui je suis » vient de son about. Lecture seule.
+- clarity-template (CC0) : une seule colonne, texte calme. Rien de repris : nous
+n'avons pas de page longue a presenter.
+
+NOUVEAUX CHAMPS DE LA FICHE
+- formules : trois objets {nom, prix, detail, elue}. Une seule elue ; sans elue,
+la premiere est mise en avant.
+- avis : deux objets {texte, nom}. Facultatif.
+- paiements : une phrase courte, affichee dans le contact et dans les questions.
+- domaine : « exemple.fr » ou « https://exemple.fr » donnent https://exemple.fr.
+Sert au plan de site et a la ligne Sitemap de robots.txt.
+
+AVIS CLIENTS : LA REGLE
+- Aucun avis invente presente comme vrai. Sans avis fourni, le bloc affiche « A
+remplir par le commerce » et deux exemples marques « exemple ».
+- Avec des avis fournis, le bloc dit « Avis fournis par le commerce ». Aucune
+mention d'avis verifie ou certifie n'existe, et le controle le verifie.
+
+CE QUE J'AI REFUSE, ET POURQUOI
+- Bandeau de logos clients : un commercant local n'en a pas, et un faux logo
+serait un mensonge.
+- Grille de fonctionnalites : nos prestations font deja ce travail.
+- Bandeau d'application mobile : aucune application.
+- Galerie avant / apres : demande deux photos appariees que le client n'a pas.
+- Carte integree (iframe Google) : ressource d'un autre site, refusee par la CSP.
+Le lien d'itineraire reste.
+- Notes en etoiles : un chiffre invente. Remplace par des citations datees.
+- Theme clair / sombre et animations au defilement : JavaScript pour rien.
+- Carrousel : JavaScript, et il cache des photos.
+
+POIDS
+Avant ces sections : 20 339 o de HTML et de CSS (page boulanger).
+Apres : 27 151 o, soit +6 812 o (+34 %), sous le plafond de 30 000 o.
+La page tient a 375 px sans debordement (largeur mesuree = largeur du document,
+5 823 px de haut).
+
 MESURE DES COULEURS (avant de fixer les seuils de la regle C1)
     bun run niches/mesure/palette.ts niches/captures/*.png
     bun run niches/mesure/palette.ts niches/captures/*.png --txt niches/mesure/RESULTATS.txt
@@ -263,7 +318,7 @@ FICHIERS
                              Pour changer les exemples, editez donnees-*.json puis
                              relancez le script ci-dessus. Toute modification faite
                              dans donnees-demo.js est perdue au prochain lancement.
-- generateur/exemples.ts      script de generation et de controle (66 controles).
+- generateur/exemples.ts      script de generation et de controle (77 controles).
 - SKILLS.txt                  inventaire des skills et seuils retenus.
 - mesure/png.ts               lecture et ecriture de PNG, sans dependance.
 - mesure/palette.ts           mesure des couleurs d'une capture d'ecran.

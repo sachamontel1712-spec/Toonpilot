@@ -8,6 +8,25 @@ window.DEMOS = [
   {
     "demo": true,
     "domaine": "https://boulangerie-des-quatre-coins.example",
+    "paiements": "Carte bancaire, espèces, chèques",
+    "formules": [
+      {
+        "nom": "Petit-déjeuner",
+        "prix": "4,50 €",
+        "detail": "Un croissant, un pain au chocolat et un café.",
+        "elue": true
+      },
+      {
+        "nom": "Panier du midi",
+        "prix": "8,90 €",
+        "detail": "Deux sandwichs, une boisson et un dessert."
+      },
+      {
+        "nom": "Commande de fête",
+        "prix": "sur devis",
+        "detail": "Bûche ou buffet salé, à réserver 48 h à l'avance."
+      }
+    ],
     "offre": "neuf",
     "contenuFourni": true,
     "template": "bouche",
@@ -65,6 +84,25 @@ window.DEMOS = [
   {
     "demo": true,
     "domaine": "https://plomberie-exemple.example",
+    "paiements": "Carte bancaire, chèque, virement",
+    "formules": [
+      {
+        "nom": "Dépannage simple",
+        "prix": "dès 89 €",
+        "detail": "Recherche de fuite et réparation, déplacement compris.",
+        "elue": true
+      },
+      {
+        "nom": "Ballon d'eau chaude",
+        "prix": "sur devis",
+        "detail": "Fourniture et pose, évacuation de l'ancien appareil."
+      },
+      {
+        "nom": "Entretien annuel",
+        "prix": "129 €",
+        "detail": "Contrôle de la chaudière, attestation remise sur place."
+      }
+    ],
     "offre": "refonte",
     "accordEcrit": true,
     "contenuFourni": true,
@@ -124,6 +162,25 @@ window.DEMOS = [
   {
     "demo": true,
     "domaine": "https://studio-neuf.example",
+    "paiements": "Carte bancaire, espèces, chèques",
+    "formules": [
+      {
+        "nom": "Coupe",
+        "prix": "34 €",
+        "detail": "Diagnostic, shampoing, coupe et finition.",
+        "elue": true
+      },
+      {
+        "nom": "Couleur végétale",
+        "prix": "dès 62 €",
+        "detail": "Pose, temps de pause et rinçage."
+      },
+      {
+        "nom": "Forfait mariage",
+        "prix": "sur devis",
+        "detail": "Essai, coiffure du jour et retouches."
+      }
+    ],
     "offre": "neuf",
     "contenuFourni": true,
     "template": "rdv",

@@ -68,18 +68,33 @@
       prestations: "Nos produits",
       sousPrestations: "Ce que nous préparons, et le prix quand il est fixe.",
       forme: "cartes",
+      etapes: [
+        "Passez à la boutique, aux horaires affichés.",
+        "Choisissez sur place, ou commandez par téléphone.",
+        "Revenez chercher votre commande, au jour dit.",
+      ],
     },
     artisan: {
       nom: "Artisan",
       prestations: "Nos interventions",
       sousPrestations: "Ce qu'on répare ou installe, avec le prix de départ.",
       forme: "liste",
+      etapes: [
+        "Appelez, et décrivez ce qui ne va pas.",
+        "On convient d'un passage et d'un prix de départ.",
+        "L'intervention se fait, puis le règlement se fait sur place.",
+      ],
     },
     rdv: {
       nom: "Service à rendez-vous",
       prestations: "Prestations et tarifs",
       sousPrestations: "Ce que nous faisons, le prix et ce qui est compris.",
       forme: "liste",
+      etapes: [
+        "Appelez pour demander un rendez-vous.",
+        "Le rendez-vous dure le temps annoncé avec la prestation.",
+        "Vous réglez sur place, à la fin du rendez-vous.",
+      ],
     },
   };
 
@@ -360,6 +375,32 @@
       })
       .slice(0, 6);
 
+    /* Trois formules au plus, une seule mise en avant. Le commerçant fournit
+       les noms et les prix : rien n'est inventé. */
+    var formules = (f.formules || [])
+      .map(function (x) {
+        return {
+          nom: couper(x && x.nom, 40),
+          prix: couper(x && x.prix, 24),
+          detail: couper(x && x.detail, 118),
+          elue: !!(x && x.elue),
+        };
+      })
+      .filter(function (x) {
+        return x.nom;
+      })
+      .slice(0, 3);
+    if (formules.length && !formules.some(function (x) { return x.elue; })) formules[0].elue = true;
+
+    var avis = (f.avis || [])
+      .map(function (a) {
+        return { texte: couper(a && a.texte, 118), nom: couper(a && a.nom, 40) };
+      })
+      .filter(function (a) {
+        return a.texte;
+      })
+      .slice(0, 2);
+
     var template = TEMPLATES[txt(f.template)] ? txt(f.template) : SECTEUR_PAR_METIER[metier] || "bouche";
     var palette = paletteDe({ couleur: txt(f.couleur) || m.accent, couleur2: txt(f.couleur2) }, template);
 
@@ -381,6 +422,9 @@
       domaine: domainePropre(f.domaine),
       horaires: horaires,
       services: services,
+      formules: formules,
+      avis: avis,
+      paiements: couper(txt(f.paiements), 118),
       couleur: palette.dominante,
       palette: palette,
       mentions: f.mentions || {},
@@ -491,6 +535,34 @@
       ".attente{border:2px dashed var(--trait);border-radius:12px;background:var(--voile);padding:clamp(26px,5vw,44px) 20px;margin-top:22px;text-align:center}",
       ".attente-t{font-weight:750;font-size:1.05rem}",
       ".attente-d{margin-top:6px;color:var(--doux);max-width:54ch;margin-left:auto;margin-right:auto;font-size:14.5px}",
+      ".formules{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-top:22px}",
+      ".formule{border:1px solid var(--trait);border-radius:12px;padding:18px;background:var(--fond);display:flex;flex-direction:column;gap:8px}",
+      ".formule .nom{font-size:15.5px;font-weight:750}",
+      ".formule .tarif{font-size:1.35rem;font-weight:800;color:var(--accent)}",
+      ".formule .detail{font-size:14.5px;color:var(--doux)}",
+      ".formule.elue{background:var(--dominante);border-color:var(--dominante);color:var(--sur-dominante)}",
+      ".formule.elue .tarif{color:var(--sur-dominante)}",
+      ".formule.elue .detail{color:color-mix(in srgb,var(--sur-dominante) 84%,var(--dominante))}",
+      ".drapeau{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:color-mix(in srgb,var(--sur-dominante) 80%,var(--dominante))}",
+      ".etapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:16px;margin-top:22px}",
+      ".etape{display:flex;gap:12px;align-items:flex-start}",
+      ".etape p{font-size:14.5px;color:var(--doux)}",
+      ".etape-n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--sur-accent);display:grid;place-items:center;font-weight:800}",
+      ".cta-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}",
+      ".apropos{display:grid;gap:10px;max-width:62ch;margin-top:16px}",
+      ".avis-grille{margin-top:20px}",
+      ".avis{border:1px solid var(--trait);border-radius:12px;padding:18px;background:var(--fond);display:grid;gap:8px;align-content:start}",
+      ".avis p{font-size:15px}",
+      ".avis-nom{font-size:13.5px;color:var(--doux)}",
+      ".badge{justify-self:start;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--accent);border:1px solid var(--trait);border-radius:999px;padding:2px 9px}",
+      ".faq{margin-top:20px;border:1px solid var(--trait);border-radius:12px;overflow:hidden;background:var(--fond)}",
+      ".faq details{border-top:1px solid var(--trait)}",
+      ".faq details:first-child{border-top:0}",
+      ".faq summary{padding:14px 16px;font-weight:750;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px}",
+      ".faq summary::marker{color:var(--accent)}",
+      ".faq summary::after{content:\"+\";margin-left:auto;color:var(--accent);font-weight:800;font-size:18px;line-height:1}",
+      ".faq details[open] summary::after{content:\"–\"}",
+      ".faq .rep{padding:0 16px 14px;color:var(--doux);font-size:14.5px}",
       ".bande{background:var(--dominante);color:var(--sur-dominante)}",
       ".bande .sous-sec{color:color-mix(in srgb,var(--sur-dominante) 82%,var(--dominante))}",
       ".deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start;margin-top:22px}",
@@ -751,6 +823,191 @@
     ].join("\n");
   }
 
+  function formulesSection(f) {
+    if (!f.formules.length) return "";
+    var cartes = f.formules
+      .map(function (x) {
+        return [
+          '        <article class="formule' + (x.elue ? " elue" : "") + '">',
+          x.elue ? '          <span class="drapeau">Mise en avant</span>' : "",
+          '          <h3 class="nom">' + esc(x.nom) + "</h3>",
+          x.prix ? '          <p class="tarif">' + esc(x.prix) + "</p>" : "",
+          x.detail ? '          <p class="detail bloc">' + esc(x.detail) + "</p>" : "",
+          "        </article>",
+        ]
+          .filter(Boolean)
+          .join("\n");
+      })
+      .join("\n");
+    return [
+      '  <section id="formules">',
+      '    <div class="largeur">',
+      '      <h2 class="titre-sec">Nos formules</h2>',
+      '      <p class="sous-sec">Les tarifs sont ceux du commerce. Une formule est mise en avant, les autres restent disponibles.</p>',
+      '      <div class="formules">',
+      cartes,
+      "      </div>",
+      "    </div>",
+      "  </section>",
+    ].join("\n");
+  }
+
+  function etapesSection(f) {
+    var t = TEMPLATES[f.template] || TEMPLATES.bouche;
+    var lignes = t.etapes
+      .map(function (e, i) {
+        return [
+          '        <div class="etape">',
+          '          <span class="etape-n" aria-hidden="true">' + (i + 1) + "</span>",
+          '          <p class="bloc">' + esc(e) + "</p>",
+          "        </div>",
+        ].join("\n");
+      })
+      .join("\n");
+    return [
+      '  <section id="etapes">',
+      '    <div class="largeur">',
+      '      <h2 class="titre-sec">Comment ça se passe</h2>',
+      '      <p class="sous-sec">Trois étapes, sans surprise. Le téléphone reste le chemin le plus court.</p>',
+      '      <div class="etapes">',
+      lignes,
+      "      </div>",
+      "    </div>",
+      "  </section>",
+    ].join("\n");
+  }
+
+  function bandeAppel(f) {
+    return [
+      '  <section class="bande" id="appel">',
+      '    <div class="largeur cta-in">',
+      '      <div>',
+      '        <h2 class="titre-sec">Une question ? Le plus simple est d\'appeler.</h2>',
+      '        <p class="sous-sec">On répond pendant les horaires, et on dit tout de suite si c\'est possible.</p>',
+      "      </div>",
+      f.telephone
+        ? '      <a class="btn btn-principal" href="tel:' + esc(telLien(f.telephone)) + '">Appeler maintenant</a>'
+        : '      <a class="btn btn-principal" href="#contact">Nous joindre</a>',
+      "    </div>",
+      "  </section>",
+    ].join("\n");
+  }
+
+  function aproposSection(f) {
+    if (!f.presentation.length) return "";
+    return [
+      '  <section id="apropos">',
+      '    <div class="largeur">',
+      '      <h2 class="titre-sec">Qui je suis</h2>',
+      '      <div class="apropos">',
+      f.presentation
+        .map(function (p) {
+          return '        <p class="bloc">' + esc(p) + "</p>";
+        })
+        .join("\n"),
+      "      </div>",
+      "    </div>",
+      "  </section>",
+    ].join("\n");
+  }
+
+  /* Aucun avis inventé présenté comme vrai. Sans avis fourni, le bloc dit qu'il
+     est à remplir et montre deux exemples marqués « exemple ». */
+  function avisSection(f) {
+    var cartes;
+    if (f.avis.length) {
+      cartes = f.avis
+        .map(function (a) {
+          return [
+            '        <article class="avis">',
+            '          <p class="bloc">« ' + esc(a.texte) + ' »</p>',
+            a.nom ? '          <p class="avis-nom">' + esc(a.nom) + "</p>" : "",
+            "        </article>",
+          ]
+            .filter(Boolean)
+            .join("\n");
+        })
+        .join("\n");
+    } else {
+      cartes = [
+        '        <article class="avis">',
+        '          <span class="badge">exemple</span>',
+        '          <p class="bloc">Texte d\'exemple. Le commerce remplace cette phrase par une citation reçue d\'un client.</p>',
+        '          <p class="avis-nom">Exemple — à remplacer</p>',
+        "        </article>",
+        '        <article class="avis">',
+        '          <span class="badge">exemple</span>',
+        '          <p class="bloc">Deuxième exemple, pour montrer la place d\'un avis court et daté.</p>',
+        '          <p class="avis-nom">Exemple — à remplacer</p>',
+        "        </article>",
+      ].join("\n");
+    }
+
+    return [
+      '  <section id="avis">',
+      '    <div class="largeur">',
+      '      <h2 class="titre-sec">Avis des clients</h2>',
+      f.avis.length
+        ? '      <p class="sous-sec">Avis fournis par le commerce. Ce sont ses mots, pas les nôtres.</p>'
+        : '      <p class="sous-sec">À remplir par le commerce : deux avis réels suffisent. Aucun avis n\'est inventé ici.</p>',
+      '      <div class="grille avis-grille">',
+      cartes,
+      "      </div>",
+      "    </div>",
+      "  </section>",
+    ].join("\n");
+  }
+
+  /* Questions dont la réponse vient des champs déjà remplis. Aucune promesse. */
+  function questionsSection(f) {
+    var q = [];
+    var jour = f.aujourdhui;
+    q.push([
+      "Quels sont vos horaires ?",
+      f.ouvertAujourdhui
+        ? "Aujourd'hui, " + jour + " : " + f.horaireAujourdhui + ". Les sept jours sont écrits plus bas."
+        : "Aujourd'hui, " + jour + " : fermé. Les sept jours sont écrits plus bas.",
+    ]);
+    if (f.adresse || f.ville) {
+      q.push([
+        "Où êtes-vous ?",
+        [f.adresse, f.codePostal, f.ville].filter(Boolean).join(", ") + ". Le lien ouvre l'itinéraire.",
+      ]);
+    }
+    if (f.telephone) {
+      q.push(["Comment vous joindre ?", "Par téléphone au " + f.telephone + ", pendant les horaires."]);
+    } else if (f.email) {
+      q.push(["Comment vous joindre ?", "Par e-mail à " + f.email + "." ]);
+    }
+    if (f.paiements) q.push(["Quels moyens de paiement ?", f.paiements + "."]);
+    if (f.services.length) {
+      q.push(["Les prix sont-ils fixes ?", "Le prix affiché est celui du commerce. Ce qui n'est pas chiffré s'annonce avant l'intervention."]);
+    }
+
+    var blocs = q
+      .slice(0, 4)
+      .map(function (x) {
+        return [
+          "        <details>",
+          "          <summary>" + esc(x[0]) + "</summary>",
+          '          <p class="rep bloc">' + esc(couper(x[1], 118)) + "</p>",
+          "        </details>",
+        ].join("\n");
+      })
+      .join("\n");
+
+    return [
+      '  <section id="questions">',
+      '    <div class="largeur">',
+      '      <h2 class="titre-sec">Questions fréquentes</h2>',
+      '      <div class="faq">',
+      blocs,
+      "      </div>",
+      "    </div>",
+      "  </section>",
+    ].join("\n");
+  }
+
   function horairesSection(f) {
     var lignes = JOURS.map(function (j, i) {
       var ferme = estFerme(f.horaires[j]);
@@ -807,6 +1064,9 @@
           '" target="_blank" rel="noopener noreferrer">' +
           esc([f.adresse, f.codePostal, f.ville].filter(Boolean).join(", ")) +
           "</a></div>"
+        : "",
+      f.paiements
+        ? '            <div class="contact-l"><div class="lab">Paiement</div><span>' + esc(f.paiements) + "</span></div>"
         : "",
       '            <a class="btn btn-principal" href="' +
         (f.telephone ? "tel:" + esc(telLien(f.telephone)) : "mailto:" + esc(f.email)) +
@@ -869,7 +1129,13 @@
       "  <main>",
       heros(f),
       prestations(f),
+      formulesSection(f),
+      etapesSection(f),
+      bandeAppel(f),
       galerie(f),
+      aproposSection(f),
+      avisSection(f),
+      questionsSection(f),
       horairesSection(f),
       "  </main>",
       "  <footer>",

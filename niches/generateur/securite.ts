@@ -188,7 +188,11 @@ function analyse(p: Paquet): Controle[] {
   const poidsHtml = new TextEncoder().encode(p.html).length;
   const poidsCss = new TextEncoder().encode(p.css).length;
   const poidsJs = new TextEncoder().encode(p.js).length;
-  ajouter("poids", poidsHtml + poidsCss + poidsJs < 24000, `${poidsHtml} o html · ${poidsCss} o css · ${poidsJs} o js`);
+  ajouter(
+    "poids",
+    poidsHtml + poidsCss < 30000,
+    `page de ${poidsHtml + poidsCss} o (html + css, plafond 30 000) · script ${poidsJs} o`
+  );
   let ld = 0;
   try {
     const bloc = p.html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);

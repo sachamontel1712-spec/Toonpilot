@@ -1,6 +1,12 @@
 {
   "demo": true,
   "domaine": "https://studio-neuf.example",
+  "paiements": "Carte bancaire, espèces, chèques",
+  "formules": [
+    { "nom": "Coupe", "prix": "34 €", "detail": "Diagnostic, shampoing, coupe et finition.", "elue": true },
+    { "nom": "Couleur végétale", "prix": "dès 62 €", "detail": "Pose, temps de pause et rinçage." },
+    { "nom": "Forfait mariage", "prix": "sur devis", "detail": "Essai, coiffure du jour et retouches." }
+  ],
   "offre": "neuf",
   "contenuFourni": true,
   "template": "rdv",
