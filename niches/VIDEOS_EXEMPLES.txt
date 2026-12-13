@@ -1,4 +1,4 @@
-[AGENT: NICHES] — QUATRE VIDEOS D'EXEMPLE, ANALYSE POUR MONTAJ
+[AGENT: NICHES] — QUATRE VIDEOS D'EXEMPLE, CE QU'ON Y VOIT
 Date : 2026-12-13. Lecture seule : les fichiers de skill_plugging n'ont pas ete
 modifies. Aucune publication, aucun achat, aucun telechargement.
 
@@ -10,10 +10,6 @@ modifies. Aucune publication, aucun achat, aucun telechargement.
   Aucun reseau externe, aucune cle, aucun paquet installe.
 - Pour chaque video : 12 images reparties sur toute la duree (rythme), plus
   7 images pleines (accroche, milieu, fin). 19 images par video au total.
-- Ce que je n'ai pas pu voir : le son (voix, musique, effets), les coupes
-  exactes entre deux images, le nombre d'images par seconde, et le petit texte
-  dans les captures d'ecran reduites. Je ne juge donc pas le ton parle, je
-  decris le ton visuel et ecrit.
 
 2. LES QUATRE VIDEOS
 
@@ -113,36 +109,35 @@ phrase « un developpeur ». Le decor intrigue avant le sujet.
 - Densite : antoine montre beaucoup de captures et un visage ; abyane montre peu
   de texte mais un decor riche. Les deux extremes marchent.
 
-4. REGLES POUR NOS VIDEOS (courte liste)
-V1 Une promesse des la premiere seconde : un chiffre, un contresens ou un objet.
-V2 Une phrase de 3 a 5 mots par plan, qui se complete d'un plan a l'autre.
-V3 Un plan toutes les 3 secondes, jamais plus de 4 secondes sur une image fixe.
-V4 Une preuve a l'ecran par affirmation : capture reelle de notre outil, pas de
-   maquette dessinee. Ajouter une petite etiquette « vrai test » quand c'est un
-   essai reel.
-V5 Un seul mot mise en valeur par plan, avec la couleur de la marque.
-V6 Un element recurrent qui tient le regard : mascotte, objet 3D ou motif de la
-   palette. Il revient a chaque plan, a la meme place.
-V7 Texte blanc ou noir, tres gras, sans empattement, 1 a 2 lignes, centre, dans
-   le tiers bas. Taille lisible sur un telephone de 6 pouces.
-V8 Numeroter les points d'une liste (1, 2, 3). Le spectateur sait ou il en est.
-V9 Une seule fin : un mot a commenter, ou un lien. Reformuler la promesse du
-   debut, pas une nouvelle idee.
-V10 Rester dans la zone sure : rien a moins de 10 % des bords (les interfaces
-    rognent le haut et le bas).
+4. IDEES DE SKILLS OU D'OUTILS A REPRENDRE
+Une phrase par idee, avec la video et l'instant ou elle apparait.
+1. Un skill « audit SEO » qui prend une adresse et rend une liste de points a
+   corriger — abyane_nb, 20,9 s.
+2. Un skill « strategie de contenu » qui propose un plan de publications par
+   mois pour un commerce — abyane_nb, 27,7 s.
+3. Un skill « tarifs » qui propose trois offres a partir d'un prix cible —
+   abyane_nb, 31,1 s.
+4. Un skill « anti-slop » qui relit une page et signale ce qui la fait
+   ressembler a un template — abyane_nb, 14,0 s.
+5. Un skill qui ecrit un petit tunnel de paiement, le teste dans le terminal et
+   rapporte les erreurs — alloprospect, 20,8 s et 29,0 s.
+6. Un « conseiller » qui choisit le modele le moins cher pour une tache donnee
+   et explique son choix — alloprospect, 12,6 s et 41,8 s.
+7. Un scanner de securite qui relit un skill avant installation et liste les
+   risques (injection, fuite de donnees, droits excessifs) — antoineblanco99,
+   31,0 s.
+8. Un comparateur de cout en tokens entre deux facons de faire la meme tache —
+   antoineblanco99, 23,3 s.
+9. Une liste tenue a jour des modeles gratuits et de leurs limites —
+   antoineblanco99, 8,8 s.
+10. Un squelette de projet pret a poser, avec les dossiers agents, skills et
+    commandes deja remplis d'exemples — igao.ia, 14,3 s et 17,8 s.
+11. Un catalogue de skills classes par usage (marketing, video, redaction,
+    prix) — igao.ia, 24,8 s et abyane_nb, 34,6 s.
+12. Un scan des commentaires sur plusieurs reseaux pour trouver des demandes de
+    clients — antoineblanco99, 34,8 s et 38,6 s.
 
-5. REGLES POUR NOS SITES (courte liste)
-S1 Montrer l'outil qui marche : une capture du site genere, pas une promesse.
-S2 Une preuve par affirmation. Un chiffre mesure vaut mieux qu'un adjectif.
-S3 Un seul mot cle mis en valeur dans un titre. Le reste en texte normal.
-S4 Une phrase par bloc, trois lignes au plus (deja la regle B1).
-S5 Un seul appel a l'action, repete en haut et en bas, avec le meme mot.
-S6 Un chiffre utile en haut du premier ecran (prix, delai, nombre de clients) :
-   c'est ce que fait alloprospect avec son prix, et ce que demande la regle B5.
-S7 Le motif de marque (couleur, forme) revient partout, comme la mascotte des
-   videos. C'est le role de la palette et des templates.
-
-6. IMAGES GARDEES
+5. IMAGES GARDEES
 niches/videos_exemples/ contient une planche par video (12 images de 220 px de
 large chacune, JPEG, 72 a 127 Ko, 436 Ko au total) :
 - abyane_nb-planche.jpg
@@ -157,7 +152,7 @@ lecture, pour nous. Elles ne sont ni dans un site genere, ni dans un produit
 vendu. Aucun logo ni texte de ces createurs n'est repris dans le generateur ou
 dans les trois exemples.
 
-7. CE QUE JE N'AI PAS PU VOIR
+6. CE QUE JE N'AI PAS PU VOIR
 - Le son : voix, musique, effets. Aucun outil audio ici.
 - Les coupes precises : j'ai 19 images par video, pas le montage image par image.
 - Les petits textes des captures reduites (souvent illisibles a 220 px).
