@@ -92,10 +92,10 @@ describe("petits appels", () => {
     });
     expect(c.plan).toBe(1);
     expect(script.scenes.length).toBe(18);
-    // 18 scènes ; en plus, au plus 6 appels de durée, 6 d'étoffement, la chute
+    // 18 scènes ; en plus, au plus 6 appels de durée, 18 d'étoffement, la chute
     // dédiée et 3 appels de relecture.
     expect(c.total).toBeGreaterThanOrEqual(1 + 18);
-    expect(c.total).toBeLessThanOrEqual(1 + 18 + 6 + 6 + 1 + 3);
+    expect(c.total).toBeLessThanOrEqual(1 + 18 + 6 + 18 + 1 + 3);
     expect((script as any).stats.calls).toBe(19);
     expect((script as any).stats.regenerated).toBe(0);
     expect(script.scenes.at(-1)?.fin).toBe(true);
@@ -116,7 +116,7 @@ describe("petits appels", () => {
     });
     expect(c.scenes[4]).toBe(2);
     expect(c.total).toBeGreaterThanOrEqual(1 + 18 + 1);
-    expect(c.total).toBeLessThanOrEqual(1 + 18 + 1 + 6 + 6 + 1 + 3);
+    expect(c.total).toBeLessThanOrEqual(1 + 18 + 1 + 6 + 18 + 1 + 3);
     expect((script as any).stats.regenerated).toBe(1);
     expect(script.scenes[4].fragile).toBeUndefined();
   });

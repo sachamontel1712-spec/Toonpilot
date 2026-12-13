@@ -404,15 +404,13 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   }
 
   // ---- PLANCHER DE MOTS : sous 22 mots, la scène est étoffée par un appel
-  // dédié, jamais par une phrase-type. Trois scènes par passage, deux passages.
-  for (let round = 0; round < 2; round++) {
+  // dédié, jamais par une phrase-type. Toutes les scènes courtes y passent.
+  {
     const courtes = scenes
       .map((s, i) => ({ i, mots: compter(s.narration) }))
       // La chute est plafonnée à 12 mots : le plancher de 22 ne s'y applique pas.
       .filter((c) => c.mots < 22 && c.i !== n - 1)
-      .sort((a, b) => a.mots - b.mots)
-      .slice(0, 3);
-    if (!courtes.length) break;
+      .sort((a, b) => a.mots - b.mots);
     for (const c of courtes) {
       const sc = scenes[c.i];
       const cell = planScene[c.i];

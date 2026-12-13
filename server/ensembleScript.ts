@@ -237,16 +237,13 @@ export async function ensembleScript(args: SmallArgs): Promise<Script> {
   // ---- 4. Durée et plancher de mots (22), par appels dédiés.
   const compter = (t: string) => String(t || "").split(/\s+/).filter(Boolean).length;
   const secondes = () => Math.round(scenes.reduce((a, s) => a + compter(s.narration), 0) / 4.7);
-  for (let round = 0; round < 3; round++) {
-    const est = secondes();
-    const tropLong = est > 94;
+  {
+    const tropLong = secondes() > 94;
     const cibles = scenes
       .map((s, i) => ({ i, mots: compter(s.narration) }))
       // La chute est plafonnée à 12 mots : le plancher de 22 ne s'y applique pas.
       .filter((c) => (tropLong ? c.mots > 26 : c.mots < 22 && c.i !== n - 1))
-      .sort((a, b) => (tropLong ? b.mots - a.mots : a.mots - b.mots))
-      .slice(0, 3);
-    if (!cibles.length) break;
+      .sort((a, b) => (tropLong ? b.mots - a.mots : a.mots - b.mots));
     for (const c of cibles) {
       const sc = scenes[c.i];
       const ligne = lignes[c.i];

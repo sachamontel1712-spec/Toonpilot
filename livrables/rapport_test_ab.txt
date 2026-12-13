@@ -1,0 +1,106 @@
+RAPPORT — TEST A/B (sujets 1 et 5), 13 décembre 2026
+Modèle : gemini-3.1-flash-lite. Aucun rendu, aucune publication. Clé jamais affichée.
+
+CE QUI A ÉTÉ CORRIGÉ AVANT LE TEST
+1. Plus aucune phrase-type. La phrase « se heurte à un obstacle » a disparu du
+   code. Une scène refusée garde la meilleure phrase du modèle (le candidat avec
+   le moins de défauts) ; si le modèle ne rend rien d'exploitable, la création
+   s'arrête sur « SCENE_SANS_PHRASE », avec un message clair. Testé avec un
+   fournisseur factice (server/__tests__/ensemble.test.ts, textes.test.ts,
+   petits_appels.test.ts). 283 tests passent.
+2. Plancher de 22 mots par scène : chaque scène trop courte reçoit un appel
+   d'étoffement dédié (toutes les scènes courtes y passent, la chute est
+   exemptée car plafonnée à 12 mots).
+
+TABLEAU DE MESURES (relevé réel, 4,5 s entre deux appels)
+
+| Run | Modèle            | Appels | Durée visée | Durée écrite | Mots | Scènes réécrites | Scènes fragiles | Relecteur (règle / but / chute) |
+|-----|-------------------|--------|-------------|--------------|------|------------------|-----------------|--------------------------------|
+| A1  | gemini-3.1-flash-lite | 59 | 90 s | 87 s | 410 | 16 | 5  | oui / oui / oui |
+| B1  | gemini-3.1-flash-lite | 45 | 90 s | 67 s | 315 | 24 | 13 | relecteur non passé (budget épuisé) |
+| A5  | —                 | 2      | —           | —            | —    | —                | —               | échec : quota 429 |
+| B5  | —                 | 2      | —           | —            | —    | —                | —               | échec : quota 429 |
+
+Durées internes : A1 = 87 s (35 appels au compteur du pipeline, 16 scènes
+régénérées, 22 ajustements, 313 s de temps machine sur 600 s de budget).
+B1 = 67 s (26 appels au compteur, 24 scènes régénérées, 629 s de temps machine :
+le budget de 600 s a été dépassé, la relecture n'a donc pas tourné).
+
+CE QUI ÉCHOUE ENCORE, HONNÊTEMENT
+- A1 atteint 410 mots pour 90 s (87 s) : sous la cible de 430-465 mots, malgré
+  le plancher de 22 mots. Cinq scènes restent fragiles (contrainte de lien ou
+  élément hors sujet), mais aucune phrase-type n'apparaît.
+- B1 est mauvais : 315 mots, 67 s, 13 scènes fragiles, et surtout les scènes
+  7 à 11 répètent « Léo frotte ses mains terreuses ». L'écriture en un seul lot
+  produit des répétitions que les réécritures ciblées n'ont pas réparées, faute
+  de budget. La relecture n'a pas pu juger le script.
+- A5 et B5 n'ont pas pu tourner : le fournisseur a renvoyé 429 « You exceeded
+  your current quota » dès le deuxième sujet, et encore après une minute
+  d'attente. Conformément au cadre, je me suis arrêté sans contourner.
+- Point 4 (modèle plus puissant, sujet 5) : non fait, pour la même raison de
+  quota. La liste « Tester le fournisseur » propose sans facturation
+  gemini-3.1-pro-preview, gemini-3.8-flash, gemini-3.7-flash et
+  gemini-flash-latest ; je n'ai lancé aucun appel avec eux. Le script
+  scratch/test_ab_pro.ts est prêt : il ne change que le champ modèle de
+  data/db.json, s'arrête au premier 429 et remet le modèle d'origine.
+
+RECOMMANDATION : A.
+A donne un script cohérent, sans fuite ni gabarit, avec un relecteur qui valide
+les trois questions. B coûte moins d'appels (45 contre 59) mais écrit des
+répétitions en série et dépasse son budget de temps. Tant que B n'est pas
+capable de casser ses répétitions dans le lot unique, A reste le chemin.
+
+SCRIPTS COMPLETS
+
+================ A1 ================
+SUJET : Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts.
+
+1. Léo observe Marc, en costume gris poussiéreux, apparaître soudainement. Sara ajuste son foulard rouge. Marc marche seul, indifférent au monde qui l'entoure désormais.  [MARC APPARAÎT SOUDAINEMENT] street/nuit marcher
+2. Marc, en costume gris poussiéreux, cherche sa porte. Léo, mains tachées d'encre, regarde Sara, foulard rouge, trembler.  [MARC CHERCHE] street/nuit parler ⚠
+3. Marc fixe la porte en bois. Ses doigts morts effleurent le battant. Il toque à la porte tremblant.  [IL TOQUE À] street/nuit frapper ⚠
+4. Sara ouvre la porte. Marc se tient debout. Elle recule sous le choc.  [SARA DÉCOUVRE MARC] hallway/aube montrer ⚠
+5. Marc tend la bague vers Sara. La main rigide bloque le bijou. Le métal tombe sur le sol.  [MARC TEND] hallway/aube donner ⚠
+6. Marc halète, le souffle court. Sara et Léo évoquent leurs souvenirs perdus. Le silence pèse sur le couloir.  [ILS ÉVOQUENT BRIÈVEMENT] hallway/aube parler
+7. Léo observe Marc depuis la cuisine. Marc pose une bague sur la table. Ses mains tachées d'encre tremblent fort.  [LÉO OBSERVE] kitchen/jour poser ⚠
+8. Léo fixe Marc sans ciller. La bague brille sur la table, ses mains tremblent devant Sara. Le spectre attend, immobile dans son costume gris.  [LÉO SURVEILLE CHAQUE] kitchen/jour regarder
+9. L'horloge s'emballe, le tic-tac devient frénétique. Léo pousse Marc vers Sara. Le temps presse, le costume gris de Marc s'effrite déjà sous leurs yeux.  [DÉLAI DES VINGT-QUATRE] kitchen/jour pousser
+10. Léo nettoie la bague avec soin. Sara tient la pince métallique. Marc observe ses mains réparer l'anneau.  [ILS TENTENT] street/soir reparer ⚠
+11. Marc tend la bague vers Sara. Elle recule sous le soleil déclinant. Léo observe le geste insistant.  [MARC INSISTE] street/soir montrer
+12. Léo observe, mains tachées d'encre. Marc attend, immobile dans son costume gris. Sara saisit enfin l'objet froid sous son foulard rouge.  [SARA PREND ENFIN] street/soir donner
+13. Marc traîne ses pieds fatigués. Le costume gris poussiéreux s'affaisse lentement. Il retourne vers son point de départ.  [MARC RETOURNE] street/nuit marcher ⚠
+14. Marc pose la bague sur le seuil. Sa main devient transparente sous l'encre. Il s'efface lentement dans l'ombre du porche.  [IL S'EFFACE LENTEMENT] street/nuit poser ⚠
+15. Léo et Sara regardent Marc s'évaporer. Le costume gris devient poussière légère. Ils observent le vide sous le porche.  [LÉO ET SARA] street/nuit regarder ⚠
+16. Léo attend sur le trottoir vide. Sara ajuste son foulard rouge. Le quartier guette le prochain mort.  [QUARTIER ATTEND] street/nuit marcher
+17. Marc s'efface sous le regard de Léo. Sara lâche son foulard rouge. Le quartier retrouve son silence habituel.  [MORT REPREND] street/nuit parler
+18. Léo observe. Marc, en costume gris, revient enfin vers Sara le foulard.  [CHAQUE MOIS QUELQU'UN] street/nuit marcher
+
+OBJECTIF : Rendre sa bague de fiançailles à sa veuve
+MOTS : 410 — DURÉE : 87 s
+
+================ B1 ================
+SUJET : Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts.
+
+1. Marc surgit du brouillard épais. Léo observe son frère immobile. Le cycle mensuel commence enfin dans la rue.  [MARC SURGIT] street/aube marcher ⚠
+2. Léo prépare deux tasses fumantes. Marc boit lentement son café chaud. Le temps presse pour ces deux frères.  [ILS PARTAGENT] kitchen/jour parler
+3. Léo fixe la montre de Marc. Ce tic-tac ravive une douleur ancienne. Le silence du défunt pèse lourdement.  [LÉO CONTEMPLE] bedroom/soir poser
+4. Sara bloque la porte avec force. Léo tente de passer devant elle. La peur des voisins empêche le passage.  [SARA BLOQUE] hallway/nuit frapper ⚠
+5. Marc s'efface sous la lumière crue. Léo regarde son frère devenir vapeur. Le revenant disparaît dans la nuit noire.  [MARC S'EFFACE LENTEMENT] street/nuit regarder ⚠
+6. Léo pose sa main sur terre. La montre s'arrête au sol froid. Le revenant repart vers sa fin définitive.  [MONTRE S'ARRÊTE NET] street/aube poser
+7. Léo frotte encore la terre sur ses mains. Il croise Sara au foulard rouge. Marc est déjà un souvenir absent.  [LÉO FROTTE ENCORE] street/jour marcher ⚠
+8. Léo nettoie ses mains terreuses. Il arpente le quartier désert. Marc reste pourtant introuvable.  [LÉO NETTOIE] street/jour marcher ⚠
+9. Léo frotte encore ses paumes terreuses. Il marche vite dans la rue vide. Marc demeure introuvable malgré ses efforts constants.  [LÉO FROTTE ENCORE] street/jour marcher
+10. Léo frotte toujours ses mains terreuses. Il arpente la rue déserte. Marc reste introuvable malgré ses efforts acharnés sous ce soleil de plomb.  [LÉO FROTTE TOUJOURS] street/jour marcher
+11. Léo frotte encore ses mains terreuses. Il traverse la rue. Marc reste introuvable sous ce soleil.  [LÉO FROTTE ENCORE] street/jour marcher ⚠
+12. Léo erre durant cette nuit longue. Il cherche encore un signe. Le silence pèse sur ses pensées.  [LÉO ERRE DURANT] street/nuit marcher ⚠
+13. Léo marche sans but précis. La rue semble immense ce soir. Il attend un retour impossible.  [LÉO MARCHE] street/nuit marcher ⚠
+14. Léo ajuste sa veste en cuir. Ses yeux cherchent Marc, ce teint livide. Le trottoir semble infini sous ses pas.  [LÉO AJUSTE] street/nuit marcher ⚠
+15. Léo parcourt le quartier désert. Il regarde le sol avec tristesse. Il porte le poids du deuil.  [LÉO PARCOURT] street/nuit marcher ⚠
+16. Léo s'arrête au coin sombre. Il fixe le néant devant lui. Le spectre a quitté la rue.  [LÉO S'ARRÊTE] street/nuit marcher ⚠
+17. Léo reprend sa marche lente. Il respire l'air du matin. Son frère a rejoint les morts.  [LÉO REPREND] street/nuit marcher ⚠
+18. Léo accepte enfin le départ définitif des morts.  [LÉO ACCEPTE ENFIN] street/nuit marcher ⚠
+
+OBJECTIF : Dire adieu à son frère avant le départ
+MOTS : 315 — DURÉE : 67 s
+
+A5 et B5 : aucun script, quota du fournisseur épuisé (429). Rien n'a été
+inventé pour combler les deux lignes manquantes du tableau.

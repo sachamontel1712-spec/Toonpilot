@@ -1,0 +1,27 @@
+SUJET : Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts.
+PIPELINE : B
+
+1. Marc surgit du brouillard épais. Léo observe son frère immobile. Le cycle mensuel commence enfin dans la rue.  [MARC SURGIT] street/aube marcher ⚠
+2. Léo prépare deux tasses fumantes. Marc boit lentement son café chaud. Le temps presse pour ces deux frères.  [ILS PARTAGENT] kitchen/jour parler
+3. Léo fixe la montre de Marc. Ce tic-tac ravive une douleur ancienne. Le silence du défunt pèse lourdement.  [LÉO CONTEMPLE] bedroom/soir poser
+4. Sara bloque la porte avec force. Léo tente de passer devant elle. La peur des voisins empêche le passage.  [SARA BLOQUE] hallway/nuit frapper ⚠
+5. Marc s'efface sous la lumière crue. Léo regarde son frère devenir vapeur. Le revenant disparaît dans la nuit noire.  [MARC S'EFFACE LENTEMENT] street/nuit regarder ⚠
+6. Léo pose sa main sur terre. La montre s'arrête au sol froid. Le revenant repart vers sa fin définitive.  [MONTRE S'ARRÊTE NET] street/aube poser
+7. Léo frotte encore la terre sur ses mains. Il croise Sara au foulard rouge. Marc est déjà un souvenir absent.  [LÉO FROTTE ENCORE] street/jour marcher ⚠
+8. Léo nettoie ses mains terreuses. Il arpente le quartier désert. Marc reste pourtant introuvable.  [LÉO NETTOIE] street/jour marcher ⚠
+9. Léo frotte encore ses paumes terreuses. Il marche vite dans la rue vide. Marc demeure introuvable malgré ses efforts constants.  [LÉO FROTTE ENCORE] street/jour marcher
+10. Léo frotte toujours ses mains terreuses. Il arpente la rue déserte. Marc reste introuvable malgré ses efforts acharnés sous ce soleil de plomb.  [LÉO FROTTE TOUJOURS] street/jour marcher
+11. Léo frotte encore ses mains terreuses. Il traverse la rue. Marc reste introuvable sous ce soleil.  [LÉO FROTTE ENCORE] street/jour marcher ⚠
+12. Léo erre durant cette nuit longue. Il cherche encore un signe. Le silence pèse sur ses pensées.  [LÉO ERRE DURANT] street/nuit marcher ⚠
+13. Léo marche sans but précis. La rue semble immense ce soir. Il attend un retour impossible.  [LÉO MARCHE] street/nuit marcher ⚠
+14. Léo ajuste sa veste en cuir. Ses yeux cherchent Marc, ce teint livide. Le trottoir semble infini sous ses pas.  [LÉO AJUSTE] street/nuit marcher ⚠
+15. Léo parcourt le quartier désert. Il regarde le sol avec tristesse. Il porte le poids du deuil.  [LÉO PARCOURT] street/nuit marcher ⚠
+16. Léo s'arrête au coin sombre. Il fixe le néant devant lui. Le spectre a quitté la rue.  [LÉO S'ARRÊTE] street/nuit marcher ⚠
+17. Léo reprend sa marche lente. Il respire l'air du matin. Son frère a rejoint les morts.  [LÉO REPREND] street/nuit marcher ⚠
+18. Léo accepte enfin le départ définitif des morts.  [LÉO ACCEPTE ENFIN] street/nuit marcher ⚠
+
+OBJECTIF : Dire adieu à son frère avant le départ
+MOTS : 315 — DURÉE : 67 s
+SCÈNES FRAGILES : 13
+RELECTEUR :
+relecteur indisponible
