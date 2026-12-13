@@ -46,3 +46,5 @@ venv/
 *.jks
 !livrables/marcel_v6/
 !livrables/marcel_v6/*.jpg
+!livrables/marcel_v7/
+!livrables/marcel_v7/*.jpg

@@ -1,0 +1,116 @@
+[AGENT: HISTOIRES] RENDU MARCEL — QUATRIÈME PASSE (POSES ET FIN)
+Date : 13 décembre 2026
+Vidéo : v_mxl7b44rz4m7 — même script, même voix, aucun appel au modèle texte
+Fichier : data/media/v_mxl7b44rz4m7.mp4 — 89 973 307 o
+Durée : 88,87 s (pipeline) / 89,14 s (fichier relu) — fourchette 86-94 s OK
+Images : livrables/marcel_v7/ — 179 images, une toutes les 0,5 s, numérotées
+(n° = numéro, t = seconde ; n1 = t0,0 s, n2 = t0,5 s, … n179 = t89,0 s)
+
+LES SIX POINTS DEMANDÉS
+=======================
+1. LE GESTE VA AU PERSONNAGE CADRÉ — PARTIEL
+   Les plans « à deux » et les plans du figurant jouent maintenant le geste
+   (le partenaire frappe, appelle). Mais trois scènes restent immobiles :
+   S2 (n11-n21), S5 (n41-n50) et S8 (n71-n80) : les personnages sont debout
+   côte à côte, aucun poing levé, aucun téléphone à l'oreille.
+2. LA CHUTE : L'ENFANT SUR LE VÉLO — CORRIGÉ
+   Aux n171-n175 (t85,0 à t87,0 s), l'enfant est ASSIS sur le vélo, de profil,
+   les deux roues visibles, les pieds sur les pédales, le vélo avance (le fond
+   défile). Ensuite n176-n179 (t87,5 à t89,0 s) : l'enfant vu de face sur le
+   vélo, le revenant bleu à côté. Le héros est à gauche, tourné vers elle.
+   Image pleine taille : livrables/marcel_v7/n173_t86.0s.jpg et n176_t87.5s.jpg
+3. LA BARRIÈRE — CORRIGÉ (autre scène que prévu)
+   La barrière rayée rouge et blanc est nette dans la scène 15 : n142
+   (t70,5 s) elle est basse et oblique, n143 (t71,0 s) plus haute, n144
+   (t71,5 s) à l'horizontale au-dessus de la tête, n145-n146 elle reste en
+   haut. On la voit monter entre deux images.
+   Image pleine taille : livrables/marcel_v7/n143_t71.0s.jpg
+   Réserve : dans la scène 9 (n81-n90, la mairie qui pose les barrières), la
+   barrière n'apparaît qu'au bord du cadre (n84) et ne se lève pas. Le point
+   est donc corrigé dans la scène 15, pas dans la scène 9.
+4. POSE « RÉPARER » : LA TÊTE NE PIVOTE PLUS À 90° — CORRIGÉ
+   Aux n27-n31 (t13,0 à t15,0 s), le héros est penché sur l'établi, buste à
+   environ 29°, tête inclinée d'environ 13°, un bras qui tient un outil avec
+   un va-et-vient. La tête reste dans l'axe du buste, plus d'horizontale.
+   Image pleine taille : livrables/marcel_v7/n028_t13.5s.jpg
+5. VÉLO EN SELLE — CORRIGÉ
+   Aux n171-n175, on voit les DEUX roues, la selle sous le cavalier, les
+   mains au guidon, les pieds sur les pédales, et le vélo est de profil.
+   Avant, on n'avait qu'une roue et un bloc gris.
+6. CE QUI MARCHE EST GARDÉ — OUI
+   Un mot à la fois à l'écran, vélo rouge, revenant bleu, nuit intérieure
+   (S6, n51-n60, pièce sombre et rouge), durée 88,87 s.
+
+ACTION VISIBLE, SCÈNE PAR SCÈNE (179 images, une sur deux au moins)
+===================================================================
+S1  marcher   n1-n6      OUI : deux personnages marchent de profil, jambes
+                          qui avancent (n1, n2, n5).
+S2  frapper   n11-n21    NON : debout côte à côte dans l'atelier, aucun geste.
+S3  regarder  n22-n31    OUI : penché sur l'établi, tête basse (n22, n27, n28).
+S4  montrer   n32-n41    PARTIEL : bras le long du corps (n33-n38) ; le vélo
+                          est là mais personne ne le désigne.
+S5  frapper   n41-n50    NON : deux personnages face à face, immobiles.
+S6  reparer   n51-n60    OUI : nuit, deux personnages penchés avec un outil.
+S7  parler    n61-n70    PARTIEL : face à face, gestes de main faibles.
+S8  appeler   n71-n80    NON : aucun téléphone à l'oreille ; le héros marche.
+S9  barriere  n81-n90    PARTIEL : foule qui marche ; une barrière au bord
+                          droit (n84), pas de levée visible.
+S10 emmener   n91-n100   NON : la mère et l'enfant sont côte à côte, personne
+                          ne tire une main.
+S11 montrer   n101-n110  PARTIEL : le héros est près du vélo, puis se penche
+                          (n108-n110).
+S12 reparer   n111-n120  OUI : penché sur l'établi, outil en main (n111-n118).
+S13 parler    n121-n130  PARTIEL : foule et personnages debout (n121-n125).
+S14 pousser   n131-n136  NON : le vélo est posé à côté, personne ne le pousse.
+S15 barriere  n137-n146  OUI : la barre rayée est basse puis levée (n140-n146).
+S16 poser     n147-n160  OUI : le héros se penche sur le vélo, de nuit
+                          (n151-n153), puis se redresse.
+S17 donner    n161-n170  PARTIEL : le héros tend un petit objet (n162-n163),
+                          geste lisible mais bref.
+S18 rouler    n171-n179  OUI : l'enfant sur le vélo, de profil puis de face.
+
+BILAN
+=====
+- Actions nettes : 8 scènes sur 18 (S1, S3, S6, S12, S15, S16, S18, et S11
+  à moitié).
+- Partielles : 5 scènes (S4, S7, S9, S13, S17).
+- Statiques : 4 scènes (S2, S5, S8, S10) — deux « frapper », un « appeler »,
+  un « emmener ».
+- Les deux corrections demandées (pose réparer, fin avec l'enfant sur le vélo)
+  sont visibles et propres à l'image.
+
+ÉTAPE 2 (GÉNÉRATEUR RÉEL)
+=========================
+Non lancée. Le fournisseur gratuit n'a pas répondu lors du dernier essai
+(4 minutes sans réponse) et la consigne est de ne pas le relancer : prévenir
+une seule fois suffit. Rien n'est publié, l'autopilote reste désactivé.
+
+CE QUE J'AI CHANGÉ
+==================
+- web/js/scene3d.js : pose jouée par le personnage cadré (guest et partenaire),
+  enfant cavalier pour la fin avec le héros qui la regarde, barrière posée au
+  premier plan avec barre qui monte, pose « réparer » corrigée (buste 0,50 rad,
+  tête 0,22 rad, outil), vélo de profil avec selle et pédales.
+- Aucun autre fichier du projet n'a changé dans cette passe.
+
+CE QUE JE N'AI PAS VÉRIFIÉ
+==========================
+- Le son (aucune écoute possible ici).
+- Le mouvement entre deux images : une image toutes les 0,5 s. Une scène
+  notée NON est immobile sur ces images ; un geste très court pourrait être
+  entre deux images.
+- Le rendu sur un autre script : tout a été vérifié sur le script Marcel.
+
+PLANCHES ET IMAGES
+==================
+livrables/marcel_v7/planche_num_01_n1-20.jpg
+livrables/marcel_v7/planche_num_02_n21-40.jpg
+livrables/marcel_v7/planche_num_03_n41-60.jpg
+livrables/marcel_v7/planche_num_04_n61-80.jpg
+livrables/marcel_v7/planche_num_05_n81-100.jpg
+livrables/marcel_v7/planche_num_06_n101-120.jpg
+livrables/marcel_v7/planche_num_07_n121-140.jpg
+livrables/marcel_v7/planche_num_08_n141-160.jpg
+livrables/marcel_v7/planche_num_09_n161-179.jpg
+Pleine taille : n028_t13.5s.jpg (pose réparer), n143_t71.0s.jpg (barrière),
+n173_t86.0s.jpg et n176_t87.5s.jpg (fin, enfant sur le vélo).
