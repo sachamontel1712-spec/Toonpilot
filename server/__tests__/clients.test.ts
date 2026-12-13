@@ -69,6 +69,46 @@ describe("modèle de questions", () => {
     for (const q of svc) expect(estHorsSite(q)).toBe(true);
   });
 
+  test("les listes portent les noms lisibles de leurs sous-champs", () => {
+    const m = modele();
+    const q = (id: string) => m.groupes.flatMap((g) => g.questions).find((x) => x.id === id)!;
+    const noms = (id: string) => (q(id).champs || []).map((c: any) => c.nom).join("|");
+    expect(noms("services")).toBe("Nom de la prestation|Prix|Détail");
+    expect(noms("formules")).toBe("Nom de la formule|Prix|Ce qui est compris|Mise en avant");
+    expect(noms("avis")).toBe("Citation|Prénom|Date");
+    expect(noms("zone")).toBe("Commune");
+    for (const c of q("services").champs || []) expect(c.cle).toBeTruthy();
+  });
+
+  test("chaque question dit son genre et sa saisie", () => {
+    const qs = modele().groupes.flatMap((g) => g.questions);
+    for (const q of qs) {
+      expect(typeof q.genre).toBe("string");
+      expect(typeof q.saisie).toBe("string");
+    }
+    expect(qs.find((q) => q.id === "photos")!.saisie).toBe("photos");
+    expect(qs.find((q) => q.id === "zone")!.saisie).toBe("liste-simple");
+    expect(qs.find((q) => q.id === "v_vente")!.saisie).toBe("choix");
+  });
+
+  test("les groupes disent quand et comment demander", () => {
+    for (const g of modele().groupes) {
+      expect(typeof g.quand).toBe("string");
+      expect((g.quand || "").length).toBeGreaterThan(3);
+    }
+  });
+
+  test("horsSite vient du fichier seul, jamais du nom de la question", () => {
+    expect(estHorsSite({ id: "svc_reservation", etat: "a_demander" } as any)).toBe(false);
+    expect(estHorsSite({ id: "nimporte", etat: "a_demander", horsSite: true } as any)).toBe(true);
+    const duFichier = modele()
+      .groupes.flatMap((g) => g.questions)
+      .filter((q) => q.horsSite === true)
+      .map((q) => q.id)
+      .sort();
+    expect(duFichier).toEqual(["svc_click", "svc_emporter", "svc_fidelite", "svc_rdv", "svc_reservation"]);
+  });
+
   test("tout ce qui touche le commerce est « à demander » par défaut", () => {
     const m = modele();
     const etat = (id: string) => m.groupes.flatMap((g) => g.questions).find((q) => q.id === id)?.etat;
@@ -106,6 +146,27 @@ describe("création d'une fiche", () => {
     expect(p.manquent.some((m) => m.id.startsWith("svc_"))).toBe(false);
     expect(p.notes.length).toBe(5);
     expect(p.repondues + p.manquent.length + p.notes.length).toBe(p.total);
+  });
+
+  test("le compte affiché est celui du fichier : 56 questions, 53 sur la feuille", () => {
+    const brut = JSON.parse(readFileSync(MODELE, "utf8"));
+    const p = progression(lireClient(id)!.fiche);
+    expect(p.total).toBe(brut._compte.questions);
+    expect(p.feuille).toBe(brut._compte.feuille);
+    expect(p.total).toBe(56);
+    expect(p.feuille).toBe(53);
+  });
+
+  test("les notes internes viennent du drapeau horsSite du modèle", () => {
+    const fiche = lireClient(id)!.fiche;
+    const p = progression(fiche);
+    const attendues = fiche.groupes
+      .flatMap((g) => g.questions)
+      .filter((q) => q.horsSite === true)
+      .map((q) => q.id)
+      .sort();
+    expect(p.notes.map((n) => n.id).sort()).toEqual(attendues);
+    expect(p.notes.length).toBe(5);
   });
 
   test("la liste des clients donne le nom, la commune et les manques", () => {

@@ -53,15 +53,17 @@
   --serif: Georgia, "Cambria", "Times New Roman", serif;
   /* boutons en pilule, barre latérale en panneau détaché */
   --btn-r: 999px;
-  --rail-margin: 12px;
-  --rail-radius: 22px;
-  --rail-height: calc(100vh - 24px);
+  /* valeurs exactes d'Atlas web : marge 14 px, rayon 28 px, hauteur
+     calc(100vh - 28px), flou 30 px saturé à 190 % */
+  --rail-margin: 14px;
+  --rail-radius: 28px;
+  --rail-height: calc(100vh - 28px);
   /* panneaux translucides : la même couleur de Montaj, avec un voile */
   --veil-panel: color-mix(in srgb, var(--panel) 88%, transparent);
   --veil-panel-2: color-mix(in srgb, var(--panel-2) 92%, transparent);
   --veil-rail: color-mix(in srgb, var(--rail-bg) 92%, transparent);
   /* barres de progression : piste sombre, remplissage plein */
-  --track: rgba(255, 255, 255, 0.08);
+  --track: rgba(255, 255, 255, 0.09);
   --fill: #ffffff;
 }
 
@@ -112,10 +114,10 @@ button { font-family: inherit; }
   border: 1px solid var(--rail-line);
   border-radius: var(--rail-radius);
   background: var(--veil-rail);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(30px) saturate(190%);
   color: var(--rail-text);
   display: flex; flex-direction: column;
-  padding: 16px 12px; gap: 2px;
+  padding: 22px 12px; gap: 4px;
 }
 .rail-brand {
   display: flex; align-items: center; gap: 9px; width: 100%;
@@ -210,11 +212,12 @@ button { font-family: inherit; }
 .main { padding: 34px 32px 90px; min-width: 0; }
 .view { max-width: 1180px; margin: 0 auto; }
 .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 24px; flex-wrap: wrap; }
-.page-title { font-family: var(--serif); font-weight: 700; font-size: 34px; letter-spacing: -0.01em; line-height: 1.12; }
+/* Atlas : clamp(1.9rem, 4vw, 2.6rem), graisse 500, interligne 1,1, serif. */
+.page-title { font-family: var(--serif); font-weight: 500; font-size: clamp(1.9rem, 4vw, 2.6rem); letter-spacing: -0.02em; line-height: 1.1; }
 /* le sous-titre garde sa taille, et ce qui est cliquable est souligné */
 .page-sub a, .card-sub a { text-decoration: underline; text-underline-offset: 2px; }
 .page-sub { color: var(--muted); font-size: 13.5px; margin-top: 6px; max-width: 640px; }
-.h-section { font-family: var(--serif); font-size: 19px; letter-spacing: 0; color: var(--text); margin: 30px 0 12px; font-weight: 700; }
+.h-section { font-family: var(--serif); font-size: 1.2rem; letter-spacing: -0.02em; color: var(--text); margin: 30px 0 12px; font-weight: 500; }
 .muted { color: var(--muted); }
 .dim { color: var(--dim); }
 .small { font-size: 12px; }
@@ -232,7 +235,7 @@ button { font-family: inherit; }
 .hero-shot .ph { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; opacity: 0.3; }
 .hero-body { padding-top: 6px; min-width: 0; }
 .hero-kicker { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
-.hero-title { font-family: var(--serif); font-size: 42px; line-height: 1.08; letter-spacing: -0.015em; font-weight: 700; max-width: 18ch; }
+.hero-title { font-family: var(--serif); font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.1; letter-spacing: -0.02em; font-weight: 500; max-width: 22ch; }
 .hero-meta { font-size: 13px; color: var(--muted); margin-top: 12px; }
 .hero-actions { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
 .hero-next { margin-top: 34px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -261,8 +264,8 @@ button { font-family: inherit; }
    Pas d'ombre marquée. */
 .card {
   background: var(--veil-panel);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--line); border-radius: 20px; padding: 22px;
+  backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid var(--line); border-radius: 22px; padding: 20px;
 }
 .card.tight { padding: 14px; }
 .card.glow { box-shadow: var(--shadow); border-color: var(--line-strong); }
@@ -283,13 +286,13 @@ button { font-family: inherit; }
 /* Boutons de l'app : rayon 9 px, bord fin, un seul plein par bloc (turquoise). */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 38px; padding: 0 16px; border-radius: var(--btn-r); border: 1px solid var(--line-strong);
+  height: 38px; padding: 0 14px; border-radius: var(--btn-r); border: 1px solid var(--line-strong);
   background: transparent; color: var(--text); font-weight: 650; font-size: 13px;
-  cursor: pointer; transition: background 0.12s ease, border-color 0.12s, color 0.12s;
+  cursor: pointer; transition: transform 100ms cubic-bezier(0.23, 1, 0.32, 1), background 0.12s ease, border-color 0.12s, color 0.12s;
   white-space: nowrap;
 }
 .btn:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.3); }
-.btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); filter: brightness(0.88); }
+.btn:active:not(:disabled) { transform: scale(0.97); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-primary { background: var(--acc); border-color: var(--acc); color: #ffffff; font-weight: 700; }
 .btn-primary:hover { background: var(--acc-ink); border-color: var(--acc-ink); color: #fff; }
@@ -329,8 +332,8 @@ button, .chip, .tab { position: relative; overflow: hidden; }
 
 /* ---------- forms ---------- */
 .input, .select, .textarea {
-  width: 100%; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px;
-  color: var(--text); padding: 10px 13px; font-size: 13.5px; font-family: inherit; outline: none;
+  width: 100%; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px;
+  color: var(--text); padding: 9px 12px; font-size: 13.5px; font-family: inherit; outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .input:focus, .select:focus, .textarea:focus { border-color: var(--line-strong); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06); }
@@ -435,8 +438,9 @@ button, .chip, .tab { position: relative; overflow: hidden; }
 .setup-step.done .num { background: #ffffff; color: #000; border-color: #fff; }
 .setup-step .go { margin-left: auto; color: var(--dim); font-size: 13px; }
 .setup-step.done .go { color: var(--green); }
-.studio-bar { height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
-.studio-bar > i { display: block; height: 100%; border-radius: 999px; background: var(--fill); }
+/* Atlas : piste de 8 px, rayon 99 px, remplissage arrondi. */
+.studio-bar { height: 8px; border-radius: 99px; background: var(--track); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06) inset; overflow: hidden; }
+.studio-bar > i { display: block; height: 100%; border-radius: 99px; background: var(--fill); }
 .assistant {
   display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 16px;
   background: var(--panel-2); border: 1px solid var(--line);
@@ -492,16 +496,17 @@ button, .chip, .tab { position: relative; overflow: hidden; }
    attente » en tient lieu, et garde son étiquette au lieu de nouveaux boutons. */
 .bandeau {
   display: flex; align-items: flex-start; gap: 14px;
-  padding: 16px 18px; border-radius: 20px;
+  padding: 12px 14px; border-radius: 16px;
   background: var(--veil-panel-2);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(18px);
   border: 1px solid var(--line);
+  font-size: 13.5px;
 }
-.bandeau .bandeau-ic { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--acc-soft); color: var(--text); font-size: 15px; }
+.bandeau .bandeau-ic { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--acc-soft); color: var(--text); font-size: 15px; }
 .bandeau .bandeau-corps { flex: 1; min-width: 0; }
 
-.progress { height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
-.progress > i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--fill); transition: width 0.2s; }
+.progress { height: 8px; border-radius: 99px; background: var(--track); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06) inset; overflow: hidden; }
+.progress > i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--fill); transition: width 0.6s cubic-bezier(0.23, 1, 0.32, 1); }
 
 /* ---------- steps ---------- */
 .steps { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
@@ -550,13 +555,12 @@ button, .chip, .tab { position: relative; overflow: hidden; }
   .style-picker { grid-template-columns: 1fr; }
   .studio { grid-template-columns: 1fr; }
   .hero { grid-template-columns: 180px minmax(0, 1fr); gap: 26px; }
-  .hero-title { font-size: 32px; }
 }
 @media (max-width: 900px) {
   .shell { grid-template-columns: 1fr; }
   /* la barre latérale passe en haut, sur une ligne qui défile : sans
      min-width: 0, ses dix boutons élargissaient toute la page. */
-  .rail { position: sticky; top: 8px; height: auto; margin: 8px; flex-direction: row; align-items: center; gap: 4px; padding: 8px 10px; border-radius: 18px; overflow-x: auto; z-index: 45; min-width: 0; max-width: calc(100vw - 16px); }
+  .rail { position: sticky; top: 10px; height: auto; margin: 10px; flex-direction: row; align-items: center; gap: 4px; padding: 6px; border-radius: 24px; overflow-x: auto; z-index: 45; min-width: 0; max-width: calc(100vw - 20px); }
   .rail-brand { width: auto; margin: 0 4px 0 0; padding: 6px 8px; flex: none; }
   .rail-nav { flex-direction: row; overflow: visible; margin: 0; padding: 0; gap: 4px; flex: none; }
   .rail-item { width: auto; flex: none; }
@@ -567,7 +571,6 @@ button, .chip, .tab { position: relative; overflow: hidden; }
   .topbar-stats { display: none; }
   .main { padding: 22px 16px 90px; }
   .hero { grid-template-columns: 140px minmax(0, 1fr); gap: 18px; }
-  .hero-title { font-size: 26px; }
   .grid.c3, .grid.c4, .grid.c2, .hero-next { grid-template-columns: 1fr; }
   .agent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -582,13 +585,11 @@ button, .chip, .tab { position: relative; overflow: hidden; }
   .theme-switch { flex: none; margin-left: auto; }
   .theme-opt { font-size: 11px; padding: 5px 8px; }
   .main { padding: 16px 12px 80px; }
-  .page-title { font-size: 24px; }
   .page-head { gap: 10px; margin-bottom: 16px; }
   .card { padding: 14px; }
   /* le premier bloc passe sur une colonne : image au-dessus, texte dessous */
   .hero { grid-template-columns: 1fr; gap: 16px; }
   .hero-shot { max-width: 190px; }
-  .hero-title { font-size: 24px; }
   .hero-next { grid-template-columns: 1fr; }
   .view { max-width: 100%; }
   .mono { word-break: break-all; }

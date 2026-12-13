@@ -1,0 +1,120 @@
+[AGENT: HISTOIRES] LE CODE D'ATLAS WEB, SES VALEURS EXACTES, ET LE MODÈLE COMPLET
+Date : 13 décembre 2026 — demande de Sacha : « regarde le code de l'app pour mieux réussir »
+
+OÙ EST ATLAS WEB
+================
+C:\Users\SACHA.MONTEL\Downloads\atlas-web\atlas-web
+- le style est dans src\styles.css (239 lignes) ;
+- la version que Sacha ouvre est dist\index.html (665 911 octets), lancée par
+  « Lancer Atlas (site local).bat » : un fichier autonome, sans serveur ;
+- dist contient trois thèmes écrits à la suite ; le dernier, le thème « verre »,
+  est celui de la capture : barre détachée, cartes en verre, titres serif.
+
+VALEURS LUES DANS LE CODE
+=========================
+Élément                Atlas web                        Montaj avant      Montaj maintenant
+Barre : marge          14 px (top:14px)                 12 px             14 px
+Barre : rayon          28 px (--r-lg du thème verre)    22 px             28 px
+Barre : hauteur        calc(100vh - 28px)               calc(100vh-24px)  calc(100vh - 28px)
+Barre : flou            blur(30px) saturate(190%)        blur(14px)        blur(30px) saturate(190%)
+Barre : marge int.     22 px 12 px, gap 4 px             16 px 12 px, gap 2  22 px 12 px, gap 4 px
+Carte : rayon          22 px (--r-md)                   20 px             22 px
+Carte : marge int.     20 px                            22 px             20 px
+Carte : flou            blur(24px) saturate(185%)        blur(10px)        blur(24px) saturate(185%)
+Barre lat. mobile      marge 10 px, rayon 24 px          marge 8, rayon 18  marge 10 px, rayon 24 px
+Titre d'écran          clamp(1.9rem, 4vw, 2.6rem),       34 px fixe,        clamp(1.9rem,4vw,2.6rem),
+                       graisse 500, interligne 1,1,     graisse 700       graisse 500, interligne 1,1
+                       approche -0.02em
+Sous-titre de section  1.2rem (19,2 px), serif, 500      19 px, 700        1.2rem, 500
+Barre de progression   piste 8 px, rayon 99 px,          piste 6 px        piste 8 px, rayon 99 px
+                       teinte de l'encre à 9 %,
+                       filet intérieur 1 px 2 px
+Remplissage            rayon 99 px, transition 0.6 s    6 px              99 px, 0.6 s
+Bandeau                rayon 16 px, 12 px 14 px,         20 px, 16 px 18   16 px, 12 px 14 px
+                       flou 18 px, texte 13,5 px
+Icône du bandeau       40 px rond                      34 px             40 px
+Bouton : marge int.    9 px 14 px                       0 16 px           0 14 px
+Bouton : appui         transform: scale(.97), 100 ms    translateY+brillance  scale(.97), 100 ms
+Champ de saisie        rayon 14 px (--r-sm du verre),    12 px, 10 px 13   14 px, 9 px 12 px
+                       marge 9 px 12 px
+Titres de groupe       serif 500                        —                  serif 500
+
+VALEURS D'ATLAS GARDÉES DE CÔTÉ, ET POURQUOI
+============================================
+1. Les couleurs : Atlas est crème et terracotta ; Montaj garde #000000 / #0b0b0b
+   (noir) et #05070f / #0b1020 (bleu nuit). Aucune couleur d'Atlas n'entre.
+2. La police : Atlas charge AtlasInter et AtlasNunito en fichiers. Montaj garde
+   les polices du poste (Georgia, Cambria, Times New Roman). Aucune police
+   distante, comme demandé.
+3. Le verre d'Atlas est très clair (blanc à 42 %, puis 56 %). Sur le noir de
+   Montaj, ce voile aurait blanchi les cartes et changé les couleurs. Montaj
+   garde son voile à 88-92 % de SA couleur, avec le flou et la saturation
+   d'Atlas. Le contraste mesuré ne baisse pas (voir plus bas).
+4. La page d'Atlas fait 1040 px de large et 220 px de barre. Montaj garde sa
+   barre de 294 px et sa largeur de vue : ses cartes portent des champs, pas
+   des lignes de texte. Changer ces largeurs aurait réorganisé les écrans.
+5. Le point de rupture d'Atlas est 820 px ; Montaj garde 900 et 640, qui
+   correspondent à ses contenus (barre à dix entrées, fiche à deux colonnes).
+6. Le rayon des boutons : Atlas met 14 px, mais Sacha a demandé des pilules au
+   tour précédent. Les pilules restent ; seuls la marge intérieure et l'appui
+   prennent les valeurs d'Atlas.
+7. Atlas met 14 px de rayon aux champs ; c'est repris. La marge intérieure des
+   cartes passe à 14 px sous 640 px (Atlas ne descend pas si bas) : à 375 px,
+   20 px de marge mangeait la largeur des champs.
+
+CONTRASTES APRÈS CHANGEMENT
+===========================
+Le voile et les tailles changent, pas les couleurs. Mesure sur la couleur
+composée, seuil 4,5:1 :
+- noir : texte 18,16:1 sur une carte, 17,32:1 sur le bandeau ; secondaire
+  5,97:1 et 5,69:1 ; barre 12,18 / 11,11 / 4,78:1 ;
+- bleu nuit : texte 17,07:1 ; secondaire 7,58:1 et 7,05:1 ; barre
+  12,06 / 11,01 / 4,73:1.
+Inchangé : ces valeurs sont celles du tour précédent, les couleurs n'ayant pas
+bougé. Seule la teinte de la piste des barres passe de blanc 8 % à blanc 9 %,
+comme Atlas, et elle ne porte aucun texte.
+
+LE MODÈLE COMPLET, VU À L'ÉCRAN
+===============================
+Fiche neuve « Boulangerie des Halles » (Tours), remplie par l'API :
+- Prestations et prix : deux lignes, sous-champs nommés « Nom de la
+  prestation », « Prix », « Détail ».
+- Formules : deux lignes, « Nom de la formule », « Prix », « Ce qui est
+  compris », « Mise en avant » (case cochée = formule élue).
+- Avis : deux lignes, « Citation », « Prénom », « Date ».
+- Zone : trois communes, sous-champ « Commune ».
+- Photos : « Fichier de la photo », « Ce qu'on voit », « Métier concerné ».
+- Les cinq notes restent hors du site, dans leur bloc « Notes pour toi ».
+- Le compte affiché est « 12 / 56 », et « Ce qui manque avant la mise en
+  ligne (39) » = 56 - 12 répondues - 5 notes. Le fichier dit 56 et 53.
+- Les groupes affichent leur `quand` et leur `aide` sous le titre, par exemple
+  « À demander pendant le rendez-vous · Un horaire faux fait perdre un client
+  qui trouve porte close. »
+
+CONTOURNEMENTS RETIRÉS
+======================
+1. Plus de règle sur le préfixe `svc_` : `estHorsSite` lit `q.horsSite` seul.
+   Un essai le prouve : une question nommée `svc_reservation` sans le drapeau
+   n'est pas une note interne.
+2. Plus de compte calculé à part : `modele()` lit `_compte` sans repli, et
+   `progression()` prend `total` et `feuille` dans le modèle. Un essai vérifie
+   56 et 53.
+3. La page ne filtre plus par nom : `!q.horsSite` seulement.
+4. Le compteur du bloc de notes suit le modèle (« 5 questions de service » au
+   lieu de « Cinq » écrit en dur).
+5. Le champ photos se reconnaît à `saisie === "photos"`, plus à son identifiant.
+
+CLÉ QUI MANQUERAIT
+==================
+Aucune. Toutes les clés annoncées sont présentes et lues : `genre`, `saisie`,
+`champs` (avec `cle`, `nom`, `genre`, `max`), `horsSite`, `options`, `max`,
+`defaut`, `feuille`, `quand`, `aide`, `_compte`, `_photos`.
+
+VÉRIFICATIONS
+=============
+- Tests : 166 passent, 0 échec (160 avant, 6 ajoutés sur le modèle complet).
+- Build serveur : 0. Build app : 0. App : 200.
+- 375 px : document 375, vue 375, débordement 0 sur la fiche et sur la liste.
+- niches/ intact. data/clients/ vidé après l'essai. Aucun fichier d'Atlas copié.
+- Captures : captures/formes2/ (fiche_listes_1280, fiche_prestations2_1280,
+  fiche_375, liste_375, accueil_1280, atlas_1280).

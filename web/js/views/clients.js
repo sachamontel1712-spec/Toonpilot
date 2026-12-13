@@ -203,7 +203,7 @@ function champPhotos(q) {
 
 function champHtml(q) {
   const saisie = saisieDe(q);
-  if (saisie === "photos" || q.id === "photos") return champPhotos(q);
+  if (saisie === "photos") return champPhotos(q);
   if (saisie === "liste") return champListe(q);
   return champSimple(q, saisie);
 }
@@ -211,7 +211,7 @@ function champHtml(q) {
 /* ---------------- blocs ---------------- */
 
 function blocGroupe(g) {
-  const vues = g.questions.filter((q) => !q.horsSite && !/^svc_/.test(q.id));
+  const vues = g.questions.filter((q) => !q.horsSite);
   if (!vues.length) return "";
   return `<div class="card" style="margin-bottom:12px" data-groupe="${esc(g.id)}">
     <div class="card-head"><div>
@@ -246,7 +246,7 @@ function blocNotes(notes, groupes) {
   return `<div class="card" style="margin-bottom:12px" data-notes="1">
     <div class="card-head"><div>
       <div class="card-title">Notes pour toi, ne vont pas sur le site</div>
-      <div class="card-sub">Cinq questions de service. Elles restent dans la fiche, elles n'entrent jamais dans la page.</div>
+      <div class="card-sub">${notes.length === 1 ? "Une question" : notes.length + " questions"} de service. Elles restent dans la fiche, elles n'entrent jamais dans la page.</div>
     </div><span class="badge draft">${notes.length}</span></div>
     ${notes
       .map((n) => {

@@ -124,27 +124,20 @@ export function modele(): Modele {
       ...(q.feuille === false ? { feuille: false } : {}),
     })),
   }));
-  const totalLignes = groupes.reduce((n, g) => n + g.questions.length, 0);
-  const surFeuille = groupes.reduce((n, g) => n + g.questions.filter((q) => q.feuille !== false).length, 0);
+  // Le compte vient du fichier, jamais d'un calcul local : il tient compte des
+  // regles du modele (photos comprises) que la page ne peut pas deviner.
   return {
     etats: brut._etats || brut.etats || {},
     genres: brut._genres || ["court", "long", "liste"],
-    compte: {
-      questions: brut._compte?.questions ?? totalLignes,
-      feuille: brut._compte?.feuille ?? surFeuille,
-    },
+    compte: { questions: brut._compte.questions, feuille: brut._compte.feuille },
     photosRegle: brut._photos || "",
     groupes,
   };
 }
 
-/**
- * Une question est une note interne quand le modèle le dit. Tant que
- * modele.json ne porte pas encore `horsSite`, les cinq questions `svc_` sont
- * reconnues à leur identifiant : elles ne vont pas sur le site.
- */
+/** Une note interne : le modèle porte `horsSite`. Aucune règle sur les noms. */
 export function estHorsSite(q: FicheQuestion): boolean {
-  return q.horsSite === true || /^svc_/.test(q.id);
+  return q.horsSite === true;
 }
 
 /* ---------------- petites aides ---------------- */
@@ -182,17 +175,12 @@ export function progression(fiche: Fiche) {
     g.questions.filter((q) => !repondue(q) && !estHorsSite(q)).map((q) => construire(q, g.titre))
   );
   const notes = fiche.groupes.flatMap((g) => g.questions.filter(estHorsSite).map((q) => construire(q, g.titre)));
-  let compte: { questions: number; feuille: number } | null = null;
-  try {
-    compte = modele().compte;
-  } catch {
-    compte = null;
-  }
+  const { compte } = modele();
   return {
     repondues: faites,
-    total: compte?.questions ?? toutes.length,
+    total: compte.questions,
     faitesSurFeuille: toutes.filter((q) => repondue(q) && q.feuille !== false).length,
-    feuille: compte?.feuille ?? toutes.filter((q) => q.feuille !== false).length,
+    feuille: compte.feuille,
     manquent,
     notes,
   };
