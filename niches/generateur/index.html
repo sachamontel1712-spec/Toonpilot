@@ -45,6 +45,11 @@
   .add{background:transparent;border:1px dashed var(--line);color:var(--muted);
     border-radius:9px;padding:8px;width:100%;cursor:pointer}
   .add:hover{color:var(--ink);border-color:var(--muted)}
+  .depot{width:100%;display:block;border:2px dashed var(--line);border-radius:12px;
+    background:var(--panel2);padding:18px 14px;text-align:center;cursor:pointer;color:var(--muted)}
+  .depot:hover,.depot.sur{border-color:var(--accent);background:rgba(240,160,0,.06)}
+  .depot-t{display:block;font-weight:800;font-size:13.5px;color:var(--ink)}
+  .depot-d{display:block;margin-top:4px;font-size:11.5px;color:var(--dim)}
   .hours-row{display:grid;grid-template-columns:56px 1fr;gap:8px;align-items:center;margin-bottom:5px}
   .hours-row span{font-size:12px;color:var(--muted)}
   .actions{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);background:var(--panel)}
@@ -223,11 +228,14 @@
       </fieldset>
 
       <fieldset>
-        <legend>Photos</legend>
+        <legend>Photos du client</legend>
         <div id="photos"></div>
         <input type="file" id="fichiers" accept="image/*" multiple style="display:none">
-        <button type="button" class="add" id="addPhoto">+ Ajouter une photo fournie par le client</button>
-        <div class="hint">Chaque photo est réduite à 1 200 px et compressée dans le navigateur. Aucune photo ne part sur le réseau. Sans description, la photo n'est pas ajoutée au site.</div>
+        <button type="button" class="depot" id="addPhoto">
+          <span class="depot-t">Ajouter les photos du client</span>
+          <span class="depot-d">Cliquez ici, ou glissez les photos dans ce cadre. 6 photos au plus.</span>
+        </button>
+        <div class="hint">Chaque photo est réduite à 1 200 px et compressée dans le navigateur. Aucune photo ne part sur le réseau. Sans description, la photo n'est pas ajoutée au site, et la section montre « Vos photos arriveront ici ».</div>
       </fieldset>
 
       <fieldset>
@@ -372,14 +380,32 @@
     });
   }
 
-  $("fichiers").addEventListener("change", function (e) {
-    var fichiers = Array.prototype.slice.call(e.target.files || []).slice(0, 6 - photos.length);
+  function ajouterFichiers(liste) {
+    var fichiers = Array.prototype.slice.call(liste || []).slice(0, 6 - photos.length);
+    if (!fichiers.length) { dire("6 photos maximum.", "err"); return; }
     Promise.all(fichiers.map(reduire)).then(function (urls) {
       urls.forEach(function (src) { photos.push({ src: src, alt: "" }); });
       afficherPhotos(); render();
       dire("Photo(s) ajoutée(s). Écrivez maintenant ce qu'on voit.", "warn");
     }).catch(function () { dire("Une photo n'a pas pu être lue.", "err"); });
+  }
+
+  $("fichiers").addEventListener("change", function (e) {
+    ajouterFichiers(e.target.files);
     e.target.value = "";
+  });
+
+  /* On peut aussi glisser les photos dans le cadre. */
+  var depot = $("addPhoto");
+  ["dragenter", "dragover"].forEach(function (nom) {
+    depot.addEventListener(nom, function (e) { e.preventDefault(); depot.classList.add("sur"); });
+  });
+  ["dragleave", "dragend", "drop"].forEach(function (nom) {
+    depot.addEventListener(nom, function (e) { e.preventDefault(); depot.classList.remove("sur"); });
+  });
+  depot.addEventListener("drop", function (e) {
+    var liste = e.dataTransfer && e.dataTransfer.files;
+    if (liste && liste.length) ajouterFichiers(liste);
   });
 
   /* ---------- lecture / écriture ---------- */
@@ -603,35 +629,22 @@
       var g = c.getContext("2d");
       g.drawImage(img, 0, 0, 40, 40);
       URL.revokeObjectURL(url);
-      var d = g.getImageData(0, 0, 40, 40).data;
-      var seaux = {};
-      for (var i = 0; i < d.length; i += 4) {
-        if (d[i + 3] < 200) continue;
-        var r = d[i], v = d[i + 1], b = d[i + 2];
-        var max = Math.max(r, v, b);
-        var min = Math.min(r, v, b);
-        if (max - min < 24) continue;
-        var h = Math.round((((max === r ? (v - b) / (max - min) : max === v ? (b - r) / (max - min) + 2 : (r - v) / (max - min) + 4) * 60 + 360) % 360) / 15) * 15;
-        if (!seaux[h]) seaux[h] = { n: 0, r: 0, v: 0, b: 0 };
-        seaux[h].n++;
-        seaux[h].r += r;
-        seaux[h].v += v;
-        seaux[h].b += b;
-      }
-      var top = Object.keys(seaux).sort(function (a, b) { return seaux[b].n - seaux[a].n; }).slice(0, 2);
-      if (!top.length) { dire("Aucune couleur vive dans ce logo : saisissez la couleur à la main.", "warn"); return; }
-      var hexs = top.map(function (k) {
-        var s = seaux[k];
-        return "#" + [s.r, s.v, s.b].map(function (x) { return ("0" + Math.round(x / s.n).toString(16)).slice(-2); }).join("");
-      });
-      $("couleur").value = hexs[0];
-      if (hexs[1]) {
-        $("couleur2").value = hexs[1];
+      var lues = MontajPalette.lireLogo(g.getImageData(0, 0, 40, 40).data, 40, 40);
+      if (!lues.couleurs.length) { dire("Aucune couleur vive dans ce logo : saisissez la couleur à la main.", "warn"); return; }
+      $("couleur").value = lues.couleurs[0];
+      if (lues.couleurs[1]) {
+        $("couleur2").value = lues.couleurs[1];
         $("couleur2On").checked = true;
         $("couleur2").disabled = false;
+      } else {
+        $("couleur2On").checked = false;
+        $("couleur2").disabled = true;
       }
       render();
-      dire("Couleurs lues dans le logo. Faites-les confirmer par le client.", "ok");
+      dire(
+        lues.couleurs.length + " couleur(s) lue(s) dans le logo. Faites-les confirmer par le client.",
+        "ok"
+      );
     };
     img.onerror = function () { URL.revokeObjectURL(url); dire("Logo illisible.", "err"); };
     img.src = url;

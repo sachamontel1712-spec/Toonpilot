@@ -167,6 +167,81 @@
     return { hex: bas, sur: tb.couleur, ratio: tb.ratio, surFond: contraste(bas, fond), alerte: true };
   }
 
+  /* ---------------- lecture d'un logo ---------------- */
+
+  /*
+   * Lit les couleurs vives d'un logo déjà dessiné dans un canvas.
+   * donnees : pixels RGBA (0–255), 4 octets par pixel.
+   *
+   * Le gris, le noir, le blanc et les pixels transparents sont ignorés.
+   * Les teintes sont groupées par 15°. Deux couleurs retournées sont toujours
+   * à 30° d'écart au moins : deux groupes voisins, c'est la même couleur.
+   *
+   * Renvoie { saturants, teintes, couleurs } : le nombre de pixels vifs, la
+   * liste des teintes et la moyenne des deux groupes principaux, en hex.
+   */
+  function lireLogo(donnees, largeur, hauteur) {
+    var seaux = {};
+    var saturants = 0;
+    var n = Math.min(donnees.length, (largeur || 0) * (hauteur || 0) * 4) || donnees.length;
+
+    for (var i = 0; i + 3 < n; i += 4) {
+      if (donnees[i + 3] < 200) continue;
+      var r = donnees[i];
+      var v = donnees[i + 1];
+      var b = donnees[i + 2];
+      var max = Math.max(r, v, b);
+      var min = Math.min(r, v, b);
+      if (max - min < 24) continue;
+      saturants++;
+      var teinte =
+        Math.round(
+          (((max === r
+            ? (v - b) / (max - min)
+            : max === v
+            ? (b - r) / (max - min) + 2
+            : (r - v) / (max - min) + 4) *
+            60 +
+            360) %
+            360) /
+            15
+        ) * 15;
+      var cle = teinte % 360;
+      if (!seaux[cle]) seaux[cle] = { n: 0, r: 0, v: 0, b: 0, teinte: cle };
+      seaux[cle].n++;
+      seaux[cle].r += r;
+      seaux[cle].v += v;
+      seaux[cle].b += b;
+    }
+
+    var groupes = Object.keys(seaux)
+      .map(function (k) {
+        return seaux[k];
+      })
+      .sort(function (a, b) {
+        return b.n - a.n || a.teinte - b.teinte;
+      });
+
+    var choisis = [];
+    groupes.forEach(function (g) {
+      if (choisis.length >= 2) return;
+      var trop = choisis.some(function (c) {
+        return ecartTeinte(c.teinte, g.teinte) < 30;
+      });
+      if (!trop) choisis.push(g);
+    });
+
+    return {
+      saturants: saturants,
+      teintes: groupes.map(function (g) {
+        return { teinte: g.teinte, part: saturants ? g.n / saturants : 0 };
+      }),
+      couleurs: choisis.map(function (g) {
+        return rgbHex([g.r / g.n, g.v / g.n, g.b / g.n]);
+      }),
+    };
+  }
+
   /* ---------------- palette ---------------- */
 
   function construire(entree) {
@@ -310,6 +385,7 @@
 
   root.MontajPalette = {
     SECTEURS: SECTEURS,
+    lireLogo: lireLogo,
     construire: construire,
     marqueur: marqueur,
     contraste: contraste,

@@ -20,7 +20,7 @@ Contenu fourni par le client, accord ecrit avant toute reprise.
 - Les photos viennent du commercant. Elles sont reduites a 1200 px et compressees
   dans le navigateur. Sans description ecrite par le client, la photo n'entre pas
   dans la page (regle A4).
-- Aucune donnee client reelle dans ce dossier : les deux exemples sont fictifs et
+- Aucune donnee client reelle dans ce dossier : les trois exemples sont fictifs et
   le disent a l'ecran.
 
 CONTENU
@@ -29,7 +29,9 @@ CONTENU
 - generateur/    l'outil : formulaire, moteur de generation, palette (aucune dependance).
 - controle/      page de test : lance le controle des 20 regles sur chaque site genere.
 - audit/         script d'audit d'une page publique (une page, une requete).
-- captures/      captures d'ecran des trois exemples, a 375 px et en ordinateur.
+- captures/      captures d'ecran des trois exemples, a 375 px et en ordinateur,
+                 plus la page sans photo (section « Vos photos arriveront ici »).
+- mesure/        mesure des couleurs d'une capture : outil et resultats.
 - exemples/      trois sites generes : boulanger, artisan et coiffeur (fictifs).
 
 UTILISER LE GENERATEUR
@@ -70,6 +72,39 @@ par le navigateur ; le logo n'est ni garde ni envoye).
   secteur (orange pour la bouche, bleu pour l'artisanat, violet pour le rendez-vous).
 - Le CSS ecrit la palette dans un commentaire @palette. Le controle la relit :
   ecart des teintes, fond neutre, 60/30/10, contraste du texte sur chaque couleur.
+- Le logo du client est lu dans le navigateur (canvas 40 x 40, groupes de 15°).
+  La fonction lireLogo est dans palette.js : elle est essayee sur un logo PNG
+  fictif a deux couleurs, sans navigateur (mesure/essais.ts). Le logo n'est ni
+  garde ni envoye.
+
+MESURE DES COULEURS (avant de fixer les seuils de la regle C1)
+    bun run niches/mesure/palette.ts niches/captures/*.png
+    bun run niches/mesure/palette.ts niches/captures/*.png --txt niches/mesure/RESULTATS.txt
+
+Pour chaque capture, l'outil compte :
+- les teintes dominantes, groupees par 30° (une teinte compte des 3 % des pixels
+  colores) ;
+- la saturation moyenne des pixels colores ;
+- la part de pixels tres satures, texte exclu ;
+- la part de surface de la 1re, de la 2e et de la 3e teinte ;
+- la part de neutres (blanc, gris, noir).
+« Colore » veut dire saturation >= 0,15 et clarte entre 0,12 et 0,94 : le texte
+noir et le fond blanc sortent du compte. C'est une approximation, pas un masque de
+texte, et le fichier de resultats le dit.
+
+Resultats des captures actuelles : mesure/RESULTATS.txt (six captures plus la page
+sans photo). Ils servent de point de depart. Les seuils de C1 ne changent pas tant
+que Sacha n'a pas envoye ses exemples de sites : ils seront mesures de la meme
+facon, et c'est cette mesure qui fixera les seuils, pas un chiffre devine.
+
+CE QUI S'AFFICHE QUAND IL MANQUE QUELQUE CHOSE
+- Sans photo du client, la section photos reste en place et annonce « Vos photos
+  arriveront ici », avec une phrase qui dit ce qui manque. Rien ne fait semblant.
+- Le message d'etat sous le bouton d'appel est vide au depart : il n'apparait
+  qu'apres une action. La zone role="status" aria-live existe des le chargement,
+  donc un lecteur d'ecran annonce le message quand il arrive.
+- Le vide sous le premier ecran passe d'environ 140 px a 44 px en ordinateur
+  (mesure dans Chrome a 1280 px).
 
 ZONES TACTILES
 Pour les zones tactiles, le complement est le skill apple-design
@@ -113,7 +148,15 @@ REGENERER LES EXEMPLES (apres une modification du moteur)
     bun run niches/generateur/exemples.ts
 Le script ecrit donnees-demo.js, les trois dossiers de exemples/ (index.html,
 style.css, mentions-legales.html), puis lance les 20 controles sur chaque site et
-affiche la palette de chacun. Code de sortie 1 si une regle verifiable echoue.
+affiche la palette de chacun. Il verifie aussi cinq points de forme (pas de
+« Pret. » affiche, zone de message vide, section photos sans photo, lien Photos
+au menu, pas d'annonce quand les photos existent). Code de sortie 1 si une regle
+verifiable echoue.
+
+    bun run niches/mesure/essais.ts
+Trois essais hors navigateur : lecture d'un logo PNG fictif a deux couleurs,
+marque a deux teintes eloignees (alerte attendue), marque grise (accent du
+secteur).
 
 VERIFIER LES REGLES DANS LE NAVIGATEUR
     ouvrir niches/controle/index.html (double-clic)
@@ -143,6 +186,11 @@ FICHIERS
                              relancez le script ci-dessus. Toute modification faite
                              dans donnees-demo.js est perdue au prochain lancement.
 - generateur/exemples.ts      script de generation et de controle.
+- mesure/png.ts               lecture et ecriture de PNG, sans dependance.
+- mesure/palette.ts           mesure des couleurs d'une capture d'ecran.
+- mesure/RESULTATS.txt        GENERE : tableau des captures mesurees.
+- mesure/essais.ts            essais : logo PNG fictif, marque a deux teintes, marque grise.
+- mesure/logo-fictif.png      GENERE : logo d'essai a deux couleurs (fabrique ici).
 - controle/index.html         page de test des 20 regles.
 - audit/audit.ts              audit d'une page publique.
 - audit/resultats/            resultats gardes, un fichier par site (rien n'est envoye).
@@ -154,4 +202,4 @@ CE QUE L'OUTIL NE FAIT PAS (volontairement)
 - Pas de mesure de vitesse, pas de mesure de contraste sur un site tiers : ces points
   restent « non verifie » et demandent un outil de mesure.
 - Pas de conseil juridique : la page de mentions legales est un modele a completer.
-- Pas de donnee client reelle. Les deux exemples sont fictifs et le disent a l'ecran.
+- Pas de donnee client reelle. Les trois exemples sont fictifs et le disent a l'ecran.

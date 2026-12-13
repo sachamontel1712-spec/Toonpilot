@@ -109,6 +109,36 @@ await Bun.write(
 
 console.log(`\nExemples écrits dans niches/exemples/ et donnees-demo.js`);
 
+/* Contrôles de forme, en plus des 20 règles : ce qui ne se voit pas dans une
+   règle de contenu. Le premier écran et la section photos, sans photo client. */
+const ficheBoulanger = JSON.parse(await Bun.file(join(ICI, "donnees-boulanger.json")).text());
+const sansPhotos = fabrique.site.construireSite({ ...ficheBoulanger, demo: false, photos: [] }, { inlineCss: true }).html;
+const avecPhotos = fabrique.site.construireSite(ficheBoulanger, { inlineCss: true }).html;
+const essais: [string, boolean, string][] = [
+  ["pas de « Prêt. » affiché", !/Prêt\./.test(sansPhotos), "le message d'état reste vide tant que personne n'agit"],
+  [
+    "zone de message annoncée et vide",
+    /role="status" aria-live="polite" data-etat><\/p>/.test(sansPhotos),
+    "role=status + aria-live, contenu vide au départ",
+  ],
+  [
+    "section photos sans photo client",
+    /id="photos"/.test(sansPhotos) && /Vos photos arriveront ici/.test(sansPhotos),
+    "la section existe et le dit, au lieu de disparaître",
+  ],
+  ["photos au menu", /href="#photos"/.test(sansPhotos), "le lien mène à la section, avec ou sans photo"],
+  [
+    "pas d'annonce quand les photos existent",
+    !/Vos photos arriveront ici/.test(avecPhotos),
+    "la démonstration garde ses motifs, sans texte d'attente",
+  ],
+];
+controles += essais.length;
+for (const [nom, ok, detail] of essais) {
+  if (!ok) echecs++;
+  console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
+}
+
 /* Essai de la règle 2 : deux couleurs de marque très éloignées. Rien n'est écrit. */
 const essai = fabrique.palette.construire({ couleur: "#1d4ed8", couleur2: "#c2410c", secteur: "artisan" });
 console.log(
@@ -117,7 +147,7 @@ console.log(
 );
 for (const note of essai.notes) console.log(`  ${note}`);
 
-console.log(`${controles} contrôles, ${echecs} en échec.`);
+console.log(`\n${controles} contrôles, ${echecs} en échec.`);
 
 if (echecs) {
   console.error(`\n${echecs} règle(s) vérifiable(s) en échec.`);

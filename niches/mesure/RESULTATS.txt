@@ -1,0 +1,145 @@
+MESURE DES COULEURS DES CAPTURES — Montaj / Niches
+Date : 2026-12-13 · outil : niches/mesure/palette.ts
+
+Comment lire ce tableau
+  teintes      nombre de teintes dominantes, regroupées par 30°. Une teinte
+               compte si elle couvre au moins 3 % des pixels colorés.
+  S moy.       saturation moyenne des pixels colorés (0 = gris, 1 = vif).
+  très sat.    part des pixels très saturés (S ≥ 0,60) sur toute l'image.
+  1re/2e/3e    part de la surface totale de chaque teinte dominante.
+  neutres      part du blanc, du gris et du noir sur toute l'image.
+
+« Coloré » = saturation ≥ 0,15 et clarté entre 0,12 et 0,94 : le texte noir
+et le fond blanc sortent du compte. C'est une approximation, pas un masque
+de texte : un aplat sombre très coloré compte comme coloré.
+
+fichier | taille | teintes | S moy. | très sat. | 1re | 2e | 3e | neutres
+------------------------------------------------------------------------------------------------
+boulanger-375.png | 375×3438 | 2 | 0.43 | 1.4 % | 32.0 % (vert-émeraude) | 10.3 % (cyan) | 1.3 % (rose) | 54.7 %
+artisan-375.png | 375×3340 | 2 | 0.71 | 30.0 % | 42.1 % (azur) | 1.7 % (orange) | 0.7 % (cyan) | 54.7 %
+coiffeur-375.png | 375×3283 | 3 | 0.68 | 24.0 % | 28.9 % (rouge) | 14.6 % (orange) | 1.8 % (cyan) | 54.1 %
+boulanger-ordi.png | 1280×1831 | 2 | 0.49 | 0.8 % | 30.8 % (vert-émeraude) | 8.7 % (cyan) | 0.8 % (rose) | 58.7 %
+artisan-ordi.png | 1280×2294 | 1 | 0.75 | 28.3 % | 33.8 % (azur) | 0.8 % (orange) | 0.3 % (cyan) | 64.8 %
+coiffeur-ordi.png | 1280×2189 | 2 | 0.75 | 25.8 % | 24.3 % (rouge) | 10.5 % (orange) | 0.8 % (cyan) | 64.1 %
+sans-photos-375.png | 375×2781 | 3 | 0.54 | 1.7 % | 20.1 % (vert-émeraude) | 12.7 % (cyan) | 1.7 % (rose) | 63.2 %
+sans-photos-ordi.png | 1280×1731 | 2 | 0.51 | 0.8 % | 29.2 % (vert-émeraude) | 9.3 % (cyan) | 0.8 % (rose) | 59.6 %
+
+Détail des teintes (part des pixels colorés / part de la surface)
+
+boulanger-375.png — 375×3438
+  150° vert-émeraude  70.7 % des colorés ·  32.0 % de l'image
+  180° cyan           22.7 % des colorés ·  10.3 % de l'image
+  330° rose            3.0 % des colorés ·   1.3 % de l'image
+  000° rouge           0.9 % des colorés ·   0.4 % de l'image
+  030° orange          0.9 % des colorés ·   0.4 % de l'image
+  210° azur            0.9 % des colorés ·   0.4 % de l'image
+  060° jaune           0.6 % des colorés ·   0.2 % de l'image
+  300° magenta         0.2 % des colorés ·   0.1 % de l'image
+  240° bleu            0.1 % des colorés ·   0.0 % de l'image
+  270° violet          0.1 % des colorés ·   0.0 % de l'image
+  120° vert            0.1 % des colorés ·   0.0 % de l'image
+  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
+
+artisan-375.png — 375×3340
+  210° azur           92.9 % des colorés ·  42.1 % de l'image
+  030° orange          3.9 % des colorés ·   1.7 % de l'image
+  180° cyan            1.6 % des colorés ·   0.7 % de l'image
+  060° jaune           0.5 % des colorés ·   0.2 % de l'image
+  000° rouge           0.4 % des colorés ·   0.2 % de l'image
+  240° bleu            0.3 % des colorés ·   0.2 % de l'image
+  330° rose            0.3 % des colorés ·   0.1 % de l'image
+  270° violet          0.1 % des colorés ·   0.0 % de l'image
+  120° vert            0.1 % des colorés ·   0.0 % de l'image
+  300° magenta         0.0 % des colorés ·   0.0 % de l'image
+  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
+  150° vert-émeraude   0.0 % des colorés ·   0.0 % de l'image
+
+coiffeur-375.png — 375×3283
+  000° rouge          63.0 % des colorés ·  28.9 % de l'image
+  030° orange         31.8 % des colorés ·  14.6 % de l'image
+  180° cyan            4.0 % des colorés ·   1.8 % de l'image
+  210° azur            0.4 % des colorés ·   0.2 % de l'image
+  240° bleu            0.3 % des colorés ·   0.1 % de l'image
+  330° rose            0.2 % des colorés ·   0.1 % de l'image
+  300° magenta         0.1 % des colorés ·   0.1 % de l'image
+  060° jaune           0.1 % des colorés ·   0.1 % de l'image
+  090° jaune-vert      0.1 % des colorés ·   0.1 % de l'image
+  270° violet          0.0 % des colorés ·   0.0 % de l'image
+  150° vert-émeraude   0.0 % des colorés ·   0.0 % de l'image
+  120° vert            0.0 % des colorés ·   0.0 % de l'image
+
+boulanger-ordi.png — 1280×1831
+  150° vert-émeraude  74.6 % des colorés ·  30.8 % de l'image
+  180° cyan           21.2 % des colorés ·   8.7 % de l'image
+  330° rose            1.9 % des colorés ·   0.8 % de l'image
+  000° rouge           0.6 % des colorés ·   0.2 % de l'image
+  030° orange          0.5 % des colorés ·   0.2 % de l'image
+  210° azur            0.5 % des colorés ·   0.2 % de l'image
+  060° jaune           0.4 % des colorés ·   0.2 % de l'image
+  300° magenta         0.1 % des colorés ·   0.0 % de l'image
+  270° violet          0.1 % des colorés ·   0.0 % de l'image
+  240° bleu            0.1 % des colorés ·   0.0 % de l'image
+  120° vert            0.1 % des colorés ·   0.0 % de l'image
+  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
+
+artisan-ordi.png — 1280×2294
+  210° azur           95.9 % des colorés ·  33.8 % de l'image
+  030° orange          2.2 % des colorés ·   0.8 % de l'image
+  180° cyan            0.9 % des colorés ·   0.3 % de l'image
+  060° jaune           0.2 % des colorés ·   0.1 % de l'image
+  240° bleu            0.2 % des colorés ·   0.1 % de l'image
+  000° rouge           0.2 % des colorés ·   0.1 % de l'image
+  330° rose            0.1 % des colorés ·   0.1 % de l'image
+  270° violet          0.0 % des colorés ·   0.0 % de l'image
+  120° vert            0.0 % des colorés ·   0.0 % de l'image
+  300° magenta         0.0 % des colorés ·   0.0 % de l'image
+  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
+  150° vert-émeraude   0.0 % des colorés ·   0.0 % de l'image
+
+coiffeur-ordi.png — 1280×2189
+  000° rouge          67.6 % des colorés ·  24.3 % de l'image
+  030° orange         29.3 % des colorés ·  10.5 % de l'image
+  180° cyan            2.3 % des colorés ·   0.8 % de l'image
+  210° azur            0.2 % des colorés ·   0.1 % de l'image
+  240° bleu            0.2 % des colorés ·   0.1 % de l'image
+  330° rose            0.2 % des colorés ·   0.1 % de l'image
+  060° jaune           0.1 % des colorés ·   0.0 % de l'image
+  300° magenta         0.1 % des colorés ·   0.0 % de l'image
+  090° jaune-vert      0.1 % des colorés ·   0.0 % de l'image
+  270° violet          0.0 % des colorés ·   0.0 % de l'image
+  120° vert            0.0 % des colorés ·   0.0 % de l'image
+  150° vert-émeraude   0.0 % des colorés ·   0.0 % de l'image
+
+sans-photos-375.png — 375×2781
+  150° vert-émeraude  54.6 % des colorés ·  20.1 % de l'image
+  180° cyan           34.6 % des colorés ·  12.7 % de l'image
+  330° rose            4.5 % des colorés ·   1.7 % de l'image
+  000° rouge           1.6 % des colorés ·   0.6 % de l'image
+  210° azur            1.5 % des colorés ·   0.6 % de l'image
+  030° orange          1.4 % des colorés ·   0.5 % de l'image
+  060° jaune           1.0 % des colorés ·   0.4 % de l'image
+  300° magenta         0.3 % des colorés ·   0.1 % de l'image
+  240° bleu            0.2 % des colorés ·   0.1 % de l'image
+  270° violet          0.1 % des colorés ·   0.0 % de l'image
+  090° jaune-vert      0.1 % des colorés ·   0.0 % de l'image
+  120° vert            0.1 % des colorés ·   0.0 % de l'image
+
+sans-photos-ordi.png — 1280×1731
+  150° vert-émeraude  72.3 % des colorés ·  29.2 % de l'image
+  180° cyan           22.9 % des colorés ·   9.3 % de l'image
+  330° rose            2.0 % des colorés ·   0.8 % de l'image
+  000° rouge           0.7 % des colorés ·   0.3 % de l'image
+  210° azur            0.6 % des colorés ·   0.3 % de l'image
+  030° orange          0.6 % des colorés ·   0.3 % de l'image
+  060° jaune           0.5 % des colorés ·   0.2 % de l'image
+  300° magenta         0.1 % des colorés ·   0.0 % de l'image
+  270° violet          0.1 % des colorés ·   0.0 % de l'image
+  240° bleu            0.1 % des colorés ·   0.0 % de l'image
+  090° jaune-vert      0.0 % des colorés ·   0.0 % de l'image
+  120° vert            0.0 % des colorés ·   0.0 % de l'image
+
+Ce que ces mesures ne disent pas
+  - elles ne séparent pas les textes des aplats : la clarté fait le tri ;
+  - une capture contient le bandeau de démonstration et tout l'écran, pas
+    seulement le premier écran ;
+  - elles ne jugent ni la lisibilité ni le goût. Elles comptent.
