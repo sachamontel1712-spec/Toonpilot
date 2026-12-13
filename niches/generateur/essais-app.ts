@@ -363,6 +363,12 @@ ajouter("chaque réglage du panneau existe dans la carte", absents.length === 0,
 ajouter("les réglages pas encore actifs sont marqués", carteSrc.indexOf("Pas encore actif") > 0);
 const manqueSombre = ["reg-fondSombre", "reg-texteSombre"].filter((x) => carteSrc.indexOf('id="' + x + '"') < 0);
 ajouter("les deux couleurs du mode sombre sont réglables", manqueSombre.length === 0, manqueSombre.join(", "));
+const ordreCartes = ["data-resume=\"1\"", "data-reglages=\"1\"", "data-public=\"1\"", "data-questions=\"1\""].map((x) => carteSrc.indexOf(x));
+ajouter(
+  "l'ordre des cartes : résumé, réglages, informations publiques, questions",
+  ordreCartes.every((v, i) => v > 0 && (i === 0 || v > ordreCartes[i - 1])),
+  ordreCartes.join(", "),
+);
 
 /* Une fiche neuve n'a aucun réglage enregistré : la carte part du métier. */
 const rep = await fetch(base + "/api/clients", {

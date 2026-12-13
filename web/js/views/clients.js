@@ -559,23 +559,11 @@ async function fiche(root, ctx, id) {
 
     <div class="grid c2" style="align-items:start;gap:16px">
       <div>
-        <div class="card" style="margin-bottom:12px">
-          <div class="card-head"><div class="card-title">Progression</div>
+        <div class="card" style="margin-bottom:12px" data-resume="1">
+          <div class="card-head"><div class="card-title">Le site</div>
             <span class="badge queue"><b id="prog-num">${ecran.repondues}</b> / <span id="prog-total">${ecran.total}</span></span></div>
-          <div class="studio-bar" style="margin:8px 0 12px"><i id="prog-bar" style="width:${Math.round((ecran.repondues / Math.max(1, ecran.total)) * 100)}%"></i></div>
-          <div class="small muted" style="margin-bottom:6px">Ce qui manque avant la mise en ligne (${ecran.manquent.length}) :</div>
-          <div id="manque-liste">${HTMLmanques(ecran.manquent)}</div>
-        </div>
-        <div class="card" style="margin-bottom:12px" data-public="1">
-          <div class="card-head"><div>
-            <div class="card-title">Informations publiques</div>
-            <div class="card-sub">Le registre remplit 7 champs : nom, adresse, code postal, ville, SIRET, SIREN, siège. Ils arrivent en gris, marqués « public, à confirmer », avec leur source et leur date.</div>
-          </div></div>
-          <div class="row" style="margin-top:10px">
-            <a class="btn btn-primary" href="/niches/pre-remplissage/?nom=${encodeURIComponent(nom === "Sans nom" ? "" : nom)}" target="_blank" rel="noopener">Chercher au registre</a>
-            <a class="btn" href="/feuille" target="_blank" rel="noopener">Au rendez-vous</a>
-          </div>
-          <div class="small muted" style="margin-top:8px">Le nom de cette fiche part déjà rempli sur la page. Une valeur tapée à la main reste « saisie par toi ».</div>
+          <div class="studio-bar" style="margin:8px 0 8px"><i id="prog-bar" style="width:${Math.round((ecran.repondues / Math.max(1, ecran.total)) * 100)}%"></i></div>
+          <div class="small muted">${ecran.manquent.length ? ecran.manquent.length + (ecran.manquent.length === 1 ? " question à poser" : " questions à poser") + " avant la mise en ligne." : "Tout est répondu : le site peut partir en ligne."}</div>
         </div>
         <div class="card" style="margin-bottom:12px" data-reglages="1">
           <div class="card-head"><div>
@@ -627,6 +615,22 @@ async function fiche(root, ctx, id) {
           <ul class="small muted" style="margin:4px 0 0 18px;padding:0">
             ${catalogue.inactifs.map((x) => `<li>${esc(x)}</li>`).join("")}
           </ul>
+        </div>
+        <div class="card" style="margin-bottom:12px" data-public="1">
+          <div class="card-head"><div>
+            <div class="card-title">Informations publiques</div>
+            <div class="card-sub">Le registre remplit 7 champs : nom, adresse, code postal, ville, SIRET, SIREN, siège. Ils arrivent en gris, marqués « public, à confirmer », avec leur source et leur date.</div>
+          </div></div>
+          <div class="row" style="margin-top:10px">
+            <a class="btn btn-primary" href="/niches/pre-remplissage/?nom=${encodeURIComponent(nom === "Sans nom" ? "" : nom)}" target="_blank" rel="noopener">Chercher au registre</a>
+            <a class="btn" href="/feuille" target="_blank" rel="noopener">Au rendez-vous</a>
+          </div>
+          <div class="small muted" style="margin-top:8px">Le nom de cette fiche part déjà rempli sur la page. Une valeur tapée à la main reste « saisie par toi ».</div>
+        </div>
+        <div class="card" style="margin-bottom:12px" data-questions="1">
+          <div class="card-head"><div class="card-title">Questions à poser</div></div>
+          <div class="small muted" style="margin:8px 0 6px">Ce qui manque avant la mise en ligne (${ecran.manquent.length}) :</div>
+          <div id="manque-liste">${HTMLmanques(ecran.manquent)}</div>
         </div>
         ${ecran.groupes.map(blocGroupe).join("")}
         ${blocNotes(notes, ecran.groupes)}
