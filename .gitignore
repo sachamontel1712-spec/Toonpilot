@@ -44,3 +44,5 @@ venv/
 .expo/
 *.keystore
 *.jks
+!livrables/marcel_v6/
+!livrables/marcel_v6/*.jpg

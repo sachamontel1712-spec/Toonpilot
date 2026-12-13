@@ -715,8 +715,45 @@ function poseCharacter(c, o) {
  * courir, se cacher, s'asseoir, dormir, pleurer, rire, danser, montrer,
  * attraper, regarder au loin, tomber. Une pose tenue, pas une gesticulation.
  */
+/**
+ * Les verbes du plan arrivent parfois en anglais ou sous un autre nom : on les
+ * ramène aux quatorze poses françaises avant de les jouer. Sans cela, un plan
+ * qui déclare « repair » ne jouait aucune pose et le personnage restait droit.
+ */
+const ACTION_ALIAS = {
+  repair: "reparer",
+  fix: "reparer",
+  push: "pousser",
+  knock: "frapper",
+  ride: "rouler",
+  bicycle: "rouler",
+  barrier: "barriere",
+  gate: "barriere",
+  drop: "poser",
+  give: "donner",
+  hand: "donner",
+  call: "appeler",
+  phone: "appeler",
+  talk: "parler",
+  show: "montrer",
+  lead: "emmener",
+  pull: "emmener",
+  watch: "regarder",
+  lookat: "regarder",
+};
+
 function applyAction(c, act, t, q = 0) {
   if (!act) return;
+  const key = String(act).toLowerCase();
+  act = ACTION_ALIAS[key] || key;
+  // Les poses se succédaient sans remise à zéro : un pas de recul ou un
+  // décalage laissé par la scène d'avant restait collé au personnage. On remet
+  // à plat les canaux que la pose de base ne touche pas — sauf la profondeur :
+  // root.position.z porte la place du personnage dans le décor, la remettre à
+  // zéro le ramenait au centre de la scène.
+  const baseZ = c.root.position.z;
+  c.root.rotation.z = 0;
+  c.root.rotation.x = 0;
   const d = Math.sin(t * 3.2);
   if (act === "run") {
     const r = Math.sin(t * 10.5);
@@ -832,6 +869,140 @@ function applyAction(c, act, t, q = 0) {
     c.head.rotation.y += 0.1 * th;
     c.legL.rotation.x = 0.2;
     c.legR.rotation.x = -0.18;
+  } else if (act === "reparer") {
+    // Réparation : buste plié sur l'objet, genoux fléchis, l'outil va et vient
+    // dans la main droite. C'est la pose qui manquait : deux personnages
+    // debout côte à côte ne montraient pas une réparation.
+    const tool = Math.sin(t * 7.5);
+    c.root.position.y = -0.3;
+    c.body.rotation.x = 0.62;
+    c.head.rotation.x = 0.3;
+    c.legL.rotation.x = -0.55;
+    c.legR.rotation.x = -0.42;
+    c.armR.rotation.x = -0.78 + tool * 0.3;
+    c.armL.rotation.x = -0.64 + tool * 0.12;
+    c.armR.rotation.z = -0.14;
+    c.armL.rotation.z = 0.14;
+  } else if (act === "pousser") {
+    // Pousser : le buste part en avant, les bras sont tendus devant, les
+    // jambes avancent lentement. Le vélo avance avec lui (voir le bloc
+    // accessoire : la position du vélo suit le héros image par image).
+    const st = Math.sin(t * 3.4);
+    c.body.rotation.x = 0.24;
+    c.head.rotation.x = -0.06;
+    c.armL.rotation.x = -1.32;
+    c.armR.rotation.x = -1.3;
+    c.armL.rotation.z = 0.1;
+    c.armR.rotation.z = -0.1;
+    c.legL.rotation.x = st * 0.34;
+    c.legR.rotation.x = -st * 0.34;
+    c.root.position.y = Math.abs(st) * 0.02;
+  } else if (act === "frapper") {
+    // Frapper : le poing monte près de la tête, descend vers l'avant, puis le
+    // personnage recule d'un pas. Cycle de 1,2 s, lisible à 1 image/s.
+    const kp = (t % 1.2) / 1.2;
+    const punch = kp < 0.45 ? lerp(-2.15, -0.85, kp / 0.45) : lerp(-0.85, -2.15, (kp - 0.45) / 0.55);
+    c.armR.rotation.x = punch;
+    c.armR.rotation.z = -0.18;
+    c.armL.rotation.x = -0.2;
+    c.body.rotation.x = 0.1 + (kp > 0.45 ? 0.1 : 0);
+    c.head.rotation.x = -0.06;
+    c.legL.rotation.x = 0.14;
+    c.legR.rotation.x = -0.14;
+    // le pas de recul : le personnage s'éloigne de la porte à la fin du geste
+    c.root.position.z = baseZ + (kp > 0.78 ? -((kp - 0.78) / 0.22) * 0.28 : 0);
+  } else if (act === "rouler") {
+    // Rouler : assis sur la selle, jambes de part et d'autre du cadre, mains
+    // au guidon. La hauteur du bassin est posée pour la selle du vélo (0,9
+    // dans le modèle, ×1,35 à l'écran) : le personnage ne flotte pas au-dessus.
+    const pedal = Math.sin(t * 7.2);
+    c.root.position.y = 0.34;
+    c.body.rotation.x = 0.18;
+    c.head.rotation.x = -0.05;
+    c.legL.rotation.x = -1.15 + pedal * 0.42;
+    c.legR.rotation.x = -1.15 - pedal * 0.42;
+    c.armL.rotation.x = -1.05;
+    c.armR.rotation.x = -1.05;
+    c.armL.rotation.z = 0.3;
+    c.armR.rotation.z = -0.3;
+  } else if (act === "barriere") {
+    // Barrière : le bras monte puis redescend, la barre suit (bloc accessoire).
+    const bp = (t % 2.4) / 2.4;
+    const lift = bp < 0.5 ? lerp(-0.6, -2.3, bp / 0.5) : lerp(-2.3, -0.6, (bp - 0.5) / 0.5);
+    c.armR.rotation.x = lift;
+    c.armR.rotation.z = -0.15;
+    c.armL.rotation.x = -0.25;
+    c.body.rotation.x = 0.04;
+    c.head.rotation.x = -0.16;
+  } else if (act === "poser") {
+    // Poser : on se penche, on dépose, puis on se redresse et on recule d'un pas.
+    const kq = clamp(q);
+    const bend = kq < 0.55 ? lerp(0.15, 0.8, kq / 0.55) : lerp(0.8, 0.05, (kq - 0.55) / 0.45);
+    c.body.rotation.x = bend;
+    c.root.position.y = -0.22 * (bend / 0.8);
+    c.armL.rotation.x = -0.35 - 0.75 * (bend / 0.8);
+    c.armR.rotation.x = -0.35 - 0.72 * (bend / 0.8);
+    c.armL.rotation.z = 0.1;
+    c.armR.rotation.z = -0.1;
+    c.head.rotation.x = 0.2 * (bend / 0.8);
+    c.root.position.z = baseZ + (kq > 0.62 ? -((kq - 0.62) / 0.38) * 0.26 : 0);
+  } else if (act === "donner") {
+    // Donner : un bras tendu à hauteur de poitrine, main ouverte, petit pas.
+    c.armR.rotation.x = -1.05 + Math.sin(t * 1.6) * 0.05;
+    c.armR.rotation.z = -0.16;
+    c.armL.rotation.x = -0.18;
+    c.body.rotation.x = 0.04;
+    c.head.rotation.x = 0.02;
+    c.legL.rotation.x = 0.14;
+    c.legR.rotation.x = -0.12;
+  } else if (act === "appeler") {
+    // Appeler : main contre l'oreille, coude plié, micro-oscillation.
+    c.armR.rotation.x = -2.0 + Math.sin(t * 2.2) * 0.03;
+    c.armR.rotation.z = 0.42;
+    c.armL.rotation.x = -0.16;
+    c.head.rotation.z = 0.08;
+    c.body.rotation.x = 0.02;
+  } else if (act === "parler") {
+    // Parler : gestes courts des deux bras, tête qui hoche.
+    c.armR.rotation.x = -0.5 + Math.sin(t * 2.6) * 0.22;
+    c.armL.rotation.x = -0.35 + Math.sin(t * 2.1 + 1) * 0.18;
+    c.armR.rotation.z = -0.22;
+    c.armL.rotation.z = 0.2;
+    c.head.rotation.x = 0.03 * Math.sin(t * 2.2);
+    c.body.rotation.x = 0.03;
+  } else if (act === "montrer") {
+    // Montrer : un bras tendu sur le côté, l'index vers l'objet.
+    c.armR.rotation.z = -1.35;
+    c.armR.rotation.x = -0.2 + Math.sin(t * 1.6) * 0.04;
+    c.armL.rotation.x = -0.14;
+    c.head.rotation.y += 0.12;
+    c.body.rotation.y += 0.1;
+    c.body.rotation.x = 0.02;
+  } else if (act === "emmener") {
+    // Emmener : on tire quelqu'un derrière soi, buste en avant, marche lente.
+    const ew = Math.sin(t * 3.2);
+    c.body.rotation.x = 0.16;
+    c.armL.rotation.x = 0.95 + ew * 0.12;
+    c.armL.rotation.z = 0.2;
+    c.armR.rotation.x = -0.3;
+    c.legL.rotation.x = ew * 0.32;
+    c.legR.rotation.x = -ew * 0.32;
+    c.head.rotation.y += 0.1;
+  } else if (act === "regarder") {
+    // Regarder : buste penché vers l'objet, tête baissée, bras le long du corps.
+    c.body.rotation.x = 0.32;
+    c.head.rotation.x = 0.28;
+    c.armL.rotation.x = -0.2;
+    c.armR.rotation.x = -0.2;
+    c.root.position.y = -0.12;
+  } else if (act === "marcher") {
+    // Marche normale : foulée ample, bras qui balancent.
+    const mw = Math.sin(t * 4.4);
+    c.legL.rotation.x = mw * 0.5;
+    c.legR.rotation.x = -mw * 0.5;
+    c.armL.rotation.x = -mw * 0.42;
+    c.armR.rotation.x = mw * 0.42;
+    c.body.rotation.x = 0.05;
   }
 
   // Une robe ne suit pas une jambe qui part à 70° : courir, s'asseoir ou
@@ -865,19 +1036,23 @@ function makeProp(emoji, pal) {
     const red = MAT(0xd42a2a, { emissive: 0x300000 });
     const tyre = MAT(0x14121a);
     const chrome = MAT(0xb9c0cc);
-    const w1 = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.055, 10, 26), tyre);
-    w1.position.set(-0.5, 0.32, 0);
-    const w2 = w1.clone();
-    w2.position.x = 0.5;
-    g.add(w1, w2);
-    // rayons : trois croix par roue, sinon la roue se lit comme un anneau
-    for (const wx of [-0.5, 0.5]) {
+    // Les roues sont des GROUPES nommés : la jante et ses rayons tournent
+    // ensemble quand le vélo roule. Avant, les rayons étaient posés à côté de
+    // la jante et une rotation n'aurait fait tourner qu'un anneau vide.
+    const makeWheel = (wx, name) => {
+      const w = new THREE.Group();
+      w.name = name;
+      w.add(new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.055, 10, 26), tyre));
       for (const rot of [0, Math.PI / 3, (2 * Math.PI) / 3]) {
-        const sp = box(0.62, 0.028, 0.028, chrome, wx, 0.32, 0);
+        const sp = box(0.62, 0.028, 0.028, chrome, 0, 0, 0);
         sp.rotation.z = rot;
-        g.add(sp);
+        w.add(sp);
       }
-    }
+      w.position.set(wx, 0.32, 0);
+      g.add(w);
+    };
+    makeWheel(-0.5, "wheelL");
+    makeWheel(0.5, "wheelR");
     // cadre : deux tubes qui se croisent, rouge saturé, lisible en plan large
     const top = box(0.78, 0.075, 0.075, red, 0.02, 0.72, 0);
     top.rotation.z = 0.05;
@@ -897,6 +1072,20 @@ function makeProp(emoji, pal) {
     const crank = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 8, 18), chrome);
     crank.position.set(-0.02, 0.36, 0);
     g.add(crank);
+  } else if (e.includes("⛔")) {
+    // Barrière de rue : deux poteaux et une barre rayée rouge et blanc. La
+    // barre porte un nom (« bar ») : le geste « barriere » la lève et la baisse.
+    const red = MAT(0xd63a32);
+    const white = MAT(0xf2f2f2);
+    g.add(box(0.16, 1.15, 0.16, MAT(0x8a8a92), -0.95, 0.58, 0));
+    g.add(box(0.16, 1.15, 0.16, MAT(0x8a8a92), 0.95, 0.58, 0));
+    const bar = new THREE.Group();
+    bar.name = "bar";
+    for (let i = 0; i < 6; i++) {
+      bar.add(box(0.33, 0.16, 0.12, i % 2 ? white : red, -0.95 + i * 0.33, 0, 0));
+    }
+    bar.position.set(0, 0.95, 0);
+    g.add(bar);
   } else if (e.includes("🚪")) {
     g.add(box(1.6, 2.6, 0.18, wood, 0, 1.3, 0));
     g.add(box(1.72, 2.72, 0.1, MAT(0x2a2130), 0, 1.32, -0.12));
@@ -3044,6 +3233,42 @@ function buildWorkshop(pal) {
   const l = new THREE.PointLight(0xffe9c0, 74, 20, 2);
   l.position.set(-0.2, 6.2, 1.0);
   g.add(l);
+
+  // ---- atelier lisible près du héros : établi bas avec étau, deux outils au
+  // mur. L'établi du fond (z = -2,6) se perdait en plan moyen : on voyait une
+  // salle avec des tables, pas un atelier de réparation.
+  const bench = new THREE.Group();
+  bench.name = "etabli";
+  bench.add(box(3.0, 0.18, 1.1, MAT(0x9a6a3a), 0, 1.02, 0));
+  bench.add(box(0.2, 1.0, 0.9, MAT(0x6b4526), -1.2, 0.52, 0));
+  bench.add(box(0.2, 1.0, 0.9, MAT(0x6b4526), 1.2, 0.52, 0));
+  // étau : mâchoire grise sur la table, lisible comme un étau
+  bench.add(box(0.5, 0.28, 0.34, MAT(0x3c4250), 1.0, 1.26, 0));
+  bench.add(box(0.2, 0.1, 0.36, MAT(0xc9ced6), 1.0, 1.44, 0));
+  bench.add(box(0.1, 0.34, 0.1, MAT(0x8a8a92), 1.0, 1.0, 0.24));
+  // deux outils suspendus : marteau à gauche, clé à droite
+  bench.add(box(0.1, 0.7, 0.1, MAT(0x8a5a34), -0.7, 2.3, -0.5));
+  bench.add(box(0.36, 0.2, 0.14, MAT(0x3c4250), -0.7, 2.68, -0.5));
+  bench.add(box(0.09, 0.62, 0.09, MAT(0xc9ced6), 0.2, 2.26, -0.5));
+  bench.add(box(0.28, 0.14, 0.1, MAT(0xc9ced6), 0.2, 2.58, -0.5));
+  bench.position.set(1.4, 0, -1.4);
+  g.add(bench);
+
+  // ---- rideau de fer : grille à lames horizontales, sur le côté pour ne pas
+  // masquer le héros. Le groupe porte un nom (« rideau ») : le rendu la lève
+  // quand le texte dit « rideau de fer ». Fermée, elle descend jusqu'au sol.
+  const shutter = new THREE.Group();
+  shutter.name = "rideau";
+  for (let i = 0; i < 9; i++) {
+    shutter.add(box(3.0, 0.22, 0.1, MAT(0x9aa0aa), 0, 0.16 + i * 0.34, 0));
+  }
+  for (const sx of [-1.5, 1.5]) shutter.add(box(0.12, 3.1, 0.14, MAT(0x7c828c), sx, 1.55, 0));
+  shutter.add(box(3.3, 0.18, 0.18, MAT(0x6b7078), 0, 0.04, 0));
+  shutter.position.set(-3.2, 0, -0.4);
+  shutter.userData.closed = 0;
+  g.add(shutter);
+  // linteau : la grille remonte dans cette poutre
+  g.add(box(3.5, 0.3, 0.3, MAT(0x7c828c), -3.2, 3.3, -0.4));
   return g;
 }
 
@@ -4124,6 +4349,22 @@ export function createStage3D(W, H, style, video, timeline) {
       const cap = lerp(1.12, 0.8, dark);
       if (renderer.toneMappingExposure < 1.12) renderer.toneMappingExposure = 1.12;
       renderer.toneMappingExposure = Math.min(renderer.toneMappingExposure, cap);
+      // Les LAMPES du décor s'éteignent en partie : c'est elles qui gardaient
+      // la pièce claire à deux heures du matin. On garde un dixième de leur
+      // intensité, pour qu'une seule source chaude éclaire encore la scène.
+      const setG = sets.get(currentSet);
+      if (setG) {
+        if (!setG.userData.lampBase) {
+          const list = [];
+          setG.traverse((o) => {
+            if (o.isPointLight) list.push({ l: o, base: o.intensity });
+          });
+          setG.userData.lampBase = list;
+        }
+        for (const it of setG.userData.lampBase) {
+          it.l.intensity = it.base * lerp(1, 0.1, dark);
+        }
+      }
     }
   }
   // première lumière : plein jour saturé
@@ -4558,6 +4799,8 @@ export function createStage3D(W, H, style, video, timeline) {
   // personnage : l'enfant se tient debout derrière le guidon, une main sur le
   // vélo, ce qui se lit comme « l'enfant et son vélo ».
   let finalKid = null;
+  // Où roule l'enfant à la chute : le vélo se pose SOUS elle, pas à côté.
+  const kidRide = { on: false, x: 0, z: 0, dir: 1 };
   function kidFor() {
     if (finalKid) return finalKid;
     finalKid = makeCharacter(pal, seedBase + 19, {
@@ -4600,7 +4843,7 @@ export function createStage3D(W, H, style, video, timeline) {
   // une expression régulière sur des émojis compare des demi-octets UTF-16 et
   // acceptait n'importe quel émoji, d'où un cube gris pour l'imprimante ou
   // l'hôpital, qui n'ont pas de modèle.
-  const PROP_SET = new Set(["🚲", "🚪", "🗝", "🔑", "🪑", "🛋", "🏠", "🏚", "🪞", "🪟", "🕯", "🔦", "🌙", "🚦", "📕", "✏", "📮", "🪧", "📷", "✉", "📱", "🎒", "💰", "🎁", "💻", "⚽", "🔪", "🍾", "☂", "🧦", "🪁", "🖍", "🏷", "🎩", "🧳", "🧾", "🖨", "🥄", "🏥", "🥾", "🧹", "🍲", "💡", "🎟", "🥽", "🖼", "📜", "🔧", "🥖", "👟", "🔥"]);
+  const PROP_SET = new Set(["🚲", "⛔", "🚪", "🗝", "🔑", "🪑", "🛋", "🏠", "🏚", "🪞", "🪟", "🕯", "🔦", "🌙", "🚦", "📕", "✏", "📮", "🪧", "📷", "✉", "📱", "🎒", "💰", "🎁", "💻", "⚽", "🔪", "🍾", "☂", "🧦", "🪁", "🖍", "🏷", "🎩", "🧳", "🧾", "🖨", "🥄", "🏥", "🥾", "🧹", "🍲", "💡", "🎟", "🥽", "🖼", "📜", "🔧", "🥖", "👟", "🔥"]);
   const hasPropModel = (emoji) => [...String(emoji || "").replace(/\uFE0F/g, "")].some((c) => PROP_SET.has(c));
   function setProp(emoji, visible, count = 1) {
     if (currentProp) {
@@ -5028,6 +5271,22 @@ export function createStage3D(W, H, style, video, timeline) {
     // l'image ne montrait plus ce que la scène racontait.
     const setId = api.forceSet || sceneSets[idx] || sceneSet(cur, video, idx);
     applySet(setId);
+    // ---- rideau de fer : la grille du décor d'atelier descend quand le texte
+    // parle d'une porte fermée, puis se lève. Le groupe est nommé « rideau ».
+    {
+      const setG = sets.get(setId);
+      const shutter = setG && setG.getObjectByName ? setG.getObjectByName("rideau") : null;
+      if (shutter) {
+        const txt = String(cur?.narration || "").toLowerCase();
+        const wantsDown = /rideau|grille/.test(txt) && /baiss|ferm|clos/.test(txt);
+        // fermée au début du plan, levée à mi-plan : on voit le geste, pas
+        // seulement une grille immobile
+        // planLocal n'existe pas encore ici : on compte depuis le début de la scène.
+        const sinceStart = Math.max(0, t - (cur?.start || 0));
+        const liftK = wantsDown ? clamp((sinceStart - 0.5) / 1.4) : 1;
+        shutter.position.y = (1 - liftK) * 3.0;
+      }
+    }
     // Chaque décor est construit autour de l'origine : le héros reste au
     // centre. Le cadrage suit le VRAI type du décor : une pièce fermée se filme
     // de l'intérieur (caméra à 2,85 m). Avant, le lieu était forcé à « street »
@@ -5082,7 +5341,11 @@ export function createStage3D(W, H, style, video, timeline) {
     // Toute scène doit bouger. Sans verbe dans le texte, une rotation d'actions
     // prend le relais, et « reach » est plafonné au quart des scènes.
     const FALLBACK_ACTS = ["walk", "carry", "point", "look", "walk", "jump", "run", "dance"];
-    let act = endZone || api.poster ? "" : sceneAction(cur);
+    // Le plan peut déclarer le geste de la scène : ce verbe passe avant la
+    // lecture du texte. « action: reparer » doit se voir même si la phrase
+    // n'écrit pas le mot « répare ».
+    const declaredAct = endZone || api.poster ? "" : String(cur?.action || "").toLowerCase().trim();
+    let act = endZone || api.poster ? "" : declaredAct || sceneAction(cur);
     if (!act && !endZone && !api.poster) {
       // Sans verbe reconnu, les NOMS de la phrase donnent le geste : un objet
       // nommé se tend, un personnage nommé se montre, un lieu se traverse.
@@ -5336,6 +5599,13 @@ export function createStage3D(W, H, style, video, timeline) {
         : act === "run" ? 1.7
         : act === "walk" ? 1.3
         : act === "jump" ? 1.35
+        // gestes sur place : réparer, frapper, poser, donner, appeler…
+        // Le personnage avance peu, sinon il sortait du cadre pendant l'action.
+        : act === "rouler" ? 1.45
+        : act === "pousser" ? 0.95
+        : act === "reparer" || act === "frapper" || act === "poser" || act === "regarder"
+          || act === "parler" || act === "appeler" || act === "donner"
+          || act === "montrer" || act === "barriere" || act === "emmener" ? 0.32
         : 1;
     const heroX = endZone ? 0.1 : lerp(x0, x0 + (x1 - x0) * actMove, smooth);
     const heroZ = endZone ? 0.05 : lerp(z0, z1, smooth);
@@ -5362,7 +5632,7 @@ export function createStage3D(W, H, style, video, timeline) {
     // Pendant une action qui déplace le héros, la caméra le suit aussi en plan
     // moyen : il traverse l'image au lieu de poser devant l'objectif. Le cadre
     // reste trois-quarts (caméra décalée de 1,7 unité).
-    const movingAct = act === "run" || act === "walk" || act === "jump" || act === "carry" || act === "throw" || act === "dance";
+    const movingAct = act === "run" || act === "walk" || act === "jump" || act === "carry" || act === "throw" || act === "dance" || act === "pousser" || act === "rouler" || act === "marcher" || act === "emmener";
     if (movingAct && planShotCur.kind === "medium" && !api.override) {
       camPos.set(heroWX + 1.7 * dir, 2.15, heroWZ + 8.4);
       target.set(heroWX - 0.2 * dir, 1.72, heroWZ - 0.1);
@@ -5538,6 +5808,11 @@ export function createStage3D(W, H, style, video, timeline) {
           mood: "neutral",
           still: false,
         });
+        // Le revenant joue le MÊME geste que le héros : les deux se penchent
+        // sur le vélo, ou tendent une main. Sans cela il restait planté à
+        // côté de l'action, comme une statue.
+        // « rouler » est réservé au cavalier : lui reste debout et regarde.
+        if (act) applyAction(g, act === "rouler" ? "regarder" : act, t + 0.5, pq);
       } else if (ghost) {
         ghost.root.visible = false;
       }
@@ -5554,10 +5829,20 @@ export function createStage3D(W, H, style, video, timeline) {
     if (endZone && finVelo) {
       const kid = kidFor();
       kid.root.visible = true;
-      const kx = heroX - 1.45 * dir;
-      const kz = heroZ + 0.2;
+      // La chute : Lila MONTE sur le vélo et roule quelques mètres dans le
+      // cadre. Avant, l'enfant était debout à côté et la phrase « Lila roule
+      // sur le vélo rouge » n'avait pas d'image.
+      // L'avance suit la durée du dernier plan : elle traverse l'image.
+      const roll = clamp(planLocal / Math.max(0.8, plans.dur)) * 1.7;
+      const kx = heroX - 1.5 * dir + roll * dir;
+      const kz = heroZ + 0.15;
+      kidRide.on = true;
+      kidRide.x = kx;
+      kidRide.z = kz;
+      kidRide.dir = dir;
       kid.root.position.set(kx + place.x, 0, kz + place.z);
-      kid.root.rotation.y = Math.atan2(heroX + place.x - (kx + place.x), heroZ + place.z - (kz + place.z));
+      // elle regarde devant elle, dans le sens de la course
+      kid.root.rotation.y = dir > 0 ? -Math.PI / 2 : Math.PI / 2;
       poseCharacter(kid, {
         t: t + 0.4,
         walk: 0,
@@ -5570,6 +5855,8 @@ export function createStage3D(W, H, style, video, timeline) {
         mood: "happy",
         still: false,
       });
+      // la pose du cavalier : assise sur la selle, jambes sur les pédales
+      applyAction(kid, "rouler", t, pq);
     } else if (finalKid) {
       finalKid.root.visible = false;
     }
@@ -5716,9 +6003,16 @@ export function createStage3D(W, H, style, video, timeline) {
       /\bvelo|bicyclette/.test(
         `${cur?.narration || ""} ${cur?.text || ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       );
-    const namedPropNow = endZone ? "" : bikeCue ? "🚲" : sceneProp(cur) || (keyPropEmoji && Math.abs(idx) % 2 === 0 ? keyPropEmoji : "");
+    // Une barrière demandée par le geste passe avant un objet de décor : la
+    // scène « le gardien lève la barrière » doit montrer une vraie barrière.
+    const barrierCue = act === "barriere";
+    const namedPropNow = endZone ? "" : bikeCue ? "🚲" : barrierCue ? "⛔" : sceneProp(cur) || (keyPropEmoji && Math.abs(idx) % 2 === 0 ? keyPropEmoji : "");
     const propEmoji = namedPropNow || (!endZone && cur?.emoji ? objectForSet(setId) : "");
     const isBike = propEmoji.includes("🚲");
+    const isBarrier = propEmoji.includes("⛔");
+    // Le geste décide de la place du vélo : poussé devant, ou sous le cavalier.
+    const bikePush = isBike && act === "pousser";
+    const bikeRide = isBike && act === "rouler";
     // Un objet tenu dans la main se pose à hauteur de main, près du héros ; un
     // objet encombrant (valise, maison) reste au sol, à côté de lui.
     const HAND_PROP = /[🗝🔑✏🖍🏷🧦📱☂]/;
@@ -5746,31 +6040,61 @@ export function createStage3D(W, H, style, video, timeline) {
       // se posent au sol : posés en l'air, ils avaient l'air de flotter.
       // La base de l'objet touche le sol, ou la main quand il est tenu.
       if (currentProp) currentProp.position.y = currentProp.userData.baseFix || 0;
-      propHolder.position.set(
-        // Un vélo se pose plus loin sur le côté : à 0,95 il passait derrière la
-        // jambe du héros et on ne voyait qu'une roue. Les autres objets restent
-        // à 0,95, et un objet haut se décale davantage pour ne rien masquer.
-        heroX + (isBike ? 1.55 : tightFrame ? 0.95 : tallProp ? 1.9 : 0.95) * dir + place.x,
-        hand ? (tightFrame ? 1.0 : 0.66) : 0,
-        // derrière l'épaule, jamais devant : un objet posé à z +0,3 passait
-        // entre la caméra et le héros et le masquait (plan à 26 s). Le vélo
-        // fait exception : il reste dans le plan, à côté, un peu en avant.
-        heroZ + (isBike ? 0.15 : tallProp ? -0.8 : -0.8) + place.z
-      );
-      propHolder.scale.setScalar(
-        // Un vélo se montre à sa taille : à 0,75 il se lisait comme un jouet.
-        (isBike ? 1.35 : tightFrame ? 0.8 : tallProp ? 0.8 : tiny ? 0.66 : hand ? 1.02 : 0.75) + Math.sin(t * 1.7) * 0.02
-      );
+      // La place de l'objet suit le GESTE : un vélo poussé est devant les
+      // mains, un vélo monté passe sous le cavalier. Sinon l'objet restait à
+      // côté et le personnage semblait le regarder sans le toucher.
+      if (bikeRide) {
+        propHolder.position.set(heroX + place.x, 0, heroZ + 0.34 + place.z);
+        propHolder.scale.setScalar(1.35);
+        propHolder.rotation.y = Math.PI / 2;
+      } else if (bikePush) {
+        propHolder.position.set(heroX + 1.3 * dir + place.x, 0, heroZ - 0.12 + place.z);
+        propHolder.scale.setScalar(1.35);
+        propHolder.rotation.y = dir > 0 ? 0 : Math.PI;
+      } else if (isBarrier) {
+        propHolder.position.set(heroX + 1.95 * dir + place.x, 0, heroZ - 0.2 + place.z);
+        propHolder.scale.setScalar(1.25);
+        propHolder.rotation.y = 0;
+      } else {
+        propHolder.position.set(
+          // Un vélo se pose plus loin sur le côté : à 0,95 il passait derrière
+          // la jambe du héros et on ne voyait qu'une roue. Les autres objets
+          // restent à 0,95, un objet haut se décale pour ne rien masquer.
+          heroX + (isBike ? 1.45 : tightFrame ? 0.95 : tallProp ? 1.9 : 0.95) * dir + place.x,
+          hand ? (tightFrame ? 1.0 : 0.66) : 0,
+          // derrière l'épaule, jamais devant : un objet posé à z +0,3 passait
+          // entre la caméra et le héros et le masquait (plan à 26 s). Le vélo
+          // fait exception : il reste dans le plan, à côté.
+          heroZ + (isBike ? -0.15 : tallProp ? -0.8 : -0.8) + place.z
+        );
+        propHolder.scale.setScalar(
+          // Un vélo se montre à sa taille : à 0,75 il se lisait comme un jouet.
+          (isBike ? 1.35 : tightFrame ? 0.8 : tallProp ? 0.8 : tiny ? 0.66 : hand ? 1.02 : 0.75) + Math.sin(t * 1.7) * 0.02
+        );
+        propHolder.rotation.y = 0;
+      }
     } else if (endZone && (lastScene?.objet === "velo" || bikeCue || lastScene?.fin === true)) {
       // Dernière image : le vélo de l'histoire reste dans le cadre, posé au
       // sol, à côté du héros. La chute disait « Lila roule sur le vélo rouge »
       // et l'image montrait deux personnages debout, sans vélo.
       setProp("🚲", true, 1);
       if (currentProp) currentProp.position.y = currentProp.userData.baseFix || 0;
-      propHolder.position.set(heroX - 0.75 + place.x, 0, heroZ + 0.05 + place.z);
-      propHolder.scale.setScalar(1.0);
+      // Le vélo passe sous Lila quand elle roule : il avance avec elle.
+      if (kidRide.on) {
+        propHolder.position.set(kidRide.x + 0.3 * kidRide.dir + place.x, 0, kidRide.z + place.z);
+        propHolder.rotation.y = kidRide.dir > 0 ? 0 : Math.PI;
+        for (const wn of ["wheelL", "wheelR"]) {
+          const w = currentProp && currentProp.getObjectByName(wn);
+          if (w) w.rotation.z = -t * 7 * kidRide.dir;
+        }
+      } else {
+        propHolder.position.set(heroX - 0.75 + place.x, 0, heroZ + 0.05 + place.z);
+        propHolder.rotation.y = 0;
+      }
+      propHolder.scale.setScalar(1.35);
     } else {
       setProp(null, false);
+      propHolder.rotation.y = 0;
     }
     // la lumière dorée suit l'objet visible ; sans objet elle s'éteint sans
     // quitter la scène (voir propGlow)
@@ -5784,7 +6108,27 @@ export function createStage3D(W, H, style, video, timeline) {
       // un objet seul pivote doucement ; un groupe de copies reste posé.
       // La hauteur n'est plus écrasée ici : un objet tenu suit la main, un
       // objet posé reste au sol (l'anneau doré ne flotte plus).
-      if (copies === 1) currentProp.rotation.y = Math.sin(t * 0.8) * 0.18;
+      // Un vélo ou une barrière ne pivotent pas : ils changent de place et de
+      // sens avec le geste. Une rotation lente les faisait tourner sur eux-mêmes.
+      if (copies === 1 && !isBike && !isBarrier) currentProp.rotation.y = Math.sin(t * 0.8) * 0.18;
+      else if (isBike || isBarrier) currentProp.rotation.y = 0;
+
+      // roues qui tournent : un vélo qui avance sans roue qui tourne glisse
+      if (isBike && (bikePush || bikeRide)) {
+        for (const wn of ["wheelL", "wheelR"]) {
+          const w = currentProp.getObjectByName(wn);
+          if (w) w.rotation.z = -t * 7.5 * (dir > 0 ? 1 : -1);
+        }
+      }
+      // barre de la barrière : elle suit le bras du gardien
+      if (isBarrier) {
+        const bar = currentProp.getObjectByName("bar");
+        if (bar) {
+          const bk = (t % 2.4) / 2.4;
+          const up = bk < 0.5 ? 1 - bk / 0.5 : (bk - 0.5) / 0.5;
+          bar.rotation.z = lerp(0, 1.45, up);
+        }
+      }
     }
 
     // ---- éléments à l'écran, déclenchés par ce que raconte la scène :

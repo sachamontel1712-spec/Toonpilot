@@ -23,6 +23,8 @@ export type SceneLike = {
   objet?: string;
   /** Qui agit : revenant, heros ou tous. */
   qui?: string;
+  /** Le geste visible de la scène : reparer, pousser, frapper, rouler… */
+  action?: string;
   /** Dernière scène : image de fin. */
   fin?: boolean;
 };
@@ -40,6 +42,7 @@ export type SceneForVideo = {
   heure?: string;
   objet?: string;
   qui?: string;
+  action?: string;
   fin?: boolean;
 };
 
@@ -61,6 +64,8 @@ export function sceneForVideo(s: SceneLike | null | undefined, style: { emoji?: 
     heure: short(s?.heure),
     objet: short(s?.objet),
     qui: short(s?.qui),
+    // Le geste part au rendu : c'est lui qui fait bouger les personnages.
+    action: short(s?.action),
     fin: s?.fin === true ? true : undefined,
   };
 }

@@ -69,6 +69,11 @@ export type StoryPlan = {
     objet?: string;
     /** Qui agit : revenant, heros ou tous. */
     qui?: string;
+    /**
+     * Le geste visible de la scène (reparer, pousser, frapper, rouler…).
+     * Le moteur 3D le joue : sans lui, les personnages restent debout.
+     */
+    action?: string;
     /** La dernière scène porte ce drapeau : c'est l'image de fin. */
     fin?: boolean;
   }[];
@@ -85,6 +90,8 @@ type Scene = {
   fait?: string;
   /** Ce qui, dans la scène précédente, amène ce fait. */
   cause?: string;
+  /** Le verbe visible de la scène (voir ACTION_IDS dans llm.ts). */
+  action?: string;
 };
 
 export type StoryCheck = {

@@ -1,0 +1,105 @@
+[AGENT: HISTOIRES] RENDU MARCEL — TROISIÈME PASSE (ACTIONS)
+Date : 13 décembre 2026
+Vidéo : v_mxl7b44rz4m7 — même script, même voix, aucun appel au modèle texte
+Fichier : data/media/v_mxl7b44rz4m7.mp4 — 89 983 633 o
+Durée : 88,87 s (pipeline) / 89,14 s (fichier relu) — fourchette 86-94 s OK
+Images : livrables/marcel_v6/ — 90 images numérotées, 1 par seconde
+
+CE QUI A CHANGÉ
+===============
+- Le plan déclare maintenant un VERBE VISIBLE par scène (`action`, 14 verbes).
+- Le moteur a 14 poses nouvelles (reparer, pousser, frapper, rouler, barriere,
+  poser, donner, appeler, parler, montrer, emmener, regarder, marcher,
+  courir), et la pose est choisie d'abord par le verbe déclaré.
+- Atelier : établi avec étau, deux outils au mur, grille de rideau de fer.
+- Barrière : poteau + barre rayée rouge et blanc, qui suit le geste.
+- Nuit intérieure : les lampes du décor baissent, l'ambiance passe en rouge
+  chaud (n27-n30).
+- Vélo : le personnage peut s'asseoir dessus ; roues qui tournent.
+
+ACTION VISIBLE SCÈNE PAR SCÈNE (vu sur les 90 images)
+=====================================================
+S1  marcher   n1-n5    OUI. Les personnages marchent, jambes écartées, foule
+                        qui avance (n1, n3).
+S2  frapper   n6-n11   NON. Les deux personnages sont debout côte à côte dans
+                        l'atelier, aucun poing levé. Le rideau de fer est bien
+                        là (n8, n9, n11), mais rien ne bouge.
+S3  regarder  n12-n15  OUI. Le héros est penché sur l'établi, tête baissée,
+                        dos courbé (n14, n15).
+S4  montrer   n16-n21  PARTIEL. Bras le long du corps, pas de bras tendu vers
+                        la vitrine (n17, n18). Le vélo est derrière lui.
+S5  frapper   n22-n26  NON. Deux personnages face à face, immobiles (n23-n25).
+                        On ne voit pas le coup frappé à la porte.
+S6  reparer   n27-n30  OUI. Scène de nuit : la pièce passe en rouge, deux
+                        personnages penchés vers l'établi (n27, n28, n29).
+S7  parler    n31-n35  PARTIEL. Les personnages sont face à face, on devine un
+                        geste de main, mais rien de net (n33, n34).
+S8  appeler   n36-n40  NON. Personnages debout, aucun téléphone à l'oreille
+                        (n37, n38, n39).
+S9  barriere  n41-n44  NON. Rue avec la foule qui marche ; aucune barrière
+                        visible dans la scène (n41-n44).
+S10 emmener   n45-n49  PARTIEL. Un enfant rose est à côté du héros, mais on ne
+                        voit pas de main tenue ni de traction (n46-n48).
+S11 montrer   n50-n54  PARTIEL. Le héros est près du vélo, bras vers le bas
+                        (n51, n53).
+S12 reparer   n55-n59  OUI. Personnages penchés sur l'établi, nettement
+                        courbés (n55, n56, n57).
+S13 parler    n60-n65  PARTIEL. Personnages debout face à face, gestes faibles
+                        (n61, n62).
+S14 pousser   n66-n68  NON. Le vélo est à côté du héros, immobile ; personne
+                        ne le pousse, les roues ne tournent pas.
+S15 barriere  n69-n73  OUI, à moitié. Une barre rayée rouge et blanc entre dans
+                        le cadre (n67, n68, n72, n73), mais elle ne monte pas
+                        clairement entre deux images.
+S16 poser     n74-n77  OUI. Le héros est penché sur le vélo dans la rue de
+                        nuit (n76), comme s'il le posait.
+S17 donner    n78-n82  PARTIEL. Les deux personnages sont proches, le revenant
+                        bleu tient un objet bleu (n79), mais le bras tendu ne
+                        se lit pas nettement.
+S18 rouler    n83-n90  OUI, mais pas par l'enfant. Aux n86, n87, n88, le
+                        personnage orange est ASSIS sur le vélo, jambes de part
+                        et d'autre, et il avance. L'enfant jaune apparaît à
+                        n89-n90, debout à côté du vélo, sans rouler.
+
+BILAN
+=====
+- Actions nettes : 6 scènes sur 18 (S1, S3, S6, S12, S16, S18).
+- Actions partielles : 6 scènes (S4, S7, S10, S11, S13, S17, S15).
+- Scènes encore statiques : 5 scènes (S2, S5, S8, S9, S14).
+- La pose assise fonctionne : elle est visible et le vélo avance (n86-n88).
+  C'est le héros qui est dessus, pas l'enfant : la fin ne montre pas encore
+  Lila qui roule.
+- Objet clé entièrement dans le cadre : oui à n68, n76, n86 (vélo entier).
+  Encore coupé à n14 et n20 (une roue au bord).
+
+CE QUE J'AI CHANGÉ DANS LE CODE
+===============================
+- web/js/sets.js : ACTIONS_PLAN (14 verbes), sceneAction obéit à scene.action,
+  resolveAction, mots-clés d'action.
+- web/js/scene3d.js : 14 poses, vélo qui suit pousser/rouler, barrière rayée,
+  établi + outils + rideau dans l'atelier, lampes baissées la nuit, cadrage
+  du vélo.
+- server/llm.ts, storycheck.ts, scenePayload.ts : champ `action` dans le plan,
+  dans le prompt, dans la recopie des scènes et dans la vidéo ; déduction de
+  secours `actionFromText`.
+- server/__tests__ : 36 tests passent (0 échec), dont actions.test.ts.
+- Build : server/index.ts code 0, web/js/render.js code 0.
+
+CE QUE JE N'AI PAS VÉRIFIÉ
+==========================
+- Le son (pas d'écoute possible ici).
+- Le mouvement entre deux images : je regarde 1 image par seconde, donc un
+  geste rapide peut m'échapper. Une scène notée « NON » est immobile sur les
+  images regardées, elle ne l'est peut-être pas sur toutes les images du film.
+- Le générateur réel : aucun appel au modèle, quota toujours muet.
+
+RIEN N'A ÉTÉ PUBLIÉ. Autopilote désactivé.
+
+PLANCHES
+========
+livrables/marcel_v6/planche_num_01_n1-20.jpg
+livrables/marcel_v6/planche_num_02_n21-40.jpg
+livrables/marcel_v6/planche_num_03_n41-60.jpg
+livrables/marcel_v6/planche_num_04_n61-80.jpg
+livrables/marcel_v6/planche_num_05_n81-90.jpg
+Images pleine taille : n001, n014, n028, n046, n072, n086.

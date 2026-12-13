@@ -567,6 +567,63 @@ function pickSet(scene, video, idx) {
    correspond à une pose tenue, pas à une gesticulation.
    ------------------------------------------------------------------------ */
 
+/**
+ * Les actions VISIBLES que le plan peut déclarer, une par scène.
+ *
+ * Un spectateur qui coupe le son doit voir ce que la phrase dit : réparer,
+ * pousser un vélo, frapper une porte. Sans cette liste, le plan racontait des
+ * actions et le moteur ne jouait qu'une marche ou une pose de face.
+ * La liste est la seule source : le prompt du plan, la traduction des verbes
+ * et les poses du moteur (scene3d.js) utilisent exactement ces identifiants.
+ */
+export const ACTIONS_PLAN = [
+  { id: "reparer", fr: "réparer (penché sur l'objet, outil en main)" },
+  { id: "pousser", fr: "pousser le vélo" },
+  { id: "frapper", fr: "frapper à une porte" },
+  { id: "rouler", fr: "rouler à vélo" },
+  { id: "courir", fr: "courir" },
+  { id: "barriere", fr: "lever ou baisser une barrière" },
+  { id: "poser", fr: "poser un objet au sol et reculer" },
+  { id: "donner", fr: "tendre un objet à quelqu'un" },
+  { id: "appeler", fr: "téléphone à l'oreille" },
+  { id: "parler", fr: "parler en gestes" },
+  { id: "montrer", fr: "montrer du doigt" },
+  { id: "emmener", fr: "emmener quelqu'un par la main" },
+  { id: "regarder", fr: "regarder un objet de près" },
+  { id: "marcher", fr: "marcher" },
+];
+
+const ACTIONS_PLAN_IDS = new Set(ACTIONS_PLAN.map((a) => a.id));
+
+/** Verbes français → identifiant d'action visible. "" si le mot ne dit rien. */
+export function resolveAction(mot) {
+  const t = String(mot || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  if (!t.trim()) return "";
+  // du plus précis au plus vague : « démonte la roue » est une réparation,
+  // « tiré par la main » est un déplacement à deux.
+  const TABLE = [
+    [/repar|demonte|remonte|bricole|visse|boulon|soude|pench|inspect|etau/, "reparer"],
+    [/pousse|pouss/, "pousser"],
+    [/frappe|frapp|toque|sonne/, "frapper"],
+    [/roule|pedale|enfourch/, "rouler"],
+    [/cour|cours/, "courir"],
+    [/barriere|leve|baisse|grille/, "barriere"],
+    [/pose|depose/, "poser"],
+    [/donne|tend|remet|rend/, "donner"],
+    [/appelle|telephone|sonne/, "appeler"],
+    [/parle|raconte|explique|crie/, "parler"],
+    [/montre|designe|pointe/, "montrer"],
+    [/emmene|tire|entraine/, "emmener"],
+    [/regarde|cherche|fouille|voit/, "regarder"],
+    [/marche|avance|traverse|arrive|revient/, "marcher"],
+  ];
+  for (const [re, id] of TABLE) if (re.test(t)) return id;
+  return "";
+}
+
 const ACTION_RULES = [
   {
     id: "run",
@@ -637,6 +694,81 @@ const ACTION_RULES = [
       "revient", "retourne", "sort", "entre", "approche", "s'approche", "arrête", "arrete", "traîne", "traine",
     ],
   },
+  // ---- actions visibles du plan (voir ACTIONS_PLAN) ----
+  // Elles passent devant « marcher » : « il pousse le vélo » ne doit pas
+  // devenir une promenade. Le poids 1,15 les place devant walk (0,85).
+  {
+    id: "reparer",
+    weight: 1.15,
+    words: ["répare", "repare", "réparait", "reparent", "réparer", "démonte", "demonte", "démontait", "remonte", "remontait", "bricole", "visse", "boulon", "soude", "se penche", "penché", "penche", "inspecte", "étau", "etau"],
+  },
+  {
+    id: "pousser",
+    weight: 1.15,
+    words: ["pousse", "poussait", "poussent", "pousser", "poussé", "pousse le vélo", "roule le vélo"],
+  },
+  {
+    id: "frapper",
+    weight: 1.15,
+    words: ["frappe", "frappait", "frappent", "frapper", "frappé", "toque", "toquait", "cogne", "sonne", "sonnait"],
+  },
+  {
+    id: "rouler",
+    weight: 1.2,
+    words: ["roule", "roulait", "roulent", "rouler", "pédale", "pedale", "enfourche", "enfourchait"],
+  },
+  {
+    // Même geste que l'ancien « run », mais avec l'identifiant du plan :
+    // le moteur n'a plus deux vocabulaires pour courir.
+    id: "courir",
+    weight: 1.3,
+    words: ["court", "courait", "courent", "courir", "cours", "sprint", "galope"],
+  },
+  {
+    id: "barriere",
+    weight: 1.15,
+    words: ["barrière", "barriere", "barrières", "barrieres", "lève la barre", "leve la barre", "baisse la barre", "grille", "rideau de fer"],
+  },
+  {
+    id: "poser",
+    weight: 1.15,
+    words: ["pose", "posait", "posent", "poser", "posé", "dépose", "depose", "déposait"],
+  },
+  {
+    id: "donner",
+    weight: 1.15,
+    words: ["donne", "donnait", "donnent", "donner", "tend", "tendait", "remet", "remettait", "rend", "rendait"],
+  },
+  {
+    id: "appeler",
+    weight: 1.15,
+    words: ["appelle", "appelait", "appellent", "appeler", "téléphone", "telephone", "téléphonait"],
+  },
+  {
+    id: "parler",
+    weight: 1.0,
+    words: ["parle", "parlait", "parlent", "parler", "raconte", "racontait", "explique", "expliquait", "crie", "criait"],
+  },
+  {
+    id: "montrer",
+    weight: 1.1,
+    words: ["montre", "montrait", "montrent", "montrer", "désigne", "designe", "pointe", "pointait"],
+  },
+  {
+    id: "emmener",
+    weight: 1.15,
+    words: ["emmène", "emmene", "emmenait", "emmener", "tire par la main", "tiré par la main", "entraîne", "entraine"],
+  },
+  {
+    id: "regarder",
+    weight: 0.9,
+    words: ["regarde", "regardait", "regardent", "regarder", "fouille", "fouillait", "cherche", "cherchait", "inspecte"],
+  },
+  {
+    id: "marcher",
+    weight: 0.85,
+    words: ["marche", "marchait", "marchent", "marcher", "avance", "avançait", "traverse", "arrive", "revient"],
+  },
 ];
 
 const ACTION_CACHE = new WeakMap();
@@ -644,6 +776,11 @@ const ACTION_CACHE = new WeakMap();
 /** L'action d'une scène : "run", "hide", "look"… ou "" si elle raconte juste. */
 export function sceneAction(scene) {
   if (!scene) return "";
+  // Action DÉCLARÉE par le plan : elle passe avant le cache et avant
+  // l'heuristique. C'est la seule façon d'obtenir le geste qui était écrit
+  // dans le fait de la scène (réparer, pousser, frapper…).
+  const declared = String(scene.action || "").trim().toLowerCase();
+  if (declared && ACTIONS_PLAN_IDS.has(declared)) return declared;
   const cached = ACTION_CACHE.get(scene);
   if (cached !== undefined) return cached;
   const hay = `${scene.narration || ""} ${scene.text || ""}`.toLowerCase();
@@ -659,11 +796,12 @@ export function sceneAction(scene) {
     // les actions racontées fort (courir, se cacher, sauter, pleurer, rire)
     // passent devant, la marche reste le dernier recours.
     score *=
-      rule.id === "look" ? 0.5
+      rule.weight ??
+      (rule.id === "look" ? 0.5
         : rule.id === "sit" ? 0.8
         : rule.id === "walk" ? 0.85
         : rule.id === "laugh" || rule.id === "cry" || rule.id === "run" || rule.id === "hide" || rule.id === "jump" ? 1.25
-        : 1;
+        : 1);
     if (score > bestScore) {
       bestScore = score;
       best = rule.id;

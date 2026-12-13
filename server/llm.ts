@@ -58,6 +58,8 @@ export type ScriptScene = {
   objet?: string;
   /** Qui agit dans la scène : revenant, heros ou tous. */
   qui?: string;
+  /** Le verbe visible de la scène (reparer, pousser, frapper…). */
+  action?: string;
   /** Vrai sur la dernière scène : c'est l'image de fin. */
   fin?: boolean;
 };
@@ -304,6 +306,13 @@ DÉCOR, HEURE ET OBJET — le dessin doit montrer ce que la phrase dit :
 - « heure » par scène : aube, jour, soir ou nuit, déduite de la phrase (deux heures du matin = nuit, six heures = aube, le matin = jour).
 - « qui » par scène : revenant, heros ou tous — qui agit à l'image.
 - La DERNIÈRE scène porte « fin » : true, et son fait montre ce que dit la chute (l'enfant sur le vélo, la lettre ouverte).
+
+ACTION — chaque scène montre un GESTE, pas deux personnages debout face à face :
+- « action » par scène : UN verbe pris dans cette liste, celle que le moteur sait jouer :
+  reparer (penché sur l'objet avec un outil), pousser (l'objet avance avec le personnage), frapper (poing levé devant la porte), rouler (assis sur le vélo, il avance), courir (course rapide), barriere (une barre ou une grille se lève), poser (il pose l'objet et recule d'un pas), donner (il tend l'objet de la main), appeler (téléphone à l'oreille), parler (il parle en gestes), montrer (il pointe l'objet), emmener (il tire quelqu'un par la main), regarder (il se penche pour regarder), marcher (il traverse).
+- Le verbe doit être possible à DESSINER sans le son : « frappe » se voit, « décide » ne se voit pas.
+- Jamais deux scènes de suite le même verbe : l'image doit changer.
+- La dernière scène (« fin ») a un verbe de mouvement : rouler, poser, donner.
 EXEMPLES DE SCÈNES QUI TIENNENT DEBOUT (inventés pour toi, ne les copie pas) :
 - rendre un vélo réparé à une enfant → la porte de l'atelier est fermée → le nouveau gérant le prend pour un voleur
 - rendre une lettre à sa voisine → elle a déménagé la semaine d'avant → le gardien refuse de donner l'adresse
@@ -316,7 +325,7 @@ TON : l'histoire est drôle quand c'est drôle, sérieuse quand il faut. Chaque 
 - objectif : ce que le revenant veut finir pendant ses 24 h, 10 mots maximum, choisi pour le sujet et gardé jusqu'à la chute.
 - accroche : la règle du sujet et sa conséquence, 12 mots maximum.
 - temps : les six temps, chacun avec son identifiant (a à f) et un résumé concret d'une phrase, avec le ton et le nombre de scènes prévu.
-- scenes : le découpage EXACT de ${sceneCount} scènes, dans l'ordre. Chaque scène a son temps (« temps » : a à f), son ton (« ton »), son fait neuf (« fait », 8 mots maximum), son obstacle (« obstacle », 6 mots maximum : qui ou quoi le bloque), son décor (« lieu », identifiant de la liste), son heure (« heure »), qui agit (« qui ») et sa cause (« cause », 6 mots maximum, qui reprend un objet ou un mot de la scène d'avant). AUCUNE cause vide : même la première scène après le retour a une cause (ce qui vient de se passer). C'est le plan que le scénariste suit ensuite, scène par scène.
+- scenes : le découpage EXACT de ${sceneCount} scènes, dans l'ordre. Chaque scène a son temps (« temps » : a à f), son ton (« ton »), son fait neuf (« fait », 8 mots maximum), son obstacle (« obstacle », 6 mots maximum : qui ou quoi le bloque), son décor (« lieu », identifiant de la liste), son heure (« heure »), qui agit (« qui »), son geste (« action », un verbe de la liste) et sa cause (« cause », 6 mots maximum, qui reprend un objet ou un mot de la scène d'avant). AUCUNE cause vide : même la première scène après le retour a une cause (ce qui vient de se passer). C'est le plan que le scénariste suit ensuite, scène par scène.
 - objetCle : l'objet de l'histoire, 1 mot. Il ne change pas.
 - Alterne les tons : jamais plus de deux scènes de suite au même ton. Nomme le lieu dans le fait de chaque scène, et mets « 24 h » dans au moins trois faits (b, c et e).
 - escalades : trois faits DIFFÉRENTS des 24 h, chacun plus fort, avec un verbe d'action différent (vendre, bloquer, inonder…).
@@ -324,7 +333,7 @@ TON : l'histoire est drôle quand c'est drôle, sérieuse quand il faut. Chaque 
 - chute : une ligne de 12 mots maximum qui répond à l'accroche et rappelle « chaque mois ».
 - motsCles : 3 à 5 mots du sujet qui doivent apparaître dans les scènes.
 Langue : ${langLabel(lang)}.
-Réponds UNIQUEMENT en JSON, sans markdown : {"element":"...","personnage":"...","revenant":"...","objectif":"...","objetCle":"velo","accroche":"...","temps":[{"id":"a","resume":"...","ton":"drôle","scenes":2},{"id":"b","resume":"...","ton":"drôle","scenes":4}],"scenes":[{"temps":"a","ton":"drôle","fait":"...","obstacle":"...","cause":"...","lieu":"street","heure":"nuit","qui":"revenant","objet":"velo","fin":false}],"escalades":["...","...","..."],"retournement":"...","chute":"...","motsCles":["..."]}`;
+Réponds UNIQUEMENT en JSON, sans markdown : {"element":"...","personnage":"...","revenant":"...","objectif":"...","objetCle":"velo","accroche":"...","temps":[{"id":"a","resume":"...","ton":"drôle","scenes":2},{"id":"b","resume":"...","ton":"drôle","scenes":4}],"scenes":[{"temps":"a","ton":"drôle","fait":"...","obstacle":"...","cause":"...","lieu":"street","heure":"nuit","qui":"revenant","action":"pousser","objet":"velo","fin":false}],"escalades":["...","...","..."],"retournement":"...","chute":"...","motsCles":["..."]}`;
 }
 
 export function buildOneShotPrompt(
@@ -395,7 +404,7 @@ ${
 - Objet de l'histoire (il se voit dans les scènes qui le nomment) : ${plan.objetCle || "?"}
 - Accroche : ${plan.accroche || "?"}
 ${(plan.temps || []).map((t) => `- ${t}`).join("\n")}
-${(plan.outline || []).map((s, i) => `${range ? range.from + i + 1 : i + 1}. [${s.temps} · ${s.ton}] ${s.fait}${s.obstacle ? ` (obstacle : ${s.obstacle})` : ""}${s.lieu ? ` — décor : ${s.lieu}` : ""}${s.heure ? ` · heure : ${s.heure}` : ""}${s.qui ? ` · agit : ${s.qui}` : ""}${s.objet ? ` · objet : ${s.objet}` : ""}${s.fin ? " · image de fin" : ""} (cause : ${s.cause})`).join("\n")}
+${(plan.outline || []).map((s, i) => `${range ? range.from + i + 1 : i + 1}. [${s.temps} · ${s.ton}] ${s.fait}${s.obstacle ? ` (obstacle : ${s.obstacle})` : ""}${s.lieu ? ` — décor : ${s.lieu}` : ""}${s.heure ? ` · heure : ${s.heure}` : ""}${s.qui ? ` · agit : ${s.qui}` : ""}${s.action ? ` · action : ${s.action}` : ""}${s.objet ? ` · objet : ${s.objet}` : ""}${s.fin ? " · image de fin" : ""} (cause : ${s.cause})`).join("\n")}
 ${plan.outline?.length ? "" : (plan.escalades || []).map((e, i) => `- Fait des 24 h ${i + 1} : ${e}`).join("\n")}
 - Tentative / retournement : ${plan.retournement || "?"}
 - Chute : ${plan.chute || "?"}
@@ -987,6 +996,7 @@ export function keepStructureFields<
     heure?: string;
     objet?: string;
     qui?: string;
+    action?: string;
     fin?: boolean;
   },
 >(
@@ -1000,6 +1010,7 @@ export function keepStructureFields<
     heure?: string;
     objet?: string;
     qui?: string;
+    action?: string;
     fin?: boolean;
   }[],
 ): T[] {
@@ -1014,6 +1025,9 @@ export function keepStructureFields<
     s.heure = o.heure;
     s.objet = o.objet;
     s.qui = o.qui;
+    // Sans cette ligne, une correction du garde-fou effaçait le geste : les
+    // personnages redevenaient deux blocs debout face à face.
+    s.action = o.action;
     s.fin = o.fin;
   });
   return scenes;
@@ -1108,6 +1122,66 @@ export function actKey(raw: any): string {
   const t = String(raw || "").toLowerCase().trim();
   if (t === "revenant" || t === "heros" || t === "tous") return t;
   return "";
+}
+
+/**
+ * Les verbes d'action que le moteur 3D sait jouer. Le plan en choisit un par
+ * scène : c'est lui qui remplace les personnages debout face à face par un
+ * geste ou un déplacement visible.
+ */
+export const ACTION_IDS = [
+  "reparer",
+  "pousser",
+  "frapper",
+  "rouler",
+  "courir",
+  "barriere",
+  "poser",
+  "donner",
+  "appeler",
+  "parler",
+  "montrer",
+  "emmener",
+  "regarder",
+  "marcher",
+] as const;
+
+/** Le verbe déclaré par le plan, ou "" si le modèle a répondu autre chose. */
+export function actionKey(raw: any): string {
+  const t = String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+  if (!t) return "";
+  return (ACTION_IDS as readonly string[]).includes(t) ? t : "";
+}
+
+/**
+ * Verbe de secours quand le plan n'en donne pas : on le lit dans la phrase.
+ * L'ordre compte : « démonte la roue » est une réparation, pas une promenade.
+ */
+export function actionFromText(text: any): string {
+  const hay = String(text || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  if (!hay.trim()) return "marcher";
+  const has = (re: RegExp) => re.test(hay);
+  if (has(/\b(repar|demonte|remonte|visse|serre|bricole|passe la chaine|outil)/)) return "reparer";
+  if (has(/\b(roule|pedale|enfourche|monte sur le velo)/)) return "rouler";
+  if (has(/\b(pousse|poussant|pousse le velo)/)) return "pousser";
+  if (has(/\b(frappe|frapper|toque|tambourine)/)) return "frapper";
+  if (has(/\b(court|courir|se precipite|galope)/)) return "courir";
+  if (has(/\b(barriere|grille|rideau de fer|leve la barre)/)) return "barriere";
+  if (has(/\b(pose|depose|abandonne le velo|laisse le velo)/)) return "poser";
+  if (has(/\b(tend|donne|rend la cle|remet la cle)/)) return "donner";
+  if (has(/\b(appelle|telephone|sonne a la mairie)/)) return "appeler";
+  if (has(/\b(raconte|explique|parle|discute|crie|repond)/)) return "parler";
+  if (has(/\b(montre|pointe|designe)/)) return "montrer";
+  if (has(/\b(emmene|emporte|tire par la main|entraine)/)) return "emmener";
+  if (has(/\b(regarde|cherche|fouille|observe)/)) return "regarder";
+  return "marcher";
 }
 
 /**
@@ -1207,6 +1281,9 @@ export function planFromRaw(raw: any): StoryPlan {
         heure: hourKey(s?.heure || s?.hour || ""),
         objet: wordKey(s?.objet || ""),
         qui: actKey(s?.qui || s?.acteur || ""),
+        // Le geste de la scène : sans lui, le rendu laissait les personnages
+        // debout face à face, sans rien d'identifiable à l'image.
+        action: actionKey(s?.action || s?.verbe || s?.geste || "") || actionFromText(s?.fait || s?.narration || ""),
         fin: s?.fin === true || s?.fin === "true",
       }))
       .filter((s: any) => s.fait)
@@ -2196,6 +2273,9 @@ export async function generateScript(opts: {
         heure: cell.heure,
         objet: cell.objet || plan.objetCle || "",
         qui: cell.qui,
+        // Le geste déclaré par le plan, sinon celui que la phrase raconte :
+        // chaque scène doit montrer une action, même quand le modèle l'oublie.
+        action: cell.action || actionFromText(`${s.narration || ""} ${cell.fait || ""}`),
         fin: i === nsc - 1 ? true : cell.fin,
       };
     });
