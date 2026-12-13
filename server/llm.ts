@@ -96,6 +96,8 @@ export type Script = {
   objectif?: string;
   /** Le plan complet (objectif, objet clé, découpage), quand il existe. */
   plan?: StoryPlan;
+  /** Les trois personnages fixes du film : héros, secondaire, élément central. */
+  distribution?: import("./distribution").Distribution;
 };
 
 const MOODS = ["neutral", "shock", "happy", "think", "angry", "sad"];

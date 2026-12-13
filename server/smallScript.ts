@@ -18,6 +18,18 @@ import { BudgetExceeded, type Budget } from "./budget";
 import { obstaclesPrompt, pickObstacles } from "./obstacles";
 import { validateScene } from "./sceneValidate";
 import { SET_IDS_SERVER, decorPhrase, decorsPrompt, resolveDecor } from "./decors";
+import {
+  distributionPrompt,
+  etiquetteDepuisFait,
+  groupeTropRepete,
+  lireDistribution,
+  motDuSujet,
+  nommeHeros,
+  nomsInconnus,
+  partHeros,
+  roleChange,
+  type Distribution,
+} from "./distribution";
 
 /** Heures que le moteur 3D sait éclairer. */
 const HEURES = ["aube", "jour", "soir", "nuit"];
@@ -75,7 +87,17 @@ export type SmallArgs = {
   seed?: number;
 };
 
-type PlanScene = { temps: string; lieu: string; heure: string; action: string; obstacle: string };
+type PlanScene = {
+  temps: string;
+  lieu: string;
+  heure: string;
+  action: string;
+  obstacle: string;
+  /** Le fait de la scène, écrit par le plan : il donne l'étiquette de l'écran. */
+  fait: string;
+  /** Qui agit : heros, revenant ou tous. */
+  qui: string;
+};
 
 /** Lit le premier objet JSON d'une réponse, même entourée de texte. */
 function firstJson(raw: string): any {
@@ -124,21 +146,25 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     `SUJET : ${topic}`,
     english
       ? "Answer ONLY with compact JSON: {\"objectif\":\"what the returning character must finish, 8 words max\",\"objetCle\":\"one object, one word\",\"revenant\":\"name + one visible detail\",\"heros\":\"name + one visible detail\",\"scenes\":[{\"temps\":\"a|b|c|d|e|f\",\"lieu\":\"<one id from the list>\",\"heure\":\"aube|jour|soir|nuit\",\"action\":\"<one verb from the list>\"}]}"
-      : "Réponds UNIQUEMENT par un JSON compact : {\"objectif\":\"ce que le revenant doit finir, 8 mots maximum\",\"objetCle\":\"un objet, un mot\",\"revenant\":\"prénom + un détail visible\",\"heros\":\"prénom + un détail visible\",\"scenes\":[{\"temps\":\"a|b|c|d|e|f\",\"lieu\":\"<un identifiant de la liste>\",\"heure\":\"aube|jour|soir|nuit\",\"action\":\"<un verbe de la liste>\"}]}",
+      : "Réponds UNIQUEMENT par un JSON compact : {\"objectif\":\"ce que le revenant doit finir, 8 mots maximum\",\"objetCle\":\"un objet, un mot\",\"heros\":\"prénom + un détail visible\",\"secondaire\":\"prénom + un détail visible\",\"central\":\"le revenant ou l'objet central : prénom ou nom + un détail\",\"scenes\":[{\"temps\":\"a|b|c|d|e|f\",\"lieu\":\"<un identifiant de la liste>\",\"heure\":\"aube|jour|soir|nuit\",\"action\":\"<un verbe de la liste>\",\"fait\":\"le fait de la scène, 8 mots maximum\",\"qui\":\"heros|revenant|tous\"}]}",
     english ? `DÉCORS (choisis un identifiant, rien d'autre) : ${decorsPrompt()}` : `DÉCORS (choisis un identifiant, rien d'autre) : ${decorsPrompt()}`,
     english ? `VERBES VISIBLES : ${actions.join(", ")}` : `VERBES VISIBLES : ${actions.join(", ")}`,
     english ? `OBSTACLES POSSIBLES : ${obstaclesPrompt()}` : `OBSTACLES POSSIBLES : ${obstaclesPrompt()}`,
     english
       ? "- Six beats, in order: a return, b the 24 hours, c the trouble it causes, d the attempt, e the departure, f the ending. Never two beats missing.\n- One scene per entry, exactly " + n + " entries.\n- Beat f is the last entry.\n- No illness, no disability, no absurd object."
-      : "- Six temps, dans l'ordre : a le retour, b ses 24 h, c le problème causé, d la tentative, e le départ, f la chute. Aucun temps manquant.\n- Une scène par entrée, exactement " + n + " entrées.\n- Le temps f est la dernière entrée.\n- Pas de maladie, pas de handicap, pas d'objet absurde.",
+      : "- Six temps, dans l'ordre : a le retour, b ses 24 h, c le problème causé, d la tentative, e le départ, f la chute. Aucun temps manquant.\n- Une scène par entrée, exactement " + n + " entrées.\n- Le temps f est la dernière entrée.\n- Pas de maladie, pas de handicap, pas d'objet absurde.\n- DISTRIBUTION FIXE : trois noms seulement (heros, secondaire, central), chacun avec un trait visible. Ces noms ne changent jamais, et aucun autre prénom n'apparaît dans le film.\n- Chaque entrée a un « fait » de 8 mots maximum : c'est le texte de l'écran.\n- La dernière entrée reprend un mot du sujet et retourne la règle en 12 mots maximum, sans lieu ni objet nouveau.",
   ].join("\n");
 
   const rawPlan = await ask(planPrompt, 30_000);
   const parsed = firstJson(rawPlan);
   const objectif = String(parsed?.objectif || "").replace(/\s+/g, " ").trim().slice(0, 90) || topic;
   const objetCle = norm(parsed?.objetCle || "").split(" ")[0] || "";
-  const revenant = String(parsed?.revenant || "").trim().slice(0, 60);
+  const revenant = String(parsed?.revenant || parsed?.central || "").trim().slice(0, 60);
   const heros = String(parsed?.heros || "").trim().slice(0, 60);
+  // La distribution est fixée par le plan : trois noms, trois rôles.
+  const distribution =
+    lireDistribution({ heros: parsed?.heros, secondaire: parsed?.secondaire, central: parsed?.central ?? parsed?.revenant }) ||
+    lireDistribution({ heros: heros || "Le héros", secondaire: parsed?.secondaire || "l'ami", central: revenant || objetCle || "l'objet" });
 
   // ---- 2. Les obstacles viennent de la banque, pas du modèle : une formulation
   // concrète et jouable à l'image, sans risque d'objet absurde.
@@ -152,7 +178,15 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     const lieu = resolveDecor(cell?.lieu);
     const heure = HEURES.includes(norm(cell?.heure)) ? norm(cell?.heure) : i < n * 0.6 ? "jour" : "nuit";
     const action = actions.includes(norm(cell?.action)) ? norm(cell?.action) : "marcher";
-    planScene.push({ temps, lieu, heure, action, obstacle: picked[i]?.formulation || "" });
+    planScene.push({
+      temps,
+      lieu,
+      heure,
+      action,
+      obstacle: picked[i]?.formulation || "",
+      fait: String(cell?.fait || "").replace(/\s+/g, " ").trim().slice(0, 90),
+      qui: ["heros", "revenant", "tous"].includes(norm(cell?.qui)) ? norm(cell?.qui) : "heros",
+    });
   }
   // Le temps f est toujours la dernière entrée, et a toujours son obstacle.
   planScene[n - 1].temps = "f";
@@ -160,6 +194,8 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   // ---- 3. Une scène par appel, contrôlée en code, réécrite seule si elle faut.
   const vocabulaire = [...new Set([...words(topic), ...words(objectif), ...words(revenant), ...words(heros), ...words(objetCle)])];
   const scenes: ScriptScene[] = [];
+  // Tout le texte déjà écrit : sert à refuser un groupe de mots répété.
+  let texteAvant = "";
   let calls = 1;
   let regenerated = 0;
   const MOODS: Record<string, string> = { a: "neutral", b: "neutral", c: "shock", d: "happy", e: "sad", f: "happy" };
@@ -173,11 +209,18 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       english ? `GOAL OF THE RETURNING CHARACTER : ${objectif}` : `OBJECTIF DU REVENANT : ${objectif}`,
       `SCÈNE : ${i + 1} sur ${n}`,
       `TEMPS : ${cell.temps} (${cell.obstacle})`,
-      `DÉCOR : ${cell.lieu} | HEURE : ${cell.heure} | GESTE : ${cell.action}`,
+      `DÉCOR : ${cell.lieu} | HEURE : ${cell.heure} | GESTE : ${cell.action} | QUI AGIT : ${cell.qui}`,
+      cell.fait ? `LIGNE DU PLAN POUR CETTE SCÈNE : ${cell.fait}` : "",
+      distribution ? `DISTRIBUTION FIXE (aucun autre prénom n'entre dans le film) :\n${distributionPrompt(distribution)}` : "",
       prev ? `SCÈNE D'AVANT : ${prev.narration}` : "SCÈNE D'AVANT : aucune, c'est la première.",
+      i > 0 ? "« Dans cette ville » ne s'écrit qu'à la scène 1." : "",
+      i === n - 1
+        ? "DERNIÈRE SCÈNE : reprends un mot du sujet, retourne la règle de l'accroche, 12 mots maximum. Aucun lieu ni objet absent du plan."
+        : "",
       english
-        ? `Answer ONLY with JSON: {"narration":"one sentence, 8 to 25 words, concrete, showing the gesture","text":"1 to 3 words for the screen"}`
-        : `Réponds UNIQUEMENT par un JSON : {"narration":"une phrase, 8 à 25 mots, concrète, qui montre le geste","text":"1 à 3 mots pour l'écran"}`,
+        ? `Answer ONLY with JSON: {"narration":"one sentence, 22 to 26 words, concrete, showing the gesture","text":"1 to 3 words for the screen"}`
+        : `Réponds UNIQUEMENT par un JSON : {"narration":"une phrase, 22 à 26 mots, concrète, qui montre le geste","text":"1 à 4 mots pour l'écran"}`,
+      `ÉTIQUETTE IMPOSÉE : l'écran affiche le fait du plan, pas une invention.`,
       `Mots déjà connus (n'en invente aucun) : ${vocabulaire.slice(0, 40).join(", ")}`,
     ].join("\n");
 
@@ -208,7 +251,6 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
         continue;
       }
       const narration = String(cand?.narration || "").replace(/\s+/g, " ").trim();
-      const text = String(cand?.text || "").toUpperCase().replace(/\s+/g, " ").trim().slice(0, 28);
       if (!narration) {
         bestProblems = ["scène vide"];
         continue;
@@ -218,13 +260,45 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
         prev ? { narration: prev.narration, objet: prev.objet } : null,
         { lieux: SET_IDS_SERVER, actions, vocabulaire },
       );
-      if (!best) best = { narration, text: text || narration.split(" ").slice(0, 2).join(" ").toUpperCase() };
-      if (check.ok) {
-        best = { narration, text: text || narration.split(" ").slice(0, 2).join(" ").toUpperCase() };
+      // Contrôles de récit : distribution fixe, formule de décor, répétitions.
+      const recit: string[] = [];
+      if (distribution) {
+        const inconnus = nomsInconnus(narration, distribution);
+        if (inconnus.length) {
+          recit.push(
+            `Prénom absent de la distribution : ${inconnus.slice(0, 3).join(", ")}. Seuls comptent ${distribution.heros.nom}, ${distribution.secondaire.nom} et ${distribution.central.nom}.`,
+          );
+        }
+        const change = roleChange(narration, cell.qui, distribution);
+        if (change) recit.push(change);
+        if (i > 0 && !nommeHeros(narration, distribution)) recit.push(`Nomme le héros ${distribution.heros.nom}.`);
+      }
+      if (i > 0 && /dans cette ville/i.test(narration)) {
+        recit.push("« Dans cette ville » ne s'écrit qu'à la scène 1 (l'accroche).");
+      }
+      const groupe = groupeTropRepete(narration, texteAvant);
+      if (groupe) recit.push(`Groupe de mots déjà dit plus de deux fois : « ${groupe} ». Dis-le autrement.`);
+      if (i === n - 1) {
+        if (narration.split(/\s+/).filter(Boolean).length > 12) recit.push("La chute fait 12 mots au maximum.");
+        if (!motDuSujet(narration, topic)) recit.push("La chute doit reprendre un mot du sujet.");
+        const lieuxPlan = new Set(planScene.map((s) => decorPhrase(s.lieu)));
+        for (const lieu of SET_IDS_SERVER) {
+          const phraseLieu = decorPhrase(lieu);
+          if (lieuxPlan.has(phraseLieu)) continue;
+          if (new RegExp(`(^|[^a-zéèêàùçûôîï])${phraseLieu}([^a-zéèêàùçûôîï]|$)`, "i").test(narration)) {
+            recit.push(`La chute ne peut pas introduire un lieu absent du plan (« ${phraseLieu} »).`);
+            break;
+          }
+        }
+      }
+      const tout = [...check.problems, ...recit];
+      if (!best) best = { narration, text: etiquetteDepuisFait(cell.fait || narration) };
+      if (!tout.length) {
+        best = { narration, text: etiquetteDepuisFait(cell.fait || narration) };
         bestProblems = [];
         break;
       }
-      bestProblems = check.problems;
+      bestProblems = tout;
     }
 
     // Secours : une phrase française, avec le lieu en français et l'obstacle
@@ -234,9 +308,11 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       ? `Dans ${decorPhrase(cell.lieu)}, ${revenant || "le revenant"} se heurte à un obstacle : ${cell.obstacle}.`
       : `Dans ${decorPhrase(cell.lieu)}, ${revenant || "le revenant"} avance sans un mot de plus.`;
     const narration = best?.narration || secours;
+    texteAvant += " " + narration;
     const sc: ScriptScene = {
       narration,
-      text: best?.text || narration.split(" ").slice(0, 2).join(" ").toUpperCase(),
+      // L'étiquette vient du plan (le fait), jamais d'une invention du modèle.
+      text: etiquetteDepuisFait(cell.fait || cell.obstacle || narration),
       emoji: (style as any)?.emojis?.[i % ((style as any)?.emojis?.length || 1)] || "🎬",
       mood: MOODS[cell.temps] || "neutral",
       temps: cell.temps,
@@ -257,6 +333,16 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     scenes.push(sc);
   }
 
+  // Le héros doit tenir le film : au moins 7 scènes sur 10 le nomment.
+  const part = distribution ? partHeros(scenes.map((s) => s.narration), distribution) : 0;
+  if (distribution && part < 0.7) {
+    scenes[scenes.length - 1].problems = [
+      ...(scenes[scenes.length - 1].problems || []),
+      `Le héros n'est nommé que dans ${Math.round(part * 100)} % des scènes : il en faut 70 %.`,
+    ];
+    scenes[scenes.length - 1].fragile = true;
+  }
+
   const title = topic.replace(/\s+/g, " ").trim().slice(0, 90);
   const hashtags = [...new Set(words(topic).slice(0, 3))].map((w) => `#${w}`);
   return {
@@ -265,6 +351,9 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     caption: objectif,
     // L'objectif suit le script : sans lui, la vidéo le perdait à l'enregistrement.
     objectif,
+    // La distribution ne change pas d'un bout à l'autre du film.
+    distribution: distribution || undefined,
+    ...({ partHeros: distribution ? part : undefined } as any),
     hashtags: hashtags.length ? hashtags : ["#histoire"],
     scenes,
     source: "ai",
