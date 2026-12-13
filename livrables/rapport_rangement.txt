@@ -2,23 +2,19 @@
 Date : 13 décembre 2026 — accord écrit de Sacha du 2026-12-13 12h45
 Aucun contenu de data\ n'est touché ni reproduit. Aucune clé n'est affichée.
 
-1. SAUVEGARDE FAITE EN PREMIER
-==============================
-Dossier : C:\Users\SACHA.MONTEL\OneDrive - Conseil Régional des Pays de La Loire
-- Direction des Lycées\Bureau\Montaj-sauvegarde
-- clone complet du dépôt, historique inclus, 884 Mo, 636 fichiers.
-- remote : https://github.com/sachamontel1712-spec/Toonpilot.git
-- vérifié : `git fsck` ne signale que des objets « dangling » normaux (aucune
-  corruption), `git log` montre 3a98b12.
-- sans data\ ni node_modules (ils sont ignorés par git).
-- script fourni : `sauvegarde.ps1` (dans ce dossier), il fait `git pull --ff-only`.
-  Commande : powershell -NoProfile -ExecutionPolicy Bypass -File "sauvegarde.ps1"
+1. SAUVEGARDE (modifiée à la demande de Sacha, 13/12 13h02)
+==========================================================
+La sauvegarde n'est plus sur le Bureau (OneDrive, nuage du lycée) : le clone
+OneDrive a été mis à la Corbeille.
 
-ATTENTION : ce dossier est DANS ONEDRIVE, donc dans le nuage du lycée
-(OneDrive - Conseil Régional des Pays de la Loire). Le code du projet y est
-synchronisé. Si Sacha ne veut pas que le code parte dans ce nuage, il faut un
-deuxième emplacement hors OneDrive. Proposition : C:\Sauvegardes\Montaj (même
-clone, aucun nuage), à créer sur un simple accord.
+Nouvel emplacement, hors OneDrive : C:\Sauvegardes\Montaj
+- clone complet du dépôt, historique inclus, 894 Mo, 538 fichiers versionnés.
+- remote : https://github.com/sachamontel1712-spec/Toonpilot.git (fetch et push)
+- vérifié : `git fsck` ne signale que des objets « dangling » normaux (aucune
+  corruption), `git log` montre f84c7fa, aucun fichier modifié dans le clone.
+- sans data\ ni node_modules (ils sont ignorés par git).
+- script fourni : C:\Sauvegardes\Montaj\sauvegarde.ps1, il fait `git pull --ff-only`.
+  Commande : powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Sauvegardes\Montaj\sauvegarde.ps1"
 
 2. RANGEMENT (rien n'est perdu, tout est déplacé)
 ================================================
@@ -27,7 +23,7 @@ Créé à la racine de C:\Autotoons : `medias\` avec quatre sous-dossiers.
 | dossier | contenu | taille |
 |---|---|---|
 | medias\exemples_videos | 24 mp4 de vidéo_exemple, 3 mp4 de vidéo_app, 7 mp4 de livrables (sous-dossier livrables\), 27 + 7 fichiers | 628 Mo |
-| medias\exemples_audio | 17 mp3 de vidéo_exemple | 49 Mo |
+| medias\exemples_videos (paires) | 17 dossiers « une vidéo + son son » : même nom de fichier, .mp4 et .mp3 côte à côte | — |
 | medias\captures | 16 png de la racine (medias\captures\), 279 png de scratch (medias\captures\scratch\), 969 images de livrables dans leur arborescence d'origine (medias\captures\livrables\…) | 154 Mo |
 | medias\documents | 2 docx de docs\sacha_site (Site_Bon et Site_Mauvais) | 32 Ko |
 
@@ -102,7 +98,22 @@ node_modules\, fichiers de projet.
   serveur tourne avec ce chemin).
 - Tests et build avant le commit. Commit sur main, push normal.
 
-7. ÉTAT FINAL
+7. RÉPONSES DE SACHA APPLIQUÉES (13/12 13h02)
+============================================
+1. Les pistes audio sont revenues à côté des vidéos : `medias\exemples_audio`
+   est supprimé, les 17 mp3 sont dans `medias\exemples_videos`, groupés par
+   paire dans 17 sous-dossiers (même nom de fichier, l'un en .mp4, l'autre en
+   .mp3). Les 10 vidéos sans son restent à la racine de exemples_videos.
+   Contenu vérifié : 17 mp3, 34 mp4, 676 Mo.
+2. Sauvegarde déplacée de OneDrive vers C:\Sauvegardes\Montaj (voir point 1).
+3. La copie Freebuff de 2 Go reste en place : suppression reportée, Freebuff
+   n'est pas fermé. Les 110 fichiers utiles sont dans
+   livrables\recuperation-freebuff\ (local, non versionné).
+4. `video-downloader` (local-projects\33b0913d) est conservé et non modifié.
+5. data\, .git, C:\Autotoons-niches et le nom C:\Autotoons sont intacts.
+6. App 200, tests et builds relancés après les déplacements.
+
+8. ÉTAT FINAL
 =============
 - Racine de C:\Autotoons : data\ (4,2 Go, intact), .git, medias\ (780 Mo),
   livrables\ (188 Mo, dont 188 Mo de copie de récupération locale non
