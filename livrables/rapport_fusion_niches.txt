@@ -1,0 +1,66 @@
+[AGENT: HISTOIRES] FUSION niches-proto ET RETRAIT DU WORKTREE
+Date : 13 décembre 2026 — accord de Sacha du 13/12 13h23
+
+1. VÉRIFICATION AVANT FUSION
+============================
+`niches-proto` était entièrement poussée : 0 commit d'avance sur
+origin/niches-proto, 0 de retard. Rien à pousser.
+Branches divergentes : 20 commits sur niches-proto absents de main, 21 commits
+sur main absents de niches-proto. La fusion est donc une vraie fusion.
+
+Le worktree C:\Autotoons-niches contenait UN dossier non suivi : `Site\`
+(32 Mo, 13 fichiers). Contenu :
+- Video_regles_site : 5 mp4 et 5 mp3 de créateurs (matteocourquin,
+  clovis.apps, ibrahima.decode), introuvables ailleurs ;
+- Site_Bon\site.docx, Site_Mauvais\site.docx, Site_Bon\device-desktop-4.mp4.
+Ces fichiers ne pouvaient pas aller dans un commit (ce sont des médias). Ils ont
+donc été COPIÉS d'abord dans
+C:\Montaj\medias\exemples_videos\site-niches\ (13 fichiers, 32 Mo), puis
+vérifiés par empreinte md5 : « copie identique au bit près ».
+Ensuite seulement, le dossier `Site\` du worktree a été envoyé à la Corbeille,
+pour rendre le worktree propre comme git l'exige (aucun `--force` utilisé).
+
+2. FUSION
+=========
+`git merge --no-ff niches-proto` depuis main : AUCUN conflit.
+Commit de fusion : 7978960 « Fusionne niches-proto dans main : niches, mesures
+et transcriptions des vidéos d'exemple. »
+49 fichiers, 8 189 lignes ajoutées, aucun média (vérifié : 0 fichier
+.mp4/.mp3/.wav dans la fusion).
+
+CE QUE LA FUSION APPORTE À MAIN, EN UNE LIGNE :
+tout le travail `niches` — generateur (palette.js, regles.js), mesure
+(palette.ts, png.ts, essais.ts, RESULTATS.txt), exemples (artisan, boulanger),
+captures, audit, controle, et les 4 transcriptions des vidéos anglaises
+d'exemple — soit 9 fichiers de générateur, 9 d'exemples, 8 de captures,
+5 de mesure et 4 transcriptions.
+
+3. VÉRIFICATIONS APRÈS FUSION
+=============================
+- App : http://127.0.0.1:4399 répond 200.
+- Tests : 131 passent, 0 échec.
+- Build serveur : code 0. Build app : code 0.
+- main poussée : a91017a → 7978960.
+- Sauvegarde C:\Sauvegardes\Montaj : `git pull --ff-only`, elle est sur 7978960,
+  le même commit que main.
+
+4. RETRAIT DU WORKTREE
+======================
+`git worktree remove C:/Autotoons-niches` : accepté, sans force.
+`git worktree prune` : fait.
+`git worktree list` ne montre plus qu'une entrée :
+  C:/Montaj 7978960 [main]
+Le dossier C:\Autotoons-niches a disparu.
+
+La branche `niches-proto` reste dans le dépôt (743509d, poussée) : la fusion ne
+la supprime pas. Je ne l'ai pas supprimée non plus, ce n'était pas demandé.
+
+5. CE QUI N'A PAS ÉTÉ TOUCHÉ
+============================
+- data\ et .git : intacts.
+- Aucun push forcé, aucun reset, aucune réécriture d'historique, aucun taskkill
+  global.
+- La copie Freebuff de 2 Go reste en place.
+- Les trois défauts de texte des scripts générés : non touchés, comme demandé.
+
+RIEN N'A ÉTÉ PUBLIÉ. Autopilote désactivé.
