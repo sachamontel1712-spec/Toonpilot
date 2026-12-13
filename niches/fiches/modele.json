@@ -205,6 +205,66 @@
       ]
     },
     {
+      "id": "vente_en_ligne",
+      "titre": "Vente en ligne",
+      "questions": [
+        {
+          "id": "v_vente",
+          "question": "Le commerce vend-il en ligne ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "v_clients",
+          "question": "À qui vend-il en ligne ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "v_livraison",
+          "question": "Le client est-il livré, ou vient-il chercher ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "v_frais",
+          "question": "Frais et délai annoncés (livraison ou retrait)",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "v_retractation",
+          "question": "Droit de rétractation de 14 jours",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "v_retractationComment",
+          "question": "Comment le client exerce-t-il ce droit ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "v_mediateur",
+          "question": "Quel médiateur de la consommation est inscrit ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "v_mediateurContact",
+          "question": "Coordonnées du médiateur",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "v_paiement",
+          "question": "Quels moyens de paiement en ligne ?",
+          "etat": "a_demander",
+          "valeur": ""
+        }
+      ]
+    },
+    {
       "id": "etapes",
       "titre": "Comment ça se passe",
       "questions": [

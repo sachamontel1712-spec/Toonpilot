@@ -75,10 +75,22 @@ window.DEMOS = [
       "editeur": "",
       "forme": "",
       "siret": "",
+      "rcs": "",
+      "dispense": false,
+      "tva": "",
+      "nonAssujetti": false,
+      "exploitantNom": "",
+      "exploitantPrenom": "",
+      "ei": false,
+      "siege": "",
       "directeur": "",
+      "duree": "trois mois après le dernier échange",
       "hebergeur": "",
       "hebergeurAdresse": "",
       "hebergeurTel": ""
+    },
+    "vente": {
+      "enLigne": "non"
     }
   },
   {
@@ -153,10 +165,22 @@ window.DEMOS = [
       "editeur": "",
       "forme": "",
       "siret": "",
+      "rcs": "",
+      "dispense": false,
+      "tva": "",
+      "nonAssujetti": false,
+      "exploitantNom": "",
+      "exploitantPrenom": "",
+      "ei": false,
+      "siege": "",
       "directeur": "",
+      "duree": "trois mois après le dernier échange",
       "hebergeur": "",
       "hebergeurAdresse": "",
       "hebergeurTel": ""
+    },
+    "vente": {
+      "enLigne": "non"
     }
   },
   {
@@ -229,10 +253,22 @@ window.DEMOS = [
       "editeur": "",
       "forme": "",
       "siret": "",
+      "rcs": "",
+      "dispense": false,
+      "tva": "",
+      "nonAssujetti": false,
+      "exploitantNom": "",
+      "exploitantPrenom": "",
+      "ei": false,
+      "siege": "",
       "directeur": "",
+      "duree": "trois mois après le dernier échange",
       "hebergeur": "",
       "hebergeurAdresse": "",
       "hebergeurTel": ""
+    },
+    "vente": {
+      "enLigne": "non"
     }
   }
 ];

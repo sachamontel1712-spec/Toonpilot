@@ -3,9 +3,22 @@
   "domaine": "https://studio-neuf.example",
   "paiements": "Carte bancaire, espèces, chèques",
   "formules": [
-    { "nom": "Coupe", "prix": "34 €", "detail": "Diagnostic, shampoing, coupe et finition.", "elue": true },
-    { "nom": "Couleur végétale", "prix": "dès 62 €", "detail": "Pose, temps de pause et rinçage." },
-    { "nom": "Forfait mariage", "prix": "sur devis", "detail": "Essai, coiffure du jour et retouches." }
+    {
+      "nom": "Coupe",
+      "prix": "34 €",
+      "detail": "Diagnostic, shampoing, coupe et finition.",
+      "elue": true
+    },
+    {
+      "nom": "Couleur végétale",
+      "prix": "dès 62 €",
+      "detail": "Pose, temps de pause et rinçage."
+    },
+    {
+      "nom": "Forfait mariage",
+      "prix": "sur devis",
+      "detail": "Essai, coiffure du jour et retouches."
+    }
   ],
   "offre": "neuf",
   "contenuFourni": true,
@@ -30,18 +43,46 @@
     "dimanche": "Fermé"
   },
   "services": [
-    { "nom": "Coupe et brushing", "description": "Diagnostic, shampoing, coupe et finition. 45 minutes.", "prix": "34 €" },
-    { "nom": "Couleur végétale", "description": "Pose, temps de pause et rinçage. 1 heure 30.", "prix": "dès 62 €" },
-    { "nom": "Coupe enfant", "description": "Jusqu'à 10 ans, sans rendez-vous le mercredi matin.", "prix": "18 €" },
-    { "nom": "Soin du cuir chevelu", "description": "Masque et massage, 20 minutes, à ajouter à une coupe.", "prix": "12 €" }
+    {
+      "nom": "Coupe et brushing",
+      "description": "Diagnostic, shampoing, coupe et finition. 45 minutes.",
+      "prix": "34 €"
+    },
+    {
+      "nom": "Couleur végétale",
+      "description": "Pose, temps de pause et rinçage. 1 heure 30.",
+      "prix": "dès 62 €"
+    },
+    {
+      "nom": "Coupe enfant",
+      "description": "Jusqu'à 10 ans, sans rendez-vous le mercredi matin.",
+      "prix": "18 €"
+    },
+    {
+      "nom": "Soin du cuir chevelu",
+      "description": "Masque et massage, 20 minutes, à ajouter à une coupe.",
+      "prix": "12 €"
+    }
   ],
   "mentions": {
     "editeur": "",
     "forme": "",
     "siret": "",
+    "rcs": "",
+    "dispense": false,
+    "tva": "",
+    "nonAssujetti": false,
+    "exploitantNom": "",
+    "exploitantPrenom": "",
+    "ei": false,
+    "siege": "",
     "directeur": "",
+    "duree": "trois mois après le dernier échange",
     "hebergeur": "",
     "hebergeurAdresse": "",
     "hebergeurTel": ""
+  },
+  "vente": {
+    "enLigne": "non"
   }
 }

@@ -91,7 +91,7 @@ SECURITE DES SITES LIVRES (2026-12-13)
 Objectif : un site de commercant solide, pas une banque. Aucune dependance, aucun
 service payant, aucune donnee de client sur une page publique.
 
-CE QUE CONTIENT LE PAQUET (9 fichiers au plus)
+CE QUE CONTIENT LE PAQUET (10 fichiers au plus, dont cgv.html si le commerce vend)
 - index.html, style.css, etat.js, mentions-legales.html, confidentialite.html,
   404.html, robots.txt, _headers, et sitemap.xml quand l'adresse du site est
   renseignee.
@@ -153,7 +153,7 @@ rendez-vous telephonique, et chaque question porte son etat.
   meme si une ancienne saisie traine dans le fichier.
 - manquant : personne ne l'a. La valeur ne sort pas non plus.
 
-LES GROUPES, DANS L'ORDRE (47 questions, 44 posees au telephone)
+LES GROUPES, DANS L'ORDRE (56 questions, 53 posees au telephone)
 1. Identite : nom, activite, commune, accroche, presentation.
    Nom, activite et accroche sont « public et sur » par defaut et ne s'impriment
    pas : on ne pose pas une question dont on connait la reponse.
@@ -166,11 +166,16 @@ LES GROUPES, DANS L'ORDRE (47 questions, 44 posees au telephone)
    carte de fidelite, prise de rendez-vous. Un champ par service, une phrase.
    Ces notes ne sortent JAMAIS sur le site : elles servent a savoir ce qui
    manque, pas a construire quelque chose.
-8. Comment ca se passe : trois etapes, dans les mots du commercant.
-9. Photos : celles du commerce, une description par photo.
-10. Avis : deux au plus, citation, prenom, date.
-11. Zone d'intervention : six communes au plus.
-12. Mentions legales (16 questions) : raison sociale, forme et capital, SIRET,
+8. Vente en ligne (9 questions) : vend-il en ligne (oui / non), a qui
+   (particuliers, professionnels, les deux), livraison ou retrait, frais et
+   delai, droit de retractation de 14 jours et comment l'exercer, mediateur de
+   la consommation et ses coordonnees, moyens de paiement en ligne.
+   Non = pas de page CGV. Oui = une page CGV, et deux blocages possibles.
+9. Comment ca se passe : trois etapes, dans les mots du commercant.
+10. Photos : celles du commerce, une description par photo.
+11. Avis : deux au plus, citation, prenom, date.
+12. Zone d'intervention : six communes au plus.
+13. Mentions legales (16 questions) : raison sociale, forme et capital, SIRET,
     RCS ou SIREN, case « dispense d'immatriculation », numero de TVA, case « non
     assujetti », nom et prenom de l'exploitant, case « entrepreneur individuel
     (EI) », siege, responsable de publication, duree de conservation, hebergeur
@@ -191,16 +196,36 @@ OU VIVENT LES FICHIERS
 - fiches/modele.json : la fiche vide, avec les trois etats et un mode d'emploi.
 - fiches/exemple-*.json : les trois exemples, etats compris.
 - rendez-vous/questions.html : la feuille d'une page, imprimable, deux colonnes
-  en impression. Mesuree a 1 074 px de haut, sous la page A4 de 1 123 px.
+  en impression. Mesuree a 1 095 px de haut, sous la page A4 de 1 123 px.
   Les libelles longs ont une forme courte (champ « court » de la fiche) pour
-  tenir sur une page. Elle porte 44 des 47 questions, une zone de notes libres, les types de photos
+  tenir sur une page. Elle porte 53 des 56 questions, une zone de notes libres, les types de photos
   utiles par metier (« s'il en a ») et un exemple de reformulation des trois
   etapes a lire au commercant.
 - SOURCES_PUBLIQUES.txt : ce qu'on a le droit d'utiliser avant l'appel.
 
 COMMANDES
     bun run niches/generateur/fiche.ts       ecrit fiches/ et la feuille, puis
-                                             lance 24 controles de fiche.
+                                             lance 26 controles de fiche.
+
+LA VENTE EN LIGNE ET LES CGV (2026-12-13)
+La fiche demande si le commerce vend en ligne. La reponse decide du reste.
+- Non : aucune page CGV. Les mentions, la page des donnees et le pied de page
+  gardent « aucune vente en ligne, donc pas de CGV ». Rien d'autre.
+- Oui : cgv.html est generee et liee depuis le pied de page de l'accueil, les
+  mentions et la page des donnees. Elle porte : objet, prix TTC, frais et
+  delai, livraison ou retrait, execution, paiement, retractation de 14 jours et
+  son formulaire type, garantie legale de conformite, autres garanties,
+  reclamation et mediateur de la consommation, droit applicable.
+- Le texte reprend les reponses, jamais un modele copie. Un champ sans reponse
+  reste « A COMPLETER », et deux blocages empechent la mise en ligne :
+  vente aux particuliers sans retractation de 14 jours ; mediateur absent.
+- Controles : pas de CGV quand la reponse est non, CGV presente et liee quand
+  elle est oui, blocages comptes, phrase « ne vend rien » retiree des pages.
+
+EXEMPLES
+La duree de conservation des trois exemples est « trois mois apres le dernier
+change ». Le commercant peut la changer : c'est la reponse a la question
+« Duree de conservation des echanges » de la fiche.
 
 LA PAGE DES DONNEES PERSONNELLES (2026-12-13)
 Chaque site recoit confidentialite.html, tiree de la fiche : responsable du

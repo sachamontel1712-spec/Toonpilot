@@ -31,6 +31,8 @@ const fabrique = new Function(
       sitemap: string;
       notFound: string;
       confidentialite: string;
+      cgv: string;
+      bloquants: { id: string; message: string }[];
       csp: string;
     };
     normaliser: (f: unknown) => Record<string, unknown>;
@@ -80,6 +82,7 @@ for (const ex of exemples) {
   await Bun.write(join(sortie, "style.css"), site.css);
   await Bun.write(join(sortie, "mentions-legales.html"), site.legalHtml);
   await Bun.write(join(sortie, "confidentialite.html"), site.confidentialite);
+  if (site.cgv) await Bun.write(join(sortie, "cgv.html"), site.cgv);
   await Bun.write(join(sortie, "etat.js"), site.js);
   await Bun.write(join(sortie, "_headers"), site.entetes);
   await Bun.write(join(sortie, "robots.txt"), site.robots);
@@ -281,6 +284,44 @@ const essaisSections: [string, boolean, string][] = [
   verifier("données : aucun formulaire", !/<form\b/i.test(conf) && !/<form\b/i.test(legal), "ni ici ni dans les mentions");
   verifier("données : liée partout", /confidentialite\.html/.test(vide.html) && /confidentialite\.html/.test(legal) && /confidentialite\.html/.test(vide.notFound), "accueil, mentions, page 404");
   verifier("données : sous 30 Ko", Buffer.byteLength(conf) < 30000, Buffer.byteLength(conf) + " o");
+}
+
+/* Vente en ligne : une page CGV seulement si le commerce vend. */
+{
+  const verifier = (nom: string, ok: boolean, detail: string) => {
+    controles++;
+    if (!ok) echecs++;
+    console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
+  };
+  const sans = fabrique.site.construireSite(ficheBoulanger, { inlineCss: false });
+  verifier("pas de CGV sans vente", sans.cgv === "" && !/href="cgv\.html"/.test(sans.html), "les trois exemples ne vendent pas en ligne");
+  verifier("phrase sans vente affichée", /ne vend rien en ligne/.test(sans.legalHtml), "la mention le dit clairement");
+
+  const vend = {
+    ...ficheBoulanger,
+    vente: {
+      enLigne: "oui",
+      clients: "particuliers",
+      livraison: "livraison",
+      frais: "Livraison 5,90 € en 3 jours",
+      retractation: true,
+      retractationComment: "un e-mail suffit",
+      mediateur: "CM2C",
+      mediateurContact: "cm2c.net",
+      paiement: "carte bancaire",
+    },
+  };
+  const avec = fabrique.site.construireSite(vend, { inlineCss: false });
+  verifier("CGV quand le commerce vend", avec.cgv.length > 2000, `${Buffer.byteLength(avec.cgv)} o`);
+  verifier("CGV liées", /href="cgv\.html"/.test(avec.html) && /href="cgv\.html"/.test(avec.legalHtml), "pied de page et mentions");
+  verifier("CGV : 14 jours et formulaire", /14 jours/.test(avec.cgv) && /Je vous notifie par la présente/.test(avec.cgv), "rétractation décrite");
+  verifier("CGV : médiateur de la fiche", /CM2C/.test(avec.cgv), "aucun médiateur inventé");
+  verifier("CGV : mise en ligne possible", avec.bloquants.length === 0, "toutes les réponses sont là");
+  verifier("phrase « ne vend rien » retirée", !/ne vend rien en ligne/.test(avec.html + avec.legalHtml + avec.confidentialite), "les pages disent la vérité");
+
+  const muet = fabrique.site.construireSite({ ...vend, vente: { ...vend.vente, mediateur: "", retractation: false } }, { inlineCss: false });
+  verifier("médiateur absent : page à compléter", /Médiateur de la consommation : <mark>À COMPLÉTER<\/mark>/.test(muet.cgv), "le manque reste visible");
+  verifier("manque : mise en ligne bloquée", muet.bloquants.length === 2, muet.bloquants.map((b) => b.id).join(", ") || "aucun blocage");
 }
 
 /* Une fiche complète doit remplir les mentions, sans aucun « À COMPLÉTER ». */

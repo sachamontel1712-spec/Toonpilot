@@ -3,9 +3,22 @@
   "domaine": "https://boulangerie-des-quatre-coins.example",
   "paiements": "Carte bancaire, espèces, chèques",
   "formules": [
-    { "nom": "Petit-déjeuner", "prix": "4,50 €", "detail": "Un croissant, un pain au chocolat et un café.", "elue": true },
-    { "nom": "Panier du midi", "prix": "8,90 €", "detail": "Deux sandwichs, une boisson et un dessert." },
-    { "nom": "Commande de fête", "prix": "sur devis", "detail": "Bûche ou buffet salé, à réserver 48 h à l'avance." }
+    {
+      "nom": "Petit-déjeuner",
+      "prix": "4,50 €",
+      "detail": "Un croissant, un pain au chocolat et un café.",
+      "elue": true
+    },
+    {
+      "nom": "Panier du midi",
+      "prix": "8,90 €",
+      "detail": "Deux sandwichs, une boisson et un dessert."
+    },
+    {
+      "nom": "Commande de fête",
+      "prix": "sur devis",
+      "detail": "Bûche ou buffet salé, à réserver 48 h à l'avance."
+    }
   ],
   "offre": "neuf",
   "contenuFourni": true,
@@ -30,18 +43,46 @@
     "dimanche": "7h–13h"
   },
   "services": [
-    { "nom": "Baguette de tradition", "description": "Pétrie et façonnée sur place, cuisson toutes les 90 minutes.", "prix": "1,30 €" },
-    { "nom": "Pain au levain", "description": "Miche de 800 g, croûte épaisse, conservation 3 jours.", "prix": "4,20 €" },
-    { "nom": "Viennoiseries au beurre", "description": "Croissants, pains au chocolat, chaussons aux pommes.", "prix": "à partir de 1,20 €" },
-    { "nom": "Commandes de fêtes", "description": "Bûches, tartes et buffets salés. Réservation 48 h à l'avance.", "prix": "sur devis" }
+    {
+      "nom": "Baguette de tradition",
+      "description": "Pétrie et façonnée sur place, cuisson toutes les 90 minutes.",
+      "prix": "1,30 €"
+    },
+    {
+      "nom": "Pain au levain",
+      "description": "Miche de 800 g, croûte épaisse, conservation 3 jours.",
+      "prix": "4,20 €"
+    },
+    {
+      "nom": "Viennoiseries au beurre",
+      "description": "Croissants, pains au chocolat, chaussons aux pommes.",
+      "prix": "à partir de 1,20 €"
+    },
+    {
+      "nom": "Commandes de fêtes",
+      "description": "Bûches, tartes et buffets salés. Réservation 48 h à l'avance.",
+      "prix": "sur devis"
+    }
   ],
   "mentions": {
     "editeur": "",
     "forme": "",
     "siret": "",
+    "rcs": "",
+    "dispense": false,
+    "tva": "",
+    "nonAssujetti": false,
+    "exploitantNom": "",
+    "exploitantPrenom": "",
+    "ei": false,
+    "siege": "",
     "directeur": "",
+    "duree": "trois mois après le dernier échange",
     "hebergeur": "",
     "hebergeurAdresse": "",
     "hebergeurTel": ""
+  },
+  "vente": {
+    "enLigne": "non"
   }
 }

@@ -288,6 +288,104 @@
       ],
     },
     {
+      id: "vente_en_ligne",
+      titre: "Vente en ligne",
+      quand: "Pendant le rendez-vous",
+      aide:
+        "Si le commerce ne vend rien en ligne, la page dit « aucune vente en ligne » et les conditions générales de vente n'existent pas. Si la réponse est oui, elles deviennent une page du site.",
+      questions: [
+        {
+          id: "v_vente",
+          question: "Le commerce vend-il en ligne ?",
+          court: "Vente en ligne",
+          genre: "choix",
+          options: [["", "À poser"], ["non", "Non"], ["oui", "Oui"]],
+          champ: "vente",
+          cle: "enLigne",
+          pour: "décide si une page CGV existe",
+        },
+        {
+          id: "v_clients",
+          question: "À qui vend-il en ligne ?",
+          court: "Clients",
+          genre: "choix",
+          options: [["", "À poser"], ["particuliers", "Particuliers"], ["professionnels", "Professionnels"], ["les deux", "Les deux"]],
+          champ: "vente",
+          cle: "clients",
+          pour: "conditions générales de vente",
+        },
+        {
+          id: "v_livraison",
+          question: "Le client est-il livré, ou vient-il chercher ?",
+          court: "Livraison ou retrait",
+          genre: "choix",
+          options: [["", "À poser"], ["livraison", "Livraison"], ["retrait", "Retrait sur place"], ["les deux", "Les deux"]],
+          champ: "vente",
+          cle: "livraison",
+          pour: "conditions générales de vente",
+        },
+        {
+          id: "v_frais",
+          question: "Frais et délai annoncés (livraison ou retrait)",
+          court: "Frais et délai",
+          genre: "texte",
+          max: 80,
+          champ: "vente",
+          cle: "frais",
+          pour: "conditions générales de vente",
+        },
+        {
+          id: "v_retractation",
+          question: "Droit de rétractation de 14 jours",
+          court: "Rétractation 14 jours",
+          genre: "case",
+          champ: "vente",
+          cle: "retractation",
+          pour: "conditions générales de vente",
+        },
+        {
+          id: "v_retractationComment",
+          question: "Comment le client exerce-t-il ce droit ?",
+          court: "Comment exercer",
+          genre: "texte",
+          max: 160,
+          champ: "vente",
+          cle: "retractationComment",
+          pour: "conditions générales de vente",
+        },
+        {
+          id: "v_mediateur",
+          question: "Quel médiateur de la consommation est inscrit ?",
+          court: "Médiateur",
+          genre: "texte",
+          max: 100,
+          champ: "vente",
+          cle: "mediateur",
+          pour: "conditions générales de vente",
+        },
+        {
+          id: "v_mediateurContact",
+          question: "Coordonnées du médiateur",
+          court: "Contact médiateur",
+          genre: "texte",
+          max: 120,
+          champ: "vente",
+          cle: "mediateurContact",
+          pour: "conditions générales de vente",
+        },
+        {
+          id: "v_paiement",
+          question: "Quels moyens de paiement en ligne ?",
+          court: "Paiement en ligne",
+          genre: "texte",
+          max: 80,
+          champ: "vente",
+          cle: "paiement",
+          pour: "conditions générales de vente",
+        },
+      ],
+    },
+    {
       id: "etapes",
       titre: "Comment ça se passe",
       quand: "À demander pendant le rendez-vous",
@@ -509,6 +607,21 @@
       o.mentions[cles[id]] = texte(f, id);
     });
     /* Cases : « oui » quand elles sont cochées avec l'état public et sûr. */
+    o.vente = { enLigne: "" };
+    [
+      ["v_vente", "enLigne"],
+      ["v_clients", "clients"],
+      ["v_livraison", "livraison"],
+      ["v_frais", "frais"],
+      ["v_retractationComment", "retractationComment"],
+      ["v_mediateur", "mediateur"],
+      ["v_mediateurContact", "mediateurContact"],
+      ["v_paiement", "paiement"],
+    ].forEach(function (p) {
+      o.vente[p[1]] = texte(f, p[0]);
+    });
+    o.vente.retractation = texte(f, "v_retractation") !== "";
+
     o.mentions.ei = texte(f, "m_ei") !== "";
     o.mentions.dispense = texte(f, "m_dispense") !== "";
     o.mentions.nonAssujetti = texte(f, "m_nonAssujetti") !== "";
@@ -573,6 +686,11 @@
     Object.keys(cles).forEach(function (id) {
       poser(id, m[cles[id]] || "");
     });
+    var ve = p.vente || {};
+    [["v_vente", "enLigne"], ["v_clients", "clients"], ["v_livraison", "livraison"], ["v_frais", "frais"], ["v_retractationComment", "retractationComment"], ["v_mediateur", "mediateur"], ["v_mediateurContact", "mediateurContact"], ["v_paiement", "paiement"]].forEach(function (pr) {
+      poser(pr[0], ve[pr[1]] || "");
+    });
+    poser("v_retractation", ve.retractation ? "oui" : "");
     poser("m_ei", m.ei ? "oui" : "");
     poser("m_dispense", m.dispense ? "oui" : "");
     poser("m_nonAssujetti", m.nonAssujetti ? "oui" : "");

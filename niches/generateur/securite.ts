@@ -37,6 +37,8 @@ type Paquet = {
   sitemap: string;
   notFound: string;
   confidentialite: string;
+  cgv: string;
+  bloquants: { id: string; message: string }[];
   csp: string;
 };
 
@@ -120,7 +122,7 @@ function analyse(p: Paquet): Controle[] {
   );
 
   /* 4. Aucun script exécutable en ligne, aucune ressource tierce. */
-  const tousScripts = scripts(tous(p.html, p.notFound, p.legalHtml, p.confidentialite));
+  const tousScripts = scripts(tous(p.html, p.notFound, p.legalHtml, p.confidentialite, p.cgv));
   const executables = tousScripts.filter(
     (s) => !/application\/ld\+json/i.test(s.attributs) && !/\ssrc=/.test(s.attributs)
   );
@@ -137,11 +139,11 @@ function analyse(p: Paquet): Controle[] {
   const secours = scripts(p.html).filter((s) => /etat\.js/.test(s.attributs));
   ajouter("etat-js", secours.length === 1 && /\sdefer/.test(secours[0].attributs), "etat.js chargé une fois, en defer");
 
-  const distantes = [...ressourcesDistantes(p.html, p.css), ...ressourcesDistantes(p.legalHtml, ""), ...ressourcesDistantes(p.notFound, ""), ...ressourcesDistantes(p.confidentialite, "")];
+  const distantes = [...ressourcesDistantes(p.html, p.css), ...ressourcesDistantes(p.legalHtml, ""), ...ressourcesDistantes(p.notFound, ""), ...ressourcesDistantes(p.confidentialite, ""), ...ressourcesDistantes(p.cgv, "")];
   ajouter("tiers", distantes.length === 0, `${distantes.length} ressource(s) distante(s) (0 attendue)`);
 
   /* 5. Pas de cadre, pas de formulaire, pas de style en ligne. */
-  const pages = tous(p.html, p.legalHtml, p.notFound, p.confidentialite);
+  const pages = tous(p.html, p.legalHtml, p.notFound, p.confidentialite, p.cgv);
   const interdits = /<(iframe|object|embed|form)\b/i.test(pages);
   ajouter("interdits", !interdits, "aucune iframe, aucun objet, aucun formulaire");
   const styles = (pages.match(/\sstyle="/g) || []).length;
@@ -154,7 +156,7 @@ function analyse(p: Paquet): Controle[] {
   ajouter("liens", cibles > 0 && cibles === proteges, `${cibles} lien(s) nouvel onglet, ${proteges} protégé(s)`);
 
   /* 7. Aucun secret, aucun chemin de la machine, aucune mesure d'audience. */
-  const tout = tous(p.html, p.css, p.legalHtml, p.js, p.notFound, p.confidentialite, p.entetes, p.robots, p.sitemap);
+  const tout = tous(p.html, p.css, p.legalHtml, p.js, p.notFound, p.confidentialite, p.cgv, p.entetes, p.robots, p.sitemap);
   for (const [nom, re] of SECRETS) ajouter("secret", !re.test(tout), `aucune ${nom} dans les fichiers`);
   ajouter("chemin", !CHEMINS.test(tout), "aucun chemin de la machine (C:\\, /Users, /home)");
   const traceurs = /\b(gtag|googletagmanager|google-analytics|analytics\.js|plausible|matomo|hotjar|facebook\.net)\b/i;
@@ -198,6 +200,13 @@ function analyse(p: Paquet): Controle[] {
   ajouter("donnees-cnil", /cnil\.fr\/fr\/plaintes/.test(conf), "lien vers la CNIL");
   ajouter("donnees-poids", Buffer.byteLength(conf) < 30000, `${Buffer.byteLength(conf)} o (plafond 30 000)`);
   ajouter("donnees-cookies", /ne pose aucun témoin/.test(conf), "la page dit qu'aucun témoin n'est posé, et pourquoi");
+
+  /* 11. Vente en ligne : pas de CGV quand le commerce ne vend rien. */
+  ajouter(
+    "cgv-absente",
+    p.cgv === "" && !/href="cgv\.html"/.test(pages),
+    "aucune vente en ligne : pas de page CGV, pas de lien CGV"
+  );
 
   /* 10. Poids et structure : la page reste petite et lisible. */
   const poidsHtml = new TextEncoder().encode(p.html).length;
@@ -261,7 +270,56 @@ const essais: [string, boolean][] = [
   ["une politique affaiblie est refusée", !analyse({ ...base, entetes: base.entetes.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'") }).every((r) => r.ok)],
   ["un lien sans rel est refusé", !analyse({ ...base, html: base.html.replace(/rel="noopener noreferrer"/, "") }).every((r) => r.ok)],
   ["un chemin de machine est refusé", !analyse({ ...base, html: base.html.replace("</body>", "<!-- C:\\\\projets\\\\niches --></body>") }).every((r) => r.ok)],
+  ["une CGV sans médiateur est refusée", base.bloquants.length === 0 && base.cgv === ""],
 ];
+
+/* ---------------- vente en ligne : CGV et blocages ---------------- */
+
+const vend = {
+  nom: "Boutique d'essai",
+  metier: "boulanger",
+  ville: "Tours",
+  telephone: "01 23 45 67 89",
+  vente: {
+    enLigne: "oui",
+    clients: "particuliers",
+    livraison: "livraison",
+    frais: "Livraison 5,90 € en 3 jours",
+    retractation: true,
+    retractationComment: "un e-mail suffit",
+    mediateur: "CM2C",
+    mediateurContact: "cm2c.net",
+    paiement: "carte bancaire",
+  },
+};
+const avecCgv = fabrique.site.construireSite(vend, { inlineCss: false });
+const sansMediateur = fabrique.site.construireSite({ ...vend, vente: { ...vend.vente, mediateur: "" } }, { inlineCss: false });
+const sansRetractation = fabrique.site.construireSite({ ...vend, vente: { ...vend.vente, retractation: false } }, { inlineCss: false });
+const proSeulement = fabrique.site.construireSite({ ...vend, vente: { ...vend.vente, clients: "professionnels" } }, { inlineCss: false });
+
+const essaisVente: [string, boolean, string][] = [
+  ["CGV présentes quand le commerce vend", avecCgv.cgv.length > 2000, `${Buffer.byteLength(avecCgv.cgv)} o`],
+  ["CGV liées depuis l'accueil", /href="cgv\.html"/.test(avecCgv.html), "lien dans le pied de page"],
+  ["CGV liées depuis les mentions", /href="cgv\.html"/.test(avecCgv.legalHtml), "lien dans la section CGV"],
+  ["CGV liées depuis les données", /href="cgv\.html"/.test(avecCgv.confidentialite), "lien dans le bloc « Vente en ligne »"],
+  ["CGV : 14 jours de rétractation", /14 jours/.test(avecCgv.cgv) && /Je vous notifie par la présente/.test(avecCgv.cgv), "délai et formulaire type"],
+  ["CGV : médiateur nommé", /CM2C/.test(avecCgv.cgv) && /cm2c\.net/.test(avecCgv.cgv), "le médiateur vient de la fiche"],
+  ["CGV : aucun formulaire HTML", !/<form\b/i.test(avecCgv.cgv), "la page ne collecte rien"],
+  ["CGV : sous 30 Ko", Buffer.byteLength(avecCgv.cgv) < 30000, `${Buffer.byteLength(avecCgv.cgv)} o`],
+  ["CGV : aucune promesse de conformité", !/conformité juridique|conforme au code de la consommation|garantie de conformité totale/i.test(avecCgv.cgv), "le texte reprend les réponses, rien de plus"],
+  ["phrase « ne vend rien » retirée", !/ne vend rien en ligne/.test(avecCgv.html + avecCgv.legalHtml + avecCgv.confidentialite), "les trois pages disent que le commerce vend"],
+  ["aucun blocage quand tout est répondu", avecCgv.bloquants.length === 0, "médiateur et rétractation présents"],
+  ["médiateur manquant : page à compléter", /Médiateur de la consommation : <mark>À COMPLÉTER<\/mark>/.test(sansMediateur.cgv), "rien n'est inventé"],
+  ["médiateur manquant : mise en ligne bloquée", sansMediateur.bloquants.some((b) => b.id === "mediateur"), "le contrôle refuse avant publication"],
+  ["rétractation manquante : mise en ligne bloquée", sansRetractation.bloquants.some((b) => b.id === "retractation") && /À COMPLÉTER/.test(sansRetractation.cgv), "vente aux particuliers sans 14 jours"],
+  ["vente aux professionnels : pas de blocage", proSeulement.bloquants.length === 0 && /professionnels/.test(proSeulement.cgv), "la rétractation ne s'applique pas"],
+];
+
+controles += essaisVente.length;
+for (const [nom, ok, detail] of essaisVente) {
+  if (!ok) echecs++;
+  console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
+}
 
 console.log("\nLe contrôle sait échouer :");
 for (const [nom, ok] of essais) {

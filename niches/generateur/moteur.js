@@ -436,6 +436,7 @@
       couleur: palette.dominante,
       palette: palette,
       mentions: f.mentions || {},
+      vente: f.vente || {},
     };
 
     base.accroche = couper(
@@ -1215,7 +1216,10 @@
         (f.ville ? " · " + esc(f.ville) : "") +
         (f.telephone ? " · " + esc(f.telephone) : "") +
         "</span>",
-      '      <span><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Données personnelles</a> · Page générée avec Montaj</span>',
+      '      <span>' +
+        '<a href="mentions-legales.html">Mentions légales</a> · ' +
+        (txt((f.vente || {}).enLigne) === "oui" ? '<a href="cgv.html">CGV</a> · ' : "") +
+        '<a href="confidentialite.html">Données personnelles</a> · Page générée avec Montaj</span>',
       "    </div>",
       "  </footer>",
       inline ? "  <script>\n" + SCRIPT_ETAT + "\n  </script>" : '  <script src="etat.js" defer></script>',
@@ -1299,7 +1303,9 @@
         : '      <a class="btn btn-secondaire" href="index.html#contact">Nous joindre</a>',
       "    </div>",
       '    <p class="sous-sec marge22">' + esc([f.nom, f.ville].filter(Boolean).join(" · ")) + "</p>",
-      '    <p class="sous-sec"><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Données personnelles</a></p>',
+      '    <p class="sous-sec"><a href="mentions-legales.html">Mentions légales</a> · ' +
+        (txt((f.vente || {}).enLigne) === "oui" ? '<a href="cgv.html">CGV</a> · ' : "") +
+        '<a href="confidentialite.html">Données personnelles</a></p>',
       "  </main>",
       "</body>",
       "</html>",
@@ -1320,6 +1326,8 @@
       sitemap: sitemapXml(f),
       notFound: page404(f),
       confidentialite: construireConfidentialite(fiche, opts),
+      cgv: construireCgv(fiche, opts),
+      bloquants: cgvBloquants(fiche),
       csp: CSP_SITE,
     };
   }
@@ -1376,6 +1384,17 @@
       })
       .join("\n");
 
+    var vend = txt((f.vente || {}).enLigne) === "oui";
+    var sectionCgv = vend
+      ? [
+          '    <h2 class="titre-sec marge26">Conditions générales de vente</h2>',
+          '    <p class="sous-sec bloc">Le commerce vend en ligne. Les conditions applicables sont sur la page <a href="cgv.html">Conditions générales de vente</a>.</p>',
+        ].join("\n")
+      : [
+          '    <h2 class="titre-sec marge26">Conditions générales de vente</h2>',
+          '    <p class="sous-sec bloc">Ce site ne vend rien en ligne. Il n\'a donc pas de conditions générales de vente, et aucun paiement n\'y est possible.</p>',
+        ].join("\n");
+
     var html = [
       "<!doctype html>",
       '<html lang="fr">',
@@ -1411,8 +1430,7 @@
       '    <p class="sous-sec bloc">Ce site n\'a ni formulaire ni compte : les messages arrivent par téléphone ou par e-mail. Le détail figure sur la page <a href="confidentialite.html">Données personnelles</a>.</p>',
       "    <h2 class=\"titre-sec marge26\">Témoins (cookies) et mesure d\'audience</h2>",
       '    <p class="sous-sec bloc">Ce site ne pose aucun témoin (cookie), ne charge aucun script extérieur et ne mesure pas les visites. Il n\'y a donc pas de bandeau de consentement.</p>',
-      '    <h2 class="titre-sec marge26">Conditions générales de vente</h2>',
-      '    <p class="sous-sec bloc">Ce site ne vend rien en ligne. Il n\'a donc pas de conditions générales de vente, et aucun paiement n\'y est possible.</p>',
+      sectionCgv,
       '    <h2 class="titre-sec marge26">Contenus et photos</h2>',
       '    <p class="sous-sec bloc">Les textes et les photos ont été fournis par le commerçant. Toute reprise depuis un autre site demande un accord écrit.</p>',
       '    <p class="sous-sec marge22">Dernière mise à jour : ' + esc(txt(m.dateMaj) || VERSION) + "</p>",
@@ -1455,7 +1473,12 @@
       ["Transfert hors d'Europe", "Le site n'envoie rien à l'étranger : il n'utilise aucun service extérieur. Les messages passent seulement par la messagerie du commerce."],
       ["Témoins (cookies) et mesure d'audience", "Ce site ne pose aucun témoin, ne charge aucun script extérieur et ne compte pas les visites. Il n'y a donc pas de bandeau de consentement à cliquer."],
       ["Formulaire et compte", "Il n'y a ni formulaire ni compte à créer. Vous appelez ou vous écrivez, et rien ne s'inscrit tout seul."],
-      ["Vente en ligne", "Ce site ne vend rien en ligne. Il n'a pas de conditions générales de vente, et aucun paiement n'y est possible."],
+      [
+        "Vente en ligne",
+        txt((f.vente || {}).enLigne) === "oui"
+          ? 'Le commerce vend en ligne. Le prix, le paiement et la livraison sont décrits dans les <a href="cgv.html">conditions générales de vente</a>.'
+          : "Ce site ne vend rien en ligne. Il n'a pas de conditions générales de vente, et aucun paiement n'y est possible.",
+      ],
     ];
 
     var corps = blocs
@@ -1499,12 +1522,171 @@
       "    <h1>Données personnelles</h1>",
       '    <p class="sous-sec">Ce site ne demande rien et ne garde rien de lui-même. Voici ce qui se passe si vous appelez ou si vous écrivez.</p>',
       corps,
-      '    <p class="sous-sec marge22"><a href="mentions-legales.html">Mentions légales</a> · Dernière mise à jour : ' +
+      '    <p class="sous-sec marge22"><a href="mentions-legales.html">Mentions légales</a> · ' +
+        (txt((f.vente || {}).enLigne) === "oui" ? '<a href="cgv.html">CGV</a> · ' : "") +
+        "Dernière mise à jour : " +
         esc(txt(m.dateMaj) || VERSION) +
         "</p>",
       "  </main>",
       "</body>",
       "</html>",
+    ]
+      .filter(function (l) {
+        return l !== "";
+      })
+      .join("\n");
+  }
+
+  /* Ce qui bloque une mise en ligne : la page CGV reste « À COMPLÉTER » et le
+     contrôle échoue tant que le commerce n'a pas répondu. Rien n'est deviné. */
+  function cgvBloquants(fiche) {
+    var f = normaliser(fiche);
+    var v = f.vente || {};
+    if (txt(v.enLigne) !== "oui") return [];
+    var b = [];
+    var particuliers = txt(v.clients) === "particuliers" || txt(v.clients) === "les deux";
+    if (particuliers && !v.retractation) {
+      b.push({ id: "retractation", message: "Vente aux particuliers sans droit de rétractation de 14 jours." });
+    }
+    if (!txt(v.mediateur)) {
+      b.push({ id: "mediateur", message: "Médiateur de la consommation non renseigné." });
+    }
+    return b;
+  }
+
+  /* Conditions generales de vente : seulement si le commerce vend en ligne.
+     Le texte reprend les reponses de la fiche ; une rubrique sans reponse
+     affiche « A COMPLETER ». Aucune clause copiee, aucun conseil juridique. */
+  function construireCgv(fiche, opts) {
+    var f = normaliser(fiche);
+    var inline = !!(opts && opts.inlineCss);
+    var v = f.vente || {};
+    if (txt(v.enLigne) !== "oui") return "";
+    var manque = "<mark>" + A_COMPLETER + "</mark>";
+    var val = function (t) {
+      var x = txt(t);
+      return x ? esc(x) : manque;
+    };
+    var clients = txt(v.clients);
+    var particuliers = clients === "particuliers" || clients === "les deux";
+    var prix = (f.services || [])
+      .filter(function (s) {
+        return txt(s.prix);
+      })
+      .map(function (s) {
+        return esc(txt(s.nom)) + " : " + esc(txt(s.prix));
+      });
+    var livraison =
+      txt(v.livraison) === "livraison"
+        ? "Le client est livré à l'adresse qu'il indique."
+        : txt(v.livraison) === "retrait"
+          ? "Le client vient chercher sa commande au commerce."
+          : txt(v.livraison) === "les deux"
+            ? "Le client choisit entre la livraison et le retrait au commerce."
+            : "Mode de remise : " + manque;
+    var adresseCommerce = [f.adresse, f.codePostal, f.ville].filter(Boolean).join(", ");
+    var formule = [
+      '    <p class="sous-sec bloc">Adressé à ' + esc(f.nom) + (adresseCommerce ? ", " + esc(adresseCommerce) : "") + ".</p>",
+      '    <p class="sous-sec bloc">« Je vous notifie par la présente ma rétractation du contrat portant sur la vente du bien ou du service ci-dessous. »</p>',
+      '    <p class="sous-sec bloc">Commandé le : ……… Reçu le : ………</p>',
+      '    <p class="sous-sec bloc">Nom du client : ……… Adresse du client : ………</p>',
+      '    <p class="sous-sec bloc">Date : ……… Signature : ………</p>',
+    ].join("\n");
+
+    var blocs = [
+      [
+        "Objet",
+        "Ces conditions régissent la vente en ligne des produits et services de " + esc(f.nom) + ". Elles reprennent les réponses du commerce ; elles ne sont pas un conseil juridique.",
+      ],
+      [
+        "Prix",
+        prix.length
+          ? "Les prix sont indiqués en euros, toutes taxes comprises, sur la page d'accueil."
+          : "Prix : " + manque + ". Ils seront affichés en euros, toutes taxes comprises.",
+      ],
+      ["Frais et délai", "Frais et délai annoncés : " + val(v.frais) + "."],
+      ["Livraison ou retrait", livraison],
+      [
+        "Exécution",
+        "La commande est préparée après le paiement, puis livrée ou remise au retrait. Le client reçoit la confirmation de sa commande par le commerce.",
+      ],
+      ["Paiement en ligne", "Moyens de paiement acceptés : " + val(v.paiement) + "."],
+      [
+        particuliers ? "Droit de rétractation de 14 jours" : "Droit de rétractation",
+        particuliers
+          ? v.retractation
+            ? "Le client particulier dispose de 14 jours pour se rétracter, sans avoir à se justifier. " +
+              (txt(v.retractationComment) ? "Pour l'exercer : " + esc(txt(v.retractationComment)) + "." : "Pour l'exercer : " + manque + ".")
+            : "Le droit de rétractation de 14 jours n'est pas encore décrit. " + manque + ". " +
+              "La mise en ligne est bloquée tant que le commerce n'a pas répondu."
+          : "Ce commerce vend à des professionnels. Le droit de rétractation de 14 jours ne s'applique pas à ces ventes.",
+      ],
+      ["Formulaire type de rétractation", formule],
+      [
+        "Garantie légale de conformité",
+        "Le client bénéficie de la garantie légale de conformité, dans les conditions prévues par la loi.",
+      ],
+      ["Autres garanties", "Garantie commerciale et service après-vente : " + manque + "."],
+      [
+        "Réclamation et médiateur de la consommation",
+        txt(v.mediateur)
+          ? "Pour une réclamation, écrivez d'abord au commerce. Médiateur de la consommation inscrit : " +
+            esc(txt(v.mediateur)) +
+            (txt(v.mediateurContact) ? " — " + esc(txt(v.mediateurContact)) : " — " + manque) +
+            "."
+          : "Médiateur de la consommation : " + manque + ". Le commerce doit en désigner un. La mise en ligne est bloquée jusque-là.",
+      ],
+      ["Droit applicable", "Le droit français s'applique à ces ventes."],
+    ];
+
+    var corps = blocs
+      .map(function (b) {
+        return (
+          '    <h2 class="titre-sec marge26">' +
+          esc(b[0]) +
+          "</h2>\n    <p class=\"sous-sec bloc\">" +
+          b[1] +
+          "</p>"
+        );
+      })
+      .join("\n");
+
+    return [
+      "<!doctype html>",
+      '<html lang="fr">',
+      "<head>",
+      '  <meta charset="utf-8">',
+      '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+      "  <title>Conditions générales de vente — " + esc(f.nom) + "</title>",
+      '  <meta name="description" content="Conditions générales de vente en ligne de ' + esc(f.nom) + ".\">",
+      '  <meta name="robots" content="noindex">',
+      inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
+      inline ? "  <style>\n" + css(f.palette) + "\n  </style>" : '  <link rel="stylesheet" href="style.css">',
+      "</head>",
+      '<body class="t-' + f.template + '">',
+      '  <header class="barre">',
+      '    <div class="largeur barre-in">',
+      '      <a class="marque" href="index.html"><span class="marque-point" aria-hidden="true">' +
+        esc(f.nom.charAt(0).toUpperCase()) +
+        '</span><span><span class="marque-n">' +
+        esc(f.nom) +
+        '</span><span class="marque-m">' +
+        esc(f.metierLong) +
+        "</span></span></a>",
+      '      <a class="tel-haut" href="index.html">Retour à l\'accueil</a>',
+      "    </div>",
+      "  </header>",
+      '  <main class="largeur page">',
+      "    <h1>Conditions générales de vente</h1>",
+      '    <p class="sous-sec">Le commerce vend en ligne. Cette page reprend ses réponses. Les rubriques sans réponse restent « à compléter ».</p>',
+      corps,
+      '    <p class="sous-sec marge22"><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Données personnelles</a> · Dernière mise à jour : ' +
+        esc(txt((f.mentions || {}).dateMaj) || VERSION) +
+        "</p>",
+      "  </main>",
+      "</body>",
+      "</html>",
+      "",
     ]
       .filter(function (l) {
         return l !== "";
@@ -1524,6 +1706,8 @@
     titrePage: titrePage,
     construireSite: construireSite,
     construireMentions: construireMentions,
+    construireCgv: construireCgv,
+    cgvBloquants: cgvBloquants,
     contraste: contraste,
     accentLisible: accentLisible,
     horaireParse: horaireParse,

@@ -49,7 +49,14 @@ const fabrique = new Function(
     question: (id: string) => { id: string; question: string } | null;
   };
   site: {
-    construireSite: (f: unknown, o?: { inlineCss?: boolean }) => { html: string; css: string; legalHtml: string };
+    construireSite: (f: unknown, o?: { inlineCss?: boolean }) => {
+      html: string;
+      css: string;
+      legalHtml: string;
+      confidentialite: string;
+      cgv: string;
+      bloquants: { id: string; message: string }[];
+    };
   };
 };
 
@@ -129,7 +136,7 @@ const feuille = [
   "    .aide{color:var(--muted);font-size:10.5px;margin-top:2px}",
   "    .pied{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}",
   "    .corps{columns:1}",
-  "    @media print{body{font-size:9.5px;line-height:1.25}.page{width:auto;padding:0}h2{margin-top:5px;font-size:9.5px}.quand{font-size:8px;margin-bottom:2px}.q{margin-bottom:1px}.ligne{height:9px}.ligne.double{height:16px}.corps{column-count:2;column-gap:7mm}.q,h2{break-inside:avoid}h2{break-after:avoid}.pied{font-size:8px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}",
+  "    @media print{body{font-size:9px;line-height:1.2}.page{width:auto;padding:0}h2{margin-top:4px;font-size:9px}.quand{font-size:7.5px;line-height:1.2;margin-bottom:1px}.q{margin-bottom:0}.ligne{height:8px}.ligne.double{height:14px}.corps{column-count:2;column-gap:7mm}.q,h2{break-inside:avoid}h2{break-after:avoid}.pied{font-size:8px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}",
   "  </style>",
   "</head>",
   "<body>",
@@ -264,7 +271,7 @@ const champsConnus = new Set([
   "nom", "metier", "ville", "accroche", "presentation",
   "telephone", "email", "adresse", "codePostal", "domaine",
   "paiements", "services", "formules", "avis", "zone", "photos",
-  "etapes", "horaires", "mentions",
+  "etapes", "horaires", "mentions", "vente",
 ]);
 fabrique.fiche.GROUPES.forEach((g) =>
   g.questions.forEach((q) => {
@@ -310,6 +317,16 @@ avecServices.groupes.forEach((g) =>
   })
 );
 const hServices = fabrique.site.construireSite(fabrique.fiche.depuisFiche(avecServices), { inlineCss: false });
+verifier(
+  "vente en ligne après services en plus",
+  fabrique.fiche.GROUPES.findIndex((g) => g.id === "vente_en_ligne") === fabrique.fiche.GROUPES.findIndex((g) => g.id === "services_en_plus") + 1,
+  "le groupe suit « Services en plus »"
+);
+verifier(
+  "pas de CGV quand la fiche n'en dit rien",
+  fabrique.site.construireSite(fabrique.fiche.depuisFiche(fabrique.fiche.vide()), { inlineCss: false }).cgv === "",
+  "une fiche vide ne produit pas de conditions générales de vente"
+);
 verifier(
   "services en plus hors du site",
   !(hServices.html + hServices.legalHtml).includes("Note interne confidentielle"),
