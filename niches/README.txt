@@ -91,9 +91,10 @@ SECURITE DES SITES LIVRES (2026-12-13)
 Objectif : un site de commercant solide, pas une banque. Aucune dependance, aucun
 service payant, aucune donnee de client sur une page publique.
 
-CE QUE CONTIENT LE PAQUET (8 fichiers au plus)
-- index.html, style.css, etat.js, mentions-legales.html, 404.html, robots.txt,
-  _headers, et sitemap.xml quand l'adresse du site est renseignee.
+CE QUE CONTIENT LE PAQUET (9 fichiers au plus)
+- index.html, style.css, etat.js, mentions-legales.html, confidentialite.html,
+  404.html, robots.txt, _headers, et sitemap.xml quand l'adresse du site est
+  renseignee.
 - Aucune autre ressource : pas de police distante, pas de bibliotheque, pas de
   traceur, pas d'iframe. Le bloc JSON-LD est la seule balise script non
   executable. Verifie dans Chrome : la politique de securite ne le bloque pas.
@@ -152,7 +153,7 @@ rendez-vous telephonique, et chaque question porte son etat.
   meme si une ancienne saisie traine dans le fichier.
 - manquant : personne ne l'a. La valeur ne sort pas non plus.
 
-LES GROUPES, DANS L'ORDRE (39 questions, 36 posees au telephone)
+LES GROUPES, DANS L'ORDRE (47 questions, 44 posees au telephone)
 1. Identite : nom, activite, commune, accroche, presentation.
    Nom, activite et accroche sont « public et sur » par defaut et ne s'impriment
    pas : on ne pose pas une question dont on connait la reponse.
@@ -169,7 +170,11 @@ LES GROUPES, DANS L'ORDRE (39 questions, 36 posees au telephone)
 9. Photos : celles du commerce, une description par photo.
 10. Avis : deux au plus, citation, prenom, date.
 11. Zone d'intervention : six communes au plus.
-12. Mentions legales : editeur, forme, SIRET, siege, responsable, hebergeur.
+12. Mentions legales (16 questions) : raison sociale, forme et capital, SIRET,
+    RCS ou SIREN, case « dispense d'immatriculation », numero de TVA, case « non
+    assujetti », nom et prenom de l'exploitant, case « entrepreneur individuel
+    (EI) », siege, responsable de publication, duree de conservation, hebergeur
+    (nom, adresse, telephone). Document de reference : mentions UPSME 2023.
 
 CE QUE LA PAGE MONTRE QUAND UNE REPONSE MANQUE
 - Le telephone absent s'ecrit « a completer » dans le contact, jamais un faux
@@ -186,8 +191,9 @@ OU VIVENT LES FICHIERS
 - fiches/modele.json : la fiche vide, avec les trois etats et un mode d'emploi.
 - fiches/exemple-*.json : les trois exemples, etats compris.
 - rendez-vous/questions.html : la feuille d'une page, imprimable, deux colonnes
-  en impression. Mesuree a 1 084 px de haut, sous la page A4 de 1 123 px.
-  Elle porte 36 des 39 questions, une zone de notes libres, les types de photos
+  en impression. Mesuree a 1 074 px de haut, sous la page A4 de 1 123 px.
+  Les libelles longs ont une forme courte (champ « court » de la fiche) pour
+  tenir sur une page. Elle porte 44 des 47 questions, une zone de notes libres, les types de photos
   utiles par metier (« s'il en a ») et un exemple de reformulation des trois
   etapes a lire au commercant.
 - SOURCES_PUBLIQUES.txt : ce qu'on a le droit d'utiliser avant l'appel.
@@ -195,6 +201,19 @@ OU VIVENT LES FICHIERS
 COMMANDES
     bun run niches/generateur/fiche.ts       ecrit fiches/ et la feuille, puis
                                              lance 24 controles de fiche.
+
+LA PAGE DES DONNEES PERSONNELLES (2026-12-13)
+Chaque site recoit confidentialite.html, tiree de la fiche : responsable du
+traitement, finalite (repondre a un appel ou a un e-mail), base legale,
+caractere facultatif, destinataires, duree de conservation, droits et contact,
+lien de reclamation CNIL, transfert hors d'Europe. Elle dit aussi, noir sur
+blanc, qu'aucun temoin n'est pose, qu'il n'y a ni formulaire ni mesure
+d'audience, et que le site ne vend rien (donc pas de CGV).
+La page est liee depuis le pied de page de l'accueil, depuis les mentions et
+depuis la page 404. Un champ absent reste « A COMPLETER ».
+Controle : securite.ts refuse un formulaire, un temoin, un script tiers ou une
+page de donnees non liee. exemples.ts verifie les 7 rubriques des mentions,
+la page de donnees, et qu'une fiche complete laisse 0 champ a completer.
 Le formulaire du generateur (index.html) ne contient plus de champs ecrits a la
 main : il est construit a partir de fiche.js (formulaire.js), avec le selecteur
 d'Etat a cote de chaque question. Ecrire une reponse la passe a « Public et sur ».

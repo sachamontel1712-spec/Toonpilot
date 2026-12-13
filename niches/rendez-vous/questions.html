@@ -24,7 +24,7 @@
     .aide{color:var(--muted);font-size:10.5px;margin-top:2px}
     .pied{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
     .corps{columns:1}
-    @media print{body{font-size:9.5px;line-height:1.25}.page{width:auto;padding:0}h2{margin-top:5px;font-size:9.5px}.quand{font-size:8px;margin-bottom:2px}.q{margin-bottom:1px}.ligne{height:9px}.ligne.double{height:16px}.corps{column-count:2;column-gap:7mm}.pied{font-size:8px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}
+    @media print{body{font-size:9.5px;line-height:1.25}.page{width:auto;padding:0}h2{margin-top:5px;font-size:9.5px}.quand{font-size:8px;margin-bottom:2px}.q{margin-bottom:1px}.ligne{height:9px}.ligne.double{height:16px}.corps{column-count:2;column-gap:7mm}.q,h2{break-inside:avoid}h2{break-after:avoid}.pied{font-size:8px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}
   </style>
 </head>
 <body>
@@ -45,7 +45,7 @@
     </div>
     <div class="q">
       <div class="int">
-        <label>Trois phrases pour présenter le commerce et la personne.</label>
+        <label>Présentation (3 phrases)</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne double"></div>
@@ -54,35 +54,35 @@
     <p class="quand">Avant l'appel, puis confirmation — Un numéro faux coûte une vente. On le fait confirmer à voix haute.</p>
     <div class="q">
       <div class="int">
-        <label>Quel numéro doit-on appeler ?</label>
+        <label>Téléphone</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
-        <label>Quelle adresse e-mail pour les demandes ?</label>
+        <label>E-mail</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
-        <label>Quelle est l'adresse du local ?</label>
+        <label>Adresse du local</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
-        <label>Quel code postal ?</label>
+        <label>Code postal</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
-        <label>Quelle adresse pour le site ?</label>
+        <label>Adresse du site</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne"></div>
@@ -142,7 +142,7 @@
     <p class="quand">À demander pendant le rendez-vous — Six au plus. Un prix se donne à l'euro près ou pas du tout.</p>
     <div class="q">
       <div class="int">
-        <label>Quelles prestations propose le commerce, et à quel prix ?</label>
+        <label>Prestations et prix</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne double"></div>
@@ -151,7 +151,7 @@
     <p class="quand">À demander pendant le rendez-vous — Trois paliers au plus, une seule mise en avant. Facultatif.</p>
     <div class="q">
       <div class="int">
-        <label>Y a-t-il des formules ou des forfaits ?</label>
+        <label>Formules et forfaits</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne double"></div>
@@ -160,7 +160,7 @@
     <p class="quand">À demander pendant le rendez-vous — Beaucoup de clients demandent avant de venir.</p>
     <div class="q">
       <div class="int">
-        <label>Quels moyens de paiement sont acceptés ?</label>
+        <label>Moyens de paiement</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne"></div>
@@ -230,7 +230,7 @@
     <p class="quand">À demander, puis fournies par le commerçant — Les photos viennent du commerçant, jamais d'ailleurs. Une description par photo.</p>
     <div class="q">
       <div class="int">
-        <label>Quelles photos le commerce peut-il fournir ?</label>
+        <label>Photos à demander</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne double"></div>
@@ -240,7 +240,7 @@
     <p class="quand">À demander pendant le rendez-vous — Deux avis au plus, avec un prénom et une date. Jamais recopiés d'un autre site.</p>
     <div class="q">
       <div class="int">
-        <label>Quels avis des clients peut-on citer ?</label>
+        <label>Avis citables</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne double"></div>
@@ -249,7 +249,7 @@
     <p class="quand">À demander pendant le rendez-vous — Utile pour un artisan ou un service qui se déplace.</p>
     <div class="q">
       <div class="int">
-        <label>Dans quelles communes le commerce intervient-il ?</label>
+        <label>Communes desservies</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne double"></div>
@@ -258,61 +258,117 @@
     <p class="quand">À demander pendant le rendez-vous — Sans ces réponses, la page affiche « À COMPLÉTER ». Aucun nom n'est inventé.</p>
     <div class="q">
       <div class="int">
-        <label>Raison sociale de l'éditeur</label>
+        <label>Raison sociale</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
-        <label>Forme juridique et capital</label>
+        <label>Forme et capital</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
-        <label>Numéro SIRET</label>
+        <label>SIRET</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
-        <label>Adresse du siège</label>
+        <label>RCS ou SIREN</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
-        <label>Responsable de la publication</label>
+        <label>Dispense d'immatriculation</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
-        <label>Nom de l'hébergeur</label>
+        <label>TVA</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
-        <label>Adresse de l'hébergeur</label>
+        <label>Non assujetti à la TVA</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
-        <label>Téléphone de l'hébergeur</label>
+        <label>Nom de l'exploitant</label>
         <span class="etats">P&nbsp; A&nbsp; M</span>
       </div>
       <div class="ligne"></div>
     </div>
+    <div class="q">
+      <div class="int">
+        <label>Prénom</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
     </div>
+    <div class="q">
+      <div class="int">
+        <label>Entrepreneur individuel (EI)</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Siège</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Responsable de publication</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Durée de conservation</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Hébergeur</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Adresse hébergeur</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Téléphone hébergeur</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+
     <h2>Notes libres pendant l'appel</h2>
     <div class="ligne"></div>
     <div class="ligne"></div>
@@ -323,6 +379,7 @@
     <div class="q"><label>Ce qui reste à demander, et quand</label><div class="ligne double"></div></div>
     <div class="q"><label>Accord écrit pour une refonte (oui / non, date)</label><div class="ligne"></div></div>
     <p class="pied">Aucune valeur n'est inventée : une réponse absente reste « à compléter » sur le site. Sources publiques utilisables : voir niches/SOURCES_PUBLIQUES.txt.</p>
+    </div>
   </div>
 </body>
 </html>

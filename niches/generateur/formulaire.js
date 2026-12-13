@@ -74,6 +74,14 @@
         marquerPublic(q);
         surChangement();
       };
+    } else if (quest.genre === "case") {
+      entree = el("input", { id: "q_" + quest.id, type: "checkbox" });
+      entree.checked = (q.valeur || "") !== "";
+      entree.onchange = function () {
+        q.valeur = entree.checked ? "oui" : "";
+        marquerPublic(q);
+        surChangement();
+      };
     } else if (quest.genre === "long") {
       entree = el("textarea", { id: "q_" + quest.id, maxlength: quest.max || 400 });
       entree.value = q.valeur || "";

@@ -36,6 +36,7 @@ const fabrique = new Function(
         genre: string;
         champ?: string;
         feuille?: boolean;
+        court?: string;
         horsSite?: boolean;
         defaut?: string;
         exemples?: [string, string][];
@@ -128,7 +129,7 @@ const feuille = [
   "    .aide{color:var(--muted);font-size:10.5px;margin-top:2px}",
   "    .pied{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}",
   "    .corps{columns:1}",
-  "    @media print{body{font-size:9.5px;line-height:1.25}.page{width:auto;padding:0}h2{margin-top:5px;font-size:9.5px}.quand{font-size:8px;margin-bottom:2px}.q{margin-bottom:1px}.ligne{height:9px}.ligne.double{height:16px}.corps{column-count:2;column-gap:7mm}.pied{font-size:8px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}",
+  "    @media print{body{font-size:9.5px;line-height:1.25}.page{width:auto;padding:0}h2{margin-top:5px;font-size:9.5px}.quand{font-size:8px;margin-bottom:2px}.q{margin-bottom:1px}.ligne{height:9px}.ligne.double{height:16px}.corps{column-count:2;column-gap:7mm}.q,h2{break-inside:avoid}h2{break-after:avoid}.pied{font-size:8px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}",
   "  </style>",
   "</head>",
   "<body>",
@@ -151,7 +152,7 @@ const feuilleGroupes = fabrique.fiche.GROUPES.map((g) => {
     return [
       '    <div class="q">',
       '      <div class="int">',
-      "        <label>" + q.question + "</label>",
+      "        <label>" + (q.court || q.question) + "</label>",
       '        <span class="etats">P&nbsp; A&nbsp; M</span>',
       "      </div>",
       '      <div class="ligne' + (long ? " double" : "") + '"></div>',
@@ -196,15 +197,17 @@ const feuilleFin = [
   '    <div class="q"><label>Ce qui reste à demander, et quand</label><div class="ligne double"></div></div>',
   '    <div class="q"><label>Accord écrit pour une refonte (oui / non, date)</label><div class="ligne"></div></div>',
   '    <p class="pied">Aucune valeur n\'est inventée : une réponse absente reste « à compléter » sur le site. Sources publiques utilisables : voir niches/SOURCES_PUBLIQUES.txt.</p>',
-  "  </div>",
-  "</body>",
-  "</html>",
-  "",
 ].join("\n");
 
+/* Les blocs de fin restent dans les deux colonnes : la feuille tient sur A4. */
 await Bun.write(
   join(RACINE, "rendez-vous", "questions.html"),
-  feuille + '\n    <div class="corps">\n' + feuilleGroupes.join("\n") + "\n    </div>" + feuilleFin
+  feuille +
+    '\n    <div class="corps">\n' +
+    feuilleGroupes.join("\n") +
+    "\n" +
+    feuilleFin +
+    "\n    </div>\n  </div>\n</body>\n</html>\n"
 );
 console.log("Fiches et feuille écrites dans niches/fiches/ et niches/rendez-vous/");
 
@@ -282,7 +285,7 @@ const ordreOk = fabrique.fiche.GROUPES.every((g, i, arr) => {
   return ici > htmlFeuille.indexOf(arr[i - 1].titre);
 });
 verifier("feuille dans l'ordre", ordreOk, fabrique.fiche.GROUPES.map((g) => g.titre).join(" → "));
-const questionsManquantes = imprimables.filter((q) => !htmlFeuille.includes(q.question));
+const questionsManquantes = imprimables.filter((q) => !htmlFeuille.includes(q.court || q.question));
 verifier(
   "toutes les questions à poser sont sur la feuille",
   questionsManquantes.length === 0,

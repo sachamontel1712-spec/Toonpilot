@@ -1215,7 +1215,7 @@
         (f.ville ? " · " + esc(f.ville) : "") +
         (f.telephone ? " · " + esc(f.telephone) : "") +
         "</span>",
-      '      <span><a href="mentions-legales.html">Mentions légales</a> · Page générée avec Montaj</span>',
+      '      <span><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Données personnelles</a> · Page générée avec Montaj</span>',
       "    </div>",
       "  </footer>",
       inline ? "  <script>\n" + SCRIPT_ETAT + "\n  </script>" : '  <script src="etat.js" defer></script>',
@@ -1299,6 +1299,7 @@
         : '      <a class="btn btn-secondaire" href="index.html#contact">Nous joindre</a>',
       "    </div>",
       '    <p class="sous-sec marge22">' + esc([f.nom, f.ville].filter(Boolean).join(" · ")) + "</p>",
+      '    <p class="sous-sec"><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Données personnelles</a></p>',
       "  </main>",
       "</body>",
       "</html>",
@@ -1318,6 +1319,7 @@
       robots: robotsTxt(f),
       sitemap: sitemapXml(f),
       notFound: page404(f),
+      confidentialite: construireConfidentialite(fiche, opts),
       csp: CSP_SITE,
     };
   }
@@ -1333,12 +1335,28 @@
       return t ? t : "<mark>" + A_COMPLETER + "</mark>";
     };
 
+    var nomComplet = [txt(m.exploitantPrenom), txt(m.exploitantNom)].filter(Boolean).join(" ");
+    var exploitant = nomComplet
+      ? nomComplet + (m.ei ? ", entrepreneur individuel (EI)" : "")
+      : m.ei
+        ? "<mark>" + A_COMPLETER + "</mark> (entrepreneur individuel)"
+        : v("editeur", f.nom);
+    var immatriculation = m.dispense
+      ? "Dispensé d'immatriculation (micro-entrepreneur)"
+      : m.rcs
+        ? txt(m.rcs)
+        : "<mark>" + A_COMPLETER + "</mark>";
+    var tva = m.nonAssujetti ? "Non assujetti" : m.tva ? txt(m.tva) : "<mark>" + A_COMPLETER + "</mark>";
+
     var lignes = [
       ["Éditeur du site", v("editeur", f.nom)],
+      ["Exploitant", exploitant],
       ["Forme juridique et capital", v("forme", "")],
       ["Numéro SIRET", v("siret", "")],
+      ["RCS ou SIREN", immatriculation],
+      ["TVA intracommunautaire", tva],
       ["Adresse du siège", v("siege", [f.adresse, f.codePostal, f.ville].filter(Boolean).join(", "))],
-      ["Téléphone", f.telephone ? telLien(f.telephone) : "<mark>" + A_COMPLETER + "</mark>"],
+      ["Téléphone", f.telephone || "<mark>" + A_COMPLETER + "</mark>"],
       ["Adresse e-mail", f.email || "<mark>" + A_COMPLETER + "</mark>"],
       ["Directeur de la publication", v("directeur", f.nom)],
       ["Hébergeur : nom", v("hebergeur", "")],
@@ -1390,7 +1408,11 @@
       table,
       "    </div>",
       "    <h2 class=\"titre-sec marge32\">Données personnelles</h2>",
-      '    <p class="sous-sec bloc">Ce site ne pose aucun témoin (cookie) et ne charge aucune mesure d\'audience. Il n\'a pas de formulaire : les messages arrivent par téléphone ou par e-mail, et le commerce ne garde que ce qui est nécessaire pour répondre.</p>',
+      '    <p class="sous-sec bloc">Ce site n\'a ni formulaire ni compte : les messages arrivent par téléphone ou par e-mail. Le détail figure sur la page <a href="confidentialite.html">Données personnelles</a>.</p>',
+      "    <h2 class=\"titre-sec marge26\">Témoins (cookies) et mesure d\'audience</h2>",
+      '    <p class="sous-sec bloc">Ce site ne pose aucun témoin (cookie), ne charge aucun script extérieur et ne mesure pas les visites. Il n\'y a donc pas de bandeau de consentement.</p>',
+      '    <h2 class="titre-sec marge26">Conditions générales de vente</h2>',
+      '    <p class="sous-sec bloc">Ce site ne vend rien en ligne. Il n\'a donc pas de conditions générales de vente, et aucun paiement n\'y est possible.</p>',
       '    <h2 class="titre-sec marge26">Contenus et photos</h2>',
       '    <p class="sous-sec bloc">Les textes et les photos ont été fournis par le commerçant. Toute reprise depuis un autre site demande un accord écrit.</p>',
       '    <p class="sous-sec marge22">Dernière mise à jour : ' + esc(txt(m.dateMaj) || VERSION) + "</p>",
@@ -1400,6 +1422,94 @@
     ].join("\n");
 
     return html;
+  }
+
+  /* Page des donnees personnelles : un texte court, factuel, tire de la fiche.
+     Aucune collecte n'est decrite en plus de ce que le site fait vraiment. */
+  function construireConfidentialite(fiche, opts) {
+    var f = normaliser(fiche);
+    var inline = !!(opts && opts.inlineCss);
+    var m = f.mentions || {};
+    var manque = "<mark>" + A_COMPLETER + "</mark>";
+    var v = function (k, def) {
+      var t = txt(m[k]) || txt(def) || "";
+      return t ? esc(t) : manque;
+    };
+    var contact = f.email
+      ? '<a href="mailto:' + esc(f.email) + '">' + esc(f.email) + "</a>"
+      : f.telephone
+        ? '<a href="tel:' + esc(telLien(f.telephone)) + '">' + esc(f.telephone) + "</a>"
+        : manque;
+    var responsable =
+      esc(f.nom) + (m.ei ? ", entrepreneur individuel (EI)" : "") + " — " + (f.adresse ? esc(f.adresse) + ", " : "") + (f.ville ? esc(f.ville) : "") + (f.adresse || f.ville ? "" : " " + manque);
+
+    var blocs = [
+      ["Qui garde vos données", "Le responsable du traitement est " + responsable + ". Pour toute question : " + contact + "."],
+      ["Pourquoi", "Pour une seule chose : répondre à un appel ou à un e-mail. Le commerce ne fait rien d'autre avec vos coordonnées."],
+      ["Sur quelle base", "La réponse à votre demande, et l'intérêt du commerce à y répondre. Un appel ou un e-mail reste un acte volontaire de votre part."],
+      ["Est-ce obligatoire", "Non. Rien ne vous oblige à appeler ni à écrire. Si vous ne le faites pas, le commerce ne garde rien sur vous."],
+      ["Qui reçoit quoi", "Le commerce seulement. Aucun prestataire, aucun outil de mesure, aucun réseau publicitaire."],
+      ["Combien de temps", "Durée de conservation fixée par le commerce : " + v("duree", "") + ". Passé ce délai, le message est supprimé."],
+      ["Vos droits", "Vous pouvez demander à voir vos données, les faire corriger ou les faire effacer. Écrivez à " + contact + " : le commerce répond et agit."],
+      ["Si vous n'êtes pas satisfait", "Vous pouvez adresser une réclamation à la CNIL, sur <a href=\"https://www.cnil.fr/fr/plaintes\" target=\"_blank\" rel=\"noopener noreferrer\">cnil.fr</a>."],
+      ["Transfert hors d'Europe", "Le site n'envoie rien à l'étranger : il n'utilise aucun service extérieur. Les messages passent seulement par la messagerie du commerce."],
+      ["Témoins (cookies) et mesure d'audience", "Ce site ne pose aucun témoin, ne charge aucun script extérieur et ne compte pas les visites. Il n'y a donc pas de bandeau de consentement à cliquer."],
+      ["Formulaire et compte", "Il n'y a ni formulaire ni compte à créer. Vous appelez ou vous écrivez, et rien ne s'inscrit tout seul."],
+      ["Vente en ligne", "Ce site ne vend rien en ligne. Il n'a pas de conditions générales de vente, et aucun paiement n'y est possible."],
+    ];
+
+    var corps = blocs
+      .map(function (b) {
+        return (
+          '    <h2 class="titre-sec marge26">' +
+          esc(b[0]) +
+          "</h2>\n    <p class=\"sous-sec bloc\">" +
+          b[1] +
+          "</p>"
+        );
+      })
+      .join("\n");
+
+    return [
+      "<!doctype html>",
+      '<html lang="fr">',
+      "<head>",
+      '  <meta charset="utf-8">',
+      '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+      "  <title>Données personnelles — " + esc(f.nom) + "</title>",
+      '  <meta name="description" content="Ce que ' + esc(f.nom) + " fait de vos données, et comment les faire effacer.\">",
+      '  <meta name="robots" content="noindex">',
+      inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
+      inline ? "  <style>\n" + css(f.palette) + "\n  </style>" : '  <link rel="stylesheet" href="style.css">',
+      "</head>",
+      '<body class="t-' + f.template + '">',
+      '  <header class="barre">',
+      '    <div class="largeur barre-in">',
+      '      <a class="marque" href="index.html"><span class="marque-point" aria-hidden="true">' +
+        esc(f.nom.charAt(0).toUpperCase()) +
+        '</span><span><span class="marque-n">' +
+        esc(f.nom) +
+        '</span><span class="marque-m">' +
+        esc(f.metierLong) +
+        "</span></span></a>",
+      '      <a class="tel-haut" href="index.html">Retour à l\'accueil</a>',
+      "    </div>",
+      "  </header>",
+      '  <main class="largeur page">',
+      "    <h1>Données personnelles</h1>",
+      '    <p class="sous-sec">Ce site ne demande rien et ne garde rien de lui-même. Voici ce qui se passe si vous appelez ou si vous écrivez.</p>',
+      corps,
+      '    <p class="sous-sec marge22"><a href="mentions-legales.html">Mentions légales</a> · Dernière mise à jour : ' +
+        esc(txt(m.dateMaj) || VERSION) +
+        "</p>",
+      "  </main>",
+      "</body>",
+      "</html>",
+    ]
+      .filter(function (l) {
+        return l !== "";
+      })
+      .join("\n");
   }
 
   root.MontajVitrine = {

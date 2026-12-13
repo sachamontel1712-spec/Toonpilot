@@ -86,6 +86,7 @@
         {
           id: "presentation",
           question: "Trois phrases pour présenter le commerce et la personne.",
+          court: "Présentation (3 phrases)",
           aide: "Depuis quand, pour qui, ce qui distingue. Le client dicte.",
           genre: "long",
           max: 400,
@@ -103,6 +104,7 @@
         {
           id: "telephone",
           question: "Quel numéro doit-on appeler ?",
+          court: "Téléphone",
           aide: "Celui qui sonne vraiment, pas le numéro du répondeur.",
           genre: "tel",
           max: 24,
@@ -112,6 +114,7 @@
         {
           id: "email",
           question: "Quelle adresse e-mail pour les demandes ?",
+          court: "E-mail",
           aide: "Une adresse lue souvent. Facultatif.",
           genre: "email",
           max: 80,
@@ -121,6 +124,7 @@
         {
           id: "adresse",
           question: "Quelle est l'adresse du local ?",
+          court: "Adresse du local",
           aide: "Numéro et rue, comme sur la boîte aux lettres.",
           genre: "texte",
           max: 80,
@@ -130,6 +134,7 @@
         {
           id: "codePostal",
           question: "Quel code postal ?",
+          court: "Code postal",
           aide: "Cinq chiffres.",
           genre: "texte",
           max: 8,
@@ -139,6 +144,7 @@
         {
           id: "domaine",
           question: "Quelle adresse pour le site ?",
+          court: "Adresse du site",
           aide: "Le domaine du commerce, ou une adresse libre. Facultatif.",
           genre: "texte",
           max: 80,
@@ -171,6 +177,7 @@
         {
           id: "services",
           question: "Quelles prestations propose le commerce, et à quel prix ?",
+          court: "Prestations et prix",
           aide: "Nom, description courte, prix. Le prix est facultatif.",
           genre: "liste",
           max: 6,
@@ -193,6 +200,7 @@
         {
           id: "formules",
           question: "Y a-t-il des formules ou des forfaits ?",
+          court: "Formules et forfaits",
           aide: "Un nom, un prix, ce qui est compris. Une seule formule en avant.",
           genre: "liste",
           max: 3,
@@ -216,6 +224,7 @@
         {
           id: "paiements",
           question: "Quels moyens de paiement sont acceptés ?",
+          court: "Moyens de paiement",
           aide: "Carte, espèces, chèque, virement, titres restaurant.",
           genre: "texte",
           max: 118,
@@ -298,6 +307,7 @@
         {
           id: "photos",
           question: "Quelles photos le commerce peut-il fournir ?",
+          court: "Photos à demander",
           aide: "Devanture, produits, atelier. Une description écrite par lui.",
           genre: "photos",
           max: 6,
@@ -324,6 +334,7 @@
         {
           id: "avis",
           question: "Quels avis des clients peut-on citer ?",
+          court: "Avis citables",
           aide: "Une citation reçue par le commerçant, avec prénom et date.",
           genre: "liste",
           max: 2,
@@ -346,6 +357,7 @@
         {
           id: "zone",
           question: "Dans quelles communes le commerce intervient-il ?",
+          court: "Communes desservies",
           aide: "Quatre communes suffisent. Une par ligne.",
           genre: "liste-simple",
           max: 6,
@@ -361,14 +373,22 @@
       quand: "À demander pendant le rendez-vous",
       aide: "Sans ces réponses, la page affiche « À COMPLÉTER ». Aucun nom n'est inventé.",
       questions: [
-        { id: "m_editeur", question: "Raison sociale de l'éditeur", genre: "texte", max: 80, champ: "mentions", cle: "editeur", pour: "mentions légales" },
-        { id: "m_forme", question: "Forme juridique et capital", genre: "texte", max: 60, champ: "mentions", cle: "forme", pour: "mentions légales" },
-        { id: "m_siret", question: "Numéro SIRET", genre: "texte", max: 24, champ: "mentions", cle: "siret", pour: "mentions légales" },
-        { id: "m_siege", question: "Adresse du siège", genre: "texte", max: 120, champ: "mentions", cle: "siege", pour: "mentions légales" },
-        { id: "m_directeur", question: "Responsable de la publication", genre: "texte", max: 60, champ: "mentions", cle: "directeur", pour: "mentions légales" },
-        { id: "m_hebergeur", question: "Nom de l'hébergeur", genre: "texte", max: 60, champ: "mentions", cle: "hebergeur", pour: "mentions légales" },
-        { id: "m_hebergeurAdresse", question: "Adresse de l'hébergeur", genre: "texte", max: 120, champ: "mentions", cle: "hebergeurAdresse", pour: "mentions légales" },
-        { id: "m_hebergeurTel", question: "Téléphone de l'hébergeur", genre: "texte", max: 30, champ: "mentions", cle: "hebergeurTel", pour: "mentions légales" },
+        { id: "m_editeur", question: "Raison sociale de l'éditeur", court: "Raison sociale", genre: "texte", max: 80, champ: "mentions", cle: "editeur", pour: "mentions légales" },
+        { id: "m_forme", question: "Forme juridique et capital", court: "Forme et capital", genre: "texte", max: 60, champ: "mentions", cle: "forme", pour: "mentions légales" },
+        { id: "m_siret", question: "Numéro SIRET", court: "SIRET", genre: "texte", max: 24, champ: "mentions", cle: "siret", pour: "mentions légales" },
+        { id: "m_rcs", question: "Numéro d'immatriculation au RCS ou SIREN", court: "RCS ou SIREN", genre: "texte", max: 40, champ: "mentions", cle: "rcs", pour: "mentions légales" },
+        { id: "m_dispense", question: "Dispensé d'immatriculation (micro-entrepreneur)", court: "Dispense d'immatriculation", genre: "case", champ: "mentions", cle: "dispense", pour: "mentions légales" },
+        { id: "m_tva", question: "Numéro de TVA intracommunautaire", court: "TVA", genre: "texte", max: 30, champ: "mentions", cle: "tva", pour: "mentions légales" },
+        { id: "m_nonAssujetti", question: "Non assujetti à la TVA", court: "Non assujetti à la TVA", genre: "case", champ: "mentions", cle: "nonAssujetti", pour: "mentions légales" },
+        { id: "m_exploitantNom", question: "Nom de l'exploitant", court: "Nom de l'exploitant", genre: "texte", max: 60, champ: "mentions", cle: "exploitantNom", pour: "mentions légales" },
+        { id: "m_exploitantPrenom", question: "Prénom de l'exploitant", court: "Prénom", genre: "texte", max: 60, champ: "mentions", cle: "exploitantPrenom", pour: "mentions légales" },
+        { id: "m_ei", question: "Entrepreneur individuel (mention EI)", court: "Entrepreneur individuel (EI)", genre: "case", champ: "mentions", cle: "ei", pour: "mentions légales" },
+        { id: "m_siege", question: "Adresse du siège", court: "Siège", genre: "texte", max: 120, champ: "mentions", cle: "siege", pour: "mentions légales" },
+        { id: "m_directeur", question: "Responsable de la publication", court: "Responsable de publication", genre: "texte", max: 60, champ: "mentions", cle: "directeur", pour: "mentions légales" },
+        { id: "m_duree", question: "Durée de conservation des échanges", court: "Durée de conservation", genre: "texte", max: 80, champ: "mentions", cle: "duree", pour: "mentions légales et page des données" },
+        { id: "m_hebergeur", question: "Nom ou dénomination de l'hébergeur", court: "Hébergeur", genre: "texte", max: 60, champ: "mentions", cle: "hebergeur", pour: "mentions légales" },
+        { id: "m_hebergeurAdresse", question: "Adresse de l'hébergeur", court: "Adresse hébergeur", genre: "texte", max: 120, champ: "mentions", cle: "hebergeurAdresse", pour: "mentions légales" },
+        { id: "m_hebergeurTel", question: "Téléphone de l'hébergeur", court: "Téléphone hébergeur", genre: "texte", max: 30, champ: "mentions", cle: "hebergeurTel", pour: "mentions légales" },
       ],
     },
   ];
@@ -474,8 +494,13 @@
       m_editeur: "editeur",
       m_forme: "forme",
       m_siret: "siret",
+      m_rcs: "rcs",
+      m_tva: "tva",
+      m_exploitantNom: "exploitantNom",
+      m_exploitantPrenom: "exploitantPrenom",
       m_siege: "siege",
       m_directeur: "directeur",
+      m_duree: "duree",
       m_hebergeur: "hebergeur",
       m_hebergeurAdresse: "hebergeurAdresse",
       m_hebergeurTel: "hebergeurTel",
@@ -483,6 +508,10 @@
     Object.keys(cles).forEach(function (id) {
       o.mentions[cles[id]] = texte(f, id);
     });
+    /* Cases : « oui » quand elles sont cochées avec l'état public et sûr. */
+    o.mentions.ei = texte(f, "m_ei") !== "";
+    o.mentions.dispense = texte(f, "m_dispense") !== "";
+    o.mentions.nonAssujetti = texte(f, "m_nonAssujetti") !== "";
     return o;
   }
 
@@ -529,15 +558,24 @@
       m_editeur: "editeur",
       m_forme: "forme",
       m_siret: "siret",
+      m_rcs: "rcs",
+      m_tva: "tva",
+      m_exploitantNom: "exploitantNom",
+      m_exploitantPrenom: "exploitantPrenom",
       m_siege: "siege",
       m_directeur: "directeur",
+      m_duree: "duree",
       m_hebergeur: "hebergeur",
       m_hebergeurAdresse: "hebergeurAdresse",
       m_hebergeurTel: "hebergeurTel",
     };
+    var m = p.mentions || {};
     Object.keys(cles).forEach(function (id) {
-      poser(id, (p.mentions || {})[cles[id]] || "");
+      poser(id, m[cles[id]] || "");
     });
+    poser("m_ei", m.ei ? "oui" : "");
+    poser("m_dispense", m.dispense ? "oui" : "");
+    poser("m_nonAssujetti", m.nonAssujetti ? "oui" : "");
     f.reglages = {
       template: p.template || "",
       couleur: p.couleur || "",

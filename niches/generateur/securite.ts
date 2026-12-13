@@ -36,6 +36,7 @@ type Paquet = {
   robots: string;
   sitemap: string;
   notFound: string;
+  confidentialite: string;
   csp: string;
 };
 
@@ -119,7 +120,7 @@ function analyse(p: Paquet): Controle[] {
   );
 
   /* 4. Aucun script exécutable en ligne, aucune ressource tierce. */
-  const tousScripts = scripts(tous(p.html, p.notFound, p.legalHtml));
+  const tousScripts = scripts(tous(p.html, p.notFound, p.legalHtml, p.confidentialite));
   const executables = tousScripts.filter(
     (s) => !/application\/ld\+json/i.test(s.attributs) && !/\ssrc=/.test(s.attributs)
   );
@@ -136,15 +137,16 @@ function analyse(p: Paquet): Controle[] {
   const secours = scripts(p.html).filter((s) => /etat\.js/.test(s.attributs));
   ajouter("etat-js", secours.length === 1 && /\sdefer/.test(secours[0].attributs), "etat.js chargé une fois, en defer");
 
-  const distantes = [...ressourcesDistantes(p.html, p.css), ...ressourcesDistantes(p.legalHtml, ""), ...ressourcesDistantes(p.notFound, "")];
+  const distantes = [...ressourcesDistantes(p.html, p.css), ...ressourcesDistantes(p.legalHtml, ""), ...ressourcesDistantes(p.notFound, ""), ...ressourcesDistantes(p.confidentialite, "")];
   ajouter("tiers", distantes.length === 0, `${distantes.length} ressource(s) distante(s) (0 attendue)`);
 
   /* 5. Pas de cadre, pas de formulaire, pas de style en ligne. */
-  const interdits = /<(iframe|object|embed|form)\b/i.test(tous(p.html, p.legalHtml, p.notFound));
+  const pages = tous(p.html, p.legalHtml, p.notFound, p.confidentialite);
+  const interdits = /<(iframe|object|embed|form)\b/i.test(pages);
   ajouter("interdits", !interdits, "aucune iframe, aucun objet, aucun formulaire");
-  const styles = (tous(p.html, p.legalHtml, p.notFound).match(/\sstyle="/g) || []).length;
+  const styles = (pages.match(/\sstyle="/g) || []).length;
   ajouter("style-en-ligne", styles === 0, `${styles} attribut(s) style= (0 attendu)`);
-  ajouter("style-bloc", !/<style[\s>]/i.test(tous(p.html, p.legalHtml, p.notFound)), "aucun bloc <style> dans les pages servies");
+  ajouter("style-bloc", !/<style[\s>]/i.test(pages), "aucun bloc <style> dans les pages servies");
 
   /* 6. Liens sortants : noopener et noreferrer partout. */
   const cibles = (p.html.match(/target="_blank"/g) || []).length;
@@ -152,7 +154,7 @@ function analyse(p: Paquet): Controle[] {
   ajouter("liens", cibles > 0 && cibles === proteges, `${cibles} lien(s) nouvel onglet, ${proteges} protégé(s)`);
 
   /* 7. Aucun secret, aucun chemin de la machine, aucune mesure d'audience. */
-  const tout = tous(p.html, p.css, p.legalHtml, p.js, p.notFound, p.entetes, p.robots, p.sitemap);
+  const tout = tous(p.html, p.css, p.legalHtml, p.js, p.notFound, p.confidentialite, p.entetes, p.robots, p.sitemap);
   for (const [nom, re] of SECRETS) ajouter("secret", !re.test(tout), `aucune ${nom} dans les fichiers`);
   ajouter("chemin", !CHEMINS.test(tout), "aucun chemin de la machine (C:\\, /Users, /home)");
   const traceurs = /\b(gtag|googletagmanager|google-analytics|analytics\.js|plausible|matomo|hotjar|facebook\.net)\b/i;
@@ -177,12 +179,25 @@ function analyse(p: Paquet): Controle[] {
     "404.html explique et ramène au site, sans être indexée"
   );
 
-  /* 9. Mention légale : rien d'inventé. */
+  /* 9. Mention légale : rien d'inventé, et les rubriques obligatoires sont là. */
   ajouter(
     "mentions",
     /À COMPLÉTER/.test(p.legalHtml) && /Hébergeur : nom/.test(p.legalHtml),
     "les champs inconnus restent « À COMPLÉTER », dont l'hébergeur"
   );
+  const rubriques = ["Hébergeur : nom", "Hébergeur : adresse", "Hébergeur : téléphone", "Directeur de la publication", "RCS ou SIREN", "TVA intracommunautaire", "Exploitant"];
+  const absentes = rubriques.filter((r) => !p.legalHtml.includes(r));
+  ajouter("mentions-rubriques", absentes.length === 0, absentes.length ? "absentes : " + absentes.join(", ") : "7 rubriques obligatoires présentes");
+  ajouter("mentions-cgv", /ne vend rien en ligne/.test(p.legalHtml), "le site ne vaut pas CGV, et le dit");
+  ajouter("mentions-cookies", /ne pose aucun témoin/.test(p.legalHtml), "aucun témoin posé, écrit noir sur blanc");
+
+  /* 10. Page des données personnelles : présente, liée, factuelle. */
+  const conf = p.confidentialite;
+  ajouter("donnees-page", typeof conf === "string" && conf.length > 1200, `${Buffer.byteLength(conf || "")} o`);
+  ajouter("donnees-lien", /href="confidentialite\.html"/.test(p.html) && /href="confidentialite\.html"/.test(p.legalHtml), "liée depuis l'accueil et les mentions");
+  ajouter("donnees-cnil", /cnil\.fr\/fr\/plaintes/.test(conf), "lien vers la CNIL");
+  ajouter("donnees-poids", Buffer.byteLength(conf) < 30000, `${Buffer.byteLength(conf)} o (plafond 30 000)`);
+  ajouter("donnees-cookies", /ne pose aucun témoin/.test(conf), "la page dit qu'aucun témoin n'est posé, et pourquoi");
 
   /* 10. Poids et structure : la page reste petite et lisible. */
   const poidsHtml = new TextEncoder().encode(p.html).length;

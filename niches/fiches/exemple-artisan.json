@@ -319,6 +319,48 @@
           "valeur": ""
         },
         {
+          "id": "m_rcs",
+          "question": "Numéro d'immatriculation au RCS ou SIREN",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_dispense",
+          "question": "Dispensé d'immatriculation (micro-entrepreneur)",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_tva",
+          "question": "Numéro de TVA intracommunautaire",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_nonAssujetti",
+          "question": "Non assujetti à la TVA",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_exploitantNom",
+          "question": "Nom de l'exploitant",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_exploitantPrenom",
+          "question": "Prénom de l'exploitant",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_ei",
+          "question": "Entrepreneur individuel (mention EI)",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
           "id": "m_siege",
           "question": "Adresse du siège",
           "etat": "a_demander",
@@ -331,8 +373,14 @@
           "valeur": ""
         },
         {
+          "id": "m_duree",
+          "question": "Durée de conservation des échanges",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
           "id": "m_hebergeur",
-          "question": "Nom de l'hébergeur",
+          "question": "Nom ou dénomination de l'hébergeur",
           "etat": "a_demander",
           "valeur": ""
         },

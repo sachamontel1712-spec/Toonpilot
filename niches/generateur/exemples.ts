@@ -13,11 +13,12 @@ import { join, dirname } from "node:path";
 const ICI = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const RACINE = join(ICI, "..");
 
+const sourceFiche = await Bun.file(join(ICI, "fiche.js")).text();
 const sourcePalette = await Bun.file(join(ICI, "palette.js")).text();
 const sourceMoteur = await Bun.file(join(ICI, "moteur.js")).text();
 const sourceRegles = await Bun.file(join(ICI, "regles.js")).text();
 const fabrique = new Function(
-  `${sourcePalette}\n${sourceMoteur}\n${sourceRegles}\nreturn { site: globalThis.MontajVitrine, palette: globalThis.MontajPalette, regles: globalThis.MontajRegles };`
+  `${sourcePalette}\n${sourceFiche}\n${sourceMoteur}\n${sourceRegles}\nreturn { site: globalThis.MontajVitrine, palette: globalThis.MontajPalette, fiche: globalThis.MontajFiche, regles: globalThis.MontajRegles };`
 )() as {
   site: {
     construireSite: (f: unknown, o?: { inlineCss?: boolean }) => {
@@ -29,9 +30,17 @@ const fabrique = new Function(
       robots: string;
       sitemap: string;
       notFound: string;
+      confidentialite: string;
       csp: string;
     };
     normaliser: (f: unknown) => Record<string, unknown>;
+  };
+  fiche: {
+    versFiche: (x: unknown) => {
+      groupes: { questions: { id: string; valeur: unknown; etat: string }[] }[];
+    };
+    depuisFiche: (f: unknown) => unknown;
+    GROUPES: { questions: { id: string; question: string }[] }[];
   };
   palette: {
     construire: (e: Record<string, unknown>) => {
@@ -70,6 +79,7 @@ for (const ex of exemples) {
   await Bun.write(join(sortie, "index.html"), site.html);
   await Bun.write(join(sortie, "style.css"), site.css);
   await Bun.write(join(sortie, "mentions-legales.html"), site.legalHtml);
+  await Bun.write(join(sortie, "confidentialite.html"), site.confidentialite);
   await Bun.write(join(sortie, "etat.js"), site.js);
   await Bun.write(join(sortie, "_headers"), site.entetes);
   await Bun.write(join(sortie, "robots.txt"), site.robots);
@@ -228,6 +238,82 @@ const essaisSections: [string, boolean, string][] = [
     "les champs inconnus restent visibles, rien n'est inventé",
   ],
 ];
+
+/* Mentions obligatoires (document UPSME 2023) et page des données. */
+{
+  const verifier = (nom: string, ok: boolean, detail: string) => {
+    controles++;
+    if (!ok) echecs++;
+    console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
+  };
+  const vide = fabrique.site.construireSite(fabrique.fiche.depuisFiche(fabrique.fiche.versFiche({})), { inlineCss: false });
+  const legal = vide.legalHtml;
+  const req = [
+    ["hébergeur", /Hébergeur : nom/],
+    ["responsable de publication", /Directeur de la publication/],
+    ["RCS ou dispense", /RCS ou SIREN/],
+    ["TVA ou non-assujetti", /TVA intracommunautaire/],
+    ["exploitant", /Exploitant/],
+  ] as const;
+  for (const [nom, re] of req) {
+    verifier("mentions : " + nom, re.test(legal), re.test(legal) ? "rubrique présente" : "rubrique absente");
+  }
+  const aCompleter = (legal.match(/<mark>/g) || []).length;
+  verifier("mentions : rien d'inventé", aCompleter >= 6, aCompleter + " champs « À COMPLÉTER » quand la fiche est vide");
+  verifier("mentions : CGV expliquées", /ne vend rien en ligne/.test(legal), "pas de CGV inventées");
+  verifier("mentions : aucun témoin", /ne pose aucun témoin/.test(legal), "la page le dit noir sur blanc");
+
+  const conf = vide.confidentialite;
+  verifier("données : page générée", typeof conf === "string" && conf.length > 1200, conf.length + " o");
+  for (const [nom, re] of [
+    ["responsable", /responsable du traitement/],
+    ["finalité", /répondre à un appel ou à un e-mail/],
+    ["base légale", /Sur quelle base/],
+    ["facultatif", /Rien ne vous oblige/],
+    ["destinataires", /Qui reçoit quoi/],
+    ["durée", /Durée de conservation/],
+    ["droits", /faire corriger ou les faire effacer/],
+    ["CNIL", /cnil\.fr/],
+    ["transfert", /Transfert hors d/],
+  ] as const) {
+    verifier("données : " + nom, re.test(conf), re.test(conf) ? "présent" : "ABSENT");
+  }
+  verifier("données : aucun formulaire", !/<form\b/i.test(conf) && !/<form\b/i.test(legal), "ni ici ni dans les mentions");
+  verifier("données : liée partout", /confidentialite\.html/.test(vide.html) && /confidentialite\.html/.test(legal) && /confidentialite\.html/.test(vide.notFound), "accueil, mentions, page 404");
+  verifier("données : sous 30 Ko", Buffer.byteLength(conf) < 30000, Buffer.byteLength(conf) + " o");
+}
+
+/* Une fiche complète doit remplir les mentions, sans aucun « À COMPLÉTER ». */
+{
+  const verifier = (nom: string, ok: boolean, detail: string) => {
+    controles++;
+    if (!ok) echecs++;
+    console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
+  };
+  const pleine = fabrique.fiche.versFiche({});
+  const remplir = (id: string, valeur: string) => {
+    for (const g of pleine.groupes) for (const q of g.questions) if (q.id === id) { q.valeur = valeur; q.etat = "public_sur"; }
+  };
+  remplir("m_editeur", "Boulangerie des Quatre Coins");
+  remplir("m_forme", "SARL au capital de 5 000 €");
+  remplir("m_siret", "123 456 789 00012");
+  remplir("m_rcs", "RCS Tours 123 456 789");
+  remplir("m_tva", "FR 12 123456789");
+  remplir("m_exploitantNom", "Durand");
+  remplir("m_exploitantPrenom", "Claire");
+  remplir("m_siege", "12 rue des Tanneurs, 37000 Tours");
+  remplir("m_directeur", "Claire Durand");
+  remplir("m_duree", "trois mois après le dernier échange");
+  remplir("m_hebergeur", "Hébergeur Exemple");
+  remplir("m_hebergeurAdresse", "1 rue de l'Exemple, 75000 Paris");
+  remplir("m_hebergeurTel", "01 00 00 00 00");
+  remplir("telephone", "01 23 45 67 89");
+  remplir("email", "bonjour@exemple.fr");
+  const s = fabrique.site.construireSite(fabrique.fiche.depuisFiche(pleine), { inlineCss: false });
+  verifier("mentions complètes", !/À COMPLÉTER/.test(s.legalHtml), (s.legalHtml.match(/<mark>/g) || []).length + " champ(s) restant(s)");
+  verifier("EI affiché", /entrepreneur individuel/.test(s.legalHtml) === false, "pas de mention EI quand la case est décochée");
+  verifier("TVA remplie", /FR 12 123456789/.test(s.legalHtml), "numéro affiché");
+}
 controles += essaisSections.length;
 for (const [nom, ok, detail] of essaisSections) {
   if (!ok) echecs++;
