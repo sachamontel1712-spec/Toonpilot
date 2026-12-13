@@ -4820,8 +4820,10 @@ export function createStage3D(W, H, style, video, timeline) {
       // Le corps entier est BLEU : en blanc cassé il se lisait comme un
       // mannequin pâle, impossible à distinguer du héros sans lire.
       color: 0x4f86e6,
-      emissive: 0x244a86,
-      emissiveIntensity: 0.3,
+      // L'émission garde la teinte bleue même sous une lumière chaude : sans
+      // elle, une ampoule orange le virait au brun à l'image.
+      emissive: 0x2b56b4,
+      emissiveIntensity: 0.9,
       roughness: 0.9,
       metalness: 0,
       transparent: true,
@@ -4830,7 +4832,7 @@ export function createStage3D(W, H, style, video, timeline) {
       // et sa veste bleue le sépare franchement du héros.
       // ≤ 0,75 : le revenant se voit à travers, comme demandé pour le contrôle
       // automatique (il reste bleu, teinte ≈ 215°).
-      opacity: 0.72,
+      opacity: 0.7,
     });
     g.root.traverse((o) => {
       if (o.isMesh) o.material = ghostMat;
@@ -4839,7 +4841,19 @@ export function createStage3D(W, H, style, video, timeline) {
     // translucide pour garder leur couleur : veste bleue, casquette bleue et
     // écharpe rouge. Le revenant se repère au premier coup d'œil, et il ne se
     // confond plus avec un double pâle du héros.
-    const blue = new THREE.MeshStandardMaterial({ color: 0x2f6fd0, roughness: 0.85, metalness: 0 });
+    // Veste et casquette du revenant : le MÊME bleu translucide que le corps,
+    // avec une émission forte. Avant, ces pièces étaient opaques et sombres :
+    // elles couvraient le buste et le visage, et l'image montrait un homme
+    // brun au lieu d'un revenant bleu.
+    const blue = new THREE.MeshStandardMaterial({
+      color: 0x4f86e6,
+      emissive: 0x2b56b4,
+      emissiveIntensity: 0.9,
+      roughness: 1,
+      metalness: 0,
+      transparent: true,
+      opacity: 0.7,
+    });
     const vest = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.78, 0.64), blue);
     vest.position.y = 1.32;
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.72, 0.22, 20), blue);

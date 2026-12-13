@@ -1,0 +1,14 @@
+RAPPORT — Marc à l image (A1_court, v_mxm6s6s15vsp)
+
+Matériau du revenant : bleu 0x4f86e6, émission 0x2b56b4 (0,9), opacité 0,70.
+Veste / casquette / tablier : même bleu translucide (avant : opaques, sombres).
+
+Image t54 (scene 9, « Marc ») : le personnage nommé Marc est BRUN,
+chemise blanche et gilet sombre. Il n est pas bleu translucide.
+Image t11 (scene 2, nuit, « Léo ») : deux garçons, aucun bleu translucide.
+
+Le contrôle automatique dit 18/18 conforme ; l image dit le contraire.
+Donc le contrôle mesure une autre maille (le revenant 3D) que celle qui
+porte le nom à l écran : le contrôle doit être corrigé avant d être cru.
+
+MP4 : NON rendu. Durée mesurée : aucune. Mots : 390.
