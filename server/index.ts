@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { Tunnel } from "./tunnel";
 import { join, normalize, sep } from "node:path";
 import type { Video } from "./db";
 import {
@@ -67,6 +68,8 @@ const WEB_DIR = join(ROOT, "web");
 /** Le code d'accès : actif pour le lien public, jamais écrit sur le disque. */
 const LIEN = process.env.MONTAJ_LIEN === "1";
 const acces = new Guichet();
+// Un seul tunnel à la fois, ouvert depuis l'app ou repris du lanceur.
+const tunnel = new Tunnel({ port: PORT });
 
 function sessionDe(req: Request) {
   return acces.session(lireCookie(req.headers.get("cookie")));
@@ -287,6 +290,25 @@ async function api(req: Request, url: URL): Promise<Response> {
   // ---------- état ----------
   if (p === "/api/state" && method === "GET") return json(statePayload(req));
   if (p === "/api/health") return json({ ok: true, port: PORT });
+
+  // ---------- le lien public, commandé depuis l'app ----------
+  // Le code ne sort que par ici, et seulement pour une session déjà ouverte
+  // (ou pour le PC lui-même, où la porte est inactive).
+  if (p === "/api/lien/etat" && method === "GET") return json({ lien: tunnel.vue(), code: acces.code });
+  if (p === "/api/lien/ouvrir" && method === "POST") {
+    // On rend la main tout de suite : la carte suit l'ouverture en interrogeant
+    // /api/lien/etat. Un second clic retrouve la même ouverture.
+    tunnel.ouvrir().catch(() => {});
+    return json({ lien: tunnel.vue() });
+  }
+  if (p === "/api/lien/couper" && method === "POST") return json({ lien: tunnel.couper() });
+  if (p === "/api/lien/adopter" && method === "POST") {
+    // Réservé au lanceur, sur le PC : jamais depuis le tunnel.
+    if (vientDuLien(req)) return fail("Origine refusée", 403);
+    const corps: any = await req.json().catch(() => ({}));
+    tunnel.adopter(String(corps?.adresse || ""), Number(corps?.pid) || 0);
+    return json({ lien: tunnel.vue() });
+  }
 
   if (p === "/api/settings" && method === "PATCH") {
     const patch = await req.json();
@@ -862,6 +884,11 @@ Bun.serve({
     // ---- la porte du lien public : le code d'accès, et rien d'autre ----
     if (p === "/api/entree" && req.method === "POST") return avecEntetes(await entreeApi(req));
     if (cheminLibre(p)) return avecEntetes(pageEntree());
+    // Le lanceur annonce son tunnel depuis le PC, sans session : c'est lui qui
+    // a déjà affiché le code. Une requête venue du tunnel reste refusée.
+    if (p === "/api/lien/adopter" && req.method === "POST" && !vientDuLien(req)) {
+      return avecEntetes(await api(req, url));
+    }
     const active = porteActive(req);
     if (active && !sessionDe(req)) {
       // Une page renvoie l'écran d'entrée ; une interface renvoie un refus net.
@@ -995,6 +1022,3 @@ if (PARENT) {
   }, 2000);
 }
 if (HOST === "0.0.0.0") console.log(`  Réseau local (téléphone) : ${adresseLocale(PORT)}\n`);
-if (HOST === "0.0.0.0") {
-  console.log(`  Réseau local (téléphone) : ${adresseLocale(PORT)}\n`);
-}

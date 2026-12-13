@@ -1,0 +1,75 @@
+MONTAJ — LE LIEN SE COMMANDE DANS L'APP
+=======================================
+13 décembre 2026
+
+
+LA CARTE « ACCÈS PAR LIEN » (RÉGLAGES, PREMIÈRE CARTE)
+------------------------------------------------------
+Fermé : « Le lien est fermé. Montaj continue de tourner sur ce PC. » et le
+bouton « Ouvrir le lien ».
+Pendant : « ouverture… » avec le temps écoulé, et une phrase qui prévient que
+le premier lancement télécharge le tunnel.
+Ouvert : l'adresse https en gros et sélectionnable, le code à six chiffres en
+très gros, puis « Copier le lien », « Copier le code », « Couper le lien ».
+Sous les boutons : « Ce lien est public. Coupe-le quand tu as fini. Session de
+deux heures. Ouvert en 6 secondes. »
+Une seconde carte « Session du téléphone » n'apparaît que si une session
+existe : heure de fin et « Fermer la session ».
+
+Mesuré sur un vrai tunnel : ouverture en 5,5 s (tunnel déjà téléchargé).
+Premier lancement : le téléchargement de cloudflared ajoute jusqu'à une minute.
+
+
+QUAND ÇA ÉCHOUE
+---------------
+Pas de réseau → « Pas de réseau : le lien n'a pas pu s'ouvrir. Vérifie la
+connexion, puis réessaie. »
+Fichier incomplet → il est retiré, puis « Le fichier du tunnel est incomplet.
+Il a été retiré : réessaie, il sera téléchargé de nouveau. »
+Tunnel muet → « Le lien n'a pas répondu à temps. Rien n'est ouvert. Réessaie
+dans un moment. »
+Dans tous les cas : bouton « Réessayer », aucun message technique.
+Le port occupé est déjà traité au démarrage : le lanceur refuse de démarrer
+une seconde instance.
+
+
+COMMENT ON COUPE SANS ARRÊTER L'APP
+-----------------------------------
+« Couper le lien » tue cloudflared, vide l'adresse, et laisse Montaj tourner
+en local. Vérifié : après le clic, l'état revient à « fermé », cloudflared
+disparaît (0 processus), l'ancienne adresse renvoie 502 et
+http://127.0.0.1:4399/api/state répond 200.
+Un seul tunnel à la fois : second clic sur « Ouvrir le lien » → même adresse,
+un seul cloudflared. Vérifié.
+Le tunnel ouvert par `lancer-lien.cmd` est repris par l'app : la carte affiche
+la même adresse, et « Couper le lien » arrête aussi ce tunnel-là. Vérifié :
+lien 502, serveur local 200, fenêtre du lanceur toujours ouverte.
+
+
+LE CODE
+-------
+Il s'affiche dans la carte, et seulement là (ou dans la fenêtre du lanceur
+quand on passe par le .cmd). Jamais dans une URL, jamais dans un fichier.
+Contrôles ajoutés : la vue du lien ne contient aucun nombre à six chiffres,
+l'adresse n'a pas de paramètre, l'app appelle /api/lien/etat sans code dans
+l'adresse, et le binaire du tunnel reste hors du dépôt.
+Une requête venue du tunnel ne peut pas adopter un tunnel (403).
+
+
+ÉTATS À 390 ET 375 PX
+---------------------
+390 px, clair : document 390, vue 390, débordement 0. Adresse sur deux
+lignes, code en 30 px, boutons sur deux rangées (44 px de haut au doigt).
+375 px, sombre : document 375, vue 375, débordement 0. Même carte, même
+hiérarchie, boutons lisibles.
+Après coupure : « Le lien est fermé… » et le bouton revient.
+Captures : captures/lien_app/ouvert_390.png, ouvert_375.png, ferme_390.png.
+
+
+ESSAIS
+------
+220 pass, 0 fail (18 fichiers), dont 18 nouveaux sur le lien : lecture de
+l'adresse, ouverture, réutilisation (même promesse, un seul lancement),
+coupure, réouverture, phrases d'erreur, adoption du tunnel du lanceur,
+adresse étrangère refusée, code absent de l'URL.
+Builds : serveur 0, lanceur 0, app 0. App 200.
