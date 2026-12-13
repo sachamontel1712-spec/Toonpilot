@@ -6482,7 +6482,13 @@ export function createStage3D(W, H, style, video, timeline) {
         let mat = null;
         root.traverse((o) => { if (!mat && o.isMesh && o.material && o.material.transparent) mat = o.material; });
         const hsl = mat && mat.color ? mat.color.getHSL({ h: 0, s: 0, l: 0 }) : null;
+        // Angle des bras : mesure du geste (rotation de l'articulation).
+        let bras = 0;
+        root.traverse((o) => {
+          if (o.name === "bras") bras = Math.max(bras, Math.abs(o.rotation.x) + Math.abs(o.rotation.z));
+        });
         persos.push({
+          bras: +((bras * 180) / Math.PI).toFixed(1),
           nom,
           role,
           visible: !!root.visible,
