@@ -70,7 +70,8 @@ export function noms(dist: Distribution): string[] {
 const MOTS_COMMUNS = new Set(
   (
     "les le la un une des ce cette ces il elle ils elles on mais puis alors quand dans sur sous avec sans pour par " +
-    "tout tous toute toutes rien personne soudain devant derriere pres loin ici la-bas ensuite enfin deja encore"
+    "tout tous toute toutes rien personne soudain devant derriere pres loin ici la-bas ensuite enfin deja encore " +
+    "numero numeros chiffre chiffres temoin temoins"
   ).split(/\s+/),
 );
 
@@ -202,7 +203,7 @@ const NEUTRES = new Set(
     "porte fenetre mur murs sol ciel air bruit silence lumiere ombre foule rue rues trottoir place " +
     "mot mots phrase phrases question reponse nom noms regard geste gestes pas cote cote " +
     "homme femme enfant enfants voisin voisins passant passants client clients monde ville village quartier " +
-    "chose choses partie fin debut milieu raison tort fois tour coup point " +
+    "chose choses partie fin debut milieu raison tort fois tour coup point temoin temoins numero numeros chiffre chiffres " +
     "cuisine chambre couloir salle classe bureau garage palier escalier marches toit jardin cour magasin boutique atelier quai gare train voiture camion bus"
   ).split(/\s+/),
 );

@@ -92,9 +92,10 @@ describe("petits appels", () => {
     });
     expect(c.plan).toBe(1);
     expect(script.scenes.length).toBe(18);
-    // 18 scènes ; en plus, au plus 6 appels de durée et 3 de relecture.
+    // 18 scènes ; en plus, au plus 6 appels de durée, 6 d'étoffement, la chute
+    // dédiée et 3 appels de relecture.
     expect(c.total).toBeGreaterThanOrEqual(1 + 18);
-    expect(c.total).toBeLessThanOrEqual(1 + 18 + 6 + 3);
+    expect(c.total).toBeLessThanOrEqual(1 + 18 + 6 + 6 + 1 + 3);
     expect((script as any).stats.calls).toBe(19);
     expect((script as any).stats.regenerated).toBe(0);
     expect(script.scenes.at(-1)?.fin).toBe(true);
@@ -115,28 +116,27 @@ describe("petits appels", () => {
     });
     expect(c.scenes[4]).toBe(2);
     expect(c.total).toBeGreaterThanOrEqual(1 + 18 + 1);
-    expect(c.total).toBeLessThanOrEqual(1 + 18 + 1 + 6 + 3);
+    expect(c.total).toBeLessThanOrEqual(1 + 18 + 1 + 6 + 6 + 1 + 3);
     expect((script as any).stats.regenerated).toBe(1);
     expect(script.scenes[4].fragile).toBeUndefined();
   });
 
-  test("deux essais au maximum, une scène irrécupérable ne bloque pas les autres", async () => {
+  test("deux essais au maximum, puis arrêt clair : jamais de phrase-type", async () => {
     const { ask, c } = fauxModele({ failScene: (i) => (i === 9 ? "Non." : null) });
-    const script = await smallScript({
-      topic: "Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts.",
-      lang: "fr",
-      style,
-      sceneCount: 18,
-      targetSeconds: 90,
-      budget: createBudget(150_000),
-      ask,
-      actions: ACTIONS,
-      seed: 7,
-    });
+    await expect(
+      smallScript({
+        topic: "Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts.",
+        lang: "fr",
+        style,
+        sceneCount: 18,
+        targetSeconds: 90,
+        budget: createBudget(150_000),
+        ask,
+        actions: ACTIONS,
+        seed: 7,
+      }),
+    ).rejects.toThrow(/SCENE_SANS_PHRASE/);
     expect(c.scenes[9]).toBe(2); // deux essais, pas plus
-    expect(script.scenes.length).toBe(18); // les 17 autres sont écrites
-    expect(script.scenes[9].fragile).toBe(true);
-    expect(script.scenes[9].problems?.length).toBeGreaterThan(0);
   });
 
   test("lieux, actions et heures rendus sont ceux du moteur", async () => {

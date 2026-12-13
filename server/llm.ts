@@ -1,6 +1,7 @@
 import type { Style } from "./styles";
 import { BudgetExceeded, createBudget, type Budget } from "./budget";
 import { smallScript } from "./smallScript";
+import { ensembleScript } from "./ensembleScript";
 import { CTA_EN, NICHE_TAGS_EN } from "./topicsEn";
 import { checkStory, repairTimeLabels, type StoryPlan } from "./storycheck";
 import {
@@ -2464,6 +2465,24 @@ export async function generateScript(opts: {
     const script = offlineScript(topic, style, sceneCount, serie, lang);
     script.targetSeconds = targetSeconds;
     return finish(script, null, null, true);
+  }
+
+  // Pipeline B : un plan, UN appel pour toutes les scènes, puis des réécritures
+  // ciblées. Demandé par le test A/B ; le chemin normal reste A.
+  if ((opts as any).ensemble === true) {
+    const draft = await ensembleScript({
+      topic,
+      style,
+      lang,
+      sceneCount,
+      targetSeconds,
+      serie,
+      budget: timeBudget,
+      ask: (prompt: string, capMs?: number) => callProviders(prompt, llm, capMs ?? 30_000),
+      actions: [...ACTION_IDS],
+    });
+    draft.targetSeconds = targetSeconds;
+    return finish(draft, null, null, false);
   }
 
   // Chemin normal : des PETITS appels — un plan court, puis une scène à la

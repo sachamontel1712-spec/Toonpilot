@@ -126,8 +126,10 @@ describe("le sujet ne fuit pas", () => {
       return faux.ask(p);
     };
     const script: any = await smallScript({ topic: SUJET, lang: "fr", style, sceneCount: 6, targetSeconds: 90, budget: createBudget(300_000), ask, actions: ACTIONS, seed: 5 });
-    expect(script.scenes.every((s: any) => !/vélo/i.test(s.narration))).toBe(true);
-    expect(script.scenes.some((s: any) => (s.problems || []).length)).toBe(true);
+    // Le modèle insiste : on garde sa phrase (pas de gabarit), et elle est
+    // marquée fragile avec le motif exact.
+    expect(script.scenes.some((s: any) => /vélo/i.test(s.narration) && s.fragile)).toBe(true);
+    expect(script.scenes.flatMap((s: any) => s.problems || []).join(" ")).toMatch(/Élément absent/);
   });
 
   test("les éléments étrangers se voient dans le texte", () => {

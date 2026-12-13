@@ -293,7 +293,10 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       const groupe = groupeTropRepete(narration, texteAvant);
       if (groupe) recit.push(`Groupe de mots déjà dit plus de deux fois : « ${groupe} ». Dis-le autrement.`);
       // Rien d'étranger au sujet : ni vélo, ni ruban, ni brocante venus d'ailleurs.
-      const etrangers = elementsEtrangers(narration, [topic, objectif, objetCle, ...planScene.map((s) => `${s.fait} ${s.obstacle}`)].join(" "));
+      const etrangers = elementsEtrangers(
+        narration,
+        [topic, objectif, objetCle, ...planScene.map((s) => `${s.fait} ${s.obstacle} ${decorPhrase(s.lieu)}`)].join(" "),
+      );
       if (etrangers.length) {
         recit.push(`Élément absent du sujet et du plan : ${etrangers.slice(0, 3).join(", ")}. Reste dans l'histoire du plan.`);
       }
@@ -316,18 +319,15 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       }
     }
 
-    // Secours : une phrase française, avec le lieu en français et l'obstacle
-    // du moment. Jamais l'identifiant du moteur (« street »), jamais la même
-    // phrase recopiée d'une scène à l'autre.
-    const secours = cell.obstacle
-      ? `Dans ${decorPhrase(cell.lieu)}, ${revenant || "le revenant"} se heurte à un obstacle : ${cell.obstacle}.`
-      : `Dans ${decorPhrase(cell.lieu)}, ${revenant || "le revenant"} avance sans un mot de plus.`;
     // L'étiquette vient du fait de CETTE scène, jamais de l'obstacle d'une autre.
-    // Une scène qui garde un prénom ou un objet étranger ne va pas au film :
-    // la phrase de secours, elle, reste dans le sujet.
-    const contamine =
-      !!best && bestProblems.some((p) => /Élément absent|Prénom absent/.test(p));
-    const narration = best && !contamine ? best.narration : secours;
+    // Aucun gabarit : on garde la meilleure phrase du modèle, même imparfaite.
+    // Sans aucune phrase, la création s'arrête avec une raison claire.
+    if (!best) {
+      throw new Error(
+        `SCENE_SANS_PHRASE : scène ${i + 1} sans réponse du fournisseur${bestProblems[0] ? ` (${bestProblems[0]})` : ""}.`,
+      );
+    }
+    const narration = best.narration;
     texteAvant += " " + narration;
     const sc: ScriptScene = {
       narration,
@@ -399,6 +399,55 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
         }
       } catch {
         // Une réécriture muette ne casse rien : la scène reste telle quelle.
+      }
+    }
+  }
+
+  // ---- PLANCHER DE MOTS : sous 22 mots, la scène est étoffée par un appel
+  // dédié, jamais par une phrase-type. Trois scènes par passage, deux passages.
+  for (let round = 0; round < 2; round++) {
+    const courtes = scenes
+      .map((s, i) => ({ i, mots: compter(s.narration) }))
+      // La chute est plafonnée à 12 mots : le plancher de 22 ne s'y applique pas.
+      .filter((c) => c.mots < 22 && c.i !== n - 1)
+      .sort((a, b) => a.mots - b.mots)
+      .slice(0, 3);
+    if (!courtes.length) break;
+    for (const c of courtes) {
+      const sc = scenes[c.i];
+      const cell = planScene[c.i];
+      const prompt = [
+        "Tu étoffes UNE scène d'un film vertical, sans changer son fait.",
+        `SUJET : ${topic}`,
+        `SCÈNE ${c.i + 1} sur ${n} : ${sc.narration}`,
+        `Même lieu (${decorPhrase(cell.lieu)}), même heure, mêmes personnages. Écris 22 à 26 mots en 2 ou 3 phrases de 5 à 9 mots.`,
+        distribution ? `DISTRIBUTION FIXE :\n${distributionPrompt(distribution)}` : "",
+        `Réponds UNIQUEMENT par un JSON : {"narration":"22 à 26 mots"}`,
+      ]
+        .filter(Boolean)
+        .join("\n");
+      try {
+        ajustees += 1;
+        const raw = await ask(prompt, 30_000);
+        const cand = firstJson(raw);
+        const narration = String(cand?.narration || "").replace(/\s+/g, " ").trim();
+        if (!narration) continue;
+        const avant = c.i > 0 ? scenes[c.i - 1] : null;
+        const check = validateScene(
+          { narration, temps: sc.temps, lieu: sc.lieu, heure: sc.heure, action: sc.action, objet: sc.objet },
+          avant ? { narration: avant.narration, objet: avant.objet } : null,
+          { lieux: SET_IDS_SERVER, actions, vocabulaire },
+        );
+        const mots = compter(narration);
+        if (check.ok && mots >= 20 && mots <= 28) {
+          sc.narration = narration;
+          sc.text = etiquetteDepuisFait(cell.fait || narration);
+          delete sc.problems;
+          sc.fragile = false;
+          texteAvant += " " + narration;
+        }
+      } catch {
+        // Une scène qui reste courte est signalée dans le rapport.
       }
     }
   }

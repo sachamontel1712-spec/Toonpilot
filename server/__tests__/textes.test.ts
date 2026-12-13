@@ -74,8 +74,8 @@ describe("l'identifiant de décor anglais dans une phrase", () => {
     expect(r.problems.join(" ")).not.toMatch(/décor anglais/i);
   });
 
-  test("aucun identifiant anglais ne reste dans un secours écrit par le code", async () => {
-    // Le plan répond, les scènes non : smallScript doit écrire ses secours.
+  test("un fournisseur muet ne fabrique aucune phrase-type : la création s'arrête", async () => {
+    // Le plan répond, les scènes non : plus de secours écrit par le code.
     const plan = JSON.stringify({
       objectif: "rendre le vélo réparé à la petite voisine",
       objetCle: "velo",
@@ -83,26 +83,23 @@ describe("l'identifiant de décor anglais dans une phrase", () => {
       heros: "Sami, tee-shirt orange",
       scenes: Array.from({ length: 8 }, (_, i) => ({ temps: tempsFor(i, 8), lieu: SET_IDS_SERVER[i], heure: "jour", action: "marcher" })),
     });
-    const script = await smallScript({
-      topic: "Chaque mois, quelqu'un du quartier revient des morts",
-      lang: "fr",
-      style,
-      sceneCount: 8,
-      targetSeconds: 90,
-      budget: createBudget(60_000),
-      ask: async (prompt: string) => (prompt.includes("DÉCORS (choisis") ? plan : ""),
-      actions: [...ACTION_IDS],
-    });
-    for (const scene of script.scenes) {
-      const mots = String(scene.narration).toLowerCase().split(/[^a-zéèêàùçûôîï]+/);
-      const fuite = IDS_ANGLAIS.filter((id) => mots.includes(id));
-      expect(fuite).toEqual([]);
-    }
+    await expect(
+      smallScript({
+        topic: "Chaque mois, quelqu'un du quartier revient des morts",
+        lang: "fr",
+        style,
+        sceneCount: 8,
+        targetSeconds: 90,
+        budget: createBudget(60_000),
+        ask: async (prompt: string) => (prompt.includes("DÉCORS (choisis") ? plan : ""),
+        actions: [...ACTION_IDS],
+      }),
+    ).rejects.toThrow(/SCENE_SANS_PHRASE/);
   });
 });
 
 describe("l'objectif du plan", () => {
-  test("il suit le script, même quand les scènes sont des secours", async () => {
+  test("il suit le script, même quand des scènes sont fragiles", async () => {
     const plan = JSON.stringify({
       objectif: "rendre le vélo réparé à la petite voisine",
       objetCle: "velo",
@@ -117,13 +114,16 @@ describe("l'objectif du plan", () => {
       sceneCount: 6,
       targetSeconds: 90,
       budget: createBudget(60_000),
-      ask: async (prompt: string) => (prompt.includes("DÉCORS (choisis") ? plan : ""),
+      ask: async (prompt: string) =>
+        prompt.includes("DÉCORS (choisis")
+          ? plan
+          : JSON.stringify({ narration: "Sami pousse le vélo trois dans la rue. Marcel attend devant la porte." }),
       actions: [...ACTION_IDS],
     });
     expect(script.objectif).toBe("rendre le vélo réparé à la petite voisine");
   });
 
-  test("les secours d'une même création ne se répètent pas", async () => {
+  test("aucune scène ne contient la phrase-type « se heurte à un obstacle »", async () => {
     const plan = JSON.stringify({
       objectif: "rendre le vélo réparé à la petite voisine",
       objetCle: "velo",
@@ -138,10 +138,12 @@ describe("l'objectif du plan", () => {
       sceneCount: 8,
       targetSeconds: 90,
       budget: createBudget(60_000),
-      ask: async (prompt: string) => (prompt.includes("DÉCORS (choisis") ? plan : ""),
+      ask: async (prompt: string) =>
+        prompt.includes("DÉCORS (choisis")
+          ? plan
+          : JSON.stringify({ narration: "Sami pousse le vélo trois dans la rue. Marcel attend devant la porte." }),
       actions: [...ACTION_IDS],
     });
-    const textes = script.scenes.map((s) => String(s.narration).toLowerCase());
-    expect(new Set(textes).size).toBe(textes.length);
+    for (const scene of script.scenes) expect(String(scene.narration)).not.toContain("se heurte à un obstacle");
   });
 });
