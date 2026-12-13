@@ -1,15 +1,20 @@
-[AGENT: NICHES] — QUATRE VIDEOS D'EXEMPLE, CE QU'ON Y VOIT
+[AGENT: NICHES] — QUATRE VIDEOS D'EXEMPLE : CE QU'ON Y VOIT, QUOI INSTALLER
 Date : 2026-12-13. Lecture seule : les fichiers de skill_plugging n'ont pas ete
-modifies. Aucune publication, aucun achat, aucun telechargement.
+modifies. Aucun achat, aucun compte cree, aucune installation, aucun telechargement
+de media.
 
 1. COMMENT J'AI LU LES VIDEOS (sans rien installer)
 - Outil deja present : Chrome, pilote en local par le protocole de debogage.
   Une page locale charge la video, se deplace a un instant donne, dessine
   l'image dans un canvas, puis je lis le canvas.
 - Un petit serveur local (Bun) sert les fichiers du dossier en lecture seule.
-  Aucun reseau externe, aucune cle, aucun paquet installe.
-- Pour chaque video : 12 images reparties sur toute la duree (rythme), plus
-  7 images pleines (accroche, milieu, fin). 19 images par video au total.
+  Aucun reseau externe pendant la lecture, aucune cle, aucun paquet installe.
+- Pour chaque video : 12 images reparties sur toute la duree, plus 7 images
+  pleines (accroche, milieu, fin). Les noms d'outils ont ete relus sur des
+  images pleines de 1000 px de large.
+- Les noms d'outils et les chiffres cites viennent de ces images. Le
+  complement (adresse, licence, taille, installation) vient des pages publiques
+  de ces outils, lues sur le web ce jour, sans compte.
 
 2. LES QUATRE VIDEOS
 
@@ -22,17 +27,15 @@ deux gros chiffres, carre teal avec une loupe, cartes claires (site web, liste
 SEO, veille video, strategie de contenu, prix 1 200 / 2 000 EUR), puis un ecran
 de telephone avec un bouton d'abonnement.
 Texte : une phrase courte en bas, au centre, en blanc gras. Elle se construit
-d'un plan a l'autre (Claude sans ; skills essentielles ; puis le nom de chaque
-skill ; puis Navigue tout seul ; Retire ; Abonne-toi). Le texte change a chaque
-plan, environ toutes les 3 s. Deux petites lignes en monospace, en bas a gauche,
-disent « vrai test » avec le nom du modele teste.
-Typo et place : sans empattement, tres gras, blanc, petit (un ou deux mots),
-bas-centre, une ligne. Etiquette de preuve minuscule en bas a gauche, en gris.
+d'un plan a l'autre. Le texte change a chaque plan, environ toutes les 3 s.
+Deux petites lignes en monospace, en bas a gauche, disent « vrai test » avec le
+nom du modele teste.
+Typo et place : sans empattement, tres gras, blanc, petit, bas-centre, une ligne.
 Ton : cinematique, premium, calme. On regarde un objet, pas une personne.
 Fin : une carte « message prive » annonce un guide des 13 skills et demande de
-s'abonner, avec une grille d'icones. Un seul appel a l'action.
+s'abonner, avec une grille d'icones.
 Trois premieres secondes : objet 3D lumineux sur fond noir, aucun visage, une
-etiquette « Claude sans ». L'intrigue vient de l'objet et du vide.
+etiquette « Claude sans ».
 
 2.2 ALLOPROSPECT — 45,9 s
 Fichier : 3,2 Mo. Format : 1080 x 1920 (9:16), portrait.
@@ -41,36 +44,32 @@ en bas, centree, et change d'expression. En haut, une capture d'ecran reelle par
 plan : article de blog, cartes de trois modeles, terminal avec du code et une
 erreur, graphique a barres, page de documentation. Les captures sont posees
 comme des fiches, avec une ombre.
-Texte : une phrase par plan, coupee en morceaux, en tres gros et gras, posee au
-milieu ou en bas. Les mots cles sont surlignes par une pastille bleue avec du
-texte blanc. Le texte change toutes les 3 a 4 s. A la fin, le nom du produit
-apparait en pastille bleue, comme un curseur qui le selectionne.
-Typo et place : sans empattement tres gras, noir sur beige, 2 a 3 lignes,
-centre. Le surlignage bleu est le seul accent de couleur avec la mascotte.
+Texte : une phrase par plan, coupee en morceaux, en tres gros et gras. Les mots
+cles sont surlignes par une pastille bleue avec du texte blanc. Le texte change
+toutes les 3 a 4 s.
+Typo et place : sans empattement tres gras, noir sur beige, 2 a 3 lignes, centre.
 Ton : pedagogique et malin. Il raconte une histoire en une phrase continue.
-Fin : « comment » puis le nom du produit, en gros, sans bouton. L'appel est
-implicite : comprendre comment faire.
+Fin : « comment » puis le nom du produit, en gros, sans bouton.
 Trois premieres secondes : un prix (20 $ par mois) en chiffres geants verts,
 une barre d'utilisation a 56 %, et le mot « forfait ». Le choc est le prix.
 
 2.3 ANTOINEBLANCO99 — 43,0 s
 Fichier : 6,9 Mo. Format : 1080 x 1920 (9:16), portrait.
 Ce qu'on voit : fond blanc casse. Le createur est present en bas a droite, dans
-un cadre arrondi, comme une camera secondaire. Chaque plan numerote un plugin
-(« Plugin n°1 », « n°2 »...) et montre une capture reelle : depot GitHub, page
-de projet, terminal avec une commande et un bouton Installer, graphe de reseaux.
-Entre deux, des cartes de resultat chiffre (nombre de modeles, pourcentage de
-tokens economises).
-Texte : titre en haut, blanc gras, avec le mot variable en italique orange
-(trois mots au plus). Une legende courte sous l'image (« modeles d'IA », « c'est »,
-« presque moitie »). Le titre change a chaque nouveau plugin, toutes les 3 a 4 s.
+un cadre arrondi. Chaque plan numerote un plugin (« Plugin n°1 », « n°2 »...) et
+montre une capture reelle : depot GitHub, page de projet, terminal avec une
+commande et un bouton Installer, graphe de reseaux. Entre deux, des cartes de
+resultat chiffre.
+Texte : titre en haut, blanc gras, avec le mot variable en italique orange.
+Une legende courte sous l'image. Le titre change a chaque nouveau plugin,
+toutes les 3 a 4 s.
 Typo et place : sans empattement, tres gras, haut-centre ; italique orange pour
 le mot cle ; legende sous l'image, plus petite.
-Ton : demonstratif, rythme de liste. On sent une explication, pas une pub.
+Ton : demonstratif, rythme de liste.
 Fin : « Commente PLUGINS », une pastille noire avec une phrase et un bouton
-« Voir le lien ». Un seul mot a commenter, un seul lien.
+« Voir le lien ».
 Trois premieres secondes : un titre qui promet un nombre (5 plugins), une
-grille de vignettes, et un visage. La promesse est chiffree et nominative.
+grille de vignettes, et un visage.
 
 2.4 IGAO.IA — 39,2 s (portugais du Bresil)
 Fichier : 3,4 Mo. Format : 1080 x 1920 (9:16), portrait.
@@ -79,65 +78,131 @@ avance. Ecrans flottants : tableau de bord de gains, arborescence de fichiers
 dans un editeur, fiches de plugins, carte de prix d'une formation, et a la fin
 une boite de message prive.
 Texte : une phrase en portugais, en bas, blanc gras, avec un mot souligne en
-cyan (etoiles, agents, revisent, tout gratuitement). La phrase se complete d'un
-plan a l'autre, environ toutes les 3 s. Le sens n'arrive qu'a la fin.
-Typo et place : sans empattement tres gras, 2 lignes au plus, bas-centre,
-soulignement cyan sur un seul mot.
+cyan. La phrase se complete d'un plan a l'autre, environ toutes les 3 s.
+Typo et place : sans empattement tres gras, 2 lignes au plus, bas-centre.
 Ton : cinematique et prospectif. Le decor 3D porte le recit.
 Fin : une demande de message prive, avec un lien en bas a droite.
 Trois premieres secondes : une route qui s'eloigne, une icone lumineuse, et la
-phrase « un developpeur ». Le decor intrigue avant le sujet.
+phrase « un developpeur ».
 
 3. SYNTHESE
 
 3.1 Ce que les quatre ont en commun
 - Format vertical 1080 x 1920, duree 39 a 46 s. Aucune intro de marque.
-- Une seule idee par plan, une image tous les 3 a 4 s. J'ai preleve 12 images
-  par video et toutes differaient : il y a au moins 12 changements de plan.
-- Une phrase courte a l'ecran, pas de paragraphe. Le texte change avec l'image.
+- Une seule idee par plan, une image tous les 3 a 4 s.
+- Une phrase courte a l'ecran, pas de paragraphe.
 - Une capture d'ecran reelle comme preuve, jamais une illustration inventee.
-- Un seul mot mise en valeur par plan : pastille, italique ou soulignement.
-- Un seul appel a l'action, a la fin : commenter un mot, s'abonner, ecrire.
-- Le texte est toujours dans le tiers bas ou au centre, jamais dans les coins,
-  et jamais en petit sur une image chargee.
+- Un seul mot mise en valeur par plan.
+- Un seul appel a l'action, a la fin.
 
 3.2 Ce qui les distingue
-- abyane_nb : objet 3D, aucun visage, catalogue. Le decor fait le travail.
-- alloprospect : mascotte dessinee et phrase continue. Le texte fait le travail.
-- antoineblanco99 : visage et liste numerotee. La personne fait le travail.
-- igao.ia : route 3D et preuve chiffree. Le decor et les chiffres font le travail.
-- Densite : antoine montre beaucoup de captures et un visage ; abyane montre peu
-  de texte mais un decor riche. Les deux extremes marchent.
+- abyane_nb : objet 3D, aucun visage, catalogue.
+- alloprospect : mascotte dessinee et phrase continue.
+- antoineblanco99 : visage et liste numerotee.
+- igao.ia : route 3D et preuve chiffree.
 
-4. IDEES DE SKILLS OU D'OUTILS A REPRENDRE
-Une phrase par idee, avec la video et l'instant ou elle apparait.
-1. Un skill « audit SEO » qui prend une adresse et rend une liste de points a
-   corriger — abyane_nb, 20,9 s.
-2. Un skill « strategie de contenu » qui propose un plan de publications par
-   mois pour un commerce — abyane_nb, 27,7 s.
-3. Un skill « tarifs » qui propose trois offres a partir d'un prix cible —
-   abyane_nb, 31,1 s.
-4. Un skill « anti-slop » qui relit une page et signale ce qui la fait
-   ressembler a un template — abyane_nb, 14,0 s.
-5. Un skill qui ecrit un petit tunnel de paiement, le teste dans le terminal et
-   rapporte les erreurs — alloprospect, 20,8 s et 29,0 s.
-6. Un « conseiller » qui choisit le modele le moins cher pour une tache donnee
-   et explique son choix — alloprospect, 12,6 s et 41,8 s.
-7. Un scanner de securite qui relit un skill avant installation et liste les
-   risques (injection, fuite de donnees, droits excessifs) — antoineblanco99,
-   31,0 s.
-8. Un comparateur de cout en tokens entre deux facons de faire la meme tache —
-   antoineblanco99, 23,3 s.
-9. Une liste tenue a jour des modeles gratuits et de leurs limites —
-   antoineblanco99, 8,8 s.
-10. Un squelette de projet pret a poser, avec les dossiers agents, skills et
-    commandes deja remplis d'exemples — igao.ia, 14,3 s et 17,8 s.
-11. Un catalogue de skills classes par usage (marketing, video, redaction,
-    prix) — igao.ia, 24,8 s et abyane_nb, 34,6 s.
-12. Un scan des commentaires sur plusieurs reseaux pour trouver des demandes de
-    clients — antoineblanco99, 34,8 s et 38,6 s.
+4. TRI DES 12 IDEES : QUOI INSTALLER ?
+Verdicts : « utile a installer pour nous » = un outil precis, gratuit, qui sert
+tout de suite ; « a copier plus tard » = l'idee est bonne, aucun outil nomme ou
+rien d'installable maintenant ; « inutile » = ne nous sert pas.
 
-5. IMAGES GARDEES
+n°  nom                    ce que ca fait (une phrase)                source            verdict
+1   audit SEO              relit une adresse et rend une liste de     abyane_nb 20,9 s  a copier plus tard
+                           points a corriger                                            (catalogue payant)
+2   strategie de contenu   propose un plan de publications par mois   abyane_nb 27,7 s  a copier plus tard
+3   tarifs                 propose trois offres a partir d'un prix    abyane_nb 31,1 s  a copier plus tard
+4   Anti UI Slop           signale ce qui fait ressembler une page    abyane_nb 14,0 s  a copier plus tard
+                           a un template                                                (adresse illisible)
+5   test de tunnel         ecrit un petit paiement, le lance dans     alloprospect      a copier plus tard
+    de paiement            le terminal et rapporte les erreurs         20,8 s et 29,0 s
+6   conseiller de modele   choisit le modele le moins cher pour une   alloprospect      inutile pour nous
+                           tache                                       41,8 s            (un seul modele)
+7   SkillSpector           relit un skill avant installation et       antoineblanco99   utile a installer
+                           liste les risques                           27,1 s et 31,0 s
+8   FreeLLMAPI             passerelle vers des points d'acces de      antoineblanco99   a copier plus tard
+                           modeles gratuits                            4,1 s et 8,8 s    (comptes chez les
+                                                                                        fournisseurs)
+9   Ponytail               skill qui fait ecrire le moins de code     antoineblanco99   utile a installer
+                           possible, donc moins de tokens              19,5 s et 23,3 s  (priorite)
+10  squelette de projet    dossiers agents, skills et commandes       igao.ia           a copier plus tard
+                           deja remplis d'exemples                     14,3 s et 17,8 s  (vendu dans une
+                                                                                        formation payante)
+11  catalogue de skills    classe les skills par usage                igao.ia 24,8 s,   inutile pour nous
+    par usage                                                         abyane_nb 34,6 s
+12  scan des commentaires  releve les demandes de clients sur         antoineblanco99   inutile pour nous
+                           plusieurs reseaux                           34,8 s et 38,6 s  (pas de communaute)
+
+Hors liste : Lemo Opuscar (antoineblanco99, 11,8 s, lemomo-ai.github.io/lemo-opuscar)
+est un pack de styles de prompts pour produire de courts films. Ce n'est pas un
+economiseur de tokens. Inutile pour nous.
+
+Bilan : 2 outils a installer (Ponytail, SkillSpector), 7 idees a garder,
+3 inutiles.
+
+5. LES DEUX OUTILS A INSTALLER, EN DETAIL
+
+5.1 PONYTAIL (l'economiseur de tokens)
+- Ou : github.com/DietrichGebert/ponytail · site ponytail.dev.
+- Ce que c'est : un plugin pour Claude Code, fait d'un fichier de consignes
+  (skill) et de quelques crochets (hooks). Il pousse l'agent a ecrire le plus
+  petit changement qui marche : verifier si ca existe deja, si la bibliotheque
+  standard suffit, si une ligne suffit, et seulement ensuite ecrire.
+- Installation exacte, dans Claude Code, en deux messages separes :
+      /plugin marketplace add DietrichGebert/ponytail
+      /plugin install ponytail@ponytail
+- Poids : le depot public fait 13,2 Mo (13 227 Ko, images et mesures comprises).
+  Le plugin installe est plus petit ; je ne l'ai pas mesure.
+- Reseau : oui, pour l'installation (recuperation du depot).
+- Cle API : non. Compte : non. Paiement : non. Licence MIT.
+- Windows : Claude Code est necessaire. Une revue tierce dit que le plugin
+  lance des crochets Node.js et note le cout dans un fichier local. Je ne l'ai
+  pas verifie sur ta machine, et je n'installe rien sans ton accord.
+
+5.2 SKILLSPECTOR
+- Ou : github.com/NVIDIA/SkillSpector · guide docs.nvidia.com/skills/scanning-agent-skills.
+- Ce que c'est : un scanner de securite pour les skills d'agents. Il cherche
+  les injections de consignes, les fuites de donnees, les droits excessifs et
+  les problemes de chaine d'approvisionnement avant installation. Selon sa page,
+  26,1 % des 31 132 skills analyses presentent une vulnerabilite et 5,2 % une
+  intention malveillante probable.
+- Installation exacte : Python 3.12 ou 3.13, puis
+      python -m pip install --upgrade skillspector
+  ou, avec uv : uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git
+  Utilisation : skillspector scan ./mon-skill/   (--no-llm pour l'analyse statique seule)
+- Poids : le depot fait 17,9 Mo (17 939 Ko). Le paquet installe est plus petit ;
+  je ne l'ai pas mesure.
+- Reseau : oui, pour l'installation et pour verifier les dependances sur OSV.dev
+  (gratuit, sans cle). L'analyse par modele est facultative : elle demande soit
+  le CLI Claude deja connecte, soit une cle API.
+- Compte : non. Paiement : non. Licence Apache 2.0.
+- Windows : sa page signale des soucis de paquets avec YARA sur Windows et
+  propose WSL ou Docker. Sur ton PC, c'est le point qui peut coincer. Je ne l'ai
+  pas essaye.
+
+6. L'ECONOMISEUR DE TOKENS, EN CLAIR
+- C'est un skill ou un outil ? C'est un plugin Claude Code : un fichier de
+  consignes plus des crochets. Il s'installe par deux commandes dans Claude Code,
+  pas par un programme separe.
+- Combien ca economise ? La video affiche -45 % de tokens (mesure sur 39 taches,
+  Opus 5.5). C'est le chiffre de l'editeur, pas un chiffre independant. Un essai
+  independant (JetBrains, juillet 2026, 80 taches) mesure -10,3 % de cout et
+  -15 % de code, sans difference de qualite. Attends donc quelques pour cent a
+  une dizaine de pour cent, pas 45 %.
+- Est-ce que ca marcherait sur ton PC ? Oui en principe : Claude Code, Node.js
+  pour les crochets, aucun compte et aucune cle. Je ne l'ai pas installe, donc je
+  ne l'affirme pas a 100 %.
+
+7. CE QUI N'EST PAS LISIBLE OU PAS VERIFIE
+- Je n'ai lu que des images fixes : 19 images par video, sans le son. Les coupes,
+  la voix, la musique et les animations ne sont pas analysees.
+- Les noms ci-dessus sont lus sur les captures. Quand un nom n'etait pas lisible,
+  je l'ecris (« adresse illisible ») au lieu de le deviner.
+- Les adresses, licences, tailles et commandes viennent des pages publiques des
+  outils, pas des videos.
+- Aucune installation, aucun compte et aucun paiement n'ont ete faits pendant
+  ce tour. Rien n'a ete essaye sur la machine de Sacha.
+
+8. IMAGES GARDEES
 niches/videos_exemples/ contient une planche par video (12 images de 220 px de
 large chacune, JPEG, 72 a 127 Ko, 436 Ko au total) :
 - abyane_nb-planche.jpg
@@ -145,16 +210,13 @@ large chacune, JPEG, 72 a 127 Ko, 436 Ko au total) :
 - antoineblanco99-planche.jpg
 - igao.ia-planche.jpg
 Ces planches restent en local et ne sont pas versionnees : le .gitignore du
-depot ignore les .jpg et les .mp4 (regle des medias lourds). Une planche en PNG
-ferait 600 a 900 Ko par video, trop lourd pour le depot. Pour les refaire, rejouer
-la lecture locale (Chrome pilote, 12 images par video). Ce sont des preuves de
-lecture, pour nous. Elles ne sont ni dans un site genere, ni dans un produit
-vendu. Aucun logo ni texte de ces createurs n'est repris dans le generateur ou
-dans les trois exemples.
+depot ignore les .jpg et les .mp4. Ce sont des preuves de lecture, pour nous.
+Aucun logo ni texte de ces createurs n'est repris dans le generateur ou dans les
+trois exemples.
 
-6. CE QUE JE N'AI PAS PU VOIR
-- Le son : voix, musique, effets. Aucun outil audio ici.
-- Les coupes precises : j'ai 19 images par video, pas le montage image par image.
-- Les petits textes des captures reduites (souvent illisibles a 220 px).
+9. CE QUE JE N'AI PAS PU VOIR
+- Le son : voix, musique, effets.
+- Les coupes precises : 19 images par video, pas le montage image par image.
+- Les petits textes des captures reduites.
 - Le nombre d'images par seconde et le codec exact.
-- Le comportement des sous-titres (incrustes ou non) et des animations.
+- Le comportement des sous-titres et des animations.
