@@ -259,8 +259,8 @@ function blocNotes(notes, groupes) {
   for (const g of groupes) for (const q of g.questions) parId.set(q.id, q);
   return `<div class="card" style="margin-bottom:12px" data-notes="1">
     <div class="card-head"><div>
-      <div class="card-title">Notes pour toi, ne vont pas sur le site</div>
-      <div class="card-sub">${notes.length === 1 ? "Une question" : notes.length + " questions"} de service. Elles restent dans la fiche, elles n'entrent jamais dans la page.</div>
+      <div class="card-title">Au rendez-vous : à demander au commerçant</div>
+      <div class="card-sub">${notes.length === 1 ? "Une question" : notes.length + " questions"} hors site, dont l'activité en une phrase. Elles restent dans la fiche, elles n'entrent jamais dans la page.</div>
     </div><span class="badge draft">${notes.length}</span></div>
     ${notes
       .map((n) => {
@@ -417,7 +417,7 @@ async function fiche(root, ctx, id) {
       </div>
       <div class="row">
         <button class="btn" id="maj-site">↻ Mettre le site à jour</button>
-        <a class="btn" href="/feuille" target="_blank" rel="noopener">🖨 Feuille à imprimer</a>
+        <a class="btn" href="/feuille" target="_blank" rel="noopener">🖨 Au rendez-vous (feuille)</a>
       </div>
     </div>
 
@@ -429,6 +429,17 @@ async function fiche(root, ctx, id) {
           <div class="studio-bar" style="margin:8px 0 12px"><i id="prog-bar" style="width:${Math.round((ecran.repondues / Math.max(1, ecran.total)) * 100)}%"></i></div>
           <div class="small muted" style="margin-bottom:6px">Ce qui manque avant la mise en ligne (${ecran.manquent.length}) :</div>
           <div id="manque-liste">${HTMLmanques(ecran.manquent)}</div>
+        </div>
+        <div class="card" style="margin-bottom:12px" data-public="1">
+          <div class="card-head"><div>
+            <div class="card-title">Informations publiques</div>
+            <div class="card-sub">Le registre remplit 7 champs : nom, adresse, code postal, ville, SIRET, SIREN, siège. Ils arrivent en gris, marqués « public, à confirmer », avec leur source et leur date.</div>
+          </div></div>
+          <div class="row" style="margin-top:10px">
+            <a class="btn btn-primary" href="/niches/pre-remplissage?nom=${encodeURIComponent(nom === "Sans nom" ? "" : nom)}" target="_blank" rel="noopener">Chercher au registre</a>
+            <a class="btn" href="/feuille" target="_blank" rel="noopener">Au rendez-vous</a>
+          </div>
+          <div class="small muted" style="margin-top:8px">Le nom de cette fiche part déjà rempli sur la page. Une valeur tapée à la main reste « saisie par toi ».</div>
         </div>
         ${ecran.groupes.map(blocGroupe).join("")}
         ${blocNotes(notes, ecran.groupes)}

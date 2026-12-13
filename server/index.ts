@@ -60,6 +60,7 @@ import {
   siteDe,
   supprimerPhoto,
 } from "./clients";
+import { reponseRecherche, reponseFiche } from "../niches/generateur/api-publique.ts";
 
 const PORT = Number(process.env.AUTOTOONS_PORT) || Number(process.env.PORT) || 4399;
 // Le PC ne s'ouvre au réseau local que sur demande : MONTAJ_LAN=1, pour lire
@@ -70,6 +71,18 @@ const ORIGIN = `http://${HOST}:${PORT}`;
 /** L'adresse du pair, donnée par le serveur Bun à chaque requête. */
 let ipDuPair: (req: Request) => string = () => "";
 const WEB_DIR = join(ROOT, "web");
+/** Les scripts que charge la page de pre-remplissage. Rien d'autre n'est
+    servi depuis niches/generateur/. */
+const FICHIERS_PREFILL = new Set([
+  "fiche.js",
+  "recherche.js",
+  "palette.js",
+  "palettes.js",
+  "moteur.js",
+  "regles.js",
+  "donnees-demo.js",
+  "formulaire.js",
+]);
 
 /** Le code d'accès : actif pour le lien public, jamais écrit sur le disque. */
 const LIEN = process.env.MONTAJ_LIEN === "1";
@@ -340,6 +353,12 @@ async function api(req: Request, url: URL): Promise<Response> {
   // ---------- état ----------
   if (p === "/api/state" && method === "GET") return json(statePayload(req));
   if (p === "/api/health") return json({ ok: true, port: PORT });
+
+  // ---------- informations publiques : les memes routes que le generateur ----------
+  // Le code vit dans niches/generateur/api-publique.ts : un seul exemplaire,
+  // servi par le serveur de dev (4173) et par l'app (4399).
+  if (p === "/api/recherche" && method === "GET") return reponseRecherche(url, process.env);
+  if (p === "/api/fiche" && method === "GET") return reponseFiche(url, process.env);
 
   // ---------- le lien public, commandé depuis l'app ----------
   // Le code ne sort que par ici, et seulement pour une session déjà ouverte
@@ -980,6 +999,22 @@ Bun.serve({
     const reponse = await (async () => {
     try {
       if (p.startsWith("/api/")) return await api(req, url);
+      /* La page du pre-remplissage, servie ici : Sacha n'a qu'une adresse,
+         4399. Le serveur de dev du generateur reste possible, il n'est plus
+         necessaire. */
+      if (p === "/niches/pre-remplissage" || p === "/niches/pre-remplissage/") {
+        return serveFile(join(ROOT, "niches", "generateur", "index.html"));
+      }
+      const fichierPrefill = p.match(/^\/niches\/pre-remplissage\/([\w.-]+)$/);
+      if (fichierPrefill && FICHIERS_PREFILL.has(fichierPrefill[1])) {
+        return serveFile(join(ROOT, "niches", "generateur", fichierPrefill[1]));
+      }
+      /* Les feuilles de rendez-vous par metier, que la page ouvre par un
+         chemin relatif : /niches/rendez-vous/questions-boulanger.html. */
+      const feuilleMetier = p.match(/^\/niches\/rendez-vous\/(questions[-\w]*\.html)$/);
+      if (feuilleMetier) {
+        return serveFile(join(ROOT, "niches", "rendez-vous", feuilleMetier[1]));
+      }
       if (p === "/feuille" || p === "/feuille/") {
         // La feuille de rendez-vous à imprimer, telle qu'elle existe dans niches/.
         return serveFile(join(ROOT, "niches", "rendez-vous", "questions.html"));
