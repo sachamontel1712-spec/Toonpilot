@@ -5790,6 +5790,9 @@ export function createStage3D(W, H, style, video, timeline) {
     // entièrement (large / duo) : en plan moyen, il était coupé par le bord
     // dans un plan à deux, le second personnage nommé prend la place de l'ami
     // générique : deux apparences distinctes, côte à côte, jamais trois corps.
+    // Deux nommés ou plus : plan large. Trois : le troisième recule d'un pas
+    // (profondeur), les deux premiers restent côte à côte.
+    if (distribution && nbPresents >= 2) planShotCur.kind = "wide";
     const showPartner = (sceneCast
       ? !!sceneCast.secondaire || (api.poster && !sceneCast.secondaire && nbPresents < 2)
       : api.poster || isTwo) && !guestInShot && !(isTwo && role);
@@ -6425,6 +6428,35 @@ export function createStage3D(W, H, style, video, timeline) {
 
     renderer.render(scene, camera);
     // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
+    // ---- cadrage garanti : un nommé ne reste jamais hors champ ni coupé.
+    // On recule la caméra par petits pas jusqu'à ce que les boîtes de tous les
+    // nommés visibles tiennent dans 92 % du cadre.
+    if (distribution) {
+      const nommesRoots = [];
+      if (hero.root.visible && sceneCast?.heros) nommesRoots.push(hero.root);
+      if (partner.root.visible && sceneCast?.secondaire) nommesRoots.push(partner.root);
+      if (ghost && ghost.root.visible && sceneCast?.central) nommesRoots.push(ghost.root);
+      const boite = new THREE.Box3();
+      const p = new THREE.Vector3();
+      const deborde = () => {
+        for (const r of nommesRoots) {
+          boite.setFromObject(r);
+          if (boite.isEmpty()) continue;
+          for (const x of [boite.min.x, boite.max.x]) for (const y of [boite.min.y, boite.max.y]) for (const z of [boite.min.z, boite.max.z]) {
+            p.set(x, y, z).project(camera);
+            if (Math.abs(p.x) > 0.92 || Math.abs(p.y) > 0.92) return true;
+          }
+        }
+        return false;
+      };
+      for (let k = 0; k < 10 && nommesRoots.length && deborde(); k++) {
+        const dir = new THREE.Vector3().subVectors(camera.position, target);
+        if (dir.lengthSq() < 0.0001) break;
+        camera.position.addScaledVector(dir.normalize(), 0.9);
+        camera.lookAt(target);
+      }
+    }
+
     // ---- contrôle automatique de l'image (window.__verifier) : qui est à
     // l'écran, son matériau (opacité, teinte) et la part de sa boîte englobante
     // qui reste dans le cadre. Aucun œil humain n'est nécessaire.
