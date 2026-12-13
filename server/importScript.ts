@@ -42,12 +42,10 @@ export type ImportedScript = {
 };
 
 /**
- * Vitesse de la voix française mesurée sur deux rendus réels :
- * 402 mots → 80,10 s et 447 mots → 88,87 s, soit 5,0 mots par seconde.
- * La consigne parlait de 4,7 : ce chiffre aurait donné 95 s au script Marcel,
- * alors que le rendu réel a duré 88,87 s. On garde donc la mesure.
+ * Vitesse de la voix Edge fr-homme mesurée sur un MP4 rendu : 410 mots en
+ * 97,4 s, soit 4,21 mots par seconde. C'est la mesure qui fait foi.
  */
-export const MOTS_PAR_SECONDE = 5.0;
+export const MOTS_PAR_SECONDE = 4.21;
 export const DUREE_MIN = 86;
 export const DUREE_MAX = 94;
 
@@ -340,7 +338,7 @@ export type ImportCheck = {
  * Contrôles d'entrée, les mêmes que la génération : six temps dans l'ordre,
  * une scène par temps au moins, et 86 à 94 s de voix estimée.
  */
-export function checkImportedScript(script: ImportedScript): ImportCheck {
+export function checkImportedScript(script: ImportedScript, vitesse = 1): ImportCheck {
   const problems: string[] = [];
   const scenes = script?.scenes || [];
   if (!scenes.length) problems.push("Aucune scène : le fichier ne contient pas de scène lisible.");
@@ -368,7 +366,9 @@ export function checkImportedScript(script: ImportedScript): ImportCheck {
   }
 
   const words = scenes.reduce((n, s) => n + mots(s.narration), 0);
-  const durationS = Math.round(words / MOTS_PAR_SECONDE);
+  // +8 % de vitesse reste autorisé : le texte tient alors dans la fenêtre.
+  const debit = MOTS_PAR_SECONDE * Math.min(1.08, Math.max(1, Number(vitesse) || 1));
+  const durationS = Math.round(words / debit);
   if (scenes.length && durationS < DUREE_MIN) {
     problems.push(
       `Durée estimée ${durationS} s : il faut ${DUREE_MIN} à ${DUREE_MAX} s. Allonge les phrases déjà écrites, sans ajouter de scène.`,

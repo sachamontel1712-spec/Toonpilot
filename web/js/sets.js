@@ -1016,13 +1016,15 @@ const SET_OBJECT = {
   pool: "🥽",
   museum: "🖼",
   townhall: "📜",
-  landing: "🔑",
+
   attic: "🧳",
   laundry: "🧦",
   garage: "🔧",
   park: "⚽",
-  street: "🔑",
-  shopfront: "🔑",
+  // La rue et le palier n'ont pas d'objet à eux : avant, une clé jaune
+  // apparaissait sur le trottoir alors que le plan parlait d'une lettre.
+  street: "",
+  shopfront: "",
   classroom: "✏",
   library: "📕",
   kitchen: "🥄",

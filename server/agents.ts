@@ -75,15 +75,15 @@ export const WORDS_PER_SEC = 2.6;
 export const MIN_MONETISABLE_SEC = 61;
 
 /**
- * Débit réel de la voix fr-homme, mesuré sur deux rendus : 402 mots → 80,10 s
- * et 447 mots → 88,87 s, soit 5,03 mots par seconde. C'est ce chiffre qui
- * convertit un script en secondes affichées, jamais une règle théorique.
+ * Débit réel de la voix Edge fr-homme, mesuré sur un MP4 rendu : 410 mots en
+ * 97,4 s, soit 4,21 mots par seconde. C'est ce chiffre qui convertit un script
+ * en secondes affichées, jamais une règle théorique.
  */
-export const MOTS_PAR_SECONDE = 5.03;
+export const MOTS_PAR_SECONDE = 4.21;
 
-/** La fenêtre de mots d'un film de 90 s : 430 à 465 mots mesurés. */
-export const MIN_MOTS = 430;
-export const MAX_MOTS = 465;
+/** La fenêtre de mots d'un film de 86 à 94 s : 362 à 396 mots à 4,21 mots/s. */
+export const MIN_MOTS = 362;
+export const MAX_MOTS = 396;
 
 /** Les secondes que dure un texte de `mots` mots, arrondies. */
 export function secondesDeMots(mots: number): number {

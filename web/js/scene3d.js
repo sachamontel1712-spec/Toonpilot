@@ -10,6 +10,7 @@
 
 import * as THREE from "../vendor/three.module.js";
 import { sceneSet, sceneAction, sceneGuest, sceneProp, isIndoorSet, objectForSet, altSetsFor, namedSet } from "./sets.js";
+import { aspectDe, castDeScene, estRevenant, figurantsDe } from "./casting.js";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
@@ -228,6 +229,7 @@ function wardrobe(seed, over = {}) {
     cap: base.cap || "",
     hat: base.hat || "",
     apron: base.apron || "",
+    scarf: base.scarf || "",
     coat: base.coat || "",
     vest: base.vest || "",
     cardigan: base.cardigan || "",
@@ -496,6 +498,15 @@ function makeCharacter(pal, variant = 0, over = {}) {
     body.add(box(TORSO_W * 1.02, 0.07, TORSO_D * 1.03, MAT(0xf7e94a), 0, TORSO_H * 0.44, 0));
   }
   if (look.badge) body.add(box(0.16, 0.12, 0.04, MAT(0xf2c531), -0.28, TORSO_H * 0.66, TORSO_D / 2 + 0.04));
+
+  if (look.scarf) {
+    // foulard : le tour du cou et la queue qui tombe sur le buste
+    const sM = MAT(look.scarf);
+    body.add(box(TORSO_W * 0.92, 0.17, TORSO_D * 0.92, sM, 0, TORSO_H + 0.02, 0));
+    const tail = box(0.22, TORSO_H * 0.42, 0.1, sM, 0.18, TORSO_H * 0.74, TORSO_D / 2 + 0.06);
+    tail.rotation.z = 0.1;
+    body.add(tail);
+  }
 
   /* ---------------- bras ---------------- */
   const armL = new THREE.Group();
@@ -4604,10 +4615,23 @@ export function createStage3D(W, H, style, video, timeline) {
       : /homme|man|male/i.test(video.voiceId || "")
         ? "m"
         : seedBase % 2 ? "f" : "m";
-  const hero = makeCharacter(pal, seedBase, { sex: heroSex, age: heroAge, shirt: "#ff6a12", pants: "#1e2b4a" });
-  const partner = makeCharacter(pal, seedBase + 1, { sex: heroSex === "f" ? "m" : "f", age: Math.max(9, heroAge - 1), shirt: "#2f8fe0", pants: "#242a3a" });
-  hero.root.name = "héros";
-  partner.root.name = "ami";
+  // ---- distribution : les trois personnages du script, avec leur aspect.
+  // Sans elle (vieilles vidéos), le rendu garde son héros par défaut.
+  const distribution = video?.distribution || null;
+  const lookHeros = distribution ? aspectDe(distribution.heros) : null;
+  const lookSecondaire = distribution ? aspectDe(distribution.secondaire) : null;
+  const hero = makeCharacter(pal, seedBase, lookHeros
+    ? { sex: lookHeros.sex, age: lookHeros.age, shirt: lookHeros.shirt, pants: lookHeros.pants, hair: lookHeros.hair, cut: lookHeros.cut, skin: lookHeros.skin, coat: lookHeros.coat, vest: lookHeros.vest, scarf: lookHeros.scarf }
+    : { sex: heroSex, age: heroAge, shirt: "#ff6a12", pants: "#1e2b4a" });
+  const partner = makeCharacter(pal, seedBase + 1, lookSecondaire
+    ? { sex: lookSecondaire.sex, age: lookSecondaire.age, shirt: lookSecondaire.shirt, pants: lookSecondaire.pants, hair: lookSecondaire.hair, cut: lookSecondaire.cut, skin: lookSecondaire.skin, coat: lookSecondaire.coat, vest: lookSecondaire.vest, scarf: lookSecondaire.scarf }
+    : { sex: heroSex === "f" ? "m" : "f", age: Math.max(9, heroAge - 1), shirt: "#2f8fe0", pants: "#242a3a" });
+  // Une taille par personnage : deux corps de la même hauteur se lisaient
+  // comme deux exemplaires du même personnage.
+  if (lookHeros) hero.root.scale.setScalar(lookHeros.height);
+  if (lookSecondaire) partner.root.scale.setScalar(lookSecondaire.height);
+  hero.root.name = distribution ? distribution.heros.nom : "héros";
+  partner.root.name = distribution ? distribution.secondaire.nom : "ami";
   scene.add(hero.root, partner.root);
 
   // ---- l'ombre, le reflet, le double : une silhouette plate et sombre qui
@@ -4715,13 +4739,9 @@ export function createStage3D(W, H, style, video, timeline) {
 
   // ---- l'objet du titre : s'il n'est nommé par aucune scène, il revient quand
   // même une scène sur deux. Un objet-clé reste visible dans la moitié du film.
-  const keyPropEmoji = (() => {
-    try {
-      return sceneProp({ narration: `${video.title || ""} ${video.hook || ""}` }) || "";
-    } catch {
-      return "";
-    }
-  })();
+  // L'objet du TITRE ne revient plus tout seul : l'objet à l'image est celui
+  // du plan (la lettre), jamais un objet par défaut pris dans le titre.
+  const keyPropEmoji = "";
 
   // le personnage dont parle la scène (le gardien, le facteur, la sœur…) existe
   // vraiment : il entre dans le champ dès qu'il est nommé
@@ -4758,15 +4778,22 @@ export function createStage3D(W, H, style, video, timeline) {
   let ghost = null;
   function ghostFor() {
     if (ghost) return ghost;
+    // Aspect de la distribution quand elle est là : le revenant garde son nom,
+    // son âge et sa coupe ; la couleur bleue et la transparence restent, pour
+    // qu'il se reconnaisse d'un coup d'œil.
+    const lc = distribution && estRevenant(distribution.central) ? aspectDe(distribution.central) : null;
     const g = makeCharacter(pal, seedBase + 7, {
-      sex: "m",
-      age: 46,
+      sex: lc?.sex || "m",
+      age: lc?.age || 46,
       // Bleu de travail dès la construction : le revenant se distingue du
       // héros par sa couleur, pas seulement par sa transparence.
       shirt: "#2f6fd0",
       pants: "#1d3557",
-      cut: "side",
-      hair: "#e6ecf7",
+      cut: lc?.cut || "side",
+      hair: lc?.hair || "#e6ecf7",
+      skin: lc?.skin,
+      coat: lc?.coat || "",
+      scarf: lc?.scarf || "",
     });
     // une seule matière pour tout le corps : le fantôme reste pâle même quand
     // il passe devant un mur de couleur
@@ -5334,6 +5361,12 @@ export function createStage3D(W, H, style, video, timeline) {
       ? lastScene
       : timeline.scenes.find((s, i) => t >= s.start && t < (timeline.scenes[i + 1]?.start ?? s.start + s.dur)) || lastScene;
     const idx = timeline.scenes.indexOf(cur);
+    // Qui est NOMMÉ dans cette scène : c'est la distribution qui décide qui
+    // entre dans le champ, jamais un plan générique à deux.
+    const sceneCast = distribution ? castDeScene(cur, distribution) : null;
+    const nbPresents = sceneCast
+      ? [sceneCast.heros, sceneCast.secondaire, sceneCast.central].filter(Boolean).length
+      : 1;
     const local = endZone ? cur.dur : Math.max(0, t - cur.start);
     // L'heure vient de la SCÈNE quand le plan la déclare. Sinon, on garde la
     // journée qui défile sur la durée du film.
@@ -5390,7 +5423,13 @@ export function createStage3D(W, H, style, video, timeline) {
     const pi = endZone ? 0 : plans.at(local);
     const planLocal = endZone ? local : Math.max(0, local - pi * plans.dur);
     // le personnage secondaire nommé dans la scène a droit à son propre plan
-    const role = endZone ? "" : sceneGuest(cur);
+    // Le troisième personnage de la distribution (rôle central non revenant)
+    // entre comme un invité nommé, avec sa propre apparence.
+    const role = endZone
+      ? ""
+      : distribution && sceneCast?.central && !sceneCast.revenant
+        ? sceneCast.central.nom
+        : sceneGuest(cur);
     const planShotCur = endZone
       ? shot
       : planShotAt(cur, idx, pi, plans.count, seedBase, timeline.scenes.length, !!role, setId, placeId);
@@ -5740,7 +5779,9 @@ export function createStage3D(W, H, style, video, timeline) {
     // entièrement (large / duo) : en plan moyen, il était coupé par le bord
     // dans un plan à deux, le second personnage nommé prend la place de l'ami
     // générique : deux apparences distinctes, côte à côte, jamais trois corps.
-    const showPartner = (api.poster || isTwo) && !guestInShot && !(isTwo && role);
+    const showPartner = (sceneCast
+      ? !!sceneCast.secondaire || (api.poster && !sceneCast.secondaire && nbPresents < 2)
+      : api.poster || isTwo) && !guestInShot && !(isTwo && role);
     partner.root.visible = showPartner;
     let partnerWalk = 0;
     let partnerX = 0;
@@ -5866,10 +5907,12 @@ export function createStage3D(W, H, style, video, timeline) {
 
     // le fantôme du titre : une scène sur deux au moins, même si son nom n'est
     // pas écrit. Il flotte légèrement et se tient du côté opposé au figurant.
-    if (ghostScenes.size || cur?.qui === "revenant") {
+    if (ghostScenes.size || cur?.qui === "revenant" || (distribution && !!sceneCast?.central)) {
       // « qui: revenant » dans le plan force sa présence : les scènes où il
       // agit ne doivent pas le perdre de vue.
-      const wantGhost = !endZone && !api.poster && (ghostScenes.has(idx) || cur?.qui === "revenant");
+      const wantGhost = !endZone && !api.poster && (distribution
+        ? !!sceneCast?.central && sceneCast.revenant
+        : ghostScenes.has(idx) || cur?.qui === "revenant");
       if (wantGhost) {
         const g = ghostFor();
         const side = role ? 1 : -1;
@@ -5994,11 +6037,15 @@ export function createStage3D(W, H, style, video, timeline) {
       // jamais de figurant dans un insert, un visage ou un plan serré : il
       // passait devant l'objet et se faisait couper en deux
       const crowdKinds = ["wide", "crowd", "aerial", "top", "city", "medium"];
-      crowdGroup.visible = crowdKinds.includes(planShotCur.kind) && placeId !== "interior";
+      // Deux figurants au plus, aucun en intérieur, plus rares la nuit.
+      const nbFig = distribution
+        ? figurantsDe({ interieur: isIndoorSet(currentSet), heure: cur?.heure || "jour", presents: nbPresents })
+        : 99;
+      crowdGroup.visible = crowdKinds.includes(planShotCur.kind) && placeId !== "interior" && nbFig > 0;
       if (crowdGroup.visible) {
         for (let i = 0; i < crowd.length; i++) {
           const p = crowd[i];
-          p.c.root.visible = true;
+          p.c.root.visible = i < nbFig;
           // les figurants parcourent toute la rue, pas un petit tronçon
           const span = CROWD_SPAN;
           const x = -13 + ((((p.base + t * p.speed * p.dir) + 13) % span) + span) % span;
@@ -6035,7 +6082,9 @@ export function createStage3D(W, H, style, video, timeline) {
     // l'objet accompagne l'action : il n'y a plus de plan « objet seul » où le
     // héros disparaît (c'était un plan mort, sans personnage à l'image).
     const insertPlan = !endZone && planShotCur.kind === "insert" && !!sceneProp(cur);
-    hero.root.visible = true;
+    // Un personnage non nommé dans la scène ne s'y promène pas : seul le héros
+    // du film peut rester, et seulement s'il est nommé (ou à l'image de fin).
+    hero.root.visible = distribution ? !!(sceneCast?.heros || endZone || insertPlan) : true;
     if (insertPlan) partner.root.visible = false;
 
     // ---- garde-fou de cadrage : le personnage reste TOUJOURS entier dans l'image

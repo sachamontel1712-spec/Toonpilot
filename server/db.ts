@@ -35,6 +35,12 @@ export type Video = {
   voiceId: string;
   /** Sexe du héros, choisi avec la voix. */
   heroSex?: "f" | "m";
+  /**
+   * Les trois personnages du script. Le rendu les habille et les fait entrer
+   * en scène d'après leurs noms : sans ce champ, l'image montrait un héros
+   * par défaut et le revenant n'apparaissait jamais.
+   */
+  distribution?: import("./distribution").Distribution;
   scenes: Scene[];
   status: VideoStatus;
   source: "ai" | "offline" | "manual";

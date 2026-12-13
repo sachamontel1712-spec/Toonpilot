@@ -113,13 +113,13 @@ describe("un groupe nominal répété", () => {
 });
 
 describe("la durée mesurée", () => {
-  test("447 mots font 88,9 s, donc 89 s affichées", () => {
-    expect(MOTS_PAR_SECONDE).toBe(5.03);
-    expect(secondesDeMots(447)).toBe(89);
+  test("410 mots font 97 s, la mesure du MP4 rendu", () => {
+    expect(MOTS_PAR_SECONDE).toBe(4.21);
+    expect(secondesDeMots(410)).toBe(97);
   });
 
-  test("90 s visent 453 mots, dans la fenêtre 430-465", () => {
-    expect(motsPourSecondes(90)).toBe(453);
+  test("90 s visent 379 mots, dans la fenêtre 362-396", () => {
+    expect(motsPourSecondes(90)).toBe(379);
     expect(motsPourSecondes(90)).toBeGreaterThanOrEqual(MIN_MOTS);
     expect(motsPourSecondes(90)).toBeLessThanOrEqual(MAX_MOTS);
   });

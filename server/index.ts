@@ -306,6 +306,9 @@ function buildVideo(body: any): Video {
     video.plan = body.plan;
     video.objectif = body.objectif || body.plan?.objectif;
   }
+  // La distribution suit la vidéo jusqu'au rendu : c'est elle qui décide qui
+  // est à l'écran et à quoi chacun ressemble.
+  if (body.distribution) video.distribution = body.distribution;
   return video;
 }
 
@@ -486,7 +489,7 @@ async function api(req: Request, url: URL): Promise<Response> {
       return fail("Aucun script reçu : envoie le texte dans « text » ou l'objet dans « script ».");
     }
     const script = parseImportedScript(source);
-    const checks = checkImportedScript(script);
+    const checks = checkImportedScript(script, getDB().settings.voice.speed);
     const reponseChecks = { temps: checks.temps, durationS: checks.durationS, scenes: script.scenes.length, words: checks.words };
     if (!checks.ok) {
       return json({ error: "Script refusé : les contrôles ne passent pas.", problems: checks.problems, checks: reponseChecks }, 400);
@@ -518,7 +521,7 @@ async function api(req: Request, url: URL): Promise<Response> {
     if (!action && method === "GET") return json({ video });
     if (!action && method === "PATCH") {
       const body: any = await req.json();
-      const allowed = ["title", "hook", "caption", "hashtags", "scenes", "voiceId", "styleId", "scheduledAt", "status", "durationMs", "serie"];
+      const allowed = ["title", "hook", "caption", "hashtags", "scenes", "voiceId", "styleId", "scheduledAt", "status", "durationMs", "serie", "distribution"];
       for (const k of allowed) if (k in body) (video as any)[k] = body[k];
       video.updatedAt = new Date().toISOString();
       save();

@@ -8,15 +8,18 @@ const marcelJson = readFileSync(join(ROOT, "scratch", "script_marcel.json"), "ut
 const marcelTxt = readFileSync(join(ROOT, "livrables", "script_chaque_mois_18_scenes.txt"), "utf8");
 
 describe("import d'un script — JSON", () => {
-  test("le script Marcel passe tel quel : 18 scènes, six temps, 86-94 s", () => {
+  test("le script Marcel est trop long pour la mesure réelle : 18 scènes, 98 s", () => {
     const script = parseImportedScript(marcelJson);
-    const checks = checkImportedScript(script);
+    // 445 mots à 4,21 mots/s = 106 s ; même à +8 % de voix (4,55 mots/s), il
+    // dure 98 s. Il est donc refusé : on ne rallonge pas la fenêtre pour faire
+    // passer un texte écrit avant la mesure.
+    const checks = checkImportedScript(script, 1.08);
     expect(script.scenes.length).toBe(18);
     expect(checks.temps).toBe("aabbbbbcccdddddeef");
-    expect(checks.durationS).toBeGreaterThanOrEqual(DUREE_MIN);
-    expect(checks.durationS).toBeLessThanOrEqual(DUREE_MAX);
-    expect(checks.ok).toBe(true);
-    expect(checks.problems).toEqual([]);
+    expect(checks.durationS).toBe(98);
+    expect(checks.durationS).toBeGreaterThan(DUREE_MAX);
+    expect(checks.ok).toBe(false);
+    expect(checks.problems.some((p) => p.includes("Durée estimée"))).toBe(true);
   });
 
   test("les champs de structure et de décor suivent la scène", () => {
@@ -40,10 +43,10 @@ describe("import d'un script — JSON", () => {
 
   test("un objet JSON est accepté directement, comme une chaîne", () => {
     const obj = JSON.parse(marcelJson);
-    const a = checkImportedScript(parseImportedScript(obj));
-    const b = checkImportedScript(parseImportedScript(marcelJson));
+    const a = checkImportedScript(parseImportedScript(obj), 1.08);
+    const b = checkImportedScript(parseImportedScript(marcelJson), 1.08);
     expect(a.durationS).toBe(b.durationS);
-    expect(a.ok).toBe(true);
+    expect(a.ok).toBe(b.ok);
   });
 });
 
@@ -53,9 +56,10 @@ describe("import d'un script — texte structuré", () => {
     expect(script.scenes.length).toBe(18);
     const checks = checkImportedScript(script);
     expect(checks.temps).toBe("aabbbbbcccdddddeef");
-    // Le document est la version d'avant le rallongement (402 mots) : il doit
-    // être refusé pour la durée, pas accepté en silence.
-    expect(checks.durationS).toBeLessThan(DUREE_MIN);
+    // Le document est la version d'avant le rallongement : à la mesure réelle
+    // (4,21 mots/s), il dure 97 s et doit être refusé pour la durée.
+    expect(checks.durationS).toBe(97);
+    expect(checks.durationS).toBeGreaterThan(DUREE_MAX);
     expect(checks.problems.some((p) => p.includes("Durée estimée"))).toBe(true);
   });
 
