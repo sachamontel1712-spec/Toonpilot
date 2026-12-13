@@ -25,34 +25,87 @@
     {
       "id": "identite",
       "titre": "Identité du commerce",
+      "quand": "Avant l'appel, avec des sources publiques",
+      "aide": "Ce qui se voit déjà en ligne. À vérifier, jamais à supposer.",
+      "horsSite": false,
       "questions": [
         {
           "id": "nom",
           "question": "Nom exact du commerce",
+          "horsSite": false,
+          "defaut": "public_sur",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 80,
+          "feuille": false,
           "etat": "public_sur",
           "valeur": ""
         },
         {
           "id": "metier",
           "question": "Activité principale",
+          "horsSite": false,
+          "defaut": "public_sur",
+          "genre": "court",
+          "saisie": "choix",
+          "options": [
+            [
+              "boulanger",
+              "Boulanger / restaurateur"
+            ],
+            [
+              "artisan",
+              "Artisan du bâtiment"
+            ],
+            [
+              "coiffeur",
+              "Coiffeur / esthéticienne"
+            ],
+            [
+              "association",
+              "Association"
+            ],
+            [
+              "coach",
+              "Coach / professeur"
+            ]
+          ],
+          "feuille": false,
           "etat": "public_sur",
           "valeur": ""
         },
         {
           "id": "ville",
           "question": "Dans quelle commune se trouve le commerce ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 46,
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "accroche",
           "question": "En une phrase, que fait le commerce ?",
+          "horsSite": false,
+          "defaut": "public_sur",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 160,
+          "feuille": false,
           "etat": "public_sur",
           "valeur": ""
         },
         {
           "id": "presentation",
           "question": "Trois phrases pour présenter le commerce et la personne.",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "long",
+          "saisie": "texte",
+          "max": 400,
+          "court": "Présentation (3 phrases)",
           "etat": "a_demander",
           "valeur": ""
         }
@@ -61,34 +114,67 @@
     {
       "id": "contact",
       "titre": "Contact et accès",
+      "quand": "Avant l'appel, puis confirmation",
+      "aide": "Un numéro faux coûte une vente. On le fait confirmer à voix haute.",
+      "horsSite": false,
       "questions": [
         {
           "id": "telephone",
           "question": "Quel numéro doit-on appeler ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 24,
+          "court": "Téléphone",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "email",
           "question": "Quelle adresse e-mail pour les demandes ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 80,
+          "court": "E-mail",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "adresse",
           "question": "Quelle est l'adresse du local ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 80,
+          "court": "Adresse du local",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "codePostal",
           "question": "Quel code postal ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 8,
+          "court": "Code postal",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "domaine",
           "question": "Quelle adresse pour le site ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 80,
+          "court": "Adresse du site",
           "etat": "a_demander",
           "valeur": ""
         }
@@ -97,46 +183,84 @@
     {
       "id": "horaires",
       "titre": "Horaires",
+      "quand": "À demander pendant le rendez-vous",
+      "aide": "Un horaire faux fait perdre un client qui trouve porte close.",
+      "horsSite": false,
       "questions": [
         {
           "id": "hlundi",
           "question": "Lundi",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "horaire",
+          "max": 40,
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "hmardi",
           "question": "Mardi",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "horaire",
+          "max": 40,
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "hmercredi",
           "question": "Mercredi",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "horaire",
+          "max": 40,
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "hjeudi",
           "question": "Jeudi",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "horaire",
+          "max": 40,
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "hvendredi",
           "question": "Vendredi",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "horaire",
+          "max": 40,
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "hsamedi",
           "question": "Samedi",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "horaire",
+          "max": 40,
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "hdimanche",
           "question": "Dimanche",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "horaire",
+          "max": 40,
           "etat": "a_demander",
           "valeur": ""
         }
@@ -145,10 +269,39 @@
     {
       "id": "prestations",
       "titre": "Prestations et prix",
+      "quand": "À demander pendant le rendez-vous",
+      "aide": "Six au plus. Un prix se donne à l'euro près ou pas du tout.",
+      "horsSite": false,
       "questions": [
         {
           "id": "services",
           "question": "Quelles prestations propose le commerce, et à quel prix ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "liste",
+          "saisie": "liste",
+          "max": 6,
+          "court": "Prestations et prix",
+          "champs": [
+            {
+              "cle": "nom",
+              "nom": "Nom de la prestation",
+              "genre": "court",
+              "max": 60
+            },
+            {
+              "cle": "prix",
+              "nom": "Prix",
+              "genre": "court",
+              "max": 24
+            },
+            {
+              "cle": "description",
+              "nom": "Détail",
+              "genre": "long",
+              "max": 118
+            }
+          ],
           "etat": "a_demander",
           "valeur": []
         }
@@ -157,10 +310,44 @@
     {
       "id": "formules",
       "titre": "Formules",
+      "quand": "À demander pendant le rendez-vous",
+      "aide": "Trois paliers au plus, une seule mise en avant. Facultatif.",
+      "horsSite": false,
       "questions": [
         {
           "id": "formules",
           "question": "Y a-t-il des formules ou des forfaits ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "liste",
+          "saisie": "liste",
+          "max": 3,
+          "court": "Formules et forfaits",
+          "champs": [
+            {
+              "cle": "nom",
+              "nom": "Nom de la formule",
+              "genre": "court",
+              "max": 40
+            },
+            {
+              "cle": "prix",
+              "nom": "Prix",
+              "genre": "court",
+              "max": 24
+            },
+            {
+              "cle": "detail",
+              "nom": "Ce qui est compris",
+              "genre": "long",
+              "max": 118
+            },
+            {
+              "cle": "elue",
+              "nom": "Mise en avant",
+              "genre": "case"
+            }
+          ],
           "etat": "a_demander",
           "valeur": []
         }
@@ -169,10 +356,19 @@
     {
       "id": "paiement",
       "titre": "Paiement",
+      "quand": "À demander pendant le rendez-vous",
+      "aide": "Beaucoup de clients demandent avant de venir.",
+      "horsSite": false,
       "questions": [
         {
           "id": "paiements",
           "question": "Quels moyens de paiement sont acceptés ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 118,
+          "court": "Moyens de paiement",
           "etat": "a_demander",
           "valeur": ""
         }
@@ -181,34 +377,62 @@
     {
       "id": "services_en_plus",
       "titre": "Services en plus",
+      "quand": "Pendant le rendez-vous, en une phrase chacun",
+      "aide": "On note seulement ce que le commerce a déjà, ou pas. Rien ne se construit ici, et rien ne part sur le site.",
+      "horsSite": true,
       "questions": [
         {
           "id": "svc_reservation",
           "question": "Prend-il des réservations ?",
+          "horsSite": true,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 80,
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "svc_emporter",
           "question": "Fait-il de la commande à emporter ?",
+          "horsSite": true,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 80,
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "svc_click",
           "question": "Propose-t-il le click and collect ?",
+          "horsSite": true,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 80,
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "svc_fidelite",
           "question": "A-t-il une carte de fidélité ?",
+          "horsSite": true,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 80,
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "svc_rdv",
           "question": "Prend-il les rendez-vous lui-même ?",
+          "horsSite": true,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 80,
           "etat": "a_demander",
           "valeur": ""
         }
@@ -217,58 +441,161 @@
     {
       "id": "vente_en_ligne",
       "titre": "Vente en ligne",
+      "quand": "Pendant le rendez-vous",
+      "aide": "Si le commerce ne vend rien en ligne, la page dit « aucune vente en ligne » et les conditions générales de vente n'existent pas. Si la réponse est oui, elles deviennent une page du site.",
+      "horsSite": false,
       "questions": [
         {
           "id": "v_vente",
           "question": "Le commerce vend-il en ligne ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "choix",
+          "options": [
+            [
+              "",
+              "À poser"
+            ],
+            [
+              "non",
+              "Non"
+            ],
+            [
+              "oui",
+              "Oui"
+            ]
+          ],
+          "court": "Vente en ligne",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "v_clients",
           "question": "À qui vend-il en ligne ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "choix",
+          "options": [
+            [
+              "",
+              "À poser"
+            ],
+            [
+              "particuliers",
+              "Particuliers"
+            ],
+            [
+              "professionnels",
+              "Professionnels"
+            ],
+            [
+              "les deux",
+              "Les deux"
+            ]
+          ],
+          "court": "Clients",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "v_livraison",
           "question": "Le client est-il livré, ou vient-il chercher ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "choix",
+          "options": [
+            [
+              "",
+              "À poser"
+            ],
+            [
+              "livraison",
+              "Livraison"
+            ],
+            [
+              "retrait",
+              "Retrait sur place"
+            ],
+            [
+              "les deux",
+              "Les deux"
+            ]
+          ],
+          "court": "Livraison ou retrait",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "v_frais",
           "question": "Frais et délai annoncés (livraison ou retrait)",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 80,
+          "court": "Frais et délai",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "v_retractation",
           "question": "Droit de rétractation de 14 jours",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "case",
+          "court": "Rétractation 14 jours",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "v_retractationComment",
           "question": "Comment le client exerce-t-il ce droit ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 160,
+          "court": "Comment exercer",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "v_mediateur",
           "question": "Quel médiateur de la consommation est inscrit ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 100,
+          "court": "Médiateur",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "v_mediateurContact",
           "question": "Coordonnées du médiateur",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 120,
+          "court": "Contact médiateur",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "v_paiement",
           "question": "Quels moyens de paiement en ligne ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 80,
+          "court": "Paiement en ligne",
           "etat": "a_demander",
           "valeur": ""
         }
@@ -277,22 +604,40 @@
     {
       "id": "etapes",
       "titre": "Comment ça se passe",
+      "quand": "À demander pendant le rendez-vous",
+      "aide": "Trois étapes, dans les mots du commerçant. C'est ce qui rassure.",
+      "horsSite": false,
       "questions": [
         {
           "id": "etape1",
           "question": "Première étape, quand un client appelle",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 118,
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "etape2",
           "question": "Deuxième étape",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 118,
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "etape3",
           "question": "Troisième étape",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 118,
           "etat": "a_demander",
           "valeur": ""
         }
@@ -301,10 +646,38 @@
     {
       "id": "photos",
       "titre": "Photos",
+      "quand": "À demander, puis fournies par le commerçant",
+      "aide": "Les photos viennent du commerçant, jamais d'ailleurs. Une description par photo.",
+      "horsSite": false,
       "questions": [
         {
           "id": "photos",
           "question": "Quelles photos le commerce peut-il fournir ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "liste",
+          "saisie": "photos",
+          "max": 6,
+          "court": "Photos à demander",
+          "champs": [
+            {
+              "cle": "src",
+              "nom": "Fichier de la photo",
+              "genre": "fichier"
+            },
+            {
+              "cle": "alt",
+              "nom": "Ce qu'on voit",
+              "genre": "court",
+              "max": 118
+            },
+            {
+              "cle": "metier",
+              "nom": "Métier concerné",
+              "genre": "court",
+              "max": 40
+            }
+          ],
           "etat": "a_demander",
           "valeur": []
         }
@@ -313,10 +686,39 @@
     {
       "id": "avis",
       "titre": "Avis",
+      "quand": "À demander pendant le rendez-vous",
+      "aide": "Deux avis au plus, avec un prénom et une date. Jamais recopiés d'un autre site.",
+      "horsSite": false,
       "questions": [
         {
           "id": "avis",
           "question": "Quels avis des clients peut-on citer ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "liste",
+          "saisie": "liste",
+          "max": 2,
+          "court": "Avis citables",
+          "champs": [
+            {
+              "cle": "texte",
+              "nom": "Citation",
+              "genre": "long",
+              "max": 200
+            },
+            {
+              "cle": "nom",
+              "nom": "Prénom",
+              "genre": "court",
+              "max": 40
+            },
+            {
+              "cle": "date",
+              "nom": "Date",
+              "genre": "court",
+              "max": 20
+            }
+          ],
           "etat": "a_demander",
           "valeur": []
         }
@@ -325,10 +727,27 @@
     {
       "id": "zone",
       "titre": "Zone d'intervention",
+      "quand": "À demander pendant le rendez-vous",
+      "aide": "Utile pour un artisan ou un service qui se déplace.",
+      "horsSite": false,
       "questions": [
         {
           "id": "zone",
           "question": "Dans quelles communes le commerce intervient-il ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "liste",
+          "saisie": "liste-simple",
+          "max": 6,
+          "court": "Communes desservies",
+          "champs": [
+            {
+              "cle": "nom",
+              "nom": "Commune",
+              "genre": "court",
+              "max": 60
+            }
+          ],
           "etat": "a_demander",
           "valeur": []
         }
@@ -337,100 +756,196 @@
     {
       "id": "mentions",
       "titre": "Mentions légales",
+      "quand": "À demander pendant le rendez-vous",
+      "aide": "Sans ces réponses, la page affiche « À COMPLÉTER ». Aucun nom n'est inventé.",
+      "horsSite": false,
       "questions": [
         {
           "id": "m_editeur",
           "question": "Raison sociale de l'éditeur",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 80,
+          "court": "Raison sociale",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "m_forme",
           "question": "Forme juridique et capital",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 60,
+          "court": "Forme et capital",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "m_siret",
           "question": "Numéro SIRET",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 24,
+          "court": "SIRET",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "m_rcs",
           "question": "Numéro d'immatriculation au RCS ou SIREN",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 40,
+          "court": "RCS ou SIREN",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "m_dispense",
           "question": "Dispensé d'immatriculation (micro-entrepreneur)",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "case",
+          "court": "Dispense d'immatriculation",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "m_tva",
           "question": "Numéro de TVA intracommunautaire",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 30,
+          "court": "TVA",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "m_nonAssujetti",
           "question": "Non assujetti à la TVA",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "case",
+          "court": "Non assujetti à la TVA",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "m_exploitantNom",
           "question": "Nom de l'exploitant",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 60,
+          "court": "Nom de l'exploitant",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "m_exploitantPrenom",
           "question": "Prénom de l'exploitant",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 60,
+          "court": "Prénom",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "m_ei",
           "question": "Entrepreneur individuel (mention EI)",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "case",
+          "court": "Entrepreneur individuel (EI)",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "m_siege",
           "question": "Adresse du siège",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 120,
+          "court": "Siège",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "m_directeur",
           "question": "Responsable de la publication",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 60,
+          "court": "Responsable de publication",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "m_duree",
           "question": "Durée de conservation des échanges",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 80,
+          "court": "Durée de conservation",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "m_hebergeur",
           "question": "Nom ou dénomination de l'hébergeur",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 60,
+          "court": "Hébergeur",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "m_hebergeurAdresse",
           "question": "Adresse de l'hébergeur",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 120,
+          "court": "Adresse hébergeur",
           "etat": "a_demander",
           "valeur": ""
         },
         {
           "id": "m_hebergeurTel",
           "question": "Téléphone de l'hébergeur",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 30,
+          "court": "Téléphone hébergeur",
           "etat": "a_demander",
           "valeur": ""
         }

@@ -559,21 +559,39 @@
   }
 
   /* Une fiche vide : toutes les questions « à demander », aucune valeur. */
+  /* Le fichier ecrit reprend la source a l'identique : l'app ne devine rien.
+     Chaque question garde son genre, sa saisie, ses sous-champs, son drapeau
+     horsSite, ses options, sa limite, son etat par defaut et sa presence sur
+     la feuille. Chaque groupe garde son quand et son aide. */
+  var CLES_QUESTION = ["genre", "saisie", "horsSite", "options", "max", "defaut", "feuille", "court"];
+
+  function metaQuestion(q) {
+    var o = { horsSite: q.horsSite === true, defaut: q.defaut || "a_demander" };
+    CLES_QUESTION.forEach(function (k) {
+      if (q[k] !== undefined && k !== "horsSite" && k !== "defaut") o[k] = q[k];
+    });
+    if (q.champs) {
+      o.champs = q.champs.map(function (c) {
+        var champ = { cle: c.cle, nom: c.nom, genre: c.genre };
+        if (c.max !== undefined) champ.max = c.max;
+        return champ;
+      });
+    }
+    return o;
+  }
+
   function vide() {
     var f = { version: 1, etats: ETATS, groupes: [] };
     GROUPES.forEach(function (g) {
-              f.groupes.push({
-        id: g.id,
-        titre: g.titre,
-        questions: g.questions.map(function (q) {
-          return {
-            id: q.id,
-            question: q.question,
-            etat: q.defaut || "a_demander",
-            valeur: q.genre === "liste" || q.genre === "photos" || q.genre === "liste-simple" ? [] : "",
-          };
-        }),
+      var groupe = { id: g.id, titre: g.titre, quand: g.quand, aide: g.aide, horsSite: g.horsSite === true };
+      groupe.questions = g.questions.map(function (q) {
+        var o = { id: q.id, question: q.question };
+        Object.assign(o, metaQuestion(q));
+        o.etat = q.defaut || "a_demander";
+        o.valeur = q.genre === "liste" ? [] : "";
+        return o;
       });
+      f.groupes.push(groupe);
     });
     return f;
   }

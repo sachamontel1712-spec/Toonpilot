@@ -194,6 +194,10 @@ CE QUE LA PAGE MONTRE QUAND UNE REPONSE MANQUE
 
 OU VIVENT LES FICHIERS
 - fiches/modele.json : la fiche vide, avec les trois etats et un mode d'emploi.
+  Chaque question y garde ce que dit la source : genre, saisie, champs (cle et
+  nom lisible), horsSite, options, max, defaut, feuille. Chaque groupe garde
+  quand, aide et horsSite. Un controle compare le fichier ecrit a la source et
+  echoue a la premiere cle perdue : l'app n'a rien a deviner.
 - fiches/modele.md : a quoi sert chaque cle, pour que l'app et le generateur
   lisent la meme chose. Genre (court, long, liste), saisie, champs, horsSite,
   etats, groupes, compte des questions, regle des photos.
@@ -220,7 +224,7 @@ OU VIVENT LES FICHIERS
 
 COMMANDES
     bun run niches/generateur/fiche.ts       ecrit fiches/ et la feuille, puis
-                                             lance 33 controles de fiche.
+                                             lance 36 controles de fiche.
 
 LA VENTE EN LIGNE ET LES CGV (2026-12-13)
 La fiche demande si le commerce vend en ligne. La reponse decide du reste.

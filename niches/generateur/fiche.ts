@@ -327,7 +327,7 @@ verifier("feuille imprimable", /@media print/.test(htmlFeuille) && /@page/.test(
 const avecServices = fabrique.fiche.versFiche({});
 avecServices.groupes.forEach((g) =>
   g.questions.forEach((q) => {
-    if (q.id.indexOf("svc_") === 0) {
+    if (q.horsSite) {
       q.valeur = "Note interne confidentielle du commerce";
       q.etat = "public_sur";
     }
@@ -335,6 +335,54 @@ avecServices.groupes.forEach((g) =>
 );
 const hServices = fabrique.site.construireSite(fabrique.fiche.depuisFiche(avecServices), { inlineCss: false });
 const modeleJson = JSON.parse(await Bun.file(join(RACINE, "fiches", "modele.json")).text());
+
+/* Le fichier écrit doit être identique à la source : la première clé perdue
+   doit faire échouer le contrôle, avant même de parler de l'app. */
+const CLES_Q = ["id", "question", "genre", "saisie", "horsSite", "options", "max", "defaut", "feuille", "court"];
+function premiereClePerdue(ecrits: Record<string, unknown>[] = (modeleJson as { groupes: Record<string, unknown>[] }).groupes): string {
+  const source = fabrique.fiche.GROUPES as unknown as Record<string, unknown>[];
+  if (ecrits.length !== source.length) return "groupes : " + ecrits.length + " au lieu de " + source.length;
+  for (let gi = 0; gi < source.length; gi++) {
+    const g = source[gi];
+    const e = ecrits[gi];
+    for (const k of ["id", "titre", "quand", "aide"]) {
+      if (JSON.stringify(g[k]) !== JSON.stringify(e[k])) return g.id + "." + k;
+    }
+    if ((g.horsSite === true) !== (e.horsSite === true)) return g.id + ".horsSite";
+    const qs = g.questions as Record<string, unknown>[];
+    const qe = e.questions as Record<string, unknown>[];
+    if (qs.length !== qe.length) return g.id + ".questions : " + qe.length + " au lieu de " + qs.length;
+    for (let qi = 0; qi < qs.length; qi++) {
+      for (const k of CLES_Q) {
+        const attendu = k === "horsSite" ? qs[qi].horsSite === true : k === "defaut" ? qs[qi].defaut || "a_demander" : qs[qi][k];
+        if (JSON.stringify(attendu) !== JSON.stringify(qe[qi][k])) return g.id + "/" + qs[qi].id + "." + k;
+      }
+      const champs = (qs[qi].champs || []) as Record<string, unknown>[];
+      const ecritsChamps = (qe[qi].champs || []) as Record<string, unknown>[];
+      if (champs.length !== ecritsChamps.length) return qs[qi].id + ".champs";
+      for (let ci = 0; ci < champs.length; ci++) {
+        for (const k of ["cle", "nom", "genre", "max"]) {
+          if (JSON.stringify(champs[ci][k]) !== JSON.stringify(ecritsChamps[ci][k])) return qs[qi].id + ".champs[" + ci + "]." + k;
+        }
+      }
+    }
+  }
+  return "";
+}
+const perdue = premiereClePerdue();
+verifier(
+  "fichier identique à la source",
+  perdue === "",
+  perdue ? "clé perdue : " + perdue : CLES_Q.length + " clés par question, quand et aide par groupe, sous-champs compris"
+);
+/* Le contrôle doit savoir échouer : on retire une clé, puis tout un aide. */
+const mutile = JSON.parse(JSON.stringify(modeleJson)) as { groupes: Record<string, unknown>[] };
+const q0 = (mutile.groupes[3].questions as Record<string, unknown>[])[0];
+delete q0.genre;
+verifier("le contrôle attrape une clé perdue", premiereClePerdue(mutile.groupes) !== "", "genre retiré → " + premiereClePerdue(mutile.groupes));
+const sansAide = JSON.parse(JSON.stringify(modeleJson)) as { groupes: Record<string, unknown>[] };
+delete sansAide.groupes[0].aide;
+verifier("le contrôle attrape un groupe amputé", premiereClePerdue(sansAide.groupes) !== "", "aide retirée → " + premiereClePerdue(sansAide.groupes));
 
 /* Le modele doit suffire a l'app : genres, sous-champs, drapeaux. */
 const genresValides = new Set(fabrique.fiche.GENRES);
@@ -353,11 +401,11 @@ verifier(
   champsManquants.length === 0,
   listes.length + " listes : " + listes.map((q) => q.id + " (" + q.champs.map((c) => c.nom).join(", ") + ")").join(" · ")
 );
-const servicesPlus = fabrique.fiche.GROUPES.flatMap((g) => g.questions).filter((q) => q.id.indexOf("svc_") === 0);
+const servicesPlus = fabrique.fiche.GROUPES.flatMap((g) => g.questions).filter((q) => q.horsSite === true);
 verifier(
   "cinq notes internes marquées horsSite",
-  servicesPlus.length === 5 && servicesPlus.every((q) => q.horsSite === true),
-  servicesPlus.length + " questions svc_, " + servicesPlus.filter((q) => q.horsSite).length + " horsSite"
+  servicesPlus.length === 5,
+  servicesPlus.length + " questions horsSite : " + servicesPlus.map((q) => q.question).join(", ")
 );
 const photosQ = fabrique.fiche.question("photos");
 verifier(
@@ -396,7 +444,10 @@ verifier(
   !(hServices.html + hServices.legalHtml).includes("Note interne confidentielle"),
   "réservations, emporter, click and collect, fidélité, rendez-vous : notes seulement"
 );
-console.log(`  ${totalQuestions} questions dans la fiche, ${imprimables.length} sur la feuille.`);
+console.log(
+  `  ${(modeleJson as { _compte: { questions: number } })._compte.questions} questions dans la fiche, ` +
+    `${(modeleJson as { _compte: { feuille: number } })._compte.feuille} sur la feuille (compte du modèle).`
+);
 
 console.log(`\n${controles} contrôles de fiche, ${echecs} en échec.`);
 if (echecs) {
