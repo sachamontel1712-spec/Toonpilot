@@ -107,11 +107,24 @@ function HTMLmanques(manquent) {
 
 /* ---------------- dessin d'un champ selon la saisie ---------------- */
 
+/** Les questions dont la réponse est un nombre : le téléphone ouvre alors le
+    clavier des chiffres. Les horaires gardent les lettres (h, –), donc le
+    clavier normal : un pavé numérique ne pourrait pas les écrire. */
+const CLAVIER = {
+  telephone: "tel",
+  codePostal: "numeric",
+  m_siret: "numeric",
+  m_tva: "numeric",
+  m_hebergeurTel: "tel",
+};
+
 function champSimple(q, saisie) {
   const id = esc(q.id);
   const v = texteDe(q.valeur);
-  if (saisie === "email") return `<input class="input" type="email" data-input="${id}" value="${esc(v)}" placeholder="contact@exemple.fr" />`;
-  if (saisie === "tel") return `<input class="input" type="tel" data-input="${id}" value="${esc(v)}" placeholder="02 47 00 00 00" />`;
+  const clavier = CLAVIER[q.id] ? ` inputmode="${CLAVIER[q.id]}"` : "";
+  if (saisie === "email") return `<input class="input" type="email" inputmode="email" autocomplete="email" data-input="${id}" value="${esc(v)}" placeholder="contact@exemple.fr" />`;
+  if (saisie === "tel" || CLAVIER[q.id] === "tel")
+    return `<input class="input" type="tel" inputmode="tel" autocomplete="tel" data-input="${id}" value="${esc(v)}" placeholder="02 47 00 00 00" />`;
   if (saisie === "horaire") return `<input class="input" data-input="${id}" value="${esc(v)}" placeholder="9h–12h30, 14h–19h" />`;
   if (saisie === "case") {
     const coché = v === "oui" || v === "true" || v === "1";
@@ -130,7 +143,7 @@ function champSimple(q, saisie) {
       Array.isArray(q.valeur) ? "Une ligne par élément" : ""
     }">${esc(texte)}</textarea>`;
   }
-  return `<input class="input" data-input="${id}" value="${esc(v)}" placeholder="${esc(q.genre === "court" ? "" : "")}" />`;
+  return `<input class="input"${clavier} data-input="${id}" value="${esc(v)}" placeholder="${esc(q.genre === "court" ? "" : "")}" />`;
 }
 
 /** Une liste : une ligne par élément, avec les sous-champs nommés du modèle. */
@@ -152,18 +165,19 @@ function champListe(q) {
 }
 
 function HTMLligne(questionId, champs, ligne) {
-  return `<div class="row" data-ligne="${esc(questionId)}" style="align-items:flex-end;gap:8px;margin-bottom:8px">
+  return `<div class="row" data-ligne="${esc(questionId)}" style="align-items:flex-end;gap:8px;margin-bottom:8px;flex-wrap:wrap">
     ${champs
       .map((c) => {
         const v = ligne && ligne[c.cle] != null ? String(ligne[c.cle]) : "";
         const large = c.genre === "long" ? "flex:2 1 220px" : "flex:1 1 130px";
         const type = c.genre === "case" ? "checkbox" : "text";
-        return `<label class="small" style="${large};min-width:120px">
+        const clavier = c.cle === "prix" ? ' inputmode="decimal"' : c.cle === "date" ? ' inputmode="numeric"' : "";
+        return `<label class="small" style="${large};min-width:110px">
           <span class="muted" style="display:block;margin-bottom:2px">${esc(c.nom)}</span>
           ${
             type === "checkbox"
               ? `<input type="checkbox" data-champ="${esc(c.cle)}" ${v === "oui" || v === "true" ? "checked" : ""} />`
-              : `<input class="input" data-champ="${esc(c.cle)}" value="${esc(v)}" />`
+              : `<input class="input"${clavier} data-champ="${esc(c.cle)}" value="${esc(v)}" />`
           }
         </label>`;
       })

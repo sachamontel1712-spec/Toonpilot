@@ -646,6 +646,24 @@ button, .chip, .tab { position: relative; overflow: hidden; }
   .main { padding: 16px 12px 80px; }
   .page-head { gap: 10px; margin-bottom: 16px; }
   .card { padding: 14px; }
+  /* Au doigt : toute cible fait au moins 44 px de haut, et les champs
+     prennent 16 px de police pour que l'iPhone ne zoome pas dessus. */
+  .btn { height: 44px; padding: 0 16px; }
+  .btn-sm { height: 44px; padding: 0 14px; font-size: 13px; }
+  .btn-lg { height: 48px; }
+  .input, .select, .textarea { min-height: 44px; font-size: 16px; }
+  .rail-item { padding: 12px 10px; }
+  .rail-cfg { padding: 12px 12px; }
+  .theme-opt { min-height: 40px; padding: 8px 12px; }
+  .acct { min-height: 44px; }
+  .bloc-ligne { padding: 12px 0; }
+  .bloc-lien { font-size: 14px; }
+  .chip { min-height: 40px; padding: 10px 14px; }
+  /* les cases et les boutons ronds se touchent au doigt */
+  input[type="checkbox"] { width: 22px; height: 22px; }
+  .switch { width: 50px; height: 30px; }
+  .switch::after { width: 24px; height: 24px; }
+  .switch.on::after { transform: translateX(20px); }
   /* le premier bloc passe sur une colonne : image au-dessus, texte dessous */
   .hero { grid-template-columns: 1fr; gap: 16px; }
   .hero-shot { max-width: 190px; }

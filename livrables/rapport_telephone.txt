@@ -1,0 +1,106 @@
+[AGENT: HISTOIRES] MONTAJ SUR LE TÉLÉPHONE
+Date : 13 décembre 2026 — demande de Sacha à 15h44
+
+1. CE QUE FAIT lancer-telephone.cmd
+===================================
+Le fichier est à la racine du projet. Double-clic, et :
+
+1. il trouve Bun comme lancer.cmd (bun du système, sinon celui de Freebuff,
+   sinon celui du profil) ;
+2. il fixe MONTAJ_LAN=1 et PORT=4399 : le serveur écoute sur 0.0.0.0, donc sur
+   le Wi-Fi, et pas seulement sur le PC ;
+3. il ouvre la page sur le PC, dans le navigateur par défaut ;
+4. il démarre le serveur dans la même fenêtre, en arrière-plan ;
+5. il lance server/telephone_ecran.ts, qui vérifie que le serveur répond et
+   affiche l'adresse du téléphone en clair ;
+6. il laisse la fenêtre ouverte : elle tient le serveur. La fermer arrête
+   Montaj.
+
+server/telephone.ts porte les décisions : quelles adresses IPv4 comptent (le
+Wi-Fi d'abord, le bouclage et les 169.254 exclus), l'adresse à afficher, la
+commande de pare-feu, et le message exact. Douze essais le vérifient sans
+Wi-Fi réel, sans port ouvert et sans toucher au pare-feu.
+
+2. CE QU'IL VÉRIFIE AVANT D'AFFICHER
+====================================
+L'ordre est celui des blocages, et une adresse ne s'affiche jamais seule :
+
+- serveur muet : « Le serveur Montaj ne répond pas sur ce PC », avec la marche
+  à suivre (refermer, relancer, libérer le port 4399) ;
+- serveur lancé sans le réseau : « Montaj tourne, mais seulement pour ce PC »,
+  et le renvoi vers lancer-telephone.cmd ;
+- pas de Wi-Fi : « Aucune adresse réseau trouvée », on demande la connexion ;
+- le port répond en local mais pas sur l'adresse réseau : la commande de
+  pare-feu s'affiche, une seule fois ;
+- tout va bien : l'adresse, le rappel du même Wi-Fi, et la fenêtre à laisser
+  ouverte. Si Windows n'a pas encore de règle pour le port, une phrase le dit
+  et donne la commande, sans bloquer.
+
+3. L'ADRESSE CHEZ SACHA
+=======================
+Sur ce PC, le Wi-Fi porte 192.168.1.28 (l'Ethernet et les cartes virtuelles
+sont en 169.254, donc écartés). Le lanceur affiche :
+
+    http://192.168.1.28:4399
+
+Vérifié en vrai : après un double lancement du fichier, la page répond 200 en
+local et 200 sur cette adresse réseau. Si le PC change de Wi-Fi, l'adresse
+change : relancer le fichier suffit, il relit l'adresse.
+
+4. LE PARE-FEU
+==============
+Aucune règle n'existe encore pour le port 4399, et je n'ai rien changé : je
+n'élève pas les droits et je ne touche pas au pare-feu. Si la page ne s'ouvre
+pas sur le téléphone, la commande à passer, en administrateur, est :
+
+    netsh advfirewall firewall add rule name="Montaj 4399" dir=in action=allow protocol=TCP localport=4399 profile=private
+
+Elle n'ouvre le port que sur les réseaux privés.
+
+5. LE DOIGT, SUR TÉLÉPHONE
+==========================
+- Boutons : 44 px de haut (48 px pour les grands), y compris les petits boutons
+  qui n'en faisaient que 32.
+- Champs, listes déroulantes et zones de texte : 44 px au moins, et 16 px de
+  police, pour que l'iPhone ne zoome pas quand on pose le doigt.
+- Entrées de la barre : 44 px de haut. Blocs et lignes de liste : 12 px de
+  marge verticale en plus.
+- Cases à cocher : 22 px, et les interrupteurs passent à 50 × 30.
+- Clavier : le téléphone ouvre le clavier des chiffres pour le numéro de
+  téléphone, le code postal, le SIRET, la TVA et les prix (clavier décimal).
+- Les horaires gardent le clavier normal : la réponse contient des lettres
+  (9h–12h30, 14h–19h). Un pavé numérique ne pourrait pas les écrire ; c'est le
+  seul endroit où je n'ai pas mis le clavier des chiffres, et c'est volontaire.
+- Les lignes de sous-champs (Nom, Prix, Détail) passent à la ligne au lieu de
+  se serrer : flex-wrap et 110 px de large minimum.
+
+6. CE QUE J'AI MESURÉ
+=====================
+À 390 px et à 375 px, sur l'accueil, Clients, la fiche et les sites :
+document 390/390 et 375/375, débordement 0 partout. Captures regardées :
+captures/telephone/.
+
+Ce qui reste imparfait, et que je ne cache pas :
+- dans la barre du haut, à 390 px, les entrées Sites et Vidéos demandent un
+  petit glissement horizontal (la barre défile, rien n'est coupé) ;
+- sur la fiche, la liste de choix « À demander » passe sur sa propre ligne à
+  côté de certaines questions longues ; c'est lisible, mais la ligne est plus
+  haute ;
+- le cadre du site d'exemple dans la fiche reste petit sur un téléphone : il
+  sert surtout à voir la page, pas à la lire en entier.
+
+7. LE GUIDE
+===========
+OUVRIR_SUR_TELEPHONE.md : quatre étapes (double-clic, taper l'adresse, même
+Wi-Fi, que faire si la page ne s'ouvre pas), plus l'avertissement : ne pas
+ouvrir ce port sur Internet, ne pas lancer sur un Wi-Fi public. Aucun compte,
+aucun mot de passe : le serveur n'écoute que sur le réseau de la maison.
+
+VÉRIFICATIONS
+=============
+- Tests : 184 passent, 0 échec (172 avant, 12 ajoutés sur le téléphone).
+- Build serveur : 0. Build app : 0. App : 200.
+- Le lanceur a été exécuté pour de vrai : serveur en réseau, adresse affichée,
+  200 en local et 200 sur l'adresse réseau.
+- niches/ intact, data/clients/ vidé après l'essai. Aucune dépendance, aucun
+  service, aucun tunnel, aucun changement de pare-feu.
