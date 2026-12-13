@@ -34,7 +34,6 @@ const NAV = [
   { id: "autopilot", label: "Autopilote", icon: "bolt", sep: true },
   { id: "voices", label: "Voix", icon: "mic" },
   { id: "styles", label: "Styles", icon: "spark" },
-  { id: "settings", label: "Réglages", icon: "gear" },
 ];
 
 function setTheme(theme) {
@@ -66,8 +65,9 @@ function renderSidebar() {
         : it.id === "autopilot" && s?.settings?.autopilot?.enabled
           ? `<span class="nav-badge">on</span>`
           : "";
-    return `<button class="rail-item ${it.id === route ? "on" : ""}" data-route="${it.id}" data-tip="${it.label}" aria-label="${it.label}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[it.icon]}</svg>${badge}
+    return `<button class="rail-item ${it.id === route ? "on" : ""}" data-route="${it.id}" aria-label="${it.label}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[it.icon]}</svg>
+      <span class="rail-lb">${esc(it.label)}</span>${badge}
     </button>${it.sep ? '<div class="rail-sep"></div>' : ""}`;
   }).join("");
 
@@ -91,13 +91,21 @@ function renderSidebar() {
   const nbReseaux = active?.connected || 0;
 
   document.getElementById("sidebar").innerHTML = `
-    <button class="rail-brand" data-route="dashboard" title="Montaj">🎬</button>
-    ${nav}
+    <button class="rail-brand" data-route="dashboard" title="Montaj">
+      <span class="rail-logo">🎬</span><span class="rail-name-brand">Montaj</span>
+    </button>
+    <div class="rail-nav">${nav}</div>
     <div class="rail-foot">
-      <span class="dot ${yt || ytb ? "" : "off"}" title="YouTube ${yt ? "connecté" : ytb ? "navigateur" : "non connecté"}"></span>
-      <span class="dot ${tk || tkb ? "" : "off"}" title="TikTok ${tk ? "connecté" : tkb ? "navigateur" : "non connecté"}"></span>
+      <div class="rail-dots">
+        <span class="dot ${yt || ytb ? "" : "off"}" title="YouTube ${yt ? "connecté" : ytb ? "navigateur" : "non connecté"}"></span>
+        <span class="dot ${tk || tkb ? "" : "off"}" title="TikTok ${tk ? "connecté" : tkb ? "navigateur" : "non connecté"}"></span>
+      </div>
+      <button class="rail-cfg ${route === "settings" ? "on" : ""}" data-route="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS.gear}</svg>
+        <span>Réglages</span>
+      </button>
     </div>`;
-  document.querySelectorAll(".rail-item, .rail-brand").forEach((b) => {
+  document.querySelectorAll(".rail-item, .rail-brand, .rail-cfg").forEach((b) => {
     b.onclick = () => ctx.go(b.dataset.route);
   });
 

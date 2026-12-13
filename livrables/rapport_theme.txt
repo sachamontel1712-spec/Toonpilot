@@ -1,0 +1,77 @@
+[AGENT: HISTOIRES] MONTAJ PREND L'AFFICHAGE DE « MES OUTILS IA »
+Date : 13 décembre 2026 — choix de Sacha du 13/12 14h55
+
+CE QUE J'AI TROUVÉ DANS SON APP (dix lignes)
+============================================
+Barre latérale de 270 px, fond bleu nuit #182238, texte #CBD5E8, titre blanc
+15 px, champ de recherche sombre #1D2A47 avec bordure #34456B, éléments de
+liste : rayon 9 px, marge 8 px 9 px, icône 20 px puis nom 13,5 px, survol
+#243252, actif en turquoise plein. En bas, un bouton « Réglages » sur fond
+#1D2A47, rayon 9 px. Zone principale sur gris très clair #F4F5F7, cartes
+blanches, bordure #E1E4EA. Accent turquoise #0F7C8A, survol #0B5E68, halo
+#E4F3F5. Boutons : bord 1 px, rayon 9 px, 7 px 13 px, fond blanc, survol
+#F0F1F4 ; le bouton plein prend le turquoise et le texte blanc. Rayons : 9 px
+boutons et champs, 10 px lignes, 12 px zone de saisie, 16 px bulles et fenêtre.
+Textes : 14,5 px de base, secondaire #6B7385, 13,5 px pour les noms, 11 px pour
+les titres de catégorie en majuscules. Une seule ombre, sur la fenêtre de
+réglages : 0 20 px 60 px noir à 25 %. Espacements : 16 px 12 px dans la barre,
+14 px 24 px dans l'en-tête, listes serrées avec 6 px entre deux lignes.
+
+CE QUE J'AI REPRIS
+==================
+1. Un seul jeu de couleurs nommées : barre latérale (--rail-bg, --rail-bg-2,
+   --rail-3, --rail-line, --rail-hover, --rail-text, --rail-name, --rail-muted),
+   accent (--acc, --acc-ink, --acc-text, --acc-soft), puis le couple
+   fond / carte / bordure / texte / texte secondaire de chaque thème.
+2. La barre latérale fait 270 px, même fond bleu nuit, mêmes éléments
+   (icône + nom), actif en turquoise plein, et « Réglages » est descendu en bas,
+   au-dessus des deux pastilles de connexion. Montaj garde ses icônes.
+3. Les boutons : rayon 9 px (au lieu de la pilule), bord fin, hauteur inchangée
+   (38 / 32 / 44 px), un seul plein par bloc en turquoise avec texte blanc,
+   l'appui enfonce toujours le bouton d'un pixel.
+4. Les cartes : rayon 16 px, bord 1 px, 20 px de marge intérieure, 14 px entre
+   les blocs. Rien n'a été agrandi ni rétréci.
+5. La hiérarchie des textes ne bouge pas : 32 px pour le titre d'écran, 14,5 px
+   pour le titre de carte, 12,5 px pour les titres de section, 12 px minimum
+   pour les légendes. Aucun texte n'est plus petit qu'avant.
+6. Les deux thèmes de Montaj restent : « Noir et blanc » (fond noir) et
+   « Bleu nuit » (fond bleu très sombre). La barre et l'accent sont identiques
+   dans les deux, seul le fond change. Les deux ont été regardés.
+
+CE QUE JE N'AI PAS PU REPRENDRE, ET POURQUOI
+============================================
+- Je n'ai pas lancé l'app Electron : un lancement de programme n'était pas
+  permis. J'ai lu son code et ses styles, et j'ai réutilisé la capture de sa
+  page faite hier dans le navigateur. La liste des 32 outils y était vide, car
+  elle vient du programme principal.
+- Sa zone de chat, ses bulles et sa fenêtre de réglages n'ont pas d'équivalent
+  dans Montaj : je ne les ai pas inventées.
+- Son champ de recherche de la barre latérale : Montaj n'a pas de recherche
+  globale. L'ajouter serait une fonction, pas un style : je ne l'ai pas fait.
+- Son fond gris très clair n'a pas été repris : Montaj a deux thèmes sombres,
+  et Sacha a demandé de les garder. Le contraste du texte suit donc le thème.
+
+LE 375 px
+=========
+Chrome sans fenêtre ne descend pas sous 500 px de large : la capture de 375 est
+un recadrage. J'ai donc écrit un petit outil (scratch/capture_device.ts) qui
+passe par le protocole de débogage de Chrome et impose au document une largeur
+de 375 px. Mesure à 375 px : largeur du document 375, largeur de la vue 375,
+débordement 0. Le choix de thème est visible et entier, les titres ne sont pas
+coupés, le premier bloc passe sur une colonne.
+Captures regardées : captures/theme/mobile_375.png, clients_375.png,
+desktop_1280.png, clients_1280.png, fiche_1280.png, nuit_1280.png.
+
+CE QUI N'A PAS CHANGÉ
+=====================
+Aucune fonction, aucun comportement : mêmes écrans, mêmes appels, mêmes
+données. Les écrans Clients, la fiche et le cadre du site fonctionnent comme
+avant (vérifiés à l'écran). niches/ intact, data/ intact. Aucune dépendance
+ajoutée, aucune police distante, rien de publié.
+
+VÉRIFICATIONS
+=============
+- Tests : 150 passent, 0 échec.
+- Build serveur : code 0. Build app : code 0.
+- App : 200. Site d'une fiche : 200.
+- data/clients/ : vidé des deux fiches d'essai avant livraison.
