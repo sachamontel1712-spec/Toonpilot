@@ -11,7 +11,7 @@
     "liste"
   ],
   "_compte": {
-    "questions": 56,
+    "questions": 57,
     "feuille": 53
   },
   "_photos": "Une photo = un fichier du commerce (src) + une description (alt) + le métier concerné. Aucune image reprise d'un autre site, aucune image générique : sans fichier ou sans description, rien ne s'affiche.",
@@ -912,6 +912,37 @@
           "court": "Durée de conservation",
           "etat": "a_demander",
           "valeur": ""
+        },
+        {
+          "id": "m_hebergeurChoix",
+          "question": "Hébergeur prévu pour le site",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "choix",
+          "options": [
+            [
+              "o2switch",
+              "o2switch Grow"
+            ],
+            [
+              "Infomaniak",
+              "Infomaniak"
+            ],
+            [
+              "Cloudflare Pages",
+              "Cloudflare Pages"
+            ],
+            [
+              "autre",
+              "Autre (à préciser)"
+            ]
+          ],
+          "feuille": false,
+          "court": "Hébergeur prévu",
+          "propose": "o2switch",
+          "etat": "a_demander",
+          "valeur": "o2switch"
         },
         {
           "id": "m_hebergeur",

@@ -10,6 +10,11 @@ comprises dépend du pays et n'apparaît qu'à la commande.
 
 Un prix que je n'ai pas pu lire est écrit **à vérifier**.
 
+Dans la fiche, la question « Hébergeur prévu pour le site » propose quatre
+choix : o2switch, Infomaniak, Cloudflare Pages, autre (à préciser). **o2switch
+Grow est la proposition de départ**, pas une obligation : le commerçant décide.
+Le choix « autre » ouvre trois champs libres : nom, adresse et téléphone.
+
 ---
 
 ## 1. o2switch — Grow : le plus simple et le moins cher
@@ -138,6 +143,15 @@ Le contenu du `.htaccess` à déposer :
   ExpiresByType text/css "access plus 1 hour"
 </IfModule>
 ```
+
+**À regarder après la première mise en ligne.** J'écris « à essayer » et non « ça
+marche » : le `.htaccess` n'a pas encore été testé chez un vrai hébergeur. Sur le
+site en ligne, ouvrir l'outil de développement du navigateur (F12), onglet
+Réseau, recharger la page, cliquer la première ligne (le fichier HTML) et
+regarder les en-têtes de la réponse : `Strict-Transport-Security`,
+`Content-Security-Policy` et `X-Frame-Options` doivent s'y trouver. S'ils
+manquent, l'hébergeur ignore le fichier : on le signale et on continue sans ces
+deux protections.
 
 Si l'hébergeur ignore ce fichier, la page reste lisible et sans script tiers : la
 politique de sécurité écrite dans chaque page HTML continue de s'appliquer. On
@@ -269,3 +283,7 @@ environ 8 euros par mois avec un numéro de téléphone en France, Infomaniak au
 même ordre de prix avec un essai gratuit d'un mois, ou Cloudflare qui est gratuit
 mais sans téléphone. Dans les trois cas, c'est vous qui ouvrez le compte et qui
 payez, et je vous envoie les fichiers prêts à déposer. Vous choisissez ? »
+
+Et une fois le compte ouvert : « Quand vous aurez votre hébergeur, envoyez-moi
+une capture de sa page mentions légales, j'y prends le nom, l'adresse et le
+téléphone. »

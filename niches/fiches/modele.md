@@ -9,7 +9,11 @@ lisent ce même fichier, et rien d'autre. Une seule source, donc un seul compte.
 - `_etats` : les trois états, avec leur libellé. `public_sur` est le seul qui
   sort dans la page ; `a_demander` et `manquant` restent dans la fiche.
 - `_genres` : `court`, `long`, `liste`. Un seul de ces trois mots est valide.
-- `_compte` : `questions` (les 56) et `feuille` (les 53 posées au téléphone).
+- `_compte` : `questions` (les 57) et `feuille` (les 53 posées au téléphone).
+- `propose` : valeur de départ d'une question à choix, quand il y en a une
+  (`m_hebergeurChoix` propose `o2switch`). Les quatre choix de l'hébergeur sont
+  `o2switch`, `Infomaniak`, `Cloudflare Pages`, `autre` ; « autre » ouvre les
+  trois champs libres `m_hebergeur`, `m_hebergeurAdresse`, `m_hebergeurTel`.
   La différence est toujours de 3 : nom, activité et accroche sont connus.
 - `_photos` : la règle des photos, en une phrase.
 - `groupes` : les groupes, dans l'ordre d'un appel. Chaque groupe a un `titre`,

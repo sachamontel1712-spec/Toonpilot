@@ -465,6 +465,9 @@
         { id: "m_siege", question: "Adresse du siège", court: "Siège", genre: "texte", max: 120, champ: "mentions", cle: "siege", pour: "mentions légales" },
         { id: "m_directeur", question: "Responsable de la publication", court: "Responsable de publication", genre: "texte", max: 60, champ: "mentions", cle: "directeur", pour: "mentions légales" },
         { id: "m_duree", question: "Durée de conservation des échanges", court: "Durée de conservation", genre: "texte", max: 80, champ: "mentions", cle: "duree", pour: "mentions légales et page des données" },
+        /* Le commerçant décide. o2switch est une proposition, pas une obligation ;
+           « autre » ouvre les trois champs libres qui suivent. */
+        { id: "m_hebergeurChoix", question: "Hébergeur prévu pour le site", court: "Hébergeur prévu", genre: "choix", options: [["o2switch", "o2switch Grow"], ["Infomaniak", "Infomaniak"], ["Cloudflare Pages", "Cloudflare Pages"], ["autre", "Autre (à préciser)"]], propose: "o2switch", feuille: false, champ: "mentions", cle: "hebergeurChoix", pour: "proposition de départ ; le commerçant décide" },
         { id: "m_hebergeur", question: "Nom ou dénomination de l'hébergeur", court: "Hébergeur", genre: "texte", max: 60, champ: "mentions", cle: "hebergeur", pour: "mentions légales" },
         { id: "m_hebergeurAdresse", question: "Adresse de l'hébergeur", court: "Adresse hébergeur", genre: "texte", max: 120, champ: "mentions", cle: "hebergeurAdresse", pour: "mentions légales" },
         { id: "m_hebergeurTel", question: "Téléphone de l'hébergeur", court: "Téléphone hébergeur", genre: "texte", max: 30, champ: "mentions", cle: "hebergeurTel", pour: "mentions légales" },
@@ -563,7 +566,7 @@
      Chaque question garde son genre, sa saisie, ses sous-champs, son drapeau
      horsSite, ses options, sa limite, son etat par defaut et sa presence sur
      la feuille. Chaque groupe garde son quand et son aide. */
-  var CLES_QUESTION = ["genre", "saisie", "horsSite", "options", "max", "defaut", "feuille", "court"];
+  var CLES_QUESTION = ["genre", "saisie", "horsSite", "options", "max", "defaut", "feuille", "court", "propose"];
 
   function metaQuestion(q) {
     var o = { horsSite: q.horsSite === true, defaut: q.defaut || "a_demander" };
@@ -588,7 +591,7 @@
         var o = { id: q.id, question: q.question };
         Object.assign(o, metaQuestion(q));
         o.etat = q.defaut || "a_demander";
-        o.valeur = q.genre === "liste" ? [] : "";
+        o.valeur = q.genre === "liste" ? [] : q.propose || "";
         return o;
       });
       f.groupes.push(groupe);

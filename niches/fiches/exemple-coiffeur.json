@@ -936,6 +936,37 @@
           "valeur": "trois mois après le dernier échange"
         },
         {
+          "id": "m_hebergeurChoix",
+          "question": "Hébergeur prévu pour le site",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "choix",
+          "options": [
+            [
+              "o2switch",
+              "o2switch Grow"
+            ],
+            [
+              "Infomaniak",
+              "Infomaniak"
+            ],
+            [
+              "Cloudflare Pages",
+              "Cloudflare Pages"
+            ],
+            [
+              "autre",
+              "Autre (à préciser)"
+            ]
+          ],
+          "feuille": false,
+          "court": "Hébergeur prévu",
+          "propose": "o2switch",
+          "etat": "a_demander",
+          "valeur": "o2switch"
+        },
+        {
           "id": "m_hebergeur",
           "question": "Nom ou dénomination de l'hébergeur",
           "horsSite": false,

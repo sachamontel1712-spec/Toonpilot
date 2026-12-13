@@ -303,6 +303,17 @@ const hebergeurEssais: [string, boolean, string][] = [
   ["hébergeur sans adresse : mise en ligne refusée", sansAdresse.miseEnLigne.some((b) => b.id === "hebergeurAdresse"), "retour au formulaire"],
   ["hébergeur sans téléphone : mise en ligne refusée", sansTelHebergeur.miseEnLigne.some((b) => b.id === "hebergeurTel"), "retour au formulaire"],
 ];
+const autreSansChamps = fabrique.site.construireSite(
+  { ...mentionsHebergeur, mentions: { hebergeurChoix: "autre", hebergeur: "", hebergeurAdresse: "", hebergeurTel: "" } },
+  { inlineCss: false }
+);
+hebergeurEssais.push([
+  "hébergeur « autre » sans les trois champs : refusé",
+  ["hebergeur", "hebergeurAdresse", "hebergeurTel"].every((id) => autreSansChamps.miseEnLigne.some((b) => b.id === id)),
+  "nom, adresse et téléphone obligatoires",
+]);
+controles += 1;
+
 for (const [nom, ok, message] of hebergeurEssais) {
   if (!ok) echecs += 1;
   console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${message}`);

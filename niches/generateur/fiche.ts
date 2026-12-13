@@ -339,7 +339,7 @@ const modeleJson = JSON.parse(await Bun.file(join(RACINE, "fiches", "modele.json
 
 /* Le fichier écrit doit être identique à la source : la première clé perdue
    doit faire échouer le contrôle, avant même de parler de l'app. */
-const CLES_Q = ["id", "question", "genre", "saisie", "horsSite", "options", "max", "defaut", "feuille", "court"];
+const CLES_Q = ["id", "question", "genre", "saisie", "horsSite", "options", "max", "defaut", "feuille", "court", "propose"];
 function premiereClePerdue(ecrits: Record<string, unknown>[] = (modeleJson as { groupes: Record<string, unknown>[] }).groupes): string {
   const source = fabrique.fiche.GROUPES as unknown as Record<string, unknown>[];
   if (ecrits.length !== source.length) return "groupes : " + ecrits.length + " au lieu de " + source.length;
@@ -408,6 +408,21 @@ verifier(
   servicesPlus.length === 5,
   servicesPlus.length + " questions horsSite : " + servicesPlus.map((q) => q.question).join(", ")
 );
+const hebergeurQ = fabrique.fiche.question("m_hebergeurChoix");
+const choixHebergeurs = hebergeurQ && hebergeurQ.options ? hebergeurQ.options.map((o) => o[0]) : [];
+verifier(
+  "liste des hébergeurs : quatre choix, commerçant libre",
+  JSON.stringify(choixHebergeurs) === JSON.stringify(["o2switch", "Infomaniak", "Cloudflare Pages", "autre"]) && hebergeurQ.propose === "o2switch",
+  choixHebergeurs.join(", ") + " — proposé : " + (hebergeurQ && hebergeurQ.propose)
+);
+verifier(
+  "« autre » ouvre trois champs libres",
+  ["m_hebergeur", "m_hebergeurAdresse", "m_hebergeurTel"].every((id) => {
+    const q = fabrique.fiche.question(id);
+    return q && q.saisie === "texte" && q.max > 0;
+  }),
+  "nom, adresse et téléphone saisis à la main, sans adresse devinée"
+);
 const photosQ = fabrique.fiche.question("photos");
 verifier(
   "photos : fichier, description, métier",
@@ -424,10 +439,11 @@ verifier(
   "une seule photo complète s'affiche"
 );
 const compte = (modeleJson as { _compte: { questions: number; feuille: number } })._compte;
+const nonImprimees = fabrique.fiche.GROUPES.flatMap((g) => g.questions).filter((q) => q.feuille === false).map((q) => q.id);
 verifier(
-  "compte du modèle = feuille + 3",
-  compte.questions - 3 === compte.feuille && compte.feuille === imprimables.length,
-  compte.questions + " questions, " + compte.feuille + " sur la feuille, " + imprimables.length + " imprimées"
+  "compte du modèle = questions imprimées + non imprimées",
+  compte.questions === compte.feuille + nonImprimees.length && compte.feuille === imprimables.length,
+  compte.questions + " questions, " + compte.feuille + " sur la feuille ; hors feuille : " + nonImprimees.join(", ")
 );
 
 verifier(

@@ -153,7 +153,7 @@ rendez-vous telephonique, et chaque question porte son etat.
   meme si une ancienne saisie traine dans le fichier.
 - manquant : personne ne l'a. La valeur ne sort pas non plus.
 
-LES GROUPES, DANS L'ORDRE (56 questions, 53 posees au telephone)
+LES GROUPES, DANS L'ORDRE (57 questions, 53 posees au telephone)
 1. Identite : nom, activite, commune, accroche, presentation.
    Nom, activite et accroche sont « public et sur » par defaut et ne s'impriment
    pas : on ne pose pas une question dont on connait la reponse.
@@ -217,7 +217,7 @@ OU VIVENT LES FICHIERS
 - rendez-vous/questions.html : la feuille d'une page, imprimable, deux colonnes
   en impression. Mesuree a 1 095 px de haut, sous la page A4 de 1 123 px.
   Les libelles longs ont une forme courte (champ « court » de la fiche) pour
-  tenir sur une page. Elle porte 53 des 56 questions, une zone de notes libres, les types de photos
+  tenir sur une page. Elle porte 53 des 57 questions, une zone de notes libres, les types de photos
   utiles par metier (« s'il en a ») et un exemple de reformulation des trois
   etapes a lire au commercant.
 - SOURCES_PUBLIQUES.txt : ce qu'on a le droit d'utiliser avant l'appel.
