@@ -1,0 +1,173 @@
+[AGENT: HISTOIRES] INVENTAIRE DES DOSSIERS — LECTURE SEULE
+Date : 13 décembre 2026. Rien n'a été supprimé, déplacé, renommé ni arrêté.
+Aucun contenu de data\ n'est reproduit ici. Aucune clé n'est affichée.
+
+1. ANCIENNES VERSIONS ET COPIES DU PROJET
+=========================================
+Trouvés sur C:\ : deux dossiers seulement. Aucun Autotoons*, Toonpilot* ou
+Montaj* ailleurs sur C:\, ni sur le Bureau.
+
+| chemin | taille | dernière modif. | dépôt git | changements non poussés | data\ |
+|---|---|---|---|---|---|
+| C:\Autotoons | 5,8 Go | 13/12 00:15 | oui, origin = github.com/sachamontel1712-spec/Toonpilot | 0 commit ; 11 fichiers non commités | oui, 4,2 Go |
+| C:\Autotoons-niches | 144 Mo | 12/12 23:59 | oui, mais c'est un WORKTREE de C:\Autotoons (branche niches-proto) | 0 commit ; 1 dossier non suivi (Site\) | non |
+| ...\.config\freebuff-desktop\local-projects\b72262cf-c02b-4c00-bff6-d64a2a9911f7 | 2,0 Go | 13/12 02:58 | oui, mais SANS remote ; branche niches-proto à 9a2269e | 52 fichiers modifiés ou non suivis | oui, 1,2 Go |
+| ...\.config\freebuff-desktop\local-projects\33b0913d-9815-4141-b508-1db780b90956 | 188 Mo | 03/12 19:27 | non | — | non |
+| ...\.config\freebuff-desktop\local-projects\e0251b32-e1a7-499e-9fc1-e200904d2611 | 5 Ko | 30/11 00:00 | non | — | non |
+
+Précisions :
+- La copie de local-projects\b72262cf contient TOUT le projet (server, web,
+  niches, vidéo_exemple 319 Mo, vidéo_app 280 Mo, livrables 180 Mo) plus un
+  data\ de 1,2 Go. C'est la copie que le projet Freebuff utilise comme espace
+  de travail. Elle n'a aucun remote et 52 fichiers diffèrent de son dernier
+  commit : c'est une copie ancienne et divergente, pas la source de vérité.
+- Aucune archive du projet (zip, rar, 7z) sur C:\. Seule la Corbeille contient
+  deux archives $RDTM9TU.zip et $RE99LDV.zip plus un dossier supprimé avec un
+  .git : je n'y touche pas et je ne peux pas dire ce qu'elles contiennent.
+- Aucune copie du projet sur le Bureau ni dans OneDrive.
+- C:\3D-Clisson est un autre dépôt git, sans rapport avec ce projet.
+- Le dossier C:\Autotoons-niches est un worktree : son .git n'est pas à lui,
+  c'est C:\Autotoons\.git\worktrees\Autotoons-niches. Le supprimer à la main
+  laisse une entrée cassée dans C:\Autotoons.
+
+2. ÉTAT GIT DE C:\Autotoons
+===========================
+Branches locales :
+- main → 53a20ae, suivie de origin/main, à jour, poussée. Rien à publier.
+- niches-proto → 4a1e60c dans git branch, 43d8893 dans le worktree, suivie de
+  origin/niches-proto, poussée. Utilisée par C:\Autotoons-niches.
+git worktree list :
+- C:/Autotoons 53a20ae [main]
+- C:/Autotoons-niches 4a1e60c [niches-proto]  (le HEAD du worktree affiche 43d8893)
+git remote -v : origin https://github.com/sachamontel1712-spec/Toonpilot.git (fetch et push)
+git stash : vide.
+Fichiers non commités : 11 (7 fichiers livrables/planche_final*.png,
+4 livrables/audio_final*.txt). Aucun fichier de code.
+
+Tailles :
+- .git : 770 Mo (historique lourd ; c'est le premier poste à examiner).
+- data\ : 4,2 Go, dont data\media : 1 365 fichiers.
+- livrables\ : 231 Mo, 1 056 fichiers : 7 mp4 (non versionnés, ~83 Mo),
+  196 png, 773 jpg, 77 txt.
+- data\ (hors media) contient la base et les réglages : je n'ai rien lu.
+
+Les 10 plus gros fichiers de data\media :
+| taille | fichier |
+|---|---|
+| 110 Mo | v_mxjweb26v3kyj.mp4 |
+| 98 Mo | v_mxazimgoihx9.mp4 |
+| 97 Mo | v_mxk9syylh7wy.mp4 |
+| 95 Mo | v_mxjw7vgervpme.mp4 |
+| 94 Mo | v_mxb0l8do4x07.mp4 |
+| 92 Mo | v_mxju72t39rps4.mp4 |
+| 92 Mo | v_mxjvy0ptj6k6h.mp4 |
+| 91 Mo | v_mxjwp0z92ttfc.mp4 |
+| 90 Mo | v_mxalkoa625io.mp4 |
+| 90 Mo | v_mxb1bf4egkao.mp4 |
+
+Bureau et OneDrive :
+- Le Bureau de Sacha n'est pas C:\Users\SACHA.MONTEL\Desktop : il est redirigé
+  vers « OneDrive - Conseil Régional des Pays de La Loire - Direction des
+  Lycées\Bureau ». Donc OUI, le Bureau est dans un dossier OneDrive synchronisé.
+- C:\Users\SACHA.MONTEL\OneDrive (l'autre) est vide (0 octet).
+- Le projet C:\Autotoons n'est PAS dans OneDrive : il n'est pas sauvegardé par
+  OneDrive aujourd'hui.
+
+3. MATÉRIEL D'EXEMPLE ÉPARPILLÉ
+===============================
+| dossier | taille | fichiers | types |
+|---|---|---|---|
+| C:\Autotoons\vidéo_exemple | 319 Mo | 41 | 24 mp4, 17 mp3 (vidéos et voix d'exemples Roblox) |
+| C:\Autotoons\vidéo_app | 280 Mo | 3 | mp4 (dont leo-face-cam-v5.mp4 184 Mo et demo-outil-v3.mp4 94 Mo) |
+| C:\Autotoons\effets | 2,4 Mo | 7 | mp3 (effets sonores : porte, foule, bande, glace, boîte de Lego) |
+| C:\Autotoons\livrables | 231 Mo | 1 056 | 7 mp4, 196 png, 773 jpg, 77 txt (rapports, planches, images) |
+| C:\Autotoons\livrables\mp4_frames | 3,5 Mo | 58 | png (images extraites d'un rendu) |
+| C:\Autotoons\livrables\mp4_frames2 | 160 Ko | 5 | png |
+| C:\Autotoons\scratch | 15 Mo | 360 | 279 png, 2 txt, fichiers de travail (gitignoré) |
+| C:\Autotoons\docs | 40 Ko | 4 | 2 docx, md (notes Sacha) |
+| C:\Autotoons (racine) | 16 png | 16 | captures d'écran apercu-*.png |
+| C:\Autotoons\niches | 1,4 Mo | — | textes et exemples web |
+| C:\Autotoons-niches\livrables | 85 Mo | — | png, jpg, txt, mp4 |
+| C:\Autotoons-niches\Site | 32 Mo | — | site statique |
+| C:\Autotoons-niches\skill_plugging | 22 Mo | 4+ | mp4 (vidéos d'exemple récupérées) |
+| Bureau\Archives | 308 Ko | 1 | 3D-Clisson-code.zip (autre projet) |
+| Bureau\Installateurs | 3,4 Go | 2 | 1 exe Freebuff, 1 iso X17 |
+| Bureau\cours | 4,3 Go | 54 | cours scolaires (aucun rapport) |
+| Bureau\Perso | non mesuré | 41 153 | dossiers personnels (Application, Jeux, Projet, codage) |
+
+RANGEMENT PROPOSÉ (à la racine de C:\Autotoons, rien n'est déplacé)
+Un seul dossier « medias » avec quatre sous-dossiers :
+- medias\exemples_videos\ ← vidéo_exemple\*.mp4 (24), vidéo_app\*.mp4 (3),
+  livrables\*.mp4 (7), C:\Autotoons-niches\skill_plugging\*.mp4 (après accord
+  de l'agent NICHES, ou on les laisse chez lui).
+- medias\exemples_audio\ ← vidéo_exemple\*.mp3 (17), effets\*.mp3 (7).
+- medias\captures\ ← les 16 apercu-*.png de la racine, scratch\*.png (279),
+  livrables\*\*.png et *.jpg (969), livrables\mp4_frames et mp4_frames2.
+- medias\documents\ ← docs\ (2 docx + md). Les .txt de rapport restent dans
+  livrables\ : ils sont versionnés et lus par Claude.
+Ne bougent pas : data\ (l'app en a besoin à cet endroit), server\, web\,
+node_modules\, .git, package.json, README.md, STYLE.md.
+
+4. PLAN DE SUPPRESSION PROPOSÉ (aucune suppression faite)
+=========================================================
+| # | chemin exact | taille | raison | réversibilité | risque | classe |
+|---|---|---|---|---|---|---|
+| 1 | ...\local-projects\e0251b32-e1a7-499e-9fc1-e200904d2611 | 5 Ko | dossier de projet Freebuff vide | Corbeille | aucun | sûre |
+| 2 | C:\Autotoons\app4399.log et app4399.err.log | < 2 Ko | journaux du serveur local | Corbeille | aucun | sûre |
+| 3 | C:\Autotoons\node_modules | 5 Mo | se réinstalle avec bun install | Corbeille | aucun | sûre |
+| 4 | C:\Autotoons\scratch\*.png (279) et scratch\marcel_images | ~14 Mo | images de travail régénérables par un rendu | Corbeille | aucun | sûre |
+| 5 | C:\Autotoons\livrables\planche_final*.png et audio_final*.txt (11 fichiers) | < 2 Mo | essais non commités | Corbeille | aucun | sûre |
+| 6 | C:\Autotoons\livrables\mp4\ | 0 | dossier vide | Corbeille | aucun | sûre |
+| 7 | C:\Autotoons\data\media\*.mp4 anciens (1 365 fichiers, 4,2 Go) | 4,2 Go | rendus de test, l'app les relit | NON (rendus perdus) | la vidéo de référence et les rendus à montrer disparaissent | à confirmer par Sacha |
+| 8 | C:\Autotoons\livrables\*.mp4 (7 fichiers) | ~83 Mo | vidéos de test non versionnées | NON | preuves visuelles perdues | à confirmer par Sacha |
+| 9 | ...\local-projects\b72262cf-… | 2,0 Go | copie ancienne et divergente du projet | Corbeille possible mais lourde | 52 changements non sauvegardés et 1,2 Go de data\ perdus ; Freebuff pointe dessus | à confirmer par Sacha |
+| 10 | ...\local-projects\33b0913d-… | 188 Mo | autre projet (Lancer.cmd, server.ts) | NON | projet inconnu, peut-être utile | à confirmer par Sacha |
+| 11 | C:\Autotoons-niches (worktree) | 144 Mo | ancienne version du projet | NON | git worktree à réparer ; l'agent NICHES y travaille | à ne pas toucher |
+| 12 | C:\Autotoons\data\ (base, réglages, voix) | 4,2 Go | — | NON | l'app ne démarre plus sans elle | à ne pas toucher |
+| 13 | C:\Autotoons\.git | 770 Mo | historique volumineux | NON | perdre l'historique et le lien GitHub | à ne pas toucher |
+| 14 | Corbeille : $RDTM9TU.zip, $RE99LDV.zip, $R09U495\.git | inconnu | restes de suppressions | — | contenu inconnu | à ne pas toucher |
+| 15 | C:\Autotoons\livrables\diag_* (8 dossiers) | dans les 231 Mo | images de diagnostic | Corbeille | perte de preuves anciennes | à confirmer par Sacha |
+
+Remarque : .git pèse 770 Mo. Un `git gc` compacte sans rien perdre, mais c'est
+une écriture dans l'historique local. Je ne l'ai pas lancé ; à faire seulement
+avec l'accord de Sacha.
+
+5. RENOMMER C:\Autotoons EN C:\Montaj : RISQUES CONSTATÉS
+=========================================================
+Ce que j'ai constaté, sans rien changer :
+- Le projet Freebuff enregistré n'est PAS C:\Autotoons : c'est la copie
+  ...\local-projects\b72262cf-… . Renommer C:\Autotoons ne casse donc pas
+  l'identifiant du projet Freebuff ni la liste des conversations.
+- MAIS des traces pointent vers C:\Autotoons en dur : les journaux
+  state.json.device-operations\*.json contiennent des commandes avec le chemin
+  absolu C:\Autotoons, et le fichier projects\b72262cf-…-9e6f94a9\desktop-v2.db.browser.json
+  en contient aussi. Ces traces ne se mettent pas à jour toutes seules : les
+  rejouer après le renommage échouerait.
+- Le worktree C:\Autotoons-niches est enregistré dans
+  C:\Autotoons\.git\worktrees\Autotoons-niches par chemin absolu : après
+  renommage, git ne le trouve plus jusqu'à `git worktree repair`.
+- Les scripts de rendu et d'images utilisés dans cette conversation appellent
+  C:/Autotoons/... en absolu (exp_run.mjs, frames2.mjs, mes scripts de test) :
+  ils casseraient.
+- Le serveur de dev lancé sur le port 4399 tourne avec C:\Autotoons comme
+  dossier courant : il continue jusqu'au redémarrage, puis il faudra le
+  relancer depuis le nouveau chemin.
+- Le remote GitHub ne dépend pas du nom du dossier : la liaison push/pull
+  survit au renommage.
+Conclusion : le renommage est possible, mais il faut, dans l'ordre : arrêter le
+serveur, réparer le worktree, mettre à jour les scripts, puis renommer. Ce n'est
+pas fait.
+
+6. CE QUE JE N'AI PAS PU VÉRIFIER
+=================================
+- La taille de Bureau\Perso : 41 153 fichiers, mesure interrompue après 25 s.
+  Les dossiers OneDrive contiennent des fichiers « à la demande » : une taille
+  mesurée ici peut être fausse ou incomplète.
+- Le contenu de data\ : interdit (secrets et réglages). Je n'ai mesuré que des
+  tailles.
+- Le contenu des archives de la Corbeille.
+- L'état réel du dépôt sur GitHub : j'ai lu les références locales
+  (origin/main = 53a20ae), sans ouvrir le site GitHub.
+- Aucune ouverture de la page des réglages dans un navigateur.
+
+RIEN N'A ÉTÉ PUBLIÉ. Autopilote désactivé.
