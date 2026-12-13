@@ -1,0 +1,47 @@
+[AGENT: NICHES] — SOURCES PUBLIQUES : CE QU'ON UTILISE, CE QU'ON N'UTILISE JAMAIS
+Date : 2026-12-13. Sert à remplir la fiche avant l'appel, jamais à deviner.
+
+LA RÈGLE
+Une valeur trouvée ne devient « public et sûr » que si elle est vérifiée à sa
+source. Sinon elle reste « à demander », et la page affiche « À COMPLÉTER ».
+Aucun chiffre, aucun nom, aucun avis n'est reconstitué de mémoire.
+
+CE QU'ON PEUT UTILISER
+1. Le site existant du commerce, s'il y en a un.
+   - Pour connaître son activité, son adresse, ses horaires affichés.
+   - Les textes et les photos de ce site ne sont repris qu'avec un accord écrit
+     (case « accord écrit » du générateur). Avant l'accord : lecture seule.
+2. OpenStreetMap (licence ODbL).
+   - Nom, adresse, activité, parfois horaires. Attribution obligatoire si une
+     carte ou des données OSM sont affichées.
+   - Les horaires OSM sont souvent anciens : ils restent « à demander » tant que
+     le commerçant ne les a pas confirmés.
+3. L'annuaire des entreprises (INSEE, base Sirene).
+   - Raison sociale, SIRET, forme juridique, adresse du siège. Utile pour les
+     mentions légales. Données publiques.
+4. Les pages publiques de la commune, de l'office de tourisme, de la chambre de
+   métiers.
+   - Pour confirmer une adresse ou une activité. Faits seulement, aucune phrase
+     reprise.
+5. Ce que le commerçant donne lui-même : au téléphone, par message, ou sur sa
+   carte de visite.
+   - C'est la meilleure source. Sa réponse devient « public et sûr ».
+6. La page publique de l'hébergeur (nom, adresse, téléphone), pour les mentions
+   légales.
+
+CE QU'ON N'UTILISE JAMAIS
+- Les photos d'un autre site, d'un moteur d'images ou d'un réseau social. Les
+  photos viennent du commerçant, avec une description écrite par lui.
+- Les avis recopiés de Google, Facebook ou d'un comparateur. Un avis se cite
+  avec l'accord du commerçant, avec un prénom et une date, jamais retouché.
+- Les données privées : fichiers clients, coordonnées personnelles, messages,
+  factures, documents internes.
+- Les logos et les textes d'une autre entreprise, même du même métier.
+- Les prix, horaires ou délais « probables ». S'ils ne sont pas donnés, ils ne
+  sont pas écrits.
+- Les captures d'écran d'un site existant pour en reprendre la mise en page.
+
+CE QUI RESTE À FAIRE À LA MAIN
+Le remplissage de la fiche est manuel. Aucun robot ne visite un site, aucun
+compte n'est créé, aucune donnée n'est envoyée. Le générateur ne lit que la
+fiche, et la fiche ne contient que ce qu'une personne y a écrit.

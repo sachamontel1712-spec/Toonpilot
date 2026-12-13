@@ -105,6 +105,17 @@
     form{max-height:none}
     .stage{min-height:320px}
   }
+
+  .q{margin-bottom:14px}
+  .q-tete{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:5px}
+  .q-tete label{margin:0;flex:1;font-size:11.5px;color:var(--muted)}
+  .etat-sel{background:var(--panel2);border:1px solid var(--line);border-radius:7px;font-size:10.5px;padding:3px 5px;max-width:124px}
+  .lst{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px}
+  .lst .cols{display:grid;grid-template-columns:1fr 84px;gap:6px;flex:1;min-width:0}
+  .lst .cols input:nth-child(3),.lst .cols label{grid-column:1/3}
+  .lst .del{flex:none;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--muted);cursor:pointer;width:26px;height:26px}
+  .liste-simple{display:grid;gap:6px}
+  .photos-q{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -112,8 +123,8 @@
   <div class="form-col">
     <div class="head">
       <div class="kicker">Montaj · outil Niches</div>
-      <h1>Générateur de site vitrine</h1>
-      <p>Deux offres : site neuf, ou refonte faite par nous. 20 règles appliquées d'office, en-têtes de sécurité compris. Rien n'est envoyé : tout reste dans ce navigateur.</p>
+      <h1>Fiche du commerçant</h1>
+      <p>Une seule fiche : remplie avant l'appel avec des sources publiques, puis complétée pendant le rendez-vous. Une réponse « à demander » ne sort jamais dans la page. Rien n'est envoyé.</p>
     </div>
 
     <form id="f" autocomplete="off">
@@ -133,7 +144,7 @@
       </fieldset>
 
       <fieldset>
-        <legend>Le professionnel</legend>
+        <legend>Mise en forme</legend>
         <div class="row">
           <div>
             <label for="template">Template</label>
@@ -144,175 +155,33 @@
             </select>
           </div>
           <div>
-            <label for="metier">Métier</label>
-            <select id="metier">
-              <option value="boulanger">Boulanger / restaurateur</option>
-              <option value="artisan">Artisan du bâtiment</option>
-              <option value="coiffeur">Coiffeur / esthéticienne</option>
-              <option value="association">Association</option>
-              <option value="coach">Coach / professeur</option>
-            </select>
-          </div>
-        </div>
-        <div class="row" style="margin-top:10px">
-          <div>
             <label for="couleur">Couleur de marque 1</label>
             <input id="couleur" type="color" value="#1f7a4d" style="height:40px;padding:4px">
           </div>
+        </div>
+        <div class="row" style="margin-top:10px">
           <div>
             <label for="couleur2">Couleur de marque 2</label>
             <input id="couleur2" type="color" value="#2f8f5c" style="height:40px;padding:4px" disabled>
           </div>
+          <div>
+            <label for="logo">Logo du client</label>
+            <input id="logo" type="file" accept="image/*" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px">
+          </div>
         </div>
         <label class="check" style="margin-top:8px"><input type="checkbox" id="couleur2On"> Le client a donné une seconde couleur</label>
-        <div style="margin-top:10px">
-          <label for="logo">Logo du client (pour lire les couleurs)</label>
-          <input id="logo" type="file" accept="image/*" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px">
-        </div>
         <div class="palette" id="palette"></div>
-        <div class="hint">Les couleurs de la marque ne sont jamais modifiées. Le générateur en déduit une voisine à 30° et un accent à 180°, et règle seulement la clarté de l'accent pour tenir 4,5:1.</div>
-        <div style="margin-top:10px">
-          <label for="nom">Nom du commerce</label>
-          <input id="nom" type="text" placeholder="Boulangerie des Quatre Coins" maxlength="80">
-        </div>
-        <div style="margin-top:10px">
-          <label for="accroche">Phrase d'accroche</label>
-          <input id="accroche" type="text" placeholder="Le pain cuit ici, chaque matin." maxlength="160">
-        </div>
-        <div style="margin-top:10px">
-          <label for="presentation">Présentation courte</label>
-          <textarea id="presentation" placeholder="Deux ou trois phrases concrètes : ce que vous faites, pour qui, depuis quand." maxlength="400"></textarea>
-        </div>
-        <div class="hint" id="compte">0 / 400 caractères</div>
+        <div class="hint">Les couleurs de la marque ne sont jamais modifiées. Le générateur en déduit une voisine à 30° et un accent à 180°, et règle seulement la clarté de l'accent pour tenir 4,5:1. Le logo n'est ni gardé ni envoyé.</div>
       </fieldset>
 
-      <fieldset>
-        <legend>Contact</legend>
-        <div class="row">
-          <div>
-            <label for="telephone">Téléphone</label>
-            <input id="telephone" type="tel" placeholder="01 23 45 67 89" maxlength="24">
-          </div>
-          <div>
-            <label for="email">E-mail</label>
-            <input id="email" type="email" placeholder="contact@exemple.fr" maxlength="80">
-          </div>
-        </div>
-        <div class="row" style="margin-top:10px">
-          <div>
-            <label for="adresse">Adresse</label>
-            <input id="adresse" type="text" placeholder="12 rue des Tanneurs" maxlength="90">
-          </div>
-          <div>
-            <label for="codePostal">Code postal</label>
-            <input id="codePostal" type="text" placeholder="37000" maxlength="8">
-          </div>
-        </div>
-        <div style="margin-top:10px">
-          <label for="ville">Ville</label>
-          <input id="ville" type="text" placeholder="Tours" maxlength="46">
-        </div>
-        <div style="margin-top:10px">
-          <label for="domaine">Adresse du site (facultatif)</label>
-          <input id="domaine" type="text" placeholder="https://boulangerie.fr" maxlength="80">
-        </div>
-        <div class="hint">Sert au plan de site (sitemap.xml) et à la référence indiquée dans robots.txt. Laissez vide tant que l'adresse n'est pas fixée : aucun plan de site ne sera écrit.</div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Prestations</legend>
-        <div id="services"></div>
-        <button type="button" class="add" id="addSvc">+ Ajouter une prestation</button>
-        <div class="hint">6 maximum. Le prix est facultatif, mais il aide à faire rester.</div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Horaires</legend>
-        <div id="horaires"></div>
-        <div class="hint">Écrivez « fermé » pour un jour sans ouverture, sinon « 8h–12h, 14h–18h ».</div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Formules, avis, paiement (facultatif)</legend>
-        <label for="paiements">Moyens de paiement</label>
-        <input id="paiements" type="text" placeholder="Carte bancaire, espèces, chèques" maxlength="118">
-        <div class="hint">Affiché dans le contact et dans les questions fréquentes. Laissez vide si le commerce ne le dit pas.</div>
-        <div style="margin-top:14px"><label>Trois formules au plus, une seule mise en avant</label></div>
-        <div class="row" style="margin-top:8px">
-          <div><input id="f_nom1" type="text" placeholder="Nom de la formule" maxlength="40" aria-label="Formule 1, nom"></div>
-          <div><input id="f_prix1" type="text" placeholder="Prix" maxlength="24" aria-label="Formule 1, prix"></div>
-        </div>
-        <input id="f_det1" type="text" placeholder="Ce qui est compris" maxlength="118" style="margin-top:6px" aria-label="Formule 1, détail">
-        <label class="check" style="margin-top:4px"><input type="radio" name="f_elue" id="f_elue1"> Mettre cette formule en avant</label>
-        <div class="row" style="margin-top:10px">
-          <div><input id="f_nom2" type="text" placeholder="Nom de la formule" maxlength="40" aria-label="Formule 2, nom"></div>
-          <div><input id="f_prix2" type="text" placeholder="Prix" maxlength="24" aria-label="Formule 2, prix"></div>
-        </div>
-        <input id="f_det2" type="text" placeholder="Ce qui est compris" maxlength="118" style="margin-top:6px" aria-label="Formule 2, détail">
-        <label class="check" style="margin-top:4px"><input type="radio" name="f_elue" id="f_elue2"> Mettre cette formule en avant</label>
-        <div class="row" style="margin-top:10px">
-          <div><input id="f_nom3" type="text" placeholder="Nom de la formule" maxlength="40" aria-label="Formule 3, nom"></div>
-          <div><input id="f_prix3" type="text" placeholder="Prix" maxlength="24" aria-label="Formule 3, prix"></div>
-        </div>
-        <input id="f_det3" type="text" placeholder="Ce qui est compris" maxlength="118" style="margin-top:6px" aria-label="Formule 3, détail">
-        <label class="check" style="margin-top:4px"><input type="radio" name="f_elue" id="f_elue3"> Mettre cette formule en avant</label>
-        <div style="margin-top:14px"><label>Deux avis du commerce au plus</label></div>
-        <div class="row" style="margin-top:8px">
-          <div><input id="a_txt1" type="text" placeholder="Avis reçu d'un client" maxlength="118" aria-label="Avis 1, texte"></div>
-          <div><input id="a_nom1" type="text" placeholder="Prénom, ville" maxlength="40" aria-label="Avis 1, auteur"></div>
-        </div>
-        <div class="row" style="margin-top:6px">
-          <div><input id="a_txt2" type="text" placeholder="Avis reçu d'un client" maxlength="118" aria-label="Avis 2, texte"></div>
-          <div><input id="a_nom2" type="text" placeholder="Prénom, ville" maxlength="40" aria-label="Avis 2, auteur"></div>
-        </div>
-        <div class="hint">Sans avis, la page montre un bloc « à remplir par le commerce » avec deux exemples marqués « exemple ». Aucun avis n'est inventé.</div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Photos du client</legend>
-        <div id="photos"></div>
-        <input type="file" id="fichiers" accept="image/*" multiple style="display:none">
-        <button type="button" class="depot" id="addPhoto">
-          <span class="depot-t">Ajouter les photos du client</span>
-          <span class="depot-d">Cliquez ici, ou glissez les photos dans ce cadre. 6 photos au plus.</span>
-        </button>
-        <div class="hint">Chaque photo est réduite à 1 200 px et compressée dans le navigateur. Aucune photo ne part sur le réseau. Sans description, la photo n'est pas ajoutée au site, et la section montre « Vos photos arriveront ici ».</div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Mentions légales (à compléter)</legend>
-        <div class="row">
-          <div>
-            <label for="m_siret">SIRET</label>
-            <input id="m_siret" type="text" placeholder="à compléter" maxlength="24">
-          </div>
-          <div>
-            <label for="m_forme">Forme juridique</label>
-            <input id="m_forme" type="text" placeholder="à compléter" maxlength="60">
-          </div>
-        </div>
-        <div class="row" style="margin-top:10px">
-          <div>
-            <label for="m_directeur">Directeur de publication</label>
-            <input id="m_directeur" type="text" placeholder="à compléter" maxlength="60">
-          </div>
-          <div>
-            <label for="m_hebergeur">Hébergeur</label>
-            <input id="m_hebergeur" type="text" placeholder="à compléter" maxlength="60">
-          </div>
-        </div>
-        <div style="margin-top:10px">
-          <label for="m_hebergeurAdresse">Adresse de l'hébergeur</label>
-          <input id="m_hebergeurAdresse" type="text" placeholder="à compléter" maxlength="120">
-        </div>
-        <div class="hint">Les champs vides restent « À COMPLÉTER » sur la page. Ce modèle ne remplace pas un avis juridique.</div>
-      </fieldset>
+      <div id="champs"></div>
     </form>
 
     <div class="actions">
       <button type="button" class="btn primary" id="dl">Télécharger le site</button>
       <button type="button" class="btn" id="verif">Vérifier les 20 règles</button>
       <button type="button" class="btn" id="demo">Charger un exemple</button>
+      <button type="button" class="btn" id="feuille">Feuille de rendez-vous</button>
       <button type="button" class="btn" id="open">Ouvrir l'aperçu</button>
       <span class="status" id="status" role="status" aria-live="polite"></span>
     </div>
@@ -333,64 +202,47 @@
   </div>
 </div>
 
+<script src="fiche.js"></script>
 <script src="palette.js"></script>
 <script src="moteur.js"></script>
 <script src="regles.js"></script>
 <script src="donnees-demo.js"></script>
+<script src="formulaire.js"></script>
 <script>
 (function () {
   "use strict";
 
-  var JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
-  var COURT = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
   var $ = function (id) { return document.getElementById(id); };
   var photos = [];
   var derniereDemo = 0;
+  var fiche = MontajFiche.versFiche({});
+  var refs = null;
 
-  function el(tag, attrs, kids) {
-    var n = document.createElement(tag);
-    if (attrs) for (var k in attrs) {
-      if (k === "text") n.textContent = attrs[k];
-      else if (k === "html") n.innerHTML = attrs[k];
-      else n.setAttribute(k, attrs[k]);
-    }
-    (kids || []).forEach(function (c) { n.appendChild(c); });
-    return n;
+  function plat() {
+    var p = MontajFiche.depuisFiche(fiche);
+    p.template = $("template").value;
+    p.couleur = $("couleur").value;
+    p.couleur2 = $("couleur2On").checked ? $("couleur2").value : "";
+    p.offre = $("offre").value;
+    p.accordEcrit = $("accordEcrit").checked;
+    p.contenuFourni = $("contenuFourni").checked;
+    p.demo = !!(fiche.reglages && fiche.reglages.demo);
+    p.photos = photos.filter(function (x) { return x.alt && x.alt.trim(); });
+    return p;
   }
 
-  /* ---------- prestations ---------- */
-
-  function ajouterService(s) {
-    s = s || {};
-    var box = el("div", { class: "svc-row" });
-    var nom = el("input", { type: "text", placeholder: "Prestation", maxlength: "60", "aria-label": "Nom de la prestation" });
-    var prix = el("input", { type: "text", placeholder: "Prix", maxlength: "24", "aria-label": "Prix de la prestation" });
-    var desc = el("input", { type: "text", placeholder: "Description (facultatif, 3 lignes max)", maxlength: "120", "aria-label": "Description de la prestation" });
-    desc.style.gridColumn = "1 / 3";
-    nom.value = s.nom || ""; prix.value = s.prix || ""; desc.value = s.description || "";
-    var del = el("button", { type: "button", class: "del", title: "Supprimer", "aria-label": "Supprimer la prestation" }, [document.createTextNode("×")]);
-    del.onclick = function () { box.remove(); render(); };
-    box.appendChild(nom); box.appendChild(prix); box.appendChild(del); box.appendChild(desc);
-    $("services").appendChild(box);
+  function dire(msg, type) {
+    var s = $("status");
+    s.textContent = msg;
+    s.className = "status" + (type ? " " + type : "");
   }
-
-  JOURS.forEach(function (j, i) {
-    var row = el("div", { class: "hours-row" });
-    var lab = el("span", { text: COURT[i] });
-    var inp = el("input", { type: "text", placeholder: "8h–12h, 14h–18h", maxlength: "40", "data-jour": j, "aria-label": "Horaires du " + j });
-    row.appendChild(lab); row.appendChild(inp);
-    $("horaires").appendChild(row);
-  });
-
-  /* ---------- photos fournies par le client ---------- */
 
   function reduire(fichier) {
     return new Promise(function (res, rej) {
       var img = new Image();
       var url = URL.createObjectURL(fichier);
       img.onload = function () {
-        var max = 1200;
-        var r = Math.min(1, max / Math.max(img.width, img.height));
+        var r = Math.min(1, 1200 / Math.max(img.width, img.height));
         var c = document.createElement("canvas");
         c.width = Math.round(img.width * r);
         c.height = Math.round(img.height * r);
@@ -404,18 +256,32 @@
   }
 
   function afficherPhotos() {
-    var zone = $("photos");
+    if (!refs || !refs.photos) return;
+    var zone = refs.photos.zone;
     zone.innerHTML = "";
     photos.forEach(function (p, i) {
-      var box = el("div", { class: "photo" });
-      box.appendChild(el("img", { src: p.src, alt: "" }));
-      var ligne = el("div", { class: "p-alt" });
-      var alt = el("input", { type: "text", placeholder: "Que voit-on ?", maxlength: "120", "aria-label": "Description de la photo " + (i + 1) });
+      var box = document.createElement("div");
+      box.className = "photo";
+      var img = document.createElement("img");
+      img.src = p.src;
+      img.alt = "";
+      box.appendChild(img);
+      var ligne = document.createElement("div");
+      ligne.className = "p-alt";
+      var alt = document.createElement("input");
+      alt.type = "text";
+      alt.placeholder = "Que voit-on ?";
+      alt.maxLength = 118;
+      alt.setAttribute("aria-label", "Description de la photo " + (i + 1));
       alt.value = p.alt || "";
       alt.oninput = function () { photos[i].alt = alt.value; render(); };
-      var del = el("button", { type: "button", title: "Supprimer", "aria-label": "Supprimer la photo " + (i + 1) }, [document.createTextNode("×")]);
+      var del = document.createElement("button");
+      del.type = "button";
+      del.textContent = "×";
+      del.title = "Supprimer";
       del.onclick = function () { photos.splice(i, 1); afficherPhotos(); render(); };
-      ligne.appendChild(alt); ligne.appendChild(del);
+      ligne.appendChild(alt);
+      ligne.appendChild(del);
       box.appendChild(ligne);
       zone.appendChild(box);
     });
@@ -426,157 +292,58 @@
     if (!fichiers.length) { dire("6 photos maximum.", "err"); return; }
     Promise.all(fichiers.map(reduire)).then(function (urls) {
       urls.forEach(function (src) { photos.push({ src: src, alt: "" }); });
-      afficherPhotos(); render();
+      afficherPhotos();
+      render();
       dire("Photo(s) ajoutée(s). Écrivez maintenant ce qu'on voit.", "warn");
     }).catch(function () { dire("Une photo n'a pas pu être lue.", "err"); });
   }
 
-  $("fichiers").addEventListener("change", function (e) {
-    ajouterFichiers(e.target.files);
-    e.target.value = "";
-  });
-
-  /* On peut aussi glisser les photos dans le cadre. */
-  var depot = $("addPhoto");
-  ["dragenter", "dragover"].forEach(function (nom) {
-    depot.addEventListener(nom, function (e) { e.preventDefault(); depot.classList.add("sur"); });
-  });
-  ["dragleave", "dragend", "drop"].forEach(function (nom) {
-    depot.addEventListener(nom, function (e) { e.preventDefault(); depot.classList.remove("sur"); });
-  });
-  depot.addEventListener("drop", function (e) {
-    var liste = e.dataTransfer && e.dataTransfer.files;
-    if (liste && liste.length) ajouterFichiers(liste);
-  });
-
-  /* ---------- lecture / écriture ---------- */
-
-  function lireFiche() {
-    var services = [];
-    $("services").querySelectorAll(".svc-row").forEach(function (r) {
-      var ins = r.querySelectorAll("input");
-      if (ins[0].value.trim()) services.push({ nom: ins[0].value, prix: ins[1].value, description: ins[2].value });
-    });
-    var horaires = {};
-    $("horaires").querySelectorAll("input").forEach(function (i) { horaires[i.getAttribute("data-jour")] = i.value; });
-    return {
-      offre: $("offre").value,
-      accordEcrit: $("accordEcrit").checked,
-      contenuFourni: $("contenuFourni").checked,
-      template: $("template").value,
-      metier: $("metier").value,
-      couleur: $("couleur").value,
-      couleur2: $("couleur2On").checked ? $("couleur2").value : "",
-      nom: $("nom").value,
-      accroche: $("accroche").value,
-      presentation: $("presentation").value,
-      telephone: $("telephone").value,
-      email: $("email").value,
-      adresse: $("adresse").value,
-      codePostal: $("codePostal").value,
-      ville: $("ville").value,
-      domaine: $("domaine").value,
-      paiements: $("paiements").value,
-      formules: [1, 2, 3]
-        .map(function (n) {
-          return {
-            nom: $("f_nom" + n).value,
-            prix: $("f_prix" + n).value,
-            detail: $("f_det" + n).value,
-            elue: $("f_elue" + n).checked,
-          };
-        })
-        .filter(function (x) { return x.nom.trim(); }),
-      avis: [1, 2]
-        .map(function (n) {
-          return { texte: $("a_txt" + n).value, nom: $("a_nom" + n).value };
-        })
-        .filter(function (x) { return x.texte.trim(); }),
-      services: services,
-      horaires: horaires,
-      photos: photos.filter(function (p) { return p.alt && p.alt.trim(); }),
-      mentions: {
-        siret: $("m_siret").value,
-        forme: $("m_forme").value,
-        directeur: $("m_directeur").value,
-        hebergeur: $("m_hebergeur").value,
-        hebergeurAdresse: $("m_hebergeurAdresse").value
+  function construire() {
+    refs = MontajFormulaire.construire({
+      hote: $("champs"),
+      fiche: fiche,
+      surChangement: render,
+      surPhotos: {
+        ouvrir: function () {
+          if (photos.length >= 6) { dire("6 photos maximum.", "err"); return; }
+          refs.photos.input.click();
+        },
+        ajouterFichiers: ajouterFichiers
       }
-    };
+    });
+    afficherPhotos();
   }
 
-  function ecrireFiche(f) {
-    if (!f) return;
-    $("offre").value = f.offre || "neuf";
-    $("accordEcrit").checked = !!f.accordEcrit;
-    $("contenuFourni").checked = f.contenuFourni !== false;
-    $("template").value = f.template || "bouche";
-    $("metier").value = f.metier || "boulanger";
-    $("couleur").value = f.couleur || "#1f7a4d";
-    $("couleur2On").checked = !!f.couleur2;
-    $("couleur2").disabled = !f.couleur2;
-    $("couleur2").value = f.couleur2 || "#2f8f5c";
-    $("nom").value = f.nom || "";
-    $("accroche").value = f.accroche || "";
-    $("presentation").value = f.presentation || "";
-    $("telephone").value = f.telephone || "";
-    $("email").value = f.email || "";
-    $("adresse").value = f.adresse || "";
-    $("codePostal").value = f.codePostal || "";
-    $("ville").value = f.ville || "";
-    $("domaine").value = f.domaine || "";
-    $("paiements").value = f.paiements || "";
-    var formules = f.formules || [];
-    [1, 2, 3].forEach(function (n) {
-      var x = formules[n - 1] || {};
-      $("f_nom" + n).value = x.nom || "";
-      $("f_prix" + n).value = x.prix || "";
-      $("f_det" + n).value = x.detail || "";
-      $("f_elue" + n).checked = !!x.elue;
-    });
-    var avis = f.avis || [];
-    [1, 2].forEach(function (n) {
-      var a = avis[n - 1] || {};
-      $("a_txt" + n).value = a.texte || "";
-      $("a_nom" + n).value = a.nom || "";
-    });
-    $("services").innerHTML = "";
-    (f.services || []).forEach(ajouterService);
-    $("horaires").querySelectorAll("input").forEach(function (i) {
-      i.value = (f.horaires || {})[i.getAttribute("data-jour")] || "";
-    });
-    var m = f.mentions || {};
-    $("m_siret").value = m.siret || "";
-    $("m_forme").value = m.forme || "";
-    $("m_directeur").value = m.directeur || "";
-    $("m_hebergeur").value = m.hebergeur || "";
-    $("m_hebergeurAdresse").value = m.hebergeurAdresse || "";
-    photos = [];
-    afficherPhotos();
+  function ecrireFiche(p) {
+    fiche = MontajFiche.versFiche(p || {});
+    fiche.reglages = {
+      template: (p && p.template) || "bouche",
+      couleur: (p && p.couleur) || "#1f7a4d",
+      couleur2: (p && p.couleur2) || "",
+      offre: (p && p.offre) || "neuf",
+      demo: !!(p && p.demo)
+    };
+    $("offre").value = (p && p.offre) || "neuf";
+    $("accordEcrit").checked = !!(p && p.accordEcrit);
+    $("contenuFourni").checked = !(p && p.contenuFourni === false);
+    $("template").value = fiche.reglages.template;
+    $("couleur").value = fiche.reglages.couleur;
+    $("couleur2On").checked = !!fiche.reglages.couleur2;
+    $("couleur2").disabled = !fiche.reglages.couleur2;
+    $("couleur2").value = fiche.reglages.couleur2 || "#2f8f5c";
+    photos = ((p && p.photos) || []).slice();
+    construire();
     majOffre();
     render();
   }
 
-  /* ---------- aperçu ---------- */
-
-  function siteCourant() {
-    var fiche = lireFiche();
-    var site = MontajVitrine.construireSite(fiche, { inlineCss: true });
-    return { fiche: fiche, site: site, normalisee: MontajVitrine.normaliser(fiche) };
-  }
-
-  var timer = 0;
   function render() {
-    clearTimeout(timer);
-    timer = setTimeout(function () {
-      var s = siteCourant();
-      $("vf").srcdoc = s.site.html;
-      $("compte").textContent = (s.fiche.presentation || "").length + " / 400 caractères";
-      majPalette(s.normalisee.palette);
-    }, 120);
+    var p = plat();
+    var site = MontajVitrine.construireSite(p, { inlineCss: true });
+    $("vf").srcdoc = site.html;
+    majPalette(MontajVitrine.normaliser(p).palette);
   }
 
-  /* Les trois couleurs calculées, et les notes du moteur de couleurs. */
   function majPalette(p) {
     var zone = $("palette");
     if (!p) { zone.className = "palette"; return; }
@@ -589,26 +356,35 @@
           return '<span style="background:' + p[c[0]] + '" title="' + p[c[0]] + '"><b>' + c[0] + " " + c[1] + "</b></span>";
         })
         .join("") +
-      "</div><div style=\"margin-top:16px\">Écart analogues : " +
-      p.ecart +
-      "° · accent sur fond : " +
-      (p.ratios && p.ratios.accentFond) +
-      ":1 · texte sur accent : " +
-      (p.ratios && p.ratios.accent) +
-      ":1.</div>" +
-      notes;
+      "</div><div style=\"margin-top:16px\">Écart analogues : " + p.ecart +
+      "° · accent sur fond : " + (p.ratios && p.ratios.accentFond) +
+      ":1 · texte sur accent : " + (p.ratios && p.ratios.accent) + ":1.</div>" + notes;
   }
 
   function majOffre() {
     var refonte = $("offre").value === "refonte";
     $("blocRefonte").className = "refonte" + (refonte ? " on" : "");
-    if (refonte) $("contenuFourni").checked = $("contenuFourni").checked;
   }
 
-  function dire(msg, type) {
-    var s = $("status");
-    s.textContent = msg;
-    s.className = "status" + (type ? " " + type : "");
+  function controle() {
+    var p = plat();
+    var site = MontajVitrine.construireSite(p, { inlineCss: true });
+    var res = MontajRegles.verifier({ html: site.html, css: site.css, legalHtml: site.legalHtml, fiche: MontajVitrine.normaliser(p), mode: "genere" });
+    var r = MontajRegles.resume(res);
+    return { res: res, r: r, rates: res.filter(function (x) { return x.statut === "rate"; }) };
+  }
+
+  $("verif").onclick = function () {
+    var c = controle();
+    if (c.rates.length) dire(c.r.reussi + " réussi · " + c.r.rate + " raté · " + c.r.non_verifie + " non vérifié — " + c.rates[0].id + " : " + c.rates[0].message, "err");
+    else dire(c.r.reussi + " réussi · 0 raté · " + c.r.non_verifie + " non vérifié (vitesse à mesurer).", "ok");
+  };
+
+  function bloque(p) {
+    if (!p.nom.trim()) return "Le nom du commerce est vide.";
+    if (p.offre === "refonte" && !p.contenuFourni) return "Refonte : il faut les textes et les photos fournis par le commerçant.";
+    if (p.offre === "refonte" && !p.accordEcrit) return "Refonte : l'accord écrit est obligatoire avant toute reprise.";
+    return "";
   }
 
   function slug(s) {
@@ -618,42 +394,16 @@
       .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "site";
   }
 
-  /* ---------- contrôle des 20 règles ---------- */
-
-  function controle() {
-    var s = siteCourant();
-    var res = MontajRegles.verifier({ html: s.site.html, css: s.site.css, legalHtml: s.site.legalHtml, fiche: s.normalisee, mode: "genere" });
-    var r = MontajRegles.resume(res);
-    var rates = res.filter(function (x) { return x.statut === "rate"; });
-    return { res: res, r: r, rates: rates };
-  }
-
-  $("verif").onclick = function () {
-    var c = controle();
-    if (c.rates.length) dire(c.r.reussi + " réussi · " + c.r.rate + " raté · " + c.r.non_verifie + " non vérifié — " + c.rates[0].id + " : " + c.rates[0].message, "err");
-    else dire(c.r.reussi + " réussi · 0 raté · " + c.r.non_verifie + " non vérifié (vitesse à mesurer).", "ok");
-  };
-
-  /* ---------- téléchargement ---------- */
-
-  function bloque(fiche) {
-    if (!fiche.nom.trim()) return "Le nom du commerce est vide.";
-    if (fiche.offre === "refonte" && !fiche.contenuFourni) return "Refonte : il faut les textes et les photos fournis par le commerçant.";
-    if (fiche.offre === "refonte" && !fiche.accordEcrit) return "Refonte : l'accord écrit est obligatoire avant toute reprise.";
-    return "";
-  }
-
   async function telecharger() {
-    var fiche = lireFiche();
-    var refus = bloque(fiche);
+    var p = plat();
+    var refus = bloque(p);
     if (refus) { dire(refus, "err"); return; }
-
     var c = controle();
     if (c.rates.length) { dire("Règle " + c.rates[0].id + " en échec : " + c.rates[0].message, "err"); return; }
 
-    var dossier = slug(fiche.nom);
-    var site = MontajVitrine.construireSite(fiche);
-    var seul = MontajVitrine.construireSite(fiche, { inlineCss: true });
+    var dossier = slug(p.nom);
+    var site = MontajVitrine.construireSite(p);
+    var seul = MontajVitrine.construireSite(p, { inlineCss: true });
 
     if (window.showDirectoryPicker) {
       try {
@@ -672,10 +422,7 @@
         await ecrire("robots.txt", site.robots);
         await ecrire("404.html", site.notFound);
         if (site.sitemap) await ecrire("sitemap.xml", site.sitemap);
-        dire(
-          (site.sitemap ? 8 : 7) + " fichiers écrits dans " + dir.name + " (" + c.r.reussi + " règles ok).",
-          "ok"
-        );
+        dire((site.sitemap ? 8 : 7) + " fichiers écrits dans " + dir.name + " (" + c.r.reussi + " règles ok).", "ok");
         return;
       } catch (e) {
         if (e && e.name === "AbortError") { dire("Téléchargement annulé."); return; }
@@ -690,14 +437,9 @@
     dire("Fichier " + dossier + ".html téléchargé (CSS inclus). Pour les mentions légales, utilisez un navigateur qui choisit un dossier.", "warn");
   }
 
-  /* ---------- branchements ---------- */
-
-  $("couleur2On").onchange = function () {
-    $("couleur2").disabled = !this.checked;
-    render();
-  };
-
-  /* Lit les couleurs d'un logo dans le navigateur : aucune photo n'est envoyée. */
+  $("f").addEventListener("input", render);
+  $("f").addEventListener("change", function () { majOffre(); render(); });
+  $("couleur2On").onchange = function () { $("couleur2").disabled = !this.checked; render(); };
   $("logo").addEventListener("change", function (e) {
     var fichier = (e.target.files || [])[0];
     e.target.value = "";
@@ -706,8 +448,7 @@
     var url = URL.createObjectURL(fichier);
     img.onload = function () {
       var c = document.createElement("canvas");
-      c.width = 40;
-      c.height = 40;
+      c.width = 40; c.height = 40;
       var g = c.getContext("2d");
       g.drawImage(img, 0, 0, 40, 40);
       URL.revokeObjectURL(url);
@@ -718,30 +459,13 @@
         $("couleur2").value = lues.couleurs[1];
         $("couleur2On").checked = true;
         $("couleur2").disabled = false;
-      } else {
-        $("couleur2On").checked = false;
-        $("couleur2").disabled = true;
       }
       render();
-      dire(
-        lues.couleurs.length + " couleur(s) lue(s) dans le logo. Faites-les confirmer par le client.",
-        "ok"
-      );
+      dire(lues.couleurs.length + " couleur(s) lue(s) dans le logo. Faites-les confirmer par le client.", "ok");
     };
     img.onerror = function () { URL.revokeObjectURL(url); dire("Logo illisible.", "err"); };
     img.src = url;
   });
-
-  $("f").addEventListener("input", render);
-  $("f").addEventListener("change", function () { majOffre(); render(); });
-  $("addSvc").onclick = function () {
-    if ($("services").children.length >= 6) { dire("6 prestations maximum.", "err"); return; }
-    ajouterService(); render();
-  };
-  $("addPhoto").onclick = function () {
-    if (photos.length >= 6) { dire("6 photos maximum.", "err"); return; }
-    $("fichiers").click();
-  };
   $("dl").onclick = telecharger;
   $("demo").onclick = function () {
     var demos = window.DEMOS || [];
@@ -750,8 +474,9 @@
     derniereDemo++;
     dire("Exemple chargé (données fictives).", "ok");
   };
+  $("feuille").onclick = function () { window.open("../rendez-vous/questions.html", "_blank", "noopener"); };
   $("open").onclick = function () {
-    var url = URL.createObjectURL(new Blob([MontajVitrine.construireSite(lireFiche(), { inlineCss: true }).html], { type: "text/html;charset=utf-8" }));
+    var url = URL.createObjectURL(new Blob([MontajVitrine.construireSite(plat(), { inlineCss: true }).html], { type: "text/html;charset=utf-8" }));
     window.open(url, "_blank", "noopener");
     setTimeout(function () { URL.revokeObjectURL(url); }, 20000);
   };
@@ -760,7 +485,7 @@
 
   var depart = (window.DEMOS || [])[0];
   if (depart) { ecrireFiche(depart); derniereDemo = 1; }
-  else { ajouterService(); ajouterService(); ajouterService(); majOffre(); render(); }
+  else { construire(); majOffre(); render(); }
 })();
 </script>
 </body>

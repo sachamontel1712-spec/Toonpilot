@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "etats": {
+    "public_sur": "Public et sûr",
+    "a_demander": "À demander",
+    "manquant": "Manquant"
+  },
+  "groupes": [
+    {
+      "id": "identite",
+      "titre": "Identité du commerce",
+      "questions": [
+        {
+          "id": "nom",
+          "question": "Quel est le nom exact du commerce ?",
+          "etat": "public_sur",
+          "valeur": "Studio Neuf"
+        },
+        {
+          "id": "metier",
+          "question": "Quelle est l'activité principale ?",
+          "etat": "public_sur",
+          "valeur": "coiffeur"
+        },
+        {
+          "id": "ville",
+          "question": "Dans quelle commune se trouve le commerce ?",
+          "etat": "public_sur",
+          "valeur": "Exemple-sur-Loire"
+        },
+        {
+          "id": "accroche",
+          "question": "En une phrase, que fait le commerce ?",
+          "etat": "public_sur",
+          "valeur": "Coupe, couleur et soins, sur rendez-vous du mardi au samedi."
+        },
+        {
+          "id": "presentation",
+          "question": "Trois phrases pour présenter le commerce et la personne.",
+          "etat": "public_sur",
+          "valeur": "Deux fauteuils, une équipe de trois. On prend le temps du diagnostic avant la coupe, et on note la formule pour la fois suivante. Le rendez-vous se prend par téléphone ou en passant."
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "titre": "Contact et accès",
+      "questions": [
+        {
+          "id": "telephone",
+          "question": "Quel numéro doit-on appeler ?",
+          "etat": "public_sur",
+          "valeur": "01 23 45 67 91"
+        },
+        {
+          "id": "email",
+          "question": "Quelle adresse e-mail pour les demandes ?",
+          "etat": "public_sur",
+          "valeur": "bonjour@exemple-studio.fr"
+        },
+        {
+          "id": "adresse",
+          "question": "Quelle est l'adresse du local ?",
+          "etat": "public_sur",
+          "valeur": "8 place du Marché"
+        },
+        {
+          "id": "codePostal",
+          "question": "Quel code postal ?",
+          "etat": "public_sur",
+          "valeur": "37000"
+        },
+        {
+          "id": "domaine",
+          "question": "Quelle adresse pour le site ?",
+          "etat": "public_sur",
+          "valeur": "https://studio-neuf.example"
+        }
+      ]
+    },
+    {
+      "id": "horaires",
+      "titre": "Horaires",
+      "questions": [
+        {
+          "id": "hlundi",
+          "question": "Lundi",
+          "etat": "public_sur",
+          "valeur": "Fermé"
+        },
+        {
+          "id": "hmardi",
+          "question": "Mardi",
+          "etat": "public_sur",
+          "valeur": "9h–19h"
+        },
+        {
+          "id": "hmercredi",
+          "question": "Mercredi",
+          "etat": "public_sur",
+          "valeur": "9h–19h"
+        },
+        {
+          "id": "hjeudi",
+          "question": "Jeudi",
+          "etat": "public_sur",
+          "valeur": "9h–20h"
+        },
+        {
+          "id": "hvendredi",
+          "question": "Vendredi",
+          "etat": "public_sur",
+          "valeur": "9h–20h"
+        },
+        {
+          "id": "hsamedi",
+          "question": "Samedi",
+          "etat": "public_sur",
+          "valeur": "9h–17h"
+        },
+        {
+          "id": "hdimanche",
+          "question": "Dimanche",
+          "etat": "public_sur",
+          "valeur": "Fermé"
+        }
+      ]
+    },
+    {
+      "id": "prestations",
+      "titre": "Prestations et prix",
+      "questions": [
+        {
+          "id": "services",
+          "question": "Quelles prestations propose le commerce, et à quel prix ?",
+          "etat": "public_sur",
+          "valeur": [
+            {
+              "nom": "Coupe et brushing",
+              "description": "Diagnostic, shampoing, coupe et finition. 45 minutes.",
+              "prix": "34 €"
+            },
+            {
+              "nom": "Couleur végétale",
+              "description": "Pose, temps de pause et rinçage. 1 heure 30.",
+              "prix": "dès 62 €"
+            },
+            {
+              "nom": "Coupe enfant",
+              "description": "Jusqu'à 10 ans, sans rendez-vous le mercredi matin.",
+              "prix": "18 €"
+            },
+            {
+              "nom": "Soin du cuir chevelu",
+              "description": "Masque et massage, 20 minutes, à ajouter à une coupe.",
+              "prix": "12 €"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formules",
+      "titre": "Formules",
+      "questions": [
+        {
+          "id": "formules",
+          "question": "Y a-t-il des formules ou des forfaits ?",
+          "etat": "public_sur",
+          "valeur": [
+            {
+              "nom": "Coupe",
+              "prix": "34 €",
+              "detail": "Diagnostic, shampoing, coupe et finition.",
+              "elue": true
+            },
+            {
+              "nom": "Couleur végétale",
+              "prix": "dès 62 €",
+              "detail": "Pose, temps de pause et rinçage."
+            },
+            {
+              "nom": "Forfait mariage",
+              "prix": "sur devis",
+              "detail": "Essai, coiffure du jour et retouches."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paiement",
+      "titre": "Paiement",
+      "questions": [
+        {
+          "id": "paiements",
+          "question": "Quels moyens de paiement sont acceptés ?",
+          "etat": "public_sur",
+          "valeur": "Carte bancaire, espèces, chèques"
+        }
+      ]
+    },
+    {
+      "id": "etapes",
+      "titre": "Comment ça se passe",
+      "questions": [
+        {
+          "id": "etape1",
+          "question": "Première étape, quand un client appelle",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "etape2",
+          "question": "Deuxième étape",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "etape3",
+          "question": "Troisième étape",
+          "etat": "a_demander",
+          "valeur": ""
+        }
+      ]
+    },
+    {
+      "id": "photos",
+      "titre": "Photos",
+      "questions": [
+        {
+          "id": "photos",
+          "question": "Quelles photos le commerce peut-il fournir ?",
+          "etat": "a_demander",
+          "valeur": []
+        }
+      ]
+    },
+    {
+      "id": "avis",
+      "titre": "Avis",
+      "questions": [
+        {
+          "id": "avis",
+          "question": "Quels avis des clients peut-on citer ?",
+          "etat": "a_demander",
+          "valeur": []
+        }
+      ]
+    },
+    {
+      "id": "zone",
+      "titre": "Zone d'intervention",
+      "questions": [
+        {
+          "id": "zone",
+          "question": "Dans quelles communes le commerce intervient-il ?",
+          "etat": "a_demander",
+          "valeur": []
+        }
+      ]
+    },
+    {
+      "id": "mentions",
+      "titre": "Mentions légales",
+      "questions": [
+        {
+          "id": "m_editeur",
+          "question": "Raison sociale de l'éditeur",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_forme",
+          "question": "Forme juridique et capital",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_siret",
+          "question": "Numéro SIRET",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_siege",
+          "question": "Adresse du siège",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_directeur",
+          "question": "Responsable de la publication",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_hebergeur",
+          "question": "Nom de l'hébergeur",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_hebergeurAdresse",
+          "question": "Adresse de l'hébergeur",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_hebergeurTel",
+          "question": "Téléphone de l'hébergeur",
+          "etat": "a_demander",
+          "valeur": ""
+        }
+      ]
+    }
+  ],
+  "reglages": {
+    "template": "rdv",
+    "couleur": "#c2410c",
+    "couleur2": "",
+    "offre": "neuf",
+    "demo": true
+  }
+}

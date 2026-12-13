@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feuille de rendez-vous — Montaj Niches</title>
+  <style>
+    :root{--ink:#15181d;--muted:#5b6470;--line:#c9cfd6;--accent:#b45309}
+    *{box-sizing:border-box}
+    body{margin:0;background:#fff;color:var(--ink);font:13px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+    .page{width:min(820px,94vw);margin:0 auto;padding:18px 0 40px}
+    h1{font-size:20px;margin:0 0 4px}
+    .sous{color:var(--muted);margin:0 0 14px;font-size:12px}
+    .entete{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:12px}
+    .entete span{flex:1;min-width:180px;border-bottom:1px solid var(--ink);padding-bottom:2px}
+    h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 4px;border-bottom:2px solid var(--accent);padding-bottom:3px}
+    .quand{color:var(--muted);font-size:11px;margin:0 0 6px}
+    .q{margin:0 0 7px;break-inside:avoid}
+    .q .int{display:flex;justify-content:space-between;gap:10px}
+    .q label{flex:1}
+    .etats{font-size:9.5px;color:var(--muted);white-space:nowrap;letter-spacing:.04em}
+    .ligne{border-bottom:1px solid var(--line);height:15px;margin-top:2px}
+    .ligne.double{height:30px}
+    .aide{color:var(--muted);font-size:10.5px;margin-top:2px}
+    .pied{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+    .corps{columns:1}
+    @media print{body{font-size:9.5px;line-height:1.25}.page{width:auto;padding:0}h2{margin-top:5px;font-size:9.5px}.quand{font-size:8px;margin-bottom:2px}.q{margin-bottom:2px}.ligne{height:11px}.ligne.double{height:20px}.corps{column-count:2;column-gap:7mm}.pied{font-size:8px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>Feuille de rendez-vous</h1>
+    <p class="sous">Un commerce par feuille. Les questions sont dans l'ordre de l'appel. Écrire à côté, pas sur l'écran. Cocher l'état à droite : P = public et sûr, A = à demander, M = manquant.</p>
+    <div class="entete"><span>Commerce</span><span>Date</span><span>Interlocuteur</span></div>
+    <div class="entete"><span>Téléphone</span><span>Offre : site neuf / refonte</span><span>Prix annoncé</span></div>
+    <div class="corps">
+    <h2>Identité du commerce</h2>
+    <p class="quand">Avant l'appel, avec des sources publiques — Ce qui se voit déjà en ligne. À vérifier, jamais à supposer.</p>
+    <div class="q">
+      <div class="int">
+        <label>Quel est le nom exact du commerce ?</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Quelle est l'activité principale ?</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Dans quelle commune se trouve le commerce ?</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>En une phrase, que fait le commerce ?</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Trois phrases pour présenter le commerce et la personne.</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne double"></div>
+    </div>
+    <h2>Contact et accès</h2>
+    <p class="quand">Avant l'appel, puis confirmation — Un numéro faux coûte une vente. On le fait confirmer à voix haute.</p>
+    <div class="q">
+      <div class="int">
+        <label>Quel numéro doit-on appeler ?</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Quelle adresse e-mail pour les demandes ?</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Quelle est l'adresse du local ?</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Quel code postal ?</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Quelle adresse pour le site ?</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <h2>Horaires</h2>
+    <p class="quand">À demander pendant le rendez-vous — Un horaire faux fait perdre un client qui trouve porte close.</p>
+    <div class="q">
+      <div class="int">
+        <label>Lundi</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Mardi</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Mercredi</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Jeudi</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Vendredi</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Samedi</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Dimanche</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <h2>Prestations et prix</h2>
+    <p class="quand">À demander pendant le rendez-vous — Six au plus. Un prix se donne à l'euro près ou pas du tout.</p>
+    <div class="q">
+      <div class="int">
+        <label>Quelles prestations propose le commerce, et à quel prix ?</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne double"></div>
+    </div>
+    <h2>Formules</h2>
+    <p class="quand">À demander pendant le rendez-vous — Trois paliers au plus, une seule mise en avant. Facultatif.</p>
+    <div class="q">
+      <div class="int">
+        <label>Y a-t-il des formules ou des forfaits ?</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne double"></div>
+    </div>
+    <h2>Paiement</h2>
+    <p class="quand">À demander pendant le rendez-vous — Beaucoup de clients demandent avant de venir.</p>
+    <div class="q">
+      <div class="int">
+        <label>Quels moyens de paiement sont acceptés ?</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <h2>Comment ça se passe</h2>
+    <p class="quand">À demander pendant le rendez-vous — Trois étapes, dans les mots du commerçant. C'est ce qui rassure.</p>
+    <div class="q">
+      <div class="int">
+        <label>Première étape, quand un client appelle</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Deuxième étape</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Troisième étape</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <h2>Photos</h2>
+    <p class="quand">À demander, puis fournies par le commerçant — Les photos viennent du commerçant, jamais d'ailleurs. Une description par photo.</p>
+    <div class="q">
+      <div class="int">
+        <label>Quelles photos le commerce peut-il fournir ?</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne double"></div>
+    </div>
+    <h2>Avis</h2>
+    <p class="quand">À demander pendant le rendez-vous — Deux avis au plus, avec un prénom et une date. Jamais recopiés d'un autre site.</p>
+    <div class="q">
+      <div class="int">
+        <label>Quels avis des clients peut-on citer ?</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne double"></div>
+    </div>
+    <h2>Zone d'intervention</h2>
+    <p class="quand">À demander pendant le rendez-vous — Utile pour un artisan ou un service qui se déplace.</p>
+    <div class="q">
+      <div class="int">
+        <label>Dans quelles communes le commerce intervient-il ?</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne double"></div>
+    </div>
+    <h2>Mentions légales</h2>
+    <p class="quand">À demander pendant le rendez-vous — Sans ces réponses, la page affiche « À COMPLÉTER ». Aucun nom n'est inventé.</p>
+    <div class="q">
+      <div class="int">
+        <label>Raison sociale de l'éditeur</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Forme juridique et capital</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Numéro SIRET</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Adresse du siège</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Responsable de la publication</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Nom de l'hébergeur</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Adresse de l'hébergeur</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="q">
+      <div class="int">
+        <label>Téléphone de l'hébergeur</label>
+        <span class="etats">P&nbsp; A&nbsp; M</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    </div>
+    <h2>Après l'appel</h2>
+    <div class="q"><label>Photos reçues (nombre, description)</label><div class="ligne double"></div></div>
+    <div class="q"><label>Ce qui reste à demander, et quand</label><div class="ligne double"></div></div>
+    <div class="q"><label>Accord écrit pour une refonte (oui / non, date)</label><div class="ligne"></div></div>
+    <p class="pied">Aucune valeur n'est inventée : une réponse absente reste « à compléter » sur le site. Sources publiques utilisables : voir niches/SOURCES_PUBLIQUES.txt.</p>
+  </div>
+</body>
+</html>

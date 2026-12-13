@@ -54,6 +54,7 @@
   /* Le libellé long commence toujours par le libellé court : le h1 et le titre
      contiennent donc le métier, et le contrôle le vérifie sans exception. */
   var METIERS = {
+    professionnel: { court: "Professionnel", long: "Professionnel", accent: "#334155" },
     boulanger: { court: "Boulanger", long: "Boulangerie artisanale", accent: "#b45309" },
     artisan: { court: "Artisan", long: "Artisan plombier-chauffagiste", accent: "#1d4ed8" },
     coiffeur: { court: "Coiffeur", long: "Coiffeur et esthéticienne", accent: "#9333ea" },
@@ -97,6 +98,13 @@
       ],
     },
   };
+
+  /* Sans métier connu, aucune étape propre à un trade : trois phrases neutres. */
+  var ETAPES_NEUTRES = [
+    "Appelez le commerce, aux horaires affichés.",
+    "On convient d'un passage ou d'un rendez-vous.",
+    "Le règlement se fait sur place, à la fin.",
+  ];
 
   var SECTEUR_PAR_METIER = {
     boulanger: "bouche",
@@ -345,7 +353,7 @@
 
   function normaliser(fiche) {
     var f = fiche || {};
-    var metier = txt(f.metier).toLowerCase() || "boulanger";
+    var metier = txt(f.metier).toLowerCase() || "professionnel";
     var m = METIERS[metier] || { court: "Professionnel", long: "Professionnel", accent: "#334155" };
 
     var horaires = {};
@@ -410,7 +418,7 @@
       offre: txt(f.offre) === "refonte" ? "refonte" : "neuf",
       accordEcrit: !!f.accordEcrit,
       contenuFourni: !!f.contenuFourni,
-      nom: couper(txt(f.nom) || "Votre commerce", 80),
+      nom: couper(txt(f.nom) || "Nom à compléter", 80),
       metier: metier,
       metierCourt: txt(f.metierCourt) || m.court,
       metierLong: txt(f.metierLabel) || m.long,
@@ -439,6 +447,26 @@
     base.description = couper(sansPointFinal(base.accroche), 150) + ".";
     base.h1 = base.metierLong + (base.ville ? " à " + base.ville : "");
 
+    /* Trois étapes : les mots du commerçant quand il les a donnés, sinon le
+       texte du métier. Jamais un mélange des deux. */
+    var etapesFiche = (f.etapes || [])
+      .map(function (t) {
+        return couper(t, 118);
+      })
+      .filter(Boolean)
+      .slice(0, 3);
+    base.etapes = etapesFiche.length
+      ? etapesFiche
+      : txt(f.metier)
+        ? (TEMPLATES[template] || TEMPLATES.bouche).etapes
+        : ETAPES_NEUTRES;
+    base.zone = (f.zone || [])
+      .map(function (z) {
+        return couper(z, 40);
+      })
+      .filter(Boolean)
+      .slice(0, 6);
+
     if (!base.photos && base.demo) {
       base.photos = [0, 1, 2].map(function (n) {
         return {
@@ -459,6 +487,17 @@
         return s.prix;
       })
       .slice(0, 3);
+
+    /* Ce que la page ne peut pas montrer. La page le dit, au lieu de le
+       remplacer par une valeur plausible. */
+    base.manque = [];
+    if (!base.telephone) base.manque.push("le téléphone");
+    var joursRemplis = JOURS.filter(function (j) {
+      return horaires[j] && !estFerme(horaires[j]);
+    });
+    if (!joursRemplis.length) base.manque.push("les horaires d'ouverture");
+    if (!services.length) base.manque.push("les prestations et leurs prix");
+    if (!base.adresse) base.manque.push("l'adresse du local");
     return base;
   }
 
@@ -516,6 +555,7 @@
       ".fiche-l b{color:var(--sur-secondaire);white-space:nowrap}",
       ".fiche-a{margin-top:12px;font-size:14px}",
       ".fiche-a a{color:var(--sur-secondaire);font-weight:700;text-decoration:underline}",
+      ".fiche mark{background:var(--sur-secondaire);color:var(--secondaire)}",
       ".titre-sec{font-size:clamp(1.3rem,2.2vw,1.75rem)}",
       ".sous-sec{margin-top:8px;color:var(--doux);max-width:56ch}",
       ".grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}",
@@ -563,6 +603,8 @@
       ".faq summary::after{content:\"+\";margin-left:auto;color:var(--accent);font-weight:800;font-size:18px;line-height:1}",
       ".faq details[open] summary::after{content:\"–\"}",
       ".faq .rep{padding:0 16px 14px;color:var(--doux);font-size:14.5px}",
+      ".manque{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}",
+      ".manque li{font-size:15px;color:var(--doux)}",
       ".bande{background:var(--dominante);color:var(--sur-dominante)}",
       ".bande .sous-sec{color:color-mix(in srgb,var(--sur-dominante) 82%,var(--dominante))}",
       ".deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start;margin-top:22px}",
@@ -628,6 +670,7 @@
         addressCountry: "FR",
       },
       openingHoursSpecification: jours.length ? jours : undefined,
+      areaServed: f.zone && f.zone.length ? f.zone : undefined,
       url: f.domaine || undefined,
       image: f.photos && f.photos.length ? f.photos[0].src : undefined,
       email: f.email || undefined,
@@ -702,7 +745,7 @@
       '      <aside class="fiche">',
       '        <h2 class="fiche-t">Horaires et prix</h2>',
       '        <p class="fiche-jour">' +
-        esc(f.ouvertAujourdhui ? "Aujourd'hui : " + f.horaireAujourdhui : "Aujourd'hui : fermé") +
+        (f.horaireAujourdhui ? esc("Aujourd'hui : " + f.horaireAujourdhui) : "Aujourd'hui : <mark>à compléter</mark>") +
         "</p>",
       prix || '        <p class="carte-d">Les prix sont à demander par téléphone.</p>',
       f.adresse || f.ville
@@ -853,8 +896,7 @@
   }
 
   function etapesSection(f) {
-    var t = TEMPLATES[f.template] || TEMPLATES.bouche;
-    var lignes = t.etapes
+    var lignes = f.etapes
       .map(function (e, i) {
         return [
           '        <div class="etape">',
@@ -868,7 +910,7 @@
       '  <section id="etapes">',
       '    <div class="largeur">',
       '      <h2 class="titre-sec">Comment ça se passe</h2>',
-      '      <p class="sous-sec">Trois étapes, sans surprise. Le téléphone reste le chemin le plus court.</p>',
+            '        <p class="sous-sec">Trois étapes, sans surprise. Le téléphone reste le chemin le plus court.</p>',
       '      <div class="etapes">',
       lignes,
       "      </div>",
@@ -1008,6 +1050,27 @@
     ].join("\n");
   }
 
+  /* Ce que le rendez-vous doit encore remplir. Visible, jamais remplacé par
+     une valeur plausible. */
+  function manqueSection(f) {
+    if (!f.manque.length) return "";
+    return [
+      '  <section id="a-completer">',
+      '    <div class="largeur">',
+      '      <h2 class="titre-sec">À compléter avant la mise en ligne</h2>',
+      '      <p class="sous-sec">Ces réponses manquent encore. La page ne les invente pas : elle les laisse vides jusqu\'au rendez-vous.</p>',
+      '      <ul class="manque">',
+      f.manque
+        .map(function (m) {
+          return '        <li><mark>à compléter</mark> ' + esc(m) + "</li>";
+        })
+        .join("\n"),
+      "      </ul>",
+      "    </div>",
+      "  </section>",
+    ].join("\n");
+  }
+
   function horairesSection(f) {
     var lignes = JOURS.map(function (j, i) {
       var ferme = estFerme(f.horaires[j]);
@@ -1050,7 +1113,7 @@
           '">' +
           esc(f.telephone) +
           "</a></div>"
-        : "",
+        : '            <div class="contact-l"><div class="lab">Téléphone</div><mark>à compléter</mark></div>',
       f.email
         ? '            <div class="contact-l"><div class="lab">E-mail</div><a href="mailto:' +
           esc(f.email) +
@@ -1068,11 +1131,16 @@
       f.paiements
         ? '            <div class="contact-l"><div class="lab">Paiement</div><span>' + esc(f.paiements) + "</span></div>"
         : "",
-      '            <a class="btn btn-principal" href="' +
-        (f.telephone ? "tel:" + esc(telLien(f.telephone)) : "mailto:" + esc(f.email)) +
-        '">' +
-        (f.telephone ? "Appeler" : "Écrire un e-mail") +
-        "</a>",
+      f.zone.length
+        ? '            <div class="contact-l"><div class="lab">Zone d\'intervention</div><span>' + esc(f.zone.join(", ")) + "</span></div>"
+        : "",
+      f.telephone || f.email
+        ? '            <a class="btn btn-principal" href="' +
+          (f.telephone ? "tel:" + esc(telLien(f.telephone)) : "mailto:" + esc(f.email)) +
+          '">' +
+          (f.telephone ? "Appeler" : "Écrire un e-mail") +
+          "</a>"
+        : "",
       '            <p class="etat" role="status" aria-live="polite" data-etat></p>',
       "          </div>",
     ]
@@ -1136,6 +1204,7 @@
       aproposSection(f),
       avisSection(f),
       questionsSection(f),
+      manqueSection(f),
       horairesSection(f),
       "  </main>",
       "  <footer>",

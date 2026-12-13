@@ -144,6 +144,52 @@ quand on glisse un script tiers, une image distante, un style en ligne, un
 en-tete manquant, une politique affaiblie, un lien sans rel ou un chemin de
 machine. Code de sortie 1 des qu'un point casse. 121 controles au total.
 
+LA FICHE DU COMMERÇANT (2026-12-13)
+Une seule source pour le site : la fiche. Elle est organisee dans l'ordre d'un
+rendez-vous telephonique, et chaque question porte son etat.
+- public_sur : trouve, verifie, ou repondu par le commercant. La valeur sort.
+- a_demander : il faut la poser pendant le rendez-vous. La valeur ne sort PAS,
+  meme si une ancienne saisie traine dans le fichier.
+- manquant : personne ne l'a. La valeur ne sort pas non plus.
+
+LES GROUPES, DANS L'ORDRE
+1. Identite du commerce : nom, activite, commune, phrase d'accroche, presentation.
+2. Contact et acces : telephone, e-mail, adresse, code postal, adresse du site.
+3. Horaires : un champ par jour, « ferme » accepte.
+4. Prestations et prix : six au plus, prix facultatif.
+5. Formules : trois paliers, une seule mise en avant.
+6. Paiement : moyens acceptes.
+7. Comment ca se passe : trois etapes, dans les mots du commercant.
+8. Photos : celles du commerce, une description par photo.
+9. Avis : deux au plus, citation, prenom, date.
+10. Zone d'intervention : six communes au plus.
+11. Mentions legales : editeur, forme, SIRET, siege, responsable, hebergeur.
+
+CE QUE LA PAGE MONTRE QUAND UNE REPONSE MANQUE
+- Le telephone absent s'ecrit « a completer » dans le contact, jamais un faux
+  numero.
+- Les horaires absents s'ecrivent « Aujourd'hui : a completer ».
+- Une section « A completer avant la mise en ligne » liste ce qui manque
+  (telephone, horaires, prestations, adresse), en clair.
+- Les avis restent « a remplir par le commerce », avec deux exemples marques.
+- Les mentions legales gardent « A COMPLETER ».
+- Sans metier, les trois etapes sont neutres : aucune phrase propre a un trade.
+- Le nom absent devient « Nom a completer », jamais un nom plausible.
+
+OU VIVENT LES FICHIERS
+- fiches/modele.json : la fiche vide, avec les trois etats et un mode d'emploi.
+- fiches/exemple-*.json : les trois exemples, etats compris.
+- rendez-vous/questions.html : la feuille d'une page, imprimable, deux colonnes
+  en impression (mesuree a 1 006 px de haut, sous la page A4 de 1 123 px).
+- SOURCES_PUBLIQUES.txt : ce qu'on a le droit d'utiliser avant l'appel.
+
+COMMANDES
+    bun run niches/generateur/fiche.ts       ecrit fiches/ et la feuille, puis
+                                             lance 19 controles de fiche.
+Le formulaire du generateur (index.html) ne contient plus de champs ecrits a la
+main : il est construit a partir de fiche.js (formulaire.js), avec le selecteur
+d'Etat a cote de chaque question. Ecrire une reponse la passe a « Public et sur ».
+
 CE QUE LA PAGE CONTIENT MAINTENANT (2026-12-13)
 Ordre des sections, du haut vers le bas :
 1. premier ecran : nom, metier, ville, horaires du jour, prix, un bouton principal ;
@@ -312,6 +358,12 @@ FICHIERS
 - generateur/moteur.js        source unique du HTML, du CSS et des mentions legales.
 - generateur/palette.js       couleurs de la marque : analogues, accent, 60/30/10.
 - generateur/regles.js        les 20 regles et leur controle (navigateur et Bun).
+- generateur/fiche.js         la fiche : groupes, questions, etats, conversions.
+- generateur/formulaire.js    construit le formulaire a partir de la fiche.
+- generateur/fiche.ts         exemples JSON, feuille de rendez-vous, 19 controles.
+- fiches/                     GENERE : modele.json et exemple-*.json.
+- rendez-vous/questions.html  GENERE : feuille imprimable d'une page.
+- SOURCES_PUBLIQUES.txt       sources utilisables, et celles qu'on ecarte.
 - generateur/securite.ts      controle des en-tetes, scripts, liens et fichiers servis.
 - generateur/donnees-*.json   fiches d'exemple (fictives, marquees demo:true).
 - generateur/donnees-demo.js  GENERE : ne pas modifier a la main.

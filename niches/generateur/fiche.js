@@ -1,0 +1,508 @@
+/*
+ * La fiche du commerçant — Montaj / outil « Niches ».
+ *
+ * Un seul document porte tout ce que le site affichera. Il est organisé dans
+ * l'ordre d'un rendez-vous téléphonique, et chaque question porte son état :
+ *
+ *   public_sur   trouvé, vérifié, ou répondu par le commerçant : la valeur sert
+ *   a_demander   il faut la demander : la valeur NE sert PAS, même si une
+ *                ancienne saisie traîne dans le fichier
+ *   manquant     personne ne l'a : la valeur ne sert pas non plus
+ *
+ * Règle absolue : rien n'est inventé. Une question sans état « public_sur » ne
+ * sort jamais dans la page. Le contrôle le vérifie sur une fiche vide.
+ *
+ * Ce fichier ne dépend de rien. Il sert dans le navigateur (global
+ * MontajFiche) et dans Bun (module.exports), comme palette.js et moteur.js.
+ */
+(function (root) {
+  "use strict";
+
+  var ETATS = {
+    public_sur: "Public et sûr",
+    a_demander: "À demander",
+    manquant: "Manquant",
+  };
+
+  var METIERS = [
+    ["boulanger", "Boulanger / restaurateur"],
+    ["artisan", "Artisan du bâtiment"],
+    ["coiffeur", "Coiffeur / esthéticienne"],
+    ["association", "Association"],
+    ["coach", "Coach / professeur"],
+  ];
+
+  /* Une question de liste porte des sous-champs. Le nombre est plafonné : une
+     page de commerce local n'a pas besoin de vingt prestations. */
+  var GROUPES = [
+    {
+      id: "identite",
+      titre: "Identité du commerce",
+      quand: "Avant l'appel, avec des sources publiques",
+      aide: "Ce qui se voit déjà en ligne. À vérifier, jamais à supposer.",
+      questions: [
+        {
+          id: "nom",
+          question: "Quel est le nom exact du commerce ?",
+          aide: "Comme sur la vitrine ou la carte de visite.",
+          genre: "texte",
+          max: 80,
+          champ: "nom",
+          pour: "titre de page, en-tête, pied de page, données de commerce",
+        },
+        {
+          id: "metier",
+          question: "Quelle est l'activité principale ?",
+          aide: "Un seul métier. Le reste ira dans la présentation.",
+          genre: "choix",
+          options: METIERS,
+          champ: "metier",
+          pour: "titre, premier titre, mise en page",
+        },
+        {
+          id: "ville",
+          question: "Dans quelle commune se trouve le commerce ?",
+          aide: "La commune du local, pas celle du siège.",
+          genre: "texte",
+          max: 46,
+          champ: "ville",
+          pour: "titre de page, premier titre, données de commerce",
+        },
+        {
+          id: "accroche",
+          question: "En une phrase, que fait le commerce ?",
+          aide: "Le commerçant la dit mieux que nous. Ne pas la fabriquer.",
+          genre: "texte",
+          max: 160,
+          champ: "accroche",
+          pour: "phrase sous le premier titre",
+        },
+        {
+          id: "presentation",
+          question: "Trois phrases pour présenter le commerce et la personne.",
+          aide: "Depuis quand, pour qui, ce qui distingue. Le client dicte.",
+          genre: "long",
+          max: 400,
+          champ: "presentation",
+          pour: "section « Qui je suis »",
+        },
+      ],
+    },
+    {
+      id: "contact",
+      titre: "Contact et accès",
+      quand: "Avant l'appel, puis confirmation",
+      aide: "Un numéro faux coûte une vente. On le fait confirmer à voix haute.",
+      questions: [
+        {
+          id: "telephone",
+          question: "Quel numéro doit-on appeler ?",
+          aide: "Celui qui sonne vraiment, pas le numéro du répondeur.",
+          genre: "tel",
+          max: 24,
+          champ: "telephone",
+          pour: "bouton d'appel, bande d'appel, contact, données de commerce",
+        },
+        {
+          id: "email",
+          question: "Quelle adresse e-mail pour les demandes ?",
+          aide: "Une adresse lue souvent. Facultatif.",
+          genre: "email",
+          max: 80,
+          champ: "email",
+          pour: "contact, données de commerce",
+        },
+        {
+          id: "adresse",
+          question: "Quelle est l'adresse du local ?",
+          aide: "Numéro et rue, comme sur la boîte aux lettres.",
+          genre: "texte",
+          max: 80,
+          champ: "adresse",
+          pour: "contact, itinéraire, données de commerce",
+        },
+        {
+          id: "codePostal",
+          question: "Quel code postal ?",
+          aide: "Cinq chiffres.",
+          genre: "texte",
+          max: 8,
+          champ: "codePostal",
+          pour: "contact, itinéraire",
+        },
+        {
+          id: "domaine",
+          question: "Quelle adresse pour le site ?",
+          aide: "Le domaine du commerce, ou une adresse libre. Facultatif.",
+          genre: "texte",
+          max: 80,
+          champ: "domaine",
+          pour: "plan de site, robots.txt, données de commerce",
+        },
+      ],
+    },
+    {
+      id: "horaires",
+      titre: "Horaires",
+      quand: "À demander pendant le rendez-vous",
+      aide: "Un horaire faux fait perdre un client qui trouve porte close.",
+      questions: [
+        { id: "hlundi", question: "Lundi", genre: "horaire", max: 40, champ: "horaires", jour: "lundi", pour: "premier écran, tableau des horaires, questions" },
+        { id: "hmardi", question: "Mardi", genre: "horaire", max: 40, champ: "horaires", jour: "mardi", pour: "premier écran, tableau des horaires, questions" },
+        { id: "hmercredi", question: "Mercredi", genre: "horaire", max: 40, champ: "horaires", jour: "mercredi", pour: "premier écran, tableau des horaires, questions" },
+        { id: "hjeudi", question: "Jeudi", genre: "horaire", max: 40, champ: "horaires", jour: "jeudi", pour: "premier écran, tableau des horaires, questions" },
+        { id: "hvendredi", question: "Vendredi", genre: "horaire", max: 40, champ: "horaires", jour: "vendredi", pour: "premier écran, tableau des horaires, questions" },
+        { id: "hsamedi", question: "Samedi", genre: "horaire", max: 40, champ: "horaires", jour: "samedi", pour: "premier écran, tableau des horaires, questions" },
+        { id: "hdimanche", question: "Dimanche", genre: "horaire", max: 40, champ: "horaires", jour: "dimanche", pour: "premier écran, tableau des horaires, questions" },
+      ],
+    },
+    {
+      id: "prestations",
+      titre: "Prestations et prix",
+      quand: "À demander pendant le rendez-vous",
+      aide: "Six au plus. Un prix se donne à l'euro près ou pas du tout.",
+      questions: [
+        {
+          id: "services",
+          question: "Quelles prestations propose le commerce, et à quel prix ?",
+          aide: "Nom, description courte, prix. Le prix est facultatif.",
+          genre: "liste",
+          max: 6,
+          sous: [
+            { id: "nom", question: "Prestation", max: 60 },
+            { id: "prix", question: "Prix", max: 24 },
+            { id: "description", question: "Description", max: 118 },
+          ],
+          champ: "services",
+          pour: "section prestations, premier écran",
+        },
+      ],
+    },
+    {
+      id: "formules",
+      titre: "Formules",
+      quand: "À demander pendant le rendez-vous",
+      aide: "Trois paliers au plus, une seule mise en avant. Facultatif.",
+      questions: [
+        {
+          id: "formules",
+          question: "Y a-t-il des formules ou des forfaits ?",
+          aide: "Un nom, un prix, ce qui est compris. Une seule formule en avant.",
+          genre: "liste",
+          max: 3,
+          sous: [
+            { id: "nom", question: "Formule", max: 40 },
+            { id: "prix", question: "Prix", max: 24 },
+            { id: "detail", question: "Ce qui est compris", max: 118 },
+            { id: "elue", question: "Mise en avant", genre: "case" },
+          ],
+          champ: "formules",
+          pour: "section formules",
+        },
+      ],
+    },
+    {
+      id: "paiement",
+      titre: "Paiement",
+      quand: "À demander pendant le rendez-vous",
+      aide: "Beaucoup de clients demandent avant de venir.",
+      questions: [
+        {
+          id: "paiements",
+          question: "Quels moyens de paiement sont acceptés ?",
+          aide: "Carte, espèces, chèque, virement, titres restaurant.",
+          genre: "texte",
+          max: 118,
+          champ: "paiements",
+          pour: "contact, questions fréquentes",
+        },
+      ],
+    },
+    {
+      id: "etapes",
+      titre: "Comment ça se passe",
+      quand: "À demander pendant le rendez-vous",
+      aide: "Trois étapes, dans les mots du commerçant. C'est ce qui rassure.",
+      questions: [
+        { id: "etape1", question: "Première étape, quand un client appelle", genre: "texte", max: 118, champ: "etapes", pour: "section comment ça se passe" },
+        { id: "etape2", question: "Deuxième étape", genre: "texte", max: 118, champ: "etapes", pour: "section comment ça se passe" },
+        { id: "etape3", question: "Troisième étape", genre: "texte", max: 118, champ: "etapes", pour: "section comment ça se passe" },
+      ],
+    },
+    {
+      id: "photos",
+      titre: "Photos",
+      quand: "À demander, puis fournies par le commerçant",
+      aide: "Les photos viennent du commerçant, jamais d'ailleurs. Une description par photo.",
+      questions: [
+        {
+          id: "photos",
+          question: "Quelles photos le commerce peut-il fournir ?",
+          aide: "Devanture, produits, atelier. Une description écrite par lui.",
+          genre: "photos",
+          max: 6,
+          sous: [
+            { id: "alt", question: "Ce qu'on voit", max: 118 },
+          ],
+          champ: "photos",
+          pour: "section photos",
+        },
+      ],
+    },
+    {
+      id: "avis",
+      titre: "Avis",
+      quand: "À demander pendant le rendez-vous",
+      aide: "Deux avis au plus, avec un prénom et une date. Jamais recopiés d'un autre site.",
+      questions: [
+        {
+          id: "avis",
+          question: "Quels avis des clients peut-on citer ?",
+          aide: "Une citation reçue par le commerçant, avec prénom et date.",
+          genre: "liste",
+          max: 2,
+          sous: [
+            { id: "texte", question: "Citation", max: 118 },
+            { id: "nom", question: "Prénom", max: 40 },
+            { id: "date", question: "Date", max: 20 },
+          ],
+          champ: "avis",
+          pour: "section avis",
+        },
+      ],
+    },
+    {
+      id: "zone",
+      titre: "Zone d'intervention",
+      quand: "À demander pendant le rendez-vous",
+      aide: "Utile pour un artisan ou un service qui se déplace.",
+      questions: [
+        {
+          id: "zone",
+          question: "Dans quelles communes le commerce intervient-il ?",
+          aide: "Quatre communes suffisent. Une par ligne.",
+          genre: "liste-simple",
+          max: 6,
+          maxItem: 40,
+          champ: "zone",
+          pour: "contact, données de commerce",
+        },
+      ],
+    },
+    {
+      id: "mentions",
+      titre: "Mentions légales",
+      quand: "À demander pendant le rendez-vous",
+      aide: "Sans ces réponses, la page affiche « À COMPLÉTER ». Aucun nom n'est inventé.",
+      questions: [
+        { id: "m_editeur", question: "Raison sociale de l'éditeur", genre: "texte", max: 80, champ: "mentions", cle: "editeur", pour: "mentions légales" },
+        { id: "m_forme", question: "Forme juridique et capital", genre: "texte", max: 60, champ: "mentions", cle: "forme", pour: "mentions légales" },
+        { id: "m_siret", question: "Numéro SIRET", genre: "texte", max: 24, champ: "mentions", cle: "siret", pour: "mentions légales" },
+        { id: "m_siege", question: "Adresse du siège", genre: "texte", max: 120, champ: "mentions", cle: "siege", pour: "mentions légales" },
+        { id: "m_directeur", question: "Responsable de la publication", genre: "texte", max: 60, champ: "mentions", cle: "directeur", pour: "mentions légales" },
+        { id: "m_hebergeur", question: "Nom de l'hébergeur", genre: "texte", max: 60, champ: "mentions", cle: "hebergeur", pour: "mentions légales" },
+        { id: "m_hebergeurAdresse", question: "Adresse de l'hébergeur", genre: "texte", max: 120, champ: "mentions", cle: "hebergeurAdresse", pour: "mentions légales" },
+        { id: "m_hebergeurTel", question: "Téléphone de l'hébergeur", genre: "texte", max: 30, champ: "mentions", cle: "hebergeurTel", pour: "mentions légales" },
+      ],
+    },
+  ];
+
+  function question(id) {
+    for (var g = 0; g < GROUPES.length; g++) {
+      var qs = GROUPES[g].questions;
+      for (var i = 0; i < qs.length; i++) if (qs[i].id === id) return qs[i];
+    }
+    return null;
+  }
+
+  function toutes() {
+    var out = [];
+    GROUPES.forEach(function (g) {
+      g.questions.forEach(function (q) {
+        out.push({ groupe: g, question: q });
+      });
+    });
+    return out;
+  }
+
+  /* Une fiche vide : toutes les questions « à demander », aucune valeur. */
+  function vide() {
+    var f = { version: 1, etats: ETATS, groupes: [] };
+    GROUPES.forEach(function (g) {
+      f.groupes.push({
+        id: g.id,
+        titre: g.titre,
+        questions: g.questions.map(function (q) {
+          return { id: q.id, question: q.question, etat: "a_demander", valeur: q.genre === "liste" || q.genre === "photos" || q.genre === "liste-simple" ? [] : "" };
+        }),
+      });
+    });
+    return f;
+  }
+
+  function valeur(f, id) {
+    if (!f || !f.groupes) return "";
+    for (var g = 0; g < f.groupes.length; g++) {
+      var qs = f.groupes[g].questions || [];
+      for (var i = 0; i < qs.length; i++) {
+        if (qs[i].id === id) {
+          /* Seul un état « public_sur » ouvre la porte. Une valeur qui traîne
+             avec l'état « à demander » ne sert jamais. */
+          if (qs[i].etat !== "public_sur") return "";
+          return qs[i].valeur == null ? "" : qs[i].valeur;
+        }
+      }
+    }
+    return "";
+  }
+
+  function texte(f, id) {
+    var v = valeur(f, id);
+    return typeof v === "string" ? v.trim() : "";
+  }
+
+  function liste(f, id) {
+    var v = valeur(f, id);
+    if (!Array.isArray(v)) return [];
+    return v.filter(function (x) {
+      if (typeof x === "string") return x.trim() !== "";
+      if (!x) return false;
+      return Object.keys(x).some(function (k) {
+        return k !== "elue" && String(x[k] || "").trim() !== "";
+      });
+    });
+  }
+
+  /* Fiche groupée -> objet plat attendu par le moteur. */
+  function depuisFiche(f) {
+    var o = {
+      nom: texte(f, "nom"),
+      metier: texte(f, "metier"),
+      ville: texte(f, "ville"),
+      accroche: texte(f, "accroche"),
+      presentation: texte(f, "presentation"),
+      telephone: texte(f, "telephone"),
+      email: texte(f, "email"),
+      adresse: texte(f, "adresse"),
+      codePostal: texte(f, "codePostal"),
+      domaine: texte(f, "domaine"),
+      paiements: texte(f, "paiements"),
+      services: liste(f, "services").slice(0, 6),
+      formules: liste(f, "formules").slice(0, 3),
+      avis: liste(f, "avis").slice(0, 2),
+      zone: liste(f, "zone").slice(0, 6),
+      photos: liste(f, "photos").slice(0, 6),
+      etapes: ["etape1", "etape2", "etape3"].map(function (id) { return texte(f, id); }),
+      horaires: {},
+      mentions: {},
+    };
+    ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"].forEach(function (j) {
+      o.horaires[j] = texte(f, "h" + j);
+    });
+    var cles = {
+      m_editeur: "editeur",
+      m_forme: "forme",
+      m_siret: "siret",
+      m_siege: "siege",
+      m_directeur: "directeur",
+      m_hebergeur: "hebergeur",
+      m_hebergeurAdresse: "hebergeurAdresse",
+      m_hebergeurTel: "hebergeurTel",
+    };
+    Object.keys(cles).forEach(function (id) {
+      o.mentions[cles[id]] = texte(f, id);
+    });
+    return o;
+  }
+
+  /* Objet plat (anciennes fiches, exemples) -> fiche groupée. Ce qui est rempli
+     est marqué « public et sûr » ; ce qui est vide reste « à demander ». */
+  function versFiche(plat) {
+    var f = vide();
+    var p = plat || {};
+    var poser = function (id, v) {
+      for (var g = 0; g < f.groupes.length; g++) {
+        for (var i = 0; i < f.groupes[g].questions.length; i++) {
+          var q = f.groupes[g].questions[i];
+          if (q.id !== id) continue;
+          q.valeur = v == null ? "" : v;
+          var plein = Array.isArray(v) ? v.length > 0 : String(v == null ? "" : v).trim() !== "";
+          q.etat = plein ? "public_sur" : "a_demander";
+          return;
+        }
+      }
+    };
+    poser("nom", p.nom);
+    poser("metier", p.metier);
+    poser("ville", p.ville);
+    poser("accroche", p.accroche);
+    poser("presentation", p.presentation);
+    poser("telephone", p.telephone);
+    poser("email", p.email);
+    poser("adresse", p.adresse);
+    poser("codePostal", p.codePostal);
+    poser("domaine", p.domaine);
+    poser("paiements", p.paiements);
+    poser("services", p.services || []);
+    poser("formules", p.formules || []);
+    poser("avis", p.avis || []);
+    poser("zone", p.zone || []);
+    poser("photos", p.photos || []);
+    poser("etape1", (p.etapes || [])[0] || "");
+    poser("etape2", (p.etapes || [])[1] || "");
+    poser("etape3", (p.etapes || [])[2] || "");
+    ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"].forEach(function (j) {
+      poser("h" + j, (p.horaires || {})[j] || "");
+    });
+    var cles = {
+      m_editeur: "editeur",
+      m_forme: "forme",
+      m_siret: "siret",
+      m_siege: "siege",
+      m_directeur: "directeur",
+      m_hebergeur: "hebergeur",
+      m_hebergeurAdresse: "hebergeurAdresse",
+      m_hebergeurTel: "hebergeurTel",
+    };
+    Object.keys(cles).forEach(function (id) {
+      poser(id, (p.mentions || {})[cles[id]] || "");
+    });
+    f.reglages = {
+      template: p.template || "",
+      couleur: p.couleur || "",
+      couleur2: p.couleur2 || "",
+      offre: p.offre || "neuf",
+      demo: !!p.demo,
+    };
+    return f;
+  }
+
+  /* Les questions sans réponse, avec leur état. Sert au bandeau « à compléter »
+     et à la feuille de rendez-vous. */
+  function ouvertes(f) {
+    var out = [];
+    if (!f || !f.groupes) return out;
+    f.groupes.forEach(function (g) {
+      (g.questions || []).forEach(function (q) {
+        if (q.etat !== "public_sur") out.push({ groupe: g.titre, id: q.id, question: q.question, etat: q.etat });
+      });
+    });
+    return out;
+  }
+
+  var api = {
+    ETATS: ETATS,
+    GROUPES: GROUPES,
+    METIERS: METIERS,
+    question: question,
+    toutes: toutes,
+    vide: vide,
+    valeur: valeur,
+    depuisFiche: depuisFiche,
+    versFiche: versFiche,
+    ouvertes: ouvertes,
+  };
+
+  root.MontajFiche = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);

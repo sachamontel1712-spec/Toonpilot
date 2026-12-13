@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "etats": {
+    "public_sur": "Public et sûr",
+    "a_demander": "À demander",
+    "manquant": "Manquant"
+  },
+  "groupes": [
+    {
+      "id": "identite",
+      "titre": "Identité du commerce",
+      "questions": [
+        {
+          "id": "nom",
+          "question": "Quel est le nom exact du commerce ?",
+          "etat": "public_sur",
+          "valeur": "Boulangerie des Quatre Coins"
+        },
+        {
+          "id": "metier",
+          "question": "Quelle est l'activité principale ?",
+          "etat": "public_sur",
+          "valeur": "boulanger"
+        },
+        {
+          "id": "ville",
+          "question": "Dans quelle commune se trouve le commerce ?",
+          "etat": "public_sur",
+          "valeur": "Exemple-sur-Loire"
+        },
+        {
+          "id": "accroche",
+          "question": "En une phrase, que fait le commerce ?",
+          "etat": "public_sur",
+          "valeur": "Le pain cuit ici, chaque matin, dès 6 h 30."
+        },
+        {
+          "id": "presentation",
+          "question": "Trois phrases pour présenter le commerce et la personne.",
+          "etat": "public_sur",
+          "valeur": "Farines de deux moulins, levain gardé depuis huit ans. Viennoiseries au beurre, cuites sur place. Les commandes de fêtes se passent 48 h à l'avance, par téléphone."
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "titre": "Contact et accès",
+      "questions": [
+        {
+          "id": "telephone",
+          "question": "Quel numéro doit-on appeler ?",
+          "etat": "public_sur",
+          "valeur": "01 23 45 67 89"
+        },
+        {
+          "id": "email",
+          "question": "Quelle adresse e-mail pour les demandes ?",
+          "etat": "public_sur",
+          "valeur": "contact@exemple-boulangerie.fr"
+        },
+        {
+          "id": "adresse",
+          "question": "Quelle est l'adresse du local ?",
+          "etat": "public_sur",
+          "valeur": "12 rue des Tanneurs"
+        },
+        {
+          "id": "codePostal",
+          "question": "Quel code postal ?",
+          "etat": "public_sur",
+          "valeur": "37000"
+        },
+        {
+          "id": "domaine",
+          "question": "Quelle adresse pour le site ?",
+          "etat": "public_sur",
+          "valeur": "https://boulangerie-des-quatre-coins.example"
+        }
+      ]
+    },
+    {
+      "id": "horaires",
+      "titre": "Horaires",
+      "questions": [
+        {
+          "id": "hlundi",
+          "question": "Lundi",
+          "etat": "public_sur",
+          "valeur": "Fermé"
+        },
+        {
+          "id": "hmardi",
+          "question": "Mardi",
+          "etat": "public_sur",
+          "valeur": "6h30–13h, 15h30–19h30"
+        },
+        {
+          "id": "hmercredi",
+          "question": "Mercredi",
+          "etat": "public_sur",
+          "valeur": "6h30–13h, 15h30–19h30"
+        },
+        {
+          "id": "hjeudi",
+          "question": "Jeudi",
+          "etat": "public_sur",
+          "valeur": "6h30–13h, 15h30–19h30"
+        },
+        {
+          "id": "hvendredi",
+          "question": "Vendredi",
+          "etat": "public_sur",
+          "valeur": "6h30–13h, 15h30–19h30"
+        },
+        {
+          "id": "hsamedi",
+          "question": "Samedi",
+          "etat": "public_sur",
+          "valeur": "6h30–13h, 15h30–19h30"
+        },
+        {
+          "id": "hdimanche",
+          "question": "Dimanche",
+          "etat": "public_sur",
+          "valeur": "7h–13h"
+        }
+      ]
+    },
+    {
+      "id": "prestations",
+      "titre": "Prestations et prix",
+      "questions": [
+        {
+          "id": "services",
+          "question": "Quelles prestations propose le commerce, et à quel prix ?",
+          "etat": "public_sur",
+          "valeur": [
+            {
+              "nom": "Baguette de tradition",
+              "description": "Pétrie et façonnée sur place, cuisson toutes les 90 minutes.",
+              "prix": "1,30 €"
+            },
+            {
+              "nom": "Pain au levain",
+              "description": "Miche de 800 g, croûte épaisse, conservation 3 jours.",
+              "prix": "4,20 €"
+            },
+            {
+              "nom": "Viennoiseries au beurre",
+              "description": "Croissants, pains au chocolat, chaussons aux pommes.",
+              "prix": "à partir de 1,20 €"
+            },
+            {
+              "nom": "Commandes de fêtes",
+              "description": "Bûches, tartes et buffets salés. Réservation 48 h à l'avance.",
+              "prix": "sur devis"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formules",
+      "titre": "Formules",
+      "questions": [
+        {
+          "id": "formules",
+          "question": "Y a-t-il des formules ou des forfaits ?",
+          "etat": "public_sur",
+          "valeur": [
+            {
+              "nom": "Petit-déjeuner",
+              "prix": "4,50 €",
+              "detail": "Un croissant, un pain au chocolat et un café.",
+              "elue": true
+            },
+            {
+              "nom": "Panier du midi",
+              "prix": "8,90 €",
+              "detail": "Deux sandwichs, une boisson et un dessert."
+            },
+            {
+              "nom": "Commande de fête",
+              "prix": "sur devis",
+              "detail": "Bûche ou buffet salé, à réserver 48 h à l'avance."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paiement",
+      "titre": "Paiement",
+      "questions": [
+        {
+          "id": "paiements",
+          "question": "Quels moyens de paiement sont acceptés ?",
+          "etat": "public_sur",
+          "valeur": "Carte bancaire, espèces, chèques"
+        }
+      ]
+    },
+    {
+      "id": "etapes",
+      "titre": "Comment ça se passe",
+      "questions": [
+        {
+          "id": "etape1",
+          "question": "Première étape, quand un client appelle",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "etape2",
+          "question": "Deuxième étape",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "etape3",
+          "question": "Troisième étape",
+          "etat": "a_demander",
+          "valeur": ""
+        }
+      ]
+    },
+    {
+      "id": "photos",
+      "titre": "Photos",
+      "questions": [
+        {
+          "id": "photos",
+          "question": "Quelles photos le commerce peut-il fournir ?",
+          "etat": "a_demander",
+          "valeur": []
+        }
+      ]
+    },
+    {
+      "id": "avis",
+      "titre": "Avis",
+      "questions": [
+        {
+          "id": "avis",
+          "question": "Quels avis des clients peut-on citer ?",
+          "etat": "a_demander",
+          "valeur": []
+        }
+      ]
+    },
+    {
+      "id": "zone",
+      "titre": "Zone d'intervention",
+      "questions": [
+        {
+          "id": "zone",
+          "question": "Dans quelles communes le commerce intervient-il ?",
+          "etat": "a_demander",
+          "valeur": []
+        }
+      ]
+    },
+    {
+      "id": "mentions",
+      "titre": "Mentions légales",
+      "questions": [
+        {
+          "id": "m_editeur",
+          "question": "Raison sociale de l'éditeur",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_forme",
+          "question": "Forme juridique et capital",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_siret",
+          "question": "Numéro SIRET",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_siege",
+          "question": "Adresse du siège",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_directeur",
+          "question": "Responsable de la publication",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_hebergeur",
+          "question": "Nom de l'hébergeur",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_hebergeurAdresse",
+          "question": "Adresse de l'hébergeur",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_hebergeurTel",
+          "question": "Téléphone de l'hébergeur",
+          "etat": "a_demander",
+          "valeur": ""
+        }
+      ]
+    }
+  ],
+  "reglages": {
+    "template": "bouche",
+    "couleur": "#1f7a4d",
+    "couleur2": "",
+    "offre": "neuf",
+    "demo": true
+  }
+}

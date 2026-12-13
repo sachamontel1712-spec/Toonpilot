@@ -1,0 +1,286 @@
+{
+  "_lisez_moi": "Fiche vide. Chaque question porte un état : public_sur (trouvé et vérifié, ou répondu par le commerçant), a_demander (à poser pendant le rendez-vous), manquant (personne ne l'a). Seul public_sur sort dans la page.",
+  "_etats": {
+    "public_sur": "Public et sûr",
+    "a_demander": "À demander",
+    "manquant": "Manquant"
+  },
+  "version": 1,
+  "etats": {
+    "public_sur": "Public et sûr",
+    "a_demander": "À demander",
+    "manquant": "Manquant"
+  },
+  "groupes": [
+    {
+      "id": "identite",
+      "titre": "Identité du commerce",
+      "questions": [
+        {
+          "id": "nom",
+          "question": "Quel est le nom exact du commerce ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "metier",
+          "question": "Quelle est l'activité principale ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "ville",
+          "question": "Dans quelle commune se trouve le commerce ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "accroche",
+          "question": "En une phrase, que fait le commerce ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "presentation",
+          "question": "Trois phrases pour présenter le commerce et la personne.",
+          "etat": "a_demander",
+          "valeur": ""
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "titre": "Contact et accès",
+      "questions": [
+        {
+          "id": "telephone",
+          "question": "Quel numéro doit-on appeler ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "email",
+          "question": "Quelle adresse e-mail pour les demandes ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "adresse",
+          "question": "Quelle est l'adresse du local ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "codePostal",
+          "question": "Quel code postal ?",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "domaine",
+          "question": "Quelle adresse pour le site ?",
+          "etat": "a_demander",
+          "valeur": ""
+        }
+      ]
+    },
+    {
+      "id": "horaires",
+      "titre": "Horaires",
+      "questions": [
+        {
+          "id": "hlundi",
+          "question": "Lundi",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "hmardi",
+          "question": "Mardi",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "hmercredi",
+          "question": "Mercredi",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "hjeudi",
+          "question": "Jeudi",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "hvendredi",
+          "question": "Vendredi",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "hsamedi",
+          "question": "Samedi",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "hdimanche",
+          "question": "Dimanche",
+          "etat": "a_demander",
+          "valeur": ""
+        }
+      ]
+    },
+    {
+      "id": "prestations",
+      "titre": "Prestations et prix",
+      "questions": [
+        {
+          "id": "services",
+          "question": "Quelles prestations propose le commerce, et à quel prix ?",
+          "etat": "a_demander",
+          "valeur": []
+        }
+      ]
+    },
+    {
+      "id": "formules",
+      "titre": "Formules",
+      "questions": [
+        {
+          "id": "formules",
+          "question": "Y a-t-il des formules ou des forfaits ?",
+          "etat": "a_demander",
+          "valeur": []
+        }
+      ]
+    },
+    {
+      "id": "paiement",
+      "titre": "Paiement",
+      "questions": [
+        {
+          "id": "paiements",
+          "question": "Quels moyens de paiement sont acceptés ?",
+          "etat": "a_demander",
+          "valeur": ""
+        }
+      ]
+    },
+    {
+      "id": "etapes",
+      "titre": "Comment ça se passe",
+      "questions": [
+        {
+          "id": "etape1",
+          "question": "Première étape, quand un client appelle",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "etape2",
+          "question": "Deuxième étape",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "etape3",
+          "question": "Troisième étape",
+          "etat": "a_demander",
+          "valeur": ""
+        }
+      ]
+    },
+    {
+      "id": "photos",
+      "titre": "Photos",
+      "questions": [
+        {
+          "id": "photos",
+          "question": "Quelles photos le commerce peut-il fournir ?",
+          "etat": "a_demander",
+          "valeur": []
+        }
+      ]
+    },
+    {
+      "id": "avis",
+      "titre": "Avis",
+      "questions": [
+        {
+          "id": "avis",
+          "question": "Quels avis des clients peut-on citer ?",
+          "etat": "a_demander",
+          "valeur": []
+        }
+      ]
+    },
+    {
+      "id": "zone",
+      "titre": "Zone d'intervention",
+      "questions": [
+        {
+          "id": "zone",
+          "question": "Dans quelles communes le commerce intervient-il ?",
+          "etat": "a_demander",
+          "valeur": []
+        }
+      ]
+    },
+    {
+      "id": "mentions",
+      "titre": "Mentions légales",
+      "questions": [
+        {
+          "id": "m_editeur",
+          "question": "Raison sociale de l'éditeur",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_forme",
+          "question": "Forme juridique et capital",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_siret",
+          "question": "Numéro SIRET",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_siege",
+          "question": "Adresse du siège",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_directeur",
+          "question": "Responsable de la publication",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_hebergeur",
+          "question": "Nom de l'hébergeur",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_hebergeurAdresse",
+          "question": "Adresse de l'hébergeur",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "m_hebergeurTel",
+          "question": "Téléphone de l'hébergeur",
+          "etat": "a_demander",
+          "valeur": ""
+        }
+      ]
+    }
+  ]
+}

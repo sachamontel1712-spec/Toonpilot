@@ -1,0 +1,252 @@
+/**
+ * La fiche du commerçant : exemples JSON, feuille de rendez-vous, contrôles.
+ * Utilisation : bun run niches/generateur/fiche.ts
+ *
+ * Écrit :
+ *   niches/fiches/modele.json            fiche vide, dans l'ordre du rendez-vous
+ *   niches/fiches/exemple-*.json         les trois exemples, avec leurs états
+ *   niches/rendez-vous/questions.html    feuille d'une page, imprimable
+ *
+ * Vérifie surtout ce qui ne doit jamais arriver : une valeur sans état
+ * « public et sûr » qui sortirait quand même dans la page. Code de sortie 1.
+ */
+import { mkdir } from "node:fs/promises";
+import { join, dirname } from "node:path";
+
+const ICI = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+const RACINE = join(ICI, "..");
+
+const srcFiche = await Bun.file(join(ICI, "fiche.js")).text();
+const srcPalette = await Bun.file(join(ICI, "palette.js")).text();
+const srcMoteur = await Bun.file(join(ICI, "moteur.js")).text();
+const fabrique = new Function(
+  `${srcFiche}\n${srcPalette}\n${srcMoteur}\nreturn { fiche: globalThis.MontajFiche, site: globalThis.MontajVitrine };`
+)() as {
+  fiche: {
+    ETATS: Record<string, string>;
+    GROUPES: { id: string; titre: string; quand: string; aide: string; questions: { id: string; question: string; genre: string; champ?: string }[] }[];
+    vide: () => Fiche;
+    versFiche: (p: unknown) => Fiche;
+    depuisFiche: (f: Fiche) => Record<string, unknown>;
+    ouvertes: (f: Fiche) => { groupe: string; id: string; question: string; etat: string }[];
+    question: (id: string) => { id: string; question: string } | null;
+  };
+  site: {
+    construireSite: (f: unknown, o?: { inlineCss?: boolean }) => { html: string; css: string; legalHtml: string };
+  };
+};
+
+type QFiche = { id: string; question: string; etat: string; valeur: unknown };
+type Fiche = { version: number; groupes: { id: string; titre: string; questions: QFiche[] }[]; reglages?: Record<string, unknown> };
+
+let controles = 0;
+let echecs = 0;
+
+function verifier(nom: string, ok: boolean, detail: string) {
+  controles++;
+  if (!ok) echecs++;
+  console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
+}
+
+/* ---------------- les fichiers écrits ---------------- */
+
+await mkdir(join(RACINE, "fiches"), { recursive: true });
+await mkdir(join(RACINE, "rendez-vous"), { recursive: true });
+
+const modele = fabrique.fiche.vide();
+await Bun.write(
+  join(RACINE, "fiches", "modele.json"),
+  JSON.stringify(
+    {
+      _lisez_moi:
+        "Fiche vide. Chaque question porte un état : public_sur (trouvé et vérifié, ou répondu par le commerçant), a_demander (à poser pendant le rendez-vous), manquant (personne ne l'a). Seul public_sur sort dans la page.",
+      _etats: fabrique.fiche.ETATS,
+      ...modele,
+    },
+    null,
+    2
+  ) + "\n"
+);
+
+const exemples = [
+  { nom: "boulanger", fiche: "donnees-boulanger.json" },
+  { nom: "artisan", fiche: "donnees-artisan.json" },
+  { nom: "coiffeur", fiche: "donnees-coiffeur.json" },
+];
+const fiches: { nom: string; plat: Record<string, unknown>; fiche: Fiche }[] = [];
+
+for (const ex of exemples) {
+  const plat = JSON.parse(await Bun.file(join(ICI, ex.fiche)).text());
+  const f = fabrique.fiche.versFiche(plat);
+  f.reglages = { template: plat.template, couleur: plat.couleur, couleur2: plat.couleur2 || "", offre: plat.offre || "neuf", demo: !!plat.demo };
+  fiches.push({ nom: ex.nom, plat, fiche: f });
+  await Bun.write(join(RACINE, "fiches", `exemple-${ex.nom}.json`), JSON.stringify(f, null, 2) + "\n");
+}
+
+/* ---------------- la feuille de rendez-vous ---------------- */
+
+const feuille = [
+  "<!doctype html>",
+  '<html lang="fr">',
+  "<head>",
+  '  <meta charset="utf-8">',
+  '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+  "  <title>Feuille de rendez-vous — Montaj Niches</title>",
+  "  <style>",
+  "    :root{--ink:#15181d;--muted:#5b6470;--line:#c9cfd6;--accent:#b45309}",
+  "    *{box-sizing:border-box}",
+  "    body{margin:0;background:#fff;color:var(--ink);font:13px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}",
+  "    .page{width:min(820px,94vw);margin:0 auto;padding:18px 0 40px}",
+  "    h1{font-size:20px;margin:0 0 4px}",
+  "    .sous{color:var(--muted);margin:0 0 14px;font-size:12px}",
+  "    .entete{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:12px}",
+  "    .entete span{flex:1;min-width:180px;border-bottom:1px solid var(--ink);padding-bottom:2px}",
+  "    h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 4px;border-bottom:2px solid var(--accent);padding-bottom:3px}",
+  "    .quand{color:var(--muted);font-size:11px;margin:0 0 6px}",
+  "    .q{margin:0 0 7px;break-inside:avoid}",
+  "    .q .int{display:flex;justify-content:space-between;gap:10px}",
+  "    .q label{flex:1}",
+  "    .etats{font-size:9.5px;color:var(--muted);white-space:nowrap;letter-spacing:.04em}",
+  "    .ligne{border-bottom:1px solid var(--line);height:15px;margin-top:2px}",
+  "    .ligne.double{height:30px}",
+  "    .aide{color:var(--muted);font-size:10.5px;margin-top:2px}",
+  "    .pied{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}",
+  "    .corps{columns:1}",
+  "    @media print{body{font-size:9.5px;line-height:1.25}.page{width:auto;padding:0}h2{margin-top:5px;font-size:9.5px}.quand{font-size:8px;margin-bottom:2px}.q{margin-bottom:2px}.ligne{height:11px}.ligne.double{height:20px}.corps{column-count:2;column-gap:7mm}.pied{font-size:8px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}",
+  "  </style>",
+  "</head>",
+  "<body>",
+  '  <div class="page">',
+  "    <h1>Feuille de rendez-vous</h1>",
+  '    <p class="sous">Un commerce par feuille. Les questions sont dans l\'ordre de l\'appel. Écrire à côté, pas sur l\'écran. Cocher l\'état à droite : P = public et sûr, A = à demander, M = manquant.</p>',
+  '    <div class="entete"><span>Commerce</span><span>Date</span><span>Interlocuteur</span></div>',
+  '    <div class="entete"><span>Téléphone</span><span>Offre : site neuf / refonte</span><span>Prix annoncé</span></div>',
+].join("\n");
+
+const feuilleGroupes = fabrique.fiche.GROUPES.map((g) => {
+  const lignes = g.questions.map((q) => {
+    const long = q.genre === "long" || q.genre === "liste" || q.genre === "photos" || q.genre === "liste-simple";
+    return [
+      '    <div class="q">',
+      '      <div class="int">',
+      "        <label>" + q.question + "</label>",
+      '        <span class="etats">P&nbsp; A&nbsp; M</span>',
+      "      </div>",
+      '      <div class="ligne' + (long ? " double" : "") + '"></div>',
+      "    </div>",
+    ].join("\n");
+  });
+  return (
+    "    <h2>" +
+    g.titre +
+    "</h2>\n" +
+    '    <p class="quand">' +
+    g.quand +
+    " — " +
+    g.aide +
+    "</p>\n" +
+    lignes.join("\n")
+  );
+});
+
+const feuilleFin = [
+  "",
+  '    <h2>Après l\'appel</h2>',
+  '    <div class="q"><label>Photos reçues (nombre, description)</label><div class="ligne double"></div></div>',
+  '    <div class="q"><label>Ce qui reste à demander, et quand</label><div class="ligne double"></div></div>',
+  '    <div class="q"><label>Accord écrit pour une refonte (oui / non, date)</label><div class="ligne"></div></div>',
+  '    <p class="pied">Aucune valeur n\'est inventée : une réponse absente reste « à compléter » sur le site. Sources publiques utilisables : voir niches/SOURCES_PUBLIQUES.txt.</p>',
+  "  </div>",
+  "</body>",
+  "</html>",
+  "",
+].join("\n");
+
+await Bun.write(
+  join(RACINE, "rendez-vous", "questions.html"),
+  feuille + '\n    <div class="corps">\n' + feuilleGroupes.join("\n") + "\n    </div>" + feuilleFin
+);
+console.log("Fiches et feuille écrites dans niches/fiches/ et niches/rendez-vous/");
+
+/* ---------------- contrôles ---------------- */
+
+console.log("\nUne fiche vide ne montre aucune valeur :");
+const videSite = fabrique.site.construireSite(fabrique.fiche.depuisFiche(fabrique.fiche.vide()), { inlineCss: false });
+const hVide = videSite.html + videSite.legalHtml;
+verifier("nom non inventé", !/Boulangerie|Plomberie|Studio|Votre commerce/.test(hVide), "aucun nom de commerce sur une fiche vide");
+verifier("aucun métier supposé", !/Boulanger|Plombier|Coiffeur/.test(hVide), "le métier reste neutre");
+verifier("aucun prix", !/€|\beuros\b/.test(hVide), "aucun montant");
+verifier("aucun horaire", !/\b\d{1,2}\s?h\s?\d{2}\b/.test(hVide.replace(/<[^>]+>/g, " ")), "aucune plage horaire");
+verifier("aucun téléphone", !/\b0\d(?:[ .]\d{2}){4}\b/.test(hVide), "aucun numéro");
+verifier("aucun avis inventé", !/Avis fournis/.test(hVide) && /à remplir|À remplir/.test(hVide), "le bloc avis dit qu'il est à remplir");
+verifier("manques annoncés", (hVide.match(/à compléter/gi) || []).length >= 3, "les réponses absentes restent visibles");
+
+console.log("\nUne valeur sans l'état « public et sûr » ne sort pas :");
+const cachee = fabrique.fiche.versFiche({
+  nom: "Commerce Secret",
+  telephone: "01 23 45 67 89",
+  ville: "Tours",
+  services: [{ nom: "Prestation cachée", prix: "99 €" }],
+});
+cachee.groupes.forEach((g) =>
+  g.questions.forEach((q) => {
+    if (q.etat === "public_sur") q.etat = "a_demander";
+  })
+);
+const hCachee = fabrique.site.construireSite(fabrique.fiche.depuisFiche(cachee), { inlineCss: false }).html;
+verifier("nom retenu", !/Commerce Secret/.test(hCachee), "le nom existe pourtant dans la fiche");
+verifier("téléphone retenu", !/01 23 45 67 89/.test(hCachee), "le numéro existe pourtant dans la fiche");
+verifier("prix retenu", !/99 €/.test(hCachee), "le prix existe pourtant dans la fiche");
+verifier("état manquant compris", fabrique.fiche.depuisFiche(cachee).nom === "", "depuisFiche rend une chaîne vide");
+
+console.log("\nUne fiche remplie sort ses valeurs :");
+for (const f of fiches) {
+  const plat = fabrique.fiche.depuisFiche(f.fiche);
+  const s = fabrique.site.construireSite(plat, { inlineCss: false });
+  const n = fabrique.site.construireSite(plat, { inlineCss: false });
+  const nom = String((plat as { nom?: string }).nom || "");
+  const tel = String((plat as { telephone?: string }).telephone || "");
+  verifier(
+    `${f.nom} : valeurs présentes`,
+    s.html.includes(nom) && (tel === "" || s.html.includes(tel)) && /€/.test(s.html),
+    `${nom} · ${tel || "sans téléphone"} · ${n.html.length} o`
+  );
+}
+
+console.log("\nLe modèle et la feuille restent cohérents :");
+const ids = new Set<string>();
+let doublon = "";
+let sansChamp = "";
+const champsConnus = new Set([
+  "nom", "metier", "ville", "accroche", "presentation",
+  "telephone", "email", "adresse", "codePostal", "domaine",
+  "paiements", "services", "formules", "avis", "zone", "photos",
+  "etapes", "horaires", "mentions",
+]);
+fabrique.fiche.GROUPES.forEach((g) =>
+  g.questions.forEach((q) => {
+    if (ids.has(q.id)) doublon = q.id;
+    ids.add(q.id);
+    if (!q.champ || !champsConnus.has(q.champ)) sansChamp = q.id;
+  })
+);
+verifier("identifiants uniques", doublon === "", doublon ? "doublon : " + doublon : ids.size + " questions");
+verifier("chaque question alimente un champ", sansChamp === "", sansChamp ? "sans champ : " + sansChamp : "toutes les questions ont un champ");
+
+const htmlFeuille = await Bun.file(join(RACINE, "rendez-vous", "questions.html")).text();
+const ordreOk = fabrique.fiche.GROUPES.every((g, i, arr) => {
+  const ici = htmlFeuille.indexOf(g.titre);
+  if (ici < 0) return false;
+  if (i === 0) return true;
+  return ici > htmlFeuille.indexOf(arr[i - 1].titre);
+});
+verifier("feuille dans l'ordre", ordreOk, fabrique.fiche.GROUPES.map((g) => g.titre).join(" → "));
+const questionsManquantes = fabrique.fiche.GROUPES.flatMap((g) => g.questions).filter((q) => !htmlFeuille.includes(q.question));
+verifier("toutes les questions sur la feuille", questionsManquantes.length === 0, questionsManquantes.length ? questionsManquantes.length + " absentes" : ids.size + " questions imprimées");
+verifier("feuille imprimable", /@media print/.test(htmlFeuille) && /@page/.test(htmlFeuille), "règle d'impression et marge de page");
+
+console.log(`\n${controles} contrôles de fiche, ${echecs} en échec.`);
+if (echecs) {
+  console.error(`\n${echecs} point(s) en échec.`);
+  process.exit(1);
+}

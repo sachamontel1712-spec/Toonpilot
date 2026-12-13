@@ -48,6 +48,7 @@ section{padding:clamp(36px,6vw,64px) 0}
 .fiche-l b{color:var(--sur-secondaire);white-space:nowrap}
 .fiche-a{margin-top:12px;font-size:14px}
 .fiche-a a{color:var(--sur-secondaire);font-weight:700;text-decoration:underline}
+.fiche mark{background:var(--sur-secondaire);color:var(--secondaire)}
 .titre-sec{font-size:clamp(1.3rem,2.2vw,1.75rem)}
 .sous-sec{margin-top:8px;color:var(--doux);max-width:56ch}
 .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}
@@ -95,6 +96,8 @@ section{padding:clamp(36px,6vw,64px) 0}
 .faq summary::after{content:"+";margin-left:auto;color:var(--accent);font-weight:800;font-size:18px;line-height:1}
 .faq details[open] summary::after{content:"–"}
 .faq .rep{padding:0 16px 14px;color:var(--doux);font-size:14.5px}
+.manque{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.manque li{font-size:15px;color:var(--doux)}
 .bande{background:var(--dominante);color:var(--sur-dominante)}
 .bande .sous-sec{color:color-mix(in srgb,var(--sur-dominante) 82%,var(--dominante))}
 .deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start;margin-top:22px}
