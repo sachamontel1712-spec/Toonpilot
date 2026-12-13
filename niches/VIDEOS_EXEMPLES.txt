@@ -1,7 +1,10 @@
-[AGENT: NICHES] — QUATRE VIDEOS D'EXEMPLE : CE QU'ON Y VOIT, QUOI INSTALLER
+[AGENT: NICHES] — QUATRE VIDEOS D'EXEMPLE : CE QU'ON Y VOIT, CE QUI SERT VRAIMENT
 Date : 2026-12-13. Lecture seule : les fichiers de skill_plugging n'ont pas ete
-modifies. Aucun achat, aucun compte cree, aucune installation, aucun telechargement
-de media.
+modifies. Aucun achat, aucun compte cree, aucune installation.
+
+Sacha utilise Claude dans le navigateur (claude.ai, forfait gratuit), pas Claude
+Code. Ce fichier est donc ecrit pour ce cas : ce qui marche sans rien installer,
+ce qui demande Claude Code, et ce qui ne sert a rien ici.
 
 1. COMMENT J'AI LU LES VIDEOS (sans rien installer)
 - Outil deja present : Chrome, pilote en local par le protocole de debogage.
@@ -12,9 +15,8 @@ de media.
 - Pour chaque video : 12 images reparties sur toute la duree, plus 7 images
   pleines (accroche, milieu, fin). Les noms d'outils ont ete relus sur des
   images pleines de 1000 px de large.
-- Les noms d'outils et les chiffres cites viennent de ces images. Le
-  complement (adresse, licence, taille, installation) vient des pages publiques
-  de ces outils, lues sur le web ce jour, sans compte.
+- Les noms d'outils et les chiffres cites viennent de ces images. Le complement
+  (adresse, licence) vient des pages publiques de ces outils, lues ce jour.
 
 2. LES QUATRE VIDEOS
 
@@ -86,8 +88,6 @@ Trois premieres secondes : une route qui s'eloigne, une icone lumineuse, et la
 phrase « un developpeur ».
 
 3. SYNTHESE
-
-3.1 Ce que les quatre ont en commun
 - Format vertical 1080 x 1920, duree 39 a 46 s. Aucune intro de marque.
 - Une seule idee par plan, une image tous les 3 a 4 s.
 - Une phrase courte a l'ecran, pas de paragraphe.
@@ -95,112 +95,88 @@ phrase « un developpeur ».
 - Un seul mot mise en valeur par plan.
 - Un seul appel a l'action, a la fin.
 
-3.2 Ce qui les distingue
-- abyane_nb : objet 3D, aucun visage, catalogue.
-- alloprospect : mascotte dessinee et phrase continue.
-- antoineblanco99 : visage et liste numerotee.
-- igao.ia : route 3D et preuve chiffree.
+4. LES 12 IDEES, ET CE QU'ELLES DEMANDENT
+Trois groupes, pas de tableau a rallonge.
 
-4. TRI DES 12 IDEES : QUOI INSTALLER ?
-Verdicts : « utile a installer pour nous » = un outil precis, gratuit, qui sert
-tout de suite ; « a copier plus tard » = l'idee est bonne, aucun outil nomme ou
-rien d'installable maintenant ; « inutile » = ne nous sert pas.
+Marche avec Claude dans le navigateur, sans rien installer (ce sont des
+consignes ; il faut coller le texte, Claude ne va pas chercher la page seul) :
+- 1 audit SEO
+- 2 strategie de contenu
+- 3 tarifs
+- 4 Anti UI Slop (relecture de page)
 
-n°  nom                    ce que ca fait (une phrase)                source            verdict
-1   audit SEO              relit une adresse et rend une liste de     abyane_nb 20,9 s  a copier plus tard
-                           points a corriger                                            (catalogue payant)
-2   strategie de contenu   propose un plan de publications par mois   abyane_nb 27,7 s  a copier plus tard
-3   tarifs                 propose trois offres a partir d'un prix    abyane_nb 31,1 s  a copier plus tard
-4   Anti UI Slop           signale ce qui fait ressembler une page    abyane_nb 14,0 s  a copier plus tard
-                           a un template                                                (adresse illisible)
-5   test de tunnel         ecrit un petit paiement, le lance dans     alloprospect      a copier plus tard
-    de paiement            le terminal et rapporte les erreurs         20,8 s et 29,0 s
-6   conseiller de modele   choisit le modele le moins cher pour une   alloprospect      inutile pour nous
-                           tache                                       41,8 s            (un seul modele)
-7   SkillSpector           relit un skill avant installation et       antoineblanco99   utile a installer
-                           liste les risques                           27,1 s et 31,0 s
-8   FreeLLMAPI             passerelle vers des points d'acces de      antoineblanco99   a copier plus tard
-                           modeles gratuits                            4,1 s et 8,8 s    (comptes chez les
-                                                                                        fournisseurs)
-9   Ponytail               skill qui fait ecrire le moins de code     antoineblanco99   utile a installer
-                           possible, donc moins de tokens              19,5 s et 23,3 s  (priorite)
-10  squelette de projet    dossiers agents, skills et commandes       igao.ia           a copier plus tard
-                           deja remplis d'exemples                     14,3 s et 17,8 s  (vendu dans une
-                                                                                        formation payante)
-11  catalogue de skills    classe les skills par usage                igao.ia 24,8 s,   inutile pour nous
-    par usage                                                         abyane_nb 34,6 s
-12  scan des commentaires  releve les demandes de clients sur         antoineblanco99   inutile pour nous
-                           plusieurs reseaux                           34,8 s et 38,6 s  (pas de communaute)
+Claude Code seulement (il faut lancer des commandes sur le disque) :
+- 5 test de tunnel de paiement
+- 9 Ponytail
+- 10 squelette de projet agents, skills, commandes
 
-Hors liste : Lemo Opuscar (antoineblanco99, 11,8 s, lemomo-ai.github.io/lemo-opuscar)
-est un pack de styles de prompts pour produire de courts films. Ce n'est pas un
-economiseur de tokens. Inutile pour nous.
+Ni l'un ni l'autre : ce sont des outils a part, sur le PC, ou du contenu :
+- 7 SkillSpector (scanner de skills : sans Claude Code, il n'y a rien a scanner)
+- 8 FreeLLMAPI (passerelle de modeles pour du code)
+- 12 scan des commentaires
 
-Bilan : 2 outils a installer (Ponytail, SkillSpector), 7 idees a garder,
-3 inutiles.
+Inutile dans tous les cas :
+- 6 conseiller de modele (le forfait gratuit n'offre pas le choix du modele)
+- 11 catalogue de skills (c'est du contenu, pas un outil)
 
-5. LES DEUX OUTILS A INSTALLER, EN DETAIL
+5. CE QUI ECONOMISE VRAIMENT DES TOKENS DANS LE NAVIGATEUR
+Chaque point en une phrase, avec « verifie » (le produit fonctionne ainsi) ou
+« suppose » (je n'ai pas de compte pour le voir sur ta session).
 
-5.1 PONYTAIL (l'economiseur de tokens)
-- Ou : github.com/DietrichGebert/ponytail · site ponytail.dev.
-- Ce que c'est : un plugin pour Claude Code, fait d'un fichier de consignes
-  (skill) et de quelques crochets (hooks). Il pousse l'agent a ecrire le plus
-  petit changement qui marche : verifier si ca existe deja, si la bibliotheque
-  standard suffit, si une ligne suffit, et seulement ensuite ecrire.
-- Installation exacte, dans Claude Code, en deux messages separes :
-      /plugin marketplace add DietrichGebert/ponytail
-      /plugin install ponytail@ponytail
-- Poids : le depot public fait 13,2 Mo (13 227 Ko, images et mesures comprises).
-  Le plugin installe est plus petit ; je ne l'ai pas mesure.
-- Reseau : oui, pour l'installation (recuperation du depot).
-- Cle API : non. Compte : non. Paiement : non. Licence MIT.
-- Windows : Claude Code est necessaire. Une revue tierce dit que le plugin
-  lance des crochets Node.js et note le cout dans un fichier local. Je ne l'ai
-  pas verifie sur ta machine, et je n'installe rien sans ton accord.
+- Une nouvelle conversation par sujet : chaque message renvoie tout le fil, donc
+  un fil court coute moins. Verifie par le fonctionnement du produit, pas mesure
+  ici.
+- Un contexte court, ecrit une fois au debut, au lieu de repeter la demande a
+  chaque message. Verifie par le meme mecanisme.
+- Coller l'extrait utile au lieu du fichier entier : seul le texte colle est lu,
+  le reste ne compte pas. Verifie par le meme mecanisme.
+- Demander une reponse courte (« en 5 lignes », « sans preambule », « pas de
+  liste ») : la sortie est plus courte. Verifie par le meme mecanisme.
+- Corriger en modifiant le dernier message plutot qu'en en ajoutant un : evite un
+  tour de plus. Verifie : le bouton modifier existe sur le web.
+- Couper un long fil en deux : demander un resume, ouvrir une nouvelle
+  conversation et coller ce resume. Verifie : c'est une methode manuelle, elle
+  ne depend d'aucun reglage.
+- Les Projets : ils gardent un contexte fixe, ce qui evite de le recoller. A
+  verifier sur ton forfait : je crois qu'ils ne sont pas ouverts au gratuit.
+- La memoire de Claude : elle retient des preferences entre conversations, mais
+  elle ne raccourcit pas le fil, et elle peut ajouter du contexte. A verifier
+  sur ton forfait.
+- Compter ses tokens : claude.ai n'affiche pas de compteur. Suppose : je n'ai pas
+  de compte pour le confirmer. On ne peut donc pas mesurer, seulement reduire.
+- Le cache de prompt : il est gere par le serveur, pas par toi. Aucun reglage a
+  faire.
 
-5.2 SKILLSPECTOR
-- Ou : github.com/NVIDIA/SkillSpector · guide docs.nvidia.com/skills/scanning-agent-skills.
-- Ce que c'est : un scanner de securite pour les skills d'agents. Il cherche
-  les injections de consignes, les fuites de donnees, les droits excessifs et
-  les problemes de chaine d'approvisionnement avant installation. Selon sa page,
-  26,1 % des 31 132 skills analyses presentent une vulnerabilite et 5,2 % une
-  intention malveillante probable.
-- Installation exacte : Python 3.12 ou 3.13, puis
-      python -m pip install --upgrade skillspector
-  ou, avec uv : uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git
-  Utilisation : skillspector scan ./mon-skill/   (--no-llm pour l'analyse statique seule)
-- Poids : le depot fait 17,9 Mo (17 939 Ko). Le paquet installe est plus petit ;
-  je ne l'ai pas mesure.
-- Reseau : oui, pour l'installation et pour verifier les dependances sur OSV.dev
-  (gratuit, sans cle). L'analyse par modele est facultative : elle demande soit
-  le CLI Claude deja connecte, soit une cle API.
-- Compte : non. Paiement : non. Licence Apache 2.0.
-- Windows : sa page signale des soucis de paquets avec YARA sur Windows et
-  propose WSL ou Docker. Sur ton PC, c'est le point qui peut coincer. Je ne l'ai
-  pas essaye.
+Ce qui ne marche pas dans le navigateur, quoi qu'en disent les videos :
+- Ponytail, les plugins, les skills, les commandes /plugin, les serveurs MCP :
+  ce sont des fonctions de Claude Code, pas du site claude.ai.
+- Un outil qui « divise les tokens par deux » sans changer la conversation :
+  aucun outil installe ne peut agir sur un fil claude.ai.
+- Les chiffres des videos (-45 % de tokens) viennent de mesures sur Claude Code.
 
-6. L'ECONOMISEUR DE TOKENS, EN CLAIR
-- C'est un skill ou un outil ? C'est un plugin Claude Code : un fichier de
-  consignes plus des crochets. Il s'installe par deux commandes dans Claude Code,
-  pas par un programme separe.
-- Combien ca economise ? La video affiche -45 % de tokens (mesure sur 39 taches,
-  Opus 5.5). C'est le chiffre de l'editeur, pas un chiffre independant. Un essai
-  independant (JetBrains, juillet 2026, 80 taches) mesure -10,3 % de cout et
-  -15 % de code, sans difference de qualite. Attends donc quelques pour cent a
-  une dizaine de pour cent, pas 45 %.
-- Est-ce que ca marcherait sur ton PC ? Oui en principe : Claude Code, Node.js
-  pour les crochets, aucun compte et aucune cle. Je ne l'ai pas installe, donc je
-  ne l'affirme pas a 100 %.
+6. PONYTAIL ET LES AUTRES : POURQUOI CA NE SERT PAS ICI
+Ponytail est un plugin Claude Code : deux commandes dans le terminal, des
+crochets Node.js, et il change la facon dont l'agent ecrit du code. Sans Claude
+Code, il n'a aucun effet, et il n'y a rien a installer sur claude.ai. Meme chose
+pour SkillSpector (il scanne des skills Claude Code) et FreeLLMAPI (il sert a
+brancher des modeles dans un outil de code). Je ne propose donc aucune
+installation : aucune ne te servirait.
 
-7. CE QUI N'EST PAS LISIBLE OU PAS VERIFIE
-- Je n'ai lu que des images fixes : 19 images par video, sans le son. Les coupes,
-  la voix, la musique et les animations ne sont pas analysees.
-- Les noms ci-dessus sont lus sur les captures. Quand un nom n'etait pas lisible,
-  je l'ecris (« adresse illisible ») au lieu de le deviner.
-- Les adresses, licences, tailles et commandes viennent des pages publiques des
-  outils, pas des videos.
-- Aucune installation, aucun compte et aucun paiement n'ont ete faits pendant
-  ce tour. Rien n'a ete essaye sur la machine de Sacha.
+7. L'IDEE LA PLUS UTILE POUR TOI, CONCRETEMENT
+C'est celle de la video igao.ia : la phrase qui se construit et le contexte qui
+reste court. Transposee a ton usage, ca donne une seule habitude : le resume de
+fin de conversation.
+
+Quand un fil devient long, ecris ceci :
+    Resume cette conversation en 10 lignes : decisions prises, contraintes,
+    ce qui reste a faire. Rien d'autre.
+Puis ouvre une nouvelle conversation et colle :
+    Contexte : [le resume]. Ma question : [ta question].
+Tu gardes le fil utile et tu jettes le reste. Aucun outil, aucun compte, rien a
+installer.
+
+Deuxieme habitude, pour nos textes de site : coller seulement la section a
+reecrire, pas toute la page. Une demande courte donne une reponse courte.
 
 8. IMAGES GARDEES
 niches/videos_exemples/ contient une planche par video (12 images de 220 px de
@@ -220,3 +196,5 @@ trois exemples.
 - Les petits textes des captures reduites.
 - Le nombre d'images par seconde et le codec exact.
 - Le comportement des sous-titres et des animations.
+- Ce que ton forfait gratuit ouvre exactement (Projets, memoire, pieces jointes) :
+  je n'ai pas de compte, ces points sont marques « a verifier ».
