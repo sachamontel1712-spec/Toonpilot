@@ -88,6 +88,14 @@ export type Script = {
   algoScore: number;
   /** Le rapport des 5 agents, affiché dans le studio. */
   agents: AgentRun[];
+  /**
+   * Ce que le revenant doit finir, gardé avec le script. Sans lui, l'objectif
+   * posé par le plan disparaissait dès la création de la vidéo : les
+   * relectures et le rapport n'avaient plus le fil de l'histoire.
+   */
+  objectif?: string;
+  /** Le plan complet (objectif, objet clé, découpage), quand il existe. */
+  plan?: StoryPlan;
 };
 
 const MOODS = ["neutral", "shock", "happy", "think", "angry", "sad"];
@@ -1853,6 +1861,15 @@ function offlineScriptEn(topic: string, style: Style, count: number, serie?: Ser
     wb = idx + 1;
     return EN_WORLD_BEATS[idx];
   };
+  // Le compteur ne se dit qu'une fois dans les phrases : le reste du temps,
+  // il reste à l'écran (text). Sinon chaque scène finissait par la même
+  // formule de remplissage.
+  let resteDit = false;
+  const enClair = (label: string): string => {
+    const m = label.match(/^(JOUR|MOIS|AN) (\d+)$/);
+    if (!m) return "Ce jour-là";
+    return m[1] === "JOUR" ? `Au jour ${m[2]}` : m[1] === "MOIS" ? `Au mois ${m[2]}` : `En l'an ${m[2]}`;
+  };
   const pushBeat = (moods: string[]) => {
     if (monde) {
       // premier beat : le témoin, celui qui a déjà tout perdu
@@ -1947,7 +1964,7 @@ function offlineScriptEn(topic: string, style: Style, count: number, serie?: Ser
   };
 }
 
-function offlineScript(topic: string, style: Style, count: number, serie?: SerieOpt, lang = "fr"): Script {
+export function offlineScript(topic: string, style: Style, count: number, serie?: SerieOpt, lang = "fr"): Script {
   if (String(lang || "").toLowerCase().startsWith("en")) return offlineScriptEn(topic, style, count, serie);
   const n = Math.max(10, Math.min(18, count));
   const num = 3 + (topic.length % 7); // le chiffre posé au début, payé à la fin
@@ -2100,14 +2117,31 @@ function offlineScript(topic: string, style: Style, count: number, serie?: Serie
     labelCourant = lab(d);
     return { label: labelCourant, reste: Math.max(0, WV.fenetre - d) };
   };
+  // Le compteur ne se dit qu'une fois dans les phrases : le reste du temps,
+  // il reste à l'écran (text). Sinon chaque scène finissait par la même
+  // formule de remplissage.
+  let resteDit = false;
+  const enClair = (label: string): string => {
+    const m = label.match(/^(JOUR|MOIS|AN) (\d+)$/);
+    if (!m) return "Ce jour-là";
+    return m[1] === "JOUR" ? `Au jour ${m[2]}` : m[1] === "MOIS" ? `Au mois ${m[2]}` : `En l'an ${m[2]}`;
+  };
   const pushBeat = (moods: string[]) => {
     if (monde) {
       // premier beat : le témoin, celui qui a déjà tout perdu
       const firstBeat = scenes.length === 3;
       const jalon = firstBeat ? { label: "EUX", reste: WV.fenetre } : prochainJalon();
+      const brut = WORLD_BEATS[wb % WORLD_BEATS.length];
+      // Une vanne déjà dite revient datée : « Au mois 3, la boulangère a fait
+      // une affiche. » Deux scènes ne portent jamais la même phrase.
+      const vanne = !firstBeat && wb >= WORLD_BEATS.length ? `${enClair(jalon.label)}, ${brut.charAt(0).toLowerCase()}${brut.slice(1)}` : brut;
+      const ditLeReste = !firstBeat && !resteDit && jalon.reste === 0;
+      if (ditLeReste) resteDit = true;
       const narration = firstBeat
         ? `${NOM2}, lui, a déjà tout perdu. Quand on le croise, on lui dit bonjour. Poliment.`
-        : `${WORLD_BEATS[wb % WORLD_BEATS.length]} Il te reste ${jalon.reste} jours.`;
+        : ditLeReste
+          ? `${vanne} Il te reste ${jalon.reste} jours.`
+          : vanne;
       scenes.push({
         narration,
         text: jalon.label,
@@ -2529,6 +2563,7 @@ export async function generateScript(opts: {
     console.warn("Mode dépannage : script hors-ligne.", e?.message);
     return finish(offlineScript(topic, style, sceneCount, undefined, lang), null, null, true);
   }
+  // (les autres sorties sans plan gardent finish(..., null) : rien à poser)
 
   // Le plan a posé un découpage scène par scène : chaque scène écrite reprend
   // son temps, son ton, son fait et sa cause. Sans ce report, la structure
@@ -2642,7 +2677,7 @@ export async function generateScript(opts: {
     console.warn(`Étiquettes de temps retirées : ${repaired.removed}`);
   }
 
-  return finish(script, angle, hook, false);
+  return finish(script, angle, hook, false, plan);
 }
 
 /**
@@ -2663,7 +2698,13 @@ function fillCauses<T extends { cause?: string; fait?: string }>(scenes: T[]): n
   return n;
 }
 
-function finish(script: Script, angle: Angle | null, hook: Hook | null, offline: boolean): Script {
+function finish(script: Script, angle: Angle | null, hook: Hook | null, offline: boolean, plan?: StoryPlan | null): Script {
+  // L'objectif suit le script : c'est lui que relisent le relecteur de sens,
+  // les correcteurs et le rapport de la vidéo.
+  if (plan) {
+    script.plan = plan;
+    if (plan.objectif) script.objectif = plan.objectif;
+  }
   const filled = fillCauses(script.scenes);
   if (filled) console.warn(`Causes remplies : ${filled}`);
   const { algo, garde } = audit(script);

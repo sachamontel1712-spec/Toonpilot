@@ -14,12 +14,10 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dir, "..");
 const OUTILS = join(ROOT, "outils", "cloudflared");
 export const EXE = join(OUTILS, "cloudflared.exe");
-export const URL_OFFICIELLE =
-  "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe";
 const TAILLE_MIN = 20 * 1024 * 1024;
 
 export type EtatLien = "ferme" | "ouverture" | "ouvert" | "erreur";
-export type Motif = "reseau" | "outil" | "tunnel";
+export type Motif = "reseau" | "outil" | "tunnel" | "empreinte";
 
 /** Ce que la carte des réglages affiche : jamais le code d'accès. */
 export type VueLien = {
@@ -44,26 +42,80 @@ export function phraseErreur(motif: Motif): string {
   if (motif === "outil") {
     return "Le fichier du tunnel est incomplet. Il a été retiré : réessaie, il sera téléchargé de nouveau.";
   }
+  if (motif === "empreinte") {
+    return "Le fichier du tunnel ne correspond pas à l'empreinte publiée par Cloudflare. Il a été retiré : rien n'a été installé.";
+  }
   return "Le lien n'a pas répondu à temps. Rien n'est ouvert. Réessaie dans un moment.";
 }
 
-/** Télécharge cloudflared sur son adresse officielle, avec contrôle de taille. */
+/** L'adresse de la dernière version, et l'empreinte que Cloudflare publie. */
+export const RELEASE_API = "https://api.github.com/repos/cloudflare/cloudflared/releases/latest";
+export const NOM_FICHIER = "cloudflared-windows-amd64.exe";
+
+/**
+ * Lit, dans la réponse de GitHub, l'adresse de l'exécutable Windows et son
+ * empreinte SHA-256 publiée. Aucune valeur n'est devinée : sans empreinte
+ * correcte, le téléchargement est refusé.
+ */
+export function lireEmpreinte(release: any): { url: string; sha256: string } | null {
+  const atout = (Array.isArray(release?.assets) ? release.assets : []).find((a: any) => a?.name === NOM_FICHIER);
+  if (!atout) return null;
+  const sha = String(atout.digest || "").trim().toLowerCase().replace(/^sha256:/, "");
+  const url = String(atout.browser_download_url || "");
+  if (!/^[a-f0-9]{64}$/.test(sha)) return null;
+  if (!/^https:\/\/github\.com\/cloudflare\/cloudflared\//.test(url)) return null;
+  return { url, sha256: sha };
+}
+
+export function sha256Hex(octets: Uint8Array): string {
+  return new Bun.CryptoHasher("sha256").update(octets).digest("hex");
+}
+
+/**
+ * Télécharge cloudflared depuis le dépôt officiel de Cloudflare, puis compare
+ * l'empreinte SHA-256 du fichier avec celle publiée. En cas d'écart, on efface
+ * et on recommence une fois. Toujours d'écart : rien n'est installé.
+ */
 export async function telechargerCloudflared(): Promise<void> {
   if (existsSync(EXE)) {
     if (statSync(EXE).size >= TAILLE_MIN) return;
     unlinkSync(EXE);
   }
   mkdirSync(OUTILS, { recursive: true });
-  let reponse: Response;
+
+  let annonce: { url: string; sha256: string } | null = null;
   try {
-    reponse = await fetch(URL_OFFICIELLE, { redirect: "follow" });
-  } catch {
-    throw new Error("reseau");
+    const r = await fetch(RELEASE_API, {
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "Montaj" },
+      redirect: "follow",
+    });
+    if (!r.ok) throw new Error("reseau");
+    annonce = lireEmpreinte(await r.json());
+  } catch (e: any) {
+    throw new Error(e?.message === "reseau" ? "reseau" : "empreinte");
   }
-  if (!reponse.ok) throw new Error("reseau");
-  const octets = new Uint8Array(await reponse.arrayBuffer());
-  if (octets.length < TAILLE_MIN) throw new Error("outil");
-  await Bun.write(EXE, octets);
+  if (!annonce) throw new Error("empreinte");
+
+  for (let essai = 0; essai < 2; essai++) {
+    let octets: Uint8Array;
+    try {
+      const reponse = await fetch(annonce.url, { redirect: "follow" });
+      if (!reponse.ok) throw new Error("reseau");
+      octets = new Uint8Array(await reponse.arrayBuffer());
+    } catch {
+      throw new Error("reseau");
+    }
+    if (octets.length < TAILLE_MIN) throw new Error("outil");
+    if (sha256Hex(octets) === annonce.sha256) {
+      await Bun.write(EXE, octets);
+      return;
+    }
+    // Empreinte différente : le fichier ne s'installe pas. On réessaie une fois.
+  }
+  try {
+    if (existsSync(EXE)) unlinkSync(EXE);
+  } catch {}
+  throw new Error("empreinte");
 }
 
 /** Lit un flux ligne par ligne. */
@@ -183,7 +235,8 @@ export class Tunnel {
         this.duree = this.maintenant - this.debut;
         this.etatCourant = "ouvert";
       } catch (e: any) {
-        const motif: Motif = e?.message === "reseau" || e?.message === "outil" ? e.message : "tunnel";
+        const motif: Motif =
+          e?.message === "reseau" || e?.message === "outil" || e?.message === "empreinte" ? e.message : "tunnel";
         this.etatCourant = "erreur";
         this.messageCourant = phraseErreur(motif);
         this.adresseCourante = "";

@@ -9,6 +9,8 @@
  * d'horloge, pas de fichier.
  */
 
+import { IDS_ANGLAIS } from "./decors";
+
 export type SceneLike = {
   narration: string;
   temps?: string;
@@ -237,6 +239,13 @@ export function validateScene(
   const trouves = interdits.filter((w) => w && new RegExp(`(^|[^a-z])${w}`, "i").test(n));
   if (trouves.length) {
     problems.push(`Sujet interdit : ${trouves.slice(0, 3).join(", ")}. Ne parle ni de handicap, ni de maladie, ni de violence.`);
+  }
+
+  // 7 bis. L'identifiant anglais du décor s'est glissé dans la phrase :
+  // « il traverse street ». Le spectateur voit un mot du moteur, pas du français.
+  const fuite = IDS_ANGLAIS.find((id) => new RegExp(`(^|[^a-zéèêàùçûôîï])${id}([^a-zéèêàùçûôîï]|$)`, "i").test(narration));
+  if (fuite) {
+    problems.push(`Nom de décor anglais dans la phrase : « ${fuite} ». Écris le lieu en français.`);
   }
 
   // 7. Une fin de phrase de remplissage ferme la scène sans fait.

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { Tunnel, parseAdresse, phraseErreur } from "../tunnel";
+import { Tunnel, lireEmpreinte, parseAdresse, phraseErreur, sha256Hex, NOM_FICHIER, RELEASE_API } from "../tunnel";
 
 /**
  * Le lien public commandé depuis l'app : un seul tunnel, un état clair, une
@@ -161,6 +161,58 @@ describe("le tunnel du lanceur", () => {
     const { tunnel } = fauxTunnel();
     tunnel.adopter("https://exemple.fr/", 0);
     expect(tunnel.vue().etat).toBe("ferme");
+  });
+});
+
+describe("l'empreinte de cloudflared", () => {
+  const SHA = "d0e5ea55d46d0d28e5b55029f5a960b08751594634eb75e43652aeeb0082bcba";
+  const release = (over: any = {}) => ({
+    tag_name: "2026.12.0",
+    assets: [
+      { name: "cloudflared-linux-amd64", digest: "sha256:1111", browser_download_url: "https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/cloudflared-linux-amd64" },
+      {
+        name: NOM_FICHIER,
+        digest: "sha256:" + SHA,
+        browser_download_url: "https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/" + NOM_FICHIER,
+      },
+    ],
+    ...over,
+  });
+
+  test("la version vient du dépôt officiel, avec son empreinte", () => {
+    expect(RELEASE_API).toContain("api.github.com/repos/cloudflare/cloudflared");
+    const e = lireEmpreinte(release());
+    expect(e?.sha256).toBe(SHA);
+    expect(e?.url).toContain("github.com/cloudflare/cloudflared/releases/download/");
+    expect(e?.url).toContain(NOM_FICHIER);
+  });
+
+  test("sans empreinte, rien n'est retenu", () => {
+    expect(lireEmpreinte(release({ assets: [] }))).toBe(null);
+    expect(
+      lireEmpreinte(release({ assets: [{ name: NOM_FICHIER, digest: "sha256:abc", browser_download_url: "https://github.com/cloudflare/cloudflared/x" }] })),
+    ).toBe(null);
+    expect(lireEmpreinte(null)).toBe(null);
+  });
+
+  test("une adresse hors du dépôt Cloudflare est refusée", () => {
+    expect(
+      lireEmpreinte(
+        release({
+          assets: [{ name: NOM_FICHIER, digest: "sha256:" + SHA, browser_download_url: "https://exemple.fr/cloudflared.exe" }],
+        }),
+      ),
+    ).toBe(null);
+  });
+
+  test("le calcul SHA-256 est celui de Cloudflare", () => {
+    // Empreinte de référence : les octets « abc » en SHA-256.
+    expect(sha256Hex(new Uint8Array([97, 98, 99]))).toBe("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+  });
+
+  test("un écart d'empreinte se dit simplement", () => {
+    expect(phraseErreur("empreinte")).toContain("empreinte publiée par Cloudflare");
+    expect(phraseErreur("empreinte")).not.toContain("sha256");
   });
 });
 

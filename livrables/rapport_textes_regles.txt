@@ -1,0 +1,99 @@
+TROIS DÉFAUTS DE TEXTE, ET LES RÈGLES DES SUJETS
+================================================
+13 décembre 2026
+
+
+1. LE REMPLISSAGE RÉPÉTÉ
+------------------------
+Cause : le générateur hors-ligne fermait CHAQUE scène par « Il te reste
+N jours. ».
+
+Avant (script réel, 18 scènes) :
+  « Au mois 3, un type a vendu une solution à propos de jours qu'il te reste.
+    Vingt euros. Elle ne marche pas, il a fait fortune. Il te reste 111 jours. »
+  puis la même formule sur les scènes suivantes.
+
+Après :
+  « Au mois 3, un type a vendu une solution… et il a fait fortune. »
+  Le compteur reste à l'écran (JOUR 45, MOIS 3) et ne se dit plus qu'une fois,
+  quand il arrive à zéro. Une vanne qui revient est datée : « Au mois 4, … ».
+  Mesure : 2 phrases avec la formule au plus (ouverture et zéro), et deux
+  scènes ne portent jamais la même phrase.
+
+Fichier : `server/llm.ts` (`offlineScript`).
+
+2. L'IDENTIFIANT DE DÉCOR ANGLAIS DANS UNE PHRASE
+-------------------------------------------------
+Cause : la phrase de secours construite en code collait l'identifiant du
+moteur dans la phrase.
+
+Avant : « Marcel traverse street sans un mot de plus. »
+Après : « Dans la rue, Marcel avance sans un mot de plus. » ou, avec son
+obstacle, « Dans l'atelier, Marcel se heurte à un obstacle : la pièce manque. »
+
+Deux garde-fous en plus :
+- `decorPhrase()` donne le lieu en français avec son article (« la rue »,
+  « l'atelier ») ;
+- `validateScene` refuse toute phrase qui contient un identifiant anglais de
+  décor (`street`, `workshop`, `kitchen`…) : « Nom de décor anglais dans la
+  phrase : “street”. Écris le lieu en français. »
+
+Fichiers : `server/decors.ts`, `server/smallScript.ts`, `server/sceneValidate.ts`.
+
+3. L'OBJECTIF DU PLAN PERDU
+---------------------------
+Cause : le plan posait `objectif`, mais le script puis la vidéo ne le
+gardaient pas. `data/db.json` ne contenait aucun « objectif » : les relectures
+lisaient « objectif non écrit ».
+
+Après : le script porte `objectif` et `plan`. `finish()` les pose depuis le
+plan, `smallScript` les rend, `buildVideo` et la reprise de file les gardent
+avec la vidéo. Le relecteur de sens et le rapport retrouvent le fil.
+
+Fichiers : `server/llm.ts`, `server/smallScript.ts`, `server/index.ts`.
+
+
+DOCS
+----
+`docs/REGLES_SUJETS.md` : les six motifs relevés sur les 17 vidéos, en règles
+de travail, avec le fichier qui les applique : accroche « Dans cette ville, +
+règle absurde », une image par phrase de 5 à 9 mots avec un chiffre, la règle
+montrée en action, un personnage qui triche, la phrase d'ouverture reprise et
+retournée, les séries qui finissent sur une question. Aucun texte des
+créateurs n'y est recopié.
+
+`docs/LIEN_PUBLIC.md` : le lien est éteint par défaut, il s'ouvre seulement
+quand Sacha s'en sert, et le code est tiré à chaque démarrage du serveur.
+
+
+EMPREINTE DE CLOUDFLARED
+------------------------
+Vérifié en direct :
+- source : `api.github.com/repos/cloudflare/cloudflared/releases/latest`,
+  version 2026.12.0 ;
+- fichier `cloudflared-windows-amd64.exe`, 55 584 112 octets ;
+- empreinte publiée par Cloudflare :
+  `d0e5ea55d46d0d28e5b55029f5a960b08751594634eb75e43652aeeb0082bcba` ;
+- empreinte du fichier téléchargé : identique.
+Le téléchargement complet avec contrôle a pris 19 s. En cas d'écart, le
+fichier est effacé, le téléchargement refait une fois, puis abandonné : rien
+n'est installé. Sans empreinte lisible, aucun fichier n'est installé.
+Limite : l'écart d'empreinte lui-même n'est pas testé en vrai (il faudrait un
+faux serveur) ; la lecture de l'empreinte, le calcul SHA-256 et les phrases
+d'erreur sont testés.
+
+
+ÉTAT GIT (depuis C:\Montaj)
+---------------------------
+- `git remote -v` : un seul dépôt, `origin` → Toonpilot (fetch et push).
+- `git worktree list` : un seul arbre, `C:/Montaj` sur `main`.
+- `git status` : seulement les fichiers de ce travail. Aucun fichier de
+  `data/`, aucun média, aucune clé. `niches/` et `data/` intacts.
+
+
+ESSAIS
+------
+235 pass, 0 fail (19 fichiers), dont 10 nouveaux sur les textes :
+compteur non répété, phrases uniques, repères à l'écran, décor français,
+refus de « street », secours sans identifiant anglais, objectif conservé,
+secours différents. Builds : serveur 0, lanceur 0, app 0. App 200.

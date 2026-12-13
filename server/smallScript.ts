@@ -17,7 +17,7 @@ import type { Script, ScriptScene, SerieOpt } from "./llm";
 import { BudgetExceeded, type Budget } from "./budget";
 import { obstaclesPrompt, pickObstacles } from "./obstacles";
 import { validateScene } from "./sceneValidate";
-import { SET_IDS_SERVER, decorsPrompt, resolveDecor } from "./decors";
+import { SET_IDS_SERVER, decorPhrase, decorsPrompt, resolveDecor } from "./decors";
 
 /** Heures que le moteur 3D sait éclairer. */
 const HEURES = ["aube", "jour", "soir", "nuit"];
@@ -227,7 +227,13 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       bestProblems = check.problems;
     }
 
-    const narration = best?.narration || `${revenant || "Le revenant"} traverse ${cell.lieu} sans un mot de plus.`;
+    // Secours : une phrase française, avec le lieu en français et l'obstacle
+    // du moment. Jamais l'identifiant du moteur (« street »), jamais la même
+    // phrase recopiée d'une scène à l'autre.
+    const secours = cell.obstacle
+      ? `Dans ${decorPhrase(cell.lieu)}, ${revenant || "le revenant"} se heurte à un obstacle : ${cell.obstacle}.`
+      : `Dans ${decorPhrase(cell.lieu)}, ${revenant || "le revenant"} avance sans un mot de plus.`;
+    const narration = best?.narration || secours;
     const sc: ScriptScene = {
       narration,
       text: best?.text || narration.split(" ").slice(0, 2).join(" ").toUpperCase(),
@@ -257,6 +263,8 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     title,
     hook: topic,
     caption: objectif,
+    // L'objectif suit le script : sans lui, la vidéo le perdait à l'enregistrement.
+    objectif,
     hashtags: hashtags.length ? hashtags : ["#histoire"],
     scenes,
     source: "ai",

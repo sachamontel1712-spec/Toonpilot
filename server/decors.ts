@@ -148,6 +148,87 @@ export function resolveDecor(raw: any): string {
   return "street";
 }
 
+/**
+ * Le décor écrit en français, avec son article : « dans la rue », « dans
+ * l'atelier ». Sert aux phrases de secours : impossible d'y laisser l'identifiant
+ * anglais du moteur (« street »).
+ */
+const ARTICLES: Record<string, string> = {
+  street: "la rue",
+  shopfront: "la devanture",
+  bakery: "la boulangerie",
+  shop: "la boutique",
+  workshop: "l'atelier",
+  garage: "le garage",
+  market: "le marché",
+  kitchen: "la cuisine",
+  bedroom: "la chambre",
+  hallway: "le couloir",
+  landing: "le palier",
+  stairs: "l'escalier",
+  elevator: "l'ascenseur",
+  bathroom: "la salle de bain",
+  classroom: "la classe",
+  library: "la bibliothèque",
+  office: "le bureau",
+  townhall: "la mairie",
+  postoffice: "le bureau de poste",
+  station: "la gare",
+  bus: "le bus",
+  restaurant: "le restaurant",
+  pharmacy: "la pharmacie",
+  hospital: "l'hôpital",
+  pool: "la piscine",
+  gym: "la salle de sport",
+  cinema: "le cinéma",
+  museum: "le musée",
+  park: "le parc",
+  forest: "la forêt",
+  rooftop: "le toit",
+  basement: "la cave",
+  attic: "le grenier",
+  laundry: "la laverie",
+};
+
+export function decorPhrase(raw: any): string {
+  const id = resolveDecor(raw);
+  return ARTICLES[id] || "la rue";
+}
+
+/**
+ * Les identifiants qui ne sont pas des mots français : s'ils apparaissent dans
+ * une phrase, c'est une fuite du moteur (« il traverse street »).
+ */
+export const IDS_ANGLAIS: string[] = [
+  "street",
+  "shopfront",
+  "bakery",
+  "shop",
+  "workshop",
+  "kitchen",
+  "bedroom",
+  "hallway",
+  "landing",
+  "stairs",
+  "elevator",
+  "bathroom",
+  "classroom",
+  "library",
+  "office",
+  "townhall",
+  "postoffice",
+  "station",
+  "pharmacy",
+  "hospital",
+  "pool",
+  "gym",
+  "forest",
+  "rooftop",
+  "basement",
+  "attic",
+  "laundry",
+];
+
 /** Texte pour le prompt du plan : la liste fermée, avec un mot français par décor. */
 export function decorsPrompt(): string {
   return SET_IDS_SERVER.map((id) => `${id} (${LABELS[id] || id})`).join(", ");

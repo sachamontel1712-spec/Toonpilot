@@ -233,7 +233,7 @@ function statePayload(req?: Request) {
 function buildVideo(body: any): Video {
   const style = getStyle(body.styleId || body.style || "roblox");
   const now = new Date().toISOString();
-  return {
+  const video: any = {
     id: "v_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     title: String(body.title || body.topic || "Nouvelle vidéo").slice(0, 120),
     hook: String(body.hook || ""),
@@ -266,6 +266,14 @@ function buildVideo(body: any): Video {
     platforms: [],
     scheduledAt: body.scheduledAt,
   };
+  // Le but de l'histoire voyage avec la vidéo : le plan de génération comme
+  // le plan importé. Sans lui, l'objectif du revenant était perdu dès
+  // l'enregistrement, et les relectures n'avaient plus le fil.
+  if (body.plan || body.objectif) {
+    video.plan = body.plan;
+    video.objectif = body.objectif || body.plan?.objectif;
+  }
+  return video;
 }
 
 async function api(req: Request, url: URL): Promise<Response> {
@@ -980,6 +988,8 @@ async function retryWaiting(item: { videoId: string; reason?: string }): Promise
     video.hook = script.hook || video.hook;
     video.caption = script.caption || video.caption;
     video.hashtags = script.hashtags?.length ? script.hashtags : video.hashtags;
+    video.objectif = script.objectif || (video as any).objectif;
+    if (script.plan) (video as any).plan = script.plan;
     video.status = "draft";
     video.error = undefined;
     video.updatedAt = new Date().toISOString();
