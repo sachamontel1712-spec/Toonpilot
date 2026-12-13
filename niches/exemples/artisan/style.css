@@ -22,7 +22,7 @@ mark{background:color-mix(in srgb,var(--accent) 18%,var(--fond));color:var(--tex
 .demo{background:var(--texte);color:var(--fond);font-size:12px;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:7px 12px}
 .barre{position:sticky;top:0;z-index:10;background:var(--dominante);color:var(--sur-dominante)}
 .barre-in{display:flex;align-items:center;gap:16px;padding:10px 0;min-height:64px}
-.marque{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--sur-dominante);min-width:0}
+.marque{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--sur-dominante);min-width:0}
 .marque-point{width:34px;height:34px;flex:none;border-radius:9px;background:var(--sur-dominante);color:var(--dominante);display:grid;place-items:center;font-weight:800;font-size:16px}
 .marque-n{display:block;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .marque-m{display:block;font-size:12px;color:color-mix(in srgb,var(--sur-dominante) 80%,var(--dominante))}

@@ -32,6 +32,7 @@ CONTENU
 - captures/      captures d'ecran des trois exemples, a 375 px et en ordinateur,
                  plus la page sans photo (section « Vos photos arriveront ici »).
 - mesure/        mesure des couleurs d'une capture : outil et resultats.
+- SKILLS.txt     inventaire des skills disponibles, et ce qu'ils apportent.
 - exemples/      trois sites generes : boulanger, artisan et coiffeur (fictifs).
 
 UTILISER LE GENERATEUR
@@ -106,11 +107,20 @@ CE QUI S'AFFICHE QUAND IL MANQUE QUELQUE CHOSE
 - Le vide sous le premier ecran passe d'environ 140 px a 44 px en ordinateur
   (mesure dans Chrome a 1280 px).
 
-ZONES TACTILES
-Pour les zones tactiles, le complement est le skill apple-design
-(C:\IA\skills\apple-design) : boutons et liens de 44 px au moins sur telephone.
-Il sert de repere. Ses textes ne sont pas recopies dans le produit, et la
-reference reste WCAG 2.1 (contraste, taille des zones, ordre de lecture).
+ZONES TACTILES ET SKILLS
+Pour les zones tactiles, le complement est le skill apple-design, qui vise
+44 x 44 pt par defaut et 28 x 28 pt au minimum. Il sert de repere : ses textes ne
+sont pas recopies dans le produit, et la reference reste WCAG (contraste, taille
+des zones, ordre de lecture).
+Applique et verifie : boutons, menu, telephone et lien de marque font 44 px de
+haut au moins (mesure dans Chrome a 375 et 1280 px).
+Non tranche, a decider par Sacha : les liens de texte (adresse, contact, pied de
+page) font 18 a 21 px de haut. Les passer a 44 px change la mise en page ; WCAG
+2.2 demande 24 px au minimum.
+Inventaire des skills, ce que chacun executerait et ce qu'il apporterait :
+voir SKILLS.txt. Les references locales annoncees par le skill apple-design
+(C:\IA\skills\apple-design) sont absentes de cette machine : aucune page HIG
+n'a donc ete citee.
 A. Etre trouve sur Google
  A1  Titre de page : 60 caracteres au plus, avec le metier et la ville.
  A2  Description de page : une phrase, 160 caracteres au plus.
@@ -185,7 +195,8 @@ FICHIERS
                              Pour changer les exemples, editez donnees-*.json puis
                              relancez le script ci-dessus. Toute modification faite
                              dans donnees-demo.js est perdue au prochain lancement.
-- generateur/exemples.ts      script de generation et de controle.
+- generateur/exemples.ts      script de generation et de controle (66 controles).
+- SKILLS.txt                  inventaire des skills et seuils retenus.
 - mesure/png.ts               lecture et ecriture de PNG, sans dependance.
 - mesure/palette.ts           mesure des couleurs d'une capture d'ecran.
 - mesure/RESULTATS.txt        GENERE : tableau des captures mesurees.

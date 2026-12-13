@@ -1,0 +1,87 @@
+[AGENT: NICHES] — SKILLS DISPONIBLES POUR LES SITES MONTAJ
+Date : 2026-12-13. Lecture seule. Aucun script de skill lance, rien de publie,
+rien d'envoye, aucune cle lue.
+
+1. CE QUI EXISTE SUR CETTE MACHINE
+- C:\IA\skills : dossier absent. Verifie le 2026-12-13 (seul lecteur C:,
+  pas d'autre lecteur ; aucun dossier apple-design sous C:\Users,
+  C:\Autotoons ou C:\Autotoons-niches).
+- Un skill est quand meme disponible : il est garde avec le compte Freebuff,
+  pas sur le disque. Ses references locales annoncees (SKILL.md et
+  references/hig/*.md, 124 pages HIG) sont donc absentes ici.
+- Consequence : les instructions generales sont lisibles, les pages de
+  reference ne le sont pas. Aucune citation de page HIG n'est possible
+  aujourd'hui, et ce document n'en invente pas.
+
+2. INVENTAIRE
+nom           description (une ligne)                                  etat
+apple-design  revue UI/UX ancree dans les HIG d'Apple : accessibilite,  instructions lues,
+              contraste, typographie, zones tactiles, dark mode         references absentes
+
+Utile aux sites Montaj : design et mise en page, accessibilite, couleurs,
+typographie, zones tactiles. Pas de skill installe pour le referencement
+(SEO), la redaction de page, ni l'harmonie des couleurs.
+
+3. CE QUE CE SKILL EXECUTERAIT
+- Aucun script, aucune commande, aucun paquet, aucune modification de fichier.
+- Il demande de lire des fichiers markdown avec l'outil de lecture.
+- Reseau : non. Cle : non. Compte : non.
+- Rien n'a ete lance : les seules lectures faites sont celles de ses
+  instructions et de ce dossier niches/.
+
+4. INSTRUCTIONS HORS CADRE
+- Aucune instruction demandant de publier, d'envoyer un message, de supprimer,
+  d'installer quelque chose ou de reveler une cle. Rien a signaler de ce cote.
+- Une seule affirmation fausse : « skill installe ici : C:\IA\skills\apple-design ».
+  Ce chemin n'existe pas sur cette machine.
+- Il demande de citer « fichier.md > Titre ». Impossible sans les fichiers :
+  les seuils ci-dessous viennent des instructions lues, pas d'une page HIG.
+  C'est signale a chaque ligne concernee.
+
+5. CE QUE LE SKILL APPORTERAIT, REGLE PAR REGLE
+regle  seuil ou verification                                   source
+A1-A2  rien : le SEO n'est pas couvert                         -
+A3     rien de chiffre (un seul h1, deja verifie)              -
+A4     un libelle pour chaque controle icone                   instructions, seuils
+       (les images ont deja un texte de remplacement)
+A6     rien : la vitesse n'est pas couverte                    -
+B1-B2  rien : la redaction n'est pas couverte                  -
+B3-B5  rien de chiffre                                         -
+B6     les etats restent lisibles sans la couleur              instructions, seuils
+C1     contraste 4,5:1 jusqu'a 17 pt, 3:1 au-dela ou en gras    instructions, seuils
+       (notre D3 demande 4,5:1 partout : plus strict, on garde)
+C2     tailles de texte : 17 pt par defaut sur mobile,          instructions, seuils
+       11 pt minimum ; 13 pt et 10 pt sur ordinateur           (valeurs natives Apple :
+       (nos pages sont en 16 px et 14,5 px : a transposer)      a decider, voir 7)
+C3     rien de chiffre                                         -
+C4     mouvement, transparence et contraste reduits ont         instructions, seuils
+       une reponse (nous avons deja prefers-reduced-motion)
+D1     zones tactiles : 44 x 44 par defaut sur mobile,          instructions, seuils
+       28 x 28 minimum
+D3     4,5:1 (deja verifie)                                    instructions, seuils
+D4     rien de chiffre                                         -
+palette  rien n'est porte par la couleur seule                  instructions, seuils
+templates tailles de texte et de zones tactiles                 instructions, seuils
+
+Le skill signale aussi trois looks de template a eviter. Utile pour la regle C1
+plus tard, comme reference de jugement, sans recopier ses textes.
+
+6. APPLIQUE MAINTENANT (seuils les plus surs)
+- Contraste 4,5:1 : deja verifie par D3 et par la palette. Inchange.
+- Zones tactiles de 44 px sur les boutons, le menu et le telephone : deja dans
+  le CSS. Verifie desormais par le script d'exemples.
+- Lien de marque (logo + nom) : il mesurait 34 px de haut, sous 44. Il passe a
+  44 px au minimum. Aucun changement visible : la barre fait 64 px.
+Mesures dans Chrome, apres retouche, a 375 px et a 1280 px : bouton 49 px,
+menu 44 px, telephone 44 px, marque 44 px.
+
+7. A DECIDER PAR SACHA
+- Installer les references locales (C:\IA\skills\apple-design) : sans elles,
+  aucune page HIG ne peut etre citee, et C2 reste une valeur native Apple.
+- Liens de texte : adresse (19 px), contact (21 px), pied de page (18 px).
+  Les passer a 44 px change la mise en page ; 24 px est le minimum WCAG 2.2.
+  Rien n'est change pour l'instant.
+- Tailles de texte : 17 px par defaut sur mobile au lieu de 16 px ? A voir.
+- Un skill pour le SEO et un pour la redaction manquent : le skill design ne
+  les remplace pas.
+- Seuils de C1 : inchanges, en attente des exemples de sites de Sacha.

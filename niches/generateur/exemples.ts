@@ -113,6 +113,7 @@ console.log(`\nExemples écrits dans niches/exemples/ et donnees-demo.js`);
    règle de contenu. Le premier écran et la section photos, sans photo client. */
 const ficheBoulanger = JSON.parse(await Bun.file(join(ICI, "donnees-boulanger.json")).text());
 const sansPhotos = fabrique.site.construireSite({ ...ficheBoulanger, demo: false, photos: [] }, { inlineCss: true }).html;
+const cssForme = fabrique.site.construireSite({ ...ficheBoulanger, demo: false, photos: [] }, { inlineCss: false }).css;
 const avecPhotos = fabrique.site.construireSite(ficheBoulanger, { inlineCss: true }).html;
 const essais: [string, boolean, string][] = [
   ["pas de « Prêt. » affiché", !/Prêt\./.test(sansPhotos), "le message d'état reste vide tant que personne n'agit"],
@@ -131,6 +132,13 @@ const essais: [string, boolean, string][] = [
     "pas d'annonce quand les photos existent",
     !/Vos photos arriveront ici/.test(avecPhotos),
     "la démonstration garde ses motifs, sans texte d'attente",
+  ],
+  [
+    "zones tactiles de 44 px",
+    [".btn", ".menu a", ".tel-haut", ".marque"].every((s) =>
+      new RegExp(s.replace(/\./g, "\\.") + "\\{[^}]*min-height:44px").test(cssForme)
+    ),
+    "boutons, menu, téléphone et lien de marque : 44 px au moins dans le CSS",
   ],
 ];
 controles += essais.length;
