@@ -141,14 +141,17 @@ export function groupeTropRepete(narration: string, texteAvant: string, taille =
   return null;
 }
 
-/** L'étiquette à l'écran : 4 mots au plus, tirés du fait de la scène. */
+/**
+ * L'étiquette à l'écran : 3 mots au plus, tirés du fait de la scène. Un
+ * article en tête ne fait pas une étiquette.
+ */
 export function etiquetteDepuisFait(fait: string): string {
   const mots = String(fait || "")
     .replace(/[«»"”“]/g, "")
     .split(/[\s,.;:!?]+/)
-    .filter(Boolean)
-    .slice(0, 4);
-  return mots.join(" ").toUpperCase();
+    .filter(Boolean);
+  while (mots.length > 1 && /^(le|la|les|un|une|des|du|de)$/i.test(mots[0])) mots.shift();
+  return mots.slice(0, 3).join(" ").toUpperCase();
 }
 
 /** Le mot du sujet que la chute reprend, s'il existe. */

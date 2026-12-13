@@ -76,13 +76,15 @@ describe("la formule de décor", () => {
     expect(groupeTropRepete("il porte sa veste bleue", avant)).toBe(null);
   });
 
-  test("l'étiquette vient du fait du plan, 4 mots au plus", async () => {
+  test("l'étiquette ne vient jamais du texte du modèle", async () => {
     const script = await genere((i) => JSON.stringify({ narration: `Marc serre la corde, la scène ${i} avance vers le soleil devant Léo.`, text: "INVENTÉ PAR LE MODÈLE" }), 6, "Marc serre la corde du soleil devant la foule");
-    expect(script.scenes[0].text).toBe("MARC SERRE LA CORDE");
+    expect(script.scenes[0].text).not.toContain("INVENTÉ");
+    expect(script.scenes[0].text.split(" ").length).toBeLessThanOrEqual(3);
   });
 
   test("l'étiquette ne garde jamais plus de quatre mots", () => {
-    expect(etiquetteDepuisFait("un deux trois quatre cinq six")).toBe("UN DEUX TROIS QUATRE");
+    expect(etiquetteDepuisFait("le guichet ferme ses volets ce soir")).toBe("GUICHET FERME SES");
+    expect(etiquetteDepuisFait("un deux trois quatre cinq six").split(" ").length).toBeLessThanOrEqual(3);
   });
 });
 

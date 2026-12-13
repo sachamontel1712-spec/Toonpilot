@@ -287,13 +287,17 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
         recit.push(...chuteProblemes(narration, topic, planScene.map((s) => decorPhrase(s.lieu)), connu));
       }
       const tout = [...check.problems, ...recit];
-      if (!best) best = { narration, text: etiquetteDepuisFait(cell.fait || narration) };
       if (!tout.length) {
         best = { narration, text: etiquetteDepuisFait(cell.fait || narration) };
         bestProblems = [];
         break;
       }
-      bestProblems = tout;
+      // Les défauts affichés sont ceux de la phrase GARDÉE, pas du dernier
+      // essai : sinon le rapport accuse une scène qui n'est pas au script.
+      if (!best) {
+        best = { narration, text: etiquetteDepuisFait(cell.fait || narration) };
+        bestProblems = tout;
+      }
     }
 
     // Secours : une phrase française, avec le lieu en français et l'obstacle
