@@ -15,7 +15,7 @@ const CTX = {
 };
 
 const SCENE_OK = {
-  narration: "Marcel frappe à la porte de son atelier, mais la serrure neuve ne reconnaît plus sa vieille clé.",
+  narration: "Marcel frappe à la porte de son atelier. La serrure neuve ne reconnaît plus sa vieille clé.",
   temps: "a",
   fait: "La serrure de l'atelier a changé",
   cause: "il revient, l'atelier a changé",
@@ -74,28 +74,28 @@ describe("validateScene — refus", () => {
   });
 
   test("aucun lien avec la scène d'avant", () => {
-    const prev = { narration: "Marcel frappe à la porte de son atelier, mais la serrure neuve ne reconnaît plus sa vieille clé." };
-    const scene = { narration: "La pluie tombe sur le toit et la pendule avance lentement dans le couloir." };
+    const prev = { narration: "Marcel frappe à la porte de son atelier. La serrure neuve ne reconnaît plus sa vieille clé." };
+    const scene = { narration: "La pluie tombe sur le toit. La pendule avance lentement dans le couloir." };
     const r = validateScene(scene, prev, CTX);
     expect(r.ok).toBe(false);
     expect(r.problems.join(" ")).toMatch(/Pas de lien/);
   });
 
   test("la cause qui cite l'objet de la scène d'avant suffit à faire le lien", () => {
-    const prev = { narration: "Marcel frappe à la porte de son atelier, mais la serrure neuve ne reconnaît plus sa vieille clé.", objet: "velo" };
-    const scene = { narration: "La pluie tombe sur le toit et la pendule avance lentement dans le couloir.", cause: "le velo est resté dehors" };
+    const prev = { narration: "Marcel frappe à la porte de son atelier. La serrure neuve ne reconnaît plus sa vieille clé.", objet: "velo" };
+    const scene = { narration: "La pluie tombe sur le toit. La pendule avance lentement dans le couloir.", cause: "le velo est resté dehors" };
     const r = validateScene(scene, prev, CTX);
     expect(r.ok).toBe(true);
   });
 
   test("mot inventé : suite de consonnes", () => {
-    const r = validateScene({ narration: "Marcel attrape le schtrmpfl posé sur l'établi et le montre à Sami." }, null, CTX);
+    const r = validateScene({ narration: "Marcel attrape le schtrmpfl posé sur l'établi. Il le montre à Sami." }, null, CTX);
     expect(r.ok).toBe(false);
     expect(r.problems.join(" ")).toMatch(/Mot inventé/);
   });
 
   test("mot inventé : aucune voyelle", () => {
-    const r = validateScene({ narration: "Marcel attrape le xkrttp posé sur l'établi et le montre à Sami." }, null, CTX);
+    const r = validateScene({ narration: "Marcel attrape le xkrttp posé sur l'établi. Il le montre à Sami." }, null, CTX);
     expect(r.ok).toBe(false);
     expect(r.problems.join(" ")).toMatch(/Mot inventé/);
   });
@@ -108,14 +108,14 @@ describe("validateScene — refus", () => {
   });
 
   test("mot interdit : la maladie", () => {
-    const r = validateScene({ narration: "Marcel parle de sa maladie au boulanger devant la porte de l'atelier." }, null, CTX);
+    const r = validateScene({ narration: "Marcel parle de sa maladie au boulanger. Il reste devant la porte de l'atelier." }, null, CTX);
     expect(r.ok).toBe(false);
     expect(r.problems.join(" ")).toMatch(/Sujet interdit/);
   });
 
   test("mot interdit ajouté par l'appelant", () => {
     const r = validateScene(
-      { narration: "Marcel raconte la bagarre de la veille devant la porte de l'atelier fermé." },
+      { narration: "Marcel raconte la bagarre de la veille. Il reste devant la porte de l'atelier fermé." },
       null,
       { ...CTX, motsInterdits: ["bagarre"] },
     );
@@ -134,20 +134,34 @@ describe("validateScene — scènes réelles du script Marcel", () => {
   const marcel = JSON.parse(readFileSync(new URL("../../scratch/script_marcel.json", import.meta.url), "utf8"));
   const scenes = marcel.scenes as { narration: string; temps?: string; fait?: string; cause?: string }[];
 
-  test("la scène 1 passe", () => {
+  test("le texte d'hier, d'une seule phrase, est refusé pour le découpage", () => {
     const r = validateScene(scenes[0], null, CTX);
+    expect(r.ok).toBe(false);
+    expect(r.problems.join(" ")).toMatch(/2 ou 3/);
+  });
+
+  test("la scène 1 découpée en deux phrases passe", () => {
+    const narration =
+      "Chaque mois, quelqu'un du quartier revient des morts. Ce mois-ci, c'est Marcel, le réparateur de vélos de la rue.";
+    const r = validateScene({ ...scenes[0], narration }, null, CTX);
     expect(r.problems).toEqual([]);
     expect(r.ok).toBe(true);
   });
 
-  test("la scène 2 passe, et son lien avec la scène 1 vient du mot « vélo »", () => {
-    const r = validateScene(scenes[1], scenes[0], CTX);
+  test("la scène 2 découpée garde le lien avec la scène 1 par le mot « vélo »", () => {
+    const narration =
+      "Il veut finir le vélo rouge promis à Lila. Le rideau de fer est baissé. Sa vieille clé ne rentre plus dans la serrure neuve.";
+    const prev = {
+      ...scenes[0],
+      narration: "Chaque mois, quelqu'un du quartier revient des morts. Ce mois-ci, c'est Marcel, le réparateur de vélos de la rue.",
+    };
+    const r = validateScene({ ...scenes[1], narration }, prev, CTX);
     expect(r.problems).toEqual([]);
     expect(r.ok).toBe(true);
   });
 
   test("la même scène 2 vidée de son lien ne passe plus", () => {
-    const sansLien = { ...scenes[1], narration: "Le vent pousse la porte cochère et la pendule avance sans bruit." };
+    const sansLien = { ...scenes[1], narration: "Le vent pousse la porte cochère. La pendule avance sans bruit." };
     const r = validateScene(sansLien, scenes[0], CTX);
     expect(r.ok).toBe(false);
     expect(r.problems.join(" ")).toMatch(/Pas de lien/);

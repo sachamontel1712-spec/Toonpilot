@@ -38,6 +38,44 @@ export const MIN_WORDS = 8;
 export const MAX_WORDS = 45;
 
 /**
+ * Une scène se découpe en 2 ou 3 phrases courtes, une image par phrase. Une
+ * phrase de plus de 14 mots se perd à l'oral.
+ */
+export const MIN_PHRASES = 2;
+export const MAX_PHRASES = 3;
+export const MIN_PHRASE_WORDS = 5;
+export const MAX_PHRASE_WORDS = 14;
+
+/** Adjectifs de remplissage : ils sonnent bien et ne montrent rien. */
+export const REMPLISSAGE = [
+  "cruel",
+  "cruelle",
+  "cruels",
+  "cruelles",
+  "funeste",
+  "funestes",
+  "fatidique",
+  "fatidiques",
+  "sombre",
+  "sombres",
+  "glacial",
+  "glaciale",
+  "glaciaux",
+  "terrifiant",
+  "terrifiante",
+  "interminable",
+  "interminables",
+];
+
+/** Les phrases d'une scène, séparées sur la ponctuation forte. */
+export function phrasesDe(narration: string): string[] {
+  return String(narration || "")
+    .split(/(?<=[.!?…])\s+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+/**
  * Ce qu'un film ne montre pas, même quand le sujet parle de morts : le
  * handicap, la maladie et la violence graphique sont hors jeu. La liste est
  * courte et explicite, pour qu'une phrase refusée soit facile à corriger.
@@ -246,6 +284,34 @@ export function validateScene(
   const fuite = IDS_ANGLAIS.find((id) => new RegExp(`(^|[^a-zéèêàùçûôîï])${id}([^a-zéèêàùçûôîï]|$)`, "i").test(narration));
   if (fuite) {
     problems.push(`Nom de décor anglais dans la phrase : « ${fuite} ». Écris le lieu en français.`);
+  }
+
+  // 7 ter. Le découpage : 2 ou 3 phrases courtes, une image chacune.
+  if (narration) {
+    if (mots.length >= MIN_WORDS) {
+      const phrases = phrasesDe(narration);
+      if (phrases.length < MIN_PHRASES) {
+        problems.push(`La scène fait ${phrases.length} phrase : il en faut ${MIN_PHRASES} ou ${MAX_PHRASES}, courtes.`);
+      } else if (phrases.length > MAX_PHRASES) {
+        problems.push(`La scène fait ${phrases.length} phrases : ${MAX_PHRASES} au maximum.`);
+      }
+      for (const phrase of phrases) {
+        // Tous les mots comptent ici, même « le » et « 3 ».
+        const n = phrase.split(/\s+/).filter(Boolean).length;
+        if (n > MAX_PHRASE_WORDS) {
+          problems.push(`Une phrase fait ${n} mots : ${MAX_PHRASE_WORDS} au maximum. Coupe-la en deux.`);
+          break;
+        }
+        if (n < MIN_PHRASE_WORDS) {
+          problems.push(`Une phrase fait ${n} mots : il en faut ${MIN_PHRASE_WORDS} au moins.`);
+          break;
+        }
+      }
+    }
+    const remplis = REMPLISSAGE.filter((a) => new RegExp(`(^|[^a-z])${a}([^a-z]|$)`, "i").test(narration));
+    if (remplis.length) {
+      problems.push(`Adjectif de remplissage : ${remplis.slice(0, 3).join(", ")}. Montre le fait au lieu de le qualifier.`);
+    }
   }
 
   // 7. Une fin de phrase de remplissage ferme la scène sans fait.
