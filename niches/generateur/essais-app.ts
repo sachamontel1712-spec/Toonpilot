@@ -561,5 +561,81 @@ if (await Bun.file(chrome).exists()) {
   ajouter("aucun fond clair sur la page mentions en sombre", etat.indexOf('"clairs":0') > 0, etat);
   ajouter("le fichier s'ouvre sans le serveur", etat.indexOf("Frangins") > -1 || etat.indexOf('"titre"') > -1, etat.slice(0, 60));
 }
+/* --------------------------- les 20 règles, une par une */
+const REGLES = require("./regles.js");
+const reglesVide = (await (await fetch(base + "/api/clients/" + idNeuve + "/regles")).json()) as any;
+ajouter("la vérification donne les 20 règles", reglesVide.regles?.length === 20, String(reglesVide.regles?.length));
+const muettes = (reglesVide.regles || []).filter((r: any) => !r.titre || !r.phrase || !r.etat || !r.id);
+ajouter("aucune règle muette", muettes.length === 0, muettes.map((r: any) => r.id).join(", "));
+const somme = (reglesVide.reussi || 0) + (reglesVide.attente || 0) + (reglesVide.aCorriger || 0) + (reglesVide.sansObjet || 0);
+ajouter("le total se lit : passées + attente + à corriger + sans objet", somme === 20, somme + " / 20");
+ajouter("une fiche vide n'a rien à corriger", reglesVide.aCorriger === 0, String(reglesVide.aCorriger));
+ajouter("le contenu manquant est en attente, pas en faute", reglesVide.attente > 0 && reglesVide.manqueContenu === true, reglesVide.attente + " en attente");
+const exempleComplet = require("../fiches/exemple-boulanger.json");
+const platComplet = { ...FICHE.depuisFiche(exempleComplet), demo: false };
+const siteComplet = VITRINE.construireSite(platComplet, { inlineCss: false });
+const reglesComplet = REGLES.verifier({ html: siteComplet.html, css: siteComplet.css, legalHtml: siteComplet.legalHtml, fiche: VITRINE.normaliser(platComplet), mode: "genere" });
+const totComplet = REGLES.resume(reglesComplet);
+ajouter("une fiche complète passe 17 règles sur 17 vérifiables", totComplet.reussi === 17 && totComplet.rate === 0, JSON.stringify(totComplet));
+
+/* --------------------------- le bouton de mode dit ce qu'il fait */
+ajouter("le bouton annonce le mode d'arrivée", seulHtml.indexOf('title="Passer en sombre"') > 0 && seulHtml.indexOf("Passer en clair") > 0);
+
+/* Le bouton, dans le navigateur : texte, titre et aria-pressed d'accord. */
+if (await Bun.file(chrome).exists()) {
+  const pageB = join(tmpdir(), "montaj-bouton-" + Date.now() + ".html");
+  await Bun.write(pageB, seulHtml);
+  const portB = 9491;
+  const profilB = join(tmpdir(), "montaj-bouton-profil-" + Date.now());
+  const procB = Bun.spawn([chrome, "--headless=new", "--disable-gpu", "--remote-debugging-port=" + portB, "--user-data-dir=" + profilB, "--window-size=1200,900", "file:///" + pageB.replace(/\\/g, "/")]);
+  const dortB = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let pageB2: any = null;
+  for (let i = 0; i < 60 && !pageB2; i++) {
+    try {
+      const liste: any = await (await fetch("http://127.0.0.1:" + portB + "/json")).json();
+      pageB2 = liste.find((c: any) => c.type === "page" && String(c.url).indexOf("montaj-bouton") >= 0);
+    } catch {}
+    await dortB(250);
+  }
+  let vue = "navigateur absent";
+  if (pageB2) {
+    const wsB = new WebSocket(pageB2.webSocketDebuggerUrl);
+    await new Promise((r) => (wsB.onopen = r));
+    await dortB(2200);
+    const repB: any = await new Promise((res) => {
+      wsB.addEventListener("message", (e: any) => {
+        const m = JSON.parse(e.data);
+        if (m.id === 1) res(m);
+      });
+      wsB.send(
+        JSON.stringify({
+          id: 1,
+          method: "Runtime.evaluate",
+          params: {
+            expression:
+              `(function(){var b=document.querySelector("[data-mode-bouton]");var lire=function(){return [b.textContent,b.title,b.getAttribute("aria-pressed")].join("/")};var avant=lire();b.click();var apres=lire();b.click();var retour=lire();return JSON.stringify({avant:avant,apres:apres,retour:retour})})()`,
+            returnByValue: true,
+          },
+        }),
+      );
+    });
+    vue = repB?.result?.result?.value || "";
+    wsB.close();
+  }
+  procB.kill();
+  await dortB(600);
+  try { rmSync(profilB, { recursive: true, force: true }); } catch {}
+  try { rmSync(pageB, { force: true }); } catch {}
+  const etats = (vue || "").match(/"(avant|apres|retour)":"([^"]*)"/g) || [];
+  const juste =
+    etats.length === 3 &&
+    ((etats[0].indexOf('Sombre/Passer en sombre/false') > 0 &&
+      etats[1].indexOf('Clair/Passer en clair/true') > 0 &&
+      etats[2].indexOf('Sombre/Passer en sombre/false') > 0) ||
+      (etats[0].indexOf('Clair/Passer en clair/true') > 0 &&
+        etats[1].indexOf('Sombre/Passer en sombre/false') > 0 &&
+        etats[2].indexOf('Clair/Passer en clair/true') > 0));
+  ajouter("le bouton se lit et se comporte juste dans les deux modes", juste, vue);
+}
 console.log(`\n${controles} essais de l'app, ${echecs} en échec.`);
 finir(echecs ? 1 : 0);

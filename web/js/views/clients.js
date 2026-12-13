@@ -448,6 +448,7 @@ function brancherReglages(root, id, reglages, catalogue) {
       const pastille = root.querySelector("#reg-palette-couleur");
       if (pastille) pastille.style.background = (choisi ? choisi.couleur : couleur.value) || "transparent";
       rafraichirApercu(root);
+      await verifier();
     } catch (e) {
       etat.className = "small err";
       etat.textContent = e.message;
@@ -455,23 +456,46 @@ function brancherReglages(root, id, reglages, catalogue) {
   };
   [forme, palette, couleur].forEach((x) => (x.onchange = enregistrer));
   couleur2.onchange = enregistrer;
-  root.querySelector("#reg-verif").onclick = async (e) => {
-    const b = e.currentTarget;
-    b.disabled = true;
+  const listeRegles = root.querySelector("#reg-regles");
+  const marques = {
+    passee: ["passée", "good"],
+    attente: ["en attente de contenu", "muted"],
+    aCorriger: ["à corriger", "err"],
+    sansObjet: ["sans objet", "muted"],
+  };
+  const verifier = async () => {
     etat.className = "small muted";
     etat.textContent = "Vérification…";
     try {
       const r = await api(`/api/clients/${id}/regles`);
-      if (r.rates && r.rates.length) {
-        etat.className = "small err";
-        etat.textContent = r.total + " règles : " + r.reussi + " ok, " + r.rates.length + " à voir — " + r.rates[0].message;
-      } else {
-        etat.className = "small good";
-        etat.textContent = r.total + " règles : toutes ok.";
+      etat.className = r.aCorriger ? "small err" : "small good";
+      etat.textContent =
+        r.reussi + " passées, " + r.attente + " en attente de contenu, " + r.aCorriger + " à corriger, " + r.sansObjet + " sans objet";
+      if (listeRegles) {
+        listeRegles.innerHTML =
+          '<ol style="margin:6px 0 0 18px;padding:0">' +
+          r.regles
+            .map((x) => {
+              const m = marques[x.etat] || [x.etat, "muted"];
+              return (
+                `<li style="margin:3px 0"><b>${esc(x.id)}</b> ${esc(x.titre)} — <span class="${m[1]}">${m[0]}</span>` +
+                (x.etat === "passee" ? "" : `<div class="muted">${esc(x.phrase)}</div>`) +
+                "</li>"
+              );
+            })
+            .join("") +
+          "</ol>";
       }
     } catch (err) {
       etat.className = "small err";
       etat.textContent = err.message;
+    }
+  };
+  root.querySelector("#reg-verif").onclick = async (e) => {
+    const b = e.currentTarget;
+    b.disabled = true;
+    try {
+      await verifier();
     } finally {
       b.disabled = false;
     }
@@ -598,6 +622,7 @@ async function fiche(root, ctx, id) {
             <button class="btn btn-sm" id="reg-ouvrir" type="button">Ouvrir l'aperçu</button>
           </div>
           <div class="small" id="reg-etat" style="margin-top:10px"></div>
+          <div class="small" id="reg-regles" style="margin-top:6px"></div>
           <div class="small muted" style="margin-top:10px">Pas encore actif :</div>
           <ul class="small muted" style="margin:4px 0 0 18px;padding:0">
             ${catalogue.inactifs.map((x) => `<li>${esc(x)}</li>`).join("")}

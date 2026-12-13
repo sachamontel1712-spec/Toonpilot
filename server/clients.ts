@@ -490,6 +490,19 @@ export function regenerer(id: string): { html: string; at: string } {
 export function verifierRegles(id: string): {
   total: number;
   reussi: number;
+  attente: number;
+  aCorriger: number;
+  sansObjet: number;
+  manqueContenu: boolean;
+  regles: {
+    id: string;
+    partie: string;
+    titre: string;
+    phrase: string;
+    statut: string;
+    etat: "passee" | "attente" | "aCorriger" | "sansObjet";
+    message: string;
+  }[];
   rates: { id: string; message: string }[];
 } {
   const client = lireClient(id);
@@ -499,7 +512,9 @@ export function verifierRegles(id: string): {
   plat.photos = photosCompletes(client.fiche).map((p) => ({ src: p.src, alt: p.alt }));
   const regl = client.fiche.reglages || {};
   const complet = { ...plat, ...regl, demo: false };
-  const site = vitrine.construireSite(complet, { inlineCss: true });
+  /* Le site tel qu'il part chez l'hébergeur : HTML, CSS et mentions séparés.
+     Les règles comptent ce que le visiteur reçoit, pas le fichier unique. */
+  const site = vitrine.construireSite(complet, { inlineCss: false });
   const liste = regles.verifier({
     html: site.html,
     css: site.css,
@@ -507,8 +522,39 @@ export function verifierRegles(id: string): {
     fiche: vitrine.normaliser(complet),
     mode: "genere",
   });
+  /* Une règle qui tombe parce que le contenu manque n'est pas une faute du
+     site : elle attend les réponses de la fiche. */
+  const manqueContenu = site.html.indexOf("<mark>À COMPLÉTER</mark>") >= 0 || site.legalHtml.indexOf("<mark>À COMPLÉTER</mark>") >= 0;
+  const detail = liste.map((x) => {
+    const etat =
+      x.statut === "reussi"
+        ? "passee"
+        : x.statut === "rate"
+          ? manqueContenu
+            ? "attente"
+            : "aCorriger"
+          : "sansObjet";
+    return {
+      id: x.id,
+      partie: x.partie,
+      titre: x.titre,
+      phrase: x.phrase,
+      statut: x.statut,
+      etat,
+      message: x.message,
+    } as const;
+  });
   const rates = liste.filter((x) => x.statut === "rate").map((x) => ({ id: x.id, message: x.message }));
-  return { total: liste.length, reussi: liste.length - rates.length, rates };
+  return {
+    total: liste.length,
+    reussi: detail.filter((x) => x.etat === "passee").length,
+    attente: detail.filter((x) => x.etat === "attente").length,
+    aCorriger: detail.filter((x) => x.etat === "aCorriger").length,
+    sansObjet: detail.filter((x) => x.etat === "sansObjet").length,
+    manqueContenu,
+    regles: detail,
+    rates,
+  };
 }
 
 /* Le site est réécrit dès que le moteur, les palettes ou les réglages bougent :

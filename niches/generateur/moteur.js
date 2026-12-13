@@ -799,7 +799,7 @@
       f.telephone
         ? '      <a class="tel-haut" href="tel:' + esc(telLien(f.telephone)) + '">' + esc(f.telephone) + "</a>"
         : "",
-      '      <button class="tel-haut mode-b" type="button" data-mode-bouton aria-pressed="false">Mode sombre</button>',
+      '      <button class="tel-haut mode-b" data-mode-bouton aria-pressed="false" title="Passer en sombre">Sombre</button>',
       "    </div>",
       '    <div class="progres" aria-hidden="true"><span data-progres></span></div>',
       "  </header>",
@@ -1274,7 +1274,7 @@
     '  var b=document.querySelector("[data-mode-bouton]");',
     '  if(b){',
     '    var d=document.documentElement;',
-    '    var p=function(){var m=d.getAttribute("data-mode")==="sombre";b.setAttribute("aria-pressed",m?"true":"false");b.textContent=m?"Clair":"Sombre";};',
+    '    var p=function(){var m=d.getAttribute("data-mode")==="sombre";b.setAttribute("aria-pressed",m?"true":"false");b.textContent=m?"Clair":"Sombre";b.title=m?"Passer en clair":"Passer en sombre";};',
     '    b.onclick=function(){var m=d.getAttribute("data-mode")==="sombre"?"clair":"sombre";d.setAttribute("data-mode",m);try{localStorage.setItem("montaj-mode",m)}catch(e){}p();};',
     '    p();',
     '  }',
@@ -1444,7 +1444,10 @@
       if (!doc) return;
       var corps = doc.match(/<main[^>]*>([\s\S]*?)<\/main>/);
       if (!corps) return;
-      var texte = corps[1].split('href="index.html"').join('href="#"');
+      var texte = corps[1]
+        .replace(/<h1([^>]*)>/i, "<h2$1>")
+        .replace(new RegExp("<" + "/h1>", "i"), "</h2>")
+        .split('href="index.html"').join('href="#"');
       Object.keys(liens).forEach(function (j) {
         texte = texte.split('href="' + liens[j] + '"').join('href="#' + j + '"');
       });
