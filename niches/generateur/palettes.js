@@ -51,20 +51,20 @@
    */
   METIERS.boulanger.palettes = [
     { id: "boulanger-fournil", nom: "Fournil", schema: "mono", couleur: "#7a3f14", fond: "#fdf8f2", texte: "#2b1a0e" },
-    { id: "boulanger-seigle", nom: "Seigle", schema: "analogue", couleur: "#5f4526", couleur2: "#7c3f22", fond: "#fbf6ee", texte: "#251a10" },
+    { id: "boulanger-seigle", nom: "Seigle", schema: "analogue", couleur: "#5f4526", couleur2: "#7c3f22", fond: "#fbf6ee", texte: "#251a10", teinteAccent: 186 },
     { id: "boulanger-cuite", nom: "Cuite et cuivre", schema: "divisee", couleur: "#8a4a16", fond: "#fdf9f3", texte: "#2a1a10", teinteAccent: 198 },
   ];
 
   METIERS.coiffeur.palettes = [
     { id: "coiffeur-prune", nom: "Prune", schema: "mono", couleur: "#5e2745", fond: "#fdf7fa", texte: "#2a1320" },
-    { id: "coiffeur-terre", nom: "Terre rosée", schema: "analogue", couleur: "#a13b52", couleur2: "#8f3a63", fond: "#fdf7f6", texte: "#2c1417" },
+    { id: "coiffeur-terre", nom: "Terre rosée", schema: "divisee", couleur: "#a13b52", fond: "#fdf7f6", texte: "#2c1417", teinteAccent: 196 },
     { id: "coiffeur-sauge", nom: "Sauge et prune", schema: "divisee", couleur: "#3f6b58", fond: "#f7fbf9", texte: "#10201a" },
   ];
 
   METIERS.artisan.palettes = [
     { id: "artisan-ardoise", nom: "Ardoise", schema: "mono", couleur: "#2f4257", fond: "#f7fafc", texte: "#101820" },
-    { id: "artisan-brique", nom: "Brique", schema: "analogue", couleur: "#8a3b26", couleur2: "#7a4a10", fond: "#fdf7f3", texte: "#2a140d" },
-    { id: "artisan-terre", nom: "Terre de chantier", schema: "divisee", couleur: "#6b3a20", fond: "#fbf7f2", texte: "#241a12", teinteAccent: 198 },
+    { id: "artisan-brique", nom: "Brique", schema: "divisee", couleur: "#8a3b26", fond: "#fdf7f3", texte: "#2a140d", teinteAccent: 196 },
+    { id: "artisan-terre", nom: "Terre de chantier", schema: "analogue", couleur: "#6b3a20", couleur2: "#8a6620", fond: "#fbf7f2", texte: "#241a12" },
   ];
 
   /* Une palette déclarée devient une palette complète : dominante, version
@@ -95,6 +95,8 @@
       texte: p.texte,
       teinteAccent: d.teinteAccent || 0,
       dominante: p.dominante,
+      marque: p.marque || p.dominante,
+      aplat: p.aplat || p.dominante,
       secondaire: p.secondaire,
       profonde: p.profonde,
       accent: p.accent,
@@ -149,11 +151,17 @@
     }
     if (s1 < 0.15) pb.push("la couleur principale est neutre : l'identité ne se voit pas");
     if (s1 > 0.8 && l1 > 0.45) pb.push("la couleur principale est trop vive (néon)");
+    /* Aplat de marque : même teinte, saturation plafonnée à 0,70. */
+    var aHsl = P.versHsl(pal.dominante);
+    if (aHsl.s > 0.71) pb.push("aplat de marque à saturation " + aHsl.s.toFixed(2) + ", au-delà de 0,70");
+    if (P.ecartTeinte(aHsl.h, h1) > 1) pb.push("la teinte de l'aplat a bougé de " + Math.round(P.ecartTeinte(aHsl.h, h1)) + "°");
     if (ecartDeclare > 30) pb.push("les deux couleurs déclarées sont à " + Math.round(ecartDeclare) + "° : elles se battent");
     if (pal.schema === "analogue" && (ecart < 10 || ecart > 30)) pb.push("schéma analogue : écart de " + Math.round(ecart) + "°, attendu 10-30°");
     if (pal.schema !== "analogue" && ecart > 8) pb.push("schéma " + pal.schemaNom + " : la seconde couleur doit rester la même teinte");
     if (ecartAccent < 150 || ecartAccent > 210) pb.push("l'accent est à " + Math.round(ecartAccent) + "° de la principale, hors de 150-210°");
-    if (sp.s < 0.44 || sp.s > 0.61) pb.push("saturation de l'accent " + sp.s.toFixed(2) + ", hors de 0,45-0,60");
+    /* L'accent garde la saturation effective de l'aplat, à 0,15 près. */
+    if (Math.abs(sp.s - aHsl.s) > 0.15 + 0.001)
+      pb.push("saturation de l'accent " + sp.s.toFixed(2) + " contre " + aHsl.s.toFixed(2) + " pour l'aplat : écart au-delà de 0,15");
     if (sp.h >= 40 && sp.h <= 90) pb.push("teinte d'accent dans la plage olive 40-90°");
 
     var r = pal.ratios || {};

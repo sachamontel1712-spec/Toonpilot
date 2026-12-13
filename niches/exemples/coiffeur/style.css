@@ -1,8 +1,8 @@
 /* Montaj — couleurs de la marque, deux analogues, un accent. */
-/*@palette dominante:#c2410c secondaire:#ddb09e accent:#2f68bc ecart:0 source:derivee alerte:0 parts:60/30/10*/
-:root{--fond:#f9f8f8;--texte:#191615;--dominante:#c2410c;--secondaire:#ddb09e;--accent:#2f68bc;
+/*@palette dominante:#af491f marque:#c2410c secondaire:#ddb09e accent:#3269b8 ecart:0 source:derivee alerte:0 parts:60/30/10*/
+:root{--fond:#f9f8f8;--texte:#191615;--dominante:#af491f;--marque:#c2410c;--secondaire:#ddb09e;--accent:#3269b8;
 --sur-dominante:#ffffff;--sur-secondaire:#191615;--sur-accent:#ffffff;
---profonde:#842c08;
+--profonde:#773115;
 --doux:color-mix(in srgb,var(--texte) 68%,var(--fond));
 --trait:color-mix(in srgb,var(--texte) 14%,var(--fond));
 --page:color-mix(in srgb,var(--dominante) 4%,var(--fond));
@@ -18,7 +18,7 @@ font:16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
 -webkit-font-smoothing:antialiased}
 h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.02em}
 p{margin:0}
-a{color:var(--accent)}
+a{color:var(--texte);text-decoration:underline;text-underline-offset:2px}
 img{display:block;max-width:100%;height:auto}
 mark{background:color-mix(in srgb,var(--accent) 18%,var(--fond));color:var(--texte)}
 .largeur{width:min(1060px,90vw);margin:0 auto}
@@ -31,7 +31,7 @@ mark{background:color-mix(in srgb,var(--accent) 18%,var(--fond));color:var(--tex
 .progres span{display:block;height:100%;width:0;background:var(--sur-dominante);transition:width .14s linear}
 .barre-in{display:flex;align-items:center;gap:16px;padding:10px 0;min-height:64px}
 .marque{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--sur-dominante);min-width:0}
-.marque-point{width:34px;height:34px;flex:none;border-radius:9px;background:var(--sur-dominante);color:var(--dominante);display:grid;place-items:center;font-weight:800;font-size:16px}
+.marque-point{width:34px;height:34px;flex:none;border-radius:9px;background:var(--sur-dominante);color:var(--marque);display:grid;place-items:center;font-weight:800;font-size:16px}
 .marque-n{display:block;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .marque-m{display:block;font-size:12px;color:color-mix(in srgb,var(--sur-dominante) 80%,var(--dominante))}
 .menu{display:flex;gap:18px;margin-left:auto;font-size:14.5px}
@@ -51,7 +51,7 @@ section[id],#contact{scroll-margin-top:var(--decalage)}
 .btn-principal{background:var(--accent);color:var(--sur-accent);box-shadow:0 1px 0 color-mix(in srgb,var(--texte) 18%,transparent),0 8px 18px -12px color-mix(in srgb,var(--accent) 80%,transparent)}
 .btn-principal:hover{filter:brightness(1.06)}
 .btn-secondaire{border-color:color-mix(in srgb,var(--texte) 26%,var(--fond));color:var(--texte);background:color-mix(in srgb,var(--fond) 92%,var(--dominante))}
-.fiche{background:var(--fond);color:var(--texte);border:1px solid var(--trait);border-top:4px solid var(--dominante);border-radius:var(--r);padding:20px;box-shadow:var(--ombre)}
+.fiche{background:var(--fond);color:var(--texte);border:1px solid var(--trait);border-top:4px solid var(--marque);border-radius:var(--r);padding:20px;box-shadow:var(--ombre)}
 .fiche-t{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--doux);margin-bottom:10px}
 .fiche-jour{font-size:15px;font-weight:700;margin-bottom:12px}
 .fiche-l{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--trait);font-size:14.5px}
@@ -106,7 +106,7 @@ section[id],#contact{scroll-margin-top:var(--decalage)}
 .faq .rep{padding:0 16px 14px;color:var(--doux);font-size:14.5px}
 .manque{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
 .manque li{font-size:15px;color:var(--doux)}
-.bande{background:var(--voile);color:var(--texte);border-top:4px solid var(--dominante)}
+.bande{background:var(--voile);color:var(--texte);border-top:4px solid var(--marque)}
 .bande .sous-sec{color:var(--doux)}
 .deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start;margin-top:22px}
 .liste{border:1px solid var(--trait);border-radius:var(--r-s);overflow:hidden;background:var(--fond);color:var(--texte);box-shadow:var(--ombre-douce)}
@@ -122,10 +122,10 @@ section[id],#contact{scroll-margin-top:var(--decalage)}
 .p404{padding:clamp(48px,9vw,110px) 0}
 .contact-l{margin-bottom:14px}
 .contact .lab{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--texte) 68%,var(--fond));margin-bottom:3px}
-.contact a:not(.btn){color:var(--accent);font-weight:700;text-decoration:none}
-.etat{margin-top:12px;font-size:14px;color:var(--accent)}
+.contact a:not(.btn){color:var(--texte);font-weight:700;text-decoration:underline}
+.etat{margin-top:12px;font-size:14px;color:var(--texte);font-weight:700}
 .etat:empty{display:none}
-footer{background:var(--voile);color:var(--texte);border-top:4px solid var(--dominante);padding:24px 0;font-size:13.5px}
+footer{background:var(--voile);color:var(--texte);border-top:4px solid var(--marque);padding:24px 0;font-size:13.5px}
 .pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .pied a{color:var(--texte);text-decoration:underline}
 .t-artisan .heros-in{grid-template-columns:1fr;gap:20px}

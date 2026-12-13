@@ -94,15 +94,25 @@ par le navigateur ; le logo n'est ni garde ni envoye).
   de 30 degres, ce qui donnait un voisin etranger : un vert virait au turquoise,
   un orange a l'olive. Mesure sur la page boulanger : 10,3 % de la surface en
   cyan avant, 0 % apres (le rose de l'accent fait 2,7 %).
+- Aplat de marque : la teinte et la clarte de la marque, saturation plafonnee a
+  0,70. Au-dela, l'aplat fatigue l'oeil et jure avec l'accent. Le logo et les
+  petits traits gardent la couleur d'origine (--marque). Quand la couleur change,
+  la fiche le dit : « Couleur adoucie pour la lisibilite : #b45309 (saturation
+  0,90) devient #a1561c (0,70) dans les aplats. »
 - Accent : trois candidats de la roue (complementaire, analogue decale, triade
   proche), gardes entre 150 et 210 degres de la dominante, puis tries par
-  contraste, puis par distance de teinte la plus faible. Saturation entre 0,45
-  et 0,60, plage 40-90 degres ramenee a 30 degres. La clarte est reglee jusqu'a
+  contraste, puis par distance de teinte la plus faible. Saturation calee sur
+  celle de l'aplat, a 0,15 pres, et bornee a 0,57 : l'ecart reste a 0,13 au plus
+  et l'accent ne franchit jamais 0,60. Plage 40-90 degres ramenee a 30 degres. La clarte est reglee jusqu'a
   4,5:1 sur le fond et sous le texte du bouton. L'accent tombe donc a 162 degres
   au lieu du complementaire exact a 180 degres.
 - Repartition declaree 60/30/10 : dominante (en-tete, une seule fois en aplat
-  plein), secondaire (carte « mise en avant »), accent (bouton, liens, petits
-  details). Bande d'appel, bande horaires et pied de page prennent une teinte tres
+  plein), secondaire (carte « mise en avant »), accent (bouton, barre, puces
+  numerotees, petits traits).
+- L'accent ne porte jamais le texte courant : telephone, courriel, adresse, prix
+  et etat d'ouverture restent en couleur de texte, les liens soulignes. Verifie
+  par le controle « accent-pas-texte », et par une page d'essai dont un lien
+  prend l'accent : elle est refusee. Bande d'appel, bande horaires et pied de page prennent une teinte tres
   claire de la dominante et un trait de 4 px : un seul grand aplat par page.
 - Matiere : l'en-tete prend un degrade de la dominante vers sa version foncee
   (meme teinte), le fond de page 4 % de dominante, les surfaces 6 %, les cartes
@@ -144,9 +154,12 @@ PALETTES PROPOSEES PAR METIER (quand la marque n'a rien d'utilisable)
   metier (rendez-vous/questions-boulanger.html, -coiffeur.html, -artisan.html),
   une page chacune a l'impression.
 - Chaque palette passe les controles : contraste 4,5:1 sur les quatre couples,
-  accent entre 150 et 210 degres, saturation 0,45-0,60, une seule teinte, pas de
-  neon. Preuves d'echec : accent neon, seconde teinte a 150 degres, texte trop
-  clair, site illisible.
+  accent entre 150 et 210 degres, aplat sous 0,70, saturation de l'accent a 0,15
+  de celle de l'aplat, une seule teinte, pas de neon. Preuves d'echec : accent
+  neon, seconde teinte a 150 degres, aplat a 0,78, accent a 1,00, texte trop
+  clair, lien en accent, site illisible.
+- Le cas Frangins (#b45309 + #3b5a72) est un controle a lui seul : aplats
+  #a1561c, accent #3256b8, seconde #dab090. Le marine sort de la page.
 - Notes de lecture des sites de reference : niches/REFERENCES.md. Aucun texte,
   image, logo ni code repris.
 
@@ -213,7 +226,7 @@ en-tete manquant, une politique affaiblie, un lien sans rel, un chemin de
 machine, une page juridique sans la ligne « modele », une page qui se dit
 conforme, ou un second aplat de marque. 8 controles de plus mesurent les 8
 captures de niches/captures/ : echec au-dela de 12 % de pixels tres satures.
-Code de sortie 1 des qu'un point casse. 241 controles au total, dont menu-ancres,
+Code de sortie 1 des qu'un point casse. 255 controles au total, dont menu-ancres,
 suivi-lecture, ancre-decalage, mouvement-reduit, sans-js, contraste-degrade,
 contraste-palette et les palettes par metier, chacun avec une preuve qu'il sait
 echouer.

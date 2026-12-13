@@ -20,8 +20,13 @@ const sourcePalette = await Bun.file(join(ICI, "palette.js")).text();
 const sourcePalettes = await Bun.file(join(ICI, "palettes.js")).text();
 const sourceMoteur = await Bun.file(join(ICI, "moteur.js")).text();
 const fabrique = new Function(
-  `${sourcePalette}\n${sourcePalettes}\n${sourceMoteur}\nreturn { site: globalThis.MontajVitrine, palettes: globalThis.MontajPalettes };`
+  `${sourcePalette}\n${sourcePalettes}\n${sourceMoteur}\nreturn { site: globalThis.MontajVitrine, palettes: globalThis.MontajPalettes, palette: globalThis.MontajPalette };`
 )() as {
+  palette: {
+    versHsl: (hex: string) => { h: number; s: number; l: number };
+    ecartTeinte: (a: number, b: number) => number;
+    construire: (e: any) => any;
+  };
   site: {
     LIGNE_MODELE: string;
     contraste: (a: string, b: string) => number;
@@ -295,6 +300,33 @@ function analyse(p: Paquet): Controle[] {
     "contraste-palette",
     cTexteFond >= 4.5 && cSurDominante >= 4.5 && /alerte:0/.test(p.css),
     `texte sur fond ${cTexteFond.toFixed(2)}:1, texte sur l'aplat ${cSurDominante.toFixed(2)}:1`
+  );
+
+  /* 9 bis. Saturation : l'aplat de marque plafonne à 0,70 ; l'accent garde la
+     saturation de l'aplat à 0,15 près. Teinte inchangée pour l'un et l'autre. */
+  const aplatHex = hex("dominante");
+  const accentHex = hex("accent");
+  const sAplat = aplatHex ? fabrique.palette.versHsl(aplatHex).s : 1;
+  const sAccent = accentHex ? fabrique.palette.versHsl(accentHex).s : 0;
+  ajouter("aplat-saturation", sAplat <= 0.705, `aplat ${aplatHex} à ${sAplat.toFixed(2)} (plafond 0,70)`);
+  ajouter(
+    "accent-saturation",
+    Math.abs(sAccent - sAplat) <= 0.151,
+    `accent ${accentHex} à ${sAccent.toFixed(2)}, aplat ${sAplat.toFixed(2)}, écart ${Math.abs(sAccent - sAplat).toFixed(2)} (0,15 au plus)`
+  );
+
+  /* 9 ter. L'accent ne porte jamais le texte courant : téléphone, courriel,
+     adresse, état d'ouverture et prix restent en couleur de texte. */
+  const aLAccent =
+    /(^|\n)a\{color:var\(--accent\)/.test(p.css) ||
+    /\.contact a[^}]*color:var\(--accent\)/.test(p.css) ||
+    /\.etat\{[^}]*color:var\(--accent\)/.test(p.css);
+  const liensEnTexte =
+    /(^|\n)a\{color:var\(--texte\)/.test(p.css) && /\.contact a:not\(\.btn\)\{color:var\(--texte\)/.test(p.css);
+  ajouter(
+    "accent-pas-texte",
+    liensEnTexte && !aLAccent,
+    "liens, téléphone, courriel, adresse et état en couleur de texte ; l'accent reste au bouton, aux barres et aux puces"
   );
 
   /* 10. Page des données personnelles : présente, liée, factuelle. */
@@ -694,7 +726,43 @@ essais.push(
   [
     "un texte de palette trop clair est refusé",
     !analyse({ ...base, css: base.css.replace(/--texte:#[0-9a-f]{6}/, "--texte:#f2f2f2") }).every((r) => r.ok),
+  ],
+  [
+    "un aplat au-delà de 0,70 est refusé",
+    fabrique.palettes.verifier({ ...refPalette, dominante: "#c2185b" }).length > 0,
+  ],
+  [
+    "un accent qui ne suit pas la saturation de l'aplat est refusé",
+    fabrique.palettes.verifier({ ...refPalette, accent: "#00a2ff" }).length > 0,
+  ],
+  [
+    "une page dont un lien prend l'accent est refusée",
+    !analyse({ ...base, css: base.css.replace("a{color:var(--texte)", "a{color:var(--accent)") }).every((r) => r.ok),
+  ],
+  [
+    "une page dont l'aplat dépasse 0,70 est refusée",
+    !analyse({ ...base, css: base.css.replace(/--dominante:#[0-9a-f]{6}/, "--dominante:#c2185b") }).every((r) => r.ok),
   ]
+);
+
+/* Le cas Frangins : deux couleurs données, un orange très saturé et un marine.
+   La règle doit corriger, pas seulement signaler : le marine n'est plus une
+   couleur de la page, l'orange est adouci, et l'accent suit l'aplat. */
+const frangins = fabrique.palette.construire({ couleur: "#b45309", couleur2: "#3b5a72", secteur: "bouche" });
+const fAplat = fabrique.palette.versHsl(frangins.dominante);
+const fAccent = fabrique.palette.versHsl(frangins.accent);
+const fSecond = fabrique.palette.versHsl(frangins.secondaire);
+const franginsOk =
+  fAplat.s <= 0.705 &&
+  Math.abs(fAccent.s - fAplat.s) <= 0.151 &&
+  fabrique.palette.ecartTeinte(fSecond.h, fAplat.h) <= 1 &&
+  frangins.accent.toLowerCase() !== "#3b5a72" &&
+  frangins.secondaire.toLowerCase() !== "#3b5a72" &&
+  frangins.notes.join(" ").indexOf("adoucie") >= 0;
+controles += 1;
+if (!franginsOk) echecs += 1;
+console.log(
+  `  ${franginsOk ? "ok  " : "RATÉ"} cas Frangins corrigé — aplats ${frangins.dominante} (s ${fAplat.s.toFixed(2)}), accent ${frangins.accent} h${Math.round(fAccent.h)} s${fAccent.s.toFixed(2)}, seconde ${frangins.secondaire}, note « adoucie »`
 );
 
 /* ---------------- plafond de couleur vive, mesuré sur les captures ---------------- */

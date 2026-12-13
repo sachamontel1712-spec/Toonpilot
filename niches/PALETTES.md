@@ -35,31 +35,37 @@ aucun nom repris.
 
 Chaque palette suit la règle du lot : un seul grand aplat de marque, accent au
 bouton principal, contraste ≥ 4,5:1, plafond de 12 % de pixels très saturés, blanc,
-gris et noir admis, identité visible.
+gris et noir admis, identité visible. Depuis le 2026-12-13, l'aplat de marque
+plafonne à **0,70** de saturation (teinte et clarté inchangées) et l'accent garde
+la saturation de l'aplat à **0,15** près.
+
+La colonne « Principale » donne l'aplat, c'est-à-dire la couleur déclarée après
+ce plafond : `#793f15` pour un Fournil déclaré `#7a3f14`. La couleur déclarée
+reste dans le CSS (`--marque`) et sur les petits traits.
 
 ### Boulanger (commerce de bouche)
 
 | Nom | Schéma | Principale | Version claire | Accent | Fond | Texte | Texte/fond | Texte/aplat | Texte/accent |
 |---|---|---|---|---|---|---|---|---|---|
-| Fournil | monochromatique | `#7a3f14` | `#c49877` | `#3257b9` | `#fdf8f2` | `#2b1a0e` | 15,82 | 8,24 | 6,56 |
-| Seigle | analogue | `#5f4526` | `#7c3f22` | `#4151aa` | `#fbf6ee` | `#251a10` | 15,82 | 8,88 | 7,04 |
-| Cuite et cuivre | complémentaire divisée | `#8a4a16` | `#caa383` | `#297799` | `#fdf9f3` | `#2a1a10` | 15,97 | 6,84 | 5,01 |
+| Fournil | monochromatique | `#793f15` | `#c49877` | `#3258b8` | `#fdf8f2` | `#2b1a0e` | 15,82 | 8,28 | 6,51 |
+| Seigle | analogue | `#5f4526` | `#7c3f22` | `#33787f` | `#fbf6ee` | `#251a10` | 15,82 | 8,88 | 5,08 |
+| Cuite et cuivre | complémentaire divisée | `#884a18` | `#caa383` | `#2a7798` | `#fdf9f3` | `#2a1a10` | 15,97 | 6,91 | 5,01 |
 
 ### Coiffeur (service à rendez-vous)
 
 | Nom | Schéma | Principale | Version claire | Accent | Fond | Texte | Texte/fond | Texte/aplat | Texte/accent |
 |---|---|---|---|---|---|---|---|---|---|
-| Prune | monochromatique | `#5e2745` | `#b0829b` | `#2e7a67` | `#fdf7fa` | `#2a1320` | 16,38 | 11,34 | 5,13 |
-| Terre rosée | analogue | `#a13b52` | `#8f3a63` | `#307e55` | `#fdf7f6` | `#2c1417` | 16,25 | 6,44 | 4,95 |
-| Sauge et prune | complémentaire divisée | `#3f6b58` | `#a0b8ad` | `#aa414e` | `#f7fbf9` | `#10201a` | 16,18 | 6,08 | 5,87 |
+| Prune | monochromatique | `#5e2745` | `#b0829b` | `#337b69` | `#fdf7fa` | `#2a1320` | 16,38 | 11,34 | 5,03 |
+| Terre rosée | complémentaire divisée | `#a13b52` | `#d4b6bd` | `#357992` | `#fdf7f6` | `#2c1417` | 16,25 | 6,44 | 4,88 |
+| Sauge et prune | complémentaire divisée | `#3f6b58` | `#a0b8ad` | `#94575f` | `#f7fbf9` | `#10201a` | 16,18 | 6,08 | 5,54 |
 
 ### Artisan du bâtiment
 
 | Nom | Schéma | Principale | Version claire | Accent | Fond | Texte | Texte/fond | Texte/aplat | Texte/accent |
 |---|---|---|---|---|---|---|---|---|---|
-| Ardoise | monochromatique | `#2f4257` | `#8999aa` | `#aa5841` | `#f7fafc` | `#101820` | 17,07 | 10,31 | 5,02 |
-| Brique | analogue | `#8a3b26` | `#7a4a10` | `#2e7a74` | `#fdf7f3` | `#2a140d` | 16,42 | 7,68 | 5,06 |
-| Terre de chantier | complémentaire divisée | `#6b3a20` | `#ba937f` | `#377590` | `#fbf7f2` | `#241a12` | 15,99 | 9,33 | 5,11 |
+| Ardoise | monochromatique | `#2f4257` | `#8999aa` | `#986252` | `#f7fafc` | `#101820` | 17,07 | 10,31 | 5 |
+| Brique | complémentaire divisée | `#8a3b26` | `#c8a096` | `#297794` | `#fdf7f3` | `#2a140d` | 16,42 | 7,68 | 5,05 |
+| Terre de chantier | analogue | `#6b3a20` | `#8a6620` | `#3663b5` | `#fbf7f2` | `#241a12` | 15,99 | 9,33 | 5,82 |
 
 La version foncée n'est pas dans le tableau : elle est calculée (même teinte,
 clarté − 0,13) et sert au dégradé de l'en-tête. L'accent est calculé, jamais choisi
@@ -82,10 +88,17 @@ bouton.
 
 `generateur/securite.ts` vérifie les neuf palettes : trois par métier, identifiants
 uniques, et pour chacune les contrastes, l'écart de teinte, la saturation de
-l'accent, l'absence de plage olive et l'absence d'alerte. Il construit aussi trois
-sites avec une palette choisie et vérifie que les couleurs sortent telles quelles
-dans le CSS livré. Preuves d'échec : accent néon, seconde teinte à 150°, texte de
-palette trop clair, site à palette illisible — les quatre échouent comme prévu.
+l'accent **contre celle de l'aplat**, l'absence de plage olive et l'absence
+d'alerte. Il construit les neuf sites avec leur palette et vérifie que les
+couleurs sortent telles quelles dans le CSS livré, que l'aplat ne dépasse pas
+0,70, que l'accent reste à 0,15 et que l'accent ne porte pas le texte courant.
+Preuves d'échec : accent néon, seconde teinte à 150°, aplat à 0,78, accent à 1,00
+contre un aplat à 0,43, page dont un lien prend l'accent, page dont l'aplat
+dépasse 0,70 — toutes échouent comme prévu.
+
+Le cas mesuré du site Frangins (`#b45309` + `#3b5a72`) est un contrôle à lui
+seul : aplats `#a1561c`, accent `#3256b8` (224°), seconde `#dab090`, et la note
+« couleur adoucie pour la lisibilité ». Le marine n'est plus dans la page.
 
 Limite : le plafond de 12 % se mesure sur des captures, pas sur une palette.
 Trois des neuf propositions ont été posées sur une page de démonstration et

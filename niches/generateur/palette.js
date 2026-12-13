@@ -309,12 +309,33 @@
       }
     }
 
-    /* Version foncée de la dominante : même teinte, plus sombre. Elle sert au
+    /* Aplat de marque : la teinte de la marque, sa clarté, mais une saturation
+       plafonnée à 0,70. Un orange à 0,90 sur un bandeau fatigue l'œil et jure
+       avec tout accent posé à côté. Le logo et les petits traits gardent la
+       couleur d'origine (`marque`) ; seuls les grands aplats sont adoucis. */
+    var hslDom = versHsl(dominante);
+    var aplat = hslDom.s > 0.7 + 0.0001 ? versHex({ h: hslDom.h, s: 0.7, l: hslDom.l }) : dominante;
+    var sAplat = versHsl(aplat).s;
+    if (aplat !== dominante) {
+      notes.push(
+        "Couleur adoucie pour la lisibilité : " +
+          dominante +
+          " (saturation " +
+          arrondi(hslDom.s, 2) +
+          ") devient " +
+          aplat +
+          " (0,70) dans les aplats. Le logo et les petits traits gardent " +
+          dominante +
+          "."
+      );
+    }
+
+    /* Version foncée de l'aplat : même teinte, plus sombre. Elle sert au
        dégradé de l'en-tête et aux traits, jamais de texte sur le fond. */
     var profonde = versHex({
-      h: versHsl(dominante).h,
-      s: versHsl(dominante).s,
-      l: Math.max(0.12, versHsl(dominante).l - 0.13),
+      h: hslDom.h,
+      s: sAplat,
+      l: Math.max(0.12, hslDom.l - 0.13),
     });
 
     /* Fond et texte peuvent être imposés : une palette proposée au commerçant
@@ -330,7 +351,7 @@
     }
     var candidats = [texte, BLANC];
 
-    var surDominante = meilleurTexte(dominante, candidats);
+    var surDominante = meilleurTexte(aplat, candidats);
     var surSecondaire = meilleurTexte(secondaire, candidats);
     if (surDominante.ratio < 4.5) {
       alerte = 1;
@@ -376,7 +397,12 @@
         return neutre || (ecartTeinte(t, hDom) >= 150 && ecartTeinte(t, hDom) <= 210);
       });
     if (!teintesAccent.length) teintesAccent = [((hDom + 180) % 360 + 360) % 360];
-    var satAccent = neutre ? 0.5 : Math.max(0.45, Math.min(0.6, versHsl(dominante).s * 0.8));
+    /* L'accent garde la saturation effective de l'aplat, à 0,15 près. On le
+       borne à 0,57 : l'aplat plafonne à 0,70, donc l'écart reste à 0,13 au plus,
+       et l'accent ne franchit pas le seuil de 0,60 que mesure la capture. Une
+       marque grise n'a pas de saturation à suivre : l'accent vient alors de la
+       teinte du secteur. */
+    var satAccent = neutre ? 0.5 : Math.min(sAplat, 0.57);
     var candidatsAccent = teintesAccent.map(function (t) {
       return { teinte: t, a: accentLisible(t, satAccent, fond, candidats, 0.46), distance: ecartTeinte(t, hDom) };
     });
@@ -393,6 +419,8 @@
         Math.round(teinteAccent) +
         "° (saturation " +
         arrondi(satAccent, 2) +
+        " pour un aplat à " +
+        arrondi(sAplat, 2) +
         ", " +
         candidatsAccent.length +
         " candidat" +
@@ -408,7 +436,9 @@
       secteur: secteurCle,
       fond: fond,
       texte: texte,
-      dominante: dominante,
+      dominante: aplat,
+      marque: dominante,
+      aplat: aplat,
       secondaire: secondaire,
       profonde: profonde,
       accent: accent.hex,
@@ -437,6 +467,8 @@
     return (
       "/*@palette dominante:" +
       p.dominante +
+      " marque:" +
+      (p.marque || p.dominante) +
       " secondaire:" +
       p.secondaire +
       " accent:" +

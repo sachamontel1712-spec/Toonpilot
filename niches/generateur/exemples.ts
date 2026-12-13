@@ -395,14 +395,16 @@ for (const note of essai.notes) console.log(`  ${note}`);
     if (!ok) echecs++;
     console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
   };
-  const accents = demos.map((d) => {
-    const p = (fabrique.site.normaliser(d) as { palette: { accent: string } }).palette;
-    return { accent: p.accent, hsl: fabrique.palette.versHsl(p.accent) };
+    const accents = demos.map((d) => {
+    const p = (fabrique.site.normaliser(d) as { palette: { accent: string; dominante: string } }).palette;
+    return { accent: p.accent, hsl: fabrique.palette.versHsl(p.accent), sAplat: fabrique.palette.versHsl(p.dominante).s };
   });
+  /* L'accent suit la saturation de l'aplat (0,15 au plus) ; l'aplat plafonne à
+     0,70. La borne 0,151 absorbe l'arrondi du hex. */
   verifier(
-    "accent : saturation entre 0,45 et 0,60",
-    accents.every((a) => a.hsl.s >= 0.44 && a.hsl.s <= 0.61),
-    accents.map((a) => `${a.accent} (S ${a.hsl.s.toFixed(2)})`).join(", ")
+    "accent : saturation à 0,15 de l'aplat, aplat sous 0,70",
+    accents.every((a) => Math.abs(a.hsl.s - a.sAplat) <= 0.151) && accents.every((a) => a.sAplat <= 0.705),
+    accents.map((a) => `${a.accent} (S ${a.hsl.s.toFixed(2)} pour un aplat à ${a.sAplat.toFixed(2)})`).join(", ")
   );
   verifier(
     "accent : teinte hors de la plage olive 50-90°",

@@ -26,6 +26,7 @@ const palette = new Function(`${sourcePalette}\nreturn globalThis.MontajPalette;
   lireLogo: (d: Uint8Array | number[], l: number, h: number) => { saturants: number; couleurs: string[] };
   construire: (e: Record<string, unknown>) => {
     dominante: string;
+    marque: string;
     secondaire: string;
     accent: string;
     ecart: number;
@@ -95,15 +96,28 @@ const ecartee = palette.construire({ couleur: "#1d4ed8", couleur2: "#c2410c", se
 const noteEcart = ecartee.notes.some((n) => /se battent/.test(n));
 const hDomEcartee = palette.versHsl(ecartee.dominante).h;
 const hSecEcartee = palette.versHsl(ecartee.secondaire).h;
+/* La marque reste la référence (#1d4ed8) ; l'aplat est sa version adoucie, même
+   teinte, saturation plafonnée à 0,70. */
 essai(
   "marque à deux teintes éloignées",
   ecartee.alerte === 0 &&
     ecartee.ecart > 60 &&
-    ecartee.dominante === "#1d4ed8" &&
+    ecartee.marque === "#1d4ed8" &&
+    ecartee.dominante !== "#1d4ed8" &&
+    palette.versHsl(ecartee.dominante).s <= 0.705 &&
+    palette.ecartTeinte(hDomEcartee, palette.versHsl("#1d4ed8").h) <= 1 &&
     ecartee.secondaire !== "#c2410c" &&
     palette.ecartTeinte(hDomEcartee, hSecEcartee) < 5 &&
     noteEcart,
-  "écart " + ecartee.ecart + "°, une seule teinte gardée : " + ecartee.dominante + " + " + ecartee.secondaire + " (même teinte)"
+  "écart " +
+    ecartee.ecart +
+    "°, une seule teinte gardée : " +
+    ecartee.dominante +
+    " + " +
+    ecartee.secondaire +
+    " (même teinte), marque " +
+    ecartee.marque +
+    " adoucie"
 );
 
 /* ---------- 3. marque grise ---------- */
