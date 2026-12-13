@@ -1,0 +1,270 @@
+[AGENT: HISTOIRES] SCRIPT — « CHAQUE MOIS, 24 H »
+Sujet : « Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts. »
+18 scènes, une phrase par scène, 86 à 94 s de voix.
+
+================================================================
+OBJECTIF DU REVENANT (le même du début à la chute)
+================================================================
+
+Marcel, l'ancien réparateur de vélos du quartier, veut POSER LE VÉLO ROUGE
+RÉPARÉ DEVANT LA PORTE DE LILA, la fille à qui il l'avait promis, avant la
+fin de ses 24 heures.
+
+Pourquoi cet objectif : il est simple, il tient en une phrase, il vient du
+sujet (un habitant du quartier revient), et il donne une horloge (24 h) et un
+enjeu visible (un vélo qui doit changer de main).
+
+================================================================
+LES SIX TEMPS
+================================================================
+
+a RETOUR          2 scènes  (1-2)   il revient, l'atelier est fermé
+b SES 24 H        5 scènes  (3-7)   il cherche le vélo, les vivants ont peur
+c PROBLÈME CAUSÉ  3 scènes  (8-10)  le quartier le prend pour un voleur
+d TENTATIVE       5 scènes  (11-15) Sami aide, la rue est fermée
+e DÉPART          2 scènes  (16-17) le vélo est posé, il repart à minuit
+f CHUTE           1 scène   (18)    Lila roule, un autre reviendra le mois prochain
+
+Héros : Sami, le jeune qui a repris l'atelier (il vend des téléphones).
+Revenant : Marcel, veste de travail bleue, tablier, clé à la main.
+
+================================================================
+LE SCRIPT, SCÈNE PAR SCÈNE
+================================================================
+
+--- SCÈNE 1 ---
+Lieu      : rue des Lilas, devant l'atelier fermé
+Temps     : a RETOUR
+Ton       : drôle
+Objectif  : revenir et finir le vélo promis
+Obstacle  : aucune clé, l'atelier ne lui appartient plus
+Suite de  : c'est la première scène, elle pose la règle et le personnage
+Texte lu  : « Chaque mois, quelqu'un du quartier revient des morts pendant
+            vingt-quatre heures, et ce mois-ci c'est Marcel, le réparateur
+            de vélos. »
+
+--- SCÈNE 2 ---
+Lieu      : le rideau de fer de l'atelier
+Temps     : a RETOUR
+Ton       : drôle
+Objectif  : entrer dans l'atelier pour finir le vélo rouge promis à Lila
+Obstacle  : la serrure est neuve, sa clé ne rentre plus
+Suite de  : sans clé, il doit chercher une autre entrée, donc il passe par la cour
+Texte lu  : « Il veut finir le vélo rouge promis à Lila, mais le rideau est
+            baissé et sa vieille clé ne rentre plus dans la serrure neuve. »
+
+--- SCÈNE 3 ---
+Lieu      : la cour, derrière l'atelier
+Temps     : b SES 24 H
+Ton       : sérieux
+Objectif  : retrouver son établi et le vélo
+Obstacle  : l'établi, les outils et le vélo ont disparu, tout a été vendu
+Suite de  : sans vélo dans l'atelier, il doit chercher où il est parti
+Texte lu  : « Par la porte de la cour, il découvre son établi vide : ses
+            outils sont vendus, et le vélo rouge n'est plus là non plus. »
+
+--- SCÈNE 4 ---
+Lieu      : la vitrine du magasin de téléphones (l'ancien atelier)
+Temps     : b SES 24 H
+Ton       : drôle
+Objectif  : récupérer le vélo rouge
+Obstacle  : le vélo est à vendre 50 euros et il n'a pas d'argent
+Suite de  : sans argent, il lui faut l'accord du nouveau gérant, donc il va voir Sami
+Texte lu  : « Le vélo rouge est en vitrine avec une étiquette de cinquante
+            euros, et dans sa poche de veste il n'a pas un seul centime. »
+
+--- SCÈNE 5 ---
+Lieu      : le palier de la mère de Lila
+Temps     : b SES 24 H
+Ton       : drôle
+Objectif  : prévenir la famille que le vélo arrive
+Obstacle  : la mère a peur et claque la porte
+Suite de  : la porte fermée le laisse seul, il décide de réparer le vélo la nuit
+Texte lu  : « Il frappe chez Lila pour prévenir, et sa mère claque la porte en
+            criant qu'elle ne parle pas aux revenants, même polis. »
+
+--- SCÈNE 6 ---
+Lieu      : la cour de l'immeuble, deux heures du matin
+Temps     : b SES 24 H
+Ton       : sérieux
+Objectif  : réparer le vélo avant la fin des 24 h
+Obstacle  : pas de lumière, pas d'établi, et ses outils font du bruit
+Suite de  : le bruit de la nuit réveille l'immeuble, donc le quartier réagit
+Texte lu  : « Il reprend le vélo, laisse un mot pour Sami, puis démonte la
+            roue dans la cour à deux heures du matin, sans lumière. »
+
+--- SCÈNE 7 ---
+Lieu      : la boulangerie, six heures
+Temps     : b SES 24 H
+Ton       : drôle
+Objectif  : réparer tranquillement
+Obstacle  : la boulangère transforme le bruit en cambriolage, la rumeur monte
+Suite de  : la rumeur fait agir Sami et la mairie, donc le problème arrive
+Texte lu  : « À six heures, la boulangère raconte le bruit de la nuit, et tout
+            le quartier décide que le revenant du mois est un voleur. »
+
+--- SCÈNE 8 ---
+Lieu      : devant l'atelier
+Temps     : c PROBLÈME CAUSÉ
+Ton       : sérieux
+Objectif  : finir le vélo sans être chassé
+Obstacle  : Sami trouve la vitrine vide et le mot, il appelle la mairie
+Suite de  : l'appel de Sami déclenche la fermeture de la rue, donc la scène 9
+Texte lu  : « Sami trouve le mot, mais la vitrine est vide : il appelle la
+            mairie, qui décide de fermer la rue avant midi. »
+
+--- SCÈNE 9 ---
+Lieu      : la place, barrières de la mairie
+Temps     : c PROBLÈME CAUSÉ
+Ton       : sérieux
+Objectif  : sortir de la rue avec le vélo
+Obstacle  : la règle municipale, un revenant doit quitter la rue avant 18 h
+Suite de  : la règle donne une heure limite, donc il faut finir avant
+Texte lu  : « La mairie pose des barrières et rappelle la règle du quartier :
+            un revenant quitte la rue avant dix-huit heures, sans exception. »
+
+--- SCÈNE 10 ---
+Lieu      : le palier, chez la mère de Lila
+Temps     : c PROBLÈME CAUSÉ
+Ton       : tendre
+Objectif  : offrir le vélo à Lila
+Obstacle  : la mère emmène Lila chez sa grand-mère pour la protéger
+Suite de  : Lila n'est plus là, donc il change de destination au lieu d'abandonner
+Texte lu  : « Dans la panique, la mère emmène Lila chez sa grand-mère, et
+            Marcel comprend que son vélo n'a plus personne à qui être offert. »
+
+--- SCÈNE 11 ---
+Lieu      : l'atelier, côté cour
+Temps     : d TENTATIVE
+Ton       : tendre
+Objectif  : convaincre Sami de l'aider
+Obstacle  : Sami le croit voleur, il faut une preuve
+Suite de  : Sami reconnaît le travail de Marcel, donc il aide
+Texte lu  : « Sami relit le mot, reconnaît le nœud de ruban bleu sur le
+            guidon, et décide d'aider l'ancien patron au lieu de le chasser. »
+
+--- SCÈNE 12 ---
+Lieu      : l'atelier, au sol
+Temps     : d TENTATIVE
+Ton       : drôle
+Objectif  : finir la réparation
+Obstacle  : la chaîne casse net, une seule chaîne reste, réservée à une cliente
+Suite de  : il faut une chaîne, donc Sami paye la neuve, ce qui l'engage
+Texte lu  : « Ils réparent ensemble, mais la chaîne casse net, et le magasin
+            n'en a plus qu'une, déjà réservée à une cliente du quartier. »
+
+--- SCÈNE 13 ---
+Lieu      : la place, devant les barrières
+Temps     : d TENTATIVE
+Ton       : drôle
+Objectif  : obtenir le droit de finir et de sortir
+Obstacle  : le gardien applique la règle à la lettre
+Suite de  : le gardien cède vingt minutes, donc la course contre l'heure commence
+Texte lu  : « Sami explique tout au gardien, qui cède vingt minutes et une
+            chaîne neuve payée par le magasin, à condition de partir avant l'heure. »
+
+--- SCÈNE 14 ---
+Lieu      : la cour, puis la rue barrée
+Temps     : d TENTATIVE
+Ton       : sérieux
+Objectif  : poser le vélo chez la grand-mère, trois rues plus loin
+Obstacle  : il est dix-sept heures, la rue est fermée et la grand-mère est loin
+Suite de  : il doit passer la barrière avec le vélo, donc la scène 15
+Texte lu  : « Le vélo est prêt à dix-sept heures, mais les barrières sont
+            baissées et la grand-mère habite trois rues plus loin. »
+
+--- SCÈNE 15 ---
+Lieu      : la barrière, puis la rue voisine
+Temps     : d TENTATIVE
+Ton       : drôle
+Objectif  : passer avec le vélo
+Obstacle  : le gardien ne peut pas laisser sortir un revenant, mais il a peur
+Suite de  : le gardien cède par politesse, donc Marcel arrive chez la grand-mère
+Texte lu  : « Le gardien recule, puis, par politesse, lève la barrière et
+            demande à Marcel de ne plus rien emprunter avant minuit. »
+
+--- SCÈNE 16 ---
+Lieu      : le porche de la grand-mère, vingt-trois heures
+Temps     : e DÉPART
+Ton       : tendre
+Objectif  : poser le vélo devant la porte de Lila, comme promis
+Obstacle  : Lila dort déjà, il ne peut pas le lui donner en main propre
+Suite de  : l'objectif est rempli à moitié, donc le départ se fait sans merci
+Texte lu  : « À vingt-trois heures, il pose le vélo devant le porche,
+            redresse le guidon, et Lila dort déjà derrière la fenêtre, sans le voir. »
+
+--- SCÈNE 17 ---
+Lieu      : la rue, minuit
+Temps     : e DÉPART
+Ton       : sérieux
+Objectif  : partir proprement, laisser l'atelier à quelqu'un
+Obstacle  : minuit arrive, ses 24 h finissent
+Suite de  : il transmet à Sami, donc la chute peut montrer le vélo qui roule
+Texte lu  : « À minuit, il rend à Sami la clé du tiroir et son tablier bleu,
+            puis il s'éloigne au bout de la rue sans se retourner. »
+
+--- SCÈNE 18 ---
+Lieu      : la rue des Lilas, le matin
+Temps     : f CHUTE
+Ton       : tendre
+Objectif  : la chute répond à l'accroche
+Obstacle  : aucun, c'est la dernière image
+Suite de  : elle annonce le mois suivant, donc l'histoire peut recommencer
+Texte lu  : « Le matin, Lila roule sur le vélo rouge, et le mois prochain,
+            quelqu'un d'autre du quartier reviendra finir une dernière chose. »
+
+================================================================
+POURQUOI CHAQUE SCÈNE EST LA SUITE DE LA PRÉCÉDENTE
+================================================================
+
+1 → 2   la règle est posée, Marcel veut le vélo, la porte l'arrête.
+2 → 3   sans clé il passe par la cour, donc il découvre l'atelier vidé.
+3 → 4   le vélo n'est plus dans l'atelier, il est en vitrine.
+4 → 5   sans argent il veut l'accord du gérant, il commence par prévenir Lila.
+5 → 6   la porte claquée le laisse seul, il répare la nuit.
+6 → 7   le bruit réveille l'immeuble, la boulangère lance la rumeur.
+7 → 8   la rumeur fait venir Sami, qui appelle la mairie.
+8 → 9   la mairie ferme la rue et rappelle la règle des 18 h.
+9 → 10  la règle met la famille en panique, la mère éloigne Lila.
+10 → 11 Lila n'est plus là, il reste le vélo : Marcel cherche de l'aide.
+11 → 12 Sami aide, donc ils réparent ensemble.
+12 → 13 la chaîne casse, il faut l'autorisation et une chaîne neuve.
+13 → 14 vingt minutes accordées, il faut finir et sortir avant l'heure.
+14 → 15 la rue est fermée, il faut passer la barrière.
+15 → 16 la barrière cède, il arrive au porche à 23 h.
+16 → 17 l'objectif est rempli, les 24 h finissent, il repart.
+17 → 18 il a laissé le vélo et son tablier, le matin montre le résultat.
+
+================================================================
+CE QUI EST INTERDIT DANS CETTE VERSION
+================================================================
+
+- Aucun gag sur un handicap ou une maladie : plus de fauteuil, plus de
+  canne, plus de maladie.
+- Aucun objet absurde : plus de robinet qui inonde la rue, plus de
+  pantoufles à trois pommes. Le vélo, la chaîne, la clé et le tablier
+  servent tous l'objectif.
+- Aucune phrase de remplissage, aucun mot inventé.
+
+================================================================
+SCÈNES QUE JE JUGE ENCORE FAIBLES (honnêtement)
+================================================================
+
+1. Scène 12 (la chaîne qui casse) : c'est un obstacle de mécanique, un peu
+   pratique. Il tient la logique, mais il ne fait pas rire. Il serait plus
+   juste que l'obstacle soit humain (la cliente refuse de céder sa chaîne).
+2. Scène 13 (les vingt minutes du gardien) : la négociation est commode.
+   Le gardien cède vite parce que l'histoire a besoin d'avancer.
+3. Scène 15 (la barrière levée par politesse) : c'est le gag le plus fragile.
+   Il découle de l'obstacle, mais il peut se lire comme une facilité.
+4. Scène 7 (la boulangère) : le lieu sert la rumeur, pas l'objectif. C'est
+   acceptable, mais c'est la scène la plus proche du remplissage.
+5. Le mot « revenant » revient dans quatre scènes, et deux scènes (5 et 10)
+   se passent sur le même palier. À surveiller à la génération.
+
+================================================================
+CE QUI N'EST PAS FAIT
+================================================================
+
+Aucune vidéo n'a été générée. Aucun appel au modèle n'a été fait.
+Le commit concerne ce script et le code du nouveau plan.

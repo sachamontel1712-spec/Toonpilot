@@ -44,8 +44,13 @@ export type StoryPlan = {
   revenant?: string;
   /** Les six temps résumés par l'agent Plan : a → f. */
   temps?: string[];
-  /** Le découpage scène par scène posé par l'agent Plan (temps, ton, fait, cause). */
-  outline?: { temps: string; ton: string; fait: string; cause: string }[];
+  /**
+   * Ce que le revenant veut finir pendant ses 24 h. C'est le fil de
+   * l'histoire : l'objectif ne change pas jusqu'à la chute.
+   */
+  objectif?: string;
+  /** Le découpage scène par scène posé par l'agent Plan (temps, ton, fait, cause, obstacle). */
+  outline?: { temps: string; ton: string; fait: string; cause: string; obstacle?: string }[];
 };
 
 type Scene = {

@@ -279,21 +279,32 @@ STRUCTURE OBLIGATOIRE, SIX TEMPS DANS CET ORDRE, ${sceneCount} scènes au total 
 Chaque scène apporte un FAIT NOUVEAU et a une CAUSE : ce qui, dans la scène précédente, l'amène. Aucune scène ne rejoue la précédente.
 Le MÊME héros et le MÊME revenant du début à la fin. Le revenant est un habitant du quartier, visible et reconnaissable (vêtement, couleur, objet tenu), jamais un fantôme transparent qu'on devine à peine.
 
+OBJECTIF DU REVENANT — c'est le fil de TOUTE l'histoire :
+- « objectif » : UNE chose précise et simple qu'il veut finir pendant ses 24 h, 10 mots maximum (dire une chose à quelqu'un, rendre un objet, finir une réparation, goûter un plat une dernière fois).
+- L'objectif vient du sujet et du métier du revenant. Il ne change plus jusqu'à la chute. Ce qui n'aide pas l'objectif n'entre pas dans l'histoire.
+- Chaque scène fait avancer cet objectif, et chaque scène a son OBSTACLE (« obstacle », 6 mots maximum) : la personne, la règle, le retard ou le malentendu qui bloque le revenant à cet instant.
+- Le gag vient de l'obstacle ou de la réaction des vivants (surprise, peur, politesse déplacée), jamais d'un objet inventé.
+INTERDIT : un gag fondé sur un handicap ou une maladie ; un objet ou un lieu qui ne sert pas l'objectif (fauteuil roulant, robinet qui inonde la rue, pantoufles à trois pommes) ; une phrase de remplissage ; un mot qui n'existe pas.
+EXEMPLES DE SCÈNES QUI TIENNENT DEBOUT (inventés pour toi, ne les copie pas) :
+- rendre un vélo réparé à une enfant → la porte de l'atelier est fermée → le nouveau gérant le prend pour un voleur
+- rendre une lettre à sa voisine → elle a déménagé la semaine d'avant → le gardien refuse de donner l'adresse
+- finir la réparation du four → la pièce manque → le vendeur ferme plus tôt le jour du marché
 TON : l'histoire est drôle quand c'est drôle, sérieuse quand il faut. Chaque scène a un ton : « drôle », « sérieux » ou « tendre ». Les gags absurdes vont dans les 24 h (b) et la tentative (d). Le problème (c), le départ (e) et la chute (f) peuvent être sérieux ou touchants. Pas de gag gratuit : un gag découle du fait de la scène.
 - Un lieu nommé dans une phrase EST le décor de cette scène (mairie, boulangerie, bus). N'invente pas de lieu que le sujet ne dit pas.
 - element : l'élément du titre, en 2 à 4 mots.
 - personnage : le héros, en 3 mots maximum.
 - revenant : le revenant du sujet, en 3 mots maximum, avec son trait visible (veste bleue, casquette, clé à la main).
+- objectif : ce que le revenant veut finir pendant ses 24 h, 10 mots maximum, choisi pour le sujet et gardé jusqu'à la chute.
 - accroche : la règle du sujet et sa conséquence, 12 mots maximum.
 - temps : les six temps, chacun avec son identifiant (a à f) et un résumé concret d'une phrase, avec le ton et le nombre de scènes prévu.
-- scenes : le découpage EXACT de ${sceneCount} scènes, dans l'ordre. Chaque scène a son temps (« temps » : a à f), son ton (« ton »), son fait neuf (« fait », 8 mots maximum) et sa cause (« cause », 6 mots maximum, qui reprend un objet ou un mot de la scène d'avant). AUCUNE cause vide : même la première scène après le retour a une cause (ce qui vient de se passer). C'est le plan que le scénariste suit ensuite, scène par scène.
+- scenes : le découpage EXACT de ${sceneCount} scènes, dans l'ordre. Chaque scène a son temps (« temps » : a à f), son ton (« ton »), son fait neuf (« fait », 8 mots maximum), son obstacle (« obstacle », 6 mots maximum : qui ou quoi le bloque) et sa cause (« cause », 6 mots maximum, qui reprend un objet ou un mot de la scène d'avant). AUCUNE cause vide : même la première scène après le retour a une cause (ce qui vient de se passer). C'est le plan que le scénariste suit ensuite, scène par scène.
 - Alterne les tons : jamais plus de deux scènes de suite au même ton. Nomme le lieu dans le fait de chaque scène, et mets « 24 h » dans au moins trois faits (b, c et e).
 - escalades : trois faits DIFFÉRENTS des 24 h, chacun plus fort, avec un verbe d'action différent (vendre, bloquer, inonder…).
 - retournement : le trucage découvert, concret et bête (dans la tentative).
 - chute : une ligne de 12 mots maximum qui répond à l'accroche et rappelle « chaque mois ».
 - motsCles : 3 à 5 mots du sujet qui doivent apparaître dans les scènes.
 Langue : ${langLabel(lang)}.
-Réponds UNIQUEMENT en JSON, sans markdown : {"element":"...","personnage":"...","revenant":"...","accroche":"...","temps":[{"id":"a","resume":"...","ton":"drôle","scenes":2},{"id":"b","resume":"...","ton":"drôle","scenes":4}],"scenes":[{"temps":"a","ton":"drôle","fait":"...","cause":"..."}],"escalades":["...","...","..."],"retournement":"...","chute":"...","motsCles":["..."]}`;
+Réponds UNIQUEMENT en JSON, sans markdown : {"element":"...","personnage":"...","revenant":"...","objectif":"...","accroche":"...","temps":[{"id":"a","resume":"...","ton":"drôle","scenes":2},{"id":"b","resume":"...","ton":"drôle","scenes":4}],"scenes":[{"temps":"a","ton":"drôle","fait":"...","obstacle":"...","cause":"..."}],"escalades":["...","...","..."],"retournement":"...","chute":"...","motsCles":["..."]}`;
 }
 
 export function buildOneShotPrompt(
@@ -353,15 +364,17 @@ ${serie ? serieBlock(serie) + "\n" : ""}${range && range.total > n ? "VUE D'ENSE
 Chaque scène apporte un FAIT NOUVEAU et sa CAUSE : ce qui, dans la scène précédente, l'amène. Aucune scène ne rejoue la précédente.
 Le MÊME héros et le MÊME revenant du début à la fin. Le revenant est un habitant du quartier, visible et reconnaissable (vêtement, couleur, objet tenu), pas un fantôme transparent qu'on devine à peine.
 TON : chaque scène a un ton — « drôle », « sérieux » ou « tendre ». Les gags absurdes vont dans les 24 h (b) et la tentative (d). Le problème (c), le départ (e) et la chute (f) peuvent être sérieux ou touchants. Un gag découle du fait de la scène, jamais gratuit.
+INTERDIT : un gag fondé sur un handicap ou une maladie ; un objet ou un lieu qui ne sert pas l'objectif du revenant (fauteuil roulant qui bloque un bus, robinet qui inonde la rue, pantoufles à trois pommes) ; une phrase de remplissage ; un mot qui n'existe pas.
 ${
     plan
       ? `PLAN DÉJÀ POSÉ — les scènes le suivent, elles ne le recopient pas :
 - Élément du titre (il reste visible d'un bout à l'autre) : ${plan.element || "?"}
 - Héros : ${plan.personnage || "le héros"}
 - Revenant (même personnage, même trait visible, du début à la fin) : ${plan.revenant || "?"}
+- Objectif du revenant (le même jusqu'à la chute, c'est le fil de l'histoire) : ${plan.objectif || "?"}
 - Accroche : ${plan.accroche || "?"}
 ${(plan.temps || []).map((t) => `- ${t}`).join("\n")}
-${(plan.outline || []).map((s, i) => `${range ? range.from + i + 1 : i + 1}. [${s.temps} · ${s.ton}] ${s.fait} (cause : ${s.cause})`).join("\n")}
+${(plan.outline || []).map((s, i) => `${range ? range.from + i + 1 : i + 1}. [${s.temps} · ${s.ton}] ${s.fait}${s.obstacle ? ` (obstacle : ${s.obstacle})` : ""} (cause : ${s.cause})`).join("\n")}
 ${plan.outline?.length ? "" : (plan.escalades || []).map((e, i) => `- Fait des 24 h ${i + 1} : ${e}`).join("\n")}
 - Tentative / retournement : ${plan.retournement || "?"}
 - Chute : ${plan.chute || "?"}
@@ -421,6 +434,172 @@ Réponds UNIQUEMENT avec le JSON complet, même format, sans markdown :
  * courte ou trop longue. On garde la même histoire et les mêmes scènes, seuls
  * les mots changent.
  */
+/* ---------------- Relecteur de sens ---------------- */
+
+/**
+ * Le rapport du relecteur de sens : ce que chaque scène veut dire, et les
+ * numéros des scènes qu'un spectateur ne comprend pas.
+ */
+export type SenseReport = {
+  objectif: string;
+  resume: string;
+  scenes: { n: number; veut: string; arrive: string; suite: string; clair: boolean }[];
+  /** Numéros de scènes (à partir de 1) à réécrire. */
+  faibles: number[];
+};
+
+/** Les scènes lisibles par le relecteur, une par ligne. */
+function senseLines(script: Script): string {
+  return script.scenes
+    .map((s, i) => {
+      const meta = [s.temps ? `temps ${s.temps}` : "", s.ton ? `ton ${s.ton}` : "", s.fait ? `fait : ${s.fait}` : "", s.cause ? `cause : ${s.cause}` : ""]
+        .filter(Boolean)
+        .join(" · ");
+      return `${i + 1}. ${String(s.narration || "").trim()}${meta ? ` (${meta})` : ""}`;
+    })
+    .join("\n");
+}
+
+/**
+ * Le second appel : il ne réécrit rien, il relit. Quatre questions par scène,
+ * celles qu'un spectateur se pose sans les formuler.
+ */
+export function buildSensePrompt(script: Script, plan: StoryPlan | null, lang: string): string {
+  return `Tu es le relecteur de sens d'un studio de dessins animés verticaux. Tu n'écris pas l'histoire : tu vérifies qu'un spectateur qui la voit une fois la comprend.
+Titre : ${script.title || "?"}
+Objectif du revenant posé au plan : ${plan?.objectif || "non écrit"}
+Revenant : ${plan?.revenant || "?"}
+Scènes, dans l'ordre :
+${senseLines(script)}
+
+Pour CHAQUE scène, réponds aux quatre questions, en 8 mots maximum par réponse :
+- veut : que veut le revenant à cet instant ?
+- arrive : que se passe-t-il ?
+- suite : pourquoi cette scène est-elle la suite de la précédente ?
+- clair : « oui » si un spectateur comprend la scène et son lien avec l'objectif, « non » sinon (gag sans cause, objet inventé, saut dans l'histoire).
+Puis « faibles » : les numéros des scènes qui ne sont pas comprises, qui n'ont pas de lien avec l'objectif, ou qui arrivent sans cause. Liste vide si tout tient.
+Langue : ${langLabel(lang)}.
+Réponds UNIQUEMENT en JSON, sans markdown :
+{"objectif":"...","scenes":[{"n":1,"veut":"...","arrive":"...","suite":"...","clair":"oui"}],"faibles":[2,7],"resume":"..."}`;
+}
+
+/** Lit le rapport du relecteur de sens. Jamais d'exception, jamais d'invention. */
+export function parseSense(raw: any, total = 0): SenseReport {
+  const scenes = (Array.isArray(raw?.scenes) ? raw.scenes : []).map((s: any, i: number) => {
+    const n = Number(String(s?.n ?? s?.scene ?? i + 1).replace(/[^0-9]/g, "")) || i + 1;
+    const flag = s?.clair ?? s?.clear ?? s?.compris;
+    const clair = typeof flag === "boolean" ? flag : !/^(non|no|false|pas)\b/i.test(String(flag ?? "oui").trim());
+    return {
+      n,
+      veut: String(s?.veut ?? "").slice(0, 120),
+      arrive: String(s?.arrive ?? "").slice(0, 120),
+      suite: String(s?.suite ?? "").slice(0, 120),
+      clair,
+    };
+  });
+  const listed = (Array.isArray(raw?.faibles) ? raw.faibles : [])
+    .map((n: any) => Number(String(n).replace(/[^0-9]/g, "")))
+    .filter((n: number) => Number.isFinite(n) && n >= 1);
+  const fromScenes = scenes.filter((s) => !s.clair).map((s) => s.n);
+  const faibles = [...new Set([...listed, ...fromScenes])]
+    .filter((n) => !total || n <= total)
+    .sort((a, b) => a - b);
+  return {
+    objectif: String(raw?.objectif ?? "").trim(),
+    resume: String(raw?.resume ?? "").trim().slice(0, 300),
+    scenes,
+    faibles,
+  };
+}
+
+/** La consigne de réécriture : seulement les scènes signalées, même ordre. */
+export function buildSenseFixPrompt(script: Script, report: SenseReport, lang: string): string {
+  const weak = report.faibles
+    .map((n) => {
+      const s = script.scenes[n - 1];
+      const why = report.scenes.find((r) => r.n === n);
+      if (!s) return "";
+      const note = why ? ` (veut : ${why.veut || "?"} · arrive : ${why.arrive || "?"} · suite : ${why.suite || "?"})` : "";
+      return `${n}. ${String(s.narration || "").trim()}${note}`;
+    })
+    .filter(Boolean)
+    .join("\n");
+  return `Tu es l'agent Scénariste. Un relecteur de sens vient de relire ce script : certaines scènes ne se comprennent pas.
+Objectif du revenant : ${report.objectif || "gardé du plan"}
+Scènes à réécrire (elles seules) :
+${weak}
+
+Réécris UNIQUEMENT ces scènes. Chacune : une seule phrase de 18 à 22 mots, qui montre le revenant en train d'avancer vers son objectif, l'obstacle du moment, et la réaction des vivants. Le gag vient de l'obstacle, jamais d'un objet inventé. Aucun gag fondé sur un handicap ou une maladie. Pas de phrase de remplissage.
+Garde exactement ${script.scenes.length} scènes, le même ordre, et laisse intactes les scènes qui ne sont pas dans la liste : une scène réécrite reste la suite de celle d'avant et amène celle d'après.
+Pour chaque scène, donne « narration », « text » (1 à 4 mots en MAJUSCULES), un « emoji » et un « mood » (neutral, shock, happy, think, angry, sad).
+Langue : ${langLabel(lang)}.
+Réponds UNIQUEMENT en JSON, sans markdown :
+{"title":"...","scenes":[{"narration":"...","text":"...","emoji":"...","mood":"neutral"}]}`;
+}
+
+/**
+ * Relecteur de sens : un second appel relit l'histoire scène par scène, puis
+ * les scènes incomprises sont réécrites. `maxRounds` réécritures au maximum.
+ * Si le relecteur échoue (quota, JSON illisible), le script reste tel quel :
+ * un contrôle muet ne doit pas jeter une histoire écrite.
+ */
+export async function reviewSense(opts: {
+  script: Script;
+  plan?: StoryPlan | null;
+  lang: string;
+  llm: LlmSettings;
+  /** Injectable pour les tests : aucun appel réseau si on passe une fonction. */
+  call?: (prompt: string) => Promise<string>;
+  /** Nombre de réécritures maximum (2 par défaut). */
+  maxRounds?: number;
+}): Promise<{ script: Script; faibles: number[]; relances: number }> {
+  const { script, plan = null, lang, llm } = opts;
+  const call = opts.call || ((prompt: string) => callLlmWaited(prompt, llm));
+  const maxRounds = Math.max(0, Math.min(2, opts.maxRounds ?? 2));
+  let current = script;
+  let faibles: number[] = [];
+  let relances = 0;
+  for (let round = 0; round <= maxRounds; round++) {
+    let report: SenseReport;
+    try {
+      report = parseSense(extractJson(await call(buildSensePrompt(current, plan, lang))), current.scenes.length);
+    } catch (e: any) {
+      console.warn("Relecteur de sens indisponible, script gardé tel quel:", e?.message);
+      return { script: current, faibles, relances };
+    }
+    faibles = report.faibles;
+    if (!faibles.length || relances >= maxRounds) break;
+    try {
+      const fixed = extractJson(await call(buildSenseFixPrompt(current, report, lang)));
+      const rewritten = Array.isArray(fixed?.scenes) ? fixed.scenes : [];
+      let changed = 0;
+      for (const n of faibles) {
+        const cur = current.scenes[n - 1];
+        const src = rewritten[n - 1];
+        if (!cur || !src) continue;
+        const narration = String(src?.narration ?? "").replace(/\s+/g, " ").trim();
+        if (narration.length > 4 && narration !== cur.narration) {
+          cur.narration = narration;
+          changed++;
+        }
+        const text = String(src?.text ?? "").replace(/\s+/g, " ").trim();
+        if (text) cur.text = text;
+        const emoji = String(src?.emoji ?? "").trim();
+        if (emoji) cur.emoji = emoji.slice(0, 6);
+        const mood = String(src?.mood ?? "").trim();
+        if (MOODS.includes(mood)) cur.mood = mood;
+      }
+      relances++;
+      // Une réécriture sans effet : le second essai dirait la même chose.
+      if (!changed) break;
+    } catch (e: any) {
+      console.warn("Relecteur de sens : réécriture impossible:", e?.message);
+      break;
+    }
+  }
+  return { script: current, faibles, relances };
+}
+
 export function buildResizePrompt(
   script: Script,
   lang: string,
@@ -832,6 +1011,47 @@ async function callLlm(prompt: string, llm: LlmSettings): Promise<string> {
 type Angle = { angle: string; promesse: string; personnage: string; lieu: string };
 type Hook = { hook: string; text: string; emoji: string };
 
+/**
+ * Lit la réponse brute de l'agent Plan. Champs optionnels : un plan écrit
+ * avant l'objectif (sans « objectif » ni « obstacle ») reste lisible, il ne
+ * jette jamais et ne perd rien de ce qu'il contient.
+ */
+export function planFromRaw(raw: any): StoryPlan {
+  const order = ["a", "b", "c", "d", "e", "f"];
+  const temps = (Array.isArray(raw?.temps) ? raw.temps : [])
+    .map((t: any, i: number) => {
+      const id = String(t?.id || order[i] || "").trim().toLowerCase().charAt(0);
+      const resume = String(t?.resume || t?.text || "").trim();
+      if (!resume) return "";
+      return `${order.includes(id) ? id : order[i]} [${String(t?.ton || "").trim() || "—"}] ${resume}`;
+    })
+    .filter(Boolean);
+  return {
+    element: String(raw?.element || "").trim(),
+    personnage: String(raw?.personnage || "").trim(),
+    revenant: String(raw?.revenant || "").trim(),
+    objectif: String(raw?.objectif || "").replace(/\s+/g, " ").trim().slice(0, 90),
+    accroche: String(raw?.accroche || "").trim(),
+    temps,
+    outline: (Array.isArray(raw?.scenes) ? raw.scenes : [])
+      .map((s: any) => ({
+        temps: String(s?.temps || s?.id || "").trim().slice(0, 12),
+        ton: String(s?.ton || s?.tone || "").trim().slice(0, 16),
+        fait: String(s?.fait || s?.fact || "").replace(/\s+/g, " ").trim().slice(0, 120),
+        // L'obstacle dit ce qui bloque le revenant dans cette scène : sans lui,
+        // la scène redevient un gag au hasard.
+        obstacle: String(s?.obstacle || s?.blocage || "").replace(/\s+/g, " ").trim().slice(0, 80),
+        cause: String(s?.cause || "").replace(/\s+/g, " ").trim().slice(0, 120),
+      }))
+      .filter((s: any) => s.fait)
+      .slice(0, 18),
+    escalades: (Array.isArray(raw?.escalades) ? raw.escalades : []).map((e: any) => String(e).trim()).filter(Boolean).slice(0, 3),
+    retournement: String(raw?.retournement || "").trim(),
+    chute: String(raw?.chute || "").trim(),
+    motsCles: (Array.isArray(raw?.motsCles) ? raw.motsCles : []).map((m: any) => String(m).trim()).filter(Boolean).slice(0, 5),
+  };
+}
+
 /** Agent Plan : le plan court, ou null si le modèle ne répond pas. */
 async function agentPlan(
   topic: string,
@@ -842,35 +1062,7 @@ async function agentPlan(
 ): Promise<StoryPlan | null> {
   try {
     const raw = extractJson(await callLlmWaited(buildPlanPrompt(topic, style, lang, sceneCount), llm));
-    const order = ["a", "b", "c", "d", "e", "f"];
-    const temps = (Array.isArray(raw?.temps) ? raw.temps : [])
-      .map((t: any, i: number) => {
-        const id = String(t?.id || order[i] || "").trim().toLowerCase().charAt(0);
-        const resume = String(t?.resume || t?.text || "").trim();
-        if (!resume) return "";
-        return `${order.includes(id) ? id : order[i]} [${String(t?.ton || "").trim() || "—"}] ${resume}`;
-      })
-      .filter(Boolean);
-    const plan: StoryPlan = {
-      element: String(raw?.element || "").trim(),
-      personnage: String(raw?.personnage || "").trim(),
-      revenant: String(raw?.revenant || "").trim(),
-      accroche: String(raw?.accroche || "").trim(),
-      temps,
-      outline: (Array.isArray(raw?.scenes) ? raw.scenes : [])
-        .map((s: any) => ({
-          temps: String(s?.temps || s?.id || "").trim().slice(0, 12),
-          ton: String(s?.ton || s?.tone || "").trim().slice(0, 16),
-          fait: String(s?.fait || s?.fact || "").replace(/\s+/g, " ").trim().slice(0, 120),
-          cause: String(s?.cause || "").replace(/\s+/g, " ").trim().slice(0, 120),
-        }))
-        .filter((s: any) => s.fait)
-        .slice(0, 18),
-      escalades: (Array.isArray(raw?.escalades) ? raw.escalades : []).map((e: any) => String(e).trim()).filter(Boolean).slice(0, 3),
-      retournement: String(raw?.retournement || "").trim(),
-      chute: String(raw?.chute || "").trim(),
-      motsCles: (Array.isArray(raw?.motsCles) ? raw.motsCles : []).map((m: any) => String(m).trim()).filter(Boolean).slice(0, 5),
-    };
+    const plan = planFromRaw(raw);
     if (!plan.accroche && !plan.escalades?.length) return null;
     return plan;
   } catch (e: any) {
@@ -1673,8 +1865,11 @@ export async function generateScript(opts: {
   serie?: SerieOpt;
   /** Consigne de performance venue du plan de publication (heures, niche, rétention). */
   brief?: string;
+  /** Relit l'histoire scène par scène et réécrit les scènes incomprises (défaut : oui). */
+  senseReview?: boolean;
 }): Promise<Script> {
   const { topic, style, lang, llm, serie, brief } = opts;
+  const senseReview = opts.senseReview !== false;
   if (isTestTopic(topic)) return testScript();
   // les consignes s'ajoutent au sujet dans les prompts seulement : elles ne doivent
   // pas apparaître dans le titre ni dans les scènes
@@ -1836,7 +2031,21 @@ export async function generateScript(opts: {
     script.title = `${script.title} — Partie ${serie.partie}`.slice(0, 90);
   }
 
-  // 4 & 5. Agents Algo et Garde-fou : ils mesurent, puis font réécrire si besoin.
+  // 4. Relecteur de sens : un second appel relit l'histoire scène par scène
+  // (« que veut le revenant ? que se passe-t-il ? pourquoi c'est la suite ? »)
+  // et les scènes que personne ne comprend sont réécrites, deux fois au plus.
+  // Un relecteur muet (quota, JSON cassé) laisse le script tel quel.
+  if (senseReview) {
+    const reviewed = await reviewSense({ script, plan, lang, llm, maxRounds: 2 });
+    script = reviewed.script;
+    if (reviewed.faibles.length) {
+      console.warn(
+        `Relecteur de sens : scènes à revoir ${reviewed.faibles.join(", ")} (${reviewed.relances} relance(s))`,
+      );
+    }
+  }
+
+  // 5 & 6. Agents Algo et Garde-fou : ils mesurent, puis font réécrire si besoin.
   const first = audit(script);
   const needFix = !singleShot && (first.algo.score < 80 || first.garde.fixes.length > 0);
   if (needFix) {
