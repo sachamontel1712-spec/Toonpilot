@@ -1328,6 +1328,7 @@
       confidentialite: construireConfidentialite(fiche, opts),
       cgv: construireCgv(fiche, opts),
       bloquants: cgvBloquants(fiche),
+      miseEnLigne: cgvBloquants(fiche).concat(miseEnLigneBloquants(fiche)),
       csp: CSP_SITE,
     };
   }
@@ -1550,6 +1551,25 @@
     }
     if (!txt(v.mediateur)) {
       b.push({ id: "mediateur", message: "Médiateur de la consommation non renseigné." });
+    }
+    return b;
+  }
+
+  /* Ce qui bloque la mise en ligne, hors vente : les mentions doivent nommer
+     l'hebergeur, son adresse et son telephone. Rien n'est devine.
+     Voir niches/HERBERGEURS.md. */
+  function miseEnLigneBloquants(fiche) {
+    var f = normaliser(fiche);
+    var m = f.mentions || {};
+    var b = [];
+    if (!txt(m.hebergeur)) {
+      b.push({ id: "hebergeur", message: "Nom de l'hébergeur non renseigné dans les mentions légales." });
+    }
+    if (!txt(m.hebergeurAdresse)) {
+      b.push({ id: "hebergeurAdresse", message: "Adresse de l'hébergeur non renseignée." });
+    }
+    if (!txt(m.hebergeurTel)) {
+      b.push({ id: "hebergeurTel", message: "Téléphone de l'hébergeur non renseigné." });
     }
     return b;
   }

@@ -33,6 +33,7 @@ const fabrique = new Function(
       confidentialite: string;
       cgv: string;
       bloquants: { id: string; message: string }[];
+      miseEnLigne: { id: string; message: string }[];
       csp: string;
     };
     normaliser: (f: unknown) => Record<string, unknown>;

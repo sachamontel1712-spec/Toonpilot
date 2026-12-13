@@ -39,6 +39,7 @@ type Paquet = {
   confidentialite: string;
   cgv: string;
   bloquants: { id: string; message: string }[];
+  miseEnLigne: { id: string; message: string }[];
   csp: string;
 };
 
@@ -272,6 +273,40 @@ const essais: [string, boolean][] = [
   ["un chemin de machine est refusé", !analyse({ ...base, html: base.html.replace("</body>", "<!-- C:\\\\projets\\\\niches --></body>") }).every((r) => r.ok)],
   ["une CGV sans médiateur est refusée", base.bloquants.length === 0 && base.cgv === ""],
 ];
+
+/* ---------------- hébergeur : trois champs obligatoires ---------------- */
+
+const mentionsHebergeur = {
+  nom: "Maison d'essai",
+  metier: "boulanger",
+  ville: "Tours",
+  mentions: { hebergeur: "o2switch", hebergeurAdresse: "Aubière", hebergeurTel: "04 44 44 60 40" },
+};
+const avecHebergeur = fabrique.site.construireSite(mentionsHebergeur, { inlineCss: false });
+const sansHebergeur = fabrique.site.construireSite(
+  { ...mentionsHebergeur, mentions: { hebergeur: "", hebergeurAdresse: "Aubière", hebergeurTel: "04 44 44 60 40" } },
+  { inlineCss: false }
+);
+const sansAdresse = fabrique.site.construireSite(
+  { ...mentionsHebergeur, mentions: { hebergeur: "o2switch", hebergeurAdresse: "", hebergeurTel: "04 44 44 60 40" } },
+  { inlineCss: false }
+);
+const sansTelHebergeur = fabrique.site.construireSite(
+  { ...mentionsHebergeur, mentions: { hebergeur: "o2switch", hebergeurAdresse: "Aubière", hebergeurTel: "" } },
+  { inlineCss: false }
+);
+paquets.push(avecHebergeur);
+controles += 4;
+const hebergeurEssais: [string, boolean, string][] = [
+  ["hébergeur nommé, situé, joignable : mise en ligne ouverte", avecHebergeur.miseEnLigne.length === 0, "les trois champs sont remplis"],
+  ["hébergeur sans nom : mise en ligne refusée", sansHebergeur.miseEnLigne.some((b) => b.id === "hebergeur"), "retour au formulaire"],
+  ["hébergeur sans adresse : mise en ligne refusée", sansAdresse.miseEnLigne.some((b) => b.id === "hebergeurAdresse"), "retour au formulaire"],
+  ["hébergeur sans téléphone : mise en ligne refusée", sansTelHebergeur.miseEnLigne.some((b) => b.id === "hebergeurTel"), "retour au formulaire"],
+];
+for (const [nom, ok, message] of hebergeurEssais) {
+  if (!ok) echecs += 1;
+  console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${message}`);
+}
 
 /* ---------------- vente en ligne : CGV et blocages ---------------- */
 

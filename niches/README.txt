@@ -255,6 +255,11 @@ blanc, qu'aucun temoin n'est pose, qu'il n'y a ni formulaire ni mesure
 d'audience, et que le site ne vend rien (donc pas de CGV).
 La page est liee depuis le pied de page de l'accueil, depuis les mentions et
 depuis la page 404. Un champ absent reste « A COMPLETER ».
+Hebergeur : trois choix pour le commercant, avec prix, marches a suivre et
+en-tetes : voir niches/HERBERGEURS.md. Les mentions legales doivent nommer
+l'hebergeur, son adresse et son telephone ; sans les trois, securite.ts bloque
+la mise en ligne (blocages hebergeur, hebergeurAdresse, hebergeurTel).
+
 Controle : securite.ts refuse un formulaire, un temoin, un script tiers ou une
 page de donnees non liee. exemples.ts verifie les 7 rubriques des mentions,
 la page de donnees, et qu'une fiche complete laisse 0 champ a completer.
@@ -437,6 +442,7 @@ FICHIERS
 - rendez-vous/questions.html  GENERE : feuille imprimable d'une page.
 - SOURCES_PUBLIQUES.txt       sources utilisables, et celles qu'on ecarte.
 - generateur/securite.ts      controle des en-tetes, scripts, liens et fichiers servis.
+- HERBERGEURS.md              trois hebergeurs, prix verifie, marches a suivre.
 - generateur/donnees-*.json   fiches d'exemple (fictives, marquees demo:true).
 - generateur/donnees-demo.js  GENERE : ne pas modifier a la main.
                              Pour changer les exemples, editez donnees-*.json puis
