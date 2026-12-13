@@ -436,7 +436,7 @@ async function fiche(root, ctx, id) {
             <div class="card-sub">Le registre remplit 7 champs : nom, adresse, code postal, ville, SIRET, SIREN, siège. Ils arrivent en gris, marqués « public, à confirmer », avec leur source et leur date.</div>
           </div></div>
           <div class="row" style="margin-top:10px">
-            <a class="btn btn-primary" href="/niches/pre-remplissage?nom=${encodeURIComponent(nom === "Sans nom" ? "" : nom)}" target="_blank" rel="noopener">Chercher au registre</a>
+            <a class="btn btn-primary" href="/niches/pre-remplissage/?nom=${encodeURIComponent(nom === "Sans nom" ? "" : nom)}" target="_blank" rel="noopener">Chercher au registre</a>
             <a class="btn" href="/feuille" target="_blank" rel="noopener">Au rendez-vous</a>
           </div>
           <div class="small muted" style="margin-top:8px">Le nom de cette fiche part déjà rempli sur la page. Une valeur tapée à la main reste « saisie par toi ».</div>

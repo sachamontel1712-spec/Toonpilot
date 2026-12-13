@@ -910,18 +910,18 @@
   $("dDesktop").onclick = function () { $("vf").classList.remove("mobile"); this.setAttribute("aria-pressed", "true"); $("dMobile").setAttribute("aria-pressed", "false"); };
   $("dMobile").onclick = function () { $("vf").classList.add("mobile"); this.setAttribute("aria-pressed", "true"); $("dDesktop").setAttribute("aria-pressed", "false"); };
 
+  var depart = (window.DEMOS || [])[0];
+  if (depart) { ecrireFiche(depart); derniereDemo = 1; }
+  else { construire(); majOffre(); render(); }
+
   /* Ouverte depuis l'app Montaj (/niches/pre-remplissage?nom=...), la page
-     reprend le nom de la fiche ouverte : rien a retaper, rien d'invente. */
+     reprend le nom de la fiche ouverte. Pose apres la construction :
+     ecrireFiche() redessine le bloc, donc le champ repartirait vide. */
   var params = new URLSearchParams(location.search);
   var nomDuLien = (params.get("nom") || "").trim();
   var villeDuLien = (params.get("ville") || "").trim();
   if (nomDuLien) $("pubNom").value = nomDuLien;
   if (villeDuLien) $("pubVille").value = villeDuLien;
-  if (nomDuLien && $("pubNom").scrollIntoView) $("pubNom").scrollIntoView({ block: "center" });
-
-  var depart = (window.DEMOS || [])[0];
-  if (depart) { ecrireFiche(depart); derniereDemo = 1; }
-  else { construire(); majOffre(); render(); }
 })();
 </script>
 </body>

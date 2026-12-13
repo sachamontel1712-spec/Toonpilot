@@ -1002,7 +1002,12 @@ Bun.serve({
       /* La page du pre-remplissage, servie ici : Sacha n'a qu'une adresse,
          4399. Le serveur de dev du generateur reste possible, il n'est plus
          necessaire. */
-      if (p === "/niches/pre-remplissage" || p === "/niches/pre-remplissage/") {
+      if (p === "/niches/pre-remplissage") {
+        // Les scripts de la page sont en chemin relatif : sans barre oblique
+        // finale, le navigateur les demanderait a /niches/fiche.js.
+        return new Response(null, { status: 302, headers: { Location: "/niches/pre-remplissage/" + url.search } });
+      }
+      if (p === "/niches/pre-remplissage/") {
         return serveFile(join(ROOT, "niches", "generateur", "index.html"));
       }
       const fichierPrefill = p.match(/^\/niches\/pre-remplissage\/([\w.-]+)$/);

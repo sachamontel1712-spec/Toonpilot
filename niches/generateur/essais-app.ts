@@ -123,8 +123,15 @@ const html = await page.text();
 ajouter("la page de pré-remplissage est servie par l'app", page.status === 200, String(page.status));
 ajouter("la page porte le champ nom et la commune", html.indexOf('id="pubNom"') > 0 && html.indexOf('id="pubVille"') > 0);
 ajouter("la page charge recherche.js depuis l'app", html.indexOf('src="recherche.js"') > 0);
-const page2 = await fetch(base + "/niches/pre-remplissage?nom=Leroy");
+const page2 = await fetch(base + "/niches/pre-remplissage/?nom=Leroy");
 ajouter("la page accepte le nom de la fiche ouverte", page2.status === 200);
+
+const sansBarre = await fetch(base + "/niches/pre-remplissage", { redirect: "manual" });
+ajouter(
+  "sans barre oblique finale : redirection, sinon les scripts ne chargent pas",
+  sansBarre.status === 302 && String(sansBarre.headers.get("location") || "").indexOf("/niches/pre-remplissage/") === 0,
+  String(sansBarre.status) + " " + String(sansBarre.headers.get("location") || ""),
+);
 
 const script = await fetch(base + "/niches/pre-remplissage/recherche.js");
 ajouter("le script de recherche est servi", script.status === 200 && (script.headers.get("content-type") || "").indexOf("javascript") >= 0);
