@@ -50,11 +50,13 @@ UTILISER LE GENERATEUR
    en cours. Le telechargement est refuse si une regle verifiable echoue.
 4. « Telecharger le site » :
    - Chrome / Edge : choix du dossier, le site est ecrit en index.html,
-     style.css et mentions-legales.html.
-   - Autres navigateurs : un seul fichier .html, CSS inclus (sans la page de
-     mentions legales, qui demande un dossier).
+     style.css, etat.js, mentions-legales.html, 404.html, robots.txt,
+     _headers et, si l'adresse est renseignee, sitemap.xml.
+   - Autres navigateurs : un seul fichier .html, CSS et script inclus (sans la
+     page de mentions legales, qui demande un dossier).
 5. Le dossier obtenu s'ouvre en local (double-clic sur index.html) et se depose tel
-   quel sur n'importe quel hebergement statique.
+   quel sur n'importe quel hebergement statique. La feuille de style se charge
+   aussi en local : la politique de securite n'y bloque rien (verifie dans Chrome).
 
 TROIS TEMPLATES (la forme du site, pas les regles)
 - bouche : commerce de bouche. Cartes de produits, galerie, horaires et prix.
@@ -84,6 +86,63 @@ par le navigateur ; le logo n'est ni garde ni envoye).
   La fonction lireLogo est dans palette.js : elle est essayee sur un logo PNG
   fictif a deux couleurs, sans navigateur (mesure/essais.ts). Le logo n'est ni
   garde ni envoye.
+
+SECURITE DES SITES LIVRES (2026-12-13)
+Objectif : un site de commercant solide, pas une banque. Aucune dependance, aucun
+service payant, aucune donnee de client sur une page publique.
+
+CE QUE CONTIENT LE PAQUET (8 fichiers au plus)
+- index.html, style.css, etat.js, mentions-legales.html, 404.html, robots.txt,
+  _headers, et sitemap.xml quand l'adresse du site est renseignee.
+- Aucune autre ressource : pas de police distante, pas de bibliotheque, pas de
+  traceur, pas d'iframe. Le bloc JSON-LD est la seule balise script non
+  executable. Verifie dans Chrome : la politique de securite ne le bloque pas.
+
+LA POLITIQUE DE SECURITE (CSP)
+default-src 'none' ; script-src 'self' ; style-src 'self' ; img-src 'self' data: ;
+font-src 'self' ; connect-src 'none' ; form-action 'none' ; base-uri 'none' ;
+object-src 'none' ; frame-ancestors 'none'.
+- Le seul script est etat.js, servi par le site lui-meme, charge en defer. Il
+  n'ecrit qu'un message dans une zone role=status. Il ne fait aucune requete et
+  ne lit aucun cookie.
+- Les motifs de demonstration sont des images data:, autorisees par img-src.
+- Aucun attribut style= dans les pages : les marges sont passees en classes
+  (.marge22, .marge26, .marge32, .page). C'est ce qui permet style-src 'self'
+  sans 'unsafe-inline'.
+
+LES EN-TETES (fichier _headers, a la racine du site)
+Content-Security-Policy, Strict-Transport-Security: max-age=31536000,
+X-Content-Type-Options: nosniff, X-Frame-Options: DENY, Referrer-Policy:
+strict-origin-when-cross-origin, Permissions-Policy (camera, micro, geolocalisation,
+paiement, usb fermes), Cross-Origin-Opener-Policy: same-origin.
+- Le format _headers est celui des hebergements statiques Cloudflare (Workers et
+  Pages) et Netlify. Freebuff Sites publie un Worker plus des fichiers statiques :
+  le mecanisme existe donc, mais je ne l'ai pas verifie sur freebuff.page, parce
+  que cela demande une publication. A confirmer sur une Preview, avec ton accord.
+- HSTS ne vaut qu'en https, et sans includeSubDomains : un sous-domaine du
+  commercant qui n'a pas de certificat ne casse pas.
+- Sans en-tetes acceptes par l'hebergeur : la page reste correcte et lisible,
+  mais frame-ancestors et HSTS ne peuvent pas voyager dans une balise meta. La
+  meta CSP, elle, est presente dans chaque page et couvre le reste.
+
+FORMULAIRES, LIENS, DONNEES
+- Aucun formulaire : le contact passe par tel: et mailto:. Il n'y a donc ni
+  longueur de champ, ni envoi repete, ni stockage cache a proteger. Un formulaire
+  ajoute plus tard demandera une action serveur, un texte sur les donnees et un
+  accord ecrit.
+- Liens sortants : target=_blank toujours avec rel=noopener noreferrer. Un seul
+  lien externe, celui de la carte.
+- Mentions legales : les champs inconnus restent « A COMPLETER », dont le nom et
+  l'adresse de l'hebergeur. Aucun hebergeur n'est invente.
+- Aucun secret, aucune cle, aucun chemin de la machine dans les fichiers. Le
+  controle le verifie a chaque execution.
+
+CONTROLE AUTOMATIQUE
+    bun run niches/generateur/securite.ts
+38 controles par template, plus 7 essais qui prouvent que le controle echoue
+quand on glisse un script tiers, une image distante, un style en ligne, un
+en-tete manquant, une politique affaiblie, un lien sans rel ou un chemin de
+machine. Code de sortie 1 des qu'un point casse. 121 controles au total.
 
 MESURE DES COULEURS (avant de fixer les seuils de la regle C1)
     bun run niches/mesure/palette.ts niches/captures/*.png
@@ -198,6 +257,7 @@ FICHIERS
 - generateur/moteur.js        source unique du HTML, du CSS et des mentions legales.
 - generateur/palette.js       couleurs de la marque : analogues, accent, 60/30/10.
 - generateur/regles.js        les 20 regles et leur controle (navigateur et Bun).
+- generateur/securite.ts      controle des en-tetes, scripts, liens et fichiers servis.
 - generateur/donnees-*.json   fiches d'exemple (fictives, marquees demo:true).
 - generateur/donnees-demo.js  GENERE : ne pas modifier a la main.
                              Pour changer les exemples, editez donnees-*.json puis

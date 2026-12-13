@@ -113,7 +113,7 @@
     <div class="head">
       <div class="kicker">Montaj · outil Niches</div>
       <h1>Générateur de site vitrine</h1>
-      <p>Deux offres : site neuf, ou refonte faite par nous. 20 règles appliquées d'office. Rien n'est envoyé : tout reste dans ce navigateur.</p>
+      <p>Deux offres : site neuf, ou refonte faite par nous. 20 règles appliquées d'office, en-têtes de sécurité compris. Rien n'est envoyé : tout reste dans ce navigateur.</p>
     </div>
 
     <form id="f" autocomplete="off">
@@ -212,6 +212,11 @@
           <label for="ville">Ville</label>
           <input id="ville" type="text" placeholder="Tours" maxlength="46">
         </div>
+        <div style="margin-top:10px">
+          <label for="domaine">Adresse du site (facultatif)</label>
+          <input id="domaine" type="text" placeholder="https://boulangerie.fr" maxlength="80">
+        </div>
+        <div class="hint">Sert au plan de site (sitemap.xml) et à la référence indiquée dans robots.txt. Laissez vide tant que l'adresse n'est pas fixée : aucun plan de site ne sera écrit.</div>
       </fieldset>
 
       <fieldset>
@@ -434,6 +439,7 @@
       adresse: $("adresse").value,
       codePostal: $("codePostal").value,
       ville: $("ville").value,
+      domaine: $("domaine").value,
       services: services,
       horaires: horaires,
       photos: photos.filter(function (p) { return p.alt && p.alt.trim(); }),
@@ -466,6 +472,7 @@
     $("adresse").value = f.adresse || "";
     $("codePostal").value = f.codePostal || "";
     $("ville").value = f.ville || "";
+    $("domaine").value = f.domaine || "";
     $("services").innerHTML = "";
     (f.services || []).forEach(ajouterService);
     $("horaires").querySelectorAll("input").forEach(function (i) {
@@ -592,8 +599,16 @@
         };
         await ecrire("index.html", site.html);
         await ecrire("style.css", site.css);
+        await ecrire("etat.js", site.js);
         await ecrire("mentions-legales.html", site.legalHtml);
-        dire("3 fichiers écrits dans " + dir.name + " (" + c.r.reussi + " règles ok).", "ok");
+        await ecrire("_headers", site.entetes);
+        await ecrire("robots.txt", site.robots);
+        await ecrire("404.html", site.notFound);
+        if (site.sitemap) await ecrire("sitemap.xml", site.sitemap);
+        dire(
+          (site.sitemap ? 8 : 7) + " fichiers écrits dans " + dir.name + " (" + c.r.reussi + " règles ok).",
+          "ok"
+        );
         return;
       } catch (e) {
         if (e && e.name === "AbortError") { dire("Téléchargement annulé."); return; }

@@ -37,6 +37,20 @@
   var FOND = "#ffffff";
   var TEXTE = "#15181d";
 
+  /* Politique de sécurité. Aucun script en ligne, aucune ressource d'un autre
+     site : les pages n'utilisent que leur propre CSS, et le bloc JSON-LD, qui
+     n'est pas exécuté (vérifié dans Chrome : aucune violation signalée).
+     frame-ancestors n'est pas lue dans une balise <meta> : la vraie valeur
+     voyage dans le fichier _headers, à la racine du site. */
+  var CSP_SITE =
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
+    "font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; " +
+    "object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
+  var CSP_META =
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
+    "font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; " +
+    "object-src 'none'; upgrade-insecure-requests";
+
   /* Le libellé long commence toujours par le libellé court : le h1 et le titre
      contiennent donc le métier, et le contrôle le vérifie sans exception. */
   var METIERS = {
@@ -302,6 +316,18 @@
     return "data:image/svg+xml," + encodeURIComponent(svg);
   }
 
+  /* « exemple.fr/ », « https://exemple.fr » et « Exemple.FR » donnent tous
+     « https://exemple.fr ». Une adresse inventee reste absente. */
+  function domainePropre(v) {
+    var t = txt(v)
+      .toLowerCase()
+      .replace(/^https?:\/\//, "")
+      .replace(/\/+$/, "")
+      .replace(/[^a-z0-9.\-]/g, "");
+    if (!t || t.indexOf(".") < 0) return "";
+    return "https://" + t;
+  }
+
   function normaliser(fiche) {
     var f = fiche || {};
     var metier = txt(f.metier).toLowerCase() || "boulanger";
@@ -352,7 +378,7 @@
       adresse: couper(txt(f.adresse), 80),
       telephone: telAffiche(f.telephone).slice(0, 20),
       email: txt(f.email).slice(0, 80),
-      domaine: txt(f.domaine).replace(/\/+$/, ""),
+      domaine: domainePropre(f.domaine),
       horaires: horaires,
       services: services,
       couleur: palette.dominante,
@@ -473,7 +499,12 @@
       ".liste-l:first-child{border-top:0}",
       ".liste-l .j{color:color-mix(in srgb,var(--texte) 68%,var(--fond))}",
       ".liste-l.ferme .h{color:color-mix(in srgb,var(--texte) 60%,var(--fond))}",
-      ".contact{background:var(--fond);color:var(--texte);border:1px solid var(--trait);border-radius:12px;padding:20px}",
+      ".contact{background:var(--fond);color:var(--texte);border:1px solid var(--trait);border-radius:12px;padding:20px;margin-top:14px}",
+      ".page{padding:36px 0 60px}",
+      ".marge22{margin-top:22px}",
+      ".marge26{margin-top:26px}",
+      ".marge32{margin-top:32px}",
+      ".p404{padding:clamp(48px,9vw,110px) 0}",
       ".contact-l{margin-bottom:14px}",
       ".contact .lab{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--texte) 68%,var(--fond));margin-bottom:3px}",
       ".contact a:not(.btn){color:var(--accent);font-weight:700;text-decoration:none}",
@@ -605,7 +636,7 @@
       f.adresse || f.ville
         ? '        <p class="fiche-a"><a href="' +
           esc(lienCarte(f)) +
-          '" target="_blank" rel="noopener">' +
+          '" target="_blank" rel="noopener noreferrer">' +
           esc([f.adresse, f.ville].filter(Boolean).join(", ")) +
           "</a></p>"
         : "",
@@ -755,7 +786,7 @@
   function contact(f) {
     return [
       '          <h2 class="titre-sec">Nous joindre</h2>',
-      '          <div class="contact" style="margin-top:14px">',
+      '          <div class="contact">',
       f.telephone
         ? '            <div class="contact-l"><div class="lab">Téléphone</div><a href="tel:' +
           esc(telLien(f.telephone)) +
@@ -771,9 +802,9 @@
           "</a></div>"
         : "",
       f.adresse || f.ville
-        ? '            <div class="contact-l"><div class="lab">Adresse</div><a href="' +
+        ?           '            <div class="contact-l"><div class="lab">Adresse</div><a href="' +
           esc(lienCarte(f)) +
-          '" target="_blank" rel="noopener">' +
+          '" target="_blank" rel="noopener noreferrer">' +
           esc([f.adresse, f.codePostal, f.ville].filter(Boolean).join(", ")) +
           "</a></div>"
         : "",
@@ -823,6 +854,7 @@
       '  <meta name="description" content="' + esc(f.description) + '">',
       '  <meta name="theme-color" content="' + esc(f.palette.dominante) + '">',
       provenance,
+      inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
       inline ? "  <style>\n" + feuille + "\n  </style>" : '  <link rel="stylesheet" href="style.css">',
       '  <script type="application/ld+json">',
       jsonld(f),
@@ -851,9 +883,7 @@
       '      <span><a href="mentions-legales.html">Mentions légales</a> · Page générée avec Montaj</span>',
       "    </div>",
       "  </footer>",
-      "  <script>",
-      SCRIPT_ETAT,
-      "  </script>",
+      inline ? "  <script>\n" + SCRIPT_ETAT + "\n  </script>" : '  <script src="etat.js" defer></script>',
       "</body>",
       "</html>",
     ]
@@ -862,7 +892,99 @@
       })
       .join("\n");
 
-    return { html: html, css: feuille, legalHtml: construireMentions(fiche, opts) };
+    return paquet(html, feuille, fiche, f, opts);
+  }
+
+  /* ---------------- fichiers servis ---------------- */
+
+  /* Le fichier _headers est lu par l'hebergement statique (Cloudflare Workers,
+     Netlify, Cloudflare Pages). Il n'est jamais servi comme une page. */
+  function entetes() {
+    return [
+      "/*",
+      "  Content-Security-Policy: " + CSP_SITE,
+      "  Strict-Transport-Security: max-age=31536000",
+      "  X-Content-Type-Options: nosniff",
+      "  X-Frame-Options: DENY",
+      "  Referrer-Policy: strict-origin-when-cross-origin",
+      "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+      "  Cross-Origin-Opener-Policy: same-origin",
+      "",
+      "/*.css",
+      "  Cache-Control: public, max-age=3600",
+      "",
+    ].join("\n");
+  }
+
+  function robotsTxt(f) {
+    var l = ["User-agent: *", "Allow: /"];
+    if (f.domaine) l.push("", "Sitemap: " + f.domaine + "/sitemap.xml");
+    return l.join("\n") + "\n";
+  }
+
+  /* Un plan de site ne contient que la page d'accueil : les mentions legales
+     portent noindex. Sans adresse connue, pas de plan de site du tout. */
+  function sitemapXml(f) {
+    if (!f.domaine) return "";
+    return [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      "  <url>",
+      "    <loc>" + esc(f.domaine) + "/</loc>",
+      "    <lastmod>" + VERSION + "</lastmod>",
+      "    <changefreq>monthly</changefreq>",
+      "    <priority>1.0</priority>",
+      "  </url>",
+      "</urlset>",
+      "",
+    ].join("\n");
+  }
+
+  function page404(f) {
+    return [
+      "<!doctype html>",
+      '<html lang="fr">',
+      "<head>",
+      '  <meta charset="utf-8">',
+      '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+      "  <title>Page introuvable — " + esc(f.nom) + "</title>",
+      '  <meta name="description" content="Cette page n\'existe plus. Retour au site de ' + esc(f.nom) + ".\">",
+      '  <meta name="robots" content="noindex">',
+      '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
+      '  <link rel="stylesheet" href="style.css">',
+      "</head>",
+      '<body class="t-' + f.template + '">',
+      '  <main class="largeur p404">',
+      "    <h1>Cette page n'existe pas.</h1>",
+      '    <p class="sous-sec">Le lien est peut-être ancien. Voici le chemin du retour.</p>',
+      '    <div class="actions">',
+      '      <a class="btn btn-principal" href="index.html">Retour à l\'accueil</a>',
+      f.telephone
+        ? '      <a class="btn btn-secondaire" href="tel:' + esc(telLien(f.telephone)) + '">Appeler</a>'
+        : '      <a class="btn btn-secondaire" href="index.html#contact">Nous joindre</a>',
+      "    </div>",
+      '    <p class="sous-sec marge22">' + esc([f.nom, f.ville].filter(Boolean).join(" · ")) + "</p>",
+      "  </main>",
+      "</body>",
+      "</html>",
+      "",
+    ].join("\n");
+  }
+
+  /* Le paquet complet : ce qui part chez l'hebergeur, rien de plus. */
+  function paquet(html, feuille, fiche, f, opts) {
+    var inline = !!(opts && opts.inlineCss);
+    return {
+      html: html,
+      css: feuille,
+      legalHtml: construireMentions(fiche, opts),
+      js: inline ? "" : SCRIPT_ETAT + "\n",
+      entetes: entetes(),
+      robots: robotsTxt(f),
+      sitemap: sitemapXml(f),
+      notFound: page404(f),
+      csp: CSP_SITE,
+    };
   }
 
   var A_COMPLETER = "À COMPLÉTER";
@@ -910,6 +1032,7 @@
       "  <title>Mentions légales — " + esc(f.nom) + "</title>",
       '  <meta name="description" content="Mentions légales de ' + esc(f.nom) + ".\">",
       '  <meta name="robots" content="noindex">',
+      inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
       inline ? "  <style>\n" + css(f.palette) + "\n  </style>" : '  <link rel="stylesheet" href="style.css">',
       "</head>",
       '<body class="t-' + f.template + '">',
@@ -925,17 +1048,17 @@
       '      <a class="tel-haut" href="index.html">Retour à l\'accueil</a>',
       "    </div>",
       "  </header>",
-      '  <main class="largeur" style="padding:36px 0 60px">',
+      '  <main class="largeur page">',
       "    <h1>Mentions légales</h1>",
       '    <p class="sous-sec">Modèle à compléter. Ce texte n\'est pas un conseil juridique.</p>',
-      '    <div class="liste" style="margin-top:22px">',
+      '    <div class="liste marge22">',
       table,
       "    </div>",
-      "    <h2 class=\"titre-sec\" style=\"margin-top:32px\">Données personnelles</h2>",
-      '    <p class="sous-sec bloc">Ce site ne pose pas de témoin (cookie) et ne collecte aucune donnée. Les messages arrivent par téléphone ou par e-mail.</p>',
-      '    <h2 class="titre-sec" style="margin-top:26px">Contenus et photos</h2>',
+      "    <h2 class=\"titre-sec marge32\">Données personnelles</h2>",
+      '    <p class="sous-sec bloc">Ce site ne pose aucun témoin (cookie) et ne charge aucune mesure d\'audience. Il n\'a pas de formulaire : les messages arrivent par téléphone ou par e-mail, et le commerce ne garde que ce qui est nécessaire pour répondre.</p>',
+      '    <h2 class="titre-sec marge26">Contenus et photos</h2>',
       '    <p class="sous-sec bloc">Les textes et les photos ont été fournis par le commerçant. Toute reprise depuis un autre site demande un accord écrit.</p>',
-      '    <p class="sous-sec" style="margin-top:22px">Dernière mise à jour : ' + esc(txt(m.dateMaj) || VERSION) + "</p>",
+      '    <p class="sous-sec marge22">Dernière mise à jour : ' + esc(txt(m.dateMaj) || VERSION) + "</p>",
       "  </main>",
       "</body>",
       "</html>",
@@ -946,6 +1069,8 @@
 
   root.MontajVitrine = {
     VERSION: VERSION,
+    CSP_SITE: CSP_SITE,
+    entetes: entetes,
     JOURS: JOURS,
     METIERS: METIERS,
     FOND: FOND,

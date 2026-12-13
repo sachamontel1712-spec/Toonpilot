@@ -1,5 +1,6 @@
 {
   "demo": true,
+  "domaine": "https://studio-neuf.example",
   "offre": "neuf",
   "contenuFourni": true,
   "template": "rdv",

@@ -1,5 +1,6 @@
 {
   "demo": true,
+  "domaine": "https://boulangerie-des-quatre-coins.example",
   "offre": "neuf",
   "contenuFourni": true,
   "template": "bouche",

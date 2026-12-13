@@ -7,6 +7,7 @@
 window.DEMOS = [
   {
     "demo": true,
+    "domaine": "https://boulangerie-des-quatre-coins.example",
     "offre": "neuf",
     "contenuFourni": true,
     "template": "bouche",
@@ -63,6 +64,7 @@ window.DEMOS = [
   },
   {
     "demo": true,
+    "domaine": "https://plomberie-exemple.example",
     "offre": "refonte",
     "accordEcrit": true,
     "contenuFourni": true,
@@ -121,6 +123,7 @@ window.DEMOS = [
   },
   {
     "demo": true,
+    "domaine": "https://studio-neuf.example",
     "offre": "neuf",
     "contenuFourni": true,
     "template": "rdv",

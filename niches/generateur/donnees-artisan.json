@@ -1,5 +1,6 @@
 {
   "demo": true,
+  "domaine": "https://plomberie-exemple.example",
   "offre": "refonte",
   "accordEcrit": true,
   "contenuFourni": true,

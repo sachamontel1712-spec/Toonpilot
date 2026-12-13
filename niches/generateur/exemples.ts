@@ -20,7 +20,17 @@ const fabrique = new Function(
   `${sourcePalette}\n${sourceMoteur}\n${sourceRegles}\nreturn { site: globalThis.MontajVitrine, palette: globalThis.MontajPalette, regles: globalThis.MontajRegles };`
 )() as {
   site: {
-    construireSite: (f: unknown, o?: { inlineCss?: boolean }) => { html: string; css: string; legalHtml: string };
+    construireSite: (f: unknown, o?: { inlineCss?: boolean }) => {
+      html: string;
+      css: string;
+      legalHtml: string;
+      js: string;
+      entetes: string;
+      robots: string;
+      sitemap: string;
+      notFound: string;
+      csp: string;
+    };
     normaliser: (f: unknown) => Record<string, unknown>;
   };
   palette: {
@@ -60,6 +70,11 @@ for (const ex of exemples) {
   await Bun.write(join(sortie, "index.html"), site.html);
   await Bun.write(join(sortie, "style.css"), site.css);
   await Bun.write(join(sortie, "mentions-legales.html"), site.legalHtml);
+  await Bun.write(join(sortie, "etat.js"), site.js);
+  await Bun.write(join(sortie, "_headers"), site.entetes);
+  await Bun.write(join(sortie, "robots.txt"), site.robots);
+  await Bun.write(join(sortie, "404.html"), site.notFound);
+  if (site.sitemap) await Bun.write(join(sortie, "sitemap.xml"), site.sitemap);
 
   const resultats = fabrique.regles.verifier({
     html: site.html,

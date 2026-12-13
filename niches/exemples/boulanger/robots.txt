@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://boulangerie-des-quatre-coins.example/sitemap.xml
