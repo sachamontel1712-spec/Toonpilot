@@ -118,9 +118,10 @@ Non tranche, a decider par Sacha : les liens de texte (adresse, contact, pied de
 page) font 18 a 21 px de haut. Les passer a 44 px change la mise en page ; WCAG
 2.2 demande 24 px au minimum.
 Inventaire des skills, ce que chacun executerait et ce qu'il apporterait :
-voir SKILLS.txt. Les references locales annoncees par le skill apple-design
-(C:\IA\skills\apple-design) sont absentes de cette machine : aucune page HIG
-n'a donc ete citee.
+voir SKILLS.txt. Deux chemins ont ete verifies : C:\IA\skills est absent, et
+skill_plugging (a la racine du depot) ne contient que quatre videos, sans une
+ligne de documentation. Le skill apple-design du compte a ses instructions mais
+pas ses pages HIG : aucune page n'a donc ete citee, et SKILLS.txt le dit.
 A. Etre trouve sur Google
  A1  Titre de page : 60 caracteres au plus, avec le metier et la ville.
  A2  Description de page : une phrase, 160 caracteres au plus.
