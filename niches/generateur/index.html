@@ -58,6 +58,12 @@
 
   /* provenance */
   .prov{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+  .palette{display:none;margin-top:10px;font-size:12px;color:var(--muted)}
+  .palette.on{display:block}
+  .palette-b{display:flex;gap:6px;margin-bottom:6px}
+  .palette-b span{height:22px;flex:1;border-radius:6px;border:1px solid var(--line);position:relative}
+  .palette-b span b{position:absolute;left:0;right:0;bottom:-15px;font-size:10px;font-weight:600;text-align:center;color:var(--dim)}
+  .palette .note{color:var(--warn);margin-top:18px;line-height:1.4}
   .check{display:flex;gap:7px;align-items:flex-start;font-size:12px;color:var(--muted)}
   .check input{margin-top:2px;accent-color:var(--accent)}
   .refonte{display:none}
@@ -125,6 +131,14 @@
         <legend>Le professionnel</legend>
         <div class="row">
           <div>
+            <label for="template">Template</label>
+            <select id="template">
+              <option value="bouche">Commerce de bouche</option>
+              <option value="artisan">Artisan</option>
+              <option value="rdv">Service à rendez-vous</option>
+            </select>
+          </div>
+          <div>
             <label for="metier">Métier</label>
             <select id="metier">
               <option value="boulanger">Boulanger / restaurateur</option>
@@ -134,11 +148,24 @@
               <option value="coach">Coach / professeur</option>
             </select>
           </div>
+        </div>
+        <div class="row" style="margin-top:10px">
           <div>
-            <label for="couleur">Couleur d'accent</label>
-            <input id="couleur" type="color" value="#b45309" style="height:40px;padding:4px">
+            <label for="couleur">Couleur de marque 1</label>
+            <input id="couleur" type="color" value="#1f7a4d" style="height:40px;padding:4px">
+          </div>
+          <div>
+            <label for="couleur2">Couleur de marque 2</label>
+            <input id="couleur2" type="color" value="#2f8f5c" style="height:40px;padding:4px" disabled>
           </div>
         </div>
+        <label class="check" style="margin-top:8px"><input type="checkbox" id="couleur2On"> Le client a donné une seconde couleur</label>
+        <div style="margin-top:10px">
+          <label for="logo">Logo du client (pour lire les couleurs)</label>
+          <input id="logo" type="file" accept="image/*" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px">
+        </div>
+        <div class="palette" id="palette"></div>
+        <div class="hint">Les couleurs de la marque ne sont jamais modifiées. Le générateur en déduit une voisine à 30° et un accent à 180°, et règle seulement la clarté de l'accent pour tenir 4,5:1.</div>
         <div style="margin-top:10px">
           <label for="nom">Nom du commerce</label>
           <input id="nom" type="text" placeholder="Boulangerie des Quatre Coins" maxlength="80">
@@ -257,6 +284,7 @@
   </div>
 </div>
 
+<script src="palette.js"></script>
 <script src="moteur.js"></script>
 <script src="regles.js"></script>
 <script src="donnees-demo.js"></script>
@@ -368,8 +396,10 @@
       offre: $("offre").value,
       accordEcrit: $("accordEcrit").checked,
       contenuFourni: $("contenuFourni").checked,
+      template: $("template").value,
       metier: $("metier").value,
       couleur: $("couleur").value,
+      couleur2: $("couleur2On").checked ? $("couleur2").value : "",
       nom: $("nom").value,
       accroche: $("accroche").value,
       presentation: $("presentation").value,
@@ -396,8 +426,12 @@
     $("offre").value = f.offre || "neuf";
     $("accordEcrit").checked = !!f.accordEcrit;
     $("contenuFourni").checked = f.contenuFourni !== false;
+    $("template").value = f.template || "bouche";
     $("metier").value = f.metier || "boulanger";
-    $("couleur").value = f.couleur || "#b45309";
+    $("couleur").value = f.couleur || "#1f7a4d";
+    $("couleur2On").checked = !!f.couleur2;
+    $("couleur2").disabled = !f.couleur2;
+    $("couleur2").value = f.couleur2 || "#2f8f5c";
     $("nom").value = f.nom || "";
     $("accroche").value = f.accroche || "";
     $("presentation").value = f.presentation || "";
@@ -438,7 +472,31 @@
       var s = siteCourant();
       $("vf").srcdoc = s.site.html;
       $("compte").textContent = (s.fiche.presentation || "").length + " / 400 caractères";
+      majPalette(s.normalisee.palette);
     }, 120);
+  }
+
+  /* Les trois couleurs calculées, et les notes du moteur de couleurs. */
+  function majPalette(p) {
+    var zone = $("palette");
+    if (!p) { zone.className = "palette"; return; }
+    zone.className = "palette on";
+    var notes = (p.notes || []).length ? '<div class="note">' + p.notes.join(" ") + "</div>" : "";
+    zone.innerHTML =
+      '<div class="palette-b">' +
+      [["dominante", "60 %"], ["secondaire", "30 %"], ["accent", "10 %"]]
+        .map(function (c) {
+          return '<span style="background:' + p[c[0]] + '" title="' + p[c[0]] + '"><b>' + c[0] + " " + c[1] + "</b></span>";
+        })
+        .join("") +
+      "</div><div style=\"margin-top:16px\">Écart analogues : " +
+      p.ecart +
+      "° · accent sur fond : " +
+      (p.ratios && p.ratios.accentFond) +
+      ":1 · texte sur accent : " +
+      (p.ratios && p.ratios.accent) +
+      ":1.</div>" +
+      notes;
   }
 
   function majOffre() {
@@ -525,6 +583,59 @@
   }
 
   /* ---------- branchements ---------- */
+
+  $("couleur2On").onchange = function () {
+    $("couleur2").disabled = !this.checked;
+    render();
+  };
+
+  /* Lit les couleurs d'un logo dans le navigateur : aucune photo n'est envoyée. */
+  $("logo").addEventListener("change", function (e) {
+    var fichier = (e.target.files || [])[0];
+    e.target.value = "";
+    if (!fichier) return;
+    var img = new Image();
+    var url = URL.createObjectURL(fichier);
+    img.onload = function () {
+      var c = document.createElement("canvas");
+      c.width = 40;
+      c.height = 40;
+      var g = c.getContext("2d");
+      g.drawImage(img, 0, 0, 40, 40);
+      URL.revokeObjectURL(url);
+      var d = g.getImageData(0, 0, 40, 40).data;
+      var seaux = {};
+      for (var i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 200) continue;
+        var r = d[i], v = d[i + 1], b = d[i + 2];
+        var max = Math.max(r, v, b);
+        var min = Math.min(r, v, b);
+        if (max - min < 24) continue;
+        var h = Math.round((((max === r ? (v - b) / (max - min) : max === v ? (b - r) / (max - min) + 2 : (r - v) / (max - min) + 4) * 60 + 360) % 360) / 15) * 15;
+        if (!seaux[h]) seaux[h] = { n: 0, r: 0, v: 0, b: 0 };
+        seaux[h].n++;
+        seaux[h].r += r;
+        seaux[h].v += v;
+        seaux[h].b += b;
+      }
+      var top = Object.keys(seaux).sort(function (a, b) { return seaux[b].n - seaux[a].n; }).slice(0, 2);
+      if (!top.length) { dire("Aucune couleur vive dans ce logo : saisissez la couleur à la main.", "warn"); return; }
+      var hexs = top.map(function (k) {
+        var s = seaux[k];
+        return "#" + [s.r, s.v, s.b].map(function (x) { return ("0" + Math.round(x / s.n).toString(16)).slice(-2); }).join("");
+      });
+      $("couleur").value = hexs[0];
+      if (hexs[1]) {
+        $("couleur2").value = hexs[1];
+        $("couleur2On").checked = true;
+        $("couleur2").disabled = false;
+      }
+      render();
+      dire("Couleurs lues dans le logo. Faites-les confirmer par le client.", "ok");
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); dire("Logo illisible.", "err"); };
+    img.src = url;
+  });
 
   $("f").addEventListener("input", render);
   $("f").addEventListener("change", function () { majOffre(); render(); });

@@ -177,6 +177,36 @@
     return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
   }
 
+  function teinteCouleur(h) {
+    var rgb = hexRgb(h);
+    if (rgb.length !== 3 || rgb.some(function (v) { return isNaN(v); })) return -1;
+    var c = rgb.map(function (v) { return v / 255; });
+    var max = Math.max(c[0], c[1], c[2]);
+    var min = Math.min(c[0], c[1], c[2]);
+    var d = max - min;
+    if (d < 0.00001) return 0;
+    var hh;
+    if (max === c[0]) hh = ((c[1] - c[2]) / d + (c[1] < c[2] ? 6 : 0)) * 60;
+    else if (max === c[1]) hh = ((c[2] - c[0]) / d + 2) * 60;
+    else hh = ((c[0] - c[1]) / d + 4) * 60;
+    return Math.round(hh) % 360;
+  }
+
+  function saturationCouleur(h) {
+    var c = hexRgb(h).map(function (v) { return v / 255; });
+    var max = Math.max(c[0], c[1], c[2]);
+    var min = Math.min(c[0], c[1], c[2]);
+    var l = (max + min) / 2;
+    var d = max - min;
+    if (d < 0.00001) return 0;
+    return l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  }
+
+  function ecartTeinte(a, b) {
+    var d = Math.abs((((a - b) % 360) + 360) % 360);
+    return d > 180 ? 360 - d : d;
+  }
+
   function nbMots(s) {
     var t = String(s || "").trim();
     return t ? t.split(/\s+/).length : 0;
@@ -440,15 +470,43 @@ différé, comme le veut l'usage. */
     {
       id: "C1",
       partie: "C — mise en forme",
-      titre: "Un fond, un texte, un accent",
-      phrase: "La page ne doit utiliser que trois couleurs : un fond, un texte, une teinte d'accent.",
+      titre: "Deux analogues et un accent complémentaire",
+      phrase: "La page part des couleurs de la marque : deux analogues à 30°, un accent à 180°, répartis 60/30/10, avec des neutres.",
       controle: function (c) {
         var css = c.css || cssDe(c.html);
-        if (!c.fiche && !css) return [PH.non_verifie, "Feuille de style externe : les couleurs ne sont pas dans la page."];
-        var couleurs = hexDe(css);
-        if (!couleurs.length) return [PH.non_verifie, "Aucune couleur déclarée dans la page."];
-        if (couleurs.length > 3) return [PH.rate, couleurs.length + " couleurs : " + couleurs.join(", ") + "."];
-        return [PH.reussi, couleurs.length + " couleurs : " + couleurs.join(", ") + "."];
+        if (!css) return [PH.non_verifie, "Feuille de style externe : les couleurs ne sont pas dans la page."];
+        var dominante = varCss(css, "dominante");
+        var secondaire = varCss(css, "secondaire");
+        var accent = varCss(css, "accent");
+        var fond = varCss(css, "fond");
+        if (!dominante || !secondaire || !accent) {
+          return [PH.non_verifie, "Pas de palette déclarée : le CSS n'a pas de variable dominante, secondaire et accent."];
+        }
+        var hd = teinteCouleur(dominante);
+        var hs = teinteCouleur(secondaire);
+        var ha = teinteCouleur(accent);
+        if (hd < 0 || hs < 0 || ha < 0) return [PH.rate, "Palette illisible : une couleur n'est pas en hexadécimal à six chiffres."];
+        var bloc = (css.match(/\/\*@palette([^*]*)\*\//) || [])[1] || "";
+        if (/alerte:1/.test(bloc)) {
+          return [PH.rate, "Alerte de palette : les couleurs de la marque sont gardées telles quelles, donc la règle n'est pas tenue. À arbitrer avec le client."];
+        }
+        var neutre = saturationCouleur(dominante) < 0.15;
+        if (neutre) {
+          if (!/source:neutres-marque/.test(bloc)) return [PH.rate, "Marque grise ou noire sans mention : la provenance de la palette manque dans le CSS."];
+          if (fond && saturationCouleur(fond) > 0.18) return [PH.rate, "Le fond n'est pas neutre : saturation de " + Math.round(saturationCouleur(fond) * 100) + " %."];
+          return [PH.reussi, "Marque neutre gardée ; accent venu du secteur, fond neutre."];
+        }
+        var ecartAna = Math.round(ecartTeinte(hd, hs));
+        var ecartAcc = Math.round(ecartTeinte(hd, ha));
+        if (ecartAna > 60) return [PH.rate, "Les deux couleurs principales sont à " + ecartAna + "° l'une de l'autre : ce ne sont pas des analogues (60° au plus)."];
+        if (ecartAcc < 150 || ecartAcc > 210) return [PH.rate, "L'accent est à " + ecartAcc + "° de la dominante, pas autour de 180°."];
+        if (fond && saturationCouleur(fond) > 0.18) return [PH.rate, "Le fond n'est pas neutre : saturation de " + Math.round(saturationCouleur(fond) * 100) + " %."];
+        var parts = bloc.match(/parts:(\d+)\/(\d+)\/(\d+)/);
+        if (!parts) return [PH.non_verifie, "Palette présente, mais la répartition 60/30/10 n'est pas déclarée dans le CSS."];
+        if (parts[1] !== "60" || parts[2] !== "30" || parts[3] !== "10") {
+          return [PH.rate, "Répartition " + parts[1] + "/" + parts[2] + "/" + parts[3] + " au lieu de 60/30/10."];
+        }
+        return [PH.reussi, "Analogues à " + ecartAna + "°, accent à " + ecartAcc + "°, répartition 60/30/10, fond neutre."];
       },
     },
     {
@@ -554,21 +612,27 @@ différé, comme le veut l'usage. */
       phrase: "Le texte doit être assez sombre sur son fond : contraste de 4,5 au moins.",
       controle: function (c) {
         var css = c.css || cssDe(c.html);
-        var fond = varCss(css, "fond") || varCss(css, "bg") || varCss(css, "background");
-        var texte = varCss(css, "texte") || varCss(css, "ink") || varCss(css, "text");
-        var accent = varCss(css, "accent");
         if (!css) return [PH.non_verifie, "Feuille de style externe : le contraste ne peut pas être calculé en une seule requête."];
-        if (!fond || !texte) return [PH.non_verifie, "Couleurs écrites sans variables : le contraste ne peut pas être calculé ici."];
-        var c1 = contraste(texte, fond);
-        if (c1 < 4.5) return [PH.rate, "Texte sur fond : " + c1.toFixed(2) + ":1, sous 4,5."];
-        if (accent) {
-          var c2 = contraste(accent, fond);
-          if (c2 < 4.5) return [PH.rate, "Accent sur fond : " + c2.toFixed(2) + ":1, sous 4,5."];
-          var c3 = contraste(accent, "#ffffff");
-          if (c3 < 4.5) return [PH.rate, "Texte blanc sur l'accent : " + c3.toFixed(2) + ":1, sous 4,5."];
-          return [PH.reussi, "Texte " + c1.toFixed(2) + ":1, accent " + c2.toFixed(2) + ":1, blanc sur accent " + c3.toFixed(2) + ":1."];
-        }
-        return [PH.reussi, "Texte sur fond : " + c1.toFixed(2) + ":1."];
+        var paires = [
+          ["texte", "fond"],
+          ["sur-dominante", "dominante"],
+          ["sur-secondaire", "secondaire"],
+          ["sur-accent", "accent"],
+          ["accent", "fond"],
+        ];
+        var vues = [];
+        var basses = [];
+        paires.forEach(function (p) {
+          var a = varCss(css, p[0]);
+          var b = varCss(css, p[1]);
+          if (!a || !b) return;
+          var r = contraste(a, b);
+          vues.push(p[0] + "/" + p[1] + " " + r.toFixed(2) + ":1");
+          if (r < 4.5) basses.push(p[0] + " sur " + p[1] + " à " + r.toFixed(2) + ":1");
+        });
+        if (!vues.length) return [PH.non_verifie, "Couleurs écrites sans variables : le contraste ne peut pas être calculé ici."];
+        if (basses.length) return [PH.rate, "Sous 4,5:1 — " + basses.join(" ; ") + "."];
+        return [PH.reussi, vues.join(", ") + "."];
       },
     },
     {

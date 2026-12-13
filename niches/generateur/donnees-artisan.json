@@ -3,6 +3,7 @@
   "offre": "refonte",
   "accordEcrit": true,
   "contenuFourni": true,
+  "template": "artisan",
   "metier": "artisan",
   "nom": "Atelier Morel",
   "accroche": "Une fuite, un ballon mort : on intervient dans la journée.",
@@ -13,6 +14,7 @@
   "telephone": "01 23 45 67 90",
   "email": "atelier@exemple-morel.fr",
   "couleur": "#1d4ed8",
+  "couleur2": "#3b82f6",
   "horaires": {
     "lundi": "8h–12h, 14h–18h",
     "mardi": "8h–12h, 14h–18h",

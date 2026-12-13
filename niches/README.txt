@@ -1,5 +1,5 @@
 [AGENT: NICHES] — README du dossier niches/
-Branche : niches-proto. Date : 2026-12-13 (v2 : 20 regles).
+Branche : niches-proto. Date : 2026-12-13 (v3 : trois templates, palette de marque).
 
 Ce dossier contient le premier outil vendable de Montaj : un generateur de site
 vitrine statique pour professionnels, plus l'etude qui choisit le metier a viser.
@@ -26,10 +26,11 @@ Contenu fourni par le client, accord ecrit avant toute reprise.
 CONTENU
 - ETUDE.txt      comparaison de 5 metiers. Hypotheses signalees, aucun chiffre invente.
 - QUESTIONS.txt  8 questions pour 8 entretiens reels (15 min chacun).
-- generateur/    l'outil : formulaire + moteur de generation (aucune dependance).
+- generateur/    l'outil : formulaire, moteur de generation, palette (aucune dependance).
 - controle/      page de test : lance le controle des 20 regles sur chaque site genere.
 - audit/         script d'audit d'une page publique (une page, une requete).
-- exemples/      deux sites generes : boulanger et artisan (donnees fictives).
+- captures/      captures d'ecran des trois exemples, a 375 px et en ordinateur.
+- exemples/      trois sites generes : boulanger, artisan et coiffeur (fictifs).
 
 UTILISER LE GENERATEUR
 1. Ouvrir niches/generateur/index.html dans Chrome, Edge ou Firefox
@@ -45,7 +46,36 @@ UTILISER LE GENERATEUR
 5. Le dossier obtenu s'ouvre en local (double-clic sur index.html) et se depose tel
    quel sur n'importe quel hebergement statique.
 
-LES 20 REGLES (le chapitre 14 du rapport, avec les changements demandes)
+TROIS TEMPLATES (la forme du site, pas les regles)
+- bouche : commerce de bouche. Cartes de produits, galerie, horaires et prix.
+- artisan : artisan. Premier ecran pleine largeur, liste d'interventions avec le
+  prix de depart, telephone en tete.
+- rdv : service a rendez-vous. Premier ecran centre, prestations en liste avec le
+  prix, la duree ou ce qui est compris.
+Le template se choisit dans le formulaire. Les 20 regles sont les memes partout.
+
+COULEURS DE LA MARQUE (remplace l'ancienne regle C1)
+Entree : une ou deux couleurs donnees par le client (hex, ou lues dans son logo
+par le navigateur ; le logo n'est ni garde ni envoye).
+- Les couleurs de la marque ne sont JAMAIS modifiees.
+- Deux analogues : la teinte de la marque et une voisine a 30 degres, ou les deux
+  couleurs du client quand elles sont proches (60 degres au plus).
+- Deux couleurs a plus de 60 degres d'ecart : les deux sont gardees telles quelles,
+  et l'ecran affiche un avertissement. On ne tranche pas a la place du client.
+- Accent complementaire a 180 degres. Seule sa clarte bouge, jamais sa teinte,
+  jusqu'a 4,5:1 sur le fond et sous le texte du bouton.
+- Repartition 60/30/10 : dominante 60 % (barre et bande des horaires), secondaire
+  30 % (carte horaires et prix, pied de page), accent 10 % (boutons, liens).
+- Marque grise ou noire : ses neutres sont gardes, l'accent vient de la teinte du
+  secteur (orange pour la bouche, bleu pour l'artisanat, violet pour le rendez-vous).
+- Le CSS ecrit la palette dans un commentaire @palette. Le controle la relit :
+  ecart des teintes, fond neutre, 60/30/10, contraste du texte sur chaque couleur.
+
+ZONES TACTILES
+Pour les zones tactiles, le complement est le skill apple-design
+(C:\IA\skills\apple-design) : boutons et liens de 44 px au moins sur telephone.
+Il sert de repere. Ses textes ne sont pas recopies dans le produit, et la
+reference reste WCAG 2.1 (contraste, taille des zones, ordre de lecture).
 A. Etre trouve sur Google
  A1  Titre de page : 60 caracteres au plus, avec le metier et la ville.
  A2  Description de page : une phrase, 160 caracteres au plus.
@@ -63,7 +93,8 @@ B. Faire rester
  B5  Horaires et prix visibles en haut, apres le nom et le metier.
  B6  Etats visibles : le bouton montre qu'il travaille, le resultat s'ecrit a l'ecran.
 C. Mise en forme
- C1  Un fond, un texte, un accent : trois couleurs, pas plus.
+ C1  Deux analogues (30 degres) et un accent complementaire (180), repartis
+     60/30/10, plus des neutres pour le fond et le texte.
  C2  Une ou deux polices.
  C3  Images grandes et regulieres : cadre 4/3 commun, largeur et hauteur declarees.
  C4  Apparitions douces de 150 a 250 ms. BONUS : facultatif.
@@ -74,19 +105,20 @@ D. Ajouts
  D4  Nom, adresse et telephone identiques dans le titre, le JSON-LD et la page.
 
 L'outil applique ces regles par construction : le titre est coupe a 60, le h1 est
-compose avec le metier, l'accent est assombri jusqu'a 4,5:1, le menu a 4 entrees,
-un seul bouton principal par section. Le controle le reverifie apres coup.
+compose avec le metier, la palette est deduite de la marque et l'accent assombri
+jusqu'a 4,5:1, le menu a 4 entrees, un seul bouton principal par section. Le
+controle le reverifie apres coup.
 
 REGENERER LES EXEMPLES (apres une modification du moteur)
     bun run niches/generateur/exemples.ts
-Le script ecrit donnees-demo.js, les deux dossiers de exemples/ (index.html,
-style.css, mentions-legales.html), puis lance les 20 controles sur chaque site.
-Code de sortie 1 si une regle verifiable echoue.
+Le script ecrit donnees-demo.js, les trois dossiers de exemples/ (index.html,
+style.css, mentions-legales.html), puis lance les 20 controles sur chaque site et
+affiche la palette de chacun. Code de sortie 1 si une regle verifiable echoue.
 
 VERIFIER LES REGLES DANS LE NAVIGATEUR
     ouvrir niches/controle/index.html (double-clic)
-La page genere les deux exemples avec le moteur, puis affiche un tableau
-reussi / rate / non verifie pour chaque regle. Deux sites, 40 controles.
+La page genere les trois exemples avec le moteur, puis affiche un tableau
+reussi / rate / non verifie pour chaque regle. Trois sites, 60 controles.
 
 AUDITER UN SITE PUBLIC (argument de vente, pas un produit)
     bun run niches/audit/audit.ts https://exemple.fr
@@ -103,6 +135,7 @@ a personne.
 
 FICHIERS
 - generateur/moteur.js        source unique du HTML, du CSS et des mentions legales.
+- generateur/palette.js       couleurs de la marque : analogues, accent, 60/30/10.
 - generateur/regles.js        les 20 regles et leur controle (navigateur et Bun).
 - generateur/donnees-*.json   fiches d'exemple (fictives, marquees demo:true).
 - generateur/donnees-demo.js  GENERE : ne pas modifier a la main.

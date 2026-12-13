@@ -2,6 +2,7 @@
   "demo": true,
   "offre": "neuf",
   "contenuFourni": true,
+  "template": "bouche",
   "metier": "boulanger",
   "nom": "Boulangerie des Quatre Coins",
   "accroche": "Le pain cuit ici, chaque matin, dès 6 h 30.",
@@ -11,7 +12,7 @@
   "ville": "Exemple-sur-Loire",
   "telephone": "01 23 45 67 89",
   "email": "contact@exemple-boulangerie.fr",
-  "couleur": "#b45309",
+  "couleur": "#1f7a4d",
   "horaires": {
     "lundi": "Fermé",
     "mardi": "6h30–13h, 15h30–19h30",

@@ -9,6 +9,7 @@ window.DEMOS = [
     "demo": true,
     "offre": "neuf",
     "contenuFourni": true,
+    "template": "bouche",
     "metier": "boulanger",
     "nom": "Boulangerie des Quatre Coins",
     "accroche": "Le pain cuit ici, chaque matin, dès 6 h 30.",
@@ -18,7 +19,7 @@ window.DEMOS = [
     "ville": "Exemple-sur-Loire",
     "telephone": "01 23 45 67 89",
     "email": "contact@exemple-boulangerie.fr",
-    "couleur": "#b45309",
+    "couleur": "#1f7a4d",
     "horaires": {
       "lundi": "Fermé",
       "mardi": "6h30–13h, 15h30–19h30",
@@ -65,6 +66,7 @@ window.DEMOS = [
     "offre": "refonte",
     "accordEcrit": true,
     "contenuFourni": true,
+    "template": "artisan",
     "metier": "artisan",
     "nom": "Atelier Morel",
     "accroche": "Une fuite, un ballon mort : on intervient dans la journée.",
@@ -75,6 +77,7 @@ window.DEMOS = [
     "telephone": "01 23 45 67 90",
     "email": "atelier@exemple-morel.fr",
     "couleur": "#1d4ed8",
+    "couleur2": "#3b82f6",
     "horaires": {
       "lundi": "8h–12h, 14h–18h",
       "mardi": "8h–12h, 14h–18h",
@@ -104,6 +107,62 @@ window.DEMOS = [
         "nom": "Entretien annuel",
         "description": "Chaudière gaz, contrôle et attestation d'entretien.",
         "prix": "129 €"
+      }
+    ],
+    "mentions": {
+      "editeur": "",
+      "forme": "",
+      "siret": "",
+      "directeur": "",
+      "hebergeur": "",
+      "hebergeurAdresse": "",
+      "hebergeurTel": ""
+    }
+  },
+  {
+    "demo": true,
+    "offre": "neuf",
+    "contenuFourni": true,
+    "template": "rdv",
+    "metier": "coiffeur",
+    "nom": "Studio Neuf",
+    "accroche": "Coupe, couleur et soins, sur rendez-vous du mardi au samedi.",
+    "presentation": "Deux fauteuils, une équipe de trois. On prend le temps du diagnostic avant la coupe, et on note la formule pour la fois suivante. Le rendez-vous se prend par téléphone ou en passant.",
+    "adresse": "8 place du Marché",
+    "codePostal": "37000",
+    "ville": "Exemple-sur-Loire",
+    "telephone": "01 23 45 67 91",
+    "email": "bonjour@exemple-studio.fr",
+    "couleur": "#c2410c",
+    "horaires": {
+      "lundi": "Fermé",
+      "mardi": "9h–19h",
+      "mercredi": "9h–19h",
+      "jeudi": "9h–20h",
+      "vendredi": "9h–20h",
+      "samedi": "9h–17h",
+      "dimanche": "Fermé"
+    },
+    "services": [
+      {
+        "nom": "Coupe et brushing",
+        "description": "Diagnostic, shampoing, coupe et finition. 45 minutes.",
+        "prix": "34 €"
+      },
+      {
+        "nom": "Couleur végétale",
+        "description": "Pose, temps de pause et rinçage. 1 heure 30.",
+        "prix": "dès 62 €"
+      },
+      {
+        "nom": "Coupe enfant",
+        "description": "Jusqu'à 10 ans, sans rendez-vous le mercredi matin.",
+        "prix": "18 €"
+      },
+      {
+        "nom": "Soin du cuir chevelu",
+        "description": "Masque et massage, 20 minutes, à ajouter à une coupe.",
+        "prix": "12 €"
       }
     ],
     "mentions": {
