@@ -163,6 +163,25 @@ export function vientDuLien(req: Request): boolean {
   return false;
 }
 
+/**
+ * La connexion vient-elle du PC lui-même ?
+ *
+ * Trois conditions, toutes nécessaires : l'adresse du pair est la boucle
+ * locale, l'en-tête Host désigne cette machine, et aucun en-tête de proxy
+ * (Cloudflare, X-Forwarded-*) n'est présent. Une requête du tunnel ne peut donc
+ * jamais se faire passer pour le PC, même en forgeant Host.
+ */
+export function estLocal(req: Request, port: number, ip: string): boolean {
+  const h = req.headers;
+  if (h.get("cf-connecting-ip") || h.get("cf-ray") || h.get("x-forwarded-for")) return false;
+  if (h.get("x-forwarded-proto") || h.get("x-forwarded-host")) return false;
+  const pair = (ip || "").toLowerCase();
+  const boucle = pair === "127.0.0.1" || pair === "::1" || pair === "::ffff:127.0.0.1";
+  if (!boucle) return false;
+  const hote = (h.get("host") || "").trim().toLowerCase();
+  return hote === `127.0.0.1:${port}` || hote === `localhost:${port}`;
+}
+
 export function estHttps(req: Request): boolean {
   const proto = req.headers.get("x-forwarded-proto") || "";
   if (proto.includes("https")) return true;

@@ -598,7 +598,9 @@ export default {
           toast("Copie refusée par le navigateur. Sélectionne le texte à la main.", "err");
         }
       };
-      const dessiner = ({ lien, code }) => {
+      let adresseLocale = "http://127.0.0.1:4399";
+      const dessiner = ({ lien, code, local }) => {
+        if (local) adresseLocale = local;
         if (!document.body.contains(corpsLien)) return;
         if (lien.etat === "ouverture") {
           corpsLien.innerHTML = `
@@ -613,6 +615,11 @@ export default {
           corpsLien.innerHTML = `
             <div class="small muted">Lien ouvert. Sur le téléphone : ouvre-le, puis tape le code.</div>
             <div class="mono" style="font-size:15px;word-break:break-all;margin-top:8px;user-select:all">${esc(lien.adresse || "")}</div>
+            <div class="small muted" style="margin-top:14px">Sur ce PC, utilise cette adresse : pas besoin du code</div>
+            <div class="mono" style="font-size:15px;word-break:break-all;margin-top:8px;user-select:all">${esc(adresseLocale)}</div>
+            <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+              <button class="btn btn-sm" id="lien-local-ouvrir">Ouvrir sur ce PC</button>
+            </div>
             <div class="small muted" style="margin-top:14px">Code à six chiffres</div>
             <div class="mono" style="font-size:30px;letter-spacing:6px;font-weight:700;user-select:all">${esc(code || "")}</div>
             <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">
@@ -622,6 +629,9 @@ export default {
             </div>
             <div class="small muted" style="margin-top:12px">Ce lien est public. Coupe-le quand tu as fini.
             Session de deux heures.${lien.dureeMs ? ` Ouvert en ${secondes(lien.dureeMs)}.` : ""}</div>`;
+          corpsLien.querySelector("#lien-local-ouvrir").onclick = () => {
+            window.open(adresseLocale, "_blank", "noopener");
+          };
           corpsLien.querySelector("#lien-copier").onclick = () => copier(lien.adresse || "", "Lien");
           corpsLien.querySelector("#lien-copier-code").onclick = () => copier(code || "", "Code");
           corpsLien.querySelector("#lien-couper").onclick = async (e) => {

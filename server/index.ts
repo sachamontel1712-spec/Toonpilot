@@ -36,9 +36,11 @@ import {
   cookieSession,
   entetesSur,
   estHttps,
+  estLocal,
   lireCookie,
   vientDuLien,
 } from "./acces";
+import { adresseAttendue, estEcriture, messageRefus, verdictEcriture } from "./origine";
 import { PAGE_ENTREE } from "./entree";
 import {
   adresseLocale,
@@ -61,8 +63,8 @@ const PORT = Number(process.env.AUTOTOONS_PORT) || Number(process.env.PORT) || 4
 // fermé à la machine.
 const HOST = process.env.MONTAJ_LAN === "1" ? "0.0.0.0" : "127.0.0.1";
 const ORIGIN = `http://${HOST}:${PORT}`;
-/** Origines autorisées pour les écritures : l'app locale seulement. */
-const ALLOWED_ORIGINS = new Set([`http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`]);
+/** L'adresse du pair, donnée par le serveur Bun à chaque requête. */
+let ipDuPair: (req: Request) => string = () => "";
 const WEB_DIR = join(ROOT, "web");
 
 /** Le code d'accès : actif pour le lien public, jamais écrit sur le disque. */
@@ -75,8 +77,21 @@ function sessionDe(req: Request) {
   return acces.session(lireCookie(req.headers.get("cookie")));
 }
 
-/** Faut-il demander le code pour cette requête ? */
+/** L'adresse du tunnel que CE processus a ouvrée, ou une chaîne vide. */
+function adresseTunnel(): string {
+  const v = tunnel.vue();
+  return v.etat === "ouvert" && v.adresse ? v.adresse : "";
+}
+
+/**
+ * Faut-il demander le code pour cette requête ?
+ *
+ * Sur le PC (connexion locale, Host local, aucun en-tête de proxy), la porte
+ * reste ouverte : l'adresse locale n'a jamais besoin du code. Partout ailleurs
+ * — tunnel, réseau local, adresse inconnue — le code est exigé.
+ */
 function porteActive(req: Request): boolean {
+  if (estLocal(req, PORT, ipDuPair(req))) return false;
   return LIEN || vientDuLien(req);
 }
 
@@ -282,16 +297,21 @@ async function api(req: Request, url: URL): Promise<Response> {
   const method = req.method;
 
   // ---------- garde d'origine ----------
-  // Toute écriture (POST, PUT, PATCH, DELETE) doit venir de l'app locale. Un
-  // site ouvert dans le navigateur peut envoyer une requête vers 127.0.0.1 :
-  // Firefox bloque désormais ces POST sans CORS, mais Chrome non. On regarde
-  // l'en-tête Origin : absent (curl, script local) = autorisé ; présent et
-  // différent de l'app = refusé avant toute lecture du corps.
-  if (method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE") {
-    const origin = req.headers.get("origin");
-    if (origin && !ALLOWED_ORIGINS.has(origin)) {
-      log("warn", `Écriture refusée depuis ${origin} : ${method} ${p}`);
-      return fail("Origine refusée", 403);
+  // Toute écriture (POST, PUT, PATCH, DELETE) doit venir de cette application :
+  // même hôte que l'en-tête Host, et hôte connu du processus (les deux adresses
+  // du PC, ou le tunnel que l'app a elle-même ouvert). Origin absent, Origin
+  // « null » ou hôte inconnu : refus avant toute lecture du corps.
+  // Seule exception : le lanceur qui annonce son tunnel au PC, sans Origin.
+  if (estEcriture(method)) {
+    const annonceLanceur =
+      p === "/api/lien/adopter" && estLocal(req, PORT, ipDuPair(req)) && !vientDuLien(req);
+    if (!annonceLanceur) {
+      const v = verdictEcriture(req.headers, { port: PORT, adresseTunnel: adresseTunnel() });
+      if (!v.ok) {
+        const origine = req.headers.get("origin") || "(absente)";
+        log("warn", `Écriture refusée depuis ${origine} : ${method} ${p}`);
+        return fail(messageRefus(v.motif, v.attendu), 403);
+      }
     }
   }
 
@@ -311,7 +331,8 @@ async function api(req: Request, url: URL): Promise<Response> {
     return json(r);
   }
 
-  if (p === "/api/lien/etat" && method === "GET") return json({ lien: tunnel.vue(), code: acces.code });
+  if (p === "/api/lien/etat" && method === "GET")
+    return json({ lien: tunnel.vue(), code: acces.code, local: `http://127.0.0.1:${PORT}` });
   if (p === "/api/lien/ouvrir" && method === "POST") {
     // On rend la main tout de suite : la carte suit l'ouverture en interrogeant
     // /api/lien/etat. Un second clic retrouve la même ouverture.
@@ -321,7 +342,8 @@ async function api(req: Request, url: URL): Promise<Response> {
   if (p === "/api/lien/couper" && method === "POST") return json({ lien: tunnel.couper() });
   if (p === "/api/lien/adopter" && method === "POST") {
     // Réservé au lanceur, sur le PC : jamais depuis le tunnel.
-    if (vientDuLien(req)) return fail("Origine refusée", 403);
+    if (vientDuLien(req))
+      return fail(`Adresse non autorisée : cette commande se fait sur le PC. Adresse attendue : ${adresseAttendue({ port: PORT })}.`, 403);
     const corps: any = await req.json().catch(() => ({}));
     tunnel.adopter(String(corps?.adresse || ""), Number(corps?.pid) || 0);
     return json({ lien: tunnel.vue() });
@@ -894,7 +916,8 @@ Bun.serve({
   hostname: HOST,
   idleTimeout: 255,
   maxRequestBodySize: 512 * 1024 * 1024,
-  async fetch(req) {
+  async fetch(req, serveur) {
+    ipDuPair = (r: Request) => serveur.requestIP(r)?.address || "";
     const url = new URL(req.url);
     const p = url.pathname;
 

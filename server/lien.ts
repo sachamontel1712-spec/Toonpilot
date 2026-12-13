@@ -168,6 +168,8 @@ process.on("exit", tuerTout);
   dire("  LIEN : " + adresse);
   dire("  CODE : " + code);
   dire("");
+  dire(`  Sur ce PC, utilise cette adresse : http://127.0.0.1:${PORT}`);
+  dire("  Sur ce PC, pas besoin du code.");
   dire("  Sur le téléphone : ouvre le lien, puis tape le code à six chiffres.");
   dire("  Session de deux heures. Trois codes faux bloquent une minute.");
   dire("");
