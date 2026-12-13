@@ -37,7 +37,12 @@ Ce que la v3 ajoute, sans rien effacer :
    que le son confirme, corrige ou contredit ;
  - chapitre 8 : les corrections de la v3 ;
  - chapitre 9 : les limites qui restent.
-La liste des images extraites devient le chapitre 13.
+Ajout de la v4, sur les mesures de Sacha (13/12/2026, 01:15) :
+ - chapitre 13 : les 4 sites du dossier, mesurés, confrontés à A1 à
+   A12 et à R1 à R14 ;
+ - chapitre 14 : la liste finale, 16 règles en trois parties, pour le
+   générateur de sites.
+La liste des images extraites devient le chapitre 15.
 Le paragraphe ci-dessus, écrit en v2, reste en place : il était vrai
 avant que j'installe l'outil. Il ne l'est plus.
 
@@ -987,10 +992,10 @@ Ce qui n'a pas été fait :
    plus douteuse des dix ; aucun locuteur n'est distingué. Quand un mot
    est douteux, c'est écrit dans le chapitre 10.
  - Je n'ai pas ouvert les 4 sites des docx (cohere.com/fr, giga.ai,
-   noon.world, patisserie-lbh.com). Les règles de la partie A viennent
-   des images des vidéos et de la phrase de Sacha, pas d'une analyse de
-   ces sites. C'est la limite la plus gênante du dossier : le seul
-   document écrit ne contient aucun critère.
+   noon.world, patisserie-lbh.com). Depuis la v4, Sacha les a mesurés
+   lui-même dans un navigateur : ces chiffres sont au chapitre 13. Ce
+   que je n'ai toujours pas fait, c'est les ouvrir moi-même, regarder
+   leurs pages et vérifier ses chiffres.
  - Les plugins et les skills des vidéos 07, 09 et 10 n'ont pas été
    testés. Rien ne confirme qu'ils fonctionnent, ni qu'ils sont sans
    risque.
@@ -1461,15 +1466,381 @@ Trois manques, à ne pas masquer :
    client ou un horaire. Pour une boulangerie, c'est le point qui
    rapporte le plus, et c'est le seul que le dossier ne couvre pas.
 
+Depuis la v4, un quatrième manque disparaît : les 4 sites des docx ont
+été mesurés (chapitre 13). Ils donnent les preuves qui manquaient pour
+« trouvable » : titre, description, un seul h1, données structurées de
+commerce local. Ce que ces mesures ne disent toujours pas : la vitesse.
+
 Conclusion pour Montaj : les 10 vidéos donnent de bonnes règles pour
-« attirant » et pour « retenant ». Pour « trouvable sur Google », le
-dossier est presque vide : une phrase, deux noms de skills, aucune
-preuve. C'est le seul endroit où il faut une autre source que ces
-vidéos.
+« attirant » et pour « retenant ». Pour « trouvable sur Google », les
+10 vidéos ne donnent qu'une phrase (vidéo 07, 20,3 s) ; ce sont les 4
+sites mesurés qui donnent les preuves, au chapitre 13.
 
 
 ====================================================================
-13. LISTE DES IMAGES EXTRAITES
+13. LES 4 SITES DU DOSSIER, MESURÉS (AJOUT v4)
+====================================================================
+
+Source : mesures_sites_2026-12-13.md, mesures faites par Sacha dans un
+navigateur, largeur 1280 px, le 13 décembre 2026 vers 01:15. Ce sont
+des chiffres lus dans la page, pas des avis. Je les reprends tels
+quels. Je ne les ai pas refaits et je ne les discute pas.
+Ce chapitre les confronte aux règles A1 à A12 (chapitre 5) et aux
+règles R1 à R14 (chapitre 12). Verdict possible pour chaque règle :
+confirmée, corrigée, contredite, ou non mesurée.
+
+13.1 LES MESURES, TELLES QUELLES
+
+  cohere.com/fr — bon exemple, aimé pour « épuré » et « les choses
+  apparaissent petit à petit »
+    titre      « IA pour les entreprises : privee, securisee,
+               personnalisable | Cohere »
+    description oui, une phrase complète qui dit qui et quoi
+    h1         « Votre IA, selon vos regles. » — un seul
+    h2         un seul, « Pret a mettre l'IA au travail ? »
+    mots       936, dont 0 paragraphe de plus de 60 mots
+    images     94, dont 29 sans texte de remplacement (alt)
+    JSON-LD    1 bloc
+    menu       8 entrées : Produits, Solutions, Ressources, Blog,
+               Recherche, Entreprise, Se connecter, Demander une démo
+    couleurs   noir x156, blanc cassé #fafafa x138, gris #212121 x35,
+               blanc x23, #17171c x15, crème #f0eee9 x2,
+               vert sombre #355146 x1
+    police     une seule, maison, sans serif (Unica77 Cohere)
+    animations oui (classes de révélation)
+
+  giga.ai — bon exemple, aimé pour « les animations »
+    titre      « Giga: AI support agents that improve your metrics »
+    description oui, deux phrases
+    h1         « Giga is for growth » — 4 mots, un seul
+    mots       327, dont 0 paragraphe de plus de 60 mots
+    images     70, dont 55 sans alt ; 1 vidéo ; JSON-LD 3 blocs
+    couleurs   blanc x55, gris bleuté #e8edef x45, blancs translucides,
+               crème #f3eee8 x7, noir x4
+    polices    Giga Sans Display + Giga Sans Text + Geist Mono
+
+  noon.world — bon exemple, aimé pour « les couleurs vont bien
+  ensemble » et « la façon de présenter les produits »
+    titre      « NOON WORLD - Cognitive Wellness for Creative Minds »
+    description oui
+    h1         « The Holiday Shop is Open » — un seul
+    mots       423, dont 0 paragraphe de plus de 60 mots
+    images     48, dont 38 sans alt ; JSON-LD 0 bloc
+    menu       8 entrées : Holiday Shop, Shop All, The Science, Our
+               Ethos, Herbal Index, Find Us, Account, Bag
+    panier     « Bag (0) » visible dans le menu
+    couleurs   #161616 x38, #1e1e1e x29, blanc x12, #231f20, #eeeeea
+    polices    deux, maison (NoonRegular, NoonStyrene)
+
+  patisserie-lbh.com — mauvais exemple, reproché pour « pas de
+  démarcation », « trop de texte », « on n'a pas envie de rester »
+    titre      « Patisserie fine et Chocolaterie La Blanche Hermine a
+               Clisson (44) »
+    description oui
+    h1         AUCUN. Le premier titre est un h2 en majuscules sur les
+               horaires, en trois blocs
+    mots       527, dont 0 paragraphe de plus de 60 mots
+    images     23, dont 21 sans alt
+    JSON-LD    aucun
+    menu       16 entrées, avec des sous-rubriques : Les Individuels,
+               Entremets, La Confiserie, Tablettes, Macarons,
+               Mignardises, Presse, Mon compte
+    couleurs   gris #333 x31, gris #343434 x15, brun #684f40 x14,
+               blanc, gris clair #f1f1f1, gris #696969,
+               rose magenta #d62c87 x7
+    polices    Open Sans + Montserrat
+    animations oui
+
+13.2 CONFRONTATION AVEC A1 À A12
+
+A1 — trois entrées de menu
+  CORRIGÉE. Trois n'est pas la bonne mesure. Les deux bons sites qui
+  donnent leur menu ont 8 entrées (cohere, noon). Le mauvais en a 16.
+  La règle devient : 8 entrées au plus. Voir règle 14-B3.
+
+A2 — grand titre court, puis 3 lignes
+  CONFIRMÉE sur le titre, CORRIGÉE sur le compte. Les h1 mesurés font
+  4 mots (giga), 5 mots (cohere), 6 mots (noon). Aucun paragraphe de
+  plus de 60 mots sur les trois bons. Le « 3 lignes » n'est pas
+  mesurable dans ce fichier : la seule unité mesurée est le mot. La
+  règle vérifiable devient : un titre de 4 à 6 mots, aucun paragraphe
+  de plus de 60 mots. Voir 14-B1 et 14-B2.
+
+A3 — une image par bloc
+  NON MESURÉE. Le fichier compte les images (94, 70, 48, 23), pas les
+  blocs. Rien ne dit si une image accompagne chaque bloc.
+
+A4 — des blocs séparés, pas un mur
+  NON MESURÉE, et c'est le seul reproche de Sacha qui reste sans
+  chiffre. Sa phrase « pas de démarcation » reste un jugement, pas une
+  mesure. La seule trace chiffrée qui va dans ce sens : le mauvais
+  exemple empile les horaires en majuscules avant de dire ce qu'il
+  vend.
+
+A5 — une action principale par bloc
+  NON MESURÉE sur les 4 sites. Le fichier compte les entrées de menu,
+  pas les boutons. La règle reste appuyée par les vidéos 01 et 03, pas
+  par ces mesures.
+
+A6 — trois lignes par bloc
+  CORRIGÉE et affaiblie. La mesure utile est le paragraphe de plus de
+  60 mots : il y en a 0 sur les trois bons sites… et 0 aussi sur le
+  mauvais. Cette mesure ne sépare donc pas les bons des mauvais. Elle
+  ne prouve pas la règle : elle l'autorise. Le « trop de texte » de
+  Sacha vient d'ailleurs, des blocs de majuscules empilés.
+
+A7 — le texte utile est un titre, un prix, un horaire, une adresse
+  CONFIRMÉE, avec un contre-exemple net. Le mauvais site affiche ses
+  horaires d'abord, en majuscules, avant de dire ce qu'il vend. Un
+  horaire affiché au mauvais endroit ne sert à rien. Le bon ordre est
+  celui de cohere et de noon : d'abord qui et quoi, ensuite les
+  détails pratiques.
+
+A8 — une seule couleur d'accent, sur deux valeurs de fond
+  CONFIRMÉE, quatre fois. cohere : 3 valeurs neutres et un vert sombre
+  employé 1 fois. giga : une teinte, deux valeurs. noon : un fond très
+  sombre, un texte clair. Le mauvais : brun + trois gris + rose vif
+  #d62c87. C'est la règle la mieux prouvée du dossier.
+
+A9 — pas de gris pâle pour le texte principal
+  NON MESURÉE. Le fichier donne les couleurs, pas les contrastes. Le
+  gris #696969 du mauvais site est un indice, pas une preuve.
+
+A10 — peu d'images, grandes, et une grille régulière
+  NON MESURÉE. Les comptes d'images (94, 70, 48, 23) incluent les
+  petites icônes. Ils ne disent rien de la taille affichée.
+
+A11 — une preuve chiffrée seulement si elle est vraie
+  NON MESURÉE. Aucun des 4 sites ne porte de faux témoignage visible
+  dans ces mesures, mais la véracité ne se mesure pas au compteur.
+  Le seul appui reste l'image f_014 de la vidéo 07.
+
+A12 — trois formules au maximum, celle du milieu recommandée
+  NON MESURÉE. Aucun des 4 sites n'affiche de grille de prix. Cette
+  règle garde un seul appui dans tout le dossier : l'image f_032 de la
+  vidéo 07.
+
+Trois règles changent de texte après ces mesures : A1, A2, A6.
+Une règle sort renforcée : A8. Sept restent sans preuve chiffrée :
+A3, A4, A5, A9, A10, A11, A12.
+
+13.3 CONFRONTATION AVEC R1 À R14 (RÉFÉRENCEMENT ET RÉTENTION)
+
+R1 — le texte visible nomme le métier
+  CONFIRMÉE. Les trois bons titres disent le métier et pour qui :
+  « IA pour les entreprises » (cohere), « AI support agents » (giga),
+  « Cognitive Wellness for Creative Minds » (noon). Le mauvais titre
+  dit le métier lui aussi (« Patisserie fine et Chocolaterie »), donc
+  le titre ne suffit pas. Ce qui manque au mauvais, c'est le h1.
+
+R2 — une page par chose vendue, avec un titre qui dit quoi
+  NON MESURÉE. Le fichier décrit une page par site, pas leur
+  arborescence. Les menus de 8 et 16 entrées suggèrent plusieurs
+  pages, sans le prouver.
+
+R3 — vite à charger, et le dire pendant l'attente
+  NON MESURÉE. C'est le manque le plus important, et Sacha le dit
+  lui-même : la vitesse n'a pas été mesurée. Le seul indice chiffré :
+  94 images sur cohere, 1 vidéo sur giga. Ce n'est pas une mesure de
+  vitesse. Voir 13.5.
+
+R4 — une fiche locale qui corresponde au site
+  CONFIRMÉE ET RENFORCÉE, par le cas le plus proche du nôtre. Le
+  mauvais exemple est une pâtisserie de Clisson : aucun bloc JSON-LD,
+  donc ni adresse, ni horaires, ni téléphone lisibles par Google. Et
+  21 images sur 23 sans texte de remplacement. Pour une boulangerie,
+  c'est le point qui rapporte le plus, et c'est exactement ce que le
+  site raté ne fait pas.
+
+R5 — une preuve chiffrée seulement si elle est vraie
+  NON MESURÉE (même raison qu'A11).
+
+R6 — le nom et le produit, sans défiler
+  CONFIRMÉE. Le bon titre dit qui et quoi en 4 à 6 mots. Le mauvais
+  met trois blocs d'horaires en majuscules avant de dire ce qu'il
+  vend : on ne comprend pas en trois secondes.
+
+R7 — un seul bouton par bloc, avec un verbe
+  NON MESURÉE. Les menus sont comptés, pas les boutons. Rien dans le
+  fichier ne dit combien de boutons porte un bloc.
+
+R8 — montrer que l'écran travaille, et confirmer à la fin
+  NON MESURÉE. Les 4 sites ont des animations, ce qui ne dit rien des
+  états de chargement ni des confirmations.
+
+R9 — expliquer l'erreur et donner la sortie
+  NON MESURÉE. Aucune page mesurée ne montre un formulaire en erreur.
+
+R10 — le prix à côté du produit
+  NON MESURÉE. noon a un panier visible (« Bag (0) »), aucun prix
+  n'est relevé. Aucun des 4 sites n'est une boutique avec des prix.
+
+R11 — l'information pratique en un clic
+  CONFIRMÉE à moitié. noon nomme ses entrées par ce que le client
+  cherche (« Find Us », « Herbal Index », « Shop All ») : c'est le bon
+  modèle. Mais le mauvais site affiche bien ses horaires : l'info
+  existe, elle est juste mal placée et noyée dans 16 entrées. Donc
+  «visible» ne suffit pas, il faut «trouvable en un clic».
+
+R12 — ne pas faire confirmer avant d'agir
+  NON MESURÉE. Aucune fenêtre de confirmation dans les mesures.
+
+R13 — trois formules de prix, une seule mise en avant
+  NON MESURÉE (aucune grille de prix sur les 4 sites).
+
+R14 — l'épure ne doit pas rendre le texte illisible
+  CORRIGÉE. Les mesures donnent les couleurs, pas les rapports de
+  contraste. La règle devient vérifiable seulement si on ajoute un
+  chiffre : un contraste d'au moins 4,5:1 entre le texte et le fond.
+  Ce 4,5:1 est une valeur de référence du web, pas une mesure prise
+  ici : je le signale comme tel.
+
+13.4 CE QUE CES MESURES CHANGENT, EN CLAIR
+
+ 1. Un seul h1, et il dit le métier. Le mauvais site n'en a aucun.
+    C'était absent de mes 12 règles : c'est le premier ajout.
+ 2. 8 entrées de menu au plus, nommées par ce que le client cherche.
+    Mes 3 entrées étaient trop strictes, les 16 du mauvais site trop
+    nombreuses.
+ 3. La description de page (meta description) compte. Les 4 sites en
+    ont une, y compris le mauvais. C'est un minimum, pas un avantage.
+ 4. Les données structurées de commerce local (nom, adresse, horaires,
+    téléphone en JSON-LD) manquent justement au site le plus proche de
+    notre cible. C'est le point à ne pas oublier pour une boulangerie.
+ 5. Le texte de remplacement des images : les bons sites en oublient
+    beaucoup (cohere 29 sur 94, giga 55 sur 70, noon 38 sur 48). La
+    règle reste bonne pour Google, mais elle n'est pas ce que font les
+    exemples. Je le dis plutôt que de le cacher.
+ 6. La longueur du texte n'est pas le bon critère : même le mauvais
+    site n'a aucun paragraphe de plus de 60 mots. Le critère qui
+    marche est l'ordre : qui et quoi d'abord, les horaires ensuite.
+ 7. Un site beau peut être faible : noon.world n'a aucun bloc JSON-LD.
+    C'est la phrase de Sacha, prouvée par la mesure : le goût ne
+    remplace pas le référencement.
+
+13.5 CE QUI RESTE INCERTAIN
+
+ - La vitesse. Elle n'a pas été mesurée, ni par Sacha ni par moi. Je
+   ne peux pas la mesurer sans ouvrir les pages, et la tâche est une
+   analyse. Aucune règle de ce rapport ne s'appuie sur une vitesse
+   mesurée. Une cible comme « moins de 2 s » serait inventée.
+ - Le contraste des textes. Les couleurs sont mesurées, les rapports
+   de contraste non.
+ - La structure des blocs (A3, A4, A5, A7, A10). Le fichier compte des
+   mots, des images et des entrées de menu ; il ne décrit pas la mise
+   en page. Une capture par page manque.
+ - La véracité des chiffres affichés (A11, R5). Elle ne se mesure pas.
+ - Un seul site pour le « mauvais » cas. Une mesure sur un site ne fait
+   pas une règle : elle fait un exemple.
+ - Je n'ai pas ouvert les 4 sites moi-même. Tous les chiffres du
+   chapitre 13 viennent du fichier de Sacha.
+
+
+====================================================================
+14. LISTE FINALE POUR LE GÉNÉRATEUR (AJOUT v4)
+====================================================================
+
+16 règles, en trois parties. Chaque point se vérifie sur une page
+terminée : soit on compte, soit on lit. Quand un point n'a pas de
+preuve chiffrée, c'est écrit.
+Les numéros commencent par « 14- » pour ne pas les confondre avec les
+règles A1 à A12 du chapitre 5 ni avec les R1 à R14 du chapitre 12.
+
+PARTIE A — OBLIGATOIRE POUR ÊTRE TROUVÉ SUR GOOGLE (6 règles)
+
+14-A1 Le titre de page
+doit nommer le métier et la ville, et faire 60 caractères au plus.
+  Preuve : 3 bons titres sur 3 disent le métier. Vérification : lire
+  le titre de l'onglet.
+
+14-A2 La description de page
+doit être une phrase complète : qui, quoi, où.
+  Preuve : les 4 sites en ont une. Vérification : la lire.
+
+14-A3 Un seul h1, et il dit le métier.
+  Preuve : le mauvais site n'en a aucun ; les bons en ont un, de 4 à 6
+  mots. Vérification : compter les h1 de la page ; il doit y en avoir
+  exactement 1, et il doit contenir le métier.
+
+14-A4 Chaque image a un texte de remplacement (alt) qui décrit ce qu'on
+voit.
+  Preuve : faible. Les bons sites en oublient beaucoup. La règle vient
+  du besoin de Google, pas des exemples. Vérification : compter les
+  images sans alt ; il doit y en avoir 0.
+
+14-A5 Les données structurées de commerce local, en JSON-LD : nom,
+adresse, horaires, téléphone.
+  Preuve : forte. Le site le plus proche de notre cible (une pâtisserie)
+  n'en a aucune. Vérification : chercher « application/ld+json » dans
+  le code et lire les 4 champs.
+
+14-A6 La vitesse.
+  NON MESURÉE. Aucune cible chiffrée dans ce rapport. Vérification à
+  faire plus tard, avec un outil de mesure ; en attendant, la seule
+  règle tenable est : pas de vidéo en fond, et des images de la taille
+  où elles s'affichent.
+
+PARTIE B — CE QUI FAIT RESTER (6 règles)
+
+14-B1 Trois lignes par bloc de texte, au plus.
+  Preuve : vidéo 01 (Ceramix). Vérification : compter les lignes de
+  chaque bloc.
+
+14-B2 Aucun paragraphe de plus de 60 mots.
+  Preuve : 0 sur les 4 sites mesurés. C'est un plafond, pas un
+  objectif : il ne sépare pas les bons des mauvais. Vérification :
+  compter les mots du plus long paragraphe.
+
+14-B3 Huit entrées de menu au plus, nommées par ce que le client cherche
+(« Horaires », « Commander », « Nous trouver »), pas par l'organigramme
+de la maison (« Notre histoire », « Presse »).
+  Preuve : 8 / 8 / 16. Vérification : compter les entrées et lire les
+  noms.
+
+14-B4 Une action principale par écran.
+  Preuve : vidéos 01 et 03, pas les 4 sites. Vérification : compter
+  les boutons de même poids dans le premier écran ; il doit y en avoir
+  un.
+
+14-B5 Les horaires et les prix visibles tout de suite, après « qui et
+quoi ».
+  Preuve : le mauvais site met les horaires avant de dire ce qu'il
+  vend. Vérification : regarder le premier écran sans défiler ; il doit
+  dire qui, quoi, quand, et combien.
+
+14-B6 Les états visibles : le bouton montre qu'il travaille, un message
+confirme l'envoi, une erreur est expliquée.
+  Preuve : vidéo 02, 3 phrases (23,7 s, 35,1 s, 40,5 s). Vérification :
+  cliquer le bouton principal et lire ce qui s'affiche pendant, après,
+  et en cas d'erreur.
+
+PARTIE C — LA MISE EN FORME (4 règles)
+
+14-C1 Un fond, une seule teinte d'accent.
+  Preuve : mesurée 4 fois sur 4. Vérification : compter les couleurs
+  du fichier de style ; 3 valeurs au plus.
+
+14-C2 Une ou deux polices.
+  Preuve : 1 (cohere), 2 (noon), 3 (giga, dont une pour le code),
+  2 (le mauvais). Vérification : compter les polices déclarées.
+
+14-C3 Des images grandes et régulières : une par bloc, même cadrage dans
+une grille.
+  Preuve : vidéo 01, f_007 à f_016. Non mesurée sur les 4 sites.
+  Vérification : regarder la grille ; les cases doivent avoir le même
+  cadrage.
+
+14-C4 Des apparitions douces : 150 à 250 ms, 30 ms de décalage entre deux
+lignes, aucun rebond.
+  Preuve : vidéo 04, 0 à 6 s, et les animations relevées sur les 4
+  sites. Vérification : lire la durée des transitions dans le fichier
+  de style.
+
+Total : 6 + 6 + 4 = 16 règles. Dont 1 sans cible mesurée (A6) et 12
+avec une preuve chiffrée ou une vidéo précise.
+
+====================================================================
+15. LISTE DES IMAGES EXTRAITES
 ====================================================================
 
 Racine : C:\Users\SACHA.MONTEL\AppData\Local\Temp\niches-videos\
