@@ -29,7 +29,7 @@ Si un fichier manque, ne pas envoyer : régénérer et recommencer.
 
 À cocher dans l'ordre. Une case vide arrête tout.
 
-- [ ] **Contrôles à 0 échec.** `bun run niches/generateur/securite.ts` (186
+- [ ] **Contrôles à 0 échec.** `bun run niches/generateur/securite.ts` (198
       contrôles), `bun run niches/generateur/fiche.ts` (41), puis
       `bun run niches/generateur/exemples.ts` (112). Vérifié le 13/12/2026 :
       0 échec. Ne pas envoyer sur un chiffre d'échec.

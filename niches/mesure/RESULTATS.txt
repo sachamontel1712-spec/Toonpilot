@@ -197,3 +197,44 @@ Comment lire ces chiffres, sans exagerer
 Seuils de C1 : inchanges (60° entre analogues, 150-210° pour l'accent, 60/30/10).
 Ils ne bougeront qu'avec les sites d'exemple de Sacha, mesures de la meme facon.
 Aucun chiffre n'a ete devine.
+
+GRANDS APLATS DE MARQUE — AVANT / APRES (2026-12-13)
+
+Regle : un seul grand aplat de marque par page. L'en-tete garde la couleur pleine ;
+la bande d'appel, la bande horaires et le pied de page passent en teinte tres claire
+de la marque avec un trait de 4 px. La carte « Horaires et prix » devient blanche,
+avec le meme trait. La carte « Mise en avant » prend la seconde couleur de la marque.
+Les prix restent en texte fonce.
+
+Ce qui ne change pas : les couleurs de depart (coiffeur : orange et moutarde ; artisan :
+deux bleus ; boulanger : vert). C'est la repartition qui change, pas la palette.
+
+8 captures regenerees depuis le code de ce commit, memes pages, memes largeurs.
+
+fichier        | S moy. av | S moy. ap | tres sat. av | tres sat. ap | 1re teinte av | 1re teinte ap
+----------------------------------------------------------------------------------------------------
+boulanger-375  | 0,45      | 0,33      | 2,0 %        | 2,0 %        | 24,9 %        | 25,1 %
+artisan-375    | 0,67      | 0,56      | 21,6 %       | 8,1 %        | 31,5 %        | 27,7 %
+coiffeur-375   | 0,66      | 0,51      | 20,3 %       | 6,5 %        | 24,8 %        | 24,9 %
+sans-photos-375| 0,57      | 0,39      | 2,2 %        | 2,3 %        | 15,1 %        | 15,4 %
+boulanger-ordi | 0,52      | 0,29      | 0,9 %        | 0,9 %        | 21,8 %        | 22,8 %
+artisan-ordi   | 0,73      | 0,55      | 20,7 %       | 4,1 %        | 24,5 %        | 21,5 %
+coiffeur-ordi  | 0,77      | 0,50      | 20,1 %       | 3,5 %        | 19,9 %        | 20,7 %
+sans-photos-ordi| 0,59     | 0,31      | 1,0 %        | 1,0 %        | 18,7 %        | 19,8 %
+
+Ce que ces chiffres disent
+- Les pages a marque vive (artisan bleu, coiffeur orange) perdent 12 a 17 points de
+  pixels tres satures : la bande, la bande horaires et le pied ne sont plus des
+  aplats pleins. C'est le changement visible.
+- Le boulanger ne bouge pas : son vert est sombre, il n'etait deja pas compte comme
+  tres sature. Sa page est simplement plus claire (saturation moyenne 0,45 -> 0,33).
+- La 1re teinte reste la couleur de la marque : le vert, l'azur et le rouge restent
+  en tete. La marque reste donc visible, comme la regle le demande.
+- La carte « Mise en avant » de l'artisan reste l'element le plus vif de la page
+  (#3b82f6, texte fonce). C'est une carte, pas un aplat de page. A arbitrer si Sacha
+  la veut claire elle aussi.
+
+Plafond propose pour le controle : 12 % de pixels tres satures par capture. La page
+la plus vive mesure 8,1 % (artisan a 375 px) : 3,9 points de marge. Ce chiffre est une
+proposition. Le seuil final de C1 reste a Sacha, avec ses sites d'exemple : ils
+manquent toujours.

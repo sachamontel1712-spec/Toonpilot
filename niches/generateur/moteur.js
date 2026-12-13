@@ -12,6 +12,10 @@
  * marque, jamais retouchées) plus un accent complémentaire calculé. Le CSS
  * écrit la palette dans un commentaire @palette que le contrôle relit.
  *
+ * Un seul grand aplat de marque par page : l'en-tête. Les bandes et le pied de
+ * page gardent une teinte très claire et un trait de la marque ; l'accent ne
+ * sert qu'au bouton et à de petits détails, jamais aux prix ni aux titres.
+ *
  * Ce que le moteur garantit encore : titre de 60 caractères au plus, un seul
  * h1, un texte de remplacement par image, JSON-LD complet, une police, cinq
  * entrées de menu, un bouton principal par section, paragraphes de 3 lignes,
@@ -560,14 +564,14 @@
       ".btn-principal{background:var(--accent);color:var(--sur-accent)}",
       ".btn-principal:hover{filter:brightness(1.07)}",
       ".btn-secondaire{border-color:color-mix(in srgb,var(--texte) 26%,var(--fond));color:var(--texte)}",
-      ".fiche{background:var(--secondaire);color:var(--sur-secondaire);border-radius:14px;padding:20px}",
-      ".fiche-t{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:color-mix(in srgb,var(--sur-secondaire) 82%,var(--secondaire));margin-bottom:10px}",
+      ".fiche{background:var(--fond);color:var(--texte);border:1px solid var(--trait);border-top:4px solid var(--dominante);border-radius:14px;padding:20px}",
+      ".fiche-t{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--doux);margin-bottom:10px}",
       ".fiche-jour{font-size:15px;font-weight:700;margin-bottom:12px}",
-      ".fiche-l{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--sur-secondaire) 26%,var(--secondaire));font-size:14.5px}",
-      ".fiche-l b{color:var(--sur-secondaire);white-space:nowrap}",
+      ".fiche-l{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--trait);font-size:14.5px}",
+      ".fiche-l b{color:var(--texte);white-space:nowrap}",
       ".fiche-a{margin-top:12px;font-size:14px}",
-      ".fiche-a a{color:var(--sur-secondaire);font-weight:700;text-decoration:underline}",
-      ".fiche mark{background:var(--sur-secondaire);color:var(--secondaire)}",
+      ".fiche-a a{color:var(--texte);font-weight:700;text-decoration:underline}",
+      ".fiche mark{background:var(--voile);color:var(--texte)}",
       ".titre-sec{font-size:clamp(1.3rem,2.2vw,1.75rem)}",
       ".sous-sec{margin-top:8px;color:var(--doux);max-width:56ch}",
       ".modele{margin:14px 0 0;padding:11px 14px;border-left:4px solid var(--accent);background:var(--voile);font-size:14.5px;font-weight:650}",
@@ -590,10 +594,10 @@
       ".formule .nom{font-size:15.5px;font-weight:750}",
       ".formule .tarif{font-size:1.35rem;font-weight:800;color:var(--texte)}",
       ".formule .detail{font-size:14.5px;color:var(--doux)}",
-      ".formule.elue{background:var(--dominante);border-color:var(--dominante);color:var(--sur-dominante)}",
-      ".formule.elue .tarif{color:var(--sur-dominante)}",
-      ".formule.elue .detail{color:color-mix(in srgb,var(--sur-dominante) 84%,var(--dominante))}",
-      ".drapeau{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:color-mix(in srgb,var(--sur-dominante) 80%,var(--dominante))}",
+      ".formule.elue{background:var(--secondaire);border-color:var(--secondaire);color:var(--sur-secondaire)}",
+      ".formule.elue .tarif{color:var(--sur-secondaire)}",
+      ".formule.elue .detail{color:color-mix(in srgb,var(--sur-secondaire) 84%,var(--secondaire))}",
+      ".drapeau{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:color-mix(in srgb,var(--sur-secondaire) 80%,var(--secondaire))}",
       ".etapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:16px;margin-top:22px}",
       ".etape{display:flex;gap:12px;align-items:flex-start}",
       ".etape p{font-size:14.5px;color:var(--doux)}",
@@ -615,8 +619,8 @@
       ".faq .rep{padding:0 16px 14px;color:var(--doux);font-size:14.5px}",
       ".manque{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}",
       ".manque li{font-size:15px;color:var(--doux)}",
-      ".bande{background:var(--dominante);color:var(--sur-dominante)}",
-      ".bande .sous-sec{color:color-mix(in srgb,var(--sur-dominante) 82%,var(--dominante))}",
+      ".bande{background:var(--voile);color:var(--texte);border-top:4px solid var(--dominante)}",
+      ".bande .sous-sec{color:var(--doux)}",
       ".deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start;margin-top:22px}",
       ".liste{border:1px solid var(--trait);border-radius:12px;overflow:hidden;background:var(--fond);color:var(--texte)}",
       ".liste-l{display:flex;justify-content:space-between;gap:14px;padding:11px 16px;border-top:1px solid var(--trait);font-size:15px}",
@@ -634,9 +638,9 @@
       ".contact a:not(.btn){color:var(--accent);font-weight:700;text-decoration:none}",
       ".etat{margin-top:12px;font-size:14px;color:var(--accent)}",
       ".etat:empty{display:none}",
-      "footer{background:var(--secondaire);color:var(--sur-secondaire);padding:24px 0;font-size:13.5px}",
+      "footer{background:var(--voile);color:var(--texte);border-top:4px solid var(--dominante);padding:24px 0;font-size:13.5px}",
       ".pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}",
-      ".pied a{color:var(--sur-secondaire);text-decoration:underline}",
+      ".pied a{color:var(--texte);text-decoration:underline}",
       ".t-artisan .heros-in{grid-template-columns:1fr;gap:20px}",
       ".t-artisan .fiche{width:100%;max-width:720px}",
       ".t-rdv .heros-in{grid-template-columns:1fr;text-align:center;justify-items:center}",

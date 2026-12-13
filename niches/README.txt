@@ -77,8 +77,10 @@ par le navigateur ; le logo n'est ni garde ni envoye).
   et l'ecran affiche un avertissement. On ne tranche pas a la place du client.
 - Accent complementaire a 180 degres. Seule sa clarte bouge, jamais sa teinte,
   jusqu'a 4,5:1 sur le fond et sous le texte du bouton.
-- Repartition 60/30/10 : dominante 60 % (barre et bande des horaires), secondaire
-  30 % (carte horaires et prix, pied de page), accent 10 % (boutons, liens).
+- Repartition declaree 60/30/10 : dominante (en-tete, une seule fois en aplat
+  plein), secondaire (carte « mise en avant »), accent (bouton, liens, petits
+  details). Bande d'appel, bande horaires et pied de page prennent une teinte tres
+  claire de la dominante et un trait de 4 px : un seul grand aplat par page.
 - Marque grise ou noire : ses neutres sont gardes, l'accent vient de la teinte du
   secteur (orange pour la bouche, bleu pour l'artisanat, violet pour le rendez-vous).
 - Le CSS ecrit la palette dans un commentaire @palette. Le controle la relit :
@@ -145,11 +147,13 @@ FORMULAIRES, LIENS, DONNEES
 
 CONTROLE AUTOMATIQUE
     bun run niches/generateur/securite.ts
-50 controles par template, plus 10 essais qui prouvent que le controle echoue
+50 controles par template, plus 11 essais qui prouvent que le controle echoue
 quand on glisse un script tiers, une image distante, un style en ligne, un
 en-tete manquant, une politique affaiblie, un lien sans rel, un chemin de
-machine, une page juridique sans la ligne « modele », ou une page qui se dit
-conforme. Code de sortie 1 des qu'un point casse. 186 controles au total.
+machine, une page juridique sans la ligne « modele », une page qui se dit
+conforme, ou un second aplat de marque. 8 controles de plus mesurent les 8
+captures de niches/captures/ : echec au-dela de 12 % de pixels tres satures.
+Code de sortie 1 des qu'un point casse. 198 controles au total.
 
 LA FICHE DU COMMERÇANT (2026-12-13)
 Une seule source pour le site : la fiche. Elle est organisee dans l'ordre d'un
@@ -277,9 +281,9 @@ CE QUE LA PAGE CONTIENT MAINTENANT (2026-12-13)
 Ordre des sections, du haut vers le bas :
 1. premier ecran : nom, metier, ville, horaires du jour, prix, un bouton principal ;
 2. prestations (cartes pour la bouche, liste de prix pour l'artisan et le rendez-vous) ;
-3. formules : trois paliers au plus, une seule mise en avant (fond dominante) ;
+3. formules : trois paliers au plus, une seule mise en avant (seconde couleur) ;
 4. comment ca se passe : trois etapes numerotees, mots propres au metier ;
-5. bande d'appel : fond dominante, une phrase, un bouton ;
+5. bande d'appel : teinte tres claire, trait de marque, une phrase, un bouton ;
 6. photos du commerce ; sans photo, la section et son lien de menu disparaissent ;
 7. qui je suis : la presentation deja saisie, en trois blocs courts ;
 8. avis des clients ;

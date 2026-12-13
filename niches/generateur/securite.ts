@@ -11,6 +11,7 @@
  * Code de sortie 1 dès qu'un point échoue.
  */
 import { join, dirname } from "node:path";
+import { mesurer } from "../mesure/palette.ts";
 
 const ICI = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const RACINE = join(ICI, "..");
@@ -212,6 +213,20 @@ function analyse(p: Paquet): Controle[] {
   const promesses = /conformité juridique|validé juridiquement|garanti conforme|conforme au code|site conforme/i;
   ajouter("modele-sans-promesse", !promesses.test(pages), "aucune page ne se dit conforme ni validée");
 
+  /* 9 ter. Un seul grand aplat de marque par page : l'en-tête. La bande et le
+     pied de page gardent une teinte très claire et un trait de marque. */
+  const aplatsPleins = ["body", "main", ".barre", ".bande", "footer"].filter((sel) => {
+    const blocs = p.css.match(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\{[^}]*\\}", "g")) || [];
+    return blocs.some((b) => /background:var\(--(dominante|secondaire)\)/.test(b));
+  });
+  ajouter(
+    "aplat-unique",
+    aplatsPleins.length <= 1,
+    aplatsPleins.length <= 1
+      ? "un seul grand aplat de marque : " + (aplatsPleins[0] || "aucun")
+      : aplatsPleins.length + " grands aplats de marque : " + aplatsPleins.join(", ")
+  );
+
   /* 10. Page des données personnelles : présente, liée, factuelle. */
   const conf = p.confidentialite;
   ajouter("donnees-page", typeof conf === "string" && conf.length > 1200, `${Buffer.byteLength(conf || "")} o`);
@@ -297,6 +312,10 @@ const essais: [string, boolean][] = [
   [
     "une page qui se dit conforme est refusée",
     !analyse({ ...base, legalHtml: base.legalHtml.replace("</main>", "<p>Site conforme au code de la consommation.</p></main>") }).every((r) => r.ok),
+  ],
+  [
+    "un second aplat de marque est refusé",
+    !analyse({ ...base, css: base.css + "\nfooter{background:var(--dominante);color:var(--sur-dominante)}" }).every((r) => r.ok),
   ],
 ];
 
@@ -497,6 +516,39 @@ console.log(
   `  ${pagesE2E ? "ok  " : "RATÉ"} client fictif : mentions et données présentes, ligne « modèle » en tête` +
     ` — ${Buffer.byteLength(e2e.legalHtml)} o et ${Buffer.byteLength(e2e.confidentialite)} o`
 );
+
+/* ---------------- plafond de couleur vive, mesuré sur les captures ---------------- */
+
+/* Plafond proposé après mesure : la page la plus vive (artisan à 375 px) donne
+   8,1 % de pixels très saturés. On pose 12 %, avec de la marge. Ce chiffre est
+   une proposition : Sacha fixera le seuil final avec ses propres sites. */
+const PLAFOND_TRES_SATURES = 0.12;
+const captures = [
+  "boulanger-375",
+  "artisan-375",
+  "coiffeur-375",
+  "sans-photos-375",
+  "boulanger-ordi",
+  "artisan-ordi",
+  "coiffeur-ordi",
+  "sans-photos-ordi",
+];
+controles += captures.length;
+for (const nom of captures) {
+  let mesure;
+  try {
+    mesure = mesurer(join(RACINE, "captures", nom + ".png"));
+  } catch {
+    echecs += 1;
+    console.log(`  RATÉ capture ${nom}.png illisible — la régénérer`);
+    continue;
+  }
+  const ok = mesure.tresSatures <= PLAFOND_TRES_SATURES;
+  if (!ok) echecs += 1;
+  console.log(
+    `  ${ok ? "ok  " : "RATÉ"} ${nom.padEnd(16)} ${(mesure.tresSatures * 100).toFixed(1).padStart(4)} % de pixels très saturés (plafond 12 %)`
+  );
+}
 
 console.log("\nLe contrôle sait échouer :");
 for (const [nom, ok] of essais) {
