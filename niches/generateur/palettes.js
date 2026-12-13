@@ -1,0 +1,179 @@
+/*
+ * Palettes proposées — Montaj / outil « Niches ».
+ * Version : 2026-12-13 (v1, propositions par métier).
+ *
+ * Quand la marque n'a pas de couleurs utilisables (pas de logo, ou deux teintes
+ * qui se battent), le générateur ne subit pas la marque : il propose trois
+ * palettes cohérentes pour le métier. Chacune suit la règle du lot :
+ * une teinte principale, sa version claire, sa version foncée (calculée par
+ * palette.js), l'accent de la règle, un fond très légèrement teinté, un texte
+ * sombre. Un seul grand aplat de marque, accent au bouton, contraste 4,5:1.
+ *
+ * La méthode vient de cinq étapes (identité, principale, secondaires, fond,
+ * texte) ; les schémas retenus sont l'analogue, le monochromatique et le
+ * complémentaire divisé. Les schémas à plus de trois teintes (triadique,
+ * tétradique, carré) et le néon sont écartés.
+ *
+ * Aucune dépendance, aucune requête. Sert au navigateur et à Bun.
+ */
+(function (root) {
+  "use strict";
+
+  var P = root.MontajPalette;
+  if (!P && typeof require !== "undefined") P = require("./palette.js");
+
+  var METHODE = [
+    "Identité : trois adjectifs et le public, avant toute couleur.",
+    "Principale : une seule teinte, portée par l'en-tête une seule fois.",
+    "Secondaires : une seule, voisine de la principale ou version claire.",
+    "Fond : clair, très légèrement teinté, jamais gris plat.",
+    "Texte : sombre, 4,5:1 au moins sur le fond.",
+  ];
+
+  var SCHEMAS = {
+    mono: "monochromatique",
+    analogue: "analogue",
+    divisee: "complémentaire divisée",
+  };
+
+  /* Le métier donne le template (forme du site) et le secteur de secours. */
+  var METIERS = {
+    boulanger: { nom: "Boulanger", template: "bouche", palettes: [] },
+    coiffeur: { nom: "Coiffeur", template: "rdv", palettes: [] },
+    artisan: { nom: "Artisan du bâtiment", template: "artisan", palettes: [] },
+  };
+
+  /*
+   * Chaque palette : un nom court, un schéma, une couleur principale, la
+   * seconde couleur (voisine à 30° au plus, ou sa version claire), le fond, le
+   * texte, et parfois la teinte d'accent imposée (162° ou 198°).
+   * Les teintes sont choisies pour le métier, pas copiées d'un article.
+   */
+  METIERS.boulanger.palettes = [
+    { id: "boulanger-fournil", nom: "Fournil", schema: "mono", couleur: "#7a3f14", fond: "#fdf8f2", texte: "#2b1a0e" },
+    { id: "boulanger-seigle", nom: "Seigle", schema: "analogue", couleur: "#5f4526", couleur2: "#7c3f22", fond: "#fbf6ee", texte: "#251a10" },
+    { id: "boulanger-cuite", nom: "Cuite et cuivre", schema: "divisee", couleur: "#8a4a16", fond: "#fdf9f3", texte: "#2a1a10", teinteAccent: 198 },
+  ];
+
+  METIERS.coiffeur.palettes = [
+    { id: "coiffeur-prune", nom: "Prune", schema: "mono", couleur: "#5e2745", fond: "#fdf7fa", texte: "#2a1320" },
+    { id: "coiffeur-terre", nom: "Terre rosée", schema: "analogue", couleur: "#a13b52", couleur2: "#8f3a63", fond: "#fdf7f6", texte: "#2c1417" },
+    { id: "coiffeur-sauge", nom: "Sauge et prune", schema: "divisee", couleur: "#3f6b58", fond: "#f7fbf9", texte: "#10201a" },
+  ];
+
+  METIERS.artisan.palettes = [
+    { id: "artisan-ardoise", nom: "Ardoise", schema: "mono", couleur: "#2f4257", fond: "#f7fafc", texte: "#101820" },
+    { id: "artisan-brique", nom: "Brique", schema: "analogue", couleur: "#8a3b26", couleur2: "#7a4a10", fond: "#fdf7f3", texte: "#2a140d" },
+    { id: "artisan-terre", nom: "Terre de chantier", schema: "divisee", couleur: "#6b3a20", fond: "#fbf7f2", texte: "#241a12", teinteAccent: 198 },
+  ];
+
+  /* Une palette déclarée devient une palette complète : dominante, version
+     claire, version foncée, accent, ratios. Le calcul reste celui de
+     palette.js, pour que l'aperçu et le site livré ne divergent jamais. */
+  function construire(declaration, metier) {
+    var m = METIERS[metier] || METIERS.boulanger;
+    var d = declaration;
+    var p = P.construire({
+      couleur: d.couleur,
+      couleur2: d.couleur2,
+      secteur: m.template,
+      fond: d.fond,
+      texte: d.texte,
+      teinteAccent: d.teinteAccent,
+    });
+    return {
+      id: d.id,
+      nom: d.nom,
+      schema: d.schema,
+      schemaNom: SCHEMAS[d.schema] || d.schema,
+      metier: metier,
+      metierNom: m.nom,
+      template: m.template,
+      couleur: d.couleur,
+      couleur2: d.couleur2,
+      fond: p.fond,
+      texte: p.texte,
+      teinteAccent: d.teinteAccent || 0,
+      dominante: p.dominante,
+      secondaire: p.secondaire,
+      profonde: p.profonde,
+      accent: p.accent,
+      surDominante: p.surDominante,
+      surSecondaire: p.surSecondaire,
+      surAccent: p.surAccent,
+      ratios: p.ratios,
+      alerte: p.alerte,
+      notes: p.notes,
+    };
+  }
+
+  function proposer(metier) {
+    var m = METIERS[metier] || METIERS.boulanger;
+    return m.palettes.map(function (d) {
+      return construire(d, metier);
+    });
+  }
+
+  function lister() {
+    var out = [];
+    Object.keys(METIERS).forEach(function (cle) {
+      proposer(cle).forEach(function (p) {
+        out.push(p);
+      });
+    });
+    return out;
+  }
+
+  function parId(id) {
+    var tous = lister();
+    for (var i = 0; i < tous.length; i++) if (tous[i].id === id) return tous[i];
+    return null;
+  }
+
+  /* Ce qu'une palette doit tenir. Rend la liste des problèmes, vide si tout
+     passe : le contrôle du générateur s'en sert tel quel. */
+  function verifier(pal) {
+    var pb = [];
+    if (!pal) return ["palette absente"];
+    var h1 = P.versHsl(pal.couleur).h;
+    var h2 = P.versHsl(pal.secondaire).h;
+    var ecart = P.ecartTeinte(h1, h2);
+    var ecartDeclare = pal.couleur2 ? P.ecartTeinte(h1, P.versHsl(pal.couleur2).h) : 0;
+    var s1 = P.versHsl(pal.couleur).s;
+    var l1 = P.versHsl(pal.couleur).l;
+    var sp = P.versHsl(pal.accent);
+    var ecartAccent = P.ecartTeinte(h1, sp.h);
+
+    if (!/^#[0-9a-f]{6}$/.test(pal.couleur) || !/^#[0-9a-f]{6}$/.test(pal.fond) || !/^#[0-9a-f]{6}$/.test(pal.texte)) {
+      pb.push("une couleur n'est pas en hex à six chiffres");
+    }
+    if (s1 < 0.15) pb.push("la couleur principale est neutre : l'identité ne se voit pas");
+    if (s1 > 0.8 && l1 > 0.45) pb.push("la couleur principale est trop vive (néon)");
+    if (ecartDeclare > 30) pb.push("les deux couleurs déclarées sont à " + Math.round(ecartDeclare) + "° : elles se battent");
+    if (pal.schema === "analogue" && (ecart < 10 || ecart > 30)) pb.push("schéma analogue : écart de " + Math.round(ecart) + "°, attendu 10-30°");
+    if (pal.schema !== "analogue" && ecart > 8) pb.push("schéma " + pal.schemaNom + " : la seconde couleur doit rester la même teinte");
+    if (ecartAccent < 150 || ecartAccent > 210) pb.push("l'accent est à " + Math.round(ecartAccent) + "° de la principale, hors de 150-210°");
+    if (sp.s < 0.44 || sp.s > 0.61) pb.push("saturation de l'accent " + sp.s.toFixed(2) + ", hors de 0,45-0,60");
+    if (sp.h >= 40 && sp.h <= 90) pb.push("teinte d'accent dans la plage olive 40-90°");
+
+    var r = pal.ratios || {};
+    if (!(r.texteFond >= 4.5)) pb.push("texte sur fond à " + r.texteFond + ":1");
+    if (!(r.dominante >= 4.5)) pb.push("texte sur la dominante à " + r.dominante + ":1");
+    if (!(r.accent >= 4.5)) pb.push("texte sur l'accent à " + r.accent + ":1");
+    if (!(r.accentFond >= 4.5)) pb.push("accent sur le fond à " + r.accentFond + ":1");
+    if (pal.alerte) pb.push("palette en alerte : " + (pal.notes || []).join(" "));
+    return pb;
+  }
+
+  root.MontajPalettes = {
+    METHODE: METHODE,
+    SCHEMAS: SCHEMAS,
+    METIERS: METIERS,
+    proposer: proposer,
+    lister: lister,
+    parId: parId,
+    verifier: verifier,
+    construire: construire,
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = root.MontajPalettes;
+})(typeof globalThis !== "undefined" ? globalThis : this);

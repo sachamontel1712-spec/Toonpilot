@@ -1009,6 +1009,7 @@
     "template": "bouche",
     "couleur": "#1f7a4d",
     "couleur2": "",
+    "palette": "",
     "offre": "neuf",
     "demo": true
   }

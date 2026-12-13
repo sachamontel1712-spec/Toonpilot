@@ -1009,6 +1009,7 @@
     "template": "artisan",
     "couleur": "#1d4ed8",
     "couleur2": "#3b82f6",
+    "palette": "",
     "offre": "refonte",
     "demo": true
   }

@@ -1009,6 +1009,7 @@
     "template": "rdv",
     "couleur": "#c2410c",
     "couleur2": "",
+    "palette": "",
     "offre": "neuf",
     "demo": true
   }

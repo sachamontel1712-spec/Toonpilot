@@ -317,9 +317,17 @@
       l: Math.max(0.12, versHsl(dominante).l - 0.13),
     });
 
+    /* Fond et texte peuvent être imposés : une palette proposée au commerçant
+       garde alors ses deux valeurs au lieu d'être recalculée. */
     var hDom = versHsl(dominante).h;
-    var fond = versHex({ h: neutre ? secteur.teinte : hDom, s: 0.05, l: 0.975 });
-    var texte = versHex({ h: neutre ? secteur.teinte : hDom, s: 0.1, l: 0.09 });
+    var fondDonne = normaliserHex(e.fond);
+    var texteDonne = normaliserHex(e.texte);
+    var fond = fondDonne || versHex({ h: neutre ? secteur.teinte : hDom, s: 0.05, l: 0.975 });
+    var texte = texteDonne || versHex({ h: neutre ? secteur.teinte : hDom, s: 0.1, l: 0.09 });
+    if (texteDonne && contraste(texte, fond) < 4.5) {
+      alerte = 1;
+      notes.push("Texte et fond de la palette ne tiennent pas 4,5:1 (" + arrondi(contraste(texte, fond), 2) + ":1).");
+    }
     var candidats = [texte, BLANC];
 
     var surDominante = meilleurTexte(dominante, candidats);
@@ -347,8 +355,15 @@
        palette. La plage 40-90° rend un olive dès qu'on l'assombrit : elle est
        ramenée à 30° (cuivre-orangé). Il ne sert qu'au bouton principal, aux
        liens et à de petits détails. */
+    /* Une palette proposée peut imposer sa teinte d'accent (162° ou 198°),
+       pour que deux métiers ne se ressemblent pas. Le reste de la règle ne
+       bouge pas : la teinte doit rester entre 150 et 210° de la dominante. */
+    var forcee =
+      typeof e.teinteAccent === "number" && e.teinteAccent > 0 ? ((e.teinteAccent % 360) + 360) % 360 : null;
     var teintesAccent = neutre
       ? [secteur.teinte]
+      : forcee !== null
+      ? [forcee]
       : [(hDom + 162) % 360, (hDom + 180) % 360, (hDom + 198) % 360];
     teintesAccent = teintesAccent
       .map(function (t) {

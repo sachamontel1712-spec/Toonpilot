@@ -128,7 +128,14 @@
   function paletteDe(fiche, template) {
     var p = root.MontajPalette;
     if (p && p.construire) {
-      return p.construire({ couleur: fiche.couleur, couleur2: fiche.couleur2, secteur: template });
+      return p.construire({
+        couleur: fiche.couleur,
+        couleur2: fiche.couleur2,
+        secteur: template,
+        fond: fiche.fond,
+        texte: fiche.texte,
+        teinteAccent: fiche.teinteAccent,
+      });
     }
     var a = accentLisible(txt(fiche.couleur) || "#334155");
     return {
@@ -426,7 +433,16 @@
       .slice(0, 2);
 
     var template = TEMPLATES[txt(f.template)] ? txt(f.template) : SECTEUR_PAR_METIER[metier] || "bouche";
-    var palette = paletteDe({ couleur: txt(f.couleur) || m.accent, couleur2: txt(f.couleur2) }, template);
+    var palette = paletteDe(
+      {
+        couleur: txt(f.couleur) || m.accent,
+        couleur2: txt(f.couleur2),
+        fond: txt(f.fond),
+        texte: txt(f.texte),
+        teinteAccent: Number(f.teinteAccent) || 0,
+      },
+      template
+    );
 
     var base = {
       demo: !!f.demo,

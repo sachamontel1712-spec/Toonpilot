@@ -17,9 +17,10 @@ const ICI = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, 
 const RACINE = join(ICI, "..");
 
 const sourcePalette = await Bun.file(join(ICI, "palette.js")).text();
+const sourcePalettes = await Bun.file(join(ICI, "palettes.js")).text();
 const sourceMoteur = await Bun.file(join(ICI, "moteur.js")).text();
 const fabrique = new Function(
-  `${sourcePalette}\n${sourceMoteur}\nreturn { site: globalThis.MontajVitrine };`
+  `${sourcePalette}\n${sourcePalettes}\n${sourceMoteur}\nreturn { site: globalThis.MontajVitrine, palettes: globalThis.MontajPalettes };`
 )() as {
   site: {
     LIGNE_MODELE: string;
@@ -27,6 +28,14 @@ const fabrique = new Function(
     construireSite: (f: unknown, o?: { inlineCss?: boolean }) => Paquet;
     entetes: () => string;
     CSP_SITE: string;
+  };
+  palettes: {
+    METIERS: Record<string, { nom: string; template: string }>;
+    lister: () => any[];
+    proposer: (m: string) => any[];
+    parId: (id: string) => any;
+    verifier: (p: any) => string[];
+    construire: (declaration: any, metier: string) => any;
   };
 };
 
@@ -277,6 +286,15 @@ function analyse(p: Paquet): Controle[] {
     "contraste-degrade",
     degradeOk,
     "texte de l'en-tête sur les deux bords du dégradé, sans ombre portée sur le texte"
+  );
+
+  /* 9 septies. Les deux couples texte/fond de la palette, relus dans le CSS. */
+  const cTexteFond = hex("texte") && hex("fond") ? fabrique.site.contraste(hex("texte"), hex("fond")) : 0;
+  const cSurDominante = hex("sur-dominante") && hex("dominante") ? fabrique.site.contraste(hex("sur-dominante"), hex("dominante")) : 0;
+  ajouter(
+    "contraste-palette",
+    cTexteFond >= 4.5 && cSurDominante >= 4.5 && /alerte:0/.test(p.css),
+    `texte sur fond ${cTexteFond.toFixed(2)}:1, texte sur l'aplat ${cSurDominante.toFixed(2)}:1`
   );
 
   /* 10. Page des données personnelles : présente, liée, factuelle. */
@@ -595,6 +613,87 @@ if (!pagesE2E) echecs += 1;
 console.log(
   `  ${pagesE2E ? "ok  " : "RATÉ"} client fictif : mentions et données présentes, ligne « modèle » en tête` +
     ` — ${Buffer.byteLength(e2e.legalHtml)} o et ${Buffer.byteLength(e2e.confidentialite)} o`
+);
+
+/* ---------------- palettes proposées au commerçant ---------------- */
+
+/* Trois palettes par métier, quand la marque n'a rien d'utilisable. Chacune
+   passe les règles du lot : une teinte, un accent entre 150 et 210°, 4,5:1
+   partout, pas de néon, pas de schéma à plus de trois teintes. */
+const tousMetiers = Object.keys(fabrique.palettes.METIERS);
+const toutesPalettes = fabrique.palettes.lister();
+const idsPalettes = new Set(toutesPalettes.map((p) => p.id));
+const problemesPalettes = toutesPalettes.flatMap((p) => fabrique.palettes.verifier(p).map((m) => p.id + " : " + m));
+const troisParMetier = tousMetiers.every((m) => fabrique.palettes.proposer(m).length === 3);
+const palettesOk =
+  tousMetiers.length === 3 &&
+  troisParMetier &&
+  toutesPalettes.length === 9 &&
+  idsPalettes.size === toutesPalettes.length &&
+  problemesPalettes.length === 0;
+controles += 1;
+if (!palettesOk) echecs += 1;
+console.log("\nPalettes proposées par métier :");
+console.log(
+  `  ${palettesOk ? "ok  " : "RATÉ"} ${tousMetiers.length} métiers, ${toutesPalettes.length} palettes, ${problemesPalettes.length} problème(s)` +
+    (problemesPalettes.length ? " — " + problemesPalettes.join(" ; ") : "")
+);
+
+/* Une palette choisie sort telle quelle dans le site livré, et le site obtenu
+   passe tous les contrôles. */
+const fichePalette = JSON.parse(await Bun.file(join(ICI, "donnees-boulanger.json")).text());
+for (const id of ["boulanger-fournil", "coiffeur-sauge", "artisan-brique"]) {
+  const pal = fabrique.palettes.parId(id);
+  const site = fabrique.site.construireSite(
+    {
+      ...fichePalette,
+      template: pal.template,
+      couleur: pal.couleur,
+      couleur2: pal.couleur2 || "",
+      fond: pal.fond,
+      texte: pal.texte,
+      teinteAccent: pal.teinteAccent,
+    },
+    { inlineCss: false }
+  );
+  const couleursOk =
+    site.css.includes("--dominante:" + pal.dominante) &&
+    site.css.includes("--fond:" + pal.fond) &&
+    site.css.includes("--texte:" + pal.texte) &&
+    site.css.includes("--accent:" + pal.accent) &&
+    site.css.includes("secondaire:" + pal.secondaire);
+  const rates = analyse(site).filter((r) => !r.ok);
+  const ok = couleursOk && rates.length === 0;
+  controles += 1;
+  if (!ok) echecs += 1;
+  console.log(
+    `  ${ok ? "ok  " : "RATÉ"} palette ${id.padEnd(17)} ${pal.dominante} + ${pal.secondaire}, accent ${pal.accent}` +
+      (couleursOk ? "" : " — les couleurs ne sortent pas dans le CSS") +
+      (rates.length ? " — " + rates.map((r) => r.id).join(", ") : "")
+  );
+}
+
+/* Les preuves : chaque contrôle de palette sait échouer. */
+const refPalette = fabrique.palettes.parId("boulanger-fournil");
+essais.push(
+  ["un accent néon est refusé", fabrique.palettes.verifier({ ...refPalette, accent: "#00ff88" }).length > 0],
+  ["une seconde teinte qui se bat est refusée", fabrique.palettes.verifier({ ...refPalette, couleur2: "#1d4ed8" }).length > 0],
+  [
+    "une palette au texte trop clair est refusée",
+    fabrique.palettes.verifier(
+      fabrique.palettes.construire({ ...refPalette, texte: "#d8d8d8" }, "boulanger")
+    ).length > 0,
+  ],
+  [
+    "un site à palette illisible est refusé",
+    !analyse(
+      fabrique.site.construireSite({ ...fichePalette, fond: "#ffffff", texte: "#f2f2f2" }, { inlineCss: false })
+    ).every((r) => r.ok),
+  ],
+  [
+    "un texte de palette trop clair est refusé",
+    !analyse({ ...base, css: base.css.replace(/--texte:#[0-9a-f]{6}/, "--texte:#f2f2f2") }).every((r) => r.ok),
+  ]
 );
 
 /* ---------------- plafond de couleur vive, mesuré sur les captures ---------------- */

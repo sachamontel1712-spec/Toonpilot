@@ -18,10 +18,16 @@ const RACINE = join(ICI, "..");
 
 const srcFiche = await Bun.file(join(ICI, "fiche.js")).text();
 const srcPalette = await Bun.file(join(ICI, "palette.js")).text();
+const srcPalettes = await Bun.file(join(ICI, "palettes.js")).text();
 const srcMoteur = await Bun.file(join(ICI, "moteur.js")).text();
 const fabrique = new Function(
-  `${srcFiche}\n${srcPalette}\n${srcMoteur}\nreturn { fiche: globalThis.MontajFiche, site: globalThis.MontajVitrine };`
+  `${srcFiche}\n${srcPalette}\n${srcPalettes}\n${srcMoteur}\nreturn { fiche: globalThis.MontajFiche, site: globalThis.MontajVitrine, palettes: globalThis.MontajPalettes };`
 )() as {
+  palettes: {
+    METIERS: Record<string, { nom: string; template: string }>;
+    proposer: (m: string) => any[];
+    parId: (id: string) => any;
+  };
   fiche: {
     ETATS: Record<string, string>;
     GROUPES: {
@@ -121,7 +127,14 @@ const fiches: { nom: string; plat: Record<string, unknown>; fiche: Fiche }[] = [
 for (const ex of exemples) {
   const plat = JSON.parse(await Bun.file(join(ICI, ex.fiche)).text());
   const f = fabrique.fiche.versFiche(plat);
-  f.reglages = { template: plat.template, couleur: plat.couleur, couleur2: plat.couleur2 || "", offre: plat.offre || "neuf", demo: !!plat.demo };
+  f.reglages = {
+    template: plat.template,
+    couleur: plat.couleur,
+    couleur2: plat.couleur2 || "",
+    palette: plat.palette || "",
+    offre: plat.offre || "neuf",
+    demo: !!plat.demo,
+  };
   fiches.push({ nom: ex.nom, plat, fiche: f });
   await Bun.write(join(RACINE, "fiches", `exemple-${ex.nom}.json`), JSON.stringify(f, null, 2) + "\n");
 }
@@ -156,13 +169,19 @@ const feuille = [
   "    .modele{margin:0 0 6px;padding:5px 8px;border-left:3px solid var(--accent);background:#fdf6ee;font-size:10.5px;font-weight:650}",
   "    .pied{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}",
   "    .corps{columns:1}",
-  "    @media print{body{font-size:9px;line-height:1.2}.page{width:auto;padding:0}h2{margin-top:4px;font-size:9px}.quand{font-size:7.5px;line-height:1.2;margin-bottom:1px}.q{margin-bottom:0}.ligne{height:8px}.ligne.double{height:14px}.corps{column-count:2;column-gap:7mm}.q,h2{break-inside:avoid}h2{break-after:avoid}.pied{font-size:8px}.modele{font-size:7px;padding:1px 4px;margin-bottom:1px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}",
+  "    .pals{display:grid;gap:3px;margin:3px 0 4px}",
+  "    .pal{display:flex;align-items:center;gap:6px;font-size:10.5px;line-height:1.2}",
+  "    .pal b{min-width:92px}",
+  "    .pal span.nom{color:var(--muted);font-size:9.5px;min-width:96px}",
+  "    .sw{display:flex;gap:2px;flex:1}",
+  "    .sw i{height:11px;flex:1;border:1px solid #00000040;border-radius:2px}",
+  "    @media print{.pal{font-size:7px;line-height:1.05}.pals{gap:1px;margin:1px 0 2px}.pal b{min-width:56px}.pal span.nom{font-size:7px;min-width:58px}.sw i{height:6px}.sous{margin-bottom:8px}.entete{margin-bottom:6px}.pied{margin-top:10px;padding-top:4px}.corps{margin-top:2px}body{font-size:9px;line-height:1.2}.page{width:auto;padding:0}h2{margin-top:2px;font-size:9px;padding-bottom:1px}.quand{font-size:7.5px;line-height:1.05;margin-bottom:1px}.q{margin-bottom:0}.ligne{height:7.5px}.ligne.double{height:14px}.corps{column-count:2;column-gap:7mm}.q,h2{break-inside:avoid}h2{break-after:avoid}.pied{font-size:8px}.modele{font-size:7px;padding:1px 4px;margin-bottom:1px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}",
   "  </style>",
   "</head>",
   "<body>",
   '  <div class="page">',
   "    <h1>Feuille de rendez-vous</h1>",
-  '    <p class="sous">Un commerce par feuille. Les questions sont dans l\'ordre de l\'appel. Écrire à côté, pas sur l\'écran. Cocher l\'état à droite : P = public et sûr, A = à demander, M = manquant.</p>',
+  '    <p class="sous">Un commerce par feuille. Écrire à côté de chaque question. À droite : P = public et sûr, A = à demander, M = manquant.</p>',
   '    <div class="entete"><span>Commerce</span><span>Date</span><span>Interlocuteur</span></div>',
   '    <div class="entete"><span>Téléphone</span><span>Offre : site neuf / refonte</span><span>Prix annoncé</span></div>',
 ].join("\n");
@@ -221,26 +240,54 @@ const feuilleFin = [
   '    <h2>Notes libres pendant l\'appel</h2>',
   '    <div class="ligne"></div>',
   '    <div class="ligne"></div>',
-  '    <div class="ligne"></div>',
   "",
   '    <h2>Après l\'appel</h2>',
   '    <div class="q"><label>Photos reçues (nombre, description)</label><div class="ligne double"></div></div>',
   '    <div class="q"><label>Ce qui reste à demander, et quand</label><div class="ligne double"></div></div>',
   '    <div class="q"><label>Accord écrit pour une refonte (oui / non, date)</label><div class="ligne"></div></div>',
-  '    <p class="pied">Aucune valeur n\'est inventée : une réponse absente reste « à compléter » sur le site. Sources publiques utilisables : voir niches/SOURCES_PUBLIQUES.txt.</p>',
+  '    <p class="pied">Aucune valeur inventée : une réponse absente reste « à compléter ». Sources publiques : niches/SOURCES_PUBLIQUES.txt.</p>',
 ].join("\n");
 
+/* Les trois palettes du métier, à entourer pendant l'appel. La bande se lit
+   avant les questions, hors des deux colonnes. */
+function bandePalettes(cle: string): string {
+  const lignes = fabrique.palettes
+    .proposer(cle)
+    .map((p) =>
+      [
+        '      <div class="pal"><b>' + p.nom + "</b>",
+        '<span class="nom">' + (p.schema === "mono" ? "mono" : p.schema === "analogue" ? "analogue" : "compl. divisée") + "</span>",
+        '<span class="sw">' +
+          [p.dominante, p.secondaire, p.profonde, p.accent, p.fond].map((c) => '<i style="background:' + c + '"></i>').join("") +
+          "</span></div>",
+      ].join("")
+    )
+    .join("\n");
+  return [
+    "    <h2>Palettes " + cle + " — entourer celle qui plaît</h2>",
+    '    <div class="pals">',
+    lignes,
+    "    </div>",
+  ].join("\n");
+}
+
 /* Les blocs de fin restent dans les deux colonnes : la feuille tient sur A4. */
-await Bun.write(
-  join(RACINE, "rendez-vous", "questions.html"),
-  feuille +
+const feuilles: Record<string, string> = {};
+for (const cle of Object.keys(fabrique.palettes.METIERS)) {
+  const html =
+    feuille +
     '\n    <div class="corps">\n' +
     feuilleGroupes.join("\n") +
     "\n" +
     feuilleFin +
-    "\n    </div>\n  </div>\n</body>\n</html>\n"
-);
-console.log("Fiches et feuille écrites dans niches/fiches/ et niches/rendez-vous/");
+    "\n" +
+    bandePalettes(cle) +
+    "\n    </div>\n  </div>\n</body>\n</html>\n";
+  feuilles[cle] = html;
+  await Bun.write(join(RACINE, "rendez-vous", `questions-${cle}.html`), html);
+}
+await Bun.write(join(RACINE, "rendez-vous", "questions.html"), feuilles.boulanger);
+console.log("Fiches et feuilles écrites dans niches/fiches/ et niches/rendez-vous/");
 
 /* ---------------- contrôles ---------------- */
 
@@ -329,6 +376,18 @@ verifier("notes libres", /Notes libres pendant l'appel/.test(htmlFeuille), "une 
 verifier("photos guidées par métier", /Restaurant — plats, salle, terrasse/.test(htmlFeuille) && /s'il en a/.test(htmlFeuille), "types de photos, et « s'il en a »");
 verifier("reformulation proposée", /reformulation/.test(htmlFeuille), "un exemple à lire au commerçant sous les trois étapes");
 verifier("feuille imprimable", /@media print/.test(htmlFeuille) && /@page/.test(htmlFeuille), "règle d'impression et marge de page");
+const feuillesOk = Object.keys(fabrique.palettes.METIERS).every((cle) => {
+  const html = feuilles[cle] || "";
+  const liste = fabrique.palettes.proposer(cle);
+  const noms = liste.every((p) => html.includes("<b>" + p.nom + "</b>"));
+  const teintes = liste.every((p) => html.includes(p.dominante) && html.includes(p.accent));
+  return noms && teintes && (html.match(/<i style="background:#/g) || []).length === liste.length * 5;
+});
+verifier(
+  "feuilles : trois palettes par métier",
+  feuillesOk,
+  Object.keys(fabrique.palettes.METIERS).length + " feuilles (" + Object.keys(fabrique.palettes.METIERS).join(", ") + "), cinq pastilles par palette"
+);
 const debutVente = htmlFeuille.indexOf("<h2>Vente en ligne</h2>");
 const finVente = htmlFeuille.indexOf("<h2>", debutVente + 10);
 const blocVente = debutVente >= 0 ? htmlFeuille.slice(debutVente, finVente > 0 ? finVente : undefined) : "";

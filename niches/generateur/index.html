@@ -58,7 +58,7 @@
   .btn:hover{border-color:var(--muted)}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:#1a1200}
   .btn.primary:hover{filter:brightness(1.07)}
-  .status{font-size:12px;color:var(--muted);margin-left:auto;align-self:center;max-width:260px;text-align:right}
+  .status{font-size:12px;color:var(--muted);margin-left:auto;align-self:center;max-width:260px;text-align:right;flex:1 1 180px;min-width:0}
   .status.ok{color:var(--ok)} .status.err{color:var(--err)} .status.warn{color:var(--warn)}
 
   /* provenance */
@@ -69,6 +69,15 @@
   .palette-b span{height:22px;flex:1;border-radius:6px;border:1px solid var(--line);position:relative}
   .palette-b span b{position:absolute;left:0;right:0;bottom:-15px;font-size:10px;font-weight:600;text-align:center;color:var(--dim)}
   .palette .note{color:var(--warn);margin-top:18px;line-height:1.4}
+  .propal{display:grid;gap:8px;margin-top:10px}
+  .propal-c{border:1px solid var(--line);border-radius:9px;padding:8px;display:grid;gap:6px;background:var(--panel2)}
+  .propal-c.choisi{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .propal-t{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:650}
+  .propal-t small{font-weight:500;color:var(--muted)}
+  .propal-b{display:flex;gap:4px}
+  .propal-b span{height:16px;flex:1;border-radius:4px;border:1px solid var(--line)}
+  .propal-r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+  .propal-r button{font-size:11px;padding:4px 8px;min-height:28px}
   .check{display:flex;gap:7px;align-items:flex-start;font-size:12px;color:var(--muted)}
   .check input{margin-top:2px;accent-color:var(--accent)}
   .refonte{display:none}
@@ -171,7 +180,22 @@
         </div>
         <label class="check" style="margin-top:8px"><input type="checkbox" id="couleur2On"> Le client a donné une seconde couleur</label>
         <div class="palette" id="palette"></div>
-        <div class="hint">Les couleurs de la marque ne sont jamais modifiées. Le générateur en déduit une voisine à 30° et un accent à 180°, et règle seulement la clarté de l'accent pour tenir 4,5:1. Le logo n'est ni gardé ni envoyé.</div>
+        <div class="row" style="margin-top:12px">
+          <div>
+            <label for="paletteMetier">Palettes proposées pour</label>
+            <select id="paletteMetier">
+              <option value="boulanger">Boulanger</option>
+              <option value="coiffeur">Coiffeur</option>
+              <option value="artisan">Artisan du bâtiment</option>
+            </select>
+          </div>
+          <div>
+            <label>Palette choisie</label>
+            <div id="paletteChoisie" style="font-size:12px;color:var(--muted);padding-top:6px">aucune</div>
+          </div>
+        </div>
+        <div class="propal" id="propal"></div>
+        <div class="hint">Trois palettes cohérentes pour le métier, quand la marque n'a pas de couleur utilisable. Choisir une palette remplit les deux couleurs, le fond et le texte ; elle est enregistrée dans la fiche. Un changement de couleur à la main la retire. Le logo n'est ni gardé ni envoyé.</div>
       </fieldset>
 
       <div id="champs"></div>
@@ -204,6 +228,7 @@
 
 <script src="fiche.js"></script>
 <script src="palette.js"></script>
+<script src="palettes.js"></script>
 <script src="moteur.js"></script>
 <script src="regles.js"></script>
 <script src="donnees-demo.js"></script>
@@ -220,9 +245,13 @@
 
   function plat() {
     var p = MontajFiche.depuisFiche(fiche);
+    var choisie = fiche.reglages && fiche.reglages.palette ? MontajPalettes.parId(fiche.reglages.palette) : null;
     p.template = $("template").value;
-    p.couleur = $("couleur").value;
-    p.couleur2 = $("couleur2On").checked ? $("couleur2").value : "";
+    p.couleur = choisie ? choisie.couleur : $("couleur").value;
+    p.couleur2 = choisie ? choisie.couleur2 : $("couleur2On").checked ? $("couleur2").value : "";
+    p.fond = choisie ? choisie.fond : "";
+    p.texte = choisie ? choisie.texte : "";
+    p.teinteAccent = choisie ? choisie.teinteAccent : 0;
     p.offre = $("offre").value;
     p.accordEcrit = $("accordEcrit").checked;
     p.contenuFourni = $("contenuFourni").checked;
@@ -320,6 +349,7 @@
       template: (p && p.template) || "bouche",
       couleur: (p && p.couleur) || "#1f7a4d",
       couleur2: (p && p.couleur2) || "",
+      palette: (p && p.palette) || "",
       offre: (p && p.offre) || "neuf",
       demo: !!(p && p.demo)
     };
@@ -331,6 +361,11 @@
     $("couleur2On").checked = !!fiche.reglages.couleur2;
     $("couleur2").disabled = !fiche.reglages.couleur2;
     $("couleur2").value = fiche.reglages.couleur2 || "#2f8f5c";
+    var choisie = fiche.reglages.palette ? MontajPalettes.parId(fiche.reglages.palette) : null;
+    $("paletteMetier").value =
+      (choisie && choisie.metier) ||
+      ({ bouche: "boulanger", rdv: "coiffeur", artisan: "artisan" })[fiche.reglages.template] ||
+      "boulanger";
     photos = ((p && p.photos) || []).slice();
     construire();
     majOffre();
@@ -342,6 +377,61 @@
     var site = MontajVitrine.construireSite(p, { inlineCss: true });
     $("vf").srcdoc = site.html;
     majPalette(MontajVitrine.normaliser(p).palette);
+    majPropal();
+  }
+
+  /* Trois propositions par métier : pastilles, nom, schéma, contraste, et un
+     bouton qui remplit les couleurs. L'aperçu du site est à droite. */
+  function majPropal() {
+    var metier = $("paletteMetier").value;
+    var choisie = fiche.reglages && fiche.reglages.palette ? fiche.reglages.palette : "";
+    var liste = MontajPalettes.proposer(metier);
+    $("propal").innerHTML = liste
+      .map(function (p) {
+        return (
+          '<div class="propal-c' + (p.id === choisie ? " choisi" : "") + '">' +
+          '<div class="propal-t"><span>' + p.nom + "</span><small>" + p.schemaNom + "</small></div>" +
+          '<div class="propal-b">' +
+          [p.dominante, p.secondaire, p.profonde, p.accent, p.fond]
+            .map(function (c) {
+              return '<span style="background:' + c + '" title="' + c + '"></span>';
+            })
+            .join("") +
+          "</div>" +
+          '<div class="propal-r"><span>texte ' + p.ratios.texteFond + ":1 · accent " + p.ratios.accentFond + ':1</span>' +
+          '<button type="button" data-palette="' + p.id + '">' + (p.id === choisie ? "Choisie" : "Choisir") + "</button></div>" +
+          "</div>"
+        );
+      })
+      .join("");
+    Array.prototype.forEach.call($("propal").querySelectorAll("button[data-palette]"), function (b) {
+      b.onclick = function () { choisirPalette(b.getAttribute("data-palette")); };
+    });
+    var zone = $("paletteChoisie");
+    var pal = choisie ? MontajPalettes.parId(choisie) : null;
+    zone.textContent = pal ? pal.nom + " (" + pal.metierNom + ")" : "aucune";
+    if (pal) {
+      var ret = document.createElement("button");
+      ret.type = "button";
+      ret.className = "btn";
+      ret.textContent = "Retirer";
+      ret.style.cssText = "margin-left:8px;min-height:28px;padding:4px 8px;font-size:11px";
+      ret.onclick = function () { fiche.reglages.palette = ""; render(); };
+      zone.appendChild(ret);
+    }
+  }
+
+  function choisirPalette(id) {
+    var p = MontajPalettes.parId(id);
+    if (!p) return;
+    fiche.reglages.palette = id;
+    $("couleur").value = p.couleur;
+    $("couleur2").value = p.couleur2;
+    $("couleur2On").checked = true;
+    $("couleur2").disabled = false;
+    $("paletteMetier").value = p.metier;
+    render();
+    dire("Palette « " + p.nom + " » appliquée : " + p.schemaNom + ". Enregistrée dans la fiche.", "ok");
   }
 
   function majPalette(p) {
@@ -438,9 +528,19 @@
     dire("Fichier " + dossier + ".html téléchargé (CSS inclus). Pour les mentions légales, utilisez un navigateur qui choisit un dossier.", "warn");
   }
 
-  $("f").addEventListener("input", render);
+  $("f").addEventListener("input", function (e) {
+    /* Une couleur choisie à la main retire la palette proposée : la fiche ne
+       garde qu'un seul choix de couleurs. */
+    if (e.target && (e.target.id === "couleur" || e.target.id === "couleur2")) fiche.reglages.palette = "";
+    render();
+  });
   $("f").addEventListener("change", function () { majOffre(); render(); });
-  $("couleur2On").onchange = function () { $("couleur2").disabled = !this.checked; render(); };
+  $("couleur2On").onchange = function () {
+    $("couleur2").disabled = !this.checked;
+    fiche.reglages.palette = "";
+    render();
+  };
+  $("paletteMetier").onchange = render;
   $("logo").addEventListener("change", function (e) {
     var fichier = (e.target.files || [])[0];
     e.target.value = "";
@@ -475,7 +575,10 @@
     derniereDemo++;
     dire("Exemple chargé (données fictives).", "ok");
   };
-  $("feuille").onclick = function () { window.open("../rendez-vous/questions.html", "_blank", "noopener"); };
+  $("feuille").onclick = function () {
+    var metier = $("paletteMetier").value;
+    window.open("../rendez-vous/questions-" + metier + ".html", "_blank", "noopener");
+  };
   $("open").onclick = function () {
     var url = URL.createObjectURL(new Blob([MontajVitrine.construireSite(plat(), { inlineCss: true }).html], { type: "text/html;charset=utf-8" }));
     window.open(url, "_blank", "noopener");

@@ -1,5 +1,5 @@
 [AGENT: NICHES] — README du dossier niches/
-Branche : niches-proto. Date : 2026-12-13 (v3 : trois templates, palette de marque).
+Branche : niches-proto. Date : 2026-12-13 (v5 : matiere, suivi de lecture, palettes par metier).
 
 Ce dossier contient le premier outil vendable de Montaj : un generateur de site
 vitrine statique pour professionnels, plus l'etude qui choisit le metier a viser.
@@ -70,18 +70,27 @@ Le template se choisit dans le formulaire. Les 20 regles sont les memes partout.
 COULEURS DE LA MARQUE (remplace l'ancienne regle C1)
 Entree : une ou deux couleurs donnees par le client (hex, ou lues dans son logo
 par le navigateur ; le logo n'est ni garde ni envoye).
-- Les couleurs de la marque ne sont JAMAIS modifiees.
-- Deux analogues : la teinte de la marque et une voisine a 30 degres, ou les deux
-  couleurs du client quand elles sont proches (60 degres au plus).
-- Deux couleurs a plus de 60 degres d'ecart : les deux sont gardees telles quelles,
-  et l'ecran affiche un avertissement. On ne tranche pas a la place du client.
-- Accent complementaire. Saturation entre 0,45 et 0,60, teinte hors de la plage
-  40-90 degres (ambre assombri qui vire a l'olive) : elle est ramenee a 30 degres.
-  La clarte est reglee jusqu'a 4,5:1 sur le fond et sous le texte du bouton.
+- Une teinte de marque, sa version claire, sa version foncee. Deux couleurs
+  proches (30 degres au plus) sont gardees telles quelles.
+- Deux couleurs a plus de 30 degres d'ecart se battent : on garde la plus
+  soutenue, l'autre devient sa version claire (source « une-teinte »). Le site
+  ne porte donc qu'une teinte, declinee. Avant, la seconde couleur etait tournee
+  de 30 degres, ce qui donnait un voisin etranger : un vert virait au turquoise,
+  un orange a l'olive. Mesure sur la page boulanger : 10,3 % de la surface en
+  cyan avant, 0 % apres (le rose de l'accent fait 2,7 %).
+- Accent : trois candidats de la roue (complementaire, analogue decale, triade
+  proche), gardes entre 150 et 210 degres de la dominante, puis tries par
+  contraste, puis par distance de teinte la plus faible. Saturation entre 0,45
+  et 0,60, plage 40-90 degres ramenee a 30 degres. La clarte est reglee jusqu'a
+  4,5:1 sur le fond et sous le texte du bouton. L'accent tombe donc a 162 degres
+  au lieu du complementaire exact a 180 degres.
 - Repartition declaree 60/30/10 : dominante (en-tete, une seule fois en aplat
   plein), secondaire (carte « mise en avant »), accent (bouton, liens, petits
   details). Bande d'appel, bande horaires et pied de page prennent une teinte tres
   claire de la dominante et un trait de 4 px : un seul grand aplat par page.
+- Matiere : l'en-tete prend un degrade de la dominante vers sa version foncee
+  (meme teinte), le fond de page 4 % de dominante, les surfaces 6 %, les cartes
+  une ombre a deux couches, les rayons valent 14 px et 10 px.
 - Marque grise ou noire : ses neutres sont gardes, l'accent vient de la teinte du
   secteur (orange pour la bouche, bleu pour l'artisanat, violet pour le rendez-vous).
 - Le CSS ecrit la palette dans un commentaire @palette. Le controle la relit :
@@ -90,6 +99,40 @@ par le navigateur ; le logo n'est ni garde ni envoye).
   La fonction lireLogo est dans palette.js : elle est essayee sur un logo PNG
   fictif a deux couleurs, sans navigateur (mesure/essais.ts). Le logo n'est ni
   garde ni envoye.
+
+SUIVI DE LECTURE ET ANIMATIONS (ajoute apres le retour « fade, ca ne bouge pas »)
+- Menu d'ancres collant : il reste en haut, la section en cours est soulignee
+  (aria-current), une barre de 3 px montre la progression du defilement en bas
+  de l'en-tete. Les liens restent de vrais liens : sans JavaScript, le menu saute
+  toujours aux sections.
+- Saut direct : Prestations, Photos, Horaires, Contact. Le decalage d'ancre est
+  mesure sur la hauteur reelle de l'en-tete (129 px a 375, 179 px a 320) : la
+  section visee s'arrete 14 px sous l'en-tete.
+- Apparition : fondu et glissement de 10 px, 420 ms, pose par etat.js a l'entree
+  dans l'ecran. La classe n'est posee que si le navigateur accepte le mouvement :
+  avec prefers-reduced-motion, rien ne s'anime et tout est visible. Sans JS, tout
+  est visible aussi : aucune regle CSS ne cache un bloc.
+- Survol des cartes (2 px), bouton qui s'enfonce, jamais de carrousel, jamais de
+  son, aucun deplacement de la mise en page (les animations ne touchent que
+  l'opacite et la transformation).
+
+PALETTES PROPOSEES PAR METIER (quand la marque n'a rien d'utilisable)
+- Trois palettes par metier (boulanger, coiffeur, artisan), chacune avec son nom
+  et son schema : monochromatique, analogue, complementaire divisee. Fichier :
+  generateur/palettes.js. Detail et valeurs : niches/PALETTES.md.
+- Dans l'application : trois cartes avec pastilles, nom, schema et contrastes, un
+  bouton « Choisir », et l'apercu du site a droite qui se met a jour. Le choix
+  s'ecrit dans la fiche, champ reglages.palette ; changer une couleur a la main
+  le retire.
+- Sur la feuille A4 : trois lignes de cinq pastilles a entourer, une feuille par
+  metier (rendez-vous/questions-boulanger.html, -coiffeur.html, -artisan.html),
+  une page chacune a l'impression.
+- Chaque palette passe les controles : contraste 4,5:1 sur les quatre couples,
+  accent entre 150 et 210 degres, saturation 0,45-0,60, une seule teinte, pas de
+  neon. Preuves d'echec : accent neon, seconde teinte a 150 degres, texte trop
+  clair, site illisible.
+- Notes de lecture des sites de reference : niches/REFERENCES.md. Aucun texte,
+  image, logo ni code repris.
 
 SECURITE DES SITES LIVRES (2026-12-13)
 Objectif : un site de commercant solide, pas une banque. Aucune dependance, aucun
@@ -154,7 +197,10 @@ en-tete manquant, une politique affaiblie, un lien sans rel, un chemin de
 machine, une page juridique sans la ligne « modele », une page qui se dit
 conforme, ou un second aplat de marque. 8 controles de plus mesurent les 8
 captures de niches/captures/ : echec au-dela de 12 % de pixels tres satures.
-Code de sortie 1 des qu'un point casse. 198 controles au total.
+Code de sortie 1 des qu'un point casse. 235 controles au total, dont menu-ancres,
+suivi-lecture, ancre-decalage, mouvement-reduit, sans-js, contraste-degrade,
+contraste-palette et les palettes par metier, chacun avec une preuve qu'il sait
+echouer.
 
 LA FICHE DU COMMERÇANT (2026-12-13)
 Une seule source pour le site : la fiche. Elle est organisee dans l'ordre d'un
@@ -225,7 +271,8 @@ OU VIVENT LES FICHIERS
   (alt) + le metier concerne. Aucune image reprise d'un autre site, aucune
   image generique. Sans fichier ou sans description, rien ne s'affiche.
 - fiches/exemple-*.json : les trois exemples, etats compris.
-- rendez-vous/questions.html : la feuille d'une page, imprimable, deux colonnes
+- rendez-vous/questions.html : la feuille d'une page, imprimable, deux colonnes,
+  avec les trois palettes du metier a entourer (une feuille par metier)
   en impression. Mesuree a 1 095 px de haut, sous la page A4 de 1 123 px.
   Les libelles longs ont une forme courte (champ « court » de la fiche) pour
   tenir sur une page. Elle porte 53 des 57 questions, une zone de notes libres, les types de photos
@@ -325,14 +372,18 @@ serait un mensonge.
 - Carte integree (iframe Google) : ressource d'un autre site, refusee par la CSP.
 Le lien d'itineraire reste.
 - Notes en etoiles : un chiffre invente. Remplace par des citations datees.
-- Theme clair / sombre et animations au defilement : JavaScript pour rien.
+- Theme clair / sombre : une seule apparence, reglee pour le contraste.
 - Carrousel : JavaScript, et il cache des photos.
+- Compteur anime, son, curseur custom : bruit, ou dependance.
+- Schema a plus de trois teintes (triadique, tetradique, carre) et neon : trop
+  de couleurs pour une page de commerce local.
 
 POIDS
-Avant ces sections : 20 339 o de HTML et de CSS (page boulanger).
-Apres : 27 151 o, soit +6 812 o (+34 %), sous le plafond de 30 000 o.
-La page tient a 375 px sans debordement (largeur mesuree = largeur du document,
-5 823 px de haut).
+Page boulanger : 16 413 o de HTML, 12 943 o de CSS, 2 113 o de script, soit
+31 469 o au total, sous le plafond de 45 000 o. Artisan : 31 374 o. Coiffeur :
+30 217 o. Le script est un fichier du site (script-src 'self'), jamais en ligne.
+La page tient a 320 et 375 px sans debordement (largeur mesuree = largeur du
+document), menu sur une seule ligne.
 
 MESURE DES COULEURS (avant de fixer les seuils de la regle C1)
     bun run niches/mesure/palette.ts niches/captures/*.png
@@ -426,8 +477,8 @@ verifiable echoue.
 
     bun run niches/mesure/essais.ts
 Trois essais hors navigateur : lecture d'un logo PNG fictif a deux couleurs,
-marque a deux teintes eloignees (alerte attendue), marque grise (accent du
-secteur).
+marque a deux teintes eloignees (une seule teinte gardee, l'autre devient sa
+version claire), marque grise (accent du secteur).
 
 VERIFIER LES REGLES DANS LE NAVIGATEUR
     ouvrir niches/controle/index.html (double-clic)
@@ -449,13 +500,15 @@ a personne.
 
 FICHIERS
 - generateur/moteur.js        source unique du HTML, du CSS et des mentions legales.
-- generateur/palette.js       couleurs de la marque : analogues, accent, 60/30/10.
+- generateur/palette.js       couleurs de la marque : une teinte, accent, 60/30/10.
+- generateur/palettes.js      trois palettes proposees par metier, verifiees.
 - generateur/regles.js        les 20 regles et leur controle (navigateur et Bun).
 - generateur/fiche.js         la fiche : groupes, questions, etats, conversions.
 - generateur/formulaire.js    construit le formulaire a partir de la fiche.
-- generateur/fiche.ts         exemples JSON, feuille de rendez-vous, 19 controles.
+- generateur/fiche.ts         exemples JSON, feuilles par metier, 42 controles.
 - fiches/                     GENERE : modele.json et exemple-*.json.
-- rendez-vous/questions.html  GENERE : feuille imprimable d'une page.
+- rendez-vous/questions.html  GENERE : feuille imprimable d'une page (boulanger).
+- rendez-vous/questions-*.html GENERE : une feuille par metier, avec les palettes.
 - SOURCES_PUBLIQUES.txt       sources utilisables, et celles qu'on ecarte.
 - generateur/securite.ts      controle des en-tetes, scripts, liens et fichiers servis.
 - HERBERGEURS.md              trois hebergeurs, prix verifie, marches a suivre.
