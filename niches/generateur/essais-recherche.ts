@@ -153,6 +153,24 @@ ajouter("les finances ne sortent jamais", tout.indexOf("resultat_net") < 0);
 ajouter("chaque proposition porte sa source et sa date", p1.every((p: any) => p.source && p.source.nom && p.source.date === "2026-12-13"));
 ajouter("la source dit d'où viennent les données", p1[0].source.licence.indexOf("Licence Ouverte") >= 0);
 
+/* --------------------------------------- ce que le registre ne donne pas */
+const complet = c1.liste[0];
+ajouter("adresse complète et activité traduite : rien ne manque", R.champsManquants(complet).length === 0, R.champsManquants(complet).join(","));
+ajouter("données présentes : aucune question", R.questionsManquantes(complet).length === 0);
+const sansAdresse = R.champsManquants({ ...complet, adresse: "", codePostal: "", commune: "" });
+ajouter("adresse absente : adresse, code postal, ville et siège demandés", sansAdresse.join(",") === "adresse,codePostal,ville,m_siege", sansAdresse.join(","));
+ajouter("adresse absente : la question est courte et à la deuxième personne", R.questionsManquantes({ ...complet, adresse: "", codePostal: "" })[0].question.indexOf("Quelle est l'adresse") === 0);
+const incomplet = R.champsManquants({ ...complet, adresse: "12 RUE DES TANNEURS", codePostal: "", commune: "" });
+ajouter("adresse sans code ni ville : deux questions, pas plus", incomplet.join(",") === "codePostal,ville", incomplet.join(","));
+const sansVille = R.champsManquants({ ...complet, adresse: "12 RUE DES TANNEURS 85500", commune: "" });
+ajouter("ville absente : « Dans quelle commune ? », et la ville n'est pas déduite", sansVille.indexOf("ville") >= 0 && R.QUESTIONS_MANQUE.ville === "Dans quelle commune ?");
+const nonTraduit = R.champsManquants({ ...complet, code: "99.99Z", activite: "Code 99.99Z", activiteTraduite: false });
+ajouter("activité non traduite : une question, pas un métier inventé", nonTraduit.join(",") === "activite" && R.QUESTIONS_MANQUE.activite === "Que fait l'entreprise, en une phrase ?", nonTraduit.join(","));
+const toutAbsent = R.champsManquants({ siren: "", nom: "", adresse: "", codePostal: "", commune: "", siret: "", activite: "", activiteTraduite: false });
+ajouter("tout absent : huit questions", toutAbsent.length === 8, toutAbsent.join(","));
+ajouter("aucun code sans question : chaque id manquant a la sienne", toutAbsent.every((id: string) => !!R.QUESTIONS_MANQUE[id] && /\?$/.test(R.QUESTIONS_MANQUE[id])));
+ajouter("un candidat du faux serveur porte son activité traduite", c1.liste[0].activiteTraduite === true && R.candidats([entreprise({ activite_principale: "99.99Z", section_activite_principale: "G" })]).liste[0].activiteTraduite === false);
+
 /* ---------------------------------------------------------------- chercher */
 const r1 = await chercher();
 ajouter("cas normal : état ok", r1.etat === "ok", r1.message);
@@ -232,6 +250,7 @@ const cand = c1.liste[0];
 compteur = { api: 0, osm: 0 };
 const pr1 = await R.preparer({ candidat: cand, fetch, baseApi, baseNominatim: baseOsm, delaiMs: 0 });
 ajouter("adresse complète : aucune requête pour préparer", pr1.etat === "ok" && compteur.osm === 0 && compteur.api === 0 && pr1.requetes === 0);
+ajouter("adresse complète : aucune question à poser", Array.isArray(pr1.manquants) && pr1.manquants.length === 0, JSON.stringify(pr1.manquants));
 ajouter("le candidat choisi donne sept champs", pr1.propositions.length === 7);
 const prVide = await R.preparer({ candidat: {}, fetch, baseApi, baseNominatim: baseOsm, delaiMs: 0 });
 ajouter("sans candidat : refus, rien n'est préparé", prVide.etat === "refus" && prVide.propositions.length === 0);
@@ -248,6 +267,7 @@ const prOsm = await R.preparer({
   delaiMs: 0,
 });
 ajouter("adresse sans rue : Nominatim est appelé une fois", compteur.osm === 1 && prOsm.requetes === 1);
+ajouter("adresse complétée par OSM : plus de question d'adresse", !prOsm.manquants.some((m: any) => m.id === "adresse"), JSON.stringify(prOsm.manquants));
 ajouter("l'adresse vient d'OpenStreetMap", (prOsm.propositions.find((p: any) => p.id === "adresse") || {}).valeur === "3 Rue du Château");
 ajouter("l'attribution OpenStreetMap est renvoyée", String(prOsm.attribution).indexOf("© OpenStreetMap contributors") >= 0);
 ajouter("la proposition OSM cite ODbL", (prOsm.propositions.find((p: any) => p.id === "adresse") || {}).source.licence === "ODbL");
@@ -256,6 +276,7 @@ cas = { osm: [] };
 compteur = { api: 0, osm: 0 };
 const prMuet = await R.preparer({ candidat: { ...cand, adresse: "44190 CLISSON" }, fetch, baseApi, baseNominatim: baseOsm, delaiMs: 0 });
 ajouter("Nominatim muet : SIRENE suffit, pas d'attribution", prMuet.etat === "ok" && prMuet.propositions.length > 0 && prMuet.attribution === "");
+ajouter("Nominatim muet : la question d'adresse reste ouverte", prMuet.manquants.some((m: any) => m.id === "adresse"), JSON.stringify(prMuet.manquants));
 
 const prDir = await R.preparer({ candidat: { ...cand, dirigeants: entreprise().dirigeants }, fetch, baseApi, baseNominatim: baseOsm, delaiMs: 0 });
 ajouter("les dirigeants passés par erreur ne sont pas copiés", JSON.stringify(prDir.propositions).indexOf("Dupont") < 0);

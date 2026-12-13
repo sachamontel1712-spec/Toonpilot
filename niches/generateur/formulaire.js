@@ -36,17 +36,35 @@
     return null;
   }
 
-  /* Une valeur tapée à la main vient du commerçant : elle passe « public et
-     sûr ». Elle perd aussi son badge de provenance : ce n'est plus la valeur
-     de la source qui est là, c'est celle de Sacha. */
-  function marquerPublic(q, fiche) {
+  /* Une valeur tapée à la main vient de Sacha, pas d'une source : elle passe
+     « Saisi par toi » et perd son badge de provenance. Elle reste modifiable, et
+     ne se mélange jamais avec une valeur publique dans la même ligne. Le bouton
+     Confirmer d'une proposition ne s'affiche que s'il y a une provenance. */
+  function marquerSaisi(q, fiche) {
     if (fiche && fiche.provenance && fiche.provenance[q.id]) delete fiche.provenance[q.id];
     var plein = Array.isArray(q.valeur)
       ? q.valeur.some(function (x) {
           return typeof x === "string" ? x.trim() : x && String(x.nom || x.texte || x.alt || "").trim();
         })
       : String(q.valeur || "").trim() !== "";
-    if (plein && q.etat !== "public_sur") q.etat = "public_sur";
+    if (plein && q.etat !== "saisi") q.etat = "saisi";
+    if (!plein && q.etat === "saisi") q.etat = "a_demander";
+    /* Le selecteur d'état est déjà dessiné : on le met à jour sans redessiner
+       tout le formulaire, qui ferait perdre le curseur. */
+    if (typeof document !== "undefined") {
+      var entree = document.getElementById("q_" + q.id);
+      var ligne = entree && entree.closest ? entree.closest(".q") : null;
+      var sel = ligne ? ligne.querySelector(".etat-sel") : null;
+      if (sel) {
+        sel.value = q.etat;
+        sel.setAttribute("data-etat", q.etat);
+      }
+    }
+  }
+
+  /* Ancien nom, gardé pour les appels existants. */
+  function marquerPublic(q, fiche) {
+    marquerSaisi(q, fiche);
   }
 
   function selecteurEtat(fiche, q, surChangement) {

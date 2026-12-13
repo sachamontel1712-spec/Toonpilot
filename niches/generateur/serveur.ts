@@ -74,6 +74,9 @@ const serveur = Bun.serve({
         codePostal: u.searchParams.get("codePostal") || "",
         commune: u.searchParams.get("commune") || "",
         siret: u.searchParams.get("siret") || "",
+        code: u.searchParams.get("code") || "",
+        activite: u.searchParams.get("activite") || "",
+        activiteTraduite: u.searchParams.get("activiteTraduite") === "1",
       };
       const res = await R.preparer({
         candidat: c,

@@ -101,7 +101,7 @@ await Bun.write(
   JSON.stringify(
     {
       _lisez_moi:
-        "Fiche vide. Chaque question porte un état : public_sur (trouvé et vérifié, ou répondu par le commerçant), a_demander (à poser pendant le rendez-vous), manquant (personne ne l'a). Seul public_sur sort dans la page.",
+        "Fiche vide. Chaque question porte un état : public_sur (trouvé et vérifié), saisi (tapé par Sacha), a_demander (à poser pendant le rendez-vous), manquant (personne ne l'a). Seuls public_sur et saisi sortent dans la page.",
       _etats: fabrique.fiche.ETATS,
       _genres: fabrique.fiche.GENRES,
       _compte: {
@@ -318,6 +318,32 @@ const hCachee = fabrique.site.construireSite(fabrique.fiche.depuisFiche(cachee),
 verifier("nom retenu", !/Commerce Secret/.test(hCachee), "le nom existe pourtant dans la fiche");
 verifier("téléphone retenu", !/01 23 45 67 89/.test(hCachee), "le numéro existe pourtant dans la fiche");
 verifier("prix retenu", !/99 €/.test(hCachee), "le prix existe pourtant dans la fiche");
+
+console.log("\nUne valeur saisie par Sacha sort, sans badge de source :");
+verifier("l'état « saisi » existe et se lit", fabrique.fiche.ETATS.saisi === "Saisi par toi", String(fabrique.fiche.ETATS.saisi));
+const saisie = fabrique.fiche.vide();
+saisie.groupes.forEach((g) =>
+  g.questions.forEach((q) => {
+    if (q.id === "ville") {
+      q.valeur = "Les Herbiers";
+      q.etat = "saisi";
+    }
+  })
+);
+verifier("la valeur saisie est lue", fabrique.fiche.valeur(saisie, "ville") === "Les Herbiers", String(fabrique.fiche.valeur(saisie, "ville")));
+const hSaisie = fabrique.site.construireSite(fabrique.fiche.depuisFiche(saisie), { inlineCss: false }).html;
+verifier("la valeur saisie sort dans la page", /Les Herbiers/.test(hSaisie), "sans elle, la commune manquerait");
+verifier("une question saisie n'est plus ouverte", !fabrique.fiche.ouvertes(saisie).some((q) => q.id === "ville"), "rien à redemander");
+const remis = fabrique.fiche.vide();
+remis.groupes.forEach((g) =>
+  g.questions.forEach((q) => {
+    if (q.id === "ville") {
+      q.valeur = "Les Herbiers";
+      q.etat = "a_demander";
+    }
+  })
+);
+verifier("« à demander » ne sort toujours pas", fabrique.fiche.valeur(remis, "ville") === "" && fabrique.fiche.ouvertes(remis).some((q) => q.id === "ville"), "l'ancienne valeur est ignorée");
 verifier("état manquant compris", fabrique.fiche.depuisFiche(cachee).nom === "", "depuisFiche rend une chaîne vide");
 
 console.log("\nUne fiche remplie sort ses valeurs :");

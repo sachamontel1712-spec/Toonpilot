@@ -1,7 +1,8 @@
 {
-  "_lisez_moi": "Fiche vide. Chaque question porte un état : public_sur (trouvé et vérifié, ou répondu par le commerçant), a_demander (à poser pendant le rendez-vous), manquant (personne ne l'a). Seul public_sur sort dans la page.",
+  "_lisez_moi": "Fiche vide. Chaque question porte un état : public_sur (trouvé et vérifié), saisi (tapé par Sacha), a_demander (à poser pendant le rendez-vous), manquant (personne ne l'a). Seuls public_sur et saisi sortent dans la page.",
   "_etats": {
     "public_sur": "Public et sûr",
+    "saisi": "Saisi par toi",
     "a_demander": "À demander",
     "manquant": "Manquant"
   },
@@ -18,6 +19,7 @@
   "version": 1,
   "etats": {
     "public_sur": "Public et sûr",
+    "saisi": "Saisi par toi",
     "a_demander": "À demander",
     "manquant": "Manquant"
   },

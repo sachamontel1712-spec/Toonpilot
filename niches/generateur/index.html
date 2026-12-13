@@ -77,6 +77,13 @@
   .pub-cand b{display:block;font-size:12px;line-height:1.3}
   .pub-cand span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
   .pub-cand em{font-style:normal;color:var(--warn);font-weight:600}
+  .pub-manque{display:none;margin:8px 0 0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:11.5px;line-height:1.45}
+  .pub-manque.on{display:block}
+  .pub-manque p{margin:0} .pub-manque p + ul{margin:6px 0 0} .pub-manque ul{margin:0;padding-left:16px}
+  .pub-manque li{margin-top:3px}
+  .pub-manque b{font-weight:600}
+  .pub-manque-b{background:none;border:0;padding:0;font:inherit;color:var(--texte);text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+  .pub-manque-t{margin-top:8px!important;color:var(--muted)}
   .pub-msg.ok{color:var(--ok)} .pub-msg.err{color:var(--err)} .pub-msg.warn{color:var(--warn)}
   .palette{display:none;margin-top:10px;font-size:12px;color:var(--muted)}
   .palette.on{display:block}
@@ -168,6 +175,7 @@
         <ol class="pub-liste" id="pubListe"></ol>
         <button type="button" class="btn" id="pubEffacer" style="margin-top:6px;width:100%">Effacer les propositions non confirmées</button>
         <p class="pub-msg" id="pubMsg" role="status" aria-live="polite"></p>
+        <div class="pub-manque" id="pubManque"></div>
         <div class="hint">Un clic, une requête à l'API Recherche d'entreprises : jamais à la frappe, jamais d'autocomplétion. Jusqu'à 10 enregistrements à l'écran ; tu en choisis un, et la fiche se remplit avec celui-là seulement. Une requête à OpenStreetMap en plus, seulement si l'adresse manque. Une par seconde au plus, mise en cache sept jours. Les dirigeants ne sont jamais copiés. Une valeur proposée reste « public, à confirmer » et ne sort pas dans la page avant ton clic. Lancée par <code>bun run niches/generateur/serveur.ts</code>, la page envoie la requête au serveur local, qui la signe « Montaj/1.0 » ; ouverte par double-clic, la page interroge la source elle-même.</div>
       </fieldset>
 
@@ -388,6 +396,7 @@
 
   function effacerPropositions() {
     viderListe();
+    viderManquants();
     var prov = fiche.provenance || {};
     var n = 0;
     Object.keys(prov).forEach(function (id) {
@@ -447,8 +456,9 @@
 
   function demanderFiche(c) {
     if (location.protocol === "file:") return MontajRecherche.preparer({ candidat: c });
-    var q = ["siren", "nom", "adresse", "codePostal", "commune", "siret"]
+    var q = ["siren", "nom", "adresse", "codePostal", "commune", "siret", "code", "activite"]
       .map(function (k) { return k + "=" + encodeURIComponent(c[k] || ""); })
+      .concat(["activiteTraduite=" + (c.activiteTraduite ? "1" : "0")])
       .join("&");
     return fetch("/api/fiche?" + q, { headers: { Accept: "application/json" } }).then(function (r) {
       if (!r.ok) throw new Error("route " + r.status);
@@ -460,6 +470,79 @@
     var l = $("pubListe");
     l.innerHTML = "";
     l.className = "pub-liste";
+  }
+
+  var manquantsPublies = [];
+  var blocPublie = false;
+  var CHAMP_DE_LA_QUESTION = { activite: "accroche" };
+
+  function viderManquants() {
+    var b = $("pubManque");
+    b.innerHTML = "";
+    b.className = "pub-manque";
+    manquantsPublies = [];
+    blocPublie = false;
+  }
+
+  /* Ce que le registre ne donne pas devient une question ici, et le champ
+     saisissable est juste en dessous dans la fiche. Rien n'est deviné. */
+  function afficherManquants(manquants) {
+    var box = $("pubManque");
+    box.innerHTML = "";
+    /* Une question déjà répondue à la main quitte la liste. */
+    var liste = (manquants || []).filter(function (m) {
+      var q = qFiche(CHAMP_DE_LA_QUESTION[m.id] || m.id);
+      return !q || !String(q.valeur || "").trim();
+    });
+    blocPublie = true;
+    var ouverts = MontajFiche.ouvertes(fiche).filter(function (q) {
+      return ["nom", "adresse", "codePostal", "ville", "m_siret", "m_rcs", "m_siege", "activite"].indexOf(q.id) < 0;
+    });
+    if (!liste.length && !ouverts.length) {
+      box.className = "pub-manque";
+      return;
+    }
+    if (liste.length) {
+      var t = document.createElement("p");
+      t.textContent = "Le registre ne donne pas :";
+      box.appendChild(t);
+      var ul = document.createElement("ul");
+      liste.forEach(function (m) {
+        var li = document.createElement("li");
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "pub-manque-b";
+        b.textContent = m.question;
+        b.onclick = function () {
+          var champ = $("q_" + m.id);
+          if (!champ) return;
+          champ.scrollIntoView({ block: "center" });
+          champ.focus();
+        };
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    if (ouverts.length) {
+      var t2 = document.createElement("p");
+      t2.className = "pub-manque-t";
+      t2.textContent = "À compléter au rendez-vous, à demander au commerçant :";
+      box.appendChild(t2);
+      var vus = {};
+      var ul2 = document.createElement("ul");
+      ouverts.forEach(function (q) {
+        if (vus[q.groupe]) return;
+        vus[q.groupe] = true;
+        var li2 = document.createElement("li");
+        var b2 = document.createElement("b");
+        b2.textContent = q.groupe;
+        li2.appendChild(b2);
+        ul2.appendChild(li2);
+      });
+      box.appendChild(ul2);
+    }
+    box.className = "pub-manque on";
   }
 
   /* Les candidats : nom, commune, SIREN, activité. Aucun n'est rempli tant que
@@ -506,6 +589,8 @@
         }
         var n = appliquerPropositions(res);
         viderListe();
+        manquantsPublies = res.manquants || [];
+        afficherManquants(manquantsPublies);
         var texte = (c.nom || "Ce commerce") + " — " + n + " champ(s) proposé(s), en gris. Rien n'entre dans la page avant « Confirmer ».";
         if (res.attribution) texte += " Adresse : " + res.attribution + " (licence ODbL).";
         msg.className = "pub-msg ok";
@@ -524,6 +609,7 @@
     var ville = $("pubVille").value.trim();
     var msg = $("pubMsg");
     viderListe();
+    viderManquants();
     msg.className = "pub-msg";
     msg.textContent = "Recherche en cours…";
     $("pubChercher").disabled = true;
@@ -602,6 +688,7 @@
     var site = MontajVitrine.construireSite(p, { inlineCss: true });
     $("vf").srcdoc = site.html;
     MontajFormulaire.majProvenances(fiche, $("champs"), confirmerChamp);
+    if (blocPublie) afficherManquants(manquantsPublies);
     majPalette(MontajVitrine.normaliser(p).palette);
     majPropal();
   }

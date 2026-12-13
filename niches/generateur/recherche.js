@@ -132,6 +132,19 @@
     "96.09Z": "Autres services personnels",
   };
 
+  /* Ce qu'on demande à la place d'une donnée absente. Une question courte, à la
+     deuxième personne, jamais une valeur supposée. */
+  var QUESTIONS_MANQUE = {
+    nom: "Quel est le nom du commerce ?",
+    adresse: "Quelle est l'adresse (numéro, rue) ?",
+    codePostal: "Quel code postal ?",
+    ville: "Dans quelle commune ?",
+    m_siret: "Quel est le numéro SIRET ?",
+    m_rcs: "Quel numéro SIREN ?",
+    m_siege: "Quelle est l'adresse du siège ?",
+    activite: "Que fait l'entreprise, en une phrase ?",
+  };
+
   /* Repli sûr : la section du code NAF, en toutes lettres, jamais inventée. */
   var SECTIONS = {
     A: "Agriculture, sylviculture et pêche",
@@ -251,13 +264,14 @@
       vus[siren] = true;
       var siege = r.siege || {};
       var d = decouperAdresse(siege.adresse || "");
-      var code = r.activite_principale || siege.activite_principale || "";
+      var code = String(r.activite_principale || siege.activite_principale || "").trim().toUpperCase();
       liste.push({
         siren: siren,
         nom: initiale(r.nom_complet || r.nom_raison_sociale || ""),
         commune: d.ville || "",
-        code: String(code).trim(),
+        code: code,
         activite: activiteEnLettres(code, r.section_activite_principale),
+        activiteTraduite: !!(code && ACTIVITES[code]),
         siret: siege.siret || "",
         adresse: siege.adresse || "",
         codePostal: siege.code_postal || d.codePostal || "",
@@ -277,6 +291,30 @@
       "L'exploitant s'oppose à la réutilisation commerciale de ses données. Aucun pré-remplissage.",
     cessee: "Entreprise fermée au registre (état « cessée »). Rien n'est proposé : vérifie avec le commerçant.",
   };
+
+  /* Ce que le registre ne donne pas, pour ce candidat : les identifiants des
+     sept champs, plus « activite » quand son code n'est pas traduit. Aucune
+     déduction : un champ vide est vide, une ville inconnue n'est pas devinée. */
+  function champsManquants(c) {
+    c = c || {};
+    var d = decouperAdresse(c.adresse);
+    var manque = [];
+    if (!String(c.nom || "").trim()) manque.push("nom");
+    if (!String(c.adresse || "").trim() || !d.rue) manque.push("adresse");
+    if (!String(c.codePostal || d.codePostal || "").trim()) manque.push("codePostal");
+    if (!String(d.ville || c.commune || "").trim()) manque.push("ville");
+    if (!String(c.siret || "").trim()) manque.push("m_siret");
+    if (!String(c.siren || "").trim()) manque.push("m_rcs");
+    if (!String(c.adresse || "").trim()) manque.push("m_siege");
+    if (!c.activiteTraduite || !String(c.activite || "").trim()) manque.push("activite");
+    return manque;
+  }
+
+  function questionsManquantes(c) {
+    return champsManquants(c).map(function (id) {
+      return { id: id, question: QUESTIONS_MANQUE[id] };
+    });
+  }
 
   /* Le candidat choisi -> les propositions de la fiche. Liste blanche : tout le
      reste (dirigeants, finances, effectifs, dates de naissance) est ignoré. */
@@ -449,7 +487,15 @@
     var dansNavigateur = typeof window !== "undefined" && typeof document !== "undefined";
     if (!dansNavigateur) entetes["User-Agent"] = UA;
 
-    var reponse = { etat: "ok", message: "", propositions: propositions(c, date, baseApi), attribution: "", requetes: 0, cache: false };
+    var reponse = {
+      etat: "ok",
+      message: "",
+      propositions: propositions(c, date, baseApi),
+      manquants: questionsManquantes(c),
+      attribution: "",
+      requetes: 0,
+      cache: false,
+    };
     var d = decouperAdresse(c.adresse);
     if (d.rue && d.ville) return Promise.resolve(reponse);
     if (!f) return Promise.resolve(reponse);
@@ -463,6 +509,11 @@
       return r.json().then(function (liste) {
         var osm = adresseOSM(liste, date);
         if (!osm) return reponse;
+        var pick = function (id) {
+          var p = null;
+          reponse.propositions.forEach(function (x) { if (x.id === id) p = x.valeur; });
+          return p;
+        };
         var deja = {};
         reponse.propositions.forEach(function (p) { deja[p.id] = true; });
         osm.propositions.forEach(function (p) {
@@ -471,6 +522,14 @@
         });
         reponse.attribution = osm.attribution;
         reponse.requetes = requetes;
+        /* La rue vient d'arriver : la question d'adresse n'a plus lieu d'être. */
+        var rue = pick("adresse"), cp = pick("codePostal"), vl = pick("ville");
+        if (rue) {
+          var enrichi = {};
+          Object.keys(c).forEach(function (k) { enrichi[k] = c[k]; });
+          enrichi.adresse = [rue, cp, vl].filter(Boolean).join(" ");
+          reponse.manquants = questionsManquantes(enrichi);
+        }
         return reponse;
       });
     }).catch(function () {
@@ -505,6 +564,9 @@
     activiteEnLettres: activiteEnLettres,
     refusDe: refusDe,
     candidats: candidats,
+    QUESTIONS_MANQUE: QUESTIONS_MANQUE,
+    champsManquants: champsManquants,
+    questionsManquantes: questionsManquantes,
     propositions: propositions,
     adresseOSM: adresseOSM,
     cleCache: cleCache,

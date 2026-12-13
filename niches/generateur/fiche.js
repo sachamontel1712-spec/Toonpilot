@@ -20,9 +20,14 @@
 
   var ETATS = {
     public_sur: "Public et sûr",
+    saisi: "Saisi par toi",
     a_demander: "À demander",
     manquant: "Manquant",
   };
+
+  /* Deux états ouvrent la porte de la page : la valeur publique confirmée, et
+     la valeur que Sacha a tapée lui-même. */
+  var REPONDU = { public_sur: true, saisi: true };
 
   var METIERS = [
     ["boulanger", "Boulanger / restaurateur"],
@@ -605,9 +610,9 @@
       var qs = f.groupes[g].questions || [];
       for (var i = 0; i < qs.length; i++) {
         if (qs[i].id === id) {
-          /* Seul un état « public_sur » ouvre la porte. Une valeur qui traîne
-             avec l'état « à demander » ne sert jamais. */
-          if (qs[i].etat !== "public_sur") return "";
+          /* Seuls « public_sur » et « saisi » ouvrent la porte. Une valeur qui
+             traîne avec l'état « à demander » ne sert jamais. */
+          if (!REPONDU[qs[i].etat]) return "";
           return qs[i].valeur == null ? "" : qs[i].valeur;
         }
       }
@@ -781,7 +786,7 @@
     if (!f || !f.groupes) return out;
     f.groupes.forEach(function (g) {
       (g.questions || []).forEach(function (q) {
-        if (q.etat !== "public_sur") out.push({ groupe: g.titre, id: q.id, question: q.question, etat: q.etat });
+        if (!REPONDU[q.etat]) out.push({ groupe: g.titre, id: q.id, question: q.question, etat: q.etat });
       });
     });
     return out;
@@ -789,6 +794,7 @@
 
   var api = {
     ETATS: ETATS,
+    REPONDU: REPONDU,
     GENRES: GENRES,
     CHAMPS: CHAMPS,
     GROUPES: GROUPES,

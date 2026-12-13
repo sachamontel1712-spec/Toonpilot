@@ -82,8 +82,15 @@ Aucun enregistrement : message clair (entrepreneur individuel souvent
 Champs proposes : nom, adresse, code postal, ville, SIRET, SIREN, adresse du siege.
 Jamais : dirigeants, finances, telephone, e-mail, metier, horaires, avis.
 Une valeur arrive en gris « public, a confirmer — source, date » ; l'etat reste
-  « a demander » et rien ne sort dans la page avant le clic « Confirmer ». Une
-  valeur tapee a la main perd son badge.
+  « a demander » et rien ne sort dans la page avant le clic « Confirmer ».
+Ce qui manque au registre devient une question, jamais un champ muet : adresse
+  absente ou incomplete, code postal, commune, SIRET, SIREN, activite non
+  traduite. « Le registre ne donne pas : » liste ces questions ; elles sont
+  cliquees et le champ est juste en dessous. Le reste (telephone, horaires,
+  prix, photos, mentions) est groupe sous « A completer au rendez-vous ».
+Une valeur tapee a la main n'est plus publique : elle passe « Saisi par toi »,
+  perd son badge de source et reste modifiable. Un champ saisie et un champ
+  public ne se melangent jamais dans la meme ligne.
 Statut de diffusion « P » (personne qui s'oppose) ou opposition commerciale :
   aucun pre-remplissage, message explicite. Une entreprise « cedee » aussi.
 L'en-tete User-Agent « Montaj/1.0 » part du serveur local (serveur.ts), pas de la
@@ -92,7 +99,9 @@ L'en-tete User-Agent « Montaj/1.0 » part du serveur local (serveur.ts), pas de
   source directement, avec l'en-tete du navigateur. Verifie : un clic sur la page
   servie fait un seul appel a la source, vu avec « Montaj/1.0 ».
 Aucun balayage de ville, aucune seconde requete automatique : une recherche =
-  un nom, une commune au plus, 10 enregistrements au plus.
+  un nom, une commune au plus, 10 enregistrements au plus. Aucune valeur n'est
+  devinee a partir du nom : une ville, une adresse, une activite absentes
+  restent des questions.
 
 TROIS TEMPLATES (la forme du site, pas les regles)
 - bouche : commerce de bouche. Cartes de produits, galerie, horaires et prix.

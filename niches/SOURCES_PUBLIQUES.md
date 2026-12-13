@@ -261,10 +261,15 @@ Chaque valeur porte : la source (nom + lien), la date de lecture, et l'état
    et quand.
 5. Un bouton « Effacer les propositions » retire tout ce qui n'a pas été confirmé. Un champ
    modifié à la main perd son badge et devient une réponse de Sacha.
-6. La fiche garde un journal des sources : `{champ, valeur, source, url, date, confirme}`.
+6. Ce que le registre ne donne pas devient une question dans la fiche (adresse, code
+   postal, commune, SIRET, SIREN, activité non traduite), avec le champ saisissable en
+   dessous. Téléphone, horaires, prix, photos, mentions restent groupés sous « À compléter
+   au rendez-vous ». Aucune déduction depuis le nom.
+7. Une valeur tapée par Sacha passe « Saisi par toi » : sans badge de source, modifiable.
+8. La fiche garde un journal des sources : `{champ, valeur, source, url, date, confirme}`.
    Le site livré n'affiche jamais ce journal ; les mentions légales citent seulement
    l'origine des données si la loi l'exige.
-7. Aucune requête ne part sans clic. Aucune requête en arrière-plan, aucun balayage de
+9. Aucune requête ne part sans clic. Aucune requête en arrière-plan, aucun balayage de
    ville, aucun stockage de liste.
 
 ## 9. Ce qui a été décidé et construit (2026-12-13)
@@ -285,10 +290,12 @@ Chaque valeur porte : la source (nom + lien), la date de lecture, et l'état
   « Montaj/1.0 » ; ouverte par double-clic, la page interroge la source avec l'en-tête du
   navigateur. Vérifié sur la page réelle : un clic fait un seul appel, reçu avec
   « Montaj/1.0 ».
-- Essais : `generateur/essais-recherche.ts`, 64 essais avec un faux serveur local, aucun
+- Essais : `generateur/essais-recherche.ts`, 77 essais avec un faux serveur local, aucun
   appel réel : aucun, un et plusieurs candidats, non diffusible, opposition, cessée, 429,
-  500, double clic, délai, adresse manquante, dirigeant jamais copié. Un seul essai réel a
-  été fait, sur un commerce, sans garder la réponse.
+  500, double clic, délai, dirigeant jamais copié, et ce qui manque — adresse complète,
+  absente ou incomplète, ville absente, activité non traduite, tout absent. Essais réels :
+  « Maison Planchot » (autorisé), et une requête « Boulangerie Test » partie par erreur
+  pendant une vérification de page : zéro résultat, rien de gardé.
 
 ## 10. Ce qui reste à décider (Claude et Sacha)
 

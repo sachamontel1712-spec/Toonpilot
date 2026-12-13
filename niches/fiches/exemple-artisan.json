@@ -2,6 +2,7 @@
   "version": 1,
   "etats": {
     "public_sur": "Public et sûr",
+    "saisi": "Saisi par toi",
     "a_demander": "À demander",
     "manquant": "Manquant"
   },
