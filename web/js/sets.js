@@ -312,6 +312,11 @@ const CACHE = new WeakMap();
 /** Le décor d'une scène : mot-clé le plus fréquent dans la narration, le texte et l'emoji. */
 export function sceneSet(scene, video, idx = 0) {
   if (!scene) return "bedroom";
+  // Un lieu DÉCLARÉ par le plan fait foi : le décor affiché est exactement
+  // celui-là. Avant, l'heuristique des mots remplaçait « atelier » par une rue
+  // et le spectateur voyait un décor qui contredisait le texte.
+  const declared = String(scene.lieu || "").trim();
+  if (declared && SET_IDS.includes(declared)) return declared;
   const cached = CACHE.get(scene);
   if (cached) return cached;
   const id = pickSet(scene, video, idx);
@@ -946,3 +951,142 @@ export const SET_LABEL = {
   basement: "Sous-sol",
   workshop: "Atelier",
 };
+
+/* ======================================================================
+   Lieux déclarés par le plan
+   ====================================================================== */
+
+/**
+ * Tous les décors que le moteur sait construire (clés de SET_BUILDERS de
+ * scene3d.js, plus la devanture « shopfront »). C'est la liste que le plan a
+ * le droit de choisir : un identifiant hors de cette liste retombe sur
+ * l'ancienne heuristique.
+ */
+export const SET_IDS = [
+  "street",
+  "shopfront",
+  "bakery",
+  "shop",
+  "workshop",
+  "garage",
+  "market",
+  "kitchen",
+  "bedroom",
+  "hallway",
+  "landing",
+  "stairs",
+  "elevator",
+  "bathroom",
+  "classroom",
+  "library",
+  "office",
+  "townhall",
+  "postoffice",
+  "station",
+  "bus",
+  "restaurant",
+  "pharmacy",
+  "hospital",
+  "pool",
+  "gym",
+  "cinema",
+  "museum",
+  "park",
+  "forest",
+  "rooftop",
+  "basement",
+  "attic",
+  "laundry",
+];
+
+/** Les mots français d'un lieu, rangés par décor réel du moteur. */
+export const LIEU_ALIAS = {
+  workshop: ["atelier", "etabli", "reparation", "bricolage", "garage de reparation"],
+  shop: ["boutique", "vitrine", "magasin", "commerce", "epicerie"],
+  street: ["rue", "cour", "porche", "barrieres", "barriere", "place", "trottoir", "quartier", "devanture"],
+  landing: ["palier", "etage", "couloir d'immeuble"],
+  bakery: ["boulangerie", "pain", "baguette"],
+  townhall: ["mairie", "municipalite", "hotel de ville"],
+  garage: ["garage", "voiture", "parking"],
+  market: ["marche", "etal", "etals", "primeur"],
+  station: ["gare", "quai", "train"],
+  kitchen: ["cuisine"],
+  bedroom: ["chambre", "maison", "appartement"],
+  hallway: ["couloir"],
+  classroom: ["ecole", "classe", "salle de classe"],
+  library: ["bibliotheque", "livres"],
+  office: ["bureau"],
+  hospital: ["hopital", "clinique"],
+  pool: ["piscine"],
+  museum: ["musee"],
+  cinema: ["cinema"],
+  gym: ["salle de sport", "gymnase"],
+  restaurant: ["restaurant", "cafe", "brasserie"],
+  bus: ["bus"],
+  elevator: ["ascenseur"],
+  bathroom: ["salle de bain", "salle d'eau"],
+  park: ["parc", "jardin"],
+  forest: ["foret", "bois"],
+  rooftop: ["toit", "terrasse"],
+  basement: ["cave", "sous-sol"],
+  attic: ["grenier"],
+  laundry: ["laverie"],
+  pharmacy: ["pharmacie"],
+  postoffice: ["poste", "bureau de poste"],
+  stairs: ["escalier", "cage d'escalier"],
+};
+
+/** Normalise un mot de lieu et renvoie l'identifiant réel du décor, ou "". */
+export function resolveLieu(name) {
+  const key = String(name || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9' -]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!key) return "";
+  // un identifiant déjà valide passe tel quel
+  if (SET_IDS.includes(key)) return key;
+  for (const [id, words] of Object.entries(LIEU_ALIAS)) {
+    if (words.includes(key)) return id;
+    if (words.some((w) => key.includes(w))) return id;
+  }
+  return "";
+}
+
+/**
+ * L'accessoire qui identifie un lieu en un coup d'œil. Seuls des emojis que
+ * makeProp sait réellement dessiner : un emoji inconnu sortait un cube gris.
+ */
+export const LIEU_PROPS = {
+  workshop: "🔧",
+  shop: "🏷",
+  street: "🚦",
+  landing: "🚪",
+  bakery: "🥖",
+  townhall: "📜",
+  garage: "🔧",
+  market: "🏷",
+  station: "🧳",
+};
+
+/**
+ * La liste courte donnée au scénariste : un identifiant réel et son libellé
+ * français. Source unique, pour que le plan ne choisisse jamais un décor que
+ * le moteur ne sait pas construire.
+ */
+export const LIEUX_POUR_LE_PLAN = [
+  { id: "street", fr: "la rue" },
+  { id: "workshop", fr: "l'atelier" },
+  { id: "shop", fr: "le magasin (vitrine)" },
+  { id: "bakery", fr: "la boulangerie" },
+  { id: "townhall", fr: "la mairie" },
+  { id: "landing", fr: "le palier" },
+  { id: "kitchen", fr: "la cuisine" },
+  { id: "bedroom", fr: "la chambre" },
+  { id: "classroom", fr: "l'école" },
+  { id: "market", fr: "le marché" },
+  { id: "park", fr: "le parc" },
+  { id: "station", fr: "la gare" },
+];

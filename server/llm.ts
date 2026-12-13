@@ -50,6 +50,16 @@ export type ScriptScene = {
   fait?: string;
   /** Ce qui, dans la scène précédente, amène ce fait. */
   cause?: string;
+  /** Décor imposé par le plan (identifiant de lieu du moteur : street, workshop…). */
+  lieu?: string;
+  /** Heure de la scène : aube, jour, soir ou nuit. Règle le ciel et la lumière. */
+  heure?: string;
+  /** L'objet clé de l'histoire, quand la scène le nomme (ex. « velo »). */
+  objet?: string;
+  /** Qui agit dans la scène : revenant, heros ou tous. */
+  qui?: string;
+  /** Vrai sur la dernière scène : c'est l'image de fin. */
+  fin?: boolean;
 };
 export type Script = {
   title: string;
@@ -285,6 +295,15 @@ OBJECTIF DU REVENANT — c'est le fil de TOUTE l'histoire :
 - Chaque scène fait avancer cet objectif, et chaque scène a son OBSTACLE (« obstacle », 6 mots maximum) : la personne, la règle, le retard ou le malentendu qui bloque le revenant à cet instant.
 - Le gag vient de l'obstacle ou de la réaction des vivants (surprise, peur, politesse déplacée), jamais d'un objet inventé.
 INTERDIT : un gag fondé sur un handicap ou une maladie ; un objet ou un lieu qui ne sert pas l'objectif (fauteuil roulant, robinet qui inonde la rue, pantoufles à trois pommes) ; une phrase de remplissage ; un mot qui n'existe pas.
+
+DÉCOR, HEURE ET OBJET — le dessin doit montrer ce que la phrase dit :
+- « objetCle » : l'objet de l'histoire, un seul pour tout le film (un vélo, une lettre, une clé), 1 mot, sans accent (velo, lettre, cle). Il apparaît dans TOUTES les scènes qui le nomment.
+- « lieu » par scène : UN identifiant pris dans cette liste, la seule que le moteur sait dessiner :
+  street (rue), square (place), workshop (atelier), shop (boutique, vitrine), bakery (boulangerie), townhall (mairie), landing (palier, porche), garage (cour, garage), market (marché), kitchen (cuisine), bedroom (chambre), classroom (école), hallway (couloir), park (parc), library (bibliothèque), station (gare).
+  Si la scène parle d'un lieu absent de la liste, prends le plus proche et garde le mot du lieu dans la phrase.
+- « heure » par scène : aube, jour, soir ou nuit, déduite de la phrase (deux heures du matin = nuit, six heures = aube, le matin = jour).
+- « qui » par scène : revenant, heros ou tous — qui agit à l'image.
+- La DERNIÈRE scène porte « fin » : true, et son fait montre ce que dit la chute (l'enfant sur le vélo, la lettre ouverte).
 EXEMPLES DE SCÈNES QUI TIENNENT DEBOUT (inventés pour toi, ne les copie pas) :
 - rendre un vélo réparé à une enfant → la porte de l'atelier est fermée → le nouveau gérant le prend pour un voleur
 - rendre une lettre à sa voisine → elle a déménagé la semaine d'avant → le gardien refuse de donner l'adresse
@@ -297,14 +316,15 @@ TON : l'histoire est drôle quand c'est drôle, sérieuse quand il faut. Chaque 
 - objectif : ce que le revenant veut finir pendant ses 24 h, 10 mots maximum, choisi pour le sujet et gardé jusqu'à la chute.
 - accroche : la règle du sujet et sa conséquence, 12 mots maximum.
 - temps : les six temps, chacun avec son identifiant (a à f) et un résumé concret d'une phrase, avec le ton et le nombre de scènes prévu.
-- scenes : le découpage EXACT de ${sceneCount} scènes, dans l'ordre. Chaque scène a son temps (« temps » : a à f), son ton (« ton »), son fait neuf (« fait », 8 mots maximum), son obstacle (« obstacle », 6 mots maximum : qui ou quoi le bloque) et sa cause (« cause », 6 mots maximum, qui reprend un objet ou un mot de la scène d'avant). AUCUNE cause vide : même la première scène après le retour a une cause (ce qui vient de se passer). C'est le plan que le scénariste suit ensuite, scène par scène.
+- scenes : le découpage EXACT de ${sceneCount} scènes, dans l'ordre. Chaque scène a son temps (« temps » : a à f), son ton (« ton »), son fait neuf (« fait », 8 mots maximum), son obstacle (« obstacle », 6 mots maximum : qui ou quoi le bloque), son décor (« lieu », identifiant de la liste), son heure (« heure »), qui agit (« qui ») et sa cause (« cause », 6 mots maximum, qui reprend un objet ou un mot de la scène d'avant). AUCUNE cause vide : même la première scène après le retour a une cause (ce qui vient de se passer). C'est le plan que le scénariste suit ensuite, scène par scène.
+- objetCle : l'objet de l'histoire, 1 mot. Il ne change pas.
 - Alterne les tons : jamais plus de deux scènes de suite au même ton. Nomme le lieu dans le fait de chaque scène, et mets « 24 h » dans au moins trois faits (b, c et e).
 - escalades : trois faits DIFFÉRENTS des 24 h, chacun plus fort, avec un verbe d'action différent (vendre, bloquer, inonder…).
 - retournement : le trucage découvert, concret et bête (dans la tentative).
 - chute : une ligne de 12 mots maximum qui répond à l'accroche et rappelle « chaque mois ».
 - motsCles : 3 à 5 mots du sujet qui doivent apparaître dans les scènes.
 Langue : ${langLabel(lang)}.
-Réponds UNIQUEMENT en JSON, sans markdown : {"element":"...","personnage":"...","revenant":"...","objectif":"...","accroche":"...","temps":[{"id":"a","resume":"...","ton":"drôle","scenes":2},{"id":"b","resume":"...","ton":"drôle","scenes":4}],"scenes":[{"temps":"a","ton":"drôle","fait":"...","obstacle":"...","cause":"..."}],"escalades":["...","...","..."],"retournement":"...","chute":"...","motsCles":["..."]}`;
+Réponds UNIQUEMENT en JSON, sans markdown : {"element":"...","personnage":"...","revenant":"...","objectif":"...","objetCle":"velo","accroche":"...","temps":[{"id":"a","resume":"...","ton":"drôle","scenes":2},{"id":"b","resume":"...","ton":"drôle","scenes":4}],"scenes":[{"temps":"a","ton":"drôle","fait":"...","obstacle":"...","cause":"...","lieu":"street","heure":"nuit","qui":"revenant","objet":"velo","fin":false}],"escalades":["...","...","..."],"retournement":"...","chute":"...","motsCles":["..."]}`;
 }
 
 export function buildOneShotPrompt(
@@ -372,9 +392,10 @@ ${
 - Héros : ${plan.personnage || "le héros"}
 - Revenant (même personnage, même trait visible, du début à la fin) : ${plan.revenant || "?"}
 - Objectif du revenant (le même jusqu'à la chute, c'est le fil de l'histoire) : ${plan.objectif || "?"}
+- Objet de l'histoire (il se voit dans les scènes qui le nomment) : ${plan.objetCle || "?"}
 - Accroche : ${plan.accroche || "?"}
 ${(plan.temps || []).map((t) => `- ${t}`).join("\n")}
-${(plan.outline || []).map((s, i) => `${range ? range.from + i + 1 : i + 1}. [${s.temps} · ${s.ton}] ${s.fait}${s.obstacle ? ` (obstacle : ${s.obstacle})` : ""} (cause : ${s.cause})`).join("\n")}
+${(plan.outline || []).map((s, i) => `${range ? range.from + i + 1 : i + 1}. [${s.temps} · ${s.ton}] ${s.fait}${s.obstacle ? ` (obstacle : ${s.obstacle})` : ""}${s.lieu ? ` — décor : ${s.lieu}` : ""}${s.heure ? ` · heure : ${s.heure}` : ""}${s.qui ? ` · agit : ${s.qui}` : ""}${s.objet ? ` · objet : ${s.objet}` : ""}${s.fin ? " · image de fin" : ""} (cause : ${s.cause})`).join("\n")}
 ${plan.outline?.length ? "" : (plan.escalades || []).map((e, i) => `- Fait des 24 h ${i + 1} : ${e}`).join("\n")}
 - Tentative / retournement : ${plan.retournement || "?"}
 - Chute : ${plan.chute || "?"}
@@ -854,7 +875,7 @@ async function callFree(prompt: string): Promise<string> {
     method: "POST",
     headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0" },
     body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: prompt }] }),
-    signal: AbortSignal.timeout(90000),
+    signal: AbortSignal.timeout(120000),
   });
   const text = await res.text();
   if (res.status === 402) {
@@ -936,7 +957,7 @@ async function callOllama(prompt: string, baseUrl: string, model: string): Promi
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ model: model || "llama3.1", prompt, stream: false, format: "json" }),
-    signal: AbortSignal.timeout(180000),
+    signal: AbortSignal.timeout(120000),
   });
   if (!res.ok) throw new Error(`Ollama ${res.status} — est-il lancé ?`);
   const json: any = await res.json();
@@ -957,8 +978,31 @@ export function isQuotaError(e: any): boolean {
  * scène. Testé sans IA dans server/__tests__/structure.test.ts.
  */
 export function keepStructureFields<
-  T extends { temps?: string; ton?: string; fait?: string; cause?: string },
->(scenes: T[], orig: { temps?: string; ton?: string; fait?: string; cause?: string }[]): T[] {
+  T extends {
+    temps?: string;
+    ton?: string;
+    fait?: string;
+    cause?: string;
+    lieu?: string;
+    heure?: string;
+    objet?: string;
+    qui?: string;
+    fin?: boolean;
+  },
+>(
+  scenes: T[],
+  orig: {
+    temps?: string;
+    ton?: string;
+    fait?: string;
+    cause?: string;
+    lieu?: string;
+    heure?: string;
+    objet?: string;
+    qui?: string;
+    fin?: boolean;
+  }[],
+): T[] {
   scenes.forEach((s, i) => {
     const o = orig[i];
     if (!o) return;
@@ -966,8 +1010,104 @@ export function keepStructureFields<
     s.ton = o.ton;
     s.fait = o.fait;
     s.cause = o.cause;
+    s.lieu = o.lieu;
+    s.heure = o.heure;
+    s.objet = o.objet;
+    s.qui = o.qui;
+    s.fin = o.fin;
   });
   return scenes;
+}
+
+/** Les décors que le moteur 3D sait dessiner. Le plan répond avec un de ceux-là. */
+export const DECOR_IDS = [
+  "street",
+  "square",
+  "workshop",
+  "shop",
+  "bakery",
+  "townhall",
+  "landing",
+  "garage",
+  "market",
+  "kitchen",
+  "bedroom",
+  "classroom",
+  "hallway",
+  "park",
+  "library",
+  "station",
+] as const;
+
+/** Le décor écrit par le modèle devient un identifiant connu, ou rien. */
+export function groupKey(raw: any): string {
+  const t = String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z]/g, "");
+  if (!t) return "";
+  if ((DECOR_IDS as readonly string[]).includes(t)) return t;
+  const ALIAS: Record<string, string> = {
+    rue: "street",
+    place: "square",
+    atelier: "workshop",
+    boutique: "shop",
+    vitrine: "shop",
+    magasin: "shop",
+    boulangerie: "bakery",
+    mairie: "townhall",
+    palier: "landing",
+    porche: "landing",
+    cour: "garage",
+    garage: "garage",
+    marche: "market",
+    cuisine: "kitchen",
+    chambre: "bedroom",
+    ecole: "classroom",
+    couloir: "hallway",
+    parc: "park",
+    bibliotheque: "library",
+    gare: "station",
+  };
+  if (ALIAS[t]) return ALIAS[t];
+  for (const [k, v] of Object.entries(ALIAS)) if (t.includes(k)) return v;
+  return "";
+}
+
+/** L'heure écrite par le modèle reste dans les quatre valeurs du moteur. */
+export function hourKey(raw: any): string {
+  const t = String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+  if (["aube", "jour", "soir", "nuit"].includes(t)) return t;
+  // Une heure suivie de « du matin » est la nuit : « deux heures du matin ».
+  // La règle passe avant le simple mot « matin », qui veut dire le jour.
+  if (/nuit|minuit/.test(t)) return "nuit";
+  if (/([0-9]+|une|deux|trois|quatre|cinq)\s*heures?\s*(du|de la)?\s*matin/.test(t)) return "nuit";
+  if (/aube|6 ?h|six heures/.test(t)) return "aube";
+  if (/soir|crepuscule/.test(t)) return "soir";
+  if (/jour|matin|apres-midi|midi/.test(t)) return "jour";
+  return "";
+}
+
+/** Un mot simple pour comparer un objet : sans accent, sans espace, en minuscules. */
+export function wordKey(raw: any): string {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]/g, "")
+    .slice(0, 24);
+}
+
+/** Qui agit : revenant, heros ou tous. */
+export function actKey(raw: any): string {
+  const t = String(raw || "").toLowerCase().trim();
+  if (t === "revenant" || t === "heros" || t === "tous") return t;
+  return "";
 }
 
 /**
@@ -976,19 +1116,35 @@ export function keepStructureFields<
  * toujours sur ce quota : la vidéo sortait à 78 s au lieu de 90. On attend le
  * créneau au lieu d'abandonner.
  */
-async function callLlmWaited(prompt: string, llm: LlmSettings, tries = 3): Promise<string> {
+async function callLlmWaited(prompt: string, llm: LlmSettings, tries = 2): Promise<string> {
   let last: any = null;
-  for (let i = 0; i < tries; i++) {
+  // Deux essais au maximum : une génération toutes les 45 s sur le gratuit,
+  // donc au-delà de deux tentatives l'attente dépasse la minute et demie et
+  // l'écran reste bloqué sans rien dire.
+  const total = Math.max(1, Math.min(2, tries));
+  for (let i = 0; i < total; i++) {
     try {
       return await callLlm(prompt, llm);
     } catch (e: any) {
       last = e;
       const wait = /une seule génération|réessaie|quota/i.test(String(e?.message || ""));
-      if (!wait) throw e;
+      if (!wait) throw providerDown(e);
+      if (i === total - 1) break;
       await new Promise((r) => setTimeout(r, 50000));
     }
   }
-  throw last;
+  throw providerDown(last);
+}
+
+/**
+ * Panne ou blocage du fournisseur : un seul message, clair et court, au lieu
+ * d'une attente sans fin. Le serveur s'en sert pour répondre 503.
+ */
+export function providerDown(cause?: any): Error {
+  const detail = String(cause?.message || cause || "").slice(0, 160);
+  const err = new Error(`Fournisseur injoignable : le modèle n'a pas répondu à temps.${detail ? ` (${detail})` : ""}`);
+  (err as any).code = "PROVIDER_DOWN";
+  return err;
 }
 
 async function callLlm(prompt: string, llm: LlmSettings): Promise<string> {
@@ -1031,6 +1187,9 @@ export function planFromRaw(raw: any): StoryPlan {
     personnage: String(raw?.personnage || "").trim(),
     revenant: String(raw?.revenant || "").trim(),
     objectif: String(raw?.objectif || "").replace(/\s+/g, " ").trim().slice(0, 90),
+    // L'objet part au moteur 3D sous une forme simple et comparable :
+    // « Vélo » et « velo » doivent donner la même chose.
+    objetCle: wordKey(raw?.objetCle || raw?.objet || ""),
     accroche: String(raw?.accroche || "").trim(),
     temps,
     outline: (Array.isArray(raw?.scenes) ? raw.scenes : [])
@@ -1042,6 +1201,13 @@ export function planFromRaw(raw: any): StoryPlan {
         // la scène redevient un gag au hasard.
         obstacle: String(s?.obstacle || s?.blocage || "").replace(/\s+/g, " ").trim().slice(0, 80),
         cause: String(s?.cause || "").replace(/\s+/g, " ").trim().slice(0, 120),
+        // Le décor, l'heure et l'objet partent au rendu : sans eux, le moteur
+        // choisit d'après les mots et affiche un café au lieu d'un atelier.
+        lieu: groupKey(s?.lieu || s?.decor || s?.place || ""),
+        heure: hourKey(s?.heure || s?.hour || ""),
+        objet: wordKey(s?.objet || ""),
+        qui: actKey(s?.qui || s?.acteur || ""),
+        fin: s?.fin === true || s?.fin === "true",
       }))
       .filter((s: any) => s.fait)
       .slice(0, 18),
@@ -2018,7 +2184,20 @@ export async function generateScript(opts: {
     script.scenes = script.scenes.map((s, i) => {
       const k = nsc === outline.length ? i : Math.round((i * (outline.length - 1)) / Math.max(1, nsc - 1));
       const cell = outline[k];
-      return { ...s, temps: cell.temps, ton: cell.ton, fait: cell.fait, cause: cell.cause };
+      // Le décor, l'heure, l'objet et l'acteur suivent la scène jusqu'au
+      // rendu, comme le temps et le ton : c'est ce que le moteur 3D lit.
+      return {
+        ...s,
+        temps: cell.temps,
+        ton: cell.ton,
+        fait: cell.fait,
+        cause: cell.cause,
+        lieu: cell.lieu,
+        heure: cell.heure,
+        objet: cell.objet || plan.objetCle || "",
+        qui: cell.qui,
+        fin: i === nsc - 1 ? true : cell.fin,
+      };
     });
     // Une cause vide dans le plan devient le fait de la scène d'avant.
     const filled = fillCauses(script.scenes);
@@ -2055,6 +2234,9 @@ export async function generateScript(opts: {
       const fixed = normalize(extractJson(raw), topic, style, llm.provider, sceneCount);
       fixed.targetSeconds = targetSeconds;
       fixed.hook = hook?.hook || fixed.hook;
+      // La correction change les mots, jamais le décor ni l'heure : sans ce
+      // report, la vidéo revenait à un café de jour après une réécriture.
+      keepStructureFields(fixed.scenes, script.scenes);
       script = fixed;
     } catch (e: any) {
       console.warn("Réécriture impossible, on garde la première version:", e?.message);
@@ -2073,14 +2255,9 @@ export async function generateScript(opts: {
       candidate.targetSeconds = targetSeconds;
       candidate.hook = hook?.hook || candidate.hook;
       // Une réécriture ne change pas la structure : on la reprend du plan.
-      candidate.scenes.forEach((s, i) => {
-        const orig = script.scenes[i];
-        if (!orig) return;
-        s.temps = s.temps || orig.temps;
-        s.ton = s.ton || orig.ton;
-        s.fait = s.fait || orig.fait;
-        s.cause = s.cause || orig.cause;
-      });
+      // Le décor, l'heure, l'objet et l'acteur sont du décor, pas des mots :
+      // ils reviennent de la scène d'avant, même si le modèle les oublie.
+      keepStructureFields(candidate.scenes, script.scenes);
       const next = checkStory(candidate, topic, plan);
       console.warn(
         `Contrôle d'histoire (essai ${attempt + 1}) : ${story.issues.length} défaut(s) -> ${next.issues.length}`,

@@ -213,7 +213,10 @@ async function api(req: Request, url: URL): Promise<Response> {
       // Le quota du modèle gratuit n'est pas une panne muette : on s'arrête et
       // on le dit. Aucun script de secours ne remplace un vrai résultat.
       log("warn", `Script refusé : ${e?.message || e}`);
-      return fail(e?.message || "L'IA n'a pas répondu", isQuotaError(e) ? 503 : 400);
+      // « fournisseur injoignable » n'est pas une faute du client : c'est un
+      // 503, comme le quota. Sinon l'app affichait « sujet refusé ».
+      const down = isQuotaError(e) || e?.code === "PROVIDER_DOWN";
+      return fail(e?.message || "L'IA n'a pas répondu", down ? 503 : 400);
     }
   }
 

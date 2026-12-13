@@ -857,7 +857,47 @@ function makeProp(emoji, pal) {
   const glass = new THREE.MeshPhongMaterial({ color: 0x9fc6ff, specular: 0xffffff, shininess: 160, transparent: true, opacity: 0.6 });
   const e = String(emoji || "");
 
-  if (e.includes("🚪")) {
+  // Le vélo : objet central de certaines histoires (le vélo promis, le vélo
+  // réparé). Deux roues noires posées au sol, un cadre ROUGE vif, un guidon,
+  // une selle. Sans ce modèle, la scène qui dit « le vélo rouge » ne montrait
+  // qu'un personnage dans une rue.
+  if (e.includes("🚲")) {
+    const red = MAT(0xd42a2a, { emissive: 0x300000 });
+    const tyre = MAT(0x14121a);
+    const chrome = MAT(0xb9c0cc);
+    const w1 = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.055, 10, 26), tyre);
+    w1.position.set(-0.5, 0.32, 0);
+    const w2 = w1.clone();
+    w2.position.x = 0.5;
+    g.add(w1, w2);
+    // rayons : trois croix par roue, sinon la roue se lit comme un anneau
+    for (const wx of [-0.5, 0.5]) {
+      for (const rot of [0, Math.PI / 3, (2 * Math.PI) / 3]) {
+        const sp = box(0.62, 0.028, 0.028, chrome, wx, 0.32, 0);
+        sp.rotation.z = rot;
+        g.add(sp);
+      }
+    }
+    // cadre : deux tubes qui se croisent, rouge saturé, lisible en plan large
+    const top = box(0.78, 0.075, 0.075, red, 0.02, 0.72, 0);
+    top.rotation.z = 0.05;
+    const down = box(0.86, 0.075, 0.075, red, 0.1, 0.5, 0);
+    down.rotation.z = -0.42;
+    const seatTube = box(0.075, 0.44, 0.075, red, -0.22, 0.58, 0);
+    seatTube.rotation.z = 0.22;
+    const fork = box(0.075, 0.5, 0.075, red, 0.48, 0.6, 0);
+    fork.rotation.z = 0.3;
+    const stay = box(0.5, 0.06, 0.06, red, -0.28, 0.36, 0);
+    stay.rotation.z = 0.12;
+    g.add(top, down, seatTube, fork, stay);
+    // guidon, potence, selle, pédalier
+    g.add(box(0.52, 0.06, 0.06, chrome, 0.52, 0.94, 0));
+    g.add(box(0.06, 0.16, 0.06, chrome, 0.5, 0.86, 0));
+    g.add(box(0.3, 0.07, 0.15, MAT(0x2a2233), -0.26, 0.9, 0));
+    const crank = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 8, 18), chrome);
+    crank.position.set(-0.02, 0.36, 0);
+    g.add(crank);
+  } else if (e.includes("🚪")) {
     g.add(box(1.6, 2.6, 0.18, wood, 0, 1.3, 0));
     g.add(box(1.72, 2.72, 0.1, MAT(0x2a2130), 0, 1.32, -0.12));
     g.add(box(0.1, 0.1, 0.1, metal, 0.55, 1.25, 0.14));
@@ -3674,6 +3714,32 @@ const PLACES = {
 const PLACE_ORDER = ["street", "square", "field", "hall", "interior", "aerial"];
 
 /**
+ * Heure déclarée par le plan → position dans la journée du moteur.
+ * L'heure d'une scène ne suit plus la durée du film : « deux heures du matin »
+ * sort de nuit, « le matin » sort en plein jour. Sans heure dans le plan, on
+ * garde la journée qui défile (comportement d'avant).
+ */
+const HEURE_PHASE = {
+  nuit: 0.95,
+  soir: 0.65,
+  crepuscule: 0.65,
+  jour: 0.3,
+  matin: 0.3,
+  midi: 0.3,
+  apresmidi: 0.34,
+  aube: 0.15,
+  petitmatin: 0.15,
+};
+function heurePhase(scene) {
+  const key = String(scene?.heure || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z]/g, "");
+  return Object.prototype.hasOwnProperty.call(HEURE_PHASE, key) ? HEURE_PHASE[key] : null;
+}
+
+/**
  * Lieu d'une scène : les six lieux se partagent l'histoire à parts égales,
  * dans l'ordre rue → place → terrain → mairie → intérieur → aérien. Une
  * histoire de 12 scènes change donc de lieu toutes les 2 scènes, une histoire
@@ -3980,6 +4046,10 @@ export function createStage3D(W, H, style, video, timeline) {
   const _c2 = new THREE.Color();
   const mixC = (a, b, k, out) => out.copy(_c1.set(a)).lerp(_c2.set(b), k);
   let timePhase = -1;
+  // phase réellement affichée : elle glisse vers l'heure de la scène au lieu
+  // de sauter d'un coup à la coupe (une lumière qui saute = une coupe de plus)
+  let phaseShown = 0.3;
+  let lastDrawT = -1;
   function applyTime(phase) {
     const p = clamp(phase);
     if (Math.abs(p - timePhase) < 0.004) return;
@@ -4042,10 +4112,18 @@ export function createStage3D(W, H, style, video, timeline) {
     // Un intérieur reste lisible la nuit : la lampe et les murs ne s'éteignent
     // pas, sinon la chambre devenait une boîte noire au dernier tiers.
     if (currentIndoor) {
-      hemi.intensity = Math.max(hemi.intensity, 0.95);
-      key.intensity = Math.max(key.intensity, 2.6);
-      amb.intensity = Math.max(amb.intensity, 0.24);
+      // Une pièce la nuit reste lisible, mais elle ne doit plus être aussi
+      // claire qu'à midi : « deux heures du matin » sortait en plein jour.
+      // On garde un plancher, plus bas quand la nuit tombe.
+      const dark = clamp((p - 0.55) / 0.3);
+      hemi.intensity = Math.max(hemi.intensity, 0.95) * lerp(1, 0.45, dark);
+      key.intensity = Math.max(key.intensity, 2.6) * lerp(1, 0.4, dark);
+      amb.intensity = Math.max(amb.intensity, 0.24) * lerp(1, 0.5, dark);
+      // l'exposition plafonne au lieu de monter : une pièce de nuit ne
+      // s'éclaire pas comme un plateau de midi
+      const cap = lerp(1.12, 0.8, dark);
       if (renderer.toneMappingExposure < 1.12) renderer.toneMappingExposure = 1.12;
+      renderer.toneMappingExposure = Math.min(renderer.toneMappingExposure, cap);
     }
   }
   // première lumière : plein jour saturé
@@ -4399,23 +4477,28 @@ export function createStage3D(W, H, style, video, timeline) {
     const g = makeCharacter(pal, seedBase + 7, {
       sex: "m",
       age: 46,
-      shirt: "#e8eefc",
-      pants: "#d6dcef",
+      // Bleu de travail dès la construction : le revenant se distingue du
+      // héros par sa couleur, pas seulement par sa transparence.
+      shirt: "#2f6fd0",
+      pants: "#1d3557",
       cut: "side",
-      hair: "#eef4ff",
+      hair: "#e6ecf7",
     });
     // une seule matière pour tout le corps : le fantôme reste pâle même quand
     // il passe devant un mur de couleur
     const ghostMat = new THREE.MeshStandardMaterial({
-      color: 0xeaf2ff,
-      emissive: 0x86addd,
-      emissiveIntensity: 0.45,
+      // Le corps entier est BLEU : en blanc cassé il se lisait comme un
+      // mannequin pâle, impossible à distinguer du héros sans lire.
+      color: 0x6f9fe0,
+      emissive: 0x244a86,
+      emissiveIntensity: 0.3,
       roughness: 0.9,
       metalness: 0,
       transparent: true,
       // Plus assez opaque pour être un vrai personnage : à 0,66 il se lisait
-      // comme une tache claire derrière le héros.
-      opacity: 0.88,
+      // comme une tache claire derrière le héros. À 0,96 il a un corps plein,
+      // et sa veste bleue le sépare franchement du héros.
+      opacity: 0.96,
     });
     g.root.traverse((o) => {
       if (o.isMesh) o.material = ghostMat;
@@ -4437,7 +4520,13 @@ export function createStage3D(W, H, style, video, timeline) {
     );
     scarf.rotation.x = Math.PI / 2;
     scarf.position.y = 1.82;
-    for (const m of [vest, cap, visor, scarf]) {
+    // Tablier de travail : la deuxième marque du revenant, lisible de loin.
+    const apron = new THREE.Mesh(
+      new THREE.BoxGeometry(0.86, 0.98, 0.1),
+      new THREE.MeshStandardMaterial({ color: 0x1b3d73, roughness: 0.9 })
+    );
+    apron.position.set(0, 0.94, 0.34);
+    for (const m of [vest, cap, visor, scarf, apron]) {
       m.castShadow = true;
       g.root.add(m);
     }
@@ -4462,6 +4551,27 @@ export function createStage3D(W, H, style, video, timeline) {
     scene.add(g.root);
     ghost = g;
     return g;
+  }
+
+  // L'enfant de la dernière image. La chute doit montrer ce que dit le texte
+  // (« Lila roule sur le vélo rouge »). Le moteur ne sait pas asseoir un
+  // personnage : l'enfant se tient debout derrière le guidon, une main sur le
+  // vélo, ce qui se lit comme « l'enfant et son vélo ».
+  let finalKid = null;
+  function kidFor() {
+    if (finalKid) return finalKid;
+    finalKid = makeCharacter(pal, seedBase + 19, {
+      sex: "f",
+      age: 9,
+      shirt: "#f2c14e",
+      pants: "#3f5b8f",
+      cut: "long",
+      hair: "#3a2418",
+    });
+    finalKid.root.name = "enfant";
+    finalKid.root.visible = false;
+    scene.add(finalKid.root);
+    return finalKid;
   }
 
   const props = new Map();
@@ -4490,7 +4600,7 @@ export function createStage3D(W, H, style, video, timeline) {
   // une expression régulière sur des émojis compare des demi-octets UTF-16 et
   // acceptait n'importe quel émoji, d'où un cube gris pour l'imprimante ou
   // l'hôpital, qui n'ont pas de modèle.
-  const PROP_SET = new Set(["🚪", "🗝", "🔑", "🪑", "🛋", "🏠", "🏚", "🪞", "🪟", "🕯", "🔦", "🌙", "🚦", "📕", "✏", "📮", "🪧", "📷", "✉", "📱", "🎒", "💰", "🎁", "💻", "⚽", "🔪", "🍾", "☂", "🧦", "🪁", "🖍", "🏷", "🎩", "🧳", "🧾", "🖨", "🥄", "🏥", "🥾", "🧹", "🍲", "💡", "🎟", "🥽", "🖼", "📜", "🔧", "🥖", "👟", "🔥"]);
+  const PROP_SET = new Set(["🚲", "🚪", "🗝", "🔑", "🪑", "🛋", "🏠", "🏚", "🪞", "🪟", "🕯", "🔦", "🌙", "🚦", "📕", "✏", "📮", "🪧", "📷", "✉", "📱", "🎒", "💰", "🎁", "💻", "⚽", "🔪", "🍾", "☂", "🧦", "🪁", "🖍", "🏷", "🎩", "🧳", "🧾", "🖨", "🥄", "🏥", "🥾", "🧹", "🍲", "💡", "🎟", "🥽", "🖼", "📜", "🔧", "🥖", "👟", "🔥"]);
   const hasPropModel = (emoji) => [...String(emoji || "").replace(/\uFE0F/g, "")].some((c) => PROP_SET.has(c));
   function setProp(emoji, visible, count = 1) {
     if (currentProp) {
@@ -4892,8 +5002,6 @@ export function createStage3D(W, H, style, video, timeline) {
     // les objets masqués au plan précédent reviennent : le décor est intact
     // pour le plan suivant, qui les réévalue.
     clearMasked();
-    // l'heure suit la progression de l'histoire : plein jour → couchant → nuit
-    applyTime(t / Math.max(0.001, timeline.total));
     const endZone = t >= timeline.endStart;
     const lastScene = timeline.scenes[timeline.scenes.length - 1];
     // une scène s'arrête quand la suivante commence : la marge de 0,3 s
@@ -4903,6 +5011,15 @@ export function createStage3D(W, H, style, video, timeline) {
       : timeline.scenes.find((s, i) => t >= s.start && t < (timeline.scenes[i + 1]?.start ?? s.start + s.dur)) || lastScene;
     const idx = timeline.scenes.indexOf(cur);
     const local = endZone ? cur.dur : Math.max(0, t - cur.start);
+    // L'heure vient de la SCÈNE quand le plan la déclare. Sinon, on garde la
+    // journée qui défile sur la durée du film.
+    const declaredPhase = heurePhase(cur);
+    const targetPhase = declaredPhase === null ? t / Math.max(0.001, timeline.total) : declaredPhase;
+    const dt = lastDrawT < 0 ? 0 : Math.min(0.25, Math.max(0, t - lastDrawT));
+    lastDrawT = t;
+    const kmix = dt > 0 ? 1 - Math.exp(-dt / 0.4) : 1;
+    phaseShown += (targetPhase - phaseShown) * kmix;
+    applyTime(phaseShown);
     // Un seul monde pour toute l'histoire : les scènes se filment sous des
     // angles différents, elles ne changent plus de décor.
     // Le décor suit ce que raconte la scène : marché, parc, bus, couloir,
@@ -5378,8 +5495,10 @@ export function createStage3D(W, H, style, video, timeline) {
 
     // le fantôme du titre : une scène sur deux au moins, même si son nom n'est
     // pas écrit. Il flotte légèrement et se tient du côté opposé au figurant.
-    if (ghostScenes.size) {
-      const wantGhost = !endZone && !api.poster && ghostScenes.has(idx);
+    if (ghostScenes.size || cur?.qui === "revenant") {
+      // « qui: revenant » dans le plan force sa présence : les scènes où il
+      // agit ne doivent pas le perdre de vue.
+      const wantGhost = !endZone && !api.poster && (ghostScenes.has(idx) || cur?.qui === "revenant");
       if (wantGhost) {
         const g = ghostFor();
         const side = role ? 1 : -1;
@@ -5422,6 +5541,37 @@ export function createStage3D(W, H, style, video, timeline) {
       } else if (ghost) {
         ghost.root.visible = false;
       }
+    }
+
+    // Dernière image : l'enfant près du vélo rouge, face caméra. Deux
+    // personnages debout côte à côte ne racontaient pas la fin.
+    const finVelo =
+      lastScene?.objet === "velo" ||
+      lastScene?.fin === true ||
+      /\bvelo|bicyclette/.test(
+        `${lastScene?.narration || ""} ${lastScene?.text || ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      );
+    if (endZone && finVelo) {
+      const kid = kidFor();
+      kid.root.visible = true;
+      const kx = heroX - 1.45 * dir;
+      const kz = heroZ + 0.2;
+      kid.root.position.set(kx + place.x, 0, kz + place.z);
+      kid.root.rotation.y = Math.atan2(heroX + place.x - (kx + place.x), heroZ + place.z - (kz + place.z));
+      poseCharacter(kid, {
+        t: t + 0.4,
+        walk: 0,
+        phase: 0,
+        talk: 0,
+        gesture: 0.5 + Math.sin(t * 1.5) * 0.12,
+        gestureL: 0.12,
+        lean: 0.02,
+        gaze: 0.05,
+        mood: "happy",
+        still: false,
+      });
+    } else if (finalKid) {
+      finalKid.root.visible = false;
     }
 
     // foule de figurants dans la rue : les plans larges doivent être habités
@@ -5559,8 +5709,16 @@ export function createStage3D(W, H, style, video, timeline) {
     // un objet nommé ; sans objet nommé, l'objet du lieu suffit (ticket de
     // cinéma, clé du palier…) : un emoji seul ne fait plus un cube gris
     // l'objet du titre revient une scène sur deux quand la scène n'en nomme pas
-    const namedPropNow = endZone ? "" : sceneProp(cur) || (keyPropEmoji && Math.abs(idx) % 2 === 0 ? keyPropEmoji : "");
+    // L'objet clé déclaré par le plan (« objet: velo ») passe avant tout le
+    // reste : le vélo rouge est le but du revenant, il doit être dans l'image.
+    const bikeCue =
+      cur?.objet === "velo" ||
+      /\bvelo|bicyclette/.test(
+        `${cur?.narration || ""} ${cur?.text || ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      );
+    const namedPropNow = endZone ? "" : bikeCue ? "🚲" : sceneProp(cur) || (keyPropEmoji && Math.abs(idx) % 2 === 0 ? keyPropEmoji : "");
     const propEmoji = namedPropNow || (!endZone && cur?.emoji ? objectForSet(setId) : "");
+    const isBike = propEmoji.includes("🚲");
     // Un objet tenu dans la main se pose à hauteur de main, près du héros ; un
     // objet encombrant (valise, maison) reste au sol, à côté de lui.
     const HAND_PROP = /[🗝🔑✏🖍🏷🧦📱☂]/;
@@ -5589,15 +5747,28 @@ export function createStage3D(W, H, style, video, timeline) {
       // La base de l'objet touche le sol, ou la main quand il est tenu.
       if (currentProp) currentProp.position.y = currentProp.userData.baseFix || 0;
       propHolder.position.set(
-        heroX + (tightFrame ? 0.95 : tallProp ? 1.9 : 0.95) * dir + place.x,
+        // Un vélo se pose plus loin sur le côté : à 0,95 il passait derrière la
+        // jambe du héros et on ne voyait qu'une roue. Les autres objets restent
+        // à 0,95, et un objet haut se décale davantage pour ne rien masquer.
+        heroX + (isBike ? 1.55 : tightFrame ? 0.95 : tallProp ? 1.9 : 0.95) * dir + place.x,
         hand ? (tightFrame ? 1.0 : 0.66) : 0,
         // derrière l'épaule, jamais devant : un objet posé à z +0,3 passait
-        // entre la caméra et le héros et le masquait (plan à 26 s).
-        heroZ + (tallProp ? -0.8 : -0.8) + place.z
+        // entre la caméra et le héros et le masquait (plan à 26 s). Le vélo
+        // fait exception : il reste dans le plan, à côté, un peu en avant.
+        heroZ + (isBike ? 0.15 : tallProp ? -0.8 : -0.8) + place.z
       );
       propHolder.scale.setScalar(
-        (tightFrame ? 0.8 : tallProp ? 0.8 : tiny ? 0.66 : hand ? 1.02 : 0.75) + Math.sin(t * 1.7) * 0.02
+        // Un vélo se montre à sa taille : à 0,75 il se lisait comme un jouet.
+        (isBike ? 1.35 : tightFrame ? 0.8 : tallProp ? 0.8 : tiny ? 0.66 : hand ? 1.02 : 0.75) + Math.sin(t * 1.7) * 0.02
       );
+    } else if (endZone && (lastScene?.objet === "velo" || bikeCue || lastScene?.fin === true)) {
+      // Dernière image : le vélo de l'histoire reste dans le cadre, posé au
+      // sol, à côté du héros. La chute disait « Lila roule sur le vélo rouge »
+      // et l'image montrait deux personnages debout, sans vélo.
+      setProp("🚲", true, 1);
+      if (currentProp) currentProp.position.y = currentProp.userData.baseFix || 0;
+      propHolder.position.set(heroX - 0.75 + place.x, 0, heroZ + 0.05 + place.z);
+      propHolder.scale.setScalar(1.0);
     } else {
       setProp(null, false);
     }

@@ -25,6 +25,8 @@ effets/
 !livrables/diag_final8/*.jpg
 !livrables/marcel/
 !livrables/marcel/*.jpg
+!livrables/marcel_v5/
+!livrables/marcel_v5/*.jpg
 
 # Secrets et configuration locale
 .env

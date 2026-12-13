@@ -49,8 +49,29 @@ export type StoryPlan = {
    * l'histoire : l'objectif ne change pas jusqu'à la chute.
    */
   objectif?: string;
+  /**
+   * L'objet de l'histoire, un seul pour tout le film (velo, lettre, cle).
+   * Le rendu le montre dans les scènes qui le nomment.
+   */
+  objetCle?: string;
   /** Le découpage scène par scène posé par l'agent Plan (temps, ton, fait, cause, obstacle). */
-  outline?: { temps: string; ton: string; fait: string; cause: string; obstacle?: string }[];
+  outline?: {
+    temps: string;
+    ton: string;
+    fait: string;
+    cause: string;
+    obstacle?: string;
+    /** Décor du moteur 3D (street, workshop, bakery…). */
+    lieu?: string;
+    /** aube, jour, soir ou nuit. */
+    heure?: string;
+    /** Objet nommé dans la scène. */
+    objet?: string;
+    /** Qui agit : revenant, heros ou tous. */
+    qui?: string;
+    /** La dernière scène porte ce drapeau : c'est l'image de fin. */
+    fin?: boolean;
+  }[];
 };
 
 type Scene = {

@@ -1,0 +1,102 @@
+[AGENT: HISTOIRES] RENDU MARCEL — DEUXIÈME PASSE
+Date : 13 décembre 2026
+Vidéo : v_mxl7b44rz4m7 (même script, même voix, aucun appel au modèle texte)
+Fichier : data/media/v_mxl7b44rz4m7.mp4 — 89 914 321 o
+Durée : 88,87 s (pipeline) / 89,14 s (fichier relu) — fourchette 86-94 s OK
+Images : livrables/marcel_v5/ (90 images, 1 par seconde, numérotées)
+
+RÉPONSE POINT PAR POINT AUX SIX DÉFAUTS DE LA PASSE 1
+=====================================================
+
+1. OBJET DE L'HISTOIRE (le vélo rouge) — CORRIGÉ
+   Un vélo rouge en blocs existe maintenant : deux roues noires, cadre rouge,
+   guidon, selle, posé au sol. Il est visible et reconnaissable partout où le
+   texte le cite : n2 (t=1 s, gros plan à côté du héros), n4, n8, n12, n16,
+   n20, n28 (t=27 s, « démonte »), n66, n68, n86, n89, n90.
+   Réserve : dans quelques plans il est coupé par le bord du cadre ou par la
+   jambe du héros (n14, n20) : on voit une roue, pas tout le vélo.
+   Correction faite : modèle de vélo ajouté au moteur, taille 1,35 au lieu de
+   1,0, posé à 1,55 m sur le côté au lieu de 0,95 m derrière l'épaule.
+
+2. LIEUX (décor = lieu dit) — PARTIEL
+   Le décor suit maintenant le lieu déclaré par le plan : rue (n1-n5, n41-n44,
+   n61-n90), atelier (n6-n20), palier (n21-n25), boulangerie (n26-n30),
+   boutique (n35-n40). Avant, une seule salle servait à tout.
+   Ce qui manque : ces décors sont génériques. « Atelier » est une salle avec
+   des tables, « vitrine » est une boutique vide, et on ne voit ni rideau de
+   fer, ni établi, ni vitrine de vélo. Les accessoires prévus pour identifier
+   le lieu (🔧, 🏷, 🚦) ne sont pas visibles dans les images regardées.
+   Donc : plus de décor qui contredit le texte, mais pas encore un décor qui
+   l'identifie.
+
+3. HEURE (nuit / aube / jour) — PARTIEL
+   Dehors, c'est corrigé : les scènes 16 et 17 (« vingt-trois heures »,
+   « minuit ») sont bien de nuit (n71-n82), les scènes 14 et 15 sont au
+   crépuscule (n61-n70), la chute « le matin » est en plein jour (n83-n90).
+   En intérieur, ce n'est pas réglé : la scène 6 (« deux heures du matin »,
+   n26-n30) reste dans une pièce claire et chaude. Deux essais de réglage de
+   la lumière intérieure n'ont rien changé à l'image : les lampes du décor
+   éclairent la pièce plus que la lumière du ciel.
+   Donc : nuit dehors oui, nuit dedans non.
+
+4. REVENANT DISTINCT DU HÉROS — CORRIGÉ
+   Le revenant a maintenant un corps bleu entier (avant : blanc cassé, il
+   ressemblait à un mannequin). Il se distingue du héros orange sans lire :
+   n2 (t=1 s, à gauche du héros), n9, n12-n20, n31-n35, n77-n80, n85-n90.
+   Correction faite : matière du revenant en bleu (0x6f9fe0), veste et
+   casquette bleues conservées.
+
+5. DERNIÈRE IMAGE (l'enfant sur le vélo) — PARTIEL
+   n89 et n90 montrent, de gauche à droite : le vélo rouge, un enfant en
+   chemise jaune, le héros orange, le revenant bleu. Le vélo et l'enfant sont
+   là, ce qui manquait avant, mais l'enfant est DEBOUT à côté du vélo, une
+   main vers le guidon : il ne roule pas dessus. Le moteur ne sait pas asseoir
+   un personnage sur une selle.
+   Donc : la chute se comprend (enfant + vélo), elle n'est pas encore l'image
+   du texte.
+
+6. FOURNISSEUR (délai maximum) — CORRIGÉ DANS LE CODE, NON VÉRIFIÉ EN LIGNE
+   L'appel au modèle gratuit est plafonné à 120 s, la reprise est limitée à
+   2 essais, et l'erreur devient « Fournisseur injoignable : le modèle n'a pas
+   répondu à temps. » (code PROVIDER_DOWN, renvoyé en 503 à l'app).
+   Je ne l'ai pas vu se déclencher sur le réseau : cela coûterait un appel au
+   modèle, et le quota ne répond plus (voir plus bas).
+
+CE QUI A CHANGÉ DANS LE CODE
+============================
+- web/js/sets.js : SET_IDS (34 décors réels), sceneSet obéit à scene.lieu,
+  LIEU_ALIAS + resolveLieu, LIEU_PROPS, LIEUX_POUR_LE_PLAN.
+- web/js/scene3d.js : heure par scène (HEURE_PHASE, heurePhase), vélo rouge
+  (makeProp 🚲), revenant bleu, enfant de la fin, lumière intérieure adaptée
+  (insuffisante, voir point 3).
+- server/llm.ts + storycheck.ts + scenePayload.ts : le plan déclare lieu,
+  heure, objet, qui, fin par scène ; la liste des décors est donnée au
+  scénariste ; ces champs survivent aux réécritures ; délai 120 s et message
+  « fournisseur injoignable ».
+- server/index.ts : PROVIDER_DOWN renvoyé en 503 ; ?noFit=1 sur /voice pour
+  ne jamais réécrire un script imposé.
+- server/__tests__ : 26 tests passent (0 échec), dont lieux.test.ts et
+  sens.test.ts.
+
+CE QUE JE N'AI PAS VÉRIFIÉ
+==========================
+- Le son : aucune écoute possible ici. La durée est mesurée, pas écoutée.
+- Le texte à l'écran reste UN MOT À LA FOIS, comme demandé : je n'y ai pas
+  touché.
+- Les 90 images sont regardées en planches (5 planches de 20) et quelques
+  images en pleine taille ; je n'ai pas agrandi chaque image une par une.
+
+QUOTA
+=====
+Un essai de génération automatique (étape 2) a échoué la fois d'avant : le
+fournisseur gratuit n'a pas répondu en 4 minutes. Je n'ai pas relancé pendant
+cette passe. Rien n'a été publié, l'autopilote est désactivé.
+
+PLANCHES
+========
+livrables/marcel_v5/planche_num_01_n1-20.jpg
+livrables/marcel_v5/planche_num_02_n21-40.jpg
+livrables/marcel_v5/planche_num_03_n41-60.jpg
+livrables/marcel_v5/planche_num_04_n61-80.jpg
+livrables/marcel_v5/planche_num_05_n81-90.jpg
+Images pleine taille : n002, n014, n028, n048, n068, n089.

@@ -15,6 +15,16 @@ export type SceneLike = {
   ton?: string;
   fait?: string;
   cause?: string;
+  /** Décor imposé par le plan : identifiant du moteur 3D. */
+  lieu?: string;
+  /** aube, jour, soir ou nuit. */
+  heure?: string;
+  /** Objet nommé dans la scène (velo, lettre…). */
+  objet?: string;
+  /** Qui agit : revenant, heros ou tous. */
+  qui?: string;
+  /** Dernière scène : image de fin. */
+  fin?: boolean;
 };
 
 export type SceneForVideo = {
@@ -26,6 +36,11 @@ export type SceneForVideo = {
   ton?: string;
   fait?: string;
   cause?: string;
+  lieu?: string;
+  heure?: string;
+  objet?: string;
+  qui?: string;
+  fin?: boolean;
 };
 
 export function sceneForVideo(s: SceneLike | null | undefined, style: { emoji?: string }): SceneForVideo {
@@ -39,5 +54,13 @@ export function sceneForVideo(s: SceneLike | null | undefined, style: { emoji?: 
     ton: short(s?.ton),
     fait: short(s?.fait),
     cause: short(s?.cause),
+    // Sans ces champs, le rendu ne sait ni le décor, ni l'heure, ni l'objet :
+    // il retombait sur les mots de la phrase, d'où un café à la place d'un
+    // atelier et un ciel de jour à deux heures du matin.
+    lieu: short(s?.lieu),
+    heure: short(s?.heure),
+    objet: short(s?.objet),
+    qui: short(s?.qui),
+    fin: s?.fin === true ? true : undefined,
   };
 }
