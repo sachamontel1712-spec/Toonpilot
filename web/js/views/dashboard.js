@@ -1,4 +1,5 @@
-import { esc, timeAgo } from "../ui.js";
+import { esc, timeAgo, toast } from "../ui.js";
+import { ligneTelephone } from "../telephone.js";
 
 /**
  * L'accueil : un tableau de bord. Quatre chiffres en haut, puis des blocs de
@@ -15,6 +16,9 @@ export default {
       manquantes: 0,
     };
     const videos = ctx.state.counts?.total || 0;
+    const tel = ligneTelephone({ lan: ctx.state.lan, hote: location.hostname, port: ctx.state.port });
+    const iconeCopier =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>';
     const aCompleter = f.liste.filter((c) => c.manquent > 0);
     const recents = f.liste.slice(0, 3);
 
@@ -30,6 +34,17 @@ export default {
         <div>
           <h1 class="page-title">Accueil</h1>
           <div class="page-sub">Tes commerces, leurs sites, et ce qui reste à faire.</div>
+          <div class="ligne-tel" id="ligne-tel">
+            ${
+              tel.etat === "reseau"
+                ? `<span class="small muted">${esc(tel.texte)}</span>
+                   <code class="adresse-tel" id="adresse-tel">${esc(tel.adresse)}</code>
+                   <button class="copier" id="copier-tel" title="Copier l'adresse" aria-label="Copier l'adresse du téléphone">${iconeCopier}</button>
+                   <span class="small dim">${esc(tel.rappel)}</span>`
+                : `<span class="small muted">${esc(tel.texte)}</span>
+                   <span class="small dim">${esc(tel.rappel)}</span>`
+            }
+          </div>
         </div>
         <div class="row">
           <button class="btn btn-primary" id="nouveau">＋ Nouvelle fiche</button>
@@ -118,6 +133,30 @@ export default {
     `;
 
     root.querySelector("#nouveau").onclick = () => ctx.go("clients");
+
+    // La ligne téléphone : seule l'icône fait quelque chose, elle copie.
+    const copier = root.querySelector("#copier-tel");
+    if (copier) {
+      copier.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(tel.adresse);
+          copier.innerHTML = "✓";
+          toast("Adresse copiée.", "ok");
+        } catch {
+          // sans presse-papiers, on sélectionne l'adresse : un copier manuel suffit
+          const champ = root.querySelector("#adresse-tel");
+          if (champ) {
+            const plage = document.createRange();
+            plage.selectNodeContents(champ);
+            const sel = window.getSelection();
+            sel?.removeAllRanges();
+            sel?.addRange(plage);
+          }
+          toast("Adresse sélectionnée : copie-la à la main.", "ok");
+        }
+        setTimeout(() => (copier.innerHTML = iconeCopier), 1600);
+      };
+    }
     // un bloc entier mène à son écran ; les liens à l'intérieur gardent leur route
     root.querySelectorAll(".bloc").forEach((b) => {
       b.onclick = (e) => {

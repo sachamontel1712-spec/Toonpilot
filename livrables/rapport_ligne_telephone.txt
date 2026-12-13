@@ -1,0 +1,73 @@
+[AGENT: HISTOIRES] LA LIGNE TÉLÉPHONE DE L'ACCUEIL
+Date : 13 décembre 2026 — remarque de Sacha à 16h04 : « le bouton sert à quoi s'il y a toutes les infos en dessous ? »
+
+CE QUE J'AI RETIRÉ
+==================
+Le bouton « Ouvrir sur mon téléphone » et son panneau. Ils ne servaient à
+rien : le panneau ne montrait que l'adresse et deux phrases.
+
+CE QUE J'AI MIS À LA PLACE
+==========================
+Une seule ligne, sous le sous-titre de l'accueil, avant les chiffres :
+
+    Téléphone : http://192.168.1.28:4399  [icône copier]  Même Wi-Fi. N'ouvre pas cet accès depuis un autre réseau.
+
+- « Téléphone : » en petit gris, l'adresse en chasse fixe sur un fond doré
+  très clair, encadrée, sélectionnable.
+- L'icône copier est un carré de 44 px, avec une bordure fine. Un clic copie
+  l'adresse et met un ✓ pendant une seconde et demie. Un clic ailleurs ne fait
+  rien : la ligne n'ouvre aucun panneau.
+- Le rappel tient sur la même ligne sur un grand écran, et passe dessous sur
+  téléphone. Il ne prend pas la place des quatre chiffres.
+- Le bouton principal « Nouvelle fiche » reste le seul bouton plein.
+
+LES TROIS CAS
+=============
+1. Serveur ouvert sur le Wi-Fi, page ouverte sur le PC : la ligne donne
+   l'adresse, l'icône copier, et le rappel.
+2. Serveur ouvert seulement sur le PC : la ligne dit « Lance
+   lancer-telephone.cmd pour ouvrir Montaj sur le téléphone. » Aucune adresse,
+   aucun bouton, aucune fausse promesse. Une seconde ligne discrète ajoute
+   « Le serveur n'écoute pour l'instant que sur ce PC. »
+3. Page déjà ouverte depuis l'adresse du réseau, donc sur le téléphone :
+   la ligne devient « Tu es sur le téléphone. » avec « Rien à taper : cette
+   page est déjà ouverte depuis le réseau. » Pas d'adresse, pas d'icône copier,
+   puisqu'il n'y a rien à copier.
+
+Comment je reconnais le téléphone : la page regarde le nom d'hôte par lequel
+elle a été ouverte. Si ce n'est ni 127.0.0.1 ni localhost, elle est arrivée par
+le réseau, donc depuis le téléphone ou un autre appareil. C'est écrit dans
+web/js/telephone.js, que le serveur relit : une seule source, et un essai
+vérifie que les deux lisent la même fonction.
+
+CE QUI A CHANGÉ DANS LE CODE
+============================
+- web/js/telephone.js : `ligneTelephone({ lan, hote })` rend l'état, l'adresse,
+  le texte et le rappel. Module pur, sans réseau.
+- server/telephone.ts : `export { ligneTelephone }` depuis ce module.
+- web/js/views/dashboard.js : la ligne sous le titre, et la copie.
+- web/app.css : `.ligne-tel`, `.adresse-tel`, `.copier` (44 px). Le bloc du
+  panneau a disparu.
+- Une erreur corrigée au passage : la page ne peut pas importer un fichier de
+  server/. Le premier essai donnait un écran vide. Le code commun est
+  maintenant dans web/js/, et le serveur le relit.
+
+ÉTAT À 390 ET 375 PX
+====================
+Mesuré : document 390/390, 375/375, débordement 0 dans les trois cas (réseau,
+local, téléphone) et dans les deux modes. L'adresse tient sur une ligne à
+390 px ; le rappel passe à la ligne suivante. Captures regardées :
+captures/ligne-tel/ (clair et sombre en 1280, 390 et 375, plus les cas local
+et téléphone).
+
+Reste imparfait : à 390 px, les entrées Sites et Vidéos de la barre demandent
+un petit glissement horizontal, comme avant. Rien n'est coupé.
+
+VÉRIFICATIONS
+=============
+- Tests : 189 passent, 0 échec (184 avant, 5 sur la ligne téléphone : adresse
+  quand le réseau est actif, marche à suivre en local, cas téléphone, adresses
+  de bouclage, même fonction des deux côtés).
+- Build serveur : 0. Build app : 0. App : 200.
+- niches/ intact, data/clients/ vidé après l'essai. Pas de dépendance,
+  pas de service, rien touché au pare-feu.

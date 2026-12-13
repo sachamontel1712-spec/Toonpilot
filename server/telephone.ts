@@ -48,6 +48,13 @@ export function commandePareFeu(port: number = PORT_DEFAUT): string {
   return `netsh advfirewall firewall add rule name="Montaj ${port}" dir=in action=allow protocol=TCP localport=${port} profile=private`;
 }
 
+/**
+ * La ligne « Téléphone » de l'accueil. Une seule source : web/js/telephone.js,
+ * que la page charge directement (le navigateur ne peut pas lire server/).
+ * Le serveur le relit, et les essais vérifient les deux.
+ */
+export { ligneTelephone } from "../web/js/telephone.js";
+
 export type EtatEcoute = {
   /** Le serveur répond sur ce poste. */
   local: boolean;

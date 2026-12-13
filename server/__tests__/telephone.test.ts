@@ -4,6 +4,7 @@ import {
   choisirAdresse,
   commandePareFeu,
   messageEcoute,
+  ligneTelephone,
   urlTelephone,
   PORT_DEFAUT,
 } from "../telephone";
@@ -61,6 +62,43 @@ describe("adresse et pare-feu", () => {
     expect(c).toContain("profile=private");
     expect(c).toContain('name="Montaj 4399"');
     expect(c).not.toContain("profile=public");
+  });
+});
+
+describe("la ligne téléphone de l'accueil", () => {
+  test("réseau actif : donne l'adresse, le même Wi-Fi et l'avertissement", () => {
+    const l = ligneTelephone({ lan: { enabled: true, url: "http://192.168.1.28:4399" }, hote: "127.0.0.1" });
+    expect(l.etat).toBe("reseau");
+    expect(l.adresse).toBe("http://192.168.1.28:4399");
+    expect(l.rappel).toContain("Même Wi-Fi");
+    expect(l.rappel).toContain("autre réseau");
+  });
+
+  test("local seulement : pas d'adresse, une marche à suivre", () => {
+    const l = ligneTelephone({ lan: { enabled: false, url: "http://127.0.0.1:4399" }, hote: "127.0.0.1" });
+    expect(l.etat).toBe("local");
+    expect(l.adresse).toBe("");
+    expect(l.texte).toContain("lancer-telephone.cmd");
+  });
+
+  test("ouvert sur le téléphone : la ligne ne sert plus, elle le dit", () => {
+    const l = ligneTelephone({ lan: { enabled: true, url: "http://192.168.1.28:4399" }, hote: "192.168.1.28" });
+    expect(l.etat).toBe("telephone");
+    expect(l.adresse).toBe("");
+    expect(l.texte).toContain("téléphone");
+    expect(l.texte).not.toContain("http://");
+  });
+
+  test("adresse de bouclage : traitée comme du local", () => {
+    expect(ligneTelephone({ lan: { enabled: true, url: "http://127.0.0.1:4399" }, hote: "" }).etat).toBe("local");
+    expect(ligneTelephone({ lan: { enabled: true, url: "http://localhost:4399" }, hote: "localhost" }).etat).toBe("local");
+  });
+
+  test("le serveur relit la même fonction que la page", async () => {
+    const web = await import("../../web/js/telephone.js");
+    expect(web.ligneTelephone).toBe(ligneTelephone);
+    const cas = { lan: { enabled: true, url: "http://192.168.1.28:4399" }, hote: "127.0.0.1" };
+    expect(web.ligneTelephone(cas)).toEqual(ligneTelephone(cas));
   });
 });
 
