@@ -8,6 +8,16 @@ vidéo_exemple/
 vidéo_app/
 effets/
 
+# Nouveau rangement des médias : les vidéos et les sons restent hors dépôt,
+# les captures et les documents sont versionnés (ce sont les preuves des
+# rapports). Le dossier medias\captures\scratch\ reste local : ce sont des
+# images de travail régénérables par un rendu.
+medias/exemples_videos/
+medias/exemples_audio/
+medias/captures/scratch/
+!medias/captures/
+!medias/captures/**
+
 # Médias lourds (vidéos, sons, images)
 *.mp4
 *.mp3
@@ -50,3 +60,6 @@ venv/
 !livrables/marcel_v7/*.jpg
 !livrables/marcel_v8/
 !livrables/marcel_v8/*.jpg
+
+# Copie de récupération des 52 fichiers de l ancienne copie Freebuff (local, jamais versionné)
+livrables/recuperation-freebuff/

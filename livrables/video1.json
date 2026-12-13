@@ -1,0 +1,329 @@
+{
+ "id": "v_mxkxxspqt2aw",
+ "topic": "Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts.",
+ "voiceId": "fr-homme",
+ "script": {
+  "title": "Chaque mois, pendant 24 h, quelqu'un du quartier revient des",
+  "hook": "Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts. Personne n'a le droit de refuser.",
+  "caption": "Chaque mois, pendant 24 h, quelqu'un du quartier revient des — Tu aurais ouvert la porte, toi ? Tu avais remarqué le détail ?",
+  "hashtags": [
+   "#storytime",
+   "#humour",
+   "#histoirevraie",
+   "#shorts",
+   "#animation"
+  ],
+  "scenes": [
+   {
+    "narration": "Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts. Personne n'a le droit de refuser.",
+    "text": "JOUR 1",
+    "emoji": "🚪",
+    "mood": "shock"
+   },
+   {
+    "narration": "Ici, tout se compte. Il te reste 120 jours.",
+    "text": "120 JOURS",
+    "emoji": "🏠",
+    "mood": "think"
+   },
+   {
+    "narration": "Moi, c'est Mila. Ma grand-mère ne mange plus rien.",
+    "text": "MILA",
+    "emoji": "🌙",
+    "mood": "sad"
+   },
+   {
+    "narration": "Emma, lui, a déjà tout perdu. Quand on le croise, on lui dit bonjour. Poliment.",
+    "text": "EUX",
+    "emoji": "👀",
+    "mood": "think"
+   },
+   {
+    "narration": "Les enfants nés après trouvent ça normal. Ma grand-mère, elle, ne dort plus. Il te reste 111 jours.",
+    "text": "JOUR 9",
+    "emoji": "🕯️",
+    "mood": "neutral"
+   },
+   {
+    "narration": "Un type a vendu une solution à propos de quartier revient des morts. Vingt euros. Elle ne marche pas, il a fait fortune. Il te reste 102 jours.",
+    "text": "JOUR 18",
+    "emoji": "🪟",
+    "mood": "shock"
+   },
+   {
+    "narration": "C'est devenu une mode. Le matin, les gens font la queue avec un ticket. Il te reste 93 jours.",
+    "text": "JOUR 27",
+    "emoji": "👣",
+    "mood": "neutral"
+   },
+   {
+    "narration": "Plus personne n'en parle. Et c'est exactement là que ça devient bizarre. Il te reste 84 jours.",
+    "text": "JOUR 36",
+    "emoji": "🚪",
+    "mood": "shock"
+   },
+   {
+    "narration": "Au début, on en parlait entre voisins. Maintenant, on en parle à la mairie. Il te reste 75 jours.",
+    "text": "JOUR 45",
+    "emoji": "🏠",
+    "mood": "neutral"
+   },
+   {
+    "narration": "Ma mère a déjà un classeur. Sur la première page : « quartier revient des morts ». Elle note tout, avec des surligneurs de couleur. Il te reste 66 jours.",
+    "text": "JOUR 54",
+    "emoji": "🌙",
+    "mood": "shock"
+   },
+   {
+    "narration": "Mon voisin a imprimé « quartier revient des morts » et l'a collé sur sa porte. Personne ne lui avait rien demandé. Il te reste 57 jours.",
+    "text": "MOIS 2",
+    "emoji": "🗝️",
+    "mood": "neutral"
+   },
+   {
+    "narration": "Et là, j'ai compris. Quelqu'un vendait la solution vingt euros. Elle ne marchait pas.",
+    "text": "LE TRUC",
+    "emoji": "🗝️",
+    "mood": "think"
+   },
+   {
+    "narration": "La boulangère a fait une affiche. Trois règles, deux fautes d'orthographe. Aucune ne parle du vrai problème. Il te reste 45 jours.",
+    "text": "MOIS 3",
+    "emoji": "👀",
+    "mood": "shock"
+   },
+   {
+    "narration": "Les enfants nés après trouvent ça normal. Ma grand-mère, elle, ne dort plus. Il te reste 15 jours.",
+    "text": "MOIS 4",
+    "emoji": "🕯️",
+    "mood": "angry"
+   },
+   {
+    "narration": "Un type a vendu une solution à propos de quartier revient des morts. Vingt euros. Elle ne marche pas, il a fait fortune. Il te reste 0 jours.",
+    "text": "MOIS 4",
+    "emoji": "🪟",
+    "mood": "shock"
+   },
+   {
+    "narration": "C'est devenu une mode. Le matin, les gens font la queue avec un ticket. Il te reste 0 jours.",
+    "text": "MOIS 4",
+    "emoji": "👣",
+    "mood": "angry"
+   },
+   {
+    "narration": "Et ça a continué comme ça pendant des années. Et le pire, c'est que personne ne s'en est jamais plaint.",
+    "text": "ET APRÈS ?",
+    "emoji": "👀",
+    "mood": "neutral"
+   },
+   {
+    "narration": "Elle a souri. C'était la première fois depuis huit ans.",
+    "text": "FIN",
+    "emoji": "🕯️",
+    "mood": "happy"
+   }
+  ],
+  "source": "offline",
+  "provider": "offline",
+  "targetSeconds": 0,
+  "estimatedSeconds": 146,
+  "algoScore": 64,
+  "agents": [
+   {
+    "id": "angle",
+    "name": "Agent Angle",
+    "emoji": "🎯",
+    "role": "trouve l'angle",
+    "mission": "Transforme un sujet vague en une promesse précise : un personnage, un lieu, un enjeu.",
+    "kind": "ia",
+    "status": "warn",
+    "note": "Mode hors-ligne : angle déduit du sujet, sans IA.",
+    "fixes": []
+   },
+   {
+    "id": "hook",
+    "name": "Agent Accroche",
+    "emoji": "🪝",
+    "role": "garde les 3 premières secondes",
+    "mission": "Écrit une accroche de 10 mots maximum : une règle du monde ou une question folle, jamais « salut ».",
+    "kind": "ia",
+    "status": "warn",
+    "note": "« Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts. Personne n'a le droit de refuser. » · 17 mots",
+    "fixes": [
+     "Raccourcis l'accroche à 10 mots maximum."
+    ]
+   },
+   {
+    "id": "plume",
+    "name": "Agent Scénariste",
+    "emoji": "✍️",
+    "role": "écrit l'histoire",
+    "mission": "Déroule le script sur plus d'une minute : montée, chiffre qui revient, retournement à 60 %, fin en question.",
+    "kind": "ia",
+    "status": "ok",
+    "note": "18 scènes · ~146 s · 339 mots",
+    "fixes": []
+   },
+   {
+    "id": "algo",
+    "name": "Agent Algo",
+    "emoji": "📈",
+    "role": "rétention + SEO",
+    "mission": "Mesure la durée monétisable, le rythme, les relances, la boucle, le titre, la description et les hashtags.",
+    "kind": "controle",
+    "status": "fix",
+    "score": 64,
+    "note": "146 s · 18 scènes · 64/100 · monétisable : oui",
+    "fixes": [
+     "Rythme irrégulier : scène 6 (28 mots), scène 10 (30 mots), scène 11 (27 mots) — vise 12 à 16 mots par scène.",
+     "Scènes qui se répètent (scènes 2 et 10, scènes 5 et 14, scènes 6 et 15) : chacune doit apporter un fait nouveau, pas reformuler la précédente.",
+     "La fin ne renvoie pas à l'accroche : reprends un mot de la scène 1 pour créer une boucle.",
+     "La dernière phrase ne pose pas de question : termine par une question au spectateur."
+    ]
+   },
+   {
+    "id": "garde",
+    "name": "Agent Garde-fou",
+    "emoji": "🛡️",
+    "role": "marques et cohérence",
+    "mission": "Supprime les marques, jeux et plateformes, et vérifie que les chiffres cités reviennent bien.",
+    "kind": "controle",
+    "status": "ok",
+    "note": "Aucune marque, aucune scène vide, chiffres cohérents.",
+    "fixes": []
+   }
+  ]
+ },
+ "scenes": [
+  {
+   "narration": "Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts. Personne n'a le droit de refuser.",
+   "text": "JOUR 1",
+   "emoji": "🚪",
+   "mood": "shock",
+   "audio": "v_mxkxxspqt2aw_s0.mp3"
+  },
+  {
+   "narration": "Ici, tout se compte. Il te reste 120 jours.",
+   "text": "120 JOURS",
+   "emoji": "🏠",
+   "mood": "think",
+   "audio": "v_mxkxxspqt2aw_s1.mp3"
+  },
+  {
+   "narration": "Moi, c'est Mila. Ma grand-mère ne mange plus rien.",
+   "text": "MILA",
+   "emoji": "🌙",
+   "mood": "sad",
+   "audio": "v_mxkxxspqt2aw_s2.mp3"
+  },
+  {
+   "narration": "Emma, lui, a déjà tout perdu. Quand on le croise, on lui dit bonjour. Poliment.",
+   "text": "EUX",
+   "emoji": "👀",
+   "mood": "think",
+   "audio": "v_mxkxxspqt2aw_s3.mp3"
+  },
+  {
+   "narration": "Les enfants nés après trouvent ça normal. Ma grand-mère, elle, ne dort plus. Il te reste 111 jours.",
+   "text": "JOUR 9",
+   "emoji": "🕯️",
+   "mood": "neutral",
+   "audio": "v_mxkxxspqt2aw_s4.mp3"
+  },
+  {
+   "narration": "Un type a vendu une solution à propos de quartier revient des morts. Vingt euros. Elle ne marche pas, il a fait fortune. Il te reste 102 jours.",
+   "text": "JOUR 18",
+   "emoji": "🪟",
+   "mood": "shock",
+   "audio": "v_mxkxxspqt2aw_s5.mp3"
+  },
+  {
+   "narration": "C'est devenu une mode. Le matin, les gens font la queue avec un ticket. Il te reste 93 jours.",
+   "text": "JOUR 27",
+   "emoji": "👣",
+   "mood": "neutral",
+   "audio": "v_mxkxxspqt2aw_s6.mp3"
+  },
+  {
+   "narration": "Plus personne n'en parle. Et c'est exactement là que ça devient bizarre. Il te reste 84 jours.",
+   "text": "JOUR 36",
+   "emoji": "🚪",
+   "mood": "shock",
+   "audio": "v_mxkxxspqt2aw_s7.mp3"
+  },
+  {
+   "narration": "Au début, on en parlait entre voisins. Maintenant, on en parle à la mairie. Il te reste 75 jours.",
+   "text": "JOUR 45",
+   "emoji": "🏠",
+   "mood": "neutral",
+   "audio": "v_mxkxxspqt2aw_s8.mp3"
+  },
+  {
+   "narration": "Ma mère a déjà un classeur. Sur la première page : « quartier revient des morts ». Elle note tout, avec des surligneurs de couleur. Il te reste 66 jours.",
+   "text": "JOUR 54",
+   "emoji": "🌙",
+   "mood": "shock",
+   "audio": "v_mxkxxspqt2aw_s9.mp3"
+  },
+  {
+   "narration": "Mon voisin a imprimé « quartier revient des morts » et l'a collé sur sa porte. Personne ne lui avait rien demandé. Il te reste 57 jours.",
+   "text": "MOIS 2",
+   "emoji": "🗝️",
+   "mood": "neutral",
+   "audio": "v_mxkxxspqt2aw_s10.mp3"
+  },
+  {
+   "narration": "Et là, j'ai compris. Quelqu'un vendait la solution vingt euros. Elle ne marchait pas.",
+   "text": "LE TRUC",
+   "emoji": "🗝️",
+   "mood": "think",
+   "audio": "v_mxkxxspqt2aw_s11.mp3"
+  },
+  {
+   "narration": "La boulangère a fait une affiche. Trois règles, deux fautes d'orthographe. Aucune ne parle du vrai problème. Il te reste 45 jours.",
+   "text": "MOIS 3",
+   "emoji": "👀",
+   "mood": "shock",
+   "audio": "v_mxkxxspqt2aw_s12.mp3"
+  },
+  {
+   "narration": "Les enfants nés après trouvent ça normal. Ma grand-mère, elle, ne dort plus. Il te reste 15 jours.",
+   "text": "MOIS 4",
+   "emoji": "🕯️",
+   "mood": "angry",
+   "audio": "v_mxkxxspqt2aw_s13.mp3"
+  },
+  {
+   "narration": "Un type a vendu une solution à propos de quartier revient des morts. Vingt euros. Elle ne marche pas, il a fait fortune. Il te reste 0 jours.",
+   "text": "MOIS 4",
+   "emoji": "🪟",
+   "mood": "shock",
+   "audio": "v_mxkxxspqt2aw_s14.mp3"
+  },
+  {
+   "narration": "C'est devenu une mode. Le matin, les gens font la queue avec un ticket. Il te reste 0 jours.",
+   "text": "MOIS 4",
+   "emoji": "👣",
+   "mood": "angry",
+   "audio": "v_mxkxxspqt2aw_s15.mp3"
+  },
+  {
+   "narration": "Et ça a continué comme ça pendant des années. Et le pire, c'est que personne ne s'en est jamais plaint.",
+   "text": "ET APRÈS ?",
+   "emoji": "👀",
+   "mood": "neutral",
+   "audio": "v_mxkxxspqt2aw_s16.mp3"
+  },
+  {
+   "narration": "Elle a souri. C'était la première fois depuis huit ans.",
+   "text": "FIN",
+   "emoji": "🕯️",
+   "mood": "happy",
+   "audio": "v_mxkxxspqt2aw_s17.mp3"
+  }
+ ],
+ "durationLog": [
+  "essai 1 · départ · 339 mots · voix 137.9 s · vidéo 72.6 s · écartée, version la plus proche gardée",
+  "essai 2 · rallonge demandée, IA muette · 339 mots · voix 137.9 s · vidéo 72.6 s · écartée, version la plus proche gardée"
+ ]
+}

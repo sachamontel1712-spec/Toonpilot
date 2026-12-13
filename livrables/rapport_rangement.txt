@@ -1,0 +1,104 @@
+[AGENT: HISTOIRES] RANGEMENT ET SUPPRESSIONS
+Date : 13 décembre 2026 — accord écrit de Sacha du 2026-12-13 12h45
+Aucun contenu de data\ n'est touché ni reproduit. Aucune clé n'est affichée.
+
+1. SAUVEGARDE FAITE EN PREMIER
+==============================
+Dossier : C:\Users\SACHA.MONTEL\OneDrive - Conseil Régional des Pays de La Loire
+- Direction des Lycées\Bureau\Montaj-sauvegarde
+- clone complet du dépôt, historique inclus, 884 Mo, 636 fichiers.
+- remote : https://github.com/sachamontel1712-spec/Toonpilot.git
+- vérifié : `git fsck` ne signale que des objets « dangling » normaux (aucune
+  corruption), `git log` montre 3a98b12.
+- sans data\ ni node_modules (ils sont ignorés par git).
+- script fourni : `sauvegarde.ps1` (dans ce dossier), il fait `git pull --ff-only`.
+  Commande : powershell -NoProfile -ExecutionPolicy Bypass -File "sauvegarde.ps1"
+
+ATTENTION : ce dossier est DANS ONEDRIVE, donc dans le nuage du lycée
+(OneDrive - Conseil Régional des Pays de la Loire). Le code du projet y est
+synchronisé. Si Sacha ne veut pas que le code parte dans ce nuage, il faut un
+deuxième emplacement hors OneDrive. Proposition : C:\Sauvegardes\Montaj (même
+clone, aucun nuage), à créer sur un simple accord.
+
+2. RANGEMENT (rien n'est perdu, tout est déplacé)
+================================================
+Créé à la racine de C:\Autotoons : `medias\` avec quatre sous-dossiers.
+
+| dossier | contenu | taille |
+|---|---|---|
+| medias\exemples_videos | 24 mp4 de vidéo_exemple, 3 mp4 de vidéo_app, 7 mp4 de livrables (sous-dossier livrables\), 27 + 7 fichiers | 628 Mo |
+| medias\exemples_audio | 17 mp3 de vidéo_exemple | 49 Mo |
+| medias\captures | 16 png de la racine (medias\captures\), 279 png de scratch (medias\captures\scratch\), 969 images de livrables dans leur arborescence d'origine (medias\captures\livrables\…) | 154 Mo |
+| medias\documents | 2 docx de docs\sacha_site (Site_Bon et Site_Mauvais) | 32 Ko |
+
+Détails :
+- Les images suivies par git ont été déplacées avec `git mv` (l'historique
+  garde la trace du déplacement). Les fichiers ignorés (mp4, mp3, captures de
+  scratch) ont été déplacés par un `mv` simple : ils ne sont pas versionnés.
+- `vidéo_exemple\` et `vidéo_app\` sont vides et retirés. `livrables\mp4\`
+  (vide) est retiré.
+- `livrables\` ne contient plus que des .txt de rapport.
+- `scratch\` garde ses fichiers de travail (scripts json) : deux tests du
+  dépôt lisent `scratch\script_marcel.json`. Ses png partent dans medias.
+- `effets\` N'A PAS ÉTÉ DÉPLACÉ : le rendu s'en sert pour les sons, et le
+  déplacer cassait le montage. Il reste à la racine.
+- `.gitignore` mis à jour : les vidéos et les sons de medias restent hors
+  dépôt, les captures et les documents sont versionnés.
+- L'app a été vérifiée après chaque étape : http://127.0.0.1:4399 répond 200.
+- Tests : 131 passent, 0 échec, après le rangement.
+
+3. SUPPRESSIONS FAITES (Corbeille Windows)
+==========================================
+| chemin | taille | raison | Corbeille |
+|---|---|---|---|
+| ...\local-projects\e0251b32-… | 5 Ko | dossier de projet Freebuff vide | oui |
+| C:\Autotoons\app4399.err.log | < 1 Ko | journal d'erreurs vide, d'un jour | oui |
+| medias\captures\livrables\diag_final | 3,9 Mo | ancienne version, remplacée par diag_final8 | oui |
+| medias\captures\livrables\diag_final5 | 5,2 Mo | idem | oui |
+| medias\captures\livrables\diag_final5b | 5,2 Mo | idem | oui |
+| medias\captures\livrables\diag_final6 | 5,3 Mo | idem | oui |
+| medias\captures\livrables\diag_final7 | 5,3 Mo | idem | oui |
+| medias\captures\livrables\diag_struct | 5,2 Mo | idem | oui |
+| livrables\audio_final2..8.txt | < 30 Ko | essais remplacés par les rapports livrés | oui |
+
+Total envoyé à la Corbeille : 13 éléments, environ 31 Mo.
+Conservés : diag_final8 (le plus récent), diag_derniere, diag_occlusion (7
+images uniques).
+
+4. CE QUI CONTAIT LE PLUS ET N'A PAS PU ÊTRE SUPPRIMÉ
+====================================================
+Copie Freebuff : ...\local-projects\b72262cf-c02b-4c00-bff6-d64a2a9911f7, 2,0 Go.
+- Les 53 changements non poussés ont été copiés AVANT toute tentative, dans
+  C:\Autotoons\livrables\recuperation-freebuff\ (188 Mo, 110 fichiers, plus
+  LISTE.txt qui donne le chemin et l'état de chaque fichier). Détail : ce sont
+  surtout `niches\*` (12 fichiers modifiés), des exemples de niches, un dossier
+  `Site\` et trois mp4 de livrables. Le dossier est ignoré par git : il reste
+  local, il n'est pas poussé.
+- La suppression a ÉCHOUÉ : « Le processus ne peut pas accéder au fichier car
+  ce fichier est utilisé par un autre processus ». Le dossier est l'espace de
+  travail du projet Freebuff, donc verrouillé par l'application Freebuff
+  elle-même. Je ne ferme pas l'application de Sacha sans son accord.
+- Pour finir : fermer Freebuff, puis supprimer le dossier (Corbeille), puis
+  rouvrir Freebuff et le repointer sur C:\Autotoons.
+
+5. DOUBLONS ET ANCIENNES VERSIONS : CE QUE J'AI GARDÉ
+=====================================================
+- local-projects\33b0913d-… (188 Mo) : CE N'EST PAS un doublon du projet.
+  C'est une autre application, `video-downloader` (serveur Bun + dossier bin de
+  188 Mo). Je ne l'ai pas supprimée : elle est unique et peut servir à
+  récupérer des vidéos d'exemple. À confirmer par Sacha.
+- data\ et .git : intacts, conformément au cadre.
+- C:\Autotoons-niches : intact (worktree de l'agent NICHES).
+- Les 4 mp4 de `skill_plugging` n'ont pas été déplacés : ce dossier est dans
+  C:\Autotoons-niches, interdit.
+
+6. APRES
+========
+Structure de la racine : data\ (4,2 Go, intact), .git, medias\ (831 Mo),
+livrables\ (texte), server\, web\, scratch\, docs\, effets\, niches\,
+node_modules\, fichiers de projet.
+- C:\Autotoons n'a PAS été renommé en C:\Montaj (point non tranché, et le
+  serveur tourne avec ce chemin).
+- Tests et build avant le commit. Commit sur main, push normal.
+
+RIEN N'A ÉTÉ PUBLIÉ. Autopilote désactivé.
