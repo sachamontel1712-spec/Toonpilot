@@ -719,7 +719,6 @@
       /* Sur téléphone, tout le texte courant fait 16 px au moins et les
          boutons gardent 44 px de haut. */
       /* Barre de téléphone : deux rangées, le numéro en bouton. */
-      "@media (max-width:380px){.btn{width:100%}}",
       "@media (prefers-reduced-motion:no-preference){",
       ".vu{animation:monte .42s cubic-bezier(.22,.61,.36,1) both}",
       "@keyframes monte{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}",
@@ -728,7 +727,8 @@
       ".btn-principal:active{filter:brightness(.96)}",
       "}",
       "@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.progres span{transition:none}}",
-      "@media (max-width:560px){.barre-in{padding:6px 0}.marque{margin:0}.marque-n{max-width:112px;font-size:14px}.tel-haut{flex:none}.mode-b{padding:0 6px;font-size:13px}}",
+      "@media (max-width:560px){.barre-in{padding:6px 0}.marque{flex:1;margin:0}.marque-n{font-size:13px;white-space:normal}.mode-b{padding:0 6px;font-size:13px}}",
+      "@media (max-width:380px){.btn{width:100%}.marque-point{display:none}}",
     ].join("\n");
   }
 
@@ -1586,7 +1586,7 @@
         esc(f.metierLong) +
         "</span></span></a>",
       f.telephone
-        ? '      <a class="tel-haut" href="tel:' + esc(telLien(f.telephone)) + '">Appeler le ' + esc(f.telephone) + "</a>"
+        ? '      <a class="tel-haut" href="tel:' + esc(telLien(f.telephone)) + '">' + esc(f.telephone) + "</a>"
         : "",
       '<a class="tel-haut" href="index.html">Retour à l\'accueil</a>',
       "    </div>",
@@ -1689,7 +1689,7 @@
         esc(f.metierLong) +
         "</span></span></a>",
       f.telephone
-        ? '      <a class="tel-haut" href="tel:' + esc(telLien(f.telephone)) + '">Appeler le ' + esc(f.telephone) + "</a>"
+        ? '      <a class="tel-haut" href="tel:' + esc(telLien(f.telephone)) + '">' + esc(f.telephone) + "</a>"
         : "",
       '<a class="tel-haut" href="index.html">Retour à l\'accueil</a>',
       "    </div>",
@@ -1871,7 +1871,7 @@
         esc(f.metierLong) +
         "</span></span></a>",
       f.telephone
-        ? '      <a class="tel-haut" href="tel:' + esc(telLien(f.telephone)) + '">Appeler le ' + esc(f.telephone) + "</a>"
+        ? '      <a class="tel-haut" href="tel:' + esc(telLien(f.telephone)) + '">' + esc(f.telephone) + "</a>"
         : "",
       '<a class="tel-haut" href="index.html">Retour à l\'accueil</a>',
       "    </div>",

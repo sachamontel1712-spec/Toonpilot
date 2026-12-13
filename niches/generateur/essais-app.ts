@@ -775,19 +775,25 @@ if (await Bun.file(chrome).exists()) {
       "var l1=lum(fond),l2=lum(tx);" +
       "var ratio=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);" +
       "var barre=document.querySelector(\".barre\");" +
-      "return JSON.stringify({doc:document.documentElement.scrollWidth,vw:vw,debord:debord.slice(0,3),petits:petits.slice(0,3),boutons:boutons.slice(0,3),menu:menu.length,petitMenu:petitMenu,appel:!!document.querySelector('a[href^=\"tel:\"]'),fond:Math.round(l1*100)/100,ratio:Math.round(ratio*10)/10,barre:barre?Math.round(barre.getBoundingClientRect().height):0});" +
+      "var mn=document.querySelector(\".marque-n\");" +
+      "var mbo=document.querySelector(\"[data-mode-bouton]\");" +
+      "return JSON.stringify({nom:mn?mn.textContent.trim():\"\",nomCoupe:mn?mn.scrollWidth>mn.clientWidth+1:true,nomHaut:mn?mn.getBoundingClientRect().top<innerHeight:false,bouton:!!mbo,mode:document.documentElement.getAttribute(\"data-mode\"),doc:document.documentElement.scrollWidth,vw:vw,debord:debord.slice(0,3),petits:petits.slice(0,3),boutons:boutons.slice(0,3),menu:menu.length,petitMenu:petitMenu,appel:!!document.querySelector('a[href^=\"tel:\"]'),fond:Math.round(l1*100)/100,ratio:Math.round(ratio*10)/10,barre:barre?Math.round(barre.getBoundingClientRect().height):0});" +
       "})()";
-    await envoi("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-    for (const mode of ["clair", "sombre"]) {
-      for (const [nom, fichier] of Object.entries(pagesTel)) {
-        if (!(await Bun.file(join(dossierTel, fichier)).exists())) continue;
-        await envoi("Page.navigate", { url: "file:///" + dossierTel + "/" + fichier });
-        await dortTel(400);
-        await envoi("Runtime.evaluate", { expression: "localStorage.setItem('montaj-mode','" + mode + "')", returnByValue: true });
-        await envoi("Page.reload");
-        await dortTel(700);
-        const r = await envoi("Runtime.evaluate", { expression: mesureTel, returnByValue: true });
-        mesures[mode + " " + nom] = JSON.parse(r?.result?.result?.value || "{}");
+    for (const largeur of [390, 360, 320]) {
+      await envoi("Emulation.setDeviceMetricsOverride", { width: largeur, height: 844, deviceScaleFactor: 1, mobile: true });
+      for (const mode of ["clair", "sombre"]) {
+        for (const [nom, fichier] of Object.entries(pagesTel)) {
+          if (!(await Bun.file(join(dossierTel, fichier)).exists())) continue;
+          await envoi("Page.navigate", { url: "file:///" + dossierTel + "/" + fichier });
+          await dortTel(350);
+          await envoi("Runtime.evaluate", { expression: "localStorage.setItem('montaj-mode','" + mode + "')", returnByValue: true });
+          await envoi("Page.reload");
+          await dortTel(600);
+          const r = await envoi("Runtime.evaluate", { expression: mesureTel, returnByValue: true });
+          const m = JSON.parse(r?.result?.result?.value || "{}");
+          m.largeur = largeur;
+          mesures[mode + " " + nom + " " + largeur] = m;
+        }
       }
     }
     wsTel.close();
@@ -797,17 +803,27 @@ if (await Bun.file(chrome).exists()) {
   try { rmSync(profilTel, { recursive: true, force: true }); } catch {}
 
   const cles = Object.keys(mesures);
-  const parPage = (fin: string) => cles.filter((k) => k.endsWith(" " + fin));
-  ajouter("à 390 px, aucune page ne dépasse la fenêtre", cles.length >= 8 && cles.every((k) => mesures[k].doc <= 390), cles.map((k) => k + ":" + mesures[k].doc).join(" "));
-  ajouter("à 390 px, rien ne déborde à droite", cles.every((k) => mesures[k].debord.length === 0), cles.filter((k) => mesures[k].debord.length).map((k) => k + " " + mesures[k].debord.join(",")).join(" | "));
-  ajouter("à 390 px, le texte courant fait 16 px", cles.every((k) => mesures[k].petits.length === 0), cles.filter((k) => mesures[k].petits.length).map((k) => k + " " + mesures[k].petits.join(",")).join(" | "));
-  ajouter("à 390 px, les boutons font 44 px de haut", cles.every((k) => mesures[k].boutons.length === 0), cles.filter((k) => mesures[k].boutons.length).map((k) => k + " " + mesures[k].boutons.join(",")).join(" | "));
-  ajouter("à 390 px, le menu est présent et cliquable", parPage("accueil").every((k) => mesures[k].menu === 3 && mesures[k].petitMenu.length === 0), JSON.stringify(mesures["clair accueil"] || {}));
-  ajouter("à 390 px, la barre prend moins de 120 px", parPage("accueil").every((k) => mesures[k].barre > 0 && mesures[k].barre < 120), cles.map((k) => k + ":" + mesures[k].barre).join(" "));
-  ajouter("à 390 px, un appel téléphonique est à portée de pouce", cles.length >= 8 && cles.every((k) => mesures[k].appel), cles.filter((k) => !mesures[k].appel).join(","));
-  const sombres = cles.filter((k) => k.indexOf("sombre ") === 0);
-  ajouter("à 390 px en sombre, le fond reste sombre", sombres.length >= 4 && sombres.every((k) => mesures[k].fond < 0.25), sombres.map((k) => k + ":" + mesures[k].fond).join(" "));
-  ajouter("à 390 px en sombre, le texte tient 7:1", sombres.length >= 4 && sombres.every((k) => mesures[k].ratio >= 7), sombres.map((k) => k + ":" + mesures[k].ratio).join(" "));
+  const nomComplet = String(platTel.nom || "");
+  for (const largeur of [390, 360, 320]) {
+    const aLargeur = cles.filter((k) => k.endsWith(" " + largeur));
+    const page = (fin: string) => aLargeur.filter((k) => k.indexOf(" " + fin + " ") > 0);
+    const sombres = aLargeur.filter((k) => k.indexOf("sombre ") === 0);
+    ajouter("à " + largeur + " px, aucune page ne dépasse la fenêtre", aLargeur.length >= 8 && aLargeur.every((k) => mesures[k].doc <= largeur), aLargeur.map((k) => k + ":" + mesures[k].doc).join(" "));
+    ajouter("à " + largeur + " px, rien ne déborde à droite", aLargeur.every((k) => mesures[k].debord.length === 0), aLargeur.filter((k) => mesures[k].debord.length).map((k) => k + " " + mesures[k].debord.join(",")).join(" | "));
+    ajouter("à " + largeur + " px, le texte courant fait 16 px", aLargeur.every((k) => mesures[k].petits.length === 0), aLargeur.filter((k) => mesures[k].petits.length).map((k) => k + " " + mesures[k].petits.join(",")).join(" | "));
+    ajouter("à " + largeur + " px, les boutons font 44 px de haut", aLargeur.every((k) => mesures[k].boutons.length === 0), aLargeur.filter((k) => mesures[k].boutons.length).map((k) => k + " " + mesures[k].boutons.join(",")).join(" | "));
+    ajouter("à " + largeur + " px, le menu est présent et cliquable", page("accueil").every((k) => mesures[k].menu === 3 && mesures[k].petitMenu.length === 0), JSON.stringify(mesures["clair accueil " + largeur] || {}));
+    ajouter("à " + largeur + " px, la barre prend moins de 120 px", page("accueil").every((k) => mesures[k].barre > 0 && mesures[k].barre < 120), page("accueil").map((k) => k + ":" + mesures[k].barre).join(" "));
+    ajouter("à " + largeur + " px, le numéro du commerce tient dans la barre", page("accueil").every((k) => mesures[k].appel), page("accueil").filter((k) => !mesures[k].appel).join(","));
+    ajouter("à " + largeur + " px, le nom du commerce est entier et en haut", page("accueil").every((k) => mesures[k].nom === nomComplet && !mesures[k].nomCoupe && mesures[k].nomHaut), page("accueil").map((k) => k + ":" + mesures[k].nom).join(" | "));
+    ajouter("à " + largeur + " px en sombre, le fond reste sombre", sombres.length >= 4 && sombres.every((k) => mesures[k].fond < 0.25), sombres.map((k) => k + ":" + mesures[k].fond).join(" "));
+    ajouter("à " + largeur + " px en sombre, le texte tient 7:1", sombres.length >= 4 && sombres.every((k) => mesures[k].ratio >= 7), sombres.map((k) => k + ":" + mesures[k].ratio).join(" "));
+  }
+  /* Une seule règle de mode : l'accueil a le bouton, les autres pages suivent
+     le choix gardé (ou le téléphone). */
+  const suivies = cles.filter((k) => !k.endsWith("accueil " + mesures[k].largeur));
+  ajouter("les pages secondaires suivent le mode, sans bouton", suivies.every((k) => mesures[k].bouton === false && mesures[k].mode === (k.indexOf("sombre ") === 0 ? "sombre" : "clair")), suivies.filter((k) => mesures[k].bouton || mesures[k].mode !== (k.indexOf("sombre ") === 0 ? "sombre" : "clair")).map((k) => k + ":" + mesures[k].mode + "/" + mesures[k].bouton).join(" "));
+  ajouter("l'accueil garde son bouton de mode", cles.filter((k) => k.endsWith("accueil " + mesures[k].largeur)).every((k) => mesures[k].bouton === true), "");
   try { rmSync(dossierTel, { recursive: true, force: true }); } catch {}
 }
 
