@@ -18,7 +18,7 @@ import {
   syncPostsFromVideos,
 } from "./db";
 import { STYLES, getStyle } from "./styles";
-import { buildPrompt, generateScript, isQuotaError, suggestTopicGroups, suggestTopics } from "./llm";
+import { buildPrompt, generateScript, isQuotaError, suggestTopicGroups, suggestTopics, testerFournisseur } from "./llm";
 import { sceneForVideo } from "./scenePayload";
 import { checkImportedScript, parseImportedScript } from "./importScript";
 import { enqueue, nextDelay, queueState, startQueue } from "./queue";
@@ -302,6 +302,15 @@ async function api(req: Request, url: URL): Promise<Response> {
   // ---------- le lien public, commandé depuis l'app ----------
   // Le code ne sort que par ici, et seulement pour une session déjà ouverte
   // (ou pour le PC lui-même, où la porte est inactive).
+  // ---------- le fournisseur de texte, testé sur demande ----------
+  // Un appel court, une phrase claire, et la liste des modèles. La clé ne
+  // sort jamais : elle n'est lue que par le serveur.
+  if (p === "/api/llm/tester" && method === "POST") {
+    const corps: any = await req.json().catch(() => ({}));
+    const r = await testerFournisseur(getDB().settings.llm as any, String(corps?.model || "").trim() || undefined);
+    return json(r);
+  }
+
   if (p === "/api/lien/etat" && method === "GET") return json({ lien: tunnel.vue(), code: acces.code });
   if (p === "/api/lien/ouvrir" && method === "POST") {
     // On rend la main tout de suite : la carte suit l'ouverture en interrogeant

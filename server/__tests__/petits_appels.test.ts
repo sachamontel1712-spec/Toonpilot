@@ -8,7 +8,7 @@ import { smallScript, tempsFor } from "../smallScript";
 import { createBudget } from "../budget";
 import { getStyle } from "../styles";
 import { ACTION_IDS } from "../llm";
-import { SET_IDS_SERVER } from "../decors";
+import { decorPhrase, SET_IDS_SERVER } from "../decors";
 
 const style = getStyle("roblox");
 const ACTIONS = [...ACTION_IDS];
@@ -36,18 +36,20 @@ function planJson(n = 18): string {
  * sont refusées par le contrôle (règle 3 bis), et un faux modèle qui les répète
  * ferait échouer les compteurs d'appels.
  */
-const DEBUTS = [
-  "Marcel pousse le vélo rouge",
-  "Sami bloque la roue du vélo",
-  "La gardienne attrape le vélo",
-  "L'enfant montre le vélo au facteur",
-  "Le voisin cache le vélo derrière la caisse",
-];
-const bonneScene = (i: number) =>
-  JSON.stringify({
-    narration: `${DEBUTS[i % DEBUTS.length]} devant la vitrine et compte les minutes qui restent avant la fermeture de la rue numéro ${i + 1}.`,
-    text: "VÉLO ROUGE",
-  });
+// Seuls les noms de la distribution parlent : un prénom hors liste serait
+// refusé, et le héros (Sami) comme le revenant (Marcel) doivent être nommés.
+// Chaque scène a son verbe et son objet : aucun groupe de quatre mots ne
+// revient plus de deux fois, donc le contrôle des répétitions ne relance rien.
+const VERBES = ["pousse", "tire", "soulève", "cache", "lance", "attrape", "bloque", "fixe", "porte", "lâche", "reprend", "enroule", "pose", "serre", "suit", "évite", "garde", "rend"];
+const OBJETS = ["vélo", "roue", "caisse", "corde", "seau", "panier", "carton", "pneu", "chiffon", "bidon", "crochet", "maillet", "thermos", "carnet", "coussin", "tabouret", "bocal", "paquet"];
+const bonneScene = (i: number, n = 18) =>
+  i === n - 1
+    ? // La chute : 12 mots au plus, un mot du sujet, aucun nom nouveau.
+      JSON.stringify({ narration: "Sami rend le vélo au quartier, les morts restent dehors cette nuit.", text: "VÉLO RENDU" })
+    : JSON.stringify({
+        narration: `Sami ${VERBES[i % VERBES.length]} le ${OBJETS[i % OBJETS.length]} ${i + 1} devant ${decorPhrase(SET_IDS_SERVER[i % SET_IDS_SERVER.length])}, auprès de Marcel.`,
+        text: "VÉLO ROUGE",
+      });
 
 type Compteur = { plan: number; scenes: number[]; total: number };
 
@@ -66,7 +68,7 @@ function fauxModele(opts: { failScene?: (i: number, essai: number) => string | n
     c.scenes[idx]++;
     const bad = opts.failScene?.(idx, c.scenes[idx]) ?? null;
     if (bad !== null) return bad;
-    return bonneScene(idx);
+    return bonneScene(idx, n);
   };
   return { ask, c };
 }
@@ -87,7 +89,9 @@ describe("petits appels", () => {
     });
     expect(c.plan).toBe(1);
     expect(script.scenes.length).toBe(18);
-    expect(c.total).toBe(1 + 18);
+    // 18 scènes ; en plus, au plus 6 appels de durée (3 scènes, 2 passages).
+    expect(c.total).toBeGreaterThanOrEqual(1 + 18);
+    expect(c.total).toBeLessThanOrEqual(1 + 18 + 6);
     expect((script as any).stats.calls).toBe(19);
     expect((script as any).stats.regenerated).toBe(0);
     expect(script.scenes.at(-1)?.fin).toBe(true);
@@ -107,7 +111,8 @@ describe("petits appels", () => {
       seed: 7,
     });
     expect(c.scenes[4]).toBe(2);
-    expect(c.total).toBe(1 + 18 + 1);
+    expect(c.total).toBeGreaterThanOrEqual(1 + 18 + 1);
+    expect(c.total).toBeLessThanOrEqual(1 + 18 + 1 + 6);
     expect((script as any).stats.regenerated).toBe(1);
     expect(script.scenes[4].fragile).toBeUndefined();
   });

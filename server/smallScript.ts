@@ -194,6 +194,9 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   // ---- 3. Une scène par appel, contrôlée en code, réécrite seule si elle faut.
   const vocabulaire = [...new Set([...words(topic), ...words(objectif), ...words(revenant), ...words(heros), ...words(objetCle)])];
   const scenes: ScriptScene[] = [];
+  // Le budget de mots vise 430 à 465 mots, soit 86 à 94 s de voix.
+  const cibleMots = Math.max(430, Math.min(465, Math.round(targetSeconds * 4.7)));
+  const parScene = Math.max(18, Math.min(26, Math.round(cibleMots / n)));
   // Tout le texte déjà écrit : sert à refuser un groupe de mots répété.
   let texteAvant = "";
   let calls = 1;
@@ -219,7 +222,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
         : "",
       english
         ? `Answer ONLY with JSON: {"narration":"one sentence, 22 to 26 words, concrete, showing the gesture","text":"1 to 3 words for the screen"}`
-        : `Réponds UNIQUEMENT par un JSON : {"narration":"une phrase, 22 à 26 mots, concrète, qui montre le geste","text":"1 à 4 mots pour l'écran"}`,
+        : `Réponds UNIQUEMENT par un JSON : {"narration":"une phrase, ${parScene - 1} à ${parScene + 2} mots, concrète, qui montre le geste","text":"1 à 4 mots pour l'écran"}`,
       `ÉTIQUETTE IMPOSÉE : l'écran affiche le fait du plan, pas une invention.`,
       `Mots déjà connus (n'en invente aucun) : ${vocabulaire.slice(0, 40).join(", ")}`,
     ].join("\n");
@@ -325,6 +328,56 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     scenes.push(sc);
   }
 
+  // ---- DURÉE : on ne relance jamais tout le film. Si l'estimation sort de
+  // 86-94 s, seules les scènes les plus longues (ou les plus courtes) sont
+  // réécrites, trois au maximum par passage, deux passages.
+  const compter = (t: string) => String(t || "").split(/\s+/).filter(Boolean).length;
+  const secondes = () => Math.round(scenes.reduce((a, s) => a + compter(s.narration), 0) / 4.7);
+  let ajustees = 0;
+  for (let round = 0; round < 2; round++) {
+    const estimation = secondes();
+    if (estimation >= 86 && estimation <= 94) break;
+    const tropLong = estimation > 94;
+    const cibles = [...scenes.keys()]
+      .map((i) => ({ i, mots: compter(scenes[i].narration) }))
+      .sort((a, b) => (tropLong ? b.mots - a.mots : a.mots - b.mots))
+      .slice(0, 3);
+    for (const cible of cibles) {
+      const sc = scenes[cible.i];
+      const vise = tropLong ? Math.max(10, cible.mots - 5) : Math.min(26, cible.mots + 5);
+      const prompt = [
+        "Tu réécris UNE scène, sans changer son fait ni son lieu.",
+        `SUJET : ${topic}`,
+        `SCÈNE ${cible.i + 1} sur ${n} : ${sc.narration}`,
+        `Garde les mêmes personnages et le même fait. Écris ${vise} mots (±2).`,
+        distribution ? `DISTRIBUTION FIXE :\n${distributionPrompt(distribution)}` : "",
+        `Réponds UNIQUEMENT par un JSON : {"narration":"..."}`,
+      ]
+        .filter(Boolean)
+        .join("\n");
+      try {
+        // Ces appels sont comptés à part : ce ne sont pas des scènes neuves.
+        const raw = await ask(prompt, 30_000);
+        const cand = firstJson(raw);
+        const narration = String(cand?.narration || "").replace(/\s+/g, " ").trim();
+        if (!narration) continue;
+        const avant = cible.i > 0 ? scenes[cible.i - 1] : null;
+        const check = validateScene(
+          { narration, temps: sc.temps, lieu: sc.lieu, heure: sc.heure, action: sc.action, objet: sc.objet },
+          avant ? { narration: avant.narration, objet: avant.objet } : null,
+          { lieux: SET_IDS_SERVER, actions, vocabulaire },
+        );
+        if (check.ok) {
+          sc.narration = narration;
+          sc.text = etiquetteDepuisFait(sc.fait || narration);
+          ajustees += 1;
+        }
+      } catch {
+        // Une réécriture muette ne casse rien : la scène reste telle quelle.
+      }
+    }
+  }
+
   // Le héros doit tenir le film : au moins 7 scènes sur 10 le nomment.
   const part = distribution ? partHeros(scenes.map((s) => s.narration), distribution) : 0;
   if (distribution && part < 0.7) {
@@ -358,6 +411,6 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     algoScore: 0,
     agents: [],
     // Compteurs de la création, lus par le rapport de fiabilité.
-    ...({ stats: { calls, regenerated, budgetS: Math.round(budget.totalMs / 1000), spentMs: budget.spentMs } } as any),
+    ...({ stats: { calls, regenerated, ajustees, secondes: Math.round(scenes.reduce((a, s) => a + compter(s.narration), 0) / 4.7), budgetS: Math.round(budget.totalMs / 1000), spentMs: budget.spentMs } } as any),
   } as Script;
 }

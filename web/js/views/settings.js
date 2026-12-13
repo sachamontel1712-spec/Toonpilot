@@ -92,7 +92,13 @@ export default {
               <input class="input" id="compat-url" value="${esc(compat.baseUrl || "")}" placeholder="https://api.exemple.com/v1" />
             </div>
             <div class="field" style="margin-top:10px"><label class="label">Modèle</label>
-              <input class="input" id="compat-model" value="${esc(compat.model || "")}" placeholder="ex : llama-3.1-8b-instant" /></div>
+              <input class="input" id="compat-model" value="${esc(compat.model || "")}" placeholder="ex : llama-3.1-8b-instant" />
+              <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-sm" id="test-fournisseur">Tester le fournisseur</button>
+                <span class="small muted" id="test-fournisseur-etat"></span>
+              </div>
+              <div class="row" id="modeles-dispo" style="margin-top:8px;gap:6px;flex-wrap:wrap"></div>
+            </div>
             <div class="field" style="margin-top:10px"><label class="label">Clé API ${compatHasKey ? '<span class="mono dim">[masqué]</span>' : ""}</label>
               <input class="input" id="compat-key" type="password" value=""
                 placeholder="${compatHasKey ? "laisser vide pour garder la clé" : "clé…"}" autocomplete="off" />
@@ -342,6 +348,46 @@ export default {
         ctx.go("settings");
         setTimeout(() => ctx.go("settings"), 120);
       });
+    };
+
+    // « Tester le fournisseur » : un appel court, une phrase claire, la liste
+    // des modèles. La clé ne passe jamais par le navigateur.
+    root.querySelector("#test-fournisseur").onclick = async (e) => {
+      const bouton = e.currentTarget;
+      const etat = root.querySelector("#test-fournisseur-etat");
+      const liste = root.querySelector("#modeles-dispo");
+      bouton.disabled = true;
+      etat.className = "small muted";
+      etat.textContent = "Test en cours…";
+      liste.innerHTML = "";
+      try {
+        const r = await api("/api/llm/tester", {
+          method: "POST",
+          body: { model: (root.querySelector("#compat-model")?.value || "").trim() },
+        });
+        etat.className = "small " + (r.ok ? "good" : "warn");
+        etat.textContent = r.ok
+          ? `Réponse en ${(r.ms / 1000).toFixed(1)} s avec ${r.modele}.`
+          : r.erreur || "Le fournisseur n'a pas répondu.";
+        if (r.modeles?.length) {
+          liste.innerHTML = r.modeles
+            .slice(0, 40)
+            .map((m) => `<button class="btn btn-sm btn-ghost" data-modele="${esc(m)}">${esc(m)}</button>`)
+            .join("");
+          liste.querySelectorAll("[data-modele]").forEach((b) => {
+            b.onclick = () => {
+              const champ = root.querySelector("#compat-model");
+              if (champ) champ.value = b.dataset.modele;
+              etat.className = "small muted";
+              etat.textContent = "Modèle choisi. Enregistre pour l'appliquer.";
+            };
+          });
+        }
+      } catch (err) {
+        etat.className = "small warn";
+        etat.textContent = err.message;
+      }
+      bouton.disabled = false;
     };
 
     root.querySelector("#test-llm").onclick = async (e) => {

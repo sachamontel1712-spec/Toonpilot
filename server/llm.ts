@@ -1086,6 +1086,58 @@ export async function callCompatOpenAi(
   return json?.choices?.[0]?.message?.content || "";
 }
 
+/** Les modèles proposés par le service compatible, pour la liste des réglages. */
+export async function listerModelesCompat(compat: any): Promise<string[]> {
+  const base = String(compat?.baseUrl || "").trim().replace(/\/$/, "");
+  const key = String(compat?.apiKey || "").trim();
+  if (!base || !key) return [];
+  try {
+    const r = await fetch(`${base}/models`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) return [];
+    const j: any = await r.json().catch(() => ({}));
+    // Gemini renvoie « models/gemini-… » : l'adresse compatible attend le nom seul.
+    return (Array.isArray(j?.data) ? j.data : [])
+      .map((m: any) => String(m?.id || "").replace(/^models\//, ""))
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+/** Une panne de fournisseur, dite simplement (aucune clé, aucun détail brut). */
+export function phraseFournisseur(message: string): string {
+  const t = String(message || "");
+  if (/404|no longer available|not found/i.test(t)) return "Ce modèle n'existe plus chez ce fournisseur. Choisis un modèle dans la liste, puis teste encore.";
+  if (/429|quota|exceeded/i.test(t)) return "La limite du compte est atteinte pour le moment. Attends une minute, puis teste encore.";
+  if (/401|403|api key|unauthor/i.test(t)) return "La clé est refusée par ce fournisseur. Vérifie-la, puis teste encore.";
+  if (/timed out|timeout|pas de réponse/i.test(t)) return "Pas de réponse en 20 s. Vérifie la connexion, puis teste encore.";
+  return "Le fournisseur n'a pas répondu correctement. Vérifie l'adresse et le modèle, puis teste encore.";
+}
+
+/**
+ * Le bouton « Tester le fournisseur » : un appel court, une phrase claire, et
+ * la liste des modèles que le service propose. La clé ne sort jamais d'ici.
+ */
+export async function testerFournisseur(
+  llm: LlmSettings,
+  modele?: string,
+): Promise<{ ok: boolean; modele: string; ms: number; erreur?: string; modeles: string[] }> {
+  const compat = llm?.compat || {};
+  const choisi = String(modele || compat.model || "").trim();
+  const t0 = Date.now();
+  const modeles = await listerModelesCompat(compat);
+  if (!String(compat.baseUrl || "").trim() || !String(compat.apiKey || "").trim()) {
+    return { ok: false, modele: choisi, ms: 0, erreur: "Aucune adresse ou aucune clé enregistrée pour ce fournisseur.", modeles };
+  }
+  if (!choisi) return { ok: false, modele: "", ms: 0, erreur: "Écris le nom du modèle, puis teste encore.", modeles };
+  try {
+    await callCompatOpenAi("Réponds seulement : ok", String(compat.baseUrl), choisi, String(compat.apiKey), 20000);
+    return { ok: true, modele: choisi, ms: Date.now() - t0, modeles };
+  } catch (e: any) {
+    return { ok: false, modele: choisi, ms: Date.now() - t0, erreur: phraseFournisseur(String(e?.message || e)), modeles };
+  }
+}
+
 /** Un service compatible est-il prêt ? Activé, adresse et clé présentes. */
 export function compatReady(compat: any): boolean {
   return compat?.enabled === true && !!String(compat?.baseUrl || "").trim() && !!String(compat?.apiKey || "").trim();
