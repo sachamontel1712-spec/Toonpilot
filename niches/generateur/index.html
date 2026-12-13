@@ -273,6 +273,7 @@
 <script src="recherche.js"></script>
 <script src="palette.js"></script>
 <script src="palettes.js"></script>
+<script src="reglages.js"></script>
 <script src="moteur.js"></script>
 <script src="regles.js"></script>
 <script src="donnees-demo.js"></script>
@@ -917,6 +918,24 @@
   /* Ouverte depuis l'app Montaj (/niches/pre-remplissage?nom=...), la page
      reprend le nom de la fiche ouverte. Pose apres la construction :
      ecrireFiche() redessine le bloc, donc le champ repartirait vide. */
+  /* Les listes viennent de reglages.js : une seule source pour les deux pages. */
+  if (window.MontajReglages) {
+    var remplir = function (id, liste) {
+      var sel = $(id);
+      if (!sel) return;
+      var choisi = sel.value;
+      sel.innerHTML = liste.map(function (x) {
+        var o = document.createElement("option");
+        o.value = x.id;
+        o.textContent = x.nom;
+        return o.outerHTML;
+      }).join("");
+      if (choisi) sel.value = choisi;
+    };
+    remplir("template", MontajReglages.TEMPLATES);
+    remplir("offre", MontajReglages.OFFRES);
+  }
+
   var params = new URLSearchParams(location.search);
   var nomDuLien = (params.get("nom") || "").trim();
   var villeDuLien = (params.get("ville") || "").trim();

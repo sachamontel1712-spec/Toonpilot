@@ -391,6 +391,60 @@ async function brancherPhotos(root, ctx, clientId, q) {
   };
 }
 
+/* Les réglages du site : chaque changement part au serveur, qui réécrit la page.
+   Un réglage refusé laisse la fiche telle quelle, et l'écran le dit. */
+function brancherReglages(root, id, reglages, catalogue) {
+  const forme = root.querySelector("#reg-template");
+  const palette = root.querySelector("#reg-palette");
+  const couleur = root.querySelector("#reg-couleur");
+  const couleur2On = root.querySelector("#reg-couleur2On");
+  const couleur2 = root.querySelector("#reg-couleur2");
+  const etat = root.querySelector("#reg-etat");
+  if (!forme || !etat) return;
+  const booleens = { offre: reglages.offre || "neuf", accordEcrit: !!reglages.accordEcrit, contenuFourni: reglages.contenuFourni !== false };
+  const lire = () => ({
+    ...booleens,
+    template: forme.value,
+    palette: palette.value,
+    couleur: couleur.value,
+    couleur2: couleur2On.checked ? couleur2.value : "",
+  });
+  const poser = (r) => {
+    if (!r) return;
+    forme.value = r.template;
+    palette.value = r.palette || "";
+    couleur.value = r.couleur || couleur.value;
+    couleur2On.checked = !!r.couleur2;
+    couleur2.disabled = !r.couleur2;
+    if (r.couleur2) couleur2.value = r.couleur2;
+  };
+  const enregistrer = async () => {
+    etat.className = "small muted";
+    etat.textContent = "Enregistrement…";
+    try {
+      const res = await api(`/api/clients/${id}/reglages`, { method: "POST", body: lire() });
+      poser(res.ecran?.reglages);
+      etat.className = "small good";
+      etat.textContent = "Réglages enregistrés. Le site est réécrit.";
+      rafraichirApercu(root);
+    } catch (e) {
+      etat.className = "small err";
+      etat.textContent = e.message;
+    }
+  };
+  [forme, palette, couleur].forEach((x) => (x.onchange = enregistrer));
+  couleur2.onchange = enregistrer;
+  couleur2On.onchange = () => {
+    couleur2.disabled = !couleur2On.checked;
+    enregistrer();
+  };
+  // Une palette choisie remplit les couleurs cote serveur : on remonte l'ecran.
+  if (reglages.palette) {
+    const p = catalogue.palettes.find((x) => x.id === reglages.palette);
+    if (p) couleur2.disabled = !couleur2On.checked;
+  }
+}
+
 async function recharger(root, ctx, id) {
   const { client, ecran } = await api(`/api/clients/${id}`);
   await fiche(root, ctx, id);
@@ -403,6 +457,7 @@ async function recharger(root, ctx, id) {
 
 async function fiche(root, ctx, id) {
   const { client, ecran } = await api(`/api/clients/${id}`);
+  const { reglages: catalogue } = await api("/api/clients/reglages");
   const siteUrl = `/sites/${client.id}`;
   const lan = ctx.state?.lan || { enabled: false, url: "" };
   const notes = ecran.notes || [];
@@ -440,6 +495,37 @@ async function fiche(root, ctx, id) {
             <a class="btn" href="/feuille" target="_blank" rel="noopener">Au rendez-vous</a>
           </div>
           <div class="small muted" style="margin-top:8px">Le nom de cette fiche part déjà rempli sur la page. Une valeur tapée à la main reste « saisie par toi ».</div>
+        </div>
+        <div class="card" style="margin-bottom:12px" data-reglages="1">
+          <div class="card-head"><div>
+            <div class="card-title">Réglages du site</div>
+            <div class="card-sub">La forme, les couleurs et la palette. Chaque changement réécrit la page, à droite.</div>
+          </div></div>
+          <div class="grid c2" style="gap:10px;margin-top:10px">
+            <label class="small"><span class="muted" style="display:block;margin-bottom:2px">Forme du site</span>
+              <select class="input" id="reg-template">
+                ${catalogue.templates.map((t) => `<option value="${esc(t.id)}" ${ecran.reglages.template === t.id ? "selected" : ""}>${esc(t.nom)}</option>`).join("")}
+              </select></label>
+            <label class="small"><span class="muted" style="display:block;margin-bottom:2px">Palette proposée</span>
+              <select class="input" id="reg-palette">
+                <option value="">Aucune : je choisis les couleurs</option>
+                ${catalogue.palettes.map((p) => `<option value="${esc(p.id)}" ${ecran.reglages.palette === p.id ? "selected" : ""}>${esc(p.metierNom)} · ${esc(p.nom)}</option>`).join("")}
+              </select></label>
+          </div>
+          <div class="grid c2" style="gap:10px;margin-top:10px">
+            <label class="small"><span class="muted" style="display:block;margin-bottom:2px">Couleur de marque 1</span>
+              <input type="color" id="reg-couleur" value="${esc(ecran.reglages.couleur || "#1f7a4d")}" style="height:36px;width:100%;padding:2px" /></label>
+            <div class="small"><span class="muted" style="display:block;margin-bottom:2px">Couleur de marque 2</span>
+              <label class="small" style="display:flex;gap:6px;align-items:center;margin-bottom:4px">
+                <input type="checkbox" id="reg-couleur2On" ${ecran.reglages.couleur2 ? "checked" : ""} /> Le client en a donné une
+              </label>
+              <input type="color" id="reg-couleur2" value="${esc(ecran.reglages.couleur2 || ecran.reglages.couleur || "#1f7a4d")}" ${ecran.reglages.couleur2 ? "" : "disabled"} style="height:32px;width:100%;padding:2px" /></div>
+          </div>
+          <div class="small" id="reg-etat" style="margin-top:10px"></div>
+          <div class="small muted" style="margin-top:10px">Pas encore actif :</div>
+          <ul class="small muted" style="margin:4px 0 0 18px;padding:0">
+            ${catalogue.inactifs.map((x) => `<li>${esc(x)}</li>`).join("")}
+          </ul>
         </div>
         ${ecran.groupes.map(blocGroupe).join("")}
         ${blocNotes(notes, ecran.groupes)}
@@ -484,6 +570,7 @@ async function fiche(root, ctx, id) {
   };
 
   brancherChamps(root, ctx, id, ecran);
+  brancherReglages(root, id, ecran.reglages, catalogue);
 }
 
 async function liste(root, ctx) {

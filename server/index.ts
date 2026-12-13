@@ -59,6 +59,8 @@ import {
   repondre as repondreQuestion,
   siteDe,
   supprimerPhoto,
+  catalogueReglages,
+  majReglages,
 } from "./clients";
 import { reponseRecherche, reponseFiche } from "../niches/generateur/api-publique.ts";
 
@@ -82,6 +84,7 @@ const FICHIERS_PREFILL = new Set([
   "regles.js",
   "donnees-demo.js",
   "formulaire.js",
+  "reglages.js",
 ]);
 
 /** Le code d'accès : actif pour le lien public, jamais écrit sur le disque. */
@@ -873,7 +876,9 @@ async function api(req: Request, url: URL): Promise<Response> {
     }
   }
   if (p === "/api/clients/modele" && method === "GET") return json({ modele: modeleFiches() });
-  const clMatch = p.match(/^\/api\/clients\/([\w-]+)(?:\/(answers|site))?$/);
+  // Les réglages du site : la liste vient du module partagé reglages.js.
+  if (p === "/api/clients/reglages" && method === "GET") return json({ reglages: catalogueReglages() });
+  const clMatch = p.match(/^\/api\/clients\/([\w-]+)(?:\/(answers|site|reglages))?$/);
   if (clMatch) {
     const id = clMatch[1];
     const action = clMatch[2];
@@ -890,6 +895,15 @@ async function api(req: Request, url: URL): Promise<Response> {
         return json({ client: maj, ecran: fichePourEcran(maj), siteAt: maj.siteAt });
       } catch (e: any) {
         return fail(e?.message || "Réponse refusée");
+      }
+    }
+    if (action === "reglages" && method === "POST") {
+      const body: any = await req.json().catch(() => ({}));
+      try {
+        const maj = majReglages(id, body);
+        return json({ client: maj, ecran: fichePourEcran(maj) });
+      } catch (e: any) {
+        return fail(e?.message || "Réglages refusés");
       }
     }
     if (action === "site" && method === "POST") {

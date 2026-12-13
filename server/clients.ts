@@ -90,6 +90,12 @@ let outils: {
     versFiche: (p: unknown) => Fiche;
   };
   vitrine: { construireSite: (f: unknown, o?: { inlineCss?: boolean }) => { html: string } };
+  reglages: {
+    appliquer: (b: unknown) => Record<string, unknown>;
+    catalogue: () => Record<string, unknown>;
+    normaliser: (b: unknown) => Record<string, unknown>;
+    verifier: (b: unknown) => string[];
+  };
 } | null = null;
 
 function libs() {
@@ -97,7 +103,8 @@ function libs() {
   const fiche = requireCjs("../niches/generateur/fiche.js");
   requireCjs("../niches/generateur/palette.js");
   const vitrine = requireCjs("../niches/generateur/moteur.js");
-  outils = { fiche, vitrine };
+  const reglages = requireCjs("../niches/generateur/reglages.js");
+  outils = { fiche, vitrine, reglages };
   return outils;
 }
 
@@ -212,7 +219,27 @@ export function fichePourEcran(client: ClientFiche) {
     for (const q of g.questions) if (!dansModele.has(q.id)) cible.questions.push(q);
   }
   const p = progression({ version: client.fiche.version, groupes });
-  return { groupes, ...p, compte: m.compte };
+  const reglages = libs().reglages.appliquer(client.fiche.reglages || {});
+  return { groupes, ...p, compte: m.compte, reglages };
+}
+
+/** Les réglages proposés : templates, offres, palettes, valeurs par défaut. */
+export function catalogueReglages() {
+  return libs().reglages.catalogue();
+}
+
+/**
+ * Enregistre les réglages du site dans la fiche, puis réécrit la page.
+ * Une valeur fausse retombe sur le défaut : rien n'est deviné, rien ne casse.
+ */
+export function majReglages(id: string, brut: unknown): ClientFiche {
+  const client = lireClient(id);
+  if (!client) throw new Error("Fiche introuvable");
+  client.fiche.reglages = libs().reglages.appliquer(brut);
+  client.updatedAt = new Date().toISOString();
+  ecrire(client);
+  regenerer(id);
+  return lireClient(id) || client;
 }
 
 /* ---------------- stockage ---------------- */

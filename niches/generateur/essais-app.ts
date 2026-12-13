@@ -9,6 +9,8 @@
  * Utilisation : bun run niches/generateur/essais-app.ts
  */
 import { join, dirname } from "node:path";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 
 let controles = 0;
 let echecs = 0;
@@ -73,6 +75,7 @@ const ICI = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, 
 const RACINE = join(ICI, "..", "..");
 const portLibre = () => 14000 + Math.floor(Math.random() * 2000);
 const PORT = portLibre();
+const DOSSIER_FICHES = mkdtempSync(join(tmpdir(), "montaj-fiches-"));
 const base = `http://127.0.0.1:${PORT}`;
 
 const enfant = Bun.spawn([process.execPath, "run", "server/index.ts"], {
@@ -83,6 +86,7 @@ const enfant = Bun.spawn([process.execPath, "run", "server/index.ts"], {
     AUTOTOONS_PORT: "",
     MONTAJ_API: `http://127.0.0.1:${faux.port}`,
     MONTAJ_OSM: `http://127.0.0.1:${faux.port}/nominatim`,
+    MONTAJ_CLIENTS_DIR: DOSSIER_FICHES,
   },
   stdin: "ignore",
   stdout: "ignore",
@@ -106,6 +110,9 @@ const finir = (code: number) => {
   } catch (e) {}
   try {
     faux.stop(true);
+  } catch (e) {}
+  try {
+    rmSync(DOSSIER_FICHES, { recursive: true, force: true });
   } catch (e) {}
   process.exit(code);
 };
@@ -190,6 +197,64 @@ ajouter("la fiche de l'app garde la question d'activité", parId.has("activite")
 ajouter("l'activité est une question hors site", parId.get("activite")?.horsSite === true);
 ajouter("l'activité est sa propre question, pas l'accroche", parId.get("activite")?.id !== parId.get("accroche")?.id && parId.has("accroche"));
 
+/* ------------------------------------------------- les réglages du site */
+const cat = await (await fetch(base + "/api/clients/reglages")).json();
+const catR = cat.reglages || {};
+ajouter("la liste des réglages vient du module partagé", (catR.templates || []).length === 3 && (catR.palettes || []).length === 9, (catR.templates || []).length + " formes, " + (catR.palettes || []).length + " palettes");
+ajouter("chaque palette dit son métier et ses couleurs", (catR.palettes || []).every((p: any) => p.id && p.nom && p.couleur && p.metierNom));
+ajouter("les réglages sans effet sont dits inactifs", (catR.inactifs || []).some((x: string) => x.indexOf("pas encore actif") >= 0), String((catR.inactifs || []).length));
+
+const cree = await fetch(base + "/api/clients", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: base, host: new URL(base).host },
+  body: JSON.stringify({ nom: "Boulangerie de l'Essai", commune: "Clisson", metier: "boulanger" }),
+});
+const creeJson: any = await cree.json();
+const id: string = creeJson.client?.id || "";
+ajouter("une fiche d'essai se crée dans un dossier temporaire", cree.status === 200 && /^[a-z0-9_-]{4,40}$/.test(id), id);
+ajouter("les réglages par défaut arrivent avec la fiche", creeJson.ecran?.reglages?.template === "bouche" && creeJson.ecran?.reglages?.palette === "");
+
+const avant = await (await fetch(base + "/sites/" + id)).text();
+ajouter("le site de départ suit la fiche", avant.indexOf("t-bouche") > 0);
+
+const pose = await fetch(base + "/api/clients/" + id + "/reglages", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: base, host: new URL(base).host },
+  body: JSON.stringify({ template: "rdv", palette: "boulanger-fournil" }),
+});
+const poseJson: any = await pose.json();
+ajouter("un réglage posé depuis l'app est accepté", pose.status === 200, String(pose.status));
+ajouter("la palette choisie remplit les couleurs", poseJson.ecran?.reglages?.palette === "boulanger-fournil" && poseJson.ecran?.reglages?.couleur === "#6f4a2d", JSON.stringify(poseJson.ecran?.reglages?.couleur));
+
+const apres = await (await fetch(base + "/sites/" + id)).text();
+ajouter("le réglage change la page générée", apres !== avant && apres.indexOf("t-rdv") > 0, apres === avant ? "page identique" : "page réécrite");
+ajouter("la couleur de la palette arrive dans la page", apres.indexOf("#6f4a2d") >= 0 || apres.indexOf("111,74,45") >= 0);
+ajouter("l'ancienne forme a disparu de la page", apres.indexOf("t-bouche") < 0);
+
+const relue = await (await fetch(base + "/api/clients/" + id)).json();
+ajouter("le réglage revient quand on rouvre la fiche", relue.ecran?.reglages?.template === "rdv" && relue.ecran?.reglages?.palette === "boulanger-fournil", JSON.stringify(relue.ecran?.reglages || {}));
+
+// une couleur tapée à la main, sans palette : la page change encore
+const main = await fetch(base + "/api/clients/" + id + "/reglages", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: base, host: new URL(base).host },
+  body: JSON.stringify({ template: "artisan", couleur: "#2f4257" }),
+});
+const mainJson: any = await main.json();
+ajouter("une couleur tapée à la main est gardée", mainJson.ecran?.reglages?.couleur === "#2f4257" && mainJson.ecran?.reglages?.palette === "", JSON.stringify(mainJson.ecran?.reglages));
+const pageMain = await (await fetch(base + "/sites/" + id)).text();
+ajouter("la couleur tapée change la page", pageMain.indexOf("t-artisan") > 0 && (pageMain.indexOf("#2f4257") >= 0 || pageMain.indexOf("47,66,87") >= 0));
+
+// une valeur fausse ne casse rien : elle retombe sur le défaut
+const fauxReg = await fetch(base + "/api/clients/" + id + "/reglages", {
+  method: "POST",
+  headers: { "content-type": "application/json", origin: base, host: new URL(base).host },
+  body: JSON.stringify({ template: "inconnu", couleur: "rouge", palette: "palette-inexistante" }),
+});
+const fauxJson: any = await fauxReg.json();
+ajouter("une forme inconnue retombe sur la première", fauxJson.ecran?.reglages?.template === "bouche");
+ajouter("une couleur illisible retombe sur le défaut", fauxJson.ecran?.reglages?.couleur === "#1f7a4d", String(fauxJson.ecran?.reglages?.couleur));
+ajouter("une palette inconnue ne s'applique pas", fauxJson.ecran?.reglages?.palette === "");
 const feuille = await fetch(base + "/feuille");
 ajouter("la feuille de rendez-vous est servie par l'app", feuille.status === 200, String(feuille.status));
 
