@@ -2,7 +2,7 @@
 
 RAPPORT — ANALYSE DES 10 VIDÉOS ET DES 2 DOCX DU DOSSIER Site
 Date : 12 décembre 2026
-Version 2. Analyse seule : aucun code écrit, aucun fichier du projet
+Version 2, corrigée par la version 3 (voir plus bas). Analyse seule : aucun code écrit, aucun fichier du projet
 modifié, aucune vidéo déplacée ni supprimée. Seul fichier du dépôt
 touché : livrables/rapport_videos_sacha.txt.
 
@@ -19,6 +19,27 @@ outil de transcription n'est disponible sur cette machine et je n'ai rien
 installé de payant. Tout vient de l'image : sous-titres incrustés, textes
 à l'écran, interfaces visibles. Une partie de ce que disent les auteurs
 n'est donc pas dans ce rapport.
+
+--------------------------------------------------------------------
+VERSION 3 — LE SON. Date : 13 décembre 2026.
+Ce que le chapitre 1bis raconte en détail : j'ai installé Whisper
+localement, hors du projet, sans compte et sans clé, et j'ai transcrit
+9 vidéos sur 10. La dixième n'a pas de piste audio du tout : c'est
+l'enregistrement d'écran du site Ceramix.
+Ce que la v3 ajoute, sans rien effacer :
+ - chapitre 1bis : les fichiers audio trouvés, l'outil, ses limites ;
+ - chapitre 10 : ce que disent les voix, une fiche par vidéo ;
+ - chapitre 11 : le site Ceramix, bloc par bloc et seconde par seconde
+   (Apport 1 de Sacha) ;
+ - chapitre 12 : les règles de référencement et de rétention, qui
+   passent avant les goûts (Apport 2 de Sacha) ;
+ - chapitre 5, section A.8 : les règles A1 à A12, une par une, avec ce
+   que le son confirme, corrige ou contredit ;
+ - chapitre 8 : les corrections de la v3 ;
+ - chapitre 9 : les limites qui restent.
+La liste des images extraites devient le chapitre 13.
+Le paragraphe ci-dessus, écrit en v2, reste en place : il était vrai
+avant que j'installe l'outil. Il ne l'est plus.
 
 Comment lire les fiches :
   VU      = ce que l'image montre. Entre parenthèses : le numéro d'image.
@@ -84,6 +105,77 @@ regardé les 368 images une par une ». Les 368 sont sur le disque, toutes
 les vidéos ont été suivies du début à la fin, et j'ai relu moi-même les
 images qui portent les règles. Les images intermédiaires (décor, visage,
 transition) n'ont pas toutes été ouvertes en grand.
+
+
+--------------------------------------------------------------------
+1bis. LE SON — FICHIERS TROUVÉS, OUTIL, LIMITES (AJOUT v3)
+--------------------------------------------------------------------
+
+1bis.1 CE QUE SACHA DIT VRAI, ET OÙ
+
+Sacha dit que le son de chaque vidéo a été extrait à côté du mp4.
+Vérifié fichier par fichier. C'est vrai pour 5 vidéos sur 10.
+
+  Site/Video_regles_site/ — 5 fichiers mp3, tous en 192 kb/s
+    Video by clovis.apps.mp3            49,61 s   1 191 227 octets
+    Video by ibrahima.decode.mp3        34,51 s     828 857
+    Video by matteocourquin (1).mp3     41,33 s     992 493
+    Video by matteocourquin (2).mp3     21,50 s     516 641
+    Video by matteocourquin.mp3         36,65 s     880 173
+  Chaque mp3 dure la durée de son mp4 à 0,04 s près : c'est bien le
+  même son.
+
+  Site/Site_Bon/ — aucun mp3.
+    device-desktop-4.mp4 n'a aucun flux audio : l'en-tête ffmpeg ne
+    montre qu'un flux « tmcd » (un timecode). Ce n'est pas un oubli
+    d'extraction : il n'y a pas de son à extraire.
+
+  skill_plugging/ — aucun mp3, mais les 4 mp4 ont une piste audio
+  AAC. Je l'ai extraite moi-même. Donc le son existe, il n'est
+  simplement pas posé à côté.
+
+Bilan : 9 vidéos sur 10 ont du son. Une seule en est privée.
+
+1bis.2 L'OUTIL, SANS RIEN PAYER
+
+  dossier        C:\Users\SACHA.MONTEL\AppData\Local\Temp\niches-asr
+                 (hors du projet, comme pour ffmpeg)
+  binaire        whisper.cpp, version b5907, archive
+                 whisper-bin-x64.zip de la page Releases GitHub
+                 -> bin\Release\whisper-cli.exe, Windows 64 bits,
+                    aucune installation, aucun droit administrateur
+  modèle 1       ggml-base.bin, 142 Mo, pour l'essai
+  modèle 2       ggml-small.bin, 465 Mo, pour la transcription finale
+  commande       whisper-cli.exe -m ggml-small.bin -f 03.wav -l fr
+                 -bs 5 -otxt -osrt -of out/03
+  coût           0 €, aucun compte, aucune clé, aucun appel réseau
+                 pendant la transcription : le modèle est un fichier
+                 local
+  durée          les 6 min 08 s de son ont été transcrites en 4 min 30
+                 environ, sur le processeur seul
+
+Je n'ai pas retenu @xenova/transformers, qui était la piste suggérée :
+il demande Node, absent de cette machine, et son moteur ONNX est un
+binaire natif que Bun n'exécute pas. Je n'ai pas essayé : je n'ai pas
+voulu installer une chaîne Node entière pour une tâche d'analyse.
+whisper.cpp fournit un .exe autonome, c'est plus court et plus sûr.
+Le son a été ramené en WAV mono 16 kHz avec le ffmpeg déjà installé :
+  ffmpeg -i <video>.mp4 -map 0:a:0 -ac 1 -ar 16000 -c:a pcm_s16le out.wav
+
+1bis.3 CE QUE LA TRANSCRIPTION VAUT, ET CE QU'ELLE NE VAUT PAS
+
+Le modèle small entend bien le français courant, mais il écrit des
+homophones. Exemples relevés, avec le mot probable :
+  « Sonnais » = Sonnet       « iCoup » = Haiku
+  « Cloud Code » = Claude Code   « Grill May » = Grill Me
+  « Canva Design » = Canvas Design   « un point en v » = .env
+  « Lui des tailles UX » = Les 8 détails UX
+Il ne met pas la ponctuation, il ne distingue pas les locuteurs et il
+rate les sigles. Les phrases du chapitre 10 sont donc recopiées telles
+quelles, avec [sic] quand le mot est visiblement mal entendu.
+Ce que le son ne règle pas : le sens d'un mot mal entendu reste une
+déduction. Les chiffres de la vidéo 10, par exemple, sont maintenant
+entendus et ils ne concordent toujours pas avec les images.
 
 
 ====================================================================
@@ -162,9 +254,11 @@ VU
    collection of small monuments softened by touch… »), puis un lien
    « Discover the story → ». Pas un mot de plus. (f_007, relu)
  - Boutique : 3 produits par rangée, chaque case = une photo sur fond
-   uni, un nom, un prix, un seul bouton « ADD TO CART ». Exemples :
-   « Ember Hollow — $240 », « Night Vessel — $200 », « Stripe Vase —
-   $380 ». (f_009, f_010)
+   uni, le prix au-dessus du nom, un seul bouton « ADD TO CART ».
+   Les trois cases, lues en plein format à 7,6 s : « $240 Ember
+   Hollow », « $120 Night Vessel », « $160 Stripe Vase » (f_008 à
+   f_010). La v2 donnait « $200 » et « $380 » : c'était faux, voir
+   chapitre 8, point 10.
  - Bas de page : bloc « SIGN UP FOR ALL OUR LATEST NEWS », un champ
    « YOUR EMAIL », un bouton « SUBMIT », posé sur une photo où revient
    le mot géant « Ceramix ». (f_016, relu)
@@ -199,8 +293,13 @@ VU
    RÈGLE 3 : une progression chiffrée sur une action longue. « Export
      de ta vidéo » de 1 % à 84 %, avec les étapes Préparation,
      Encodage, Envoi cochées. (f_032 à f_035)
-   RÈGLE 2 : un bouton qui montre qu'il travaille. « Paiement » puis
-     « Paiement… », le libellé ne change pas de place. (f_037, relu)
+   RÈGLE 2 : une confirmation après une action importante. Le bouton
+     passe de « Paiement… » (avec un rond qui tourne, f_037) à
+     « Payé » (f_039, environ 38 s). Le libellé ne change pas de place
+     et le bouton ne bouge pas. Le son le dit au mot près : « confirme
+     quand une action importante est réussie » (35,1 s). La v2
+     décrivait seulement le bouton qui travaille ; le son et l'image
+     f_039 ajoutent l'état final.
    RÈGLE 1 : expliquer l'erreur et donner la sortie. Écran « Ton app »
      avec « Erreur », un message, un bouton « OK » ; le mot affiché à
      côté est « EXPLIQUE ». (f_043, relu)
@@ -603,6 +702,63 @@ La vidéo 06 (les 14 tests) ne dit pas comment dessiner un site : elle
 dit ce qui doit rester fermé. C'est un garde-fou, pas un modèle.
 
 
+A.8 CE QUE LE SON CHANGE DANS A1 À A12 (AJOUT v3)
+
+Le son ne parle presque jamais de mise en page. Il parle de ce que
+l'écran doit dire pendant qu'il travaille. Voici le sort de chaque
+règle, une par une.
+
+A1 trois entrées de menu        Ni confirmée ni contredite. Le son ne
+                                parle pas de menu. La vidéo 05 cite
+                                seulement « un menu mobile ».
+A2 grand titre + 3 lignes       Non confirmée. La vidéo 01, qui la
+                                montre, n'a pas de son. Le son de la
+                                vidéo 07 attaque l'inverse : « retire
+                                l'apparence de contenus générés par
+                                l'IA » (Anti UI Slop, 12,7 s).
+A3 une image par bloc           Non confirmée par le son.
+A4 des blocs séparés            Non confirmée par le son.
+A5 une action par bloc          Confirmée, autrement. Vidéo 03, 15,4 s :
+                                « Quatre, un verbe sur ton bouton »,
+                                puis « Jamais juste [OK] ». Une action,
+                                un verbe.
+A6 trois lignes par bloc        Non confirmée par le son.
+A7 le texte utile               Confirmée en esprit. Vidéo 05 (0 à 21 s)
+                                énumère 20 fonctions utiles —
+                                recherche, FAQ, date de mise à jour,
+                                contact — et aucun argument
+                                commercial.
+A8 une seule couleur d'accent   Non confirmée. Le son ne parle jamais
+                                de couleur. Seul appui indirect :
+                                Anti UI Slop (12,7 s).
+A9 pas de gris pâle             CONFIRMÉE, et par une phrase nette.
+                                Vidéo 03, 19,4 s : « Cinq, un
+                                placeholder ? Il disparaît quand on a
+                                un vrai label. » C'est la même règle,
+                                dite à voix haute.
+A10 peu d'images, grandes       Non confirmée par le son.
+A11 preuve chiffrée vraie       Non confirmée par le son. Anti UI Slop
+                                (12,7 s) reste l'appui indirect.
+A12 trois formules de prix      Confirmée au fond, pas au nombre.
+                                Vidéo 07, 29,6 s : « Pricing, te dit
+                                combien faire payer tes produits et tes
+                                services. » Le son ne dit pas combien
+                                de formules. Le nombre 3 vient de
+                                l'image f_032, pas de la voix.
+
+Trois corrections de fond, à retenir avant les règles :
+ 1. Le but des 5 règles de la vidéo 02 n'est pas la beauté de l'état.
+    C'est la vitesse ressentie : « pour que ton app paraisse plus
+    rapide qu'elle ne l'est vraiment » (0 s). Une page de commande qui
+    affiche ses états paraît plus rapide, même quand elle ne l'est pas.
+ 2. La règle 2 de la vidéo 02 est une confirmation d'état final
+    (« Payé »), pas seulement un bouton qui tourne. Voir chapitre 8,
+    point 11.
+ 3. La vidéo 03 saute le numéro 6 à l'oral : « Affiche ta liste en
+    cascade » est dite sans numéro. L'image montre un 6. Ce n'est pas
+    une règle manquante, c'est un oubli de l'auteur.
+
+
 ====================================================================
 6. SYNTHÈSE B — CE QUE LES 4 VIDÉOS SKILL APPORTENT À MONTAJ
 ====================================================================
@@ -759,7 +915,7 @@ Trois choses, tirées des images et pas de mon goût :
 
 
 ====================================================================
-8. CORRECTIONS APPORTÉES À LA VERSION 1
+8. CORRECTIONS APPORTÉES AUX VERSIONS PRÉCÉDENTES
 ====================================================================
 
 Ce qui était faux dans la version 1, et ce que dit l'image :
@@ -789,16 +945,47 @@ Ce qui était faux dans la version 1, et ce que dit l'image :
     exactement ce qui a été regardé, et par qui.
 
 
+Corrections apportées par la version 3 (le son) :
+10. Prix des produits Ceramix. La v2 donnait « Night Vessel $200 » et
+    « Stripe Vase $380 ». Faux : à 7,6 s, en plein format, les trois
+    cases disent « $240 Ember Hollow », « $120 Night Vessel »,
+    « $160 Stripe Vase ». Le prix est au-dessus du nom, pas à côté.
+11. RÈGLE 2 de la vidéo 02. La v2 ne décrivait qu'un bouton qui
+    travaille (« Paiement… »). Le son dit « confirme quand une action
+    importante est réussie » (35,1 s), et l'image f_039 (38 s) montre
+    le bouton passé à « Payé ». C'est un état final, pas seulement une
+    attente.
+12. La v2 affirmait que les noms « Grill Me » et « Caveman »
+    (vidéo 07) n'étaient pas sur les images et que la v1 les avait
+    inventés. Trop sévère : le son les prononce, à 5,0 s et 6,7 s.
+    Les deux skills existent bien. La correction n° 5 de la v2 reste
+    vraie sur le reste (la page Brûlerie a trois boutons), mais elle
+    se trompait sur ces deux noms.
+13. Vidéo 02 : la v2 croyait que le sujet était seulement de montrer
+    l'état du système. Le son donne le but réel, dès la première
+    seconde : « pour que ton app paraisse plus rapide qu'elle ne l'est
+    vraiment ». Les 5 règles servent la vitesse ressentie.
+14. Vidéo 10 : la voix dit « plus de 300 000 stars » pour ECC et
+    « à peu près 30 000 » pour le Claude Code officiel. Les images
+    donnaient d'autres nombres. Les deux séries se contredisent
+    toujours : aucun chiffre n'est retenu.
+15. La v2 disait que le son de chaque vidéo était extrait à côté du
+    mp4. C'est vrai pour 5 vidéos sur 10 (chapitre 1bis). Les 4 vidéos
+    skill ont du son, mais dans le mp4. La vidéo 01 n'en a pas du tout.
+
+
 ====================================================================
 9. LIMITES ET CE QUI A ÉCHOUÉ
 ====================================================================
 
 Ce qui n'a pas été fait :
- - Le son n'est pas analysé. Aucun outil de transcription sur la
-   machine, et je n'ai rien installé de payant. Les phrases citées
-   viennent des sous-titres incrustés : c'est fiable, mais une partie de
-   ce que disent les auteurs n'y est pas. La partie B est donc
-   reconstituée à partir de l'écrit.
+ - Le son est analysé depuis la v3, pour 9 vidéos sur 10, avec
+   whisper.cpp en local (chapitre 1bis). Ce qui reste incertain :
+   la vidéo 01 n'a aucun son ; les homophones du modèle small (Sonnet
+   écrit « Sonnais », Haiku écrit « iCoup ») ; la vidéo 04, débitée
+   très vite avec du vocabulaire technique, est la transcription la
+   plus douteuse des dix ; aucun locuteur n'est distingué. Quand un mot
+   est douteux, c'est écrit dans le chapitre 10.
  - Je n'ai pas ouvert les 4 sites des docx (cohere.com/fr, giga.ai,
    noon.world, patisserie-lbh.com). Les règles de la partie A viennent
    des images des vidéos et de la phrase de Sacha, pas d'une analyse de
@@ -819,6 +1006,10 @@ Ce qui n'a pas été fait :
    aucun fichier » n'a pas été respectée par ce lecteur.
 
 Ce qui a bien fonctionné :
+ - whisper.cpp s'est installé en une archive, sans compte et sans clé.
+   Les 9 vidéos avec son ont été transcrites en 4 min 30 environ
+   (chapitre 1bis). C'est la seule façon d'avoir les mots des auteurs
+   au lieu de les deviner.
  - ffmpeg-static s'est installé en 18 s, sans droit administrateur, hors
    du projet.
  - Les 10 vidéos ont été lues du début à la fin, 368 images extraites.
@@ -832,7 +1023,453 @@ Ce qui a bien fonctionné :
 
 
 ====================================================================
-10. LISTE DES IMAGES EXTRAITES
+10. CE QUE DISENT LES VOIX (AJOUT v3)
+====================================================================
+
+9 vidéos sur 10 ont été transcrites (chapitre 1bis). Une fiche par
+vidéo, 4 à 8 lignes, avec les phrases entre guillemets et la seconde
+approximative. Les mots sont recopiés comme Whisper les a écrits.
+Quand le mot est visiblement mal entendu, il y a [sic] et le mot
+probable. Les secondes viennent du fichier .srt produit en même temps
+que le texte.
+
+--- 01. device-desktop-4.mp4 — AUCUNE VOIX ---
+ - Le fichier n'a pas de piste audio (chapitre 1bis.1). Rien à
+   transcrire, et donc rien à citer.
+ - C'est la seule vidéo du dossier dont le sens vient à 100 % de
+   l'image. Le chapitre 11 la décrit.
+
+--- 02. clovis.apps.mp4 — 5 règles, but : la vitesse ressentie ---
+ - 0 s : « Voici 5 règles pour que ton app paraisse plus rapide
+   qu'elle ne l'est vraiment. »
+ - 3 s : « c'est primordial de donner cette sensation de rapidité à ton
+   user, même si elle ne l'est pas. »
+ - 7 à 14 s : Uber Eats, Domino's, WhatsApp. Puis : « tu dois toujours
+   attendre, mais tu comprends ce qui se passe. »
+ - 16,7 s : le principe est nommé : « la visibilité de l'état du
+   système ».
+ - 23,7 à 44,8 s, les 5 règles dites à l'envers : « En 5, quand un
+   utilisateur appuie sur un bouton, il doit réagir immédiatement » ;
+   « En 4 […] affiche lui un état de téléchargement » ; « En 3, montre
+   la progression pendant les tâches longues » ; « En 2, confirme
+   quand une action importante est réussie » ; « En 1 […] explique le
+   problème pour pas que l'utilisateur se sente délaissé ».
+ - 37,3 s, la phrase la plus utile de la vidéo : « Ne laisse pas tes
+   utilisateurs comprendre d'eux-mêmes si l'action a réussi ou non. »
+ - 44,8 s : « ces 5 méthodes vont permettre de donner une sensation de
+   rapidité […] même si en réalité ce n'est pas vraiment le cas. »
+
+--- 03. ibrahima.decode.mp4 — 8 détails, dits à voix haute ---
+ - 0 s : « [sic] Lui des tailles UX qui changent tout ! » = « Les
+   détails UX qui changent tout ».
+ - 2 s : « Un, finis les spinners ! » puis « Mets un squelette [sic] et
+   l'attente paraît beaucoup plus court. »
+ - 6,7 s : « Deux, un “êtes-vous sûr ?” Non merci. Supprime direct et
+   propose un bouton annulé. »
+ - 11,8 s : « Trois, valide pendant que la personne écrit. Pas après
+   l'envoi ! »
+ - 15,4 s : « Quatre, un verbe sur ton bouton. Supprimez le projet.
+   Jamais juste [OK]. »
+ - 19,4 s : « Cinq, un placeholder ? Il disparaît quand on a un vrai
+   label. » Puis, sans numéro : « Affiche ta liste en cascade. Pas d'un
+   seul bloc. »
+ - 25,4 s : « Sept, un état vide ? Propose une action. »
+ - 28 s : « Huit, montre que ton bouton charge. Sinon, les gens
+   cliquent deux fois. » Fin : « Enregistre cette vidéo. »
+
+--- 04. matteocourquin (1).mp4 — les 18 réglages, d'un seul trait ---
+ - Aucune phrase d'introduction : l'auteur débite les 18 réglages en
+   41 s, sans respirer. C'est la transcription la plus douteuse des
+   dix, à cause du débit et du vocabulaire technique.
+ - Entendu, avec prudence : « un ease-out pour les entrées et des menus
+   déroulants entre 150 et 250 ms » ; « décale l'apparition de chaque
+   ligne de la liste de 30 ms » ; « réduis les boutons à 0.97 quand on
+   appuie dessus ».
+ - « tire de 12 % les éléments qui se déplacent » [sic, sens incertain]
+   ; « fait bouger tes objets en courbe, jamais en ligne droite » ; « une
+   petite pulsation pour confirmer une réussite ».
+ - « fais apparaître [les pop-overs] depuis l'élément qui les déclenche,
+   pas depuis le centre », et les faire disparaître du même endroit.
+ - « tes sorties environ 20 % plus courtes que tes entrées » ;
+   « réutilise le même ease-out pour les objets partagés ».
+ - Le son ne donne ni exemple de site ni règle de mise en page. C'est
+   une liste de réglages, pas une méthode.
+
+--- 05. matteocourquin (2).mp4 — la liste des 20, en une phrase ---
+ - Aucune introduction non plus. Tout le contenu est une seule
+   énumération, 0 à 21 s : « Un dark mode, un bandeau cookie simple,
+   une barre de recherche sur tout le site, un bouton pour remonter en
+   haut, un menu mobile, des animations de chargement, des effets au
+   survol, une barre de progression au scroll… »
+ - « … des boutons copier [sic], une version imprimable, un header
+   fixe, un lien d'évitement vers le contenu [sic], un bouton pour
+   afficher le mot de passe, le suivi UTM… »
+ - « … un message quand le formulaire est envoyé, un message quand il y
+   a une erreur, des fenêtres de confirmation, la date de dernière mise
+   à jour, une FAQ qui s'ouvre au clic et un bouton de contact
+   flottant. »
+ - Aucun mot sur le design, la couleur ou le texte. La vidéo ne dit
+   jamais pourquoi un point est utile : c'est une liste de courses.
+   Cela confirme le « SUPPOSÉ » du chapitre 4.
+
+--- 06. matteocourquin.mp4 — les 14 tests, en une phrase menaçante ---
+ - 0 s : « Ah mais c'est sympa, t'as vibe codé une app, et si je
+   t'appelais juste /admin… » Puis les 14 tests s'enchaînent : « si je
+   changeais l'ID dans l'URL », « si je trouvais ta clé API directement
+   dans le navigateur », « si je modifiais le prix », « si je
+   commandais -1 article », « si je simulais un paiement ».
+ - « si j'utilisais ton code promo 100 fois », « si je me faisais passer
+   pour un admin à l'inscription », « si je devinais ton code de
+   connexion ».
+ - « si je disais à ton IA d'ignorer ses instructions », « si je
+   glissais un script dans mon nom d'utilisateur », « si je [sic]
+   uploadais un fichier qui n'est pas une photo », « si je trouvais un
+   .env[SIC] dans ton git ».
+ - « ou si je balançais une requête directement dans ta base de
+   données ».
+ - Fin, la phrase qui donne le ton : « bon je vais pas le faire, mais
+   il y a des gens qui le feront, et ça, faut vraiment le prendre au
+   sérieux. »
+ - Le son ne donne aucune correction, aucun outil. C'est une liste de
+   ce qui casse.
+
+--- 07. abyane_nb.mp4 — 13 skills, et deux d'entre elles pour le SEO ---
+ - 0 s : « Claude 100 skills, ça ne sert à rien. Alors, installe ces 13
+   skills essentiels dès aujourd'hui. »
+ - 5 s : « Grill May [sic, Grill Me], améliore tes prompts. »
+   6,7 s : « Caveman, économise les tokens. » 8,7 s : « Agent Browser,
+   navigue tout seul. » 10,4 s : « Find Skills, trouve la skill idéale. »
+ - 12,7 s : « Anti UI Slop, retire l'apparence de contenus générés par
+   l'IA. » C'est la phrase qui justifie le plus la critique de Sacha
+   sur le mauvais site.
+ - 16,2 s : « Web Design Guidelines et Canva Design [Canvas Design],
+   améliore le design de tes projets. »
+ - 20,3 s, la seule phrase du dossier sur le référencement : « SEO
+   Audit et AI SEO, améliore ton classement dans les recherches. »
+ - 23,6 à 32,2 s : « Videolens, résume des vidéos » ; « Video [sic],
+   monte des vidéos » ; « Content Strategy, crée des stratégies de
+   contenu » ; « Pricing, te dit combien faire payer tes produits et
+   tes services. »
+ - Fin : « Tu veux le lien de toutes ces skills gratuites ? Abonne-toi
+   et commente le mot skill. Je te l'envoie par message privé. » Aucune
+   démonstration, aucun résultat mesuré.
+
+--- 08. alloprospect.mp4 — la pile de modèles, expliquée à l'oral ---
+ - 0 s : « Ton forfait Claude à 20 dollars arrive à sa limite comme
+   s'il valait 20 centimes ? »
+ - « Anthropic [sic] vient de sortir une solution, l'intelligence
+   d'Opus pour une fraction du prix. »
+ - « Passe sur Sonnet [sic « Sonnais »], lance cette commande, et
+   Claude fait bosser ses trois modèles ensemble selon la tâche. »
+   Le nom exact de la commande vient de l'image, pas du son :
+   « /advisor opus » (f_024).
+ - « Le modèle cher réfléchit, et les modèles moins chers font le vrai
+   boulot. Sonnet devient ton codeur principal. »
+ - « Les Opus deviennent son conseiller : il n'intervient que sur les
+   parties difficiles, comme écrire le plan, corriger une erreur qui
+   revient sans arrêt, ou vérifier le travail une fois fini. »
+ - « Tu peux mettre tes sous-agents sur Haiku [sic « iCoup »] pour les
+   petites tâches, comme chercher dans les fichiers et les pages web. »
+ - « Comme ça, Opus ne tourne que sur ce qui compte, et tes limites
+   durent beaucoup plus longtemps. » Fin : appel à commander un guide.
+
+--- 09. antoineblanco99.mp4 — 5 plugins, décrits en une phrase chacun ---
+ - 0 s : « Voici les 5 meilleurs plugins à installer dans Claude Code
+   tout de suite. »
+ - « Le premier, c'est Free LLM API. Il donne à Claude Code des
+   milliards de tokens gratuits sur plus de 600 modèles d'IA. Il
+   bascule tout seul sur le meilleur modèle dès que tu atteins ta
+   limite. »
+ - « Le deuxième, c'est Opuscar [sic]. Il apprend à Claude Code à
+   animer dans plus de 60 styles. »
+ - « Le troisième, c'est Ponytail. Il optimise ce que sort Claude Code
+   et réduit ta consommation de presque moitié. »
+ - « Le quatrième, c'est Skill Specter [SkillSpector] de Nvidia. C'est
+   un antivirus pour tes skills. Il repère le code malveillant caché
+   avant que tu l'installes. »
+ - « Le cinquième, c'est PlugKit. Il branche Claude sur tous tes
+   réseaux par les appels officiels. Il publie tes posts, répond à tes
+   DM et à tes commentaires. »
+ - Fin : « Si tu veux tous les liens, commente Plugin et je te les
+   envoie en messages privés. » Aucun plugin n'est montré en marche.
+
+--- 10. igao.ia.mp4 — ECC, en portugais ---
+ - 0 s : « Un développeur a monté une configuration tellement absurde
+   qu'elle a traversé le propre [sic] Claude Code sur GitHub et déjà
+   compte avec plus de 300 000 stars. Le Claude Code officiel est à
+   peu près de 30 000. »
+ - « Il y a 71 agents de AI, 314 skills et quasiment 100 commandes. »
+ - « Vous n'êtes pas seulement installé un plugin. Claude se transforme
+   en une équipe complète. »
+ - « Il y a des agents qui planifient, révisent le code et cherchent
+   des failles de sécurité, à l'aide des skills de SEO, marketing et
+   édition de vidéo. »
+ - « Si vous avez créé ça, vous avez gagné un hackathon d'Anthropic. »
+   Puis : « Vous n'allez pas payer [sic] et installer tout avec une
+   seule commande. »
+ - « Il y a des gens vendant un cours cher sur cette configuration,
+   mais il a [sic] tout mis à disposition gratuitement. »
+ - Fin : « Vous voulez tester ? Abonnez-vous et commentez “Ultra”, que
+   je vous l'envoie en DM. » C'est un appel à commenter, pas un mode
+   d'emploi. Les chiffres d'étoiles restent non vérifiés.
+
+
+====================================================================
+11. CERAMIX — LE SITE DE LA VIDÉO 01, DÉCRIT VRAIMENT (AJOUT v3)
+====================================================================
+
+11.1 OÙ ET QUAND ON LE VOIT
+
+Sacha demande où se trouve « ceramix » et à quelle seconde.
+Réponse : dans la vidéo 01, Site/Site_Bon/device-desktop-4.mp4,
+18,10 s, 1710x1038. C'est le seul site de tout le dossier qu'on voit
+en entier, et c'est le seul sans son.
+  - 0 s : la page d'accueil, photo de quatre vases sur des socles de
+    bois. En haut à gauche, le mot « Ceramix » en petit (f_001).
+  - 2 s : le mot « Ceramix » apparaît en très grand, en serif, coupé
+    par les deux bords (f_003).
+  - 4 s : section « SOFT MONOLITHS » (f_005).
+  - 7 à 9 s : grille de trois produits (f_008 à f_010).
+  - 10 s : bloc en deux colonnes « COLLECTION » (f_011).
+  - 14 à 16 s : retour de la photo du début, mot géant, bloc
+    d'inscription (f_015 à f_017).
+  - 17 s : le haut de la page (f_018).
+
+Sur le point de méthode : ce site n'est pas absent de la v2. Il est
+décrit au chapitre 4, fiche 01, en vingt lignes. Mais la v2 ne l'a pas
+nommé comme un site que Sacha aime, et elle a laissé passer deux
+prix faux. Ce chapitre répare les deux.
+
+11.2 CE QUE JE LIS À L'ÉCRAN, BLOC PAR BLOC
+
+  MENU, visible en permanence, sur fond transparent :
+    à gauche « Ceramix » en serif, accent sur le i.
+    au centre « WORK » « SHOP » « ABOUT ».
+    à droite une icône panier dans une pastille sombre, puis un bouton
+    ovale clair « CONTACT ».
+    Cinq éléments. Aucune rubrique « Notre histoire ». (f_001 à f_018)
+
+  BLOC 1, 0 à 4 s — la photo et le nom.
+    Quatre vases posés sur des socles de bois, fond presque noir. Rien
+    d'autre que la photo. Puis le mot « Ceramix » en 300 px de haut
+    environ vient par-dessus, blanc cassé, et les bords de l'écran le
+    coupent. Aucun bouton, aucune phrase, aucun slogan. (f_001, f_003)
+
+  BLOC 2, 4 à 7 s — « SOFT MONOLITHS ».
+    Fond brun uni. Le titre est en capitales fines, très large, et il
+    touche les deux bords. Dessous, la photo des vases. En bas, trois
+    lignes de texte gris clair, au mot près :
+      « Soft Monoliths is a collection of small monuments softened by
+      touch, their quiet forms exuding stillness while maintaining
+      warmth. These silhouettes feel both grounded and gently alive,
+      balancing weight without heaviness. »
+    Aucun autre texte sur cet écran. (crop 4,6 s, f_005 à f_007)
+
+  BLOC 3, 7 à 9 s — la boutique.
+    Trois cases sur une seule rangée, même cadrage, même lumière. Dans
+    chaque case : la photo du produit sur un fond crème, puis le prix,
+    puis le nom, puis une pastille sombre « ADD TO CART ».
+      « $240 » — Ember Hollow
+      « $120 » — Night Vessel
+      « $160 » — Stripe Vase
+    Le prix est au-dessus du nom. Un seul bouton par case, toujours le
+    même mot. (crops 7,6 s et 8,6 s ; f_008 à f_010)
+
+  BLOC 4, 10 à 13 s — « COLLECTION ».
+    Deux colonnes. À gauche, une photo pleine hauteur : une main tient
+    un vase à rayures noires et crème. À droite, trois lignes de texte :
+      « Shaped slowly by hand, each piece emerges through a quiet
+      dialogue between pressure, pause, and resistance. Fired in
+      subdued tones, their surfaces hold traces of touch and time. »
+    Sous ce texte, trois pictogrammes alignés, avec des étiquettes :
+    « STRIPE » (allumé), « HOLLOW » (gris), « VESSEL » (gris). C'est un
+    filtre par forme, pas un menu.
+    En bas à droite, le mot « COLLECTION » en capitales fines, très
+    grand, coupé par le bord. (crop 10,4 s, f_011 à f_013)
+
+  BLOC 5, 14 à 17 s — l'inscription.
+    La photo du début revient. Le mot géant « Ceramix » occupe le bas de
+    l'écran. Derrière lui, en très petit et presque invisible :
+    « SIGN UP FOR ALL OUR LATEST NEWS », le champ « YOUR EMAIL », le
+    bouton « SUBMIT ». (crop 14,6 s, f_015 à f_017)
+
+11.3 COULEURS ET TYPOGRAPHIE, MESURÉES
+
+Trois prélèvements de couleur sur la vidéo, pas des impressions :
+  fond de la section SOFT MONOLITHS    rgb(71, 59, 52)   #473B34
+  fond des cases produit              crème clair, proche #E0DDD3
+  pastille « ADD TO CART »             rgb(48, 39, 35), presque le fond
+Deux familles de couleurs : un brun chocolat et un crème. Aucune
+autre teinte, aucun dégradé, aucune ombre portée. L'orange du logo,
+cité en v2, n'est pas visible à l'écran : je le retire.
+Deux polices : un serif à fort contraste (Didone) pour « Ceramix » et
+pour le mot géant ; un sans-serif très fin pour les titres de section
+et le corps du texte. Les titres de section sont en capitales.
+
+11.4 CE QUE SACHA AIME ICI, ET CE QUE ÇA COÛTE
+
+Ses mots : « épuré et les couleur vont bien ensemble ». C'est exact :
+cinq éléments de menu, deux couleurs, trois lignes par bloc, jamais un
+bouton de plus.
+Ce que l'épure coûte, et que Sacha n'a pas demandé :
+  - le corps du texte est très petit. Sur une image de 1710 px de
+    large, les trois lignes de « SOFT MONOLITHS » font une quinzaine de
+    pixels de haut, en gris clair sur brun. Cela se lit mal sur un
+    écran ordinaire.
+  - le bloc d'inscription est presque invisible sur la photo
+    (14,6 s). Un visiteur ne le trouve pas.
+  - le mot « céramique » n'est écrit nulle part dans le texte visible.
+    Le site parle de « monuments », de « pièces », de « silhouettes ».
+    Les seuls mots du métier sont les noms de produits : Vase, Vessel,
+    Hollow. C'est beau et c'est faible pour être trouvé sur Google.
+  - il n'y a ni adresse, ni horaire, ni téléphone, ni délai de
+    livraison, ni taille, ni matière. Pour un atelier qui vend en
+    ligne, c'est une information manquante, pas une épure.
+
+11.5 CE QUE CE SITE VAUT POUR LES TROIS CRITÈRES DE SACHA
+
+  Trouvable      Faible. Aucun titre de page lisible, aucun texte qui
+                 dit le métier, aucune fiche locale. Une image ne le
+                 prouve pas, mais rien ne le corrige.
+  Attirant       Fort. En trois secondes, on voit des vases et le nom.
+                 On comprend ce qui est vendu sans lire un mot.
+  Retenant       Moyen. Le prix et le bouton d'achat sont là, en un
+                 clic. Mais ni livraison, ni matière, ni taille, et
+                 l'inscription est illisible.
+Conclusion : Ceramix est un bon modèle de forme et un mauvais modèle
+de contenu. Il faut garder les cinq éléments de menu, les deux
+couleurs et les trois lignes ; il faut ajouter le métier, l'adresse,
+les délais et un texte lisible.
+
+
+====================================================================
+12. RÈGLES DE RÉFÉRENCEMENT ET DE RÉTENTION (AJOUT v3)
+====================================================================
+
+La règle de jugement de Sacha, dans ses mots : « un site est bon pour
+son referencement, quil attire et que le client reste, pas juste mes
+gouts ». Elle passe avant ses goûts. Ses goûts — épuré, animations
+douces, couleurs harmonieuses — deviennent une manière de faire, pas un
+but.
+
+Ce que ses goûts donnent, traduit en réglages du dossier :
+  « les chose apparaisse petit a petit et c'est epuré » (cohere.com/fr)
+    -> vidéo 04, 0 à 6 s : « décale l'apparition de chaque ligne de la
+       liste de 30 ms », « un ease-out pour les entrées ».
+  « les animations » (giga.ai)
+    -> vidéo 04, en entier : 18 réglages, tous entre 150 et 250 ms.
+  « les couleurs vont bien ensemble » (noon.world, ceramix)
+    -> vidéo 01 : deux couleurs mesurées, #473B34 et crème (11.3).
+  « la facon de presenter les produit est belle » (noon.world)
+    -> vidéo 01, 7 à 9 s : photo, prix, nom, un bouton.
+Je n'ai pas ouvert cohere.com/fr, giga.ai ni noon.world : ces trois
+lignes sont une traduction de ses mots, pas une analyse des sites.
+
+Chaque règle ci-dessous dit sur quoi elle s'appuie : une image, une
+phrase entendue avec sa seconde, ou rien. Quand rien ne l'appuie dans
+le dossier, c'est écrit.
+
+12.1 TROUVABLE SUR GOOGLE
+
+R1 — Le texte visible doit nommer le métier.
+  Appui : l'absence, dans Ceramix (chapitre 11.4). Aucune image du
+  dossier ne montre une balise titre ni une page de résultats Google.
+  Seule phrase entendue sur le sujet, vidéo 07, 20,3 s : « SEO Audit
+  et AI SEO, améliore ton classement dans les recherches. » Elle nomme
+  deux skills, pas une méthode.
+
+R2 — Une page par chose vendue, avec un titre qui dit quoi.
+  Appui : rien. Aucune image du dossier ne montre l'adresse d'une page
+  ni un titre d'onglet. C'est une règle de métier, pas une observation.
+
+R3 — Vite à charger, et le dire pendant l'attente.
+  Appui : vidéo 02, 0 s (« paraisse plus rapide ») et 30,7 s
+  (« montre la progression pendant les tâches longues »). Attention :
+  c'est la vitesse ressentie. Aucune mesure de vitesse réelle n'est
+  faite dans les 10 vidéos.
+
+R4 — Une fiche locale (adresse, horaires, téléphone) qui corresponde
+au site.
+  Appui : rien. Sacha le demande, le dossier ne le montre pas. C'est
+  pourtant le premier point pour une boulangerie ou un atelier local.
+
+R5 — Une preuve chiffrée seulement si elle est vraie.
+  Appui : vidéo 07, 12,7 s (« Anti UI Slop, retire l'apparence de
+  contenus générés par l'IA ») et l'image f_014 (« Adoré par plus de
+  10 000 amateurs de café » sur une marque inventée). Un faux chiffre
+  ne fait pas monter : il fait partir.
+
+12.2 ATTIRANT EN TROIS SECONDES
+
+R6 — Le nom et le produit, sans défiler.
+  Appui : vidéo 01, 0 à 3 s (photo et nom). C'est le point fort de
+  Ceramix.
+
+R7 — Un seul bouton par bloc, avec un verbe.
+  Appui : vidéo 03, 15,4 s (« Quatre, un verbe sur ton bouton. Jamais
+  juste [OK] ») ; image f_008 (un seul « ADD TO CART » par case).
+
+R8 — Montrer que l'écran travaille, et confirmer à la fin.
+  Appui : vidéo 02, 23,7 s (« il doit réagir immédiatement ») et
+  35,1 s (« confirme quand une action importante est réussie ») ;
+  images f_026 (« ✓ Ajouté au panier ») et f_039 (« Payé »).
+
+R9 — Expliquer l'erreur et donner la sortie.
+  Appui : vidéo 02, 40,5 s : « explique le problème pour pas que
+  l'utilisateur se sente délaissé. » Et la phrase qui résume tout,
+  37,3 s : « Ne laisse pas tes utilisateurs comprendre d'eux-mêmes si
+  l'action a réussi ou non. »
+
+12.3 RETENANT LE CLIENT
+
+R10 — Le prix à côté du produit, sans clic.
+  Appui : vidéo 01, 7 à 9 s : prix, nom, bouton dans la même case.
+
+R11 — L'information pratique en un clic.
+  Appui : vidéo 05, 0 à 21 s : « une barre de recherche sur tout le
+  site », « une FAQ qui s'ouvre au clic », « un bouton de contact
+  flottant », « la date de dernière mise à jour ». Ce sont les seuls
+  points de la vidéo qui servent vraiment un client pressé.
+
+R12 — Ne pas faire confirmer avant d'agir.
+  Appui : vidéo 03, 6,7 s : « un “êtes-vous sûr ?” Non merci. Supprime
+  direct et propose un bouton annulé. » Une fenêtre de confirmation
+  arrête ; un bouton « Annuler » laisse faire.
+
+R13 — Trois formules de prix, une seule mise en avant.
+  Appui : image f_032 de la vidéo 07 (Essentiel 1 500 €, Signature
+  recommandée 2 100 €, Prestige 3 200 €) et la phrase 29,6 s
+  (« Pricing, te dit combien faire payer tes produits et tes
+  services »). C'est la seule grille de prix finie du dossier.
+
+R14 — L'épure ne doit pas rendre le texte illisible.
+  Appui : le contre-exemple de Ceramix, 4,6 s et 14,6 s (texte d'une
+  quinzaine de pixels, gris sur brun, inscription presque invisible).
+  Règle pratique : deux
+  couleurs, oui ; un gris clair sur brun pour le texte courant, non.
+
+12.4 CE QUE LE DOSSIER NE PROUVE PAS
+
+Trois manques, à ne pas masquer :
+ - Aucune vidéo ne mesure quoi que ce soit. Pas de vitesse de
+   chargement, pas de position dans Google, pas de nombre de visites,
+   pas de taux de retour. « Le client reste » n'est mesuré nulle part.
+ - Le mot « référencement » n'est prononcé qu'une fois dans 6 min de
+   son (vidéo 07, 20,3 s). Les 5 vidéos « site » n'en parlent jamais.
+   Elles parlent d'interface, de vitesse ressentie et de sécurité.
+ - Rien, dans les 10 vidéos, ne montre une fiche Google, un avis
+   client ou un horaire. Pour une boulangerie, c'est le point qui
+   rapporte le plus, et c'est le seul que le dossier ne couvre pas.
+
+Conclusion pour Montaj : les 10 vidéos donnent de bonnes règles pour
+« attirant » et pour « retenant ». Pour « trouvable sur Google », le
+dossier est presque vide : une phrase, deux noms de skills, aucune
+preuve. C'est le seul endroit où il faut une autre source que ces
+vidéos.
+
+
+====================================================================
+13. LISTE DES IMAGES EXTRAITES
 ====================================================================
 
 Racine : C:\Users\SACHA.MONTEL\AppData\Local\Temp\niches-videos\
