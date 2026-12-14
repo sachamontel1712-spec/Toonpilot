@@ -15,6 +15,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import zlib from "node:zlib";
 
 export type Mesure = { etape: string; ms: number; requetes: number; octets: number; note: string };
 
@@ -29,6 +30,7 @@ export type Resultat = {
   regles: { total: number; reussi: number; attente: number; aCorriger: number; sansObjet: number };
   rates: { id: string; message: string }[];
   marqueurs: number;
+  photos: { mo: number; largeur: number; hauteur: number; octets: number; ms: number }[];
   liens: number;
   images: number;
   pages: string[];
@@ -155,6 +157,80 @@ export async function demarrer() {
 type Groupe = { id: string; titre: string; questions: { id: string; question: string; genre?: string; valeur?: unknown; etat?: string }[] };
 type Ecran = { groupes: Groupe[]; compte: { questions: number; feuille: number }; appel: { blocs: { id: string; posees: { id: string }[] }[] } };
 
+
+/** Un PNG de bruit : des pixels différents partout, comme une vraie photo. */
+export function pngBruit(largeur: number, hauteur: number, graine0 = 7): Uint8Array {
+  const lignes: Buffer[] = [];
+  let graine = graine0;
+  for (let y = 0; y < hauteur; y++) {
+    const ligne = Buffer.alloc(1 + largeur * 3);
+    for (let x = 0; x < largeur; x++) {
+      graine = (graine * 1103515245 + 12345) & 0x7fffffff;
+      ligne[1 + x * 3] = graine & 0xff;
+      ligne[2 + x * 3] = (graine >> 8) & 0xff;
+      ligne[3 + x * 3] = (graine >> 16) & 0xff;
+    }
+    lignes.push(ligne);
+  }
+  const table: number[] = [];
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c >>> 0;
+  }
+  const morceau = (type: string, donnees: Buffer) => {
+    const corps = Buffer.concat([Buffer.from(type, "ascii"), donnees]);
+    let crc = 0xffffffff;
+    for (const b of corps) crc = table[(crc ^ b) & 0xff] ^ (crc >>> 8);
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(donnees.length);
+    const fin = Buffer.alloc(4);
+    fin.writeUInt32BE((crc ^ 0xffffffff) >>> 0);
+    return Buffer.concat([len, corps, fin]);
+  };
+  const entete = Buffer.alloc(13);
+  entete.writeUInt32BE(largeur, 0);
+  entete.writeUInt32BE(hauteur, 4);
+  entete[8] = 8;
+  entete[9] = 2;
+  return new Uint8Array(
+    Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      morceau("IHDR", entete),
+      morceau("IDAT", zlib.deflateSync(Buffer.concat(lignes))),
+      morceau("IEND", Buffer.alloc(0)),
+    ])
+  );
+}
+
+/** L'orientation EXIF, comme un iPhone à la verticale : 6 = tournée d'un quart. */
+function exifOrientation(valeur: number): Buffer {
+  const tiff = Buffer.alloc(26);
+  tiff.write("II", 0, "ascii");
+  tiff.writeUInt16LE(42, 2);
+  tiff.writeUInt32LE(8, 4);
+  tiff.writeUInt16LE(1, 8);
+  tiff.writeUInt16LE(0x0112, 10);
+  tiff.writeUInt16LE(3, 12);
+  tiff.writeUInt32LE(1, 14);
+  tiff.writeUInt16LE(valeur, 18);
+  tiff.writeUInt32LE(0, 22);
+  const corps = Buffer.concat([Buffer.from("Exif\0\0", "binary"), tiff]);
+  const entete = Buffer.alloc(4);
+  entete[0] = 0xff;
+  entete[1] = 0xe1;
+  entete.writeUInt16BE(corps.length + 2, 2);
+  return Buffer.concat([entete, corps]);
+}
+
+/** Une photo de téléphone : un VRAI JPEG, largeur × hauteur, orientation EXIF. */
+export async function photoJpeg(largeur: number, hauteur: number, orientation = 1): Promise<Uint8Array> {
+  const Image = (Bun as any).Image;
+  const jpeg: Uint8Array = await new Image(pngBruit(largeur, hauteur)).jpeg({ quality: 92 }).bytes();
+  if (orientation === 1) return jpeg;
+  return new Uint8Array(Buffer.concat([jpeg.subarray(0, 2), exifOrientation(orientation), jpeg.subarray(2)]));
+}
+
 /** Ce que Sacha répond aux 27 questions de la feuille, dans l'ordre de l'appel. */
 const REPONSES: Record<string, string> = {
   interlocuteur: "Jeanne Dupont",
@@ -213,59 +289,6 @@ const RESTE: Record<string, string> = {
   m_hebergeurAdresse: "1 rue de l'Essai, 44000 Nantes",
   m_hebergeurTel: "02 40 00 00 01",
 };
-
-/* Un PNG de bruit, 64 × 64 : un vrai fichier image, sans réseau ni dépendance. */
-const PNG = (() => {
-  const largeur = 64;
-  const hauteur = 64;
-  const zlib = require("node:zlib");
-  const lignes: Buffer[] = [];
-  let graine = 7;
-  for (let y = 0; y < hauteur; y++) {
-    const ligne = Buffer.alloc(1 + largeur * 3);
-    ligne[0] = 0;
-    for (let x = 0; x < largeur; x++) {
-      graine = (graine * 1103515245 + 12345) & 0x7fffffff;
-      ligne[1 + x * 3] = graine & 0xff;
-      ligne[2 + x * 3] = (graine >> 8) & 0xff;
-      ligne[3 + x * 3] = (graine >> 16) & 0xff;
-    }
-    lignes.push(ligne);
-  }
-  const morceau = (type: string, donnees: Buffer) => {
-    const t = Buffer.from(type, "ascii");
-    const corps = Buffer.concat([t, donnees]);
-    const crcTable: number[] = [];
-    for (let n = 0; n < 256; n++) {
-      let c = n;
-      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-      crcTable[n] = c >>> 0;
-    }
-    let crc = 0xffffffff;
-    for (const b of corps) crc = crcTable[(crc ^ b) & 0xff] ^ (crc >>> 8);
-    const fin = Buffer.alloc(4);
-    fin.writeUInt32BE((crc ^ 0xffffffff) >>> 0);
-    return Buffer.concat([len(donnees.length), corps, fin]);
-  };
-  const len = (n: number) => {
-    const b = Buffer.alloc(4);
-    b.writeUInt32BE(n);
-    return b;
-  };
-  const entete = Buffer.alloc(13);
-  entete.writeUInt32BE(largeur, 0);
-  entete.writeUInt32BE(hauteur, 4);
-  entete[8] = 8;
-  entete[9] = 2;
-  return new Uint8Array(
-    Buffer.concat([
-      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-      morceau("IHDR", entete),
-      morceau("IDAT", zlib.deflateSync(Buffer.concat(lignes))),
-      morceau("IEND", Buffer.alloc(0)),
-    ])
-  );
-})();
 
 const texte = (v: unknown) => String(v ?? "").trim();
 
@@ -397,20 +420,55 @@ export async function parcours(o: { base: string; dossier: string; nom?: string 
     proposees.length + " confirmée(s), " + restantes.length + " réponse(s), " + aCompleter.length + " laissée(s) vide(s)",
   );
 
-  /* 5 bis. Une photo, celle que Sacha prend sur place : un vrai fichier. */
+  /* 5 bis. Les photos, celles que Sacha prend sur place : 4 Mo, puis 12 Mo. */
   n = requetes;
-  const photo = await appel("/api/clients/" + id + "/photos", {
-    method: "POST",
-    headers: { "x-alt": encodeURIComponent("La vitrine, vue de la rue"), "content-type": "image/png" },
-    body: PNG,
-  });
-  if (!photo.r.ok) problemes.push("photo refusée : " + photo.r.status + " " + (await photo.r.text()).slice(0, 80));
-  else {
-    const avecPhoto = await (await fetch(base + "/api/clients/" + id)).json();
-    const listePhotos = avecPhoto.client.fiche.groupes.flatMap((g: any) => g.questions).find((q: any) => q.id === "photos");
-    if (!Array.isArray(listePhotos?.valeur) || !listePhotos.valeur.length) problemes.push("photo : la fiche ne la garde pas");
+  const photos: { mo: number; largeur: number; hauteur: number; octets: number; ms: number }[] = [];
+  let envoye = 0;
+  for (const [l, h, alt] of [
+    [2400, 1800, "La vitrine, vue de la rue"],
+    [4000, 3000, "Le fournil, pendant la cuisson"],
+  ]) {
+    const jpeg = await photoJpeg(l, h);
+    envoye += jpeg.byteLength;
+    const t = performance.now();
+    const photo = await appel("/api/clients/" + id + "/photos", {
+      method: "POST",
+      headers: { "x-alt": encodeURIComponent(alt), "content-type": "image/jpeg" },
+      body: jpeg,
+    });
+    const ms = Math.round(performance.now() - t);
+    if (!photo.r.ok) {
+      problemes.push("photo refusée : " + photo.r.status + " " + (await photo.r.text()).slice(0, 80));
+      continue;
+    }
+    const ficheApres = await (await fetch(base + "/api/clients/" + id)).json();
+    const liste: any[] = ficheApres.client.fiche.groupes
+      .flatMap((g: any) => g.questions)
+      .find((q: any) => q.id === "photos")?.valeur || [];
+    const derniere = liste[liste.length - 1];
+    if (!derniere?.src) {
+      problemes.push("photo : la fiche ne la garde pas");
+      continue;
+    }
+    /* La page reçoit la version réduite : largeur 900, et pas 4 Mo. */
+    const servie = await fetch(base + derniere.src);
+    if (!servie.ok) {
+      problemes.push("photo : le site ne sert pas " + derniere.src + " (" + servie.status + ")");
+      continue;
+    }
+    const octets = (await servie.arrayBuffer()).byteLength;
+    const meta = await new (Bun as any).Image(new Uint8Array(await (await fetch(base + derniere.src)).arrayBuffer())).metadata();
+    if (Number(meta.width) !== 900) problemes.push("photo : " + meta.width + " px de large au lieu de 900");
+    if (octets > 900 * 1024) problemes.push("photo : " + Math.round(octets / 1024) + " ko servis, trop lourd pour une page");
+    photos.push({ mo: Math.round((jpeg.byteLength / 1024 / 1024) * 10) / 10, largeur: Number(meta.width), hauteur: Number(meta.height), octets, ms });
   }
-  etape("ajouter une photo", n, photo.r.ok ? "un fichier PNG de " + PNG.byteLength + " octets" : "refusée", PNG.byteLength);
+  etape(
+    "ajouter deux photos",
+    n,
+    photos.map((x) => x.mo + " Mo → " + x.largeur + "×" + x.hauteur + " en " + Math.round(x.octets / 1024) + " ko (" + x.ms + " ms)").join(" · ") ||
+      "aucune photo reçue",
+    envoye
+  );
 
   /* 6. Générer le site, puis compter ce qu'il pèse. */
   n = requetes;
@@ -428,13 +486,14 @@ export async function parcours(o: { base: string; dossier: string; nom?: string 
 
   /* 8. Exporter : les fichiers du site, tels qu'ils partent. */
   n = requetes;
-  const sortie = await appel("/api/clients/" + id + "/export");
+  const domaine = "boulangerie-essai.fr";
+  const sortie = await appel("/api/clients/" + id + "/export?domaine=" + encodeURIComponent(domaine));
   const exporte: { fichiers: { nom: string; octets: number }[]; octets: number } = await sortie.js();
   if (!sortie.r.ok) problemes.push("export refusé : " + sortie.r.status);
   if (!exporte.fichiers.length) problemes.push("export : aucun fichier");
   const vides = exporte.fichiers.filter((f) => f.octets === 0);
   if (vides.length) problemes.push("export : fichier vide — " + vides.map((f) => f.nom).join(", "));
-  for (const obligatoire of ["index.html", "mentions-legales.html"]) {
+  for (const obligatoire of ["index.html", "mentions-legales.html", "sitemap.xml"]) {
     if (!exporte.fichiers.some((f) => f.nom === obligatoire)) problemes.push("export : " + obligatoire + " manque");
   }
   if (!exporte.fichiers.some((f) => /^style-[a-f0-9]{10}\.css$/.test(f.nom))) problemes.push("export : le CSS nommé par empreinte manque");
@@ -442,6 +501,10 @@ export async function parcours(o: { base: string; dossier: string; nom?: string 
   const livraison = join(o.dossier, id, "livraison");
   const index = readFileSync(join(livraison, "index.html"), "utf8");
   if (index.includes("/sites/")) problemes.push("export : la page garde un chemin /sites/");
+  if (!index.includes(domaine)) problemes.push("export : la page ne porte pas l'adresse du site");
+  const sitemap = readFileSync(join(livraison, "sitemap.xml"), "utf8");
+  if (!sitemap.includes("https://" + domaine + "/")) problemes.push("export : le sitemap ne porte pas l'adresse du site");
+  if (sitemap.includes("/sites/")) problemes.push("export : le sitemap garde un chemin d'essai");
   for (const m of index.matchAll(/(?:href|src)="([^"]+)"/g)) {
     const cible = m[1];
     if (/^(https?:|mailto:|tel:|data:|#)/i.test(cible)) continue;
@@ -461,7 +524,7 @@ export async function parcours(o: { base: string; dossier: string; nom?: string 
   n = requetes;
   await appel("/api/clients/" + id + "/site", { method: "POST", body: "{}" });
   rmSync(livraison, { recursive: true, force: true });
-  const deuxieme = await appel("/api/clients/" + id + "/export");
+  const deuxieme = await appel("/api/clients/" + id + "/export?domaine=" + encodeURIComponent(domaine));
   const exporte2: { fichiers: { nom: string; octets: number }[]; octets: number } = await deuxieme.js();
   const differents = comparerEmpreintes(empreinte1, empreinte(livraison));
   if (differents.length) problemes.push("deuxième parcours : " + differents.length + " fichier(s) différent(s) — " + differents.join(", "));
@@ -498,6 +561,7 @@ export async function parcours(o: { base: string; dossier: string; nom?: string 
     },
     rates: regles.rates || [],
     marqueurs,
+    photos,
     liens: visite.liens,
     images: visite.images,
     pages: visite.pages,
@@ -598,6 +662,7 @@ export function rapport(r: Resultat) {
   console.log(`  règles : ${r.regles.reussi}/${r.regles.total} passées, ${r.regles.attente} en attente, ${r.regles.aCorriger} à corriger`);
   for (const x of r.rates) console.log("    règle " + x.id + " : " + x.message);
   console.log(`  site : ${r.pages.length} pages, ${r.liens} liens, ${r.images} images, ${r.marqueurs} « à compléter »`);
+  for (const x of r.photos) console.log("  photo : " + x.mo + " Mo → " + x.largeur + "×" + x.hauteur + ", " + Math.round(x.octets / 1024) + " ko servis, " + x.ms + " ms");
   console.log(`  deuxième parcours : ${r.differents.length ? r.differents.join(", ") : "identique au caractère près"}`);
   console.log("");
   for (const p of r.problemes) console.log("  RATÉ " + p);

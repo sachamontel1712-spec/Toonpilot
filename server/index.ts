@@ -62,6 +62,9 @@ import {
   siteDe,
   fichierSite,
   exporterSite,
+  regenererMaintenant,
+  confirmerPropositions,
+  annulerConfirmation,
   supprimerPhoto,
   catalogueReglages,
   majReglages,
@@ -952,9 +955,27 @@ async function api(req: Request, url: URL): Promise<Response> {
   const xMatch = p.match(/^\/api\/clients\/([\w-]+)\/export$/);
   if (xMatch && method === "GET") {
     try {
-      return json(exporterSite(xMatch[1]));
+      return json(exporterSite(xMatch[1], url.searchParams.get("domaine") || ""));
     } catch (e: any) {
       return fail(e?.message || "Export impossible", 400);
+    }
+  }
+  const confMatch = p.match(/^\/api\/clients\/([\w-]+)\/confirmer(?:\/(annuler))?$/);
+  if (confMatch && method === "POST") {
+    const id = confMatch[1];
+    if (!lireClient(id)) return fail("Fiche introuvable", 404);
+    try {
+      if (confMatch[2] === "annuler") {
+        const body: any = await req.json().catch(() => ({}));
+        const res = annulerConfirmation(id, Array.isArray(body.ids) ? body.ids : []);
+        const client = lireClient(id)!;
+        return json({ ...res, client, ecran: fichePourEcran(client) });
+      }
+      const res = confirmerPropositions(id);
+      const client = lireClient(id)!;
+      return json({ ...res, client, ecran: fichePourEcran(client) });
+    } catch (e: any) {
+      return fail(e?.message || "Confirmation impossible", 400);
     }
   }
   const clMatch = p.match(/^\/api\/clients\/([\w-]+)(?:\/(answers|site|reglages))?$/);
@@ -986,7 +1007,7 @@ async function api(req: Request, url: URL): Promise<Response> {
       }
     }
     if (action === "site" && method === "POST") {
-      const res = regenerer(id);
+      const res = regenererMaintenant(id);
       return json({ ok: true, at: res.at, bytes: res.html.length, client: lireClient(id) });
     }
   }

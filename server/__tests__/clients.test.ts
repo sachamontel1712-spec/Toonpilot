@@ -22,6 +22,7 @@ const {
   modele,
   progression,
   regenerer,
+  regenererMaintenant,
   repondre,
   siteDe,
   supprimerClient,
@@ -234,13 +235,25 @@ describe("une réponse met le site à jour", () => {
     expect(html).toContain("Barbe");
   });
 
-  test("chaque réponse réécrit la page et horodate le site", async () => {
+  test("une réponse est enregistrée tout de suite, sans réécrire la page", () => {
     const avant = lireClient(id)!.siteAt;
-    await Bun.sleep(5);
     repondre(id, "accroche", { valeur: "Coupe et barbe au centre-ville.", etat: "public_sur" });
-    const apres = lireClient(id)!.siteAt;
-    expect(apres).not.toBe(avant);
+    /* La valeur de la fiche est déjà là... */
+    expect(JSON.stringify(lireClient(id)!.fiche)).toContain("Coupe et barbe au centre-ville.");
+    /* ...mais la page attend son lot : rien n'est réécrit pour chaque frappe. */
+    expect(lireClient(id)!.siteAt).toBe(avant);
+  });
+
+  test("le site suit dans les 400 ms", async () => {
+    await Bun.sleep(600);
+    expect(lireClient(id)!.siteAt).toBeTruthy();
     expect(siteDe(id)!).toContain("Coupe et barbe au centre-ville.");
+  });
+
+  test("une réécriture demandée part sans attendre le lot", () => {
+    const avant = lireClient(id)!.siteAt;
+    regenererMaintenant(id);
+    expect(lireClient(id)!.siteAt).not.toBe(avant);
   });
 
   test("une question inconnue est refusée", () => {
@@ -367,3 +380,98 @@ describe("nettoyage", () => {
 function hit(html: string, mot: string): boolean {
   return html.toLowerCase().includes(mot.toLowerCase());
 }
+/* ------------------------------------------------------------------ tout confirmer */
+
+const { confirmerPropositions, annulerConfirmation, exporterSite, domaineValide } = await import("../clients");
+
+describe("tout confirmer", () => {
+  test("confirme le nombre annoncé, et l'annulation le remet", () => {
+    const c = creerClient({
+      nom: "Commerce du registre",
+      commune: "Tours",
+      adresse: "1 rue des Essais",
+      codePostal: "37000",
+      siret: "12345678900012",
+      siren: "123456789",
+    });
+    const avant = fichePourEcran(lireClient(c.id)!).proposees;
+    expect(avant.length).toBeGreaterThanOrEqual(4);
+    /* Le nom et la commune sont déjà sûrs : seules les valeurs du registre attendent. */
+    expect(avant.map((p: any) => p.id).sort()).toEqual(["adresse", "codePostal", "m_rcs", "m_siret"]);
+
+    const r = confirmerPropositions(c.id);
+    expect(r.confirmees).toBe(avant.length);
+    expect(r.ids.sort()).toEqual(avant.map((p: any) => p.id).sort());
+    expect(fichePourEcran(lireClient(c.id)!).proposees).toEqual([]);
+    /* La valeur confirmée part dans la page. */
+    expect(siteDe(c.id)!).toContain("1 rue des Essais");
+
+    const a = annulerConfirmation(c.id, r.ids);
+    expect(a.remises).toBe(avant.length);
+    expect(fichePourEcran(lireClient(c.id)!).proposees.length).toBe(avant.length);
+    expect(siteDe(c.id)!).not.toContain("1 rue des Essais");
+  });
+
+  test("une valeur confirmée reste modifiable à la main", () => {
+    const c = creerClient({ nom: "Commerce modifiable", adresse: "2 rue A", codePostal: "37000" });
+    confirmerPropositions(c.id);
+    repondre(c.id, "adresse", { valeur: "3 rue B", etat: "public_sur" });
+    expect(siteDe(c.id)!).toContain("3 rue B");
+    expect(siteDe(c.id)!).not.toContain("2 rue A");
+  });
+});
+
+/* ------------------------------------------------------------------ les lots */
+
+describe("le site se réécrit par lots", () => {
+  test("le site par lots est identique au site réécrit tout de suite", async () => {
+    const c = creerClient({ nom: "Commerce par lots", metier: "boulanger" });
+    const reponses: [string, string][] = [
+      ["telephone", "02 40 00 00 00"],
+      ["adresse", "12 rue des Tanneurs"],
+      ["codePostal", "44190"],
+      ["accroche", "Le pain au levain, cuit au feu de bois"],
+      ["services", "Pain 3,90 €"],
+    ];
+    for (const [id, valeur] of reponses) repondre(c.id, id, { valeur, etat: "public_sur" });
+    await Bun.sleep(550);
+    const parLots = siteDe(c.id)!;
+    const immediat = regenererMaintenant(c.id).html;
+    expect(parLots).toBe(immediat);
+    expect(parLots).toContain("12 rue des Tanneurs");
+  });
+});
+
+/* ------------------------------------------------------------------ l'export */
+
+describe("l'export du site", () => {
+  test("sans domaine, le sitemap n'est pas livré, et l'export le dit", () => {
+    const c = creerClient({ nom: "Commerce export" });
+    const res = exporterSite(c.id);
+    expect(res.domaine).toBeNull();
+    expect(res.fichiers.some((f) => f.nom === "sitemap.xml")).toBe(false);
+    expect(res.avertissement).toContain("sitemap");
+    expect(res.avertissement).toContain("non donné");
+  });
+
+  test("avec un domaine, les adresses du sitemap et de la page sont réelles", () => {
+    const c = creerClient({ nom: "Commerce export 2" });
+    const res = exporterSite(c.id, "https://boulangerie-essai.fr/");
+    expect(res.domaine).toBe("boulangerie-essai.fr");
+    expect(res.fichiers.some((f) => f.nom === "sitemap.xml")).toBe(true);
+    expect(res.avertissement).toContain("boulangerie-essai.fr");
+    const xml = readFileSync(join(DIR, c.id, "livraison", "sitemap.xml"), "utf8");
+    expect(xml).toContain("https://boulangerie-essai.fr/");
+    expect(xml).not.toContain("/sites/");
+    const index = readFileSync(join(DIR, c.id, "livraison", "index.html"), "utf8");
+    expect(index).not.toContain("/sites/");
+    expect(index).toContain("boulangerie-essai.fr");
+  });
+
+  test("une adresse qui n'est pas un domaine est refusée", () => {
+    expect(domaineValide("pas un domaine")).toBeNull();
+    expect(domaineValide("http://exemple.fr/chemin")).toBe("exemple.fr");
+    expect(domaineValide("Exemple.FR")).toBe("exemple.fr");
+    expect(domaineValide("")).toBeNull();
+  });
+});

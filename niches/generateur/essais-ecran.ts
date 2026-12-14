@@ -89,7 +89,16 @@ if (!(await attendre())) {
 const creation = await fetch(base + "/api/clients", {
   method: "POST",
   headers: { "content-type": "application/json", origin: base },
-  body: JSON.stringify({ nom: "Boulangerie de l'Essai", commune: "Exemple-sur-Loire", metier: "boulanger" }),
+  body: JSON.stringify({
+    nom: "Boulangerie de l'Essai",
+    commune: "Exemple-sur-Loire",
+    metier: "boulanger",
+    /* Ce que le registre donne : la fiche le propose, et le bouton le confirme. */
+    adresse: "12 rue des Tanneurs",
+    codePostal: "44190",
+    siret: "12345678900012",
+    siren: "123456789",
+  }),
 });
 const { client } = (await creation.json()) as any;
 for (const [id, valeur] of [
@@ -574,6 +583,33 @@ await aller(base + "/#/clients");
 await capture("montaj-390-liste.png");
 await aller(base + "/#/clients?fiche=" + client.id);
 await capture("montaj-390-fiche.png");
+
+/* Le bouton « Tout confirmer » : combien il en confirme, et l'annulation. */
+const avantConf = String(
+  await js('(function () { var b = document.querySelector("#confirmer-tout"); return b ? b.textContent.replace(/\\s+/g, " ").trim() : ""; })()')
+);
+ajouter("la fiche annonce combien de valeurs le registre propose", /Confirmer les 4 valeurs/.test(avantConf), avantConf);
+await js('document.querySelector("#confirmer-tout").scrollIntoView({ block: "center" })');
+await dormir(300);
+await capture("montaj-390-confirmer.png");
+await js('document.querySelector("#confirmer-tout").click()');
+await dormir(900);
+const apresConf = JSON.parse(
+  String(
+    await js(
+      '(function () { return JSON.stringify({ annuler: !!document.querySelector("#annuler-confirmer"), progres: (document.querySelector("#prog-num") || {}).textContent || "" }); })()'
+    )
+  )
+);
+ajouter("un clic confirme les valeurs et ouvre l'annulation", apresConf.annuler === true, "progression " + apresConf.progres);
+await js('var a = document.querySelector("#annuler-confirmer"); if (a) a.click();');
+await dormir(1400);
+const revenu = String(
+  await js('(function () { var b = document.querySelector("#confirmer-tout"); return b ? b.textContent.replace(/\\s+/g, " ").trim() : ""; })()')
+);
+ajouter("l'annulation remet les valeurs à confirmer", /Confirmer les 4 valeurs/.test(revenu), revenu);
+await aller(base + "/#/clients?fiche=" + client.id);
+await dormir(600);
 await js(`document.querySelector("#reg-verif").click()`);
 await dormir(1000);
 await js(`document.querySelector("[data-reglages]").scrollIntoView({ block: "start" })`);
@@ -612,6 +648,9 @@ ajouter(
 await envoyer("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 await aller(base + "/sites/" + parcoursComplet.id + "/");
 await dormir(400);
+/* Les images du bas attendent le défilement : on descend avant de mesurer. */
+await js("window.scrollTo(0, document.body.scrollHeight)");
+await dormir(900);
 const livré = JSON.parse(
   String(
     await js(`(function () {
@@ -636,6 +675,8 @@ ajouter("site livré à 390 px : le téléphone est cliquable et lisible", livr�
 ajouter("site livré : aucune image cassée", livré.cassees === 0, livré.cassees + " cassée(s) sur " + livré.images);
 ajouter("site livré : aucun « à compléter »", livré.marqueurs === 0, String(livré.marqueurs));
 ajouter("site livré : aucune photo d'exemple", livré.exemple === false);
+await js("window.scrollTo(0, 0)");
+await dormir(300);
 await capture("montaj-390-site.png");
 
 ws.close();

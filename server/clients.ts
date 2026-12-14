@@ -69,6 +69,8 @@ export type Fiche = { version: number; groupes: FicheGroupe[]; reglages?: Record
 
 export type ClientFiche = {
   id: string;
+  /** Les champs que le registre a proposés à la création, à confirmer. */
+  registre?: string[];
   createdAt: string;
   updatedAt: string;
   siteAt?: string;
@@ -320,9 +322,17 @@ export function fichePourEcran(client: ClientFiche) {
   const metier = String(
     groupes.flatMap((g) => g.questions).find((q) => q.id === "metier")?.valeur || ""
   );
+  /* Ce que le registre a proposé et qui attend un clic, pour le bouton
+     « Tout confirmer » de la fiche. */
+  const duRegistre = client.registre ? new Set(client.registre) : null;
+  const proposees = groupes
+    .flatMap((g) => g.questions)
+    .filter((q) => q.etat === "a_demander" && rempli(q.valeur) && (!duRegistre || duRegistre.has(q.id)))
+    .map((q) => ({ id: q.id, question: q.question, valeur: String(q.valeur) }));
   return {
     groupes,
     ...p,
+    proposees,
     compte: m.compte,
     reglages,
     alertes: alertesTexte(client.fiche),
@@ -343,6 +353,53 @@ export function alertesTexte(fiche: Fiche): string[] {
 /** Les réglages proposés : templates, offres, palettes, valeurs par défaut. */
 export function catalogueReglages() {
   return libs().reglages.catalogue();
+}
+
+/**
+ * Les valeurs venues du registre attendent encore « à demander ». Sacha peut
+ * les confirmer d'un coup : elles passent « public et sûr » et partent dans la
+ * page, sans changer d'un caractère. Rend le nombre confirmé et de quoi revenir.
+ */
+export function confirmerPropositions(id: string): { confirmees: number; ids: string[] } {
+  const client = lireClient(id);
+  if (!client) throw new Error("Fiche introuvable");
+  const ids: string[] = [];
+  const duRegistre = client.registre ? new Set(client.registre) : null;
+  for (const g of client.fiche.groupes) {
+    for (const q of g.questions) {
+      if (q.etat !== "a_demander" || !rempli(q.valeur)) continue;
+      if (duRegistre && !duRegistre.has(q.id)) continue;
+      q.etat = "public_sur";
+      ids.push(q.id);
+    }
+  }
+  if (ids.length) {
+    client.updatedAt = new Date().toISOString();
+    ecrire(client);
+    regenerer(client.id);
+  }
+  return { confirmees: ids.length, ids };
+}
+
+/** Le retour en arrière : ces valeurs redeviennent « à demander ». */
+export function annulerConfirmation(id: string, ids: string[]): { remises: number } {
+  const client = lireClient(id);
+  if (!client) throw new Error("Fiche introuvable");
+  const voulues = new Set((ids || []).map(String));
+  let remises = 0;
+  for (const g of client.fiche.groupes) {
+    for (const q of g.questions) {
+      if (!voulues.has(q.id) || q.etat !== "public_sur") continue;
+      q.etat = "a_demander";
+      remises += 1;
+    }
+  }
+  if (remises) {
+    client.updatedAt = new Date().toISOString();
+    ecrire(client);
+    regenerer(client.id);
+  }
+  return { remises };
 }
 
 /**
@@ -474,12 +531,14 @@ export function creerClient(
   if (metier) poser("metier", metier);
   /* Les champs du registre entrent déjà remplis, mais à confirmer : la feuille
      d'appel les repose, et rien ne part en ligne avant la confirmation. */
+  const duRegistre: string[] = [];
   const proposer = (id: string, valeur: unknown) => {
     for (const g of fiche.groupes) {
       for (const q of g.questions) {
         if (q.id !== id || !rempli(valeur)) continue;
         q.valeur = String(valeur).slice(0, 200);
         q.etat = "a_demander";
+        duRegistre.push(id);
         return;
       }
     }
@@ -496,10 +555,40 @@ export function creerClient(
     createdAt: maintenant,
     updatedAt: maintenant,
     fiche,
+    ...(duRegistre.length ? { registre: duRegistre } : {}),
   };
   ecrire(client);
   regenerer(client.id);
   return lireClient(client.id) || client;
+}
+
+/* Une réponse s'écrit tout de suite, le site au plus toutes les 400 ms :
+   pendant l'appel, 27 réponses ne réécrivent pas 27 fois les mêmes fichiers. */
+const reecritures = new Map<string, ReturnType<typeof setTimeout>>();
+const ATTENTE_SITE = 400;
+
+function planifierReecriture(id: string) {
+  const deja = reecritures.get(id);
+  if (deja) clearTimeout(deja);
+  const t = setTimeout(() => {
+    reecritures.delete(id);
+    try {
+      regenerer(id);
+    } catch {}
+  }, ATTENTE_SITE);
+  /* Le processus ne doit pas rester en vie pour une réécriture en attente. */
+  if (typeof (t as any).unref === "function") (t as any).unref();
+  reecritures.set(id, t);
+}
+
+/** Réécrit tout de suite, sans attendre le lot : la sortie du champ, l'export. */
+export function regenererMaintenant(id: string): { html: string; at: string } {
+  const t = reecritures.get(id);
+  if (t) {
+    clearTimeout(t);
+    reecritures.delete(id);
+  }
+  return regenerer(id);
 }
 
 export function repondre(
@@ -540,7 +629,7 @@ export function repondre(
   if (!trouve) throw new Error("Question inconnue : " + questionId);
   client.updatedAt = new Date().toISOString();
   ecrire(client);
-  regenerer(client.id);
+  planifierReecriture(client.id);
   return lireClient(client.id) || client;
 }
 
@@ -565,6 +654,15 @@ export function ajouterPhoto(
   const ext = EXTENSIONS[String(entree.type || "").toLowerCase()];
   if (!ext) throw new Error("Format refusé : prends un JPG, un PNG ou un WebP");
   if (!entree.octets || entree.octets.byteLength < 1000) throw new Error("Fichier vide ou trop petit");
+  /* Une photo d'iPhone fait 4 à 12 Mo. Au-delà de 20 Mo, la page devient lourde
+     pour rien : on refuse, et on dit quoi faire. */
+  const MAX = 20 * 1024 * 1024;
+  if (entree.octets.byteLength > MAX) {
+    const mo = Math.round(entree.octets.byteLength / 1024 / 1024);
+    throw new Error(
+      "Photo trop lourde : " + mo + " Mo. Le maximum est 20 Mo. Reprends la photo en plus petit, ou réduis-la avant de l'envoyer."
+    );
+  }
   const alt = String(entree.alt || "").trim();
   if (alt.length < 3) throw new Error("Il faut écrire ce qu'on voit sur la photo");
 
@@ -621,11 +719,19 @@ export async function photoServie(id: string, nom: string): Promise<string | nul
   try {
     const Image = (Bun as any).Image;
     if (!Image) return f;
-    const image = new Image(await Bun.file(f).bytes());
-    const meta = await image.metadata();
-    if (!meta || !Number(meta.width) || Number(meta.width) <= 900) return f;
-    const haut = Math.max(1, Math.round((Number(meta.height) * 900) / Number(meta.width)));
-    const octets = await image.resize(900, haut).jpeg({ quality: 82 }).bytes();
+    const brut = await Bun.file(f).bytes();
+    /* Bun.Image lit l'orientation EXIF : une photo prise à la verticale sort
+       déjà verticale, et la copie ne garde pas les données du téléphone. */
+    const meta = await new Image(brut).metadata();
+    if (!meta || !Number(meta.width)) return f;
+    const largeur = Number(meta.width);
+    const hauteur = Number(meta.height);
+    /* Déjà petite : la page la reçoit telle quelle. */
+    if (largeur <= 900) return f;
+    const octets = await new Image(brut)
+      .resize(900, Math.max(1, Math.round((hauteur * 900) / largeur)))
+      .jpeg({ quality: 82 })
+      .bytes();
     if (!octets || octets.byteLength < 1000) return f;
     writeFileSync(reduit, octets);
     return reduit;
@@ -873,7 +979,23 @@ function sourcesPlusRecentes(site: string): boolean {
  * « livraison ». La page d'accueil devient index.html, et plus aucun chemin ne
  * passe par /sites/<id>/ : le dossier s'ouvre sur n'importe quel hébergeur.
  */
-export function exporterSite(id: string): { fichiers: { nom: string; octets: number }[]; octets: number } {
+/** L'adresse du site, tapée par Sacha : « boulangerie-essai.fr », sans chemin. */
+export function domaineValide(brut: unknown): string | null {
+  const t = String(brut || "")
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/.*$/, "")
+    .replace(/\/+$/, "");
+  if (!t || t.length > 120) return null;
+  if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(t)) return null;
+  return t;
+}
+
+export function exporterSite(
+  id: string,
+  domaineBrut?: unknown
+): { fichiers: { nom: string; octets: number }[]; octets: number; domaine: string | null; avertissement: string } {
   const client = lireClient(id);
   if (!client) throw new Error("Fiche introuvable");
   const source = join(clientsDir(), id);
@@ -882,15 +1004,37 @@ export function exporterSite(id: string): { fichiers: { nom: string; octets: num
   rmSync(cible, { recursive: true, force: true });
   mkdirSync(cible, { recursive: true });
   const base = "/sites/" + id + "/";
-  /* Aucun lien absolu ne reste : le dossier se lit hors du serveur. */
+  const domaine = domaineValide(domaineBrut);
+  /* Le domaine donné entre dans la fiche : le sitemap et les adresses du site
+     le reprennent, au lieu d un domaine inventé. */
+  if (domaine) {
+    const url = "https://" + domaine;
+    let change = false;
+    for (const g of client.fiche.groupes) {
+      for (const q of g.questions) {
+        if (q.id !== "domaine" || String(q.valeur || "").trim() === url) continue;
+        q.valeur = url;
+        q.etat = "public_sur";
+        change = true;
+      }
+    }
+    if (change) {
+      client.updatedAt = new Date().toISOString();
+      ecrire(client);
+    }
+    regenerer(id);
+  }
+  const racine = domaine ? "https://" + domaine + "/" : "";
+  /* Sans domaine, aucun lien absolu ne reste : le dossier se lit hors du
+     serveur. Avec un domaine, chaque adresse du site prend son vrai nom. */
   const portable = (html: string) =>
     html
       .split('<base href="' + base + '">')
       .join("")
       .split(base)
-      .join("./");
+      .join(domaine ? racine : "./");
   const fichiers: { nom: string; octets: number }[] = [];
-  const ecrire = (nom: string, contenu: string | Uint8Array) => {
+  const ecrireFichier = (nom: string, contenu: string | Uint8Array) => {
     writeFileSync(join(cible, nom), contenu);
     fichiers.push({ nom, octets: statSync(join(cible, nom)).size });
   };
@@ -899,14 +1043,26 @@ export function exporterSite(id: string): { fichiers: { nom: string; octets: num
     const chemin = join(source, nom);
     if (!statSync(chemin).isFile()) continue;
     if (nom === "site.html") {
-      ecrire("index.html", portable(readFileSync(chemin, "utf8")));
+      ecrireFichier("index.html", portable(readFileSync(chemin, "utf8")));
+      continue;
+    }
+    /* Le sitemap ne part que si le domaine est connu : sinon il mentirait. */
+    if (nom === "sitemap.xml") {
+      if (!domaine) continue;
+      const xml = readFileSync(chemin, "utf8").split(base).join(racine);
+      ecrireFichier("sitemap.xml", xml);
+      continue;
+    }
+    if (nom === "robots.txt") {
+      const txt = domaine ? readFileSync(chemin, "utf8").split(base).join(racine) : readFileSync(chemin, "utf8");
+      ecrireFichier("robots.txt", txt);
       continue;
     }
     if (/\.html$/.test(nom)) {
-      ecrire(nom, portable(readFileSync(chemin, "utf8")));
+      ecrireFichier(nom, portable(readFileSync(chemin, "utf8")));
       continue;
     }
-    ecrire(nom, readFileSync(chemin));
+    ecrireFichier(nom, readFileSync(chemin));
   }
   /* Les photos du commerce partent avec la page. */
   const photos = join(source, "photos");
@@ -918,7 +1074,15 @@ export function exporterSite(id: string): { fichiers: { nom: string; octets: num
       writeFileSync(join(cible, "photos", nom), readFileSync(chemin));
     }
   }
-  return { fichiers, octets: fichiers.reduce((s, f) => s + f.octets, 0) };
+  const octets = fichiers.reduce((s, f) => s + f.octets, 0);
+  return {
+    fichiers,
+    octets,
+    domaine,
+    avertissement: domaine
+      ? "Site exporté pour https://" + domaine
+      : "Domaine du site non donné : le sitemap n'est pas livré, les adresses restent relatives.",
+  };
 }
 
 /** Un fichier du site (CSS, page légale, script), avec son type et son cache. */
@@ -942,6 +1106,9 @@ export function siteDe(id: string): string | null {
   if (!client) return null;
   const f = join(clientsDir(), id, "site.html");
   const css = join(clientsDir(), id, client.siteCss || "");
+  if (reecritures.has(id) || !existsSync(f) || sourcesPlusRecentes(f) || (client.siteCss && !existsSync(css))) {
+    return regenererMaintenant(id).html;
+  }
   if (existsSync(f) && !sourcesPlusRecentes(f) && (!client.siteCss || existsSync(css))) {
     return readFileSync(f, "utf8");
   }

@@ -47,11 +47,26 @@ function saisieDe(q) {
 
 /* ---------------- enregistrement ---------------- */
 
+/* Une sauvegarde en attente : sa valeur, et de quoi la lancer sans attendre. */
+const attentes = new Map();
+
+/** La sortie du champ envoie la réponse tout de suite. Rend vrai si elle partait. */
+async function sauverToutDeSuite(cle) {
+  const a = attentes.get(cle);
+  if (!a) return false;
+  clearTimeout(enregistreurs.get(cle));
+  attentes.delete(cle);
+  await enregistrerMaintenant(...a);
+  return true;
+}
+
 function planifierSave(ctx, clientId, root, question, valeur, etatForce) {
   const cle = question.id;
   clearTimeout(enregistreurs.get(cle));
+  attentes.set(cle, [ctx, clientId, root, question, valeur, etatForce]);
   root.__attente = (root.__attente || 0) + 1;
   const t = setTimeout(async () => {
+    attentes.delete(cle);
     const select = root.querySelector(`[data-etat="${question.id}"]`);
     let etat = etatForce || (select ? select.value : "a_demander");
     // une réponse tapée vient du commerçant : elle passe « public et sûr »
@@ -79,6 +94,34 @@ function planifierSave(ctx, clientId, root, question, valeur, etatForce) {
   }, 600);
   enregistreurs.set(cle, t);
 }
+/** Le même enregistrement, sans attendre la fin de la frappe. */
+async function enregistrerMaintenant(ctx, clientId, root, question, valeur, etatForce) {
+  root.__attente = (root.__attente || 0) + 1;
+  const select = root.querySelector(`[data-etat="${question.id}"]`);
+  let etat = etatForce || (select ? select.value : "a_demander");
+  // une réponse tapée vient du commerçant : elle passe « public et sûr »
+  if (vaut(valeur) && etat === "a_demander") {
+    etat = "public_sur";
+    if (select) select.value = etat;
+  }
+  const pastille = root.querySelector(`[data-save="${question.id}"]`);
+  if (pastille) pastille.textContent = "…";
+  try {
+    const res = await api(`/api/clients/${clientId}/answers`, {
+      method: "POST",
+      body: { id: question.id, valeur, etat },
+    });
+    if (pastille) pastille.textContent = "✓";
+    majProgression(root, res.ecran);
+  } catch (e) {
+    if (pastille) pastille.textContent = "!";
+    toast(e.message, "err");
+  } finally {
+    root.__attente = Math.max(0, (root.__attente || 0) - 1);
+    if (root.__apresSauvegarde) root.__apresSauvegarde();
+  }
+}
+
 
 function majProgression(root, ecran) {
   if (!ecran) return;
@@ -849,6 +892,11 @@ async function fiche(root, ctx, id) {
             <span class="badge queue"><b id="prog-num">${ecran.repondues}</b> / <span id="prog-total">${ecran.total}</span></span></div>
           <div class="studio-bar" style="margin:8px 0 8px"><i id="prog-bar" style="width:${Math.round((ecran.repondues / Math.max(1, ecran.total)) * 100)}%"></i></div>
           <div class="small muted">${ecran.manquent.length ? ecran.manquent.length + (ecran.manquent.length === 1 ? " question à poser" : " questions à poser") + " avant la mise en ligne." : "Tout est répondu : le site peut partir en ligne."}</div>
+          <div class="row" style="margin-top:8px;gap:8px;align-items:center">
+            <button class="btn btn-sm" id="export-site" type="button">⤓ Exporter le site</button>
+            <span class="small muted">Les fichiers à mettre en ligne.</span>
+          </div>
+
         </div>
         <div class="card" style="margin-bottom:12px" data-reglages="1">
           <div class="card-head"><div>
@@ -906,6 +954,15 @@ async function fiche(root, ctx, id) {
             <div class="card-title">Informations publiques</div>
             <div class="card-sub">Le registre remplit 7 champs : nom, adresse, code postal, ville, SIRET, SIREN, siège. Ils arrivent en gris, marqués « public, à confirmer », avec leur source et leur date.</div>
           </div></div>
+          ${
+            (ecran.proposees || []).length
+              ? `<div class="row" style="margin-top:10px;gap:8px;align-items:center" data-confirmer="1">
+            <button class="btn btn-primary" id="confirmer-tout" type="button" data-n="${ecran.proposees.length}">✓ Confirmer les ${ecran.proposees.length} valeurs du registre</button>
+            <span class="small" id="confirmer-annuler"></span>
+          </div>
+          <div class="small muted" style="margin-top:6px">Elles passent « public et sûr » d'un coup, et la page se remplit. Elles restent modifiables à la main.</div>`
+              : ""
+          }
           <div class="row" style="margin-top:10px">
             <a class="btn btn-primary" href="/niches/pre-remplissage/?nom=${encodeURIComponent(nom === "Sans nom" ? "" : nom)}" target="_blank" rel="noopener">Chercher au registre</a>
             <a class="btn" href="/feuille?fiche=${client.id}" target="_blank" rel="noopener">Au rendez-vous</a>
@@ -1005,10 +1062,21 @@ async function fiche(root, ctx, id) {
     /* 260 ms : le temps que le clavier finisse de s'ouvrir. */
     setTimeout(() => amener(vise), 260);
   });
-  root.addEventListener("focusout", () => {
+  root.addEventListener("focusout", async (e) => {
     vise = null;
     saisie(false);
+    /* La sortie du champ ne laisse rien attendre : la réponse part, et le site
+       se réécrit tout de suite au lieu d'attendre son lot de 400 ms. */
+    const cle = e.target && e.target.dataset ? e.target.dataset.input : "";
+    if (!cle) return;
+    try {
+      if (await sauverToutDeSuite(cle)) {
+        await api(`/api/clients/${id}/site`, { method: "POST", body: {} });
+        rafraichirApercu(root);
+      }
+    } catch {}
   });
+
   /* Le clavier ouvert rétrécit la zone visible sans prévenir : on recale. */
   if (vue) {
     vue.addEventListener("resize", () => {
@@ -1016,6 +1084,79 @@ async function fiche(root, ctx, id) {
       saisie(true);
       setTimeout(() => amener(vise), 120);
     });
+  }
+
+  /* Tout confirmer : le nombre est dit avant, et l'annulation reste ouverte. */
+  const confirmer = root.querySelector("#confirmer-tout");
+  if (confirmer) {
+    confirmer.onclick = async () => {
+      confirmer.disabled = true;
+      try {
+        const res = await api(`/api/clients/${id}/confirmer`, { method: "POST", body: {} });
+        toast(res.confirmees + (res.confirmees === 1 ? " valeur confirmée." : " valeurs confirmées."), "ok");
+        const zone = root.querySelector("#confirmer-annuler");
+        if (zone) {
+          zone.innerHTML = '<button class="btn btn-sm" id="annuler-confirmer" type="button">Annuler</button>';
+          root.querySelector("#annuler-confirmer").onclick = async () => {
+            try {
+              await api(`/api/clients/${id}/confirmer/annuler`, { method: "POST", body: { ids: res.ids } });
+              toast("Confirmation annulée.", "ok");
+              await ctx.refresh();
+            } catch (e) {
+              toast(e.message, "err");
+            }
+          };
+          /* Une minute pour revenir en arrière, puis le bouton s'efface. */
+          setTimeout(() => {
+            if (zone.querySelector("#annuler-confirmer")) zone.innerHTML = "";
+          }, 60000);
+        }
+        majProgression(root, res.ecran);
+        rafraichirApercu(root);
+      } catch (e) {
+        toast(e.message, "err");
+      } finally {
+        confirmer.disabled = false;
+      }
+    };
+  }
+
+  /* Exporter : l'adresse du site se demande ici, et part dans le sitemap. */
+  const exportBtn = root.querySelector("#export-site");
+  if (exportBtn) {
+    exportBtn.onclick = () => {
+      modal(
+        `<div class="card-head"><div><div class="card-title">Exporter le site</div>
+          <div class="card-sub">Les fichiers sont copiés dans un dossier prêt à envoyer.</div></div></div>
+        <div class="field" style="margin-top:10px"><label class="label">Adresse du site</label>
+          <input class="input" id="exp-domaine" placeholder="boulangerie-essai.fr" />
+          <div class="small muted" style="margin-top:4px">Sans « https:// » et sans page, par exemple boulangerie-essai.fr. Sans adresse, le sitemap n'est pas livré.</div></div>
+        <div class="row end" style="margin-top:14px">
+          <button class="btn" id="exp-annuler">Annuler</button>
+          <button class="btn btn-primary" id="exp-ok">Exporter</button>
+        </div>`,
+        {
+          onMount(el, close) {
+            el.querySelector("#exp-annuler").onclick = close;
+            el.querySelector("#exp-ok").onclick = async (e) => {
+              const b = e.currentTarget;
+              b.disabled = true;
+              b.innerHTML = '<span class="loader"></span> Export…';
+              try {
+                const d = el.querySelector("#exp-domaine").value.trim();
+                const res = await api(`/api/clients/${id}/export${d ? "?domaine=" + encodeURIComponent(d) : ""}`);
+                close();
+                toast(res.avertissement + " — " + res.fichiers.length + " fichiers.", "ok");
+              } catch (err) {
+                toast(err.message, "err");
+                b.disabled = false;
+                b.textContent = "Exporter";
+              }
+            };
+          },
+        }
+      );
+    };
   }
 
   brancherGroupes(root);
