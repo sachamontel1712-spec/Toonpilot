@@ -469,7 +469,7 @@ async function api(req: Request, url: URL): Promise<Response> {
         return json({ tache: { id: t.id, statut: t.statut, sceneCount: t.sceneCount, manquante: t.manquante, scenes: t.scenes.length } });
       }
       if (p === "/api/script/tache" && method === "GET")
-        return json({ taches: taches.toutes().map((t) => ({ id: t.id, topic: t.topic, statut: t.statut, sceneCount: t.sceneCount, scenes: t.scenes.length, manquante: t.manquante, erreur: t.erreur, relances: t.relances })) });
+        return json({ taches: taches.toutes().map((t) => ({ id: t.id, topic: t.topic, statut: t.statut, sceneCount: t.sceneCount, scenes: t.scenes.length, manquante: t.manquante, erreur: t.erreur, motif: t.motif, repriseA: t.repriseA, relances: t.relances })) });
       const m = /^\/api\/script\/tache\/([^/]+)\/(reprendre|arreter)$/.exec(p);
       if (m && method === "POST") {
         const t = m[2] === "reprendre" ? await taches.reprendre(m[1]) : taches.arreter(m[1]);

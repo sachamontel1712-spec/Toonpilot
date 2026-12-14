@@ -142,6 +142,7 @@ function panelTopic(st) {
         <span class="chip on" title="Format fixe : 1 min 30 par vidéo">⏱ 1 min 30</span>
       </div>
       <div class="hint" style="margin-top:6px">Format fixe : chaque vidéo vise 1 min 30, la durée où les vues sont les plus hautes (et largement au-dessus du seuil de monétisation).</div>
+      <div id="tache-panel" class="hint" style="margin-top:10px;display:none"></div>
       <div class="row" style="margin-top:10px;gap:6px">
         <span class="small dim" style="margin-right:2px">Langue</span>
         <button class="chip ${lang === "fr" ? "on" : ""}" data-lang="fr" title="Script, voix et sous-titres en français">🇫🇷 Français</button>
@@ -455,6 +456,46 @@ function bind(root, st, s) {
       paint();
     };
   });
+
+    // Progression de la création en tâche de fond : lit la route existante,
+    // affiche « scène N sur 18 », l'état et le bouton « Reprendre ».
+    {
+      const panneau = root.querySelector("#tache-panel");
+      if (panneau) {
+        const etats = { encours: "en cours", attente: "en attente", termine: "terminée", arrete: "arrêtée" };
+        const montrer = async () => {
+          try {
+            const r = await api("/api/script/tache");
+            const t = (r.taches || []).slice().sort((a, b) => String(b.id).localeCompare(String(a.id)))[0];
+            if (!t) { panneau.style.display = "none"; return; }
+            panneau.style.display = "";
+            panneau.textContent = "";
+            const fort = document.createElement("b");
+            fort.textContent = "Scène " + t.scenes + " sur " + t.sceneCount;
+            panneau.appendChild(fort);
+            panneau.appendChild(document.createTextNode(" · " + (etats[t.statut] || t.statut) + (t.erreur ? " — " + t.erreur : "")));
+            if (t.statut === "attente") {
+              const b = document.createElement("button");
+              b.className = "btn btn-sm";
+              b.id = "tache-reprendre";
+              b.textContent = "Reprendre";
+              b.style.marginLeft = "8px";
+              b.onclick = async () => {
+                b.disabled = true;
+                try {
+                  await api("/api/script/tache/" + t.id + "/reprendre", { method: "POST" });
+                } catch {}
+                setTimeout(montrer, 900);
+              };
+              panneau.appendChild(b);
+            }
+          } catch {}
+        };
+        montrer();
+        if (window.__tacheMinuteur) clearInterval(window.__tacheMinuteur);
+        window.__tacheMinuteur = setInterval(montrer, 3000);
+      }
+    }
 
   const gen = root.querySelector("#gen-script");
   if (gen)
