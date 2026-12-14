@@ -33,10 +33,15 @@ afterAll(() => {
   rmSync(DIR, { recursive: true, force: true });
 });
 
-const questionsDuFichier = (() => {
-  const brut = JSON.parse(readFileSync(MODELE, "utf8"));
-  return brut.groupes.flatMap((g: any) => g.questions);
-})();
+const brutDuFichier = JSON.parse(readFileSync(MODELE, "utf8"));
+const questionsDuFichier = brutDuFichier.groupes.flatMap((g: any) => g.questions);
+/* Rien n'est écrit en dur : ajouter une question au modèle ne casse rien ici. */
+const compteDuFichier = brutDuFichier._compte as { questions: number; feuille: number };
+const notesDuFichier = questionsDuFichier
+  .filter((q: any) => q.horsSite === true)
+  .map((q: any) => q.id)
+  .sort();
+const feuilleDuFichier = questionsDuFichier.filter((q: any) => q.feuille !== false).length;
 
 describe("modèle de questions", () => {
   test("vient de niches/fiches/modele.json, pas d'une copie", () => {
@@ -51,6 +56,18 @@ describe("modèle de questions", () => {
   test("les identifiants sont uniques", () => {
     const ids = modele().groupes.flatMap((g) => g.questions.map((q) => q.id));
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  test("les fiches d'exemple comptent comme le modèle", () => {
+    const ids = questionsDuFichier.map((q: any) => q.id).sort();
+    const dossiers = ["exemple-boulanger.json", "exemple-artisan.json", "exemple-coiffeur.json"];
+    for (const nom of dossiers) {
+      const j = JSON.parse(readFileSync(join(MODELE, "..", nom), "utf8"));
+      const leurs = j.groupes.flatMap((g: any) => g.questions).map((q: any) => q.id).sort();
+      expect(leurs).toEqual(ids);
+      expect(leurs.length).toBe(compteDuFichier.questions);
+      expect(j._compte?.questions ?? leurs.length).toBe(compteDuFichier.questions);
+    }
   });
 
   test("le compte vient de _compte, pas d'un calcul local", () => {
@@ -106,7 +123,9 @@ describe("modèle de questions", () => {
       .filter((q) => q.horsSite === true)
       .map((q) => q.id)
       .sort();
-    expect(duFichier).toEqual(["svc_click", "svc_emporter", "svc_fidelite", "svc_rdv", "svc_reservation"]);
+    expect(duFichier).toEqual(notesDuFichier);
+    /* L'activité sert la description du site, pas le corps de la page. */
+    expect(duFichier).toContain("activite");
   });
 
   test("tout ce qui touche le commerce est « à demander » par défaut", () => {
@@ -144,17 +163,18 @@ describe("création d'une fiche", () => {
     expect(p.total).toBe(questionsDuFichier.length);
     expect(p.repondues).toBe(3); // nom, métier, commune
     expect(p.manquent.some((m) => m.id.startsWith("svc_"))).toBe(false);
-    expect(p.notes.length).toBe(5);
+    expect(p.notes.length).toBe(notesDuFichier.length);
     expect(p.repondues + p.manquent.length + p.notes.length).toBe(p.total);
   });
 
-  test("le compte affiché est celui du fichier : 57 questions, 53 sur la feuille", () => {
-    const brut = JSON.parse(readFileSync(MODELE, "utf8"));
+  test("le compte affiché suit le fichier, jamais un nombre écrit en dur", () => {
     const p = progression(lireClient(id)!.fiche);
-    expect(p.total).toBe(brut._compte.questions);
-    expect(p.feuille).toBe(brut._compte.feuille);
-    expect(p.total).toBe(57);
-    expect(p.feuille).toBe(53);
+    expect(p.total).toBe(compteDuFichier.questions);
+    expect(p.feuille).toBe(compteDuFichier.feuille);
+    /* Le _compte du modèle doit suivre ses propres questions. */
+    expect(compteDuFichier.questions).toBe(questionsDuFichier.length);
+    expect(compteDuFichier.feuille).toBe(feuilleDuFichier);
+    expect(p.total).toBe(questionsDuFichier.length);
   });
 
   test("les notes internes viennent du drapeau horsSite du modèle", () => {
@@ -166,7 +186,10 @@ describe("création d'une fiche", () => {
       .map((q) => q.id)
       .sort();
     expect(p.notes.map((n) => n.id).sort()).toEqual(attendues);
-    expect(p.notes.length).toBe(5);
+    expect(p.notes.length).toBe(notesDuFichier.length);
+    /* Une fiche neuve et le modèle suivent les mêmes règles de comptage. */
+    expect(p.total).toBe(compteDuFichier.questions);
+    expect(p.feuille).toBe(compteDuFichier.feuille);
   });
 
   test("la liste des clients donne le nom, la commune et les manques", () => {

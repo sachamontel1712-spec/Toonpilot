@@ -5,7 +5,8 @@
   "description": "Studio autonome : génère, anime et publie des vidéos courtes, et analyse l'algo de ton compte. 0 € de coût de fonctionnement.",
   "scripts": {
     "start": "bun run server/index.ts",
-    "dev": "bun --watch run server/index.ts"
+    "dev": "bun --watch run server/index.ts",
+    "test": "bun test server/__tests__"
   },
   "dependencies": {
     "msedge-tts": "^2.1.1"

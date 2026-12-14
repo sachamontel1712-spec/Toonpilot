@@ -388,6 +388,13 @@ ajouter("une fiche sans réglages reçoit ceux du métier", !!(idNeuve && ecranN
 const reglesRep = await fetch(base + "/api/clients/" + idNeuve + "/regles");
 const reglesRes = (await reglesRep.json()) as any;
 ajouter("les 20 règles se vérifient depuis l'app", reglesRep.status === 200 && reglesRes.total === 20, String(reglesRep.status) + " " + JSON.stringify(reglesRes).slice(0, 80));
+/* Le nombre écrit sur le bouton doit être celui que l'API renvoie. */
+const nbCarte = (carteSrc.match(/Vérifier les (\d+) règles/) || ["", ""])[1];
+ajouter(
+  "la carte annonce le nombre de règles qu'elle vérifie",
+  Number(nbCarte) === reglesRes.total && Array.isArray(reglesRes.regles) && reglesRes.regles.length === reglesRes.total,
+  nbCarte + " annoncée(s), " + reglesRes.total + " vérifiée(s), " + (reglesRes.regles || []).length + " ligne(s)",
+);
 
 /* Le rendu réel : un navigateur sans cache ouvre la fiche neuve. */
 const chrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
