@@ -153,13 +153,14 @@
 
   /*
    * L'accent est calculé : on règle sa clarté, jamais sa teinte, jusqu'à ce que
-   * le texte posé dessus tienne 4,5:1 et que l'accent tienne 4,5:1 sur le fond.
+   * le texte posé dessus tienne 4,8:1 et que l'accent tienne 4,8:1 sur le fond
+   * (seuil 4,5:1 plus une marge de 0,3).
    */
   function accentLisible(teinte, saturation, fond, candidats, depart) {
     for (var l = depart || 0.52; l >= 0.14; l -= 0.01) {
       var c = versHex({ h: teinte, s: saturation, l: l });
       var t = meilleurTexte(c, candidats);
-      if (contraste(c, fond) >= 4.6 && t.ratio >= 4.6) {
+      if (contraste(c, fond) >= 4.8 && t.ratio >= 4.8) {
         return { hex: c, sur: t.couleur, ratio: t.ratio, surFond: contraste(c, fond) };
       }
     }
@@ -486,7 +487,8 @@
   /*
    * Le mode sombre d'une palette : la même marque, un fond sombre propre à sa
    * teinte, un texte clair. Aucun couple n'est posé au hasard : chaque texte
-   * est choisi par son contraste, et l'accent remonte jusqu'à 4,5:1 sur ce fond.
+   * est choisi par son contraste, et l'accent remonte jusqu'à 4,8:1 sur ce fond
+   * (seuil 4,5:1 plus une marge de 0,3).
    * Le mode sombre n'est pas une inversion : le fond reste teinté de la marque.
    */
   function sombre(p, e) {
@@ -501,7 +503,7 @@
     var profonde = versHex({ h: dom.h, s: Math.min(0.55, Math.max(0.22, dom.s)), l: 0.13 });
     var ac = versHsl(p.accent);
     var accent = p.accent;
-    for (var l = ac.l; contraste(accent, fond) < 4.51 && l < 0.92; l += 0.02) {
+    for (var l = ac.l; contraste(accent, fond) < 4.8 && l < 0.92; l += 0.02) {
       accent = versHex({ h: ac.h, s: ac.s, l: l });
     }
     var surDominante = contraste("#ffffff", dominante) >= contraste("#000000", dominante) ? "#ffffff" : "#000000";

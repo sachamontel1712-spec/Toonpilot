@@ -167,10 +167,11 @@ METIERS.artisan.palettes = [
     if (sp.h >= 40 && sp.h <= 90) pb.push("teinte d'accent dans la plage olive 40-90°");
 
     var r = pal.ratios || {};
-    if (!(r.texteFond >= 4.5)) pb.push("texte sur fond à " + r.texteFond + ":1");
-    if (!(r.dominante >= 4.5)) pb.push("texte sur la dominante à " + r.dominante + ":1");
-    if (!(r.accent >= 4.5)) pb.push("texte sur l'accent à " + r.accent + ":1");
-    if (!(r.accentFond >= 4.5)) pb.push("accent sur le fond à " + r.accentFond + ":1");
+    /* Seuil 4,5:1 plus une marge de 0,3 : une palette proposée vise 4,8:1. */
+    if (!(r.texteFond >= 4.8)) pb.push("texte sur fond à " + r.texteFond + ":1, marge sous 0,3");
+    if (!(r.dominante >= 4.8)) pb.push("texte sur la dominante à " + r.dominante + ":1, marge sous 0,3");
+    if (!(r.accent >= 4.8)) pb.push("texte sur l'accent à " + r.accent + ":1, marge sous 0,3");
+    if (!(r.accentFond >= 4.8)) pb.push("accent sur le fond à " + r.accentFond + ":1, marge sous 0,3");
     if (pal.alerte) pb.push("palette en alerte : " + (pal.notes || []).join(" "));
     return pb;
   }

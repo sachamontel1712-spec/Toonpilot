@@ -8,7 +8,7 @@
 --r:14px;--r-s:10px;--decalage:104px;
 --ombre:0 1px 2px color-mix(in srgb,var(--profonde) 12%,#0000),0 12px 30px -18px color-mix(in srgb,var(--profonde) 40%,#0000);
 --ombre-douce:0 1px 1px color-mix(in srgb,var(--profonde) 8%,#0000),0 5px 14px -10px color-mix(in srgb,var(--profonde) 26%,#0000)}
-:root[data-mode="sombre"]{--fond:#1a1614;--texte:#f1efef;--dominante:#5a2a16;--marque:#5a2a16;--secondaire:#4c281a;--accent:#4e83cf;--sur-dominante:#ffffff;--sur-secondaire:#ffffff;--sur-accent:#000000;--profonde:#331a0f;--pt:#4e83cf}
+:root[data-mode="sombre"]{--fond:#1a1614;--texte:#f1efef;--dominante:#5a2a16;--marque:#5a2a16;--secondaire:#4c281a;--accent:#5689d1;--sur-dominante:#ffffff;--sur-secondaire:#ffffff;--sur-accent:#000000;--profonde:#331a0f;--pt:#5689d1}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--page);color:var(--texte);

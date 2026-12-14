@@ -298,7 +298,7 @@ for (const p of neufPalettes) {
   const s = P.sombre(p);
   if (!s) { sombres.push(p.nom + ": pas de mode sombre"); continue; }
   const r = s.ratios || {};
-  if (!(r.texteFond >= 4.5) || !(r.dominante >= 4.5) || !(r.accent >= 4.5) || !(r.accentFond >= 4.5))
+  if (!(r.texteFond >= 4.8) || !(r.dominante >= 4.8) || !(r.accent >= 4.8) || !(r.accentFond >= 4.8))
     sombres.push(p.nom + " (" + r.texteFond + "/" + r.dominante + "/" + r.accent + "/" + r.accentFond + ")");
 }
 ajouter("le mode sombre tient 4,5:1 sur les neuf", sombres.length === 0, sombres.slice(0, 3).join(" ; "));

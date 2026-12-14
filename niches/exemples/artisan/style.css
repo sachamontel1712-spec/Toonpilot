@@ -1,6 +1,6 @@
 /* Montaj — couleurs de la marque, deux analogues, un accent. */
-/*@palette dominante:#2552d0 marque:#1d4ed8 secondaire:#3b82f6 accent:#a05f2c ecart:7 source:marque alerte:0 parts:60/30/10*/
-:root{--fond:#f8f8f9;--texte:#151619;--dominante:#2552d0;--marque:#1d4ed8;--secondaire:#3b82f6;--accent:#a05f2c;--sur-dominante:#ffffff;--sur-secondaire:#151619;--sur-accent:#ffffff;--profonde:#1b3c98;--doux:color-mix(in srgb,var(--texte) 68%,var(--fond));
+/*@palette dominante:#2552d0 marque:#1d4ed8 secondaire:#3b82f6 accent:#9c5c2b ecart:7 source:marque alerte:0 parts:60/30/10*/
+:root{--fond:#f8f8f9;--texte:#151619;--dominante:#2552d0;--marque:#1d4ed8;--secondaire:#3b82f6;--accent:#9c5c2b;--sur-dominante:#ffffff;--sur-secondaire:#151619;--sur-accent:#ffffff;--profonde:#1b3c98;--doux:color-mix(in srgb,var(--texte) 68%,var(--fond));
 --trait:color-mix(in srgb,var(--texte) 14%,var(--fond));
 --page:color-mix(in srgb,var(--dominante) 4%,var(--fond));
 --surface:color-mix(in srgb,var(--dominante) 6%,var(--fond));
@@ -8,7 +8,7 @@
 --r:14px;--r-s:10px;--decalage:104px;
 --ombre:0 1px 2px color-mix(in srgb,var(--profonde) 12%,#0000),0 12px 30px -18px color-mix(in srgb,var(--profonde) 40%,#0000);
 --ombre-douce:0 1px 1px color-mix(in srgb,var(--profonde) 8%,#0000),0 5px 14px -10px color-mix(in srgb,var(--profonde) 26%,#0000)}
-:root[data-mode="sombre"]{--fond:#14151a;--texte:#efeff1;--dominante:#16285a;--marque:#16285a;--secondaire:#1a2d4d;--accent:#b86d33;--sur-dominante:#ffffff;--sur-secondaire:#ffffff;--sur-accent:#000000;--profonde:#0f1933;--pt:#b86d33}
+:root[data-mode="sombre"]{--fond:#14151a;--texte:#efeff1;--dominante:#16285a;--marque:#16285a;--secondaire:#1a2d4d;--accent:#c47436;--sur-dominante:#ffffff;--sur-secondaire:#ffffff;--sur-accent:#000000;--profonde:#0f1933;--pt:#c47436}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--page);color:var(--texte);

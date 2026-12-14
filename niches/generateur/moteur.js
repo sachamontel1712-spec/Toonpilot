@@ -311,7 +311,7 @@
   function accentLisible(accent) {
     var c = /^#[0-9a-f]{6}$/i.test(txt(accent)) ? txt(accent).toLowerCase() : "#334155";
     for (var i = 0; i < 40; i++) {
-      if (contraste(c, FOND) >= 4.6 && contraste(c, "#ffffff") >= 4.6) break;
+      if (contraste(c, FOND) >= 4.8 && contraste(c, "#ffffff") >= 4.8) break;
       c = melange(c, "#000000", 0.08);
     }
     return c;

@@ -23,17 +23,19 @@ clair et en mode sombre.
 
 | Exemple | texte/fond | sur-dominante/dominante | sur-accent/accent | accent/fond | doux/fond |
 | --- | --- | --- | --- | --- | --- |
-| boulanger | 15,56:1 | 8,33:1 | 5,63:1 | 4,73:1 | 7,71:1 |
-| artisan | 15,88:1 | 14,14:1 | 5,27:1 | 4,58:1 | 7,78:1 |
-| coiffeur | 15,69:1 | 11,81:1 | 5,47:1 | 4,68:1 | 7,77:1 |
-| épicerie | 15,68:1 | 10,62:1 | 5,65:1 | 4,80:1 | 7,78:1 |
+| boulanger | 15,56:1 | 8,33:1 | 6,02:1 | 5,06:1 | 7,71:1 |
+| artisan | 15,88:1 | 14,14:1 | 5,90:1 | 5,12:1 | 7,78:1 |
+| coiffeur | 15,69:1 | 11,81:1 | 5,89:1 | 5,04:1 | 7,77:1 |
+| épicerie | 15,68:1 | 10,62:1 | 6,14:1 | 5,21:1 | 7,78:1 |
 
-Le plus faible est `accent/fond` de l'artisan, à 4,58:1 : au-dessus du seuil,
-mais avec 0,08 de marge. Toute retouche de cette palette doit être remesurée.
+Le plus faible est `accent/fond` du coiffeur, à 5,04:1 (marge 0,54 au-dessus de
+4,5:1). L'accent est calculé pour viser 4,8:1 au minimum, en mode clair comme en
+mode sombre (`essais-contraste.ts` : 39 contrôles, marge la plus faible 0,31
+sur les neuf palettes proposées).
 
 En mode sombre, les mêmes couples sont mesurés sur les variables du bloc
-`:root[data-mode="sombre"]` : les rapports tombent au même niveau (le générateur
-de palette vise les mêmes seuils dans les deux modes).
+`:root[data-mode="sombre"]` : le générateur de palette vise les mêmes seuils
+dans les deux modes.
 
 ## La preuve d'échec
 
