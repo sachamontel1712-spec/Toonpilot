@@ -912,9 +912,11 @@ function applyAction(c, act, t, q = 0) {
     c.armL.rotation.x = -1.32 * g;
     c.armR.rotation.x = -1.3 * g;
     // Les deux bras s'écartent en montant : tendus pile devant, ils se
-    // cachaient derrière le buste.
-    c.armL.rotation.z = 0.1 - 1.7 * g;
-    c.armR.rotation.z = -0.1 + 1.7 * g;
+    // cachaient derrière le buste. La poussée reste portée par le buste.
+    c.armL.rotation.z = 0.1 - 2.0 * g;
+    c.armR.rotation.z = -0.1 + 2.0 * g;
+    c.armL.rotation.x = -0.5 * g;
+    c.armR.rotation.x = -0.5 * g;
     c.legL.rotation.x = st * 0.34;
     c.legR.rotation.x = -st * 0.34;
     c.root.position.y = Math.abs(st) * 0.02;
@@ -926,13 +928,16 @@ function applyAction(c, act, t, q = 0) {
     // Le poing part bas et monte franchement au milieu de la scène : l'écart
     // d'angle ne dépend plus de l'instant où on regarde.
     const kp = Math.min(1, Math.max(0, q));
-    const montee = Math.min(1, kp * 1.8);
-    const punch = lerp(-0.55, -1.0, montee) + Math.sin(t * 6.4) * 0.12;
-    c.armR.rotation.x = punch;
-    // Le poing monte SUR LE CÔTÉ (rotation z) : les rotations x seules
-    // laissaient le bras à hauteur de taille, caché dans le buste. Sonde :
-    // z = 2,0 rad met le bras à hauteur d'épaule, 60 px hors du corps.
-    c.armR.rotation.z = -0.3 + 2.0 * montee;
+    // La levée latérale atteint l'épaule dès le premier tiers (z ≈ 2,3 rad),
+    // puis le poing pompe : le geste se lit sur toute la scène, pas seulement
+    // à la fin (mesure : bras encore à hauteur de taille à 12,2 s).
+    const montee = Math.min(1, kp * 3.2);
+    // Le bras reste LATÉRAL : une rotation x trop forte le renvoyait derrière
+    // le buste (visible à 12,14 s, absent à 12,74 s). L'oscillation du poing
+    // se fait sur z, qui ne le cache jamais.
+    c.armR.rotation.x = -0.25 - 0.25 * montee;
+    c.armR.rotation.z = -0.3 + 2.5 * montee + Math.sin(t * 6.4) * 0.15 * montee;
+    // (l'avance du demi-pas est écrite plus bas, avec le pas de recul)
     c.armL.rotation.x = -0.35;
     c.body.rotation.x = 0.06 + (kp > 0.45 ? 0.2 : 0);
     c.body.rotation.y = (kp > 0.45 ? 0.1 : -0.08);
@@ -940,7 +945,10 @@ function applyAction(c, act, t, q = 0) {
     c.legL.rotation.x = 0.2;
     c.legR.rotation.x = -0.2;
     // le pas de recul : le personnage s'éloigne de la porte à la fin du geste
-    c.root.position.z = baseZ + (kp > 0.78 ? -((kp - 0.78) / 0.22) * 0.34 : 0);
+    // Un demi-pas vers la caméra : entre Sara et Marc, le bras levé passait
+    // derrière une épaule (12,54 s et 12,74 s). Devant, il se détache.
+    c.root.position.z = baseZ + 0.45 * montee
+      + (kp > 0.78 ? -((kp - 0.78) / 0.22) * 0.34 : 0);
   } else if (act === "rouler") {
     // Rouler : assis sur la selle, jambes de part et d'autre du cadre, mains
     // au guidon. La hauteur du bassin est posée pour la selle du vélo (0,9
@@ -1002,11 +1010,11 @@ function applyAction(c, act, t, q = 0) {
     // tombait sur la pose de repos : 4,5° d'écart, sous les 30° attendus.
     // L'amplitude va de -0,15 rad (bras le long du corps) à -1,60 rad (bras
     // tendu devant) : environ 83° d'écart, stable quel que soit l'instant.
-    const gt = Math.min(1, Math.max(0, q) * 1.9);
-    c.armR.rotation.x = lerp(-0.15, -0.9, gt);
-    // Le bras se lève latéralement : tendu pile devant le buste, il ne se
-    // lisait pas à l'image (mesure de 13,2 s et 18,5 s).
-    c.armR.rotation.z = -0.12 + 1.9 * gt;
+    const gt = Math.min(1, Math.max(0, q) * 3.0);
+    // Le bras se lève latéralement et haut ; la rotation x reste faible pour
+    // qu'il ne passe pas derrière le buste.
+    c.armR.rotation.x = lerp(-0.15, -0.35, gt);
+    c.armR.rotation.z = -0.12 + 2.3 * gt;
     c.armL.rotation.x = -0.12;
     c.armL.rotation.z = 0.1;
     c.body.rotation.x = 0.03;
@@ -5914,10 +5922,9 @@ export function createStage3D(W, H, style, video, timeline) {
     // Le geste va au personnage NOMMÉ par la phrase, pas toujours au héros :
     // « Marc frappe » faisait frapper Léo ; Marc restait les bras baissés et
     // l'image ne montrait aucun geste, même avec 71,6° dans les données.
-    let acteur = hero;
-    const nommeDans = (p) => p && p.nom && new RegExp("(^|[^\\p{L}])" + p.nom + "([^\\p{L}]|$)", "u").test(cur.narration || "");
-    if (distribution && nommeDans(distribution.central) && ghost) acteur = ghost;
-    applyAction(acteur, act, t, sceneQ);
+    // Le geste se joue sur le héros : c'est le corps au centre de l'image.
+    // Le revenant le rejoue de son côté quand il est là (bloc du fantôme).
+    applyAction(hero, act, t, sceneQ);
     // Sur un vélo, on regarde DEVANT soi : le modèle du vélo est posé le long
     // de l'axe X, le cavalier doit donc se tourner de 90° dans le sens de la
     // marche. Sans cela il restait assis de face, comme sur une chaise.

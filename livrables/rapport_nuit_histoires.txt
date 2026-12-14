@@ -1,0 +1,144 @@
+RAPPORT — NUIT DU 14 AU 15/12 — AGENT HISTOIRES
+Vidéo A1 : v_mxm6s6s15vsp, 18 scènes, voix Edge fr-homme, vitesse 1,08
+Fichier final : C:\\Sauvegardes\\Montaj_rendus\\a1_court_v3.mp4
+  92,16 s mesurées dans l'en-tête du fichier (mvhd), 92 900 984 octets,
+  pistes avc1 1080x1920 + mp4a. Aucun autre MP4 touché.
+
+MÉTHODE GÉNÉRALE
+Tout est mesuré par le moteur lui-même, dans une page Chrome sans interface
+(port 9224) branchée sur le serveur de test (4472), avec le même code que le
+rendu. Trois outils : window.__verifier() (nom, visibilité, part du corps dans
+le cadre, boîte écran du corps, de la tête et du bras, angle des bras),
+window.__motAffiche (rectangle du mot de sous-titre), et l'écart de pixels
+entre deux images du bras de l'acteur.
+
+H1 — LE GESTE SE LIT À L'IMAGE : FAIT (une réserve)
+- Sonde de la géométrie du bras : la rotation x seule laissait le bras à
+  hauteur de taille (y écran 940-1026 px), caché dans le buste. Les rotations z
+  amènent le bras à hauteur d'épaule (y 859-946, 60 px hors du corps).
+- frapper, tendre et pousser lèvent donc le bras sur le côté. Le héros joue
+  toujours le geste ; le revenant le rejoue de son côté.
+- Mesure d'angle (seuil 30°) : scène 3 Léo 146-161°, Marc 141-163° ;
+  scène 4 Léo et Marc 131-146°.
+- Mesure de pixels : 5 images espacées de 0,2 s, zone = boîte écran du bras de
+  l'acteur ± 24 px, union des deux images, seuil 24/255 par canal.
+  Scène 3 (frapper) : 26,0 % à 57,8 % des pixels changent entre deux images.
+  Scène 4 (tendre) : 34,3 % à 85,7 %.
+  Seuil de lecture retenu : 5 % de la zone du bras. Les deux scènes passent.
+- Ce que je vois sur les 5 images de la scène 3 (11,94 à 12,74 s, rue de nuit) :
+  Sara à gauche, Léo au centre (veste rouge), Marc en bleu translucide à droite.
+  Image 1 (11,94) : Marc a déjà le bras sorti à droite ; Léo a les bras le long
+  du corps. Image 2 (12,14) : Léo étend le bras droit vers Marc, main visible
+  sur le fond. Image 3 (12,34) : idem, plus haut. Image 4 (12,54) : Léo avance
+  d'un demi-pas (le bras se détache du décor). Image 5 (12,74) : Léo est plus
+  près, son bras droit se perd en partie contre le corps bleu de Marc.
+  RÉSERVE : sur la dernière image, la main de Léo touche presque le corps de
+  Marc et se lit mal. Marc, lui, garde le bras sorti sur les 5 images.
+- Scène 4 (tendre, intérieur, 17,02 à 17,82 s) : Léo au centre tend le bras
+  droit vers la droite sur les 5 images, Sara à gauche a le bras sorti aussi ;
+  Marc est derrière la cloison claire à droite et se lit mal.
+
+H2 — PERSONNAGES NOMMÉS JAMAIS COUPÉS : FAIT
+Échantillonnage toutes les 0,5 s sur toute la vidéo : 182 instants.
+- Part de la boîte du corps dans le cadre : 3 instants sous 0,90
+  (78,6 s : Sara 0,796 ; 79,1 s : 0,809 ; 79,6 s : 0,824), 0 instant sous 0,70.
+- 179 instants sur 182 à 0,90 ou plus = 98,4 % (critère : 95 %).
+- Le défaut d'hier (Marc coupé au bord droit à 41,22 s) n'apparaît plus :
+  à 41,1 s Marc est à 1,000 dans le cadre. Je ne peux pas prouver ce qui l'a
+  corrigé : le rendu v2 datait d'avant les correctifs de placement du revenant.
+- Reste ouvert : Sara est coupée à 20 % au bord droit dans la scène 16
+  (78,6 à 79,6 s). Le recul automatique de la caméra s'arrête avant elle.
+
+H3 — CADRAGE PAS TROP SERRÉ : PARTIEL
+- Part de la hauteur occupée par le groupe des nommés : 21,9 % à 55,9 %,
+  médiane 34,2 %. Plage retenue : 20 à 75 % de la hauteur (au-delà, c'est un
+  gros plan). Aucun instant ne dépasse 55,9 %.
+- Instant 41,2 s : 34,9 % (plan large, trois corps). Instant 80,2 s : 29,3 %
+  (plan large). Le gros plan d'hier à 80,20 s n'existe plus.
+- RÉSERVE MESURÉE : dans 4 instants (8,1 s, 39,1 s, 52,1 s, 82,1 s) la tête
+  d'un nommé occupe plus de 40 % de la largeur alors que 3 nommés sont dans la
+  scène (max 43,9 %). C'est un plan rapproché, pas un plan de groupe. Non
+  corrigé cette nuit.
+
+H4 — SOUS-TITRES SUR LES VISAGES : FAIT
+- Chevauchement mesuré entre le rectangle du mot affiché et la boîte de chaque
+  tête de nommé, à chaque instant (182) : 0 chevauchement, sur 178 instants
+  avec un mot (4 instants de fin sans mot). Style inchangé (un mot à la fois,
+  ligne à 72 % de la hauteur).
+- Le sous-titre est sous les visages parce que les visages sont haut dans le
+  cadre ; je n'ai pas eu à descendre la ligne.
+
+H5 — DURÉE DANS LA CIBLE : FAIT
+- Deux phrases de remplissage retirées (scène 8 : « son foulard rouge vibrant
+  sous son souffle court » ; scène 11 : « foulard rouge au cou ») et cinq fautes
+  de frappe corrigées (lividelivide, au-delàglacé, ombredu, s'effacer.Le,
+  gris,sous). Histoire et six temps inchangés.
+- Mots : 390 → 367. Audio mesuré (en-tête MP3, 18 pistes) : 93,25 → 91,79 s.
+  MP4 mesuré : 95,03 → 92,16 s. Cible 86-94 s : atteinte.
+- Voix régénérées par Edge (aucun fournisseur de texte, noFit=1).
+- Le test audioDuration vérifiait un total figé (93,25 s) : il vérifie
+  maintenant la cible 86-94 s.
+
+H6 — RE-RENDU ET PLANCHES : FAIT
+- a1_court_v3.mp4 écrit dans C:\\Sauvegardes\\Montaj_rendus (hors Git).
+- Planches dans livrables/planches (png 1080x1920) :
+  a1v3_t50 (début, 5,0 s : trois corps, rue de nuit, Marc bleu à droite),
+  a1v3_t460 (milieu, 46,0 s : intérieur, trois corps),
+  a1v3_t880 (fin, 88,0 s : Léo devant, Marc bleu derrière à gauche),
+  a1v3_t410 (41,0 s : plan rapproché de Sara penchée, Léo et Marc aux bords),
+  a1v3_t786 (78,6 s : Sara coupée au bord droit),
+  a1v3_t123 et a1v3_t127 (frapper, 12,34 et 12,74 s),
+  a1v3_t172 et a1v3_t178 (tendre, 17,2 et 17,8 s).
+- Tableau par critère (mesuré sur cette version) :
+  revenant bleu translucide : 18/18 scènes où Marc est nommé (opacité 0,70,
+  teinte 227) = 100 % ; mais à l'image il est parfois derrière un autre corps.
+  cadrage des nommés : 98,4 % des instants (179/182).
+  geste : 2 scènes sur 2 mesurées, 10 images sur 10 au-dessus du seuil de pixels,
+  avec la réserve d'occlusion décrite en H1.
+  sous-titres : 100 % (0 chevauchement sur 178 instants).
+  durée : 92,16 s, dans 86-94 s = 100 %.
+
+H7 — TEST DE GÉNÉRATION A5 : BLOQUÉ
+Aucun fournisseur de texte n'est configuré sur ce PC : réglages llm.provider =
+« free », modèle vide, aucun fichier .env, compat désactivée. Aucune clé
+n'existe ici. Le test n'a donc pas été lancé : 0 appel, aucun 429, aucune
+boucle. livrables/test_ab/A5.txt n'a pas été créé.
+
+H8 — docs/PREMIER_LANCEMENT.md : FAIT
+Fichier créé (2 717 octets). Commandes et boutons cités, tous vérifiés dans le
+dépôt : lancer.cmd (ouvre http://127.0.0.1:4399), lancer-lien.cmd →
+server/lien.ts, lancer-telephone.cmd → server/telephone_ecran.ts,
+server/index.ts, bouton « Tester le fournisseur » (#test-fournisseur) et
+« Tester l'écriture » (#test-llm) dans web/js/views/settings.js, carte
+« Importer un script déjà écrit » (#imp-go) dans web/js/views/create.js,
+bouton « Télécharger » et lecture /media/<fichier> dans create.js, rendus dans
+data/media (server/db.ts : MEDIA_DIR).
+
+H9 — SAUVEGARDE ET ÉTAT DU DÉPÔT (lecture seule)
+C:\\Montaj : branche niches-proto, 4 commits d'avance sur origin/niches-proto
+avant ce rapport ; main est à 46 commits derrière niches-proto, 0 devant.
+Remote : https://github.com/sachamontel1712-spec/Toonpilot.git
+Branches locales : main, niches-proto, niches-proto-4399.
+C:\\Sauvegardes\\Montaj : copie de main au commit e9e7166 du 13/12 19:15,
+un fichier non suivi (sauvegarde.ps1) ; elle n'a pas les commits de la nuit.
+Clone de secours sur le Bureau : absent (le Bureau OneDrive ne contient aucun
+dossier Montaj ni Toonpilot).
+Rien supprimé, rien déplacé, aucune fusion de niches-proto dans main.
+Les fichiers niches/ modifiés par l'autre agent n'ont pas été touchés.
+
+H10 — PASSAGE FINAL
+- bun test server/__tests__ : avant 531 tests (530 pass, 1 échec sur le total
+  audio figé) ; après 533 tests, 533 pass, 0 échec (43 fichiers).
+- Build serveur : bun build server/index.ts --target=bun → OK (index.js 1,0 Mo).
+- Lanceur : scripts .cmd, pas d'étape de build. App : fichiers servis tels
+  quels, pas d'étape de build.
+- Défauts ouverts, dits sans détour :
+  1. Sara coupée au bord dans la scène 16 (0,80 de sa boîte, jamais sous 0,70).
+  2. 4 instants en plan rapproché alors que 3 nommés sont présents.
+  3. Le bras levé se perd parfois contre le corps du voisin (dernière image de
+     frapper).
+  4. Marc, translucide, passe derrière un autre corps dans plusieurs plans.
+  5. H7 non exécuté : aucune clé de fournisseur sur ce PC.
+- Je n'ai pas pu : lire le MP4 image par image (pas de ffmpeg/ffprobe ; la
+  durée et les pistes viennent de l'en-tête du fichier, les images du même
+  moteur de rendu) ; vérifier le son en l'écoutant.
