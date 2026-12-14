@@ -569,6 +569,7 @@ const avecPhotos = fabrique.site.construireSite(
       { alt: "Sans fichier" },
       { src: "data:image/webp;base64,AAAA" },
       { src: "data:image/webp;base64,BBBB", alt: "Chantier fini" },
+      { src: "data:image/webp;base64,CCCC", role: "facade" },
     ],
   },
   { inlineCss: false }
@@ -576,9 +577,11 @@ const avecPhotos = fabrique.site.construireSite(
 verifier(
   "photo sans fichier invisible, photo sans description gardée",
   avecPhotos.html.indexOf("Sans fichier") < 0 &&
+    /* Sans rôle ni description : la phrase neutre. Avec un rôle : la sienne. */
+    avecPhotos.html.indexOf("Photo du commerce") > 0 &&
     avecPhotos.html.indexOf("Façade de la boutique") > 0 &&
     avecPhotos.html.indexOf("Chantier fini") > 0,
-  "une photo sans fichier ne sort pas ; une photo sans description prend la phrase de son rôle"
+  "une photo sans fichier ne sort pas ; une photo sans description prend la phrase neutre, ou celle de son rôle"
 );
 const compte = (modeleJson as { _compte: { questions: number; feuille: number } })._compte;
 const nonImprimees = fabrique.fiche.GROUPES.flatMap((g) => g.questions).filter((q) => !surFeuille(q.id)).map((q) => q.id);

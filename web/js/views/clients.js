@@ -240,19 +240,90 @@ function HTMLligne(questionId, champs, ligne) {
   </div>`;
 }
 
-/** Les photos : le fichier, ce qu'on voit, le métier. Une photo sans les deux ne part pas. */
+/* Les six rôles d'une photo, dans l'ordre de la page. Le rôle est choisi, il
+   ne se déduit pas du rang d'ajout. Une photo sans rôle est « à classer » :
+   elle s'affiche quand même, après celles qui en ont un. */
+const ROLES_PHOTO = [
+  { cle: "facade", titre: "Façade" },
+  { cle: "interieur", titre: "Intérieur" },
+  { cle: "produit", titre: "Produit ou prestation" },
+  { cle: "equipe", titre: "L'équipe" },
+  { cle: "detail", titre: "Un détail" },
+  { cle: "avant", titre: "Avant / après" },
+];
+
+function roleValide(cle) {
+  return ROLES_PHOTO.some((r) => r.cle === cle) ? cle : "";
+}
+
+/* L'ordre du site : la façade d'abord, puis les rôles dans leur ordre, puis les
+   photos à classer, dans l'ordre choisi. */
+function ordonnerPhotos(liste) {
+  const rang = (p) => ROLES_PHOTO.findIndex((r) => r.cle === roleValide(p.role));
+  const avec = liste.filter((p) => roleValide(p.role)).sort((a, b) => rang(a) - rang(b));
+  const sans = liste.filter((p) => !roleValide(p.role));
+  return [...avec, ...sans];
+}
+
+/* Sur la page : une seule photo par rôle, la première de ce rôle. */
+function surPagePhotos(liste) {
+  const vus = new Set();
+  const out = [];
+  for (const p of ordonnerPhotos(liste)) {
+    const role = roleValide(p.role);
+    if (role) {
+      if (vus.has(role)) continue;
+      vus.add(role);
+    }
+    out.push(p);
+  }
+  return out.slice(0, 6);
+}
+
+/** Les photos : le fichier, ce qu'on voit, le rôle choisi et l'ordre. Une photo
+    sans description ne part pas. */
 function champPhotos(q) {
   const photos = Array.isArray(q.valeur) ? q.valeur.filter((p) => p && p.src) : [];
+  const utilisees = surPagePhotos(photos);
+  const principale = utilisees[0] || null;
+  const aClasser = photos.filter((p) => !roleValide(p.role)).length;
+  const doubles = ROLES_PHOTO.map((r) => ({
+    role: r,
+    n: photos.filter((p) => roleValide(p.role) === r.cle).length,
+  })).filter((x) => x.n > 1);
+  const notes = [
+    aClasser ? `${aClasser} photo${aClasser > 1 ? "s" : ""} à classer : elle${aClasser > 1 ? "s s'affichent" : " s'affiche"} après celles qui ont un rôle.` : "",
+    ...doubles.map((d) => `Deux photos en ${d.role.titre} : la première est utilisée.`),
+  ].filter(Boolean);
   return `<div data-photos="${esc(q.id)}">
+    ${notes.length ? `<div class="small" style="margin-bottom:8px">${notes.map((n) => esc(n)).join("<br>")}</div>` : ""}
     <div class="grid c3" style="gap:10px;margin-bottom:10px">
       ${photos
         .map(
-          (p) => `<div class="card" style="padding:8px">
+          (p) => {
+            const surLaPage = utilisees.includes(p);
+            const note = p === principale
+              ? "Photo principale du site"
+              : surLaPage
+                ? "Sur la page"
+                : "Reste dans la fiche : deux photos portent ce rôle, ou six sont déjà sur la page.";
+            return `<div class="card" style="padding:8px" data-photo-carte="${esc(p.src)}">
         <img src="${esc(p.src)}" alt="${esc(p.alt || "")}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;background:var(--panel-2)" />
         <div class="small" style="margin-top:6px">${esc(p.alt || "")}</div>
         <div class="small muted">${esc(p.metier || "métier non précisé")}</div>
-        <button class="btn btn-sm btn-ghost" type="button" data-retire-photo="${esc(p.src)}" style="margin-top:6px">Retirer</button>
-      </div>`
+        <label class="small" style="display:block;margin-top:6px"><span class="muted" style="display:block;margin-bottom:2px">Rôle sur la page</span>
+          <select class="input" data-photo-role="${esc(p.src)}">
+            <option value=""${roleValide(p.role) ? "" : " selected"}>À classer</option>
+            ${ROLES_PHOTO.map((r) => `<option value="${r.cle}"${roleValide(p.role) === r.cle ? " selected" : ""}>${r.titre}</option>`).join("")}
+          </select></label>
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-ghost" type="button" data-photo-haut="${esc(p.src)}" aria-label="Monter la photo" title="Monter" style="min-width:44px;min-height:44px">↑</button>
+          <button class="btn btn-sm btn-ghost" type="button" data-photo-bas="${esc(p.src)}" aria-label="Descendre la photo" title="Descendre" style="min-width:44px;min-height:44px">↓</button>
+          <button class="btn btn-sm btn-ghost" type="button" data-retire-photo="${esc(p.src)}" style="min-height:44px">Retirer</button>
+        </div>
+        <div class="small muted" style="margin-top:4px">${esc(note)}</div>
+      </div>`;
+          }
         )
         .join("")}
     </div>
@@ -571,6 +642,43 @@ async function brancherPhotos(root, ctx, clientId, q) {
         b.disabled = false;
       }
     };
+  });
+  /* Le rôle choisi : il part au serveur, qui réécrit la page. */
+  zone.querySelectorAll("[data-photo-role]").forEach((s) => {
+    s.onchange = async () => {
+      s.disabled = true;
+      try {
+        await api(`/api/clients/${clientId}/photos/role`, {
+          method: "POST",
+          body: { src: s.dataset.photoRole, role: s.value },
+        });
+        await recharger(root, ctx, clientId);
+        toast(s.value ? "Rôle enregistré." : "Photo remise à classer.", "ok");
+      } catch (e) {
+        toast(e.message, "err");
+        s.disabled = false;
+      }
+    };
+  });
+  /* Monter / descendre : l'ordre de la fiche décide de la photo principale. */
+  const deplacer = async (src, sens) => {
+    const cartes = [...zone.querySelectorAll("[data-photo-carte]")].map((c) => c.dataset.photoCarte);
+    const i = cartes.indexOf(src);
+    const j = i + (sens === "haut" ? -1 : 1);
+    if (i < 0 || j < 0 || j >= cartes.length) return;
+    [cartes[i], cartes[j]] = [cartes[j], cartes[i]];
+    try {
+      await api(`/api/clients/${clientId}/photos/ordre`, { method: "POST", body: { ordre: cartes } });
+      await recharger(root, ctx, clientId);
+    } catch (e) {
+      toast(e.message, "err");
+    }
+  };
+  zone.querySelectorAll("[data-photo-haut]").forEach((b) => {
+    b.onclick = () => deplacer(b.dataset.photoHaut, "haut");
+  });
+  zone.querySelectorAll("[data-photo-bas]").forEach((b) => {
+    b.onclick = () => deplacer(b.dataset.photoBas, "bas");
   });
   if (!bouton) return;
   bouton.onclick = async () => {

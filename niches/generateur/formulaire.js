@@ -261,7 +261,7 @@
           box.appendChild(
             el("p", {
               class: "hint",
-              text: "Six photos au plus, avec un rôle dans l'ordre : façade, intérieur, produit ou prestation, équipe, détail, avant/après. La première est produite en 1 600 px, les autres en 900 px, en WebP quand c'est plus léger. Une photo sans description reste sur la page avec la phrase de son rôle, et l'app vous demande la vraie phrase. 20 Mo au plus par fichier.",
+              text: "Six photos au plus. Chaque photo a un rôle que vous choisissez : façade, intérieur, produit ou prestation, équipe, détail, avant/après. Une photo sans rôle est « à classer » : elle s'affiche quand même, après les autres. L'ordre se change avec les flèches : la façade passe en premier, puis les rôles dans leur ordre. Deux photos sur le même rôle ne cassent rien : la première est utilisée. La première photo est produite en 1 600 px, les autres en 900 px, en WebP quand c'est plus léger. 20 Mo au plus par fichier.",
             })
           );
           refs.photos = { zone: zone, input: input, bouton: bouton };

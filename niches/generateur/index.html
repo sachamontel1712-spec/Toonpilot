@@ -128,12 +128,18 @@
   .refonte.on{display:block}
 
   /* photos */
-  #photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:8px}
+  #photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin-bottom:8px}
   .photo{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel2)}
   .photo img{display:block;width:100%;height:74px;object-fit:cover}
-  .photo .p-alt{display:grid;grid-template-columns:1fr 26px}
+  /* Le rôle se choisit, l'ordre se change : deux cibles de 44 px au moins. */
+  .photo select{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font-size:11.5px;padding:0 7px;min-height:44px}
+  .photo-btns{display:grid;grid-template-columns:44px 44px 1fr;gap:0;border-top:1px solid var(--line)}
+  .photo-btns button{border:0;background:transparent;color:var(--muted);cursor:pointer;min-height:44px;font-size:13px}
+  .photo-btns button:hover{color:var(--ink)}
+  .photo-btns button:disabled{opacity:.35;cursor:default}
+  .photo .p-alt{display:grid;grid-template-columns:1fr 44px}
   .photo .p-alt input{border:0;border-top:1px solid var(--line);border-radius:0;font-size:11px;padding:6px 7px;background:transparent}
-  .photo .p-alt button{border:0;border-top:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+  .photo .p-alt button{border:0;border-top:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;min-height:44px}
   .photo .p-alt button:hover{color:var(--err)}
   .photo-role{padding:5px 7px 0;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
   .photo-note{padding:2px 7px 6px;font-size:10.5px;line-height:1.35;color:var(--warn)}
@@ -387,15 +393,18 @@
     /* Six photos au plus partent sur la page ; les autres restent dans la
        fiche. Une photo sans description garde sa place, avec la phrase neutre
        de son rôle. */
-    p.photos = photos.slice(0, MontajPhotos.MAX).map(function (x, i) {
+    /* Le rôle choisi et l'ordre choisi partent dans la fiche. Le moteur range
+       la façade d'abord, puis les rôles, puis les photos à classer. */
+    p.photos = photos.map(function (x) {
+      var role = MontajPhotos.roleDe(x);
       return {
         src: x.src,
         fichier: x.fichier,
         octets: x.octets,
         largeur: x.largeur,
         hauteur: x.hauteur,
-        role: MontajPhotos.roleDe(x, i).cle,
-        alt: MontajPhotos.altDe(x, i),
+        role: role ? role.cle : "",
+        alt: MontajPhotos.altDe(x),
       };
     });
     return p;
@@ -471,9 +480,19 @@
       suite.textContent = enTrop;
       zone.appendChild(suite);
     }
+    /* Combien restent à classer, et quel rôle est déjà pris. */
+    MontajPhotos.etatRoles(photos).forEach(function (t) {
+      var d = document.createElement("p");
+      d.className = "photo-etat";
+      d.textContent = t;
+      zone.appendChild(d);
+    });
+
+    var surLaPage = MontajPhotos.surPage(photos);
+    var principale = MontajPhotos.principale(photos);
 
     photos.forEach(function (p, i) {
-      var role = MontajPhotos.roleDe(p, i);
+      var role = MontajPhotos.roleDe(p);
       var box = document.createElement("div");
       box.className = "photo";
       var img = document.createElement("img");
@@ -482,15 +501,63 @@
       box.appendChild(img);
       var nom = document.createElement("div");
       nom.className = "photo-role";
-      nom.textContent = i < MontajPhotos.MAX ? i + 1 + ". " + role.titre : i + 1 + ". Hors de la page";
+      nom.textContent = p === principale ? i + 1 + ". Photo principale" : i + 1 + ". " + (role ? role.titre : "À classer");
       box.appendChild(nom);
+      /* Le rôle se choisit : il ne se déduit plus du rang. */
+      var choix = document.createElement("select");
+      choix.setAttribute("aria-label", "Rôle de la photo " + (i + 1));
+      var aucun = document.createElement("option");
+      aucun.value = "";
+      aucun.textContent = "À classer";
+      choix.appendChild(aucun);
+      MontajPhotos.ROLES.forEach(function (r) {
+        var o = document.createElement("option");
+        o.value = r.cle;
+        o.textContent = r.titre;
+        if (role && role.cle === r.cle) o.selected = true;
+        choix.appendChild(o);
+      });
+      choix.onchange = function () {
+        photos = MontajPhotos.avecRole(photos, i, choix.value);
+        afficherPhotos();
+        render();
+      };
+      box.appendChild(choix);
+      /* L'ordre choisi décide de la photo principale du site. */
+      var fleches = document.createElement("div");
+      fleches.className = "photo-btns";
+      var haut = document.createElement("button");
+      haut.type = "button";
+      haut.textContent = "↑";
+      haut.title = "Monter";
+      haut.setAttribute("aria-label", "Monter la photo " + (i + 1));
+      haut.disabled = i === 0;
+      haut.onclick = function () {
+        photos = MontajPhotos.deplacer(photos, i, i - 1);
+        afficherPhotos();
+        render();
+      };
+      var bas = document.createElement("button");
+      bas.type = "button";
+      bas.textContent = "↓";
+      bas.title = "Descendre";
+      bas.setAttribute("aria-label", "Descendre la photo " + (i + 1));
+      bas.disabled = i === photos.length - 1;
+      bas.onclick = function () {
+        photos = MontajPhotos.deplacer(photos, i, i + 1);
+        afficherPhotos();
+        render();
+      };
+      fleches.appendChild(haut);
+      fleches.appendChild(bas);
+      box.appendChild(fleches);
       var ligne = document.createElement("div");
       ligne.className = "p-alt";
       var alt = document.createElement("input");
       alt.type = "text";
       alt.placeholder = "Que voit-on ?";
       alt.maxLength = 118;
-      alt.setAttribute("aria-label", "Description de la photo " + (i + 1) + " : " + role.titre);
+      alt.setAttribute("aria-label", "Description de la photo " + (i + 1) + (role ? " : " + role.titre : ""));
       alt.value = p.alt || "";
       /* La frappe ne reconstruit pas la grille : seule la note du dessous suit. */
       alt.oninput = function () {
@@ -499,7 +566,7 @@
         note.textContent = MontajPhotos.altEcrit(photos[i])
           ? photos[i].alt.trim().length + " caractères." +
             (photos[i].alt.trim().length < 60 ? " Une phrase de 60 à 120 caractères décrit mieux." : "")
-          : "Description à écrire : la page affiche « " + MontajPhotos.altDe(photos[i], i) + " ».";
+          : "Description à écrire : la page affiche « " + MontajPhotos.altDe(photos[i]) + " ».";
         render();
       };
       var del = document.createElement("button");
@@ -514,12 +581,12 @@
          L'app le dit, au lieu de laisser croire que la description est prête. */
       var note = document.createElement("div");
       note.className = "photo-note" + (MontajPhotos.altEcrit(p) ? " ok" : "");
-      note.textContent = i >= MontajPhotos.MAX
-        ? "Cette photo reste dans la fiche : six photos au plus sur la page."
+      note.textContent = surLaPage.indexOf(p) < 0
+        ? "Cette photo reste dans la fiche : deux photos portent ce rôle, ou six sont déjà sur la page."
         : MontajPhotos.altEcrit(p)
         ? p.alt.trim().length + " caractères." +
           (p.alt.trim().length < 60 ? " Une phrase de 60 à 120 caractères décrit mieux." : "")
-        : "Description à écrire : la page affiche « " + MontajPhotos.altDe(p, i) + " ».";
+        : "Description à écrire : la page affiche « " + MontajPhotos.altDe(p) + " ».";
       box.appendChild(note);
       zone.appendChild(box);
     });

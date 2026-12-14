@@ -727,7 +727,26 @@ const EXTENSIONS: Record<string, string> = {
 /**
  * Une photo n'entre que complète : un fichier image, et une description écrite.
  * Le métier concerné est noté quand il est donné. Aucune image n'est inventée.
+ *
+ * Les six rôles d'une photo, dans l'ordre de la page. Le rôle est choisi par
+ * l'utilisateur ; une photo sans rôle est « à classer » et passe après les
+ * autres. Deux photos sur le même rôle ne cassent rien : la première sert.
  */
+export const ROLES_PHOTO = [
+  { cle: "facade", titre: "Façade" },
+  { cle: "interieur", titre: "Intérieur" },
+  { cle: "produit", titre: "Produit ou prestation" },
+  { cle: "equipe", titre: "L'équipe" },
+  { cle: "detail", titre: "Un détail" },
+  { cle: "avant", titre: "Avant / après" },
+] as const;
+
+/** La clé d'un rôle, ou la chaîne vide pour « à classer ». */
+export function rolePhotoValide(v: unknown): string {
+  const cle = String(v ?? "");
+  return ROLES_PHOTO.some((r) => r.cle === cle) ? cle : "";
+}
+
 export function ajouterPhoto(
   id: string,
   entree: { octets: Uint8Array; type: string; alt: string; metier?: string }
@@ -755,7 +774,8 @@ export function ajouterPhoto(
   writeFileSync(join(dossier, nom), entree.octets);
 
   const src = `/sites/${id}/photos/${nom}`;
-  const photo = { src, alt, metier: String(entree.metier || "").trim() };
+  /* Nouvelle photo : « à classer » jusqu'à ce que l'utilisateur choisisse. */
+  const photo = { src, alt, metier: String(entree.metier || "").trim(), role: "" };
   for (const g of client.fiche.groupes) {
     for (const q of g.questions) {
       if (q.id !== "photos") continue;
@@ -881,6 +901,56 @@ export function photoWebp(id: string, nom: string): string | null {
   return webp;
 }
 
+/** Choisit le rôle d'une photo, ou le retire (« à classer »), puis réécrit la page. */
+export function changerRolePhoto(id: string, src: string, role: string): ClientFiche {
+  const client = lireClient(id);
+  if (!client) throw new Error("Fiche introuvable");
+  const cle = rolePhotoValide(role);
+  let trouve = false;
+  for (const g of client.fiche.groupes) {
+    for (const q of g.questions) {
+      if (q.id !== "photos" || !Array.isArray(q.valeur)) continue;
+      q.valeur = (q.valeur as { src?: string }[]).map((p) => {
+        if (!p || p.src !== src) return p;
+        trouve = true;
+        return { ...(p as object), role: cle };
+      });
+    }
+  }
+  if (!trouve) throw new Error("Photo inconnue");
+  client.updatedAt = new Date().toISOString();
+  ecrire(client);
+  regenerer(client.id);
+  return lireClient(client.id) || client;
+}
+
+/**
+ * Range les photos dans l'ordre reçu (une liste de `src`). Une photo absente de
+ * la liste garde sa place à la fin. Puis la page est réécrite.
+ */
+export function ordonnerPhotos(id: string, ordre: string[]): ClientFiche {
+  const client = lireClient(id);
+  if (!client) throw new Error("Fiche introuvable");
+  const voulu = (Array.isArray(ordre) ? ordre : []).map((s) => String(s || ""));
+  for (const g of client.fiche.groupes) {
+    for (const q of g.questions) {
+      if (q.id !== "photos" || !Array.isArray(q.valeur)) continue;
+      const avant = q.valeur as { src?: string }[];
+      const trie: { src?: string }[] = [];
+      for (const src of voulu) {
+        const p = avant.find((x) => x && x.src === src);
+        if (p && !trie.includes(p)) trie.push(p);
+      }
+      for (const p of avant) if (!trie.includes(p)) trie.push(p);
+      q.valeur = trie;
+    }
+  }
+  client.updatedAt = new Date().toISOString();
+  ecrire(client);
+  regenerer(client.id);
+  return lireClient(client.id) || client;
+}
+
 /** Le chemin d'un fichier photo, s'il est bien dans le dossier de cette fiche. */
 export function fichierPhoto(id: string, nom: string): string | null {
   if (!idValide(id) || !/^p_[a-z0-9]+\.(jpg|png|webp)$/.test(nom)) return null;
@@ -890,10 +960,12 @@ export function fichierPhoto(id: string, nom: string): string | null {
 
 /* ---------------- le site ---------------- */
 
-function photosCompletes(fiche: Fiche): { src?: string; alt?: string; metier?: string }[] {
+function photosCompletes(fiche: Fiche): { src?: string; alt?: string; metier?: string; role?: string }[] {
   const brut = valeurDe(fiche, "photos");
   if (!Array.isArray(brut)) return [];
-  return brut.filter((p: any) => p && String(p.src || "").trim() && String(p.alt || "").trim().length >= 3);
+  return brut
+    .filter((p: any) => p && String(p.src || "").trim() && String(p.alt || "").trim().length >= 3)
+    .map((p: any) => ({ src: p.src, alt: p.alt, metier: p.metier, role: rolePhotoValide(p.role) }));
 }
 
 /* Les fichiers d'un site servi : le HTML d'entrée, puis ses voisins. Le CSS
@@ -928,7 +1000,7 @@ export function regenerer(id: string): { html: string; at: string } {
   const { fiche, vitrine } = libs();
   const plat = fiche.depuisFiche(client.fiche) as Record<string, unknown>;
   // le moteur ne montre qu'une photo complète ; on ne lui passe que celles-là
-  plat.photos = photosCompletes(client.fiche).map((p) => ({ src: p.src, alt: p.alt }));
+  plat.photos = photosCompletes(client.fiche).map((p) => ({ src: p.src, alt: p.alt, role: p.role }));
   const reglages = client.fiche.reglages || {};
   /* Le CSS part à côté du HTML. Sa longueur ne change pas son contenu : on
      calcule d'abord l'empreinte, puis on écrit les pages qui le citent. */
@@ -1011,7 +1083,7 @@ export function verifierRegles(id: string): {
   if (!client) throw new Error("Fiche introuvable");
   const { fiche, vitrine, regles } = libs();
   const plat = fiche.depuisFiche(client.fiche) as Record<string, unknown>;
-  plat.photos = photosCompletes(client.fiche).map((p) => ({ src: p.src, alt: p.alt }));
+  plat.photos = photosCompletes(client.fiche).map((p) => ({ src: p.src, alt: p.alt, role: p.role }));
   const regl = client.fiche.reglages || {};
   const complet = { ...plat, ...regl, demo: false };
   /* Le site tel qu'il part chez l'hébergeur : HTML, CSS et mentions séparés.

@@ -355,8 +355,32 @@
   ];
   var PHOTOS_MAX = 6;
 
-  function rolePhoto(i) {
-    return ROLES_PHOTO[Math.max(0, Number(i) || 0) % ROLES_PHOTO.length];
+  function rolePhoto(cle) {
+    for (var i = 0; i < ROLES_PHOTO.length; i++) if (ROLES_PHOTO[i].cle === cle) return ROLES_PHOTO[i];
+    return null;
+  }
+
+  /* L'ordre du site : la facade d'abord, puis les roles dans leur ordre, puis
+     les photos a classer, dans l'ordre choisi. Une seule photo par role : la
+     premiere de ce role. Les autres restent dans la fiche. */
+  function ordonnerPhotos(liste) {
+    var restants = liste.slice();
+    var out = [];
+    ROLES_PHOTO.forEach(function (role) {
+      for (var i = 0; i < restants.length; i++) {
+        if (restants[i].role === role.cle) {
+          out.push(restants[i]);
+          restants.splice(i, 1);
+          return;
+        }
+      }
+    });
+    /* Les photos a classer gardent l'ordre choisi. */
+    return out.concat(
+      restants.filter(function (p) {
+        return !p.role;
+      }),
+    );
   }
 
   /* Photos d'attente : des formes du métier, aux couleurs de la marque, sans
@@ -494,25 +518,27 @@
           largeur: Number(p && p.largeur) || 0,
           hauteur: Number(p && p.hauteur) || 0,
           octets: (p && p.octets) || null,
+          role: rolePhoto(txt(p && p.role)) ? txt(p && p.role) : "",
         };
       })
       .filter(function (p) {
         return p.src || p.fichier;
       })
-      .slice(0, PHOTOS_MAX)
-      /* Le rôle suit le rang de la photo publiée, pas son rang d'arrivée : une
-         photo retirée ne décale pas les phrases des suivantes. */
-      .map(function (p, i) {
-        var role = rolePhoto(i);
+      /* Le role est choisi, pas deduit du rang. Une photo sans role s'affiche
+         quand meme : elle passe apres celles qui en ont un. */
+      .map(function (p) {
+        var role = rolePhoto(p.role);
         return {
           src: p.src,
           fichier: p.fichier,
-          alt: p.ecrit || (p.motif ? "" : role.alt),
+          alt: p.ecrit || (p.motif ? "" : role ? role.alt : "Photo du commerce"),
           largeur: p.largeur,
           hauteur: p.hauteur,
           octets: p.octets,
+          role: p.role,
         };
       });
+    photos = ordonnerPhotos(photos).slice(0, PHOTOS_MAX);
 
     /* Trois formules au plus, une seule mise en avant. Le commerçant fournit
        les noms et les prix : rien n'est inventé. */

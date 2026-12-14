@@ -40,16 +40,119 @@
     return null;
   }
 
-  /* Le rôle vient de la photo, sinon de son rang : la 1re est la façade. */
-  function roleDe(photo, rang) {
-    return roleParCle(photo && photo.role) || ROLES[(Number(rang) || 0) % ROLES.length];
+  /* Le rôle est choisi par l'utilisateur ; il ne se déduit plus du rang. Une
+     photo sans rôle est « à classer » : elle s'affiche quand même, après les
+     autres. */
+  function roleDe(photo) {
+    return roleParCle(photo && photo.role);
+  }
+
+  function aClasser(photo) {
+    return !roleDe(photo);
   }
 
   /* La description du commerçant, sinon la phrase neutre du rôle. Jamais une
      phrase inventée sur ce que montre la photo. */
-  function altDe(photo, rang) {
+  function altDe(photo) {
     var ecrit = String((photo && photo.alt) || "").trim();
-    return ecrit || roleDe(photo, rang).alt;
+    if (ecrit) return ecrit;
+    var role = roleDe(photo);
+    return role ? role.alt : "Photo du commerce";
+  }
+
+  /* L'ordre de la page : la façade d'abord, puis les rôles dans leur ordre,
+     puis les photos à classer, dans l'ordre choisi. */
+  function ordonner(liste) {
+    var avec = [];
+    var sans = [];
+    (liste || []).forEach(function (p) {
+      (roleDe(p) ? avec : sans).push(p);
+    });
+    var rang = function (p) {
+      return ROLES.indexOf(roleDe(p));
+    };
+    avec.sort(function (a, b) {
+      return rang(a) - rang(b);
+    });
+    return avec.concat(sans);
+  }
+
+  /* Sur la page : une seule photo par rôle, la première de ce rôle, puis les
+     photos à classer. Six au plus. Les autres restent dans la fiche. */
+  function surPage(liste) {
+    var vus = {};
+    var out = [];
+    ordonner(liste).forEach(function (p) {
+      var role = roleDe(p);
+      if (role) {
+        if (vus[role.cle]) return;
+        vus[role.cle] = true;
+      }
+      out.push(p);
+    });
+    return out.slice(0, MAX);
+  }
+
+  /* La photo principale du site : la façade si elle existe, sinon la première
+     de l'ordre choisi. */
+  function principale(liste) {
+    var l = ordonner(liste);
+    return l.length ? l[0] : null;
+  }
+
+  /* Les rôles portés par plus d'une photo : l'app le dit, le site garde la
+     première. Aucune photo n'est refusée. */
+  function doublons(liste) {
+    var n = {};
+    (liste || []).forEach(function (p) {
+      var role = roleDe(p);
+      if (role) n[role.cle] = (n[role.cle] || 0) + 1;
+    });
+    return ROLES.filter(function (r) {
+      return (n[r.cle] || 0) > 1;
+    }).map(function (r) {
+      return { role: r, nombre: n[r.cle] };
+    });
+  }
+
+  function nbAClasser(liste) {
+    return (liste || []).filter(aClasser).length;
+  }
+
+  /* Le rôle choisi, ou vide pour « à classer ». */
+  function avecRole(liste, i, cle) {
+    var copie = (liste || []).slice();
+    if (i < 0 || i >= copie.length) return copie;
+    copie[i] = Object.assign({}, copie[i], { role: roleParCle(cle) ? cle : "" });
+    return copie;
+  }
+
+  /* Monter / descendre : l'ordre choisi est celui de la fiche. */
+  function deplacer(liste, de, vers) {
+    var copie = (liste || []).slice();
+    if (de < 0 || de >= copie.length || vers < 0 || vers >= copie.length || de === vers) return copie;
+    var x = copie.splice(de, 1)[0];
+    copie.splice(vers, 0, x);
+    return copie;
+  }
+
+  /* Ce que l'app dit des rôles : combien restent à classer, et quel rôle est
+     déjà pris. */
+  function etatRoles(liste) {
+    var restants = nbAClasser(liste);
+    var doubles = doublons(liste);
+    var l = [];
+    if (restants) {
+      l.push(
+        restants === 1
+          ? "1 photo est encore à classer : elle s'affiche après les autres."
+          : restants + " photos sont encore à classer : elles s'affichent après les autres.",
+      );
+    }
+    doubles.forEach(function (d) {
+      l.push("Deux photos en " + d.role.titre + " : la première est utilisée sur la page.");
+    });
+    return l;
   }
 
   function altEcrit(photo) {
@@ -89,8 +192,10 @@
   function manque(nombre) {
     var n = Number(nombre) || 0;
     if (n >= MAX) return MAX + " photos : le maximum. Les autres restent dans la fiche, pas sur la page.";
-    var role = ROLES[n];
-    return "Photo " + (n + 1) + " sur " + MAX + " — il manque : " + role.titre.toLowerCase() + ". Elle " + role.sert;
+    return (
+      n + (n === 1 ? " photo sur " : " photos sur ") + MAX +
+      ". Une photo sans rôle s'affiche quand même, après celles qui en ont un."
+    );
   }
 
   /* Douze photos données : six sur la page, les autres restent dans la fiche. */
@@ -115,7 +220,16 @@
     octetsMo: octetsMo,
     roleDe: roleDe,
     roleParCle: roleParCle,
+    aClasser: aClasser,
     altDe: altDe,
+    ordonner: ordonner,
+    surPage: surPage,
+    principale: principale,
+    doublons: doublons,
+    nbAClasser: nbAClasser,
+    avecRole: avecRole,
+    deplacer: deplacer,
+    etatRoles: etatRoles,
     altEcrit: altEcrit,
     cible: cible,
     refusFichier: refusFichier,

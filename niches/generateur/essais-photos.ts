@@ -48,19 +48,79 @@ test("six rôles, dans l'ordre de la page", () => {
   expect(app.MAX).toBe(6);
 });
 
-test("le rôle suit le rang quand la photo n'en porte pas", () => {
-  expect(app.roleDe({}, 0).cle).toBe("facade");
-  expect(app.roleDe({}, 2).cle).toBe("produit");
-  expect(app.roleDe({ role: "equipe" }, 0).cle).toBe("equipe");
-  expect(app.roleDe({}, 7).cle).toBe(app.roleDe({}, 1).cle);
+test("le rôle est choisi, jamais déduit du rang", () => {
+  expect(app.roleDe({ role: "equipe" }).cle).toBe("equipe");
+  expect(app.roleDe({ role: "facade" }).cle).toBe("facade");
+  /* Sans rôle : « à classer », quel que soit le rang. */
+  expect(app.roleDe({})).toBe(null);
+  expect(app.roleDe({}, 0)).toBe(null);
+  expect(app.roleDe({ role: "inconnu" })).toBe(null);
+  expect(app.aClasser({})).toBe(true);
+  expect(app.aClasser({ role: "detail" })).toBe(false);
 });
 
 test("sans description, la phrase du rôle ; avec, la phrase du commerçant", () => {
-  expect(app.altDe({}, 0)).toBe("Façade de la boutique");
-  expect(app.altDe({ alt: "   " }, 1)).toBe("Intérieur du commerce");
-  expect(app.altDe({ alt: "Le four à bois, à l'aube." }, 0)).toBe("Le four à bois, à l'aube.");
+  expect(app.altDe({ role: "facade" })).toBe("Façade de la boutique");
+  expect(app.altDe({ role: "interieur", alt: "   " })).toBe("Intérieur du commerce");
+  expect(app.altDe({ alt: "Le four à bois, à l'aube." })).toBe("Le four à bois, à l'aube.");
+  /* Sans rôle et sans description : neutre, jamais inventé. */
+  expect(app.altDe({})).toBe("Photo du commerce");
   expect(app.altEcrit({ alt: "" })).toBe(false);
   expect(app.altEcrit({ alt: "Une phrase" })).toBe(true);
+});
+
+test("l'ordre de la page : façade d'abord, rôles ensuite, à classer à la fin", () => {
+  const liste = [
+    { src: "a" },
+    { src: "b", role: "detail" },
+    { src: "c", role: "facade" },
+    { src: "d", role: "equipe" },
+    { src: "e" },
+  ];
+  expect(app.ordonner(liste).map((p: any) => p.src)).toEqual(["c", "d", "b", "a", "e"]);
+  expect(app.principale(liste).src).toBe("c");
+  /* Sans façade, la première de l'ordre choisi est la photo principale. */
+  expect(app.principale([{ src: "a" }, { src: "b", role: "produit" }]).src).toBe("b");
+  expect(app.principale([])).toBe(null);
+});
+
+test("une seule photo par rôle sur la page, la première du rôle", () => {
+  const liste = [
+    { src: "f1", role: "facade" },
+    { src: "f2", role: "facade" },
+    { src: "p1", role: "produit" },
+    { src: "x" },
+  ];
+  expect(app.surPage(liste).map((p: any) => p.src)).toEqual(["f1", "p1", "x"]);
+  expect(app.doublons(liste).map((d: any) => d.role.cle)).toEqual(["facade"]);
+  expect(app.etatRoles(liste).join(" ")).toContain("Deux photos en Façade : la première est utilisée");
+});
+
+test("monter et descendre changent l'ordre choisi, sans perdre de photo", () => {
+  const liste = [{ src: "a" }, { src: "b" }, { src: "c" }];
+  expect(app.deplacer(liste, 2, 0).map((p: any) => p.src)).toEqual(["c", "a", "b"]);
+  expect(app.deplacer(liste, 0, 1).map((p: any) => p.src)).toEqual(["b", "a", "c"]);
+  /* Aux bords, rien ne bouge. */
+  expect(app.deplacer(liste, 0, -1).map((p: any) => p.src)).toEqual(["a", "b", "c"]);
+  expect(app.deplacer(liste, 2, 3).map((p: any) => p.src)).toEqual(["a", "b", "c"]);
+  expect(liste.map((p: any) => p.src)).toEqual(["a", "b", "c"]);
+});
+
+test("choisir un rôle ne touche pas la photo, et une clé inconnue redevient à classer", () => {
+  const liste = [{ src: "a", role: "" }];
+  const apres = app.avecRole(liste, 0, "avant");
+  expect(apres[0].role).toBe("avant");
+  expect(app.avecRole(apres, 0, "")[0].role).toBe("");
+  expect(app.avecRole(liste, 0, "n-importe-quoi")[0].role).toBe("");
+  expect(app.avecRole(liste, 9, "facade").length).toBe(1);
+  expect(liste[0].role).toBe("");
+});
+
+test("les photos à classer sont comptées, et l'app le dit", () => {
+  expect(app.nbAClasser([{ src: "a" }, { src: "b", role: "facade" }, { src: "c" }])).toBe(2);
+  expect(app.etatRoles([{ src: "a" }]).join(" ")).toContain("1 photo est encore à classer");
+  expect(app.etatRoles([{ src: "a" }, { src: "b" }]).join(" ")).toContain("2 photos sont encore à classer");
+  expect(app.etatRoles([{ src: "a", role: "facade" }])).toEqual([]);
 });
 
 test("la table des rôles ne diverge pas entre l'app et le moteur", () => {
@@ -103,10 +163,11 @@ test("WebP quand il est plus léger, JPEG sinon", () => {
   expect(app.nomFichier(3, "image/jpeg")).toBe("photo-4.jpg");
 });
 
-test("ce qui manque est dit, avec le rôle et son usage", () => {
-  expect(app.manque(0)).toBe("Photo 1 sur 6 — il manque : façade. Elle montre où l'on entre.");
-  expect(app.manque(2)).toContain("produit ou prestation");
-  expect(app.manque(2)).toContain("ce que le client achète");
+test("ce qui manque est dit, sans imposer de rôle", () => {
+  expect(app.manque(0)).toContain("0 photos sur 6");
+  expect(app.manque(0)).toContain("sans rôle s'affiche quand même");
+  expect(app.manque(2)).toContain("2 photos sur 6");
+  expect(app.manque(1)).toContain("1 photo sur 6");
   expect(app.manque(6)).toContain("maximum");
   expect(app.trop(6)).toBe("");
   expect(app.trop(12)).toBe("12 photos données : les 6 premières restent sur la page, les 6 dernières restent dans la fiche.");
@@ -215,6 +276,53 @@ test("une 7e photo ne sort pas, et la 1re change de place sans perdre son rôle"
   expect(html).not.toContain("photo-7.webp");
 });
 
+test("le site suit le rôle choisi, pas le rang d'arrivée", () => {
+  /* La façade arrive en dernier : elle passe quand même en premier. */
+  const html = livrer([
+    photo(1, { role: "detail" }),
+    photo(2, { role: "produit" }),
+    photo(3, { role: "facade", alt: "" }),
+  ]);
+  const srcs = [...html.matchAll(/<img [^>]*src="(images\/[^"]+)"/g)].map((m) => m[1]);
+  expect(srcs).toEqual(["images/photo-3.webp", "images/photo-2.webp", "images/photo-1.webp"]);
+  /* La première image part tout de suite. */
+  expect(html).toMatch(/src="images\/photo-3\.webp"[^>]*loading="eager"[^>]*fetchpriority="high"/);
+  expect(html).toContain('alt="Façade de la boutique"');
+});
+
+test("une photo à classer s'affiche, après celles qui ont un rôle", () => {
+  const html = livrer([
+    photo(1, { alt: "Photo sans rôle numéro un" }),
+    photo(2, { role: "equipe" }),
+  ]);
+  const srcs = [...html.matchAll(/<img [^>]*src="(images\/[^"]+)"/g)].map((m) => m[1]);
+  expect(srcs).toEqual(["images/photo-2.webp", "images/photo-1.webp"]);
+  expect(html).toContain('alt="Photo sans rôle numéro un"');
+  expect(html).not.toMatch(/photo à venir|Vos photos arriveront/i);
+});
+
+test("deux photos sur le même rôle : la première sert, la seconde reste dans la fiche", () => {
+  const html = livrer([
+    photo(1, { role: "facade" }),
+    photo(2, { role: "facade" }),
+    photo(3, { role: "produit" }),
+  ]);
+  const srcs = [...html.matchAll(/<img [^>]*src="(images\/[^"]+)"/g)].map((m) => m[1]);
+  expect(srcs).toEqual(["images/photo-1.webp", "images/photo-3.webp"]);
+  expect(html).not.toContain("photo-2.webp");
+  /* Aucune photo refusée : la fiche les garde toutes. */
+  expect(app.doublons([{ role: "facade" }, { role: "facade" }]).length).toBe(1);
+});
+
+test("aucun rôle rempli : le site reste beau, sans carré gris", () => {
+  const html = livrer([photo(1, { alt: "" }), photo(2, { alt: "" }), photo(3, { alt: "" })]);
+  const imgs = html.match(/<img [^>]*>/g) || [];
+  expect(imgs.length).toBe(3);
+  for (const t of imgs) expect(t).toContain('src="images/');
+  expect(html).toContain("Photo du commerce");
+  expect(html).not.toMatch(/#(?:808080|cccccc|999999)/i);
+});
+
 test("douze photos gardent les six premières par rôle", () => {
   const liens = Array.from({ length: 12 }, (_, i) => photo(i + 1));
   const html = livrer(liens);
@@ -229,15 +337,22 @@ test("aucune description inventée : la phrase du rôle, rien d'autre", () => {
   const alts = (html: string) =>
     [...html.matchAll(/<img [^>]*alt="([^"]*)"/g)].map((m) => m[1].replace(/&#39;/g, "'").replace(/&amp;/g, "&"));
   const roles = fabrique.site.ROLES_PHOTO.map((r: any) => r.alt);
-  /* Six photos sans description : six phrases de rôle, dans l'ordre. */
+  /* Six photos sans rôle ni description : six phrases neutres. */
   const sans = livrer([1, 2, 3, 4, 5, 6].map((n) => photo(n, { alt: "" })));
-  expect(alts(sans)).toEqual(roles);
+  expect(alts(sans)).toEqual(Array(6).fill("Photo du commerce"));
+  /* Six rôles choisis, sans description : les six phrases de rôle. */
+  const parRole = livrer(
+    fabrique.site.ROLES_PHOTO.map((r: any, i: number) => photo(i + 1, { alt: "", role: r.cle })),
+  );
+  expect(alts(parRole)).toEqual(roles);
   /* La description du commerce passe telle quelle. */
   const avec = livrer([photo(1, { alt: "Le comptoir en chêne, le matin." })]);
   expect(alts(avec)).toEqual(["Le comptoir en chêne, le matin."]);
   /* Chaque alt du site est soit fourni, soit une phrase de rôle. */
   const melange = livrer([photo(1, { alt: "" }), photo(2, { alt: "Les pains sortent du four." }), photo(3, { alt: "" })]);
-  for (const a of alts(melange)) expect(roles.includes(a) || a === "Les pains sortent du four.").toBe(true);
+  for (const a of alts(melange)) {
+    expect(roles.includes(a) || a === "Les pains sortent du four." || a === "Photo du commerce").toBe(true);
+  }
 });
 
 test("un motif par métier, aux couleurs de la palette, jamais gris", () => {

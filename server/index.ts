@@ -71,6 +71,8 @@ import {
   archiveSite,
   clientsDir,
   supprimerPhoto,
+  changerRolePhoto,
+  ordonnerPhotos,
   catalogueReglages,
   majReglages,
   verifierRegles,
@@ -1043,10 +1045,30 @@ async function api(req: Request, url: URL): Promise<Response> {
     }
   }
   // ---------- photos d'une fiche : le fichier arrive en corps de requête ----------
-  const photoMatch = p.match(/^\/api\/clients\/([\w-]+)\/photos(?:\/(supprimer))?$/);
+  const photoMatch = p.match(/^\/api\/clients\/([\w-]+)\/photos(?:\/(supprimer|role|ordre))?$/);
   if (photoMatch) {
     const id = photoMatch[1];
     if (!lireClient(id)) return fail("Fiche introuvable", 404);
+    /* Le rôle choisi, ou « à classer » (chaîne vide). */
+    if (photoMatch[2] === "role" && method === "POST") {
+      const body: any = await req.json().catch(() => ({}));
+      try {
+        const maj = changerRolePhoto(id, String(body.src || ""), String(body.role || ""));
+        return json({ client: maj, ecran: fichePourEcran(maj) });
+      } catch (e: any) {
+        return fail(e?.message || "Rôle non enregistré");
+      }
+    }
+    /* L'ordre choisi : une liste de `src`, la première est la photo principale. */
+    if (photoMatch[2] === "ordre" && method === "POST") {
+      const body: any = await req.json().catch(() => ({}));
+      try {
+        const maj = ordonnerPhotos(id, Array.isArray(body.ordre) ? body.ordre : []);
+        return json({ client: maj, ecran: fichePourEcran(maj) });
+      } catch (e: any) {
+        return fail(e?.message || "Ordre non enregistré");
+      }
+    }
     if (photoMatch[2] === "supprimer" && method === "POST") {
       const body: any = await req.json().catch(() => ({}));
       try {
