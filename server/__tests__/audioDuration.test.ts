@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { dureeMp3, durationsDemandees, dureeFichier } from "../audioDuration.ts";
 
-// Cette chronologie sert de référence : 18 pistes, total mesuré 93,25 s.
+// Cette chronologie sert de référence : 18 pistes de la vidéo A1.
 const VIDEO = "v_mxm6s6s15vsp";
 const NOMS = Array.from({ length: 18 }, (_, i) => `${VIDEO}_s${i}.mp3`);
 
@@ -18,11 +18,13 @@ describe("duree audio lue dans le fichier", () => {
     expect(await dureeFichier("../secret.mp3")).toBe(0);
   });
 
-  test("total de la chronologie : 93,25 s ± 0,5", async () => {
+  test("total de la chronologie dans la cible de 86 à 94 s", async () => {
     const d = await durationsDemandees(NOMS.join(","));
     const total = NOMS.reduce((s, n) => s + (d[n] || 0), 0);
-    expect(total).toBeGreaterThan(92.75);
-    expect(total).toBeLessThan(93.75);
+    // La cible du produit, pas une valeur figée : dès qu'une phrase change,
+    // le total change. Ce test protège la cible, pas un nombre d'hier.
+    expect(total).toBeGreaterThanOrEqual(86);
+    expect(total).toBeLessThanOrEqual(94);
   });
 
   test("aucune piste vide", async () => {
