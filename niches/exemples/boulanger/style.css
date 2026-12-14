@@ -74,6 +74,7 @@ section[id],#contact{scroll-margin-top:var(--decalage)}
 .prix-l b{color:var(--texte);font-weight:800;white-space:nowrap;font-size:15.5px}
 .photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:22px}
 .photos img,.photos>div{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 32%;border-radius:12px;background:var(--voile)}
+.photos picture{display:block}
 .photos>div{background-position:50% 32%;background-size:cover;background-repeat:no-repeat}
 #photos .photos>div:nth-child(1){background-image:url(images/motif-1.svg)}
 #photos .photos>div:nth-child(2){background-image:url(images/motif-2.svg)}
