@@ -124,6 +124,21 @@ function firstJson(raw: string): any {
   return JSON.parse(t.slice(start, end + 1));
 }
 
+/**
+ * Les prénoms de la distribution réellement cités dans un texte.
+ * Sert à la règle « deux personnages nommés au maximum ».
+ */
+export function nomsNommes(texte: string, distribution: any): string[] {
+  const t = " " + String(texte || "") + " ";
+  const vus: string[] = [];
+  for (const role of ["heros", "secondaire", "central"]) {
+    const nom = String(distribution?.[role]?.nom || "").trim();
+    if (!nom) continue;
+    if (new RegExp("(^|[^\\p{L}])" + nom.replace(/[.*+?^${}()|[\]\\]/g, "\\function norm(s: any): string {") + "([^\\p{L}]|$)", "iu").test(t)) vus.push(nom);
+  }
+  return vus;
+}
+
 function norm(s: any): string {
   return String(s || "")
     .toLowerCase()
@@ -311,6 +326,12 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       }
       const groupe = groupeTropRepete(narration, texteAvant);
       if (groupe) recit.push(`Groupe de mots déjà dit plus de deux fois : « ${groupe} ». Dis-le autrement.`);
+      // Deux personnages nommés au maximum : au troisième prénom, la scène
+      // repart avec une consigne claire (le décor peut porter des figurants).
+      const cites = nomsNommes(narration + " " + (cell.fait || ""), distribution);
+      if (cites.length > 2) {
+        recit.push("Garde 2 personnages : les autres restent hors scène ou sans nom.");
+      }
       const nom = groupeNominalTropRepete(narration, texteAvant);
       if (nom) recit.push(`Groupe nominal déjà dit plus de trois fois : « ${nom} ». Dis-le autrement.`);
       // Le geste du plan doit se lire dans la phrase : « glisse la lettre »
