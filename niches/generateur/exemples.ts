@@ -82,6 +82,16 @@ let controles = 0;
 
 for (const ex of exemples) {
   const brute = JSON.parse(await Bun.file(join(ICI, ex.fiche)).text());
+  /* Les deux photos de test de l'épicerie sont des PNG synthétiques
+     (photos-test.ts) : le JSON ne peut pas porter leurs octets, on les lit ici. */
+  if (Array.isArray(brute.photos)) {
+    for (const p of brute.photos) {
+      if (p && p.fichier && !p.octets) {
+        const f = Bun.file(join(ICI, "photos-test", p.fichier));
+        if (await f.exists()) p.octets = new Uint8Array(await f.arrayBuffer());
+      }
+    }
+  }
   demos.push(brute);
   const site = fabrique.site.construireSite(brute, { inlineCss: false });
   const sortie = join(RACINE, "exemples", ex.dossier);

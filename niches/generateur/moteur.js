@@ -505,9 +505,10 @@
       })
       .slice(0, 6);
 
-    /* Une photo = un fichier, son rôle et sa description. Sans description
-       écrite par le commerçant, la photo garde sa place et prend la phrase
-       neutre de son rôle ; un motif de démonstration reste décoratif (alt vide). */
+    /* Une photo = un fichier, son rôle et sa description. La description écrite
+       par le commerçant est le texte alternatif. Sans elle, une vraie photo
+       n'est pas publiée (photosBloquants le dit) ; un motif de démonstration
+       reste décoratif, alt vide. */
     var photos = (f.photos || [])
       .map(function (p) {
         var src = txt(p && p.src);
@@ -529,16 +530,19 @@
       /* Le role est choisi, pas deduit du rang. Une photo sans role s'affiche
          quand meme : elle passe apres celles qui en ont un. */
       .map(function (p) {
-        var role = rolePhoto(p.role);
         return {
           src: p.src,
           fichier: p.fichier,
-          alt: p.ecrit || (p.motif ? "" : role ? role.alt : "Photo du commerce"),
+          alt: p.motif ? "" : p.ecrit,
+          motif: p.motif,
           largeur: p.largeur,
           hauteur: p.hauteur,
           octets: p.octets,
           role: p.role,
         };
+      })
+      .filter(function (p) {
+        return p.motif || p.alt;
       });
     photos = ordonnerPhotos(photos).slice(0, PHOTOS_MAX);
 
@@ -2684,8 +2688,8 @@
       confidentialite: serre(construireConfidentialite(fiche, opts)),
       cgv: serre(construireCgv(fiche, opts)),
       produits: serre(construireProduits(fiche, opts)),
-      bloquants: cgvBloquants(fiche).concat(produitsBloquants(fiche)),
-      miseEnLigne: cgvBloquants(fiche).concat(produitsBloquants(fiche)).concat(miseEnLigneBloquants(fiche)),
+      bloquants: cgvBloquants(fiche).concat(produitsBloquants(fiche)).concat(photosBloquants(fiche)),
+      miseEnLigne: cgvBloquants(fiche).concat(produitsBloquants(fiche)).concat(photosBloquants(fiche)).concat(miseEnLigneBloquants(fiche)),
       csp: CSP_SITE,
       /* Les fichiers du dossier images/ : l'app les écrit à côté des pages. */
       images: (f.photos || [])
@@ -2856,13 +2860,9 @@
 
     var corps = blocs
       .map(function (b) {
-        return (
-          '    <h2 class="titre-sec marge26">' +
-          esc(b[0]) +
-          "</h2>\n    <p class=\"sous-sec bloc\">" +
-          b[1] +
-          "</p>"
-        );
+        /* Un bloc « html » porte déjà ses paragraphes : on ne les emballe pas
+           dans un second <p>, ce qui fermerait le premier trop tôt. */
+        return '    <h2 class="titre-sec marge26">' + esc(b[0]) + "</h2>\n" + (b[2] ? b[1] : '    <p class="sous-sec bloc">' + b[1] + "</p>");
       })
       .join("\n");
 
@@ -2995,6 +2995,28 @@
     return b;
   }
 
+  /* Ce qui empêche de publier une photo : une vraie photo sans description.
+     La description est le texte alternatif, lu par un lecteur d'écran. Un motif
+     de démonstration est décoratif et n'en a pas besoin. */
+  function photosBloquants(fiche) {
+    var liste = (fiche && fiche.photos) || [];
+    var sans = liste.filter(function (p) {
+      if (!p) return false;
+      var src = txt(p.src);
+      var fichier = txt(p.fichier);
+      if (!src && !fichier) return false;
+      var motif = !!src && src.indexOf("data:image/svg+xml") === 0;
+      return !motif && !txt(p.alt);
+    }).length;
+    if (!sans) return [];
+    return [
+      {
+        id: "photo-description",
+        message: sans + " photo(s) sans description : écris ce qu'on voit sur la photo, ce sera son texte alternatif.",
+      },
+    ];
+  }
+
   function construireProduits(fiche, opts) {
     var f = normaliser(fiche);
     if (!f.produits.length) return "";
@@ -3088,15 +3110,17 @@
       '    <p class="sous-sec bloc">Date : ……… Signature : ………</p>',
     ].join("\n");
 
+    /* « de l'Épicerie », « de la Boulangerie » : jamais « de Épicerie ». */
+    var elide = /^[aeiouyàâäéèêëîïôöûü]/i.test(f.nom || "");
     var blocs = [
       [
         "Objet",
-        "Ces conditions régissent la vente en ligne des produits et services de " + esc(f.nom) + ". Elles reprennent les réponses du commerce ; elles ne sont pas un conseil juridique.",
+        "Ces conditions régissent la vente en ligne des produits et services " + (elide ? "d'" : "de ") + esc(f.nom) + ". Elles reprennent les réponses du commerce ; elles ne sont pas un conseil juridique.",
       ],
       [
         "Prix",
         prix.length
-          ? "Les prix sont indiqués en euros, toutes taxes comprises, sur la page d'accueil."
+          ? "Les prix sont indiqués en euros, toutes taxes comprises, sur les pages du site."
           : "Prix : " + manque + ". Ils seront affichés en euros, toutes taxes comprises.",
       ],
       ["Frais et délai", "Frais et délai annoncés : " + val(v.frais) + "."],
@@ -3116,7 +3140,7 @@
               "La mise en ligne est bloquée tant que le commerce n'a pas répondu."
           : "Ce commerce vend à des professionnels. Le droit de rétractation de 14 jours ne s'applique pas à ces ventes.",
       ],
-      ["Formulaire type de rétractation", formule],
+      ["Formulaire type de rétractation", formule, true],
       [
         "Garantie légale de conformité",
         "Le client bénéficie de la garantie légale de conformité, dans les conditions prévues par la loi.",
@@ -3136,13 +3160,9 @@
 
     var corps = blocs
       .map(function (b) {
-        return (
-          '    <h2 class="titre-sec marge26">' +
-          esc(b[0]) +
-          "</h2>\n    <p class=\"sous-sec bloc\">" +
-          b[1] +
-          "</p>"
-        );
+        /* Un bloc « html » porte déjà ses paragraphes : on ne les emballe pas
+           dans un second <p>, ce qui fermerait le premier trop tôt. */
+        return '    <h2 class="titre-sec marge26">' + esc(b[0]) + "</h2>\n" + (b[2] ? b[1] : '    <p class="sous-sec bloc">' + b[1] + "</p>");
       })
       .join("\n");
 
@@ -3153,8 +3173,8 @@
       '  <meta charset="utf-8">',
       '  <meta name="viewport" content="width=device-width, initial-scale=1">',
       "  <title>Conditions générales de vente — " + esc(f.nom) + "</title>",
-      '  <meta name="description" content="Conditions générales de vente en ligne de ' + esc(f.nom) + ".\">",
-      ...metaPartage(f, "Conditions générales de vente — " + f.nom, "Conditions générales de vente en ligne de " + f.nom + ".", "cgv.html"),
+      '  <meta name="description" content="Conditions générales de vente en ligne ' + (elide ? "d'" : "de ") + esc(f.nom) + ".\">",
+      ...metaPartage(f, "Conditions générales de vente — " + f.nom, "Conditions générales de vente en ligne " + (elide ? "d'" : "de ") + f.nom + ".", "cgv.html"),
       inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
       inline ? "  <style>\n" + css(f.palette, f.paletteSombre) + "\n  </style>" : '  <link rel="stylesheet" href="' + esc(lienCss) + '">',
       '  <script>' + SCRIPT_MODE_BOOT + '</script>',

@@ -14,7 +14,7 @@ clair et en mode sombre.
 | Hiérarchie des titres sans saut | suite des `h1`…`h6` | aucun saut |
 | Liens avec nom accessible | texte, sinon `aria-label` ou `title` | 0 lien sans nom |
 | Boutons avec nom accessible | texte, sinon `aria-label` | 0 bouton sans nom |
-| `alt` sur chaque image | attribut présent ; vide accepté pour un motif décoratif | 0 image sans `alt` |
+| `alt` sur chaque image | attribut présent et non vide pour une vraie photo ; vide accepté pour un motif décoratif | 0 image sans `alt` ; épicerie : 2 photos décrites |
 | Langue de la page | `<html lang="fr">` | présent partout |
 | Ordre de tabulation | aucun `tabindex` positif (l'ordre suit le document) | 0 |
 | Contraste ≥ 4,5:1 | couples réels : texte/fond, sur-dominante/dominante, sur-accent/accent, accent/fond, doux/fond | voir ci-dessous |
@@ -60,7 +60,9 @@ correcte :
   `tabindex` positif), il n'est pas parcouru touche par touche.
 - **Mouvement réduit** : la feuille de styles ne pose pas d'animation, donc rien
   à couper ; ce n'est pas mesuré pour autant.
-- **Les images des démos** : ce sont des motifs de fond CSS (`url(images/motif-*.svg)`),
-  pas des `<img>`. La règle `alt` ne s'applique donc à aucune image des exemples
-  aujourd'hui ; elle s'appliquera à la première photo de commerçant. C'est
-  pourquoi elle est prouvée sur les deux pages d'essai ci-dessus.
+- **Les images des démos** : l'épicerie porte deux vraies photos synthétiques
+  (`images/devanture.png`, `images/comptoir.png`) avec un `alt` non vide, et les
+  trois autres démos gardent des motifs de fond CSS (`url(images/motif-*.svg)`),
+  qui ne sont pas des `<img>`. La règle `alt` s'applique donc aux deux photos de
+  l'épicerie et aux pages d'essai ci-dessus. Une photo sans description n'est
+  pas publiée : voir `server/__tests__/photos-alt.test.ts`.

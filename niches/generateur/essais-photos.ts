@@ -281,13 +281,13 @@ test("le site suit le rôle choisi, pas le rang d'arrivée", () => {
   const html = livrer([
     photo(1, { role: "detail" }),
     photo(2, { role: "produit" }),
-    photo(3, { role: "facade", alt: "" }),
+    photo(3, { role: "facade", alt: "La façade, vue de la rue" }),
   ]);
   const srcs = [...html.matchAll(/<img [^>]*src="(images\/[^"]+)"/g)].map((m) => m[1]);
   expect(srcs).toEqual(["images/photo-3.webp", "images/photo-2.webp", "images/photo-1.webp"]);
   /* La première image part tout de suite. */
   expect(html).toMatch(/src="images\/photo-3\.webp"[^>]*loading="eager"[^>]*fetchpriority="high"/);
-  expect(html).toContain('alt="Façade de la boutique"');
+  expect(html).toContain('alt="La façade, vue de la rue"');
 });
 
 test("une photo à classer s'affiche, après celles qui ont un rôle", () => {
@@ -314,13 +314,17 @@ test("deux photos sur le même rôle : la première sert, la seconde reste dans 
   expect(app.doublons([{ role: "facade" }, { role: "facade" }]).length).toBe(1);
 });
 
-test("aucun rôle rempli : le site reste beau, sans carré gris", () => {
-  const html = livrer([photo(1, { alt: "" }), photo(2, { alt: "" }), photo(3, { alt: "" })]);
-  const imgs = html.match(/<img [^>]*>/g) || [];
-  expect(imgs.length).toBe(3);
-  for (const t of imgs) expect(t).toContain('src="images/');
-  expect(html).toContain("Photo du commerce");
+test("sans description, aucune photo n'est publiée : la page reste belle, sans carré gris", () => {
+  const paquet = construire(
+    { ...fiche, demo: false, photos: [photo(1, { alt: "" }), photo(2, { alt: "" }), photo(3, { alt: "" })] },
+    { inlineCss: false },
+  );
+  const html = paquet.html;
+  expect((html.match(/<img [^>]*>/g) || []).length).toBe(0);
+  expect(html).not.toContain("Photo du commerce");
   expect(html).not.toMatch(/#(?:808080|cccccc|999999)/i);
+  /* Le générateur le dit au lieu de publier une image muette. */
+  expect(JSON.stringify(paquet.bloquants)).toContain("photo(s) sans description");
 });
 
 test("douze photos gardent les six premières par rôle", () => {
@@ -333,26 +337,21 @@ test("douze photos gardent les six premières par rôle", () => {
   expect(app.trop(12)).toContain("restent dans la fiche");
 });
 
-test("aucune description inventée : la phrase du rôle, rien d'autre", () => {
+test("aucune description inventée : la description du commerçant, rien d'autre", () => {
   const alts = (html: string) =>
     [...html.matchAll(/<img [^>]*alt="([^"]*)"/g)].map((m) => m[1].replace(/&#39;/g, "'").replace(/&amp;/g, "&"));
-  const roles = fabrique.site.ROLES_PHOTO.map((r: any) => r.alt);
-  /* Six photos sans rôle ni description : six phrases neutres. */
+  /* Sans description, même avec un rôle : rien n'est publié, pas même la phrase du rôle. */
   const sans = livrer([1, 2, 3, 4, 5, 6].map((n) => photo(n, { alt: "" })));
-  expect(alts(sans)).toEqual(Array(6).fill("Photo du commerce"));
-  /* Six rôles choisis, sans description : les six phrases de rôle. */
-  const parRole = livrer(
-    fabrique.site.ROLES_PHOTO.map((r: any, i: number) => photo(i + 1, { alt: "", role: r.cle })),
-  );
-  expect(alts(parRole)).toEqual(roles);
+  expect(alts(sans)).toEqual([]);
+  const parRole = livrer(fabrique.site.ROLES_PHOTO.map((r: any, i: number) => photo(i + 1, { alt: "", role: r.cle })));
+  expect(alts(parRole)).toEqual([]);
   /* La description du commerce passe telle quelle. */
   const avec = livrer([photo(1, { alt: "Le comptoir en chêne, le matin." })]);
   expect(alts(avec)).toEqual(["Le comptoir en chêne, le matin."]);
-  /* Chaque alt du site est soit fourni, soit une phrase de rôle. */
+  /* Un mélange : seules les photos décrites sortent, avec leur description. */
   const melange = livrer([photo(1, { alt: "" }), photo(2, { alt: "Les pains sortent du four." }), photo(3, { alt: "" })]);
-  for (const a of alts(melange)) {
-    expect(roles.includes(a) || a === "Les pains sortent du four." || a === "Photo du commerce").toBe(true);
-  }
+  expect(alts(melange)).toEqual(["Les pains sortent du four."]);
+  expect(app.altDe({ role: "facade" })).toBe("Façade de la boutique");
 });
 
 test("un motif par métier, aux couleurs de la palette, jamais gris", () => {
