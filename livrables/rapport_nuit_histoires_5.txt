@@ -1,0 +1,83 @@
+[AGENT: HISTOIRES] RAPPORT — nuit du 15/12, cinquieme passage
+Branche : niches-proto. Rien fusionne, pas change de branche.
+
+H1. CREATION DE SCRIPT EN TACHE DE FOND REPRENABLE — FAIT (sauf l'affichage)
+- Nouveau module server/tacheScript.ts : une tache vit apres la requete HTTP,
+  ecrit chaque scene des qu'elle est valide (enregistrement immediat dans
+  data/taches_script.json, aucune cle dedans), reprend a la scene manquante,
+  refuse une deuxieme tache en meme temps, s'arrete a la demande.
+- server/smallScript.ts sait reprendre : `deja` (scenes deja ecrites) et
+  `onScene` (appele apres chaque scene valide). generateScript les transmet.
+- Routes : POST /api/script/tache (demarrer), GET /api/script/tache (suivi),
+  POST /api/script/tache/:id/reprendre, POST /api/script/tache/:id/arreter.
+  Plus de limite de 150 s : la tache a 6 minutes pour elle seule, et elle vit
+  dans le serveur, pas dans la requete.
+- Tests (5 nouveaux, tous verts) :
+  a) echec a la scene 11 : 10 scenes gardees, reprise a la 11e, la scene 1
+     n'est jamais reecrite (compte d'appels verifie) ;
+  b) budget depasse : etat « attente » + message « budget ... reprendra » ;
+  c) deux taches en meme temps : la seconde est refusee (TacheEnCours) ;
+  d) redemarrage : la tache en attente est retrouvee dans le fichier ;
+  e) le fichier des taches ne contient ni apikey, ni sk-, ni secret.
+- Execution reelle (voir H4) : tache tmxnwp2v738f, 9 scenes ecrites, echec a la
+  scene 10, reprise demandee : elle a repris a la scene 10 (+`manquante`=9),
+  relances=1, puis quota 429 -> etat « attente » avec le message
+  « quota du fournisseur atteint : la tache attend, elle reprendra a la scene 10 ».
+  La reprise a donc fonctionne en vrai, pas seulement en test.
+- NON FAIT : la page n'affiche pas encore « scene 11 sur 18 ». L'API donne la
+  progression, l'ecran ne la lit pas. Je le dis au lieu de le compter fait.
+
+H2. AU PLUS DEUX NOMS PAR SCENE — BLOQUE
+- Constat mesure : 11 scenes sur 18 d'A1 ont 3 noms (scenes 1, 6, 7, 8, 9, 10,
+  11, 12, 15, 16, 17).
+- Le script A5 ecrit cette nuit le confirme : 3 scenes sur 9 citent plus de
+  2 prenoms (Luc, Marc, Lea).
+- Le validateur qui refuse et relance n'est PAS ecrit, le relecteur ne verifie
+  pas la regle, et le gabarit de placement (deux devant a +/-0,25, revenant
+  decale, distance >= 0,8 largeur) n'est pas ecrit non plus. Rien de tout cela
+  n'est fait : je ne le presente pas comme fait.
+
+H3. MEUBLES DEVANT LES CORPS — BLOQUE
+- Le test geometrique demande (boite d'un accessoire entre la camera et un
+  nomme, projetee sur plus de 30 % de sa boite) n'est pas ecrit, et la liste
+  des accessoires masques par scene n'existe pas.
+- Aucun nouveau rendu : H2 et H3 n'ont pas change le resultat, donc
+  « pas de nouveau rendu ». Le dernier MP4 reste a1_court_v6.mp4 (92,16 s,
+  2757 images, dans C:\Sauvegardes\Montaj_rendus, hors Git).
+
+H4. TEST A5 — BLOQUE PAR LE QUOTA (une seule execution)
+- Sujet demande, pipeline A, tache de fond tmxnwp2v738f.
+- Appels : 10 (1 plan + 9 scenes). Relances : 1. Mots ecrits : 122.
+  Secondes estimees a 4,21 mots/s : 28,9.
+- Arret : scene 10, « Fournisseur injoignable », puis au deuxieme essai un
+  quota fournisseur (429 detecte par le serveur). Aucune boucle : je m'arrete.
+- Script COMPLET : impossible (9 scenes sur 18). livrables/test_ab/A5.txt
+  contient les 9 scenes ecrites, marquees INCOMPLET, avec le compte de mots,
+  les prenoms vus et le nombre de scenes a plus de 2 prenoms (3).
+- Reponses du relecteur : non atteintes (la tache s'arrete avant).
+- Aucun rendu de ce script.
+
+H5. HONNETETE DES RAPPORTS — FAIT
+- L'en-tete du CSV de rendu dit maintenant `_occlusion_NON_CERTIFIEE` pour les
+  trois personnages. Le seul chiffre de conformite employe est « dans le
+  cadre » (mesure reproductible) : 2305 images sur 2757 = 83,6 %.
+- Aucun « corrige » sans la mesure qui l'accompagne dans ce rapport.
+
+H6. TESTS ET BUILDS
+- bun test server/__tests__ : 552 pass, 0 fail, 47 fichiers (avant : 547/0).
+- bun build server/index.ts : ok. bun build web/js/app.js : ok.
+- Lanceur : lancer.cmd (script), pas d'etape de build. Rien a compiler.
+- Rapport ecrit dans livrables/rapport_nuit_histoires_5.txt.
+
+DEFAUTS OUVERTS
+1. La page n'affiche pas la progression de la tache (API seulement).
+2. Regle « deux noms au maximum » non appliquee par le code (11/18 scenes d'A1).
+3. Meubles devant les corps (chambre 1/446, cuisine 0/448 images conformes) :
+   rien n'a ete corrige ce tour.
+4. A5 : script incomplet (quota), donc rien a valider de ce cote.
+
+CE QUE JE N'AI PAS PU VERIFIER
+- L'affichage de la progression dans la page : non ecrit.
+- La reprise dans le temps long (le quota a coupe avant la fin des 18 scenes).
+- Le relecteur de sens sur A5 : jamais atteint.
+- Le budget de 6 minutes : il n'a pas ete atteint (l'echec est venu avant).
