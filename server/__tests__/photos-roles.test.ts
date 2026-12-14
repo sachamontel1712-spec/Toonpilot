@@ -91,6 +91,34 @@ describe("le rôle et l'ordre des photos", () => {
     expect(photosDe(id).length).toBe(3);
   });
 
+  test("l'ordre et les rôles survivent au rechargement et au redémarrage", async () => {
+    const c = creerClient({ nom: "Commerce de l'ordre" });
+    for (const n of [1, 2, 3]) ajouterPhoto(c.id, { octets: jpeg(n), type: "image/jpeg", alt: "Photo de l'ordre " + n });
+    const avant = photosDe(c.id).map((p) => p.src);
+    /* L'utilisateur met C en tête, puis A : l'ordre devient C, A, B. */
+    ordonnerPhotos(c.id, [avant[2], avant[0]]);
+    changerRolePhoto(c.id, avant[2], "facade");
+    const attendu = [avant[2], avant[0], avant[1]].map((s) => s.split("/").pop());
+
+    /* Rechargement : la fiche est relue depuis le disque. */
+    expect(photosDe(c.id).map((p) => p.src.split("/").pop())).toEqual(attendu);
+    expect(photosDe(c.id)[0].role).toBe("facade");
+
+    /* Redémarrage du serveur : un second processus relit la même fiche. */
+    const script = `
+      process.env.MONTAJ_CLIENTS_DIR = ${JSON.stringify(process.env.MONTAJ_CLIENTS_DIR)};
+      const { lireClient } = await import(${JSON.stringify(join(import.meta.dir, "..", "clients.ts"))});
+      const q = lireClient(${JSON.stringify(c.id)}).fiche.groupes.flatMap((g) => g.questions).find((x) => x.id === "photos");
+      console.log(JSON.stringify(q.valeur.map((p) => [p.src.split("/").pop(), p.role])));
+    `;
+    const proc = Bun.spawn([process.execPath, "-e", script], { stdout: "pipe", stderr: "pipe" });
+    const sortie = await new Response(proc.stdout).text();
+    await proc.exited;
+    const relu = JSON.parse(sortie.trim().split("\n").pop() || "[]");
+    expect(relu.map((x: string[]) => x[0])).toEqual(attendu);
+    expect(relu[0][1]).toBe("facade");
+  });
+
   test("le site met la façade en premier, puis les rôles dans leur ordre", () => {
     const { id, srcs } = lier(3);
     changerRolePhoto(id, srcs[0], "detail");
