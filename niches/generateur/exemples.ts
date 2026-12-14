@@ -912,10 +912,14 @@ for (const note of essai.notes) console.log(`  ${note}`);
   /* La ligne de spécialité s'affiche sous le titre, dans le premier écran. */
   const siteBase = fabrique.site.construireSite(base, { inlineCss: false });
   const hero = (siteBase.html.match(/<h1>[\s\S]*?<\/h1>([\s\S]*?)<\/div>/) || ["", ""])[1] || "";
+  const descBase = ((siteBase.html.match(/name="description" content="([^"]*)"/) || ["", ""])[1] || "").trim();
+  const specTexte = String(base.specialite || "").replace(/\.$/, "");
+  const specDansLaPhrase = descBase.toLowerCase().includes(specTexte.toLowerCase());
+  const ligneSousLeTitre = /<span class="spec">[^<]+<\/span>/.test(hero) && hero.includes(specTexte);
   verifier(
-    "la spécialité est une ligne sous le titre d'accueil",
-    /<span class="spec">[^<]+<\/span>/.test(hero) && hero.includes(base.specialite),
-    "une ligne, pas un paragraphe",
+    "la spécialité se dit une fois dans le premier écran",
+    specDansLaPhrase !== ligneSousLeTitre,
+    specDansLaPhrase ? "dans la description" : "en ligne sous le titre",
   );
   verifier(
     "le style de cette ligne tient dans le bloc du premier écran",
@@ -932,6 +936,141 @@ for (const note of essai.notes) console.log(`  ${note}`);
     verifier(`${nom} : description sous 160 avec la spécialité`, t.length <= 160 && t.length >= 60, t.length + " c");
   }
   verifier("aucune description ne dépasse 160", longues.length === 0, longues.join(", ") || "trois phrases");
+}
+
+/* ---------------- la description qui parle du métier ---------------- */
+{
+  const verifier = (nom: string, ok: boolean, detail: string) => {
+    controles++;
+    if (!ok) echecs++;
+    console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
+  };
+  const moteur = fabrique.site as unknown as {
+    familleDescription: (f: unknown) => string;
+    specialitePorte: (s: string) => boolean;
+    motsRepetes: (t: string) => string;
+  };
+  const description = (f: unknown) =>
+    (((fabrique.site.construireSite(f, { inlineCss: false }).html.match(/name="description" content="([^"]*)"/) || [
+      "",
+      "",
+    ])[1] || "") + "").trim();
+  const accrocheDe = (f: unknown) =>
+    (((fabrique.site.construireSite(f, { inlineCss: false }).html.match(/<p class="accroche bloc">([\s\S]*?)<\/p>/) || [
+      "",
+      "",
+    ])[1] || "") + "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+
+  /* Les mots tolérés sans venir d'un champ : la colle de la phrase. */
+  const COLLE = new Set([
+    "ici", "on", "entre", "pour", "ferme", "fermé", "dès", "des", "le", "la", "les", "de", "du", "au", "aux",
+    "et", "à", "a", "ouverture", "sauf",
+  ]);
+  const mots = (texte: string) => (String(texte || "").toLowerCase().match(/[a-zà-ÿ0-9]{4,}/g) || []);
+  const provenance = (f: Record<string, unknown>) => {
+    const champs = [
+      f.activite, f.specialite, f.accroche, f.ville, f.h1, f.metierLong,
+      (f.services || []).map((s: { nom?: string }) => (typeof s === "string" ? s : s.nom)).join(" "),
+      Object.values((f.horaires || {}) as Record<string, string>).join(" ") +
+        " " +
+        Object.keys((f.horaires || {}) as Record<string, string>).join(" "),
+    ]
+      .map((v) => String(v || ""))
+      .join(" ");
+    const connus = new Set(mots(champs));
+    return connus;
+  };
+  const interdits = /passion|depuis toujours|au c[oœ]ur de|ambiance|chaleureu|incontournable|exceptionnel|meilleur|num[ée]ro un|n°\s?1|leader|au top|!/i;
+
+  const noms = ["boulanger", "artisan", "coiffeur"];
+  const fiches: Record<string, Record<string, unknown>> = {};
+  for (const n of noms) fiches[n] = JSON.parse(await Bun.file(join(ICI, `donnees-${n}.json`)).text());
+
+  /* 1. Les trois exemples : bornes, vérité, pas de formule d'agence. */
+  for (const n of noms) {
+    const f = fiches[n];
+    const d = description(f);
+    verifier(`exemple ${n} : de 100 à 160 caractères`, d.length >= 100 && d.length <= 160, d.length + " caractères");
+    const connus = provenance(f);
+    const errants = mots(d).filter((m) => !connus.has(m) && !COLLE.has(m));
+    verifier(`exemple ${n} : chaque mot vient d'un champ`, errants.length === 0, errants.length ? errants.join(", ") : "rien d'inventé");
+    verifier(`exemple ${n} : aucune formule d'agence`, !interdits.test(d), d);
+    const repete = moteur.motsRepetes(d);
+    verifier(`exemple ${n} : aucun mot plus de deux fois`, repete === "", repete || "aucun");
+    verifier(
+      `exemple ${n} : la ligne sous le titre n'est pas recopiée`,
+      !d.includes(accrocheDe(f)) && accrocheDe(f) !== d,
+      accrocheDe(f).slice(0, 48),
+    );
+  }
+
+  /* 2. Les deux familles, choisies par les faits. */
+  const b = fiches.boulanger;
+  verifier(
+    "famille « matière » : spécialité précise + produits",
+    moteur.familleDescription(fabrique.site.normaliser(b)) === "matiere",
+    moteur.familleDescription(fabrique.site.normaliser(b)),
+  );
+  const vague = { ...b, specialite: "du bon pain" };
+  verifier(
+    "famille « usage » : la spécialité vague est écartée",
+    moteur.familleDescription(fabrique.site.normaliser(vague)) === "usage",
+    moteur.familleDescription(fabrique.site.normaliser(vague)),
+  );
+  const sansProduits = { ...b, services: [] };
+  verifier(
+    "famille « simple » : ni spécialité nette, ni produit",
+    moteur.familleDescription(fabrique.site.normaliser(sansProduits)) === "simple",
+    moteur.familleDescription(fabrique.site.normaliser(sansProduits)),
+  );
+  verifier(
+    "la phrase d'usage commence par l'heure d'ouverture",
+    /^(À [^,]+, )?on entre/.test(description(vague)) && description(vague).includes("6 h 30"),
+    description(vague),
+  );
+  verifier(
+    "la phrase « matière » commence par le métier et sa commune",
+    /^Pain et viennoiseries cuits sur place à Exemple-sur-Loire/.test(description(b)),
+    description(b).slice(0, 46),
+  );
+
+  /* 3. Une spécialité vague ne passe pas dans la description, mais reste dite. */
+  const dv = description(vague);
+  verifier("spécialité vague : « du bon pain » n'entre pas", !/bon pain/i.test(dv), dv);
+  const alertesVague = fabrique.site.textesFaibles(fabrique.site.normaliser(vague));
+  verifier(
+    "spécialité vague : l'app le signale",
+    alertesVague.some((a) => /trop vague, à préciser au téléphone/.test(a)),
+    alertesVague.join(" / ") || "rien",
+  );
+  const sansAccroche = { ...vague, accroche: "" };
+  verifier(
+    "spécialité vague : l'accroche peut encore la dire",
+    accrocheDe(sansAccroche).includes("du bon pain"),
+    accrocheDe(sansAccroche),
+  );
+  verifier(
+    "spécialité vague : un devis ou une matière reste retenu",
+    moteur.specialitePorte("Devis écrit avant chaque intervention.") &&
+      moteur.specialitePorte("Levain gardé huit ans") &&
+      !moteur.specialitePorte("du bon pain") &&
+      !moteur.specialitePorte("un accueil chaleureux"),
+    "devis et levain oui, « du bon pain » non",
+  );
+
+  /* 4. La ligne sous le titre ne double pas la description. */
+  const specB = fabrique.site.construireSite(b, { inlineCss: false }).html;
+  verifier(
+    "famille « matière » : la ligne de spécialité s'efface sous le titre",
+    !/class="spec"/.test(specB),
+    /class="spec"/.test(specB) ? "encore là" : "effacée",
+  );
+  const specV = fabrique.site.construireSite(vague, { inlineCss: false }).html;
+  verifier(
+    "famille « usage » : la spécialité reste sous le titre, pas dans la description",
+    /class="spec"/.test(specV) && !description(vague).includes("du bon pain"),
+    "sous le titre seulement",
+  );
 }
 
 console.log(`\n${controles} contrôles, ${echecs} en échec.`);

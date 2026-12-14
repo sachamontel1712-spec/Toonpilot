@@ -1281,10 +1281,29 @@
     return ouverts === 6 && fermes.length === 1 ? fermes[0] : "";
   }
 
-  /* Les produits listés dans la fiche, en minuscules, sans slogan. */
-  function produitsFiche(f) {
+  /* Les jours de fermeture, tels que la fiche les donne. */
+  function joursFermes(f) {
     var out = [];
-    for (var i = 0; i < f.services.length && out.length < 2; i++) {
+    for (var i = 0; i < JOURS.length; i++) {
+      var v = f.horaires[JOURS[i]];
+      if (v && estFerme(v)) out.push(JOURS[i]);
+    }
+    return out;
+  }
+
+  /* « fermé le lundi », ou « fermé le lundi et le dimanche ». */
+  function fermetureDite(f, combien) {
+    var j = joursFermes(f);
+    if (!j.length || j.length > (combien || 2)) return "";
+    if (j.length === 1) return "fermé le " + j[0];
+    return "fermé le " + j[0] + " et le " + j[1];
+  }
+
+  /* Les produits listés dans la fiche, en minuscules, sans slogan. */
+  function produitsFiche(f, combien) {
+    var limite = combien || 2;
+    var out = [];
+    for (var i = 0; i < f.services.length && out.length < limite; i++) {
       var nom = String(f.services[i].nom || "").trim();
       if (!nom || INTERDITS_TEXTE.test(nom)) continue;
       if (nom.charAt(0) === nom.charAt(0).toUpperCase() && !/^[A-Z]{2}/.test(nom)) {
@@ -1314,40 +1333,125 @@
     return p.replace(/\s+/g, " ").replace(/\s+([,.])/g, "$1").trim();
   }
 
-  /* Une phrase : ce que le commerce fait, où, puis ce qui le distingue, son
-     ouverture, ses produits. La spécialité vient d'une réponse du commerçant. */
-  function phraseDescription(f) {
-    var activite = txt(f.activite);
-    var quoi = activite && !INTERDITS_TEXTE.test(activite) ? activite : f.metierLong;
-    quoi = sansPointFinal(quoi);
-    var ou = f.ville ? ", à " + f.ville : "";
-    if (quoi.length + ou.length > 140) quoi = couper(quoi, Math.max(24, 140 - ou.length));
-    var debut = sansPointFinal(quoi + ou);
+/* Une spécialité qui apporte quelque chose : une matière, une méthode, une
+     durée, un lieu, un savoir-faire nommé. « Du bon pain » n'apporte rien. */
+  var MOTS_CONCRETS = /(levain|farine|bl[ée]|seigle|beurre|cr[èe]me|miel|sucre|chocolat|fruit|moulin|bois|four|feu|p[ée]triss|cuisson|cuit|main|atelier|sur place|local|circuit court|bio|label|aop|igp|silicone|sulfate|produit|v[ée]g[ée]tal|coloration|soin|diagnostic|devis|garantie|outil|pompe|chaudi|ballon|fuite|entretien|pose|r[ée]novation|d[ée]pannage|heure|jour|an|mois|minute)/i;
 
-    var faits = [];
-    var spec = txt(f.specialite);
-    if (spec && !INTERDITS_TEXTE.test(spec)) faits.push(enMinuscule(sansPointFinal(spec)));
-    var heure = ouvertureJuste(f);
-    var placeHeure = -1;
-    if (heure) {
-      placeHeure = faits.length;
-      faits.push(heure.long);
-    }
+  function specialitePorte(spec) {
+    var s = txt(spec);
+    if (!s) return false;
+    if (INTERDITS_TEXTE.test(s)) return false;
+    /* Une durée ou une quantité est déjà un fait. */
+    if (/\d/.test(s)) return true;
+    return MOTS_CONCRETS.test(s);
+  }
+
+  /* Deux familles, choisies par les faits, jamais au hasard :
+     « matiere » quand une spécialité précise et des produits se répondent,
+     « usage » quand il ne reste que les produits et les horaires,
+     « simple » quand il n'y a même pas de produit. */
+  function familleDescription(f) {
     var produits = produitsFiche(f);
-    if (produits.length) faits.push(produits.join(", "));
-    var ferme = jourFermeture(f);
-    if (!produits.length && ferme) faits.push("fermé le " + ferme);
+    if (specialitePorte(f.specialite) && produits.length) return "matiere";
+    if (produits.length) return "usage";
+    return "simple";
+  }
 
-    var phrase = assemblerDescription(debut, faits);
-    /* La phrase d'exception ne coûte pas la phrase entière. */
-    if (phrase.length > 159 && placeHeure >= 0 && heure.long !== heure.court) {
-      faits[placeHeure] = heure.court;
-      phrase = assemblerDescription(debut, faits);
+  /* La ligne sous le titre ne doit pas se retrouver dans la description : la
+     description porte la spécialité, ou la ligne la montre, jamais les deux. */
+  function ligneTitre(f) {
+    var accroche = txt(f.accroche);
+    if (accroche) return accroche;
+    return txt(f.specialite);
+  }
+
+  var VIDES = /^(le|la|les|l|du|de|des|d|un|une|et|a|au|aux|en|dans|sur|pour|par|avec|sans|chez|ici|on|y|se|sa|son|ses|ce|cet|cette|qui|que|dont|ou|dès|des|lors|sauf|ferme|fermé|ouvert|ouverture|jusqu|vers|entre|chaque|tout|tous|toute|apres|après|avant)$/i;
+
+  /* Aucun mot ne revient plus de deux fois. */
+  function motsRepetes(texte) {
+    var vus = {};
+    var mots = String(texte || "").toLowerCase().match(/[a-zà-ÿ]{4,}/g) || [];
+    for (var i = 0; i < mots.length; i++) {
+      var m = mots[i];
+      if (VIDES.test(m)) continue;
+      vus[m] = (vus[m] || 0) + 1;
+      if (vus[m] > 2) return m;
     }
-    /* Plafond : on retire le dernier fait, jamais au milieu. */
-    while (phrase.length > 159 && faits.length) {
-      faits.pop();
-      phrase = assemblerDescription(debut, faits);
+    return "";
+  }
+
+  /* Une phrase : le métier, puis la matière, puis ce qu'on y trouve. */
+  function phraseMatiere(f) {
+    var activite = sansPointFinal(txt(f.activite) && !INTERDITS_TEXTE.test(txt(f.activite)) ? txt(f.activite) : f.metierLong);
+    var spec = enMinuscule(sansPointFinal(txt(f.specialite)));
+    var produits = produitsFiche(f);
+    var ville = txt(f.ville);
+    if (activite.length > 90) activite = couper(activite, 90);
+    var debut = activite + (ville ? " à " + ville : "");
+    var heure = ouvertureJuste(f);
+    var dire = function (liste, quand) {
+      var morceaux = [debut];
+      if (spec) morceaux.push(spec);
+      if (quand) morceaux.push(quand);
+      if (liste.length) morceaux.push(liste.join(", "));
+      return morceaux.join(", ");
+    };
+    var phrase = dire(produits, heure ? heure.long : "");
+    /* Le plafond rogne par la fin : le second produit part avant l'heure. */
+    if (phrase.length > 159) phrase = dire(produits.slice(0, 1), heure ? (phrase.length > 180 ? heure.court : heure.long) : "");
+    if (phrase.length > 159) phrase = dire(produits.slice(0, 1), heure ? heure.court : "");
+    if (phrase.length > 159) phrase = dire([], heure ? heure.court : "");
+    var jour = jourFermeture(f);
+    if (phrase.length < 100 && jour) phrase += ", fermé le " + jour;
+    return phrase;
+  }
+
+  /* Une phrase d'usage : on entre à telle heure pour telles choses. */
+  function phraseUsage(f) {
+    var tous = produitsFiche(f, 3);
+    var heure = ouvertureJuste(f);
+    var ville = txt(f.ville);
+    /* « ouverture dès 6 h 30 » devient « dès 6 h 30 » : le verbe est déjà là. */
+    var quand = heure ? " " + heure.court.replace(/^ouverture /, "") : "";
+    var debut = ville ? "À " + ville + ", on entre" : "Ici, on entre";
+    var choisis = tous.slice(0, 2);
+    var phrase = debut + quand + " pour " + choisis.join(" et ");
+    /* Une phrase trop courte prend une troisième chose, jamais un mot inventé. */
+    if (phrase.length < 100 && tous.length > 2) {
+      choisis = tous.slice(0, 3);
+      phrase = debut + quand + " pour " + choisis.join(", ");
+    }
+    if (phrase.length < 100) {
+      var ferme = fermetureDite(f, 2);
+      if (ferme) phrase += ", " + ferme;
+    }
+    return phrase;
+  }
+
+  /* Sans produit : l'activité, la commune, la spécialité, l'heure. */
+  function phraseSimple(f) {
+    var activite = sansPointFinal(txt(f.activite) && !INTERDITS_TEXTE.test(txt(f.activite)) ? txt(f.activite) : f.metierLong);
+    var ville = txt(f.ville);
+    var morceaux = [activite + (ville ? " à " + ville : "")];
+    if (specialitePorte(f.specialite)) morceaux.push(enMinuscule(sansPointFinal(txt(f.specialite))));
+    var heure = ouvertureJuste(f);
+    if (heure) morceaux.push(heure.long);
+    var jour = jourFermeture(f);
+    if (jour) morceaux.push("fermé le " + jour);
+    return morceaux.join(", ");
+  }
+
+  /* Une phrase de commerçant : ce qu'il fait, où, ce qui le distingue, et ce
+     qu'on y trouve. Chaque mot vient d'un champ de la fiche. */
+  function phraseDescription(f) {
+    var famille = familleDescription(f);
+    var phrase = famille === "matiere" ? phraseMatiere(f) : famille === "usage" ? phraseUsage(f) : phraseSimple(f);
+    phrase = phrase.replace(/\s+/g, " ").replace(/\s+([,.])/g, "$1").trim();
+
+    /* Bornes : on retire un morceau par la fin, jamais au milieu. */
+    if (phrase.length > 159) {
+      phrase = phrase.replace(/, fermé le [^,]+$/, "");
+      if (phrase.length > 159) phrase = couper(phrase, 159).replace(/[,;:\s]+$/, "");
     }
     if (!/[.!?]$/.test(phrase)) phrase += ".";
     return phrase;
@@ -1362,6 +1466,7 @@
       l.push("description faible : il manque les horaires d'ouverture");
     }
     if (!txt(f.specialite)) l.push("description faible : la spécialité manque");
+    else if (!specialitePorte(f.specialite)) l.push("spécialité trop vague, à préciser au téléphone");
     if (!txt(f.accroche)) l.push("accroche à demander : aucune phrase du commerçant");
     else if (INTERDITS_TEXTE.test(txt(f.accroche))) l.push("accroche à revoir : superlatif ou point d'exclamation");
     return l;
@@ -1462,7 +1567,9 @@
       "        <h1>" + esc(f.h1) + "</h1>",
       '        <p class="accroche bloc">' +
         esc(f.accroche) +
-        (f.specialite && f.specialite !== f.accroche ? '<br><span class="spec">' + esc(f.specialite) + "</span>" : "") +
+        (f.specialite && f.specialite !== f.accroche && familleDescription(f) !== "matiere"
+          ? '<br><span class="spec">' + esc(f.specialite) + "</span>"
+          : "") +
         "</p>",
       '        <div class="actions">',
       f.telephone
@@ -2594,6 +2701,10 @@
     construireSite: construireSite,
     apercuPng: apercuPng,
     phraseDescription: phraseDescription,
+    familleDescription: familleDescription,
+    specialitePorte: specialitePorte,
+    ligneTitre: ligneTitre,
+    motsRepetes: motsRepetes,
     textesFaibles: textesFaibles,
     referencementRefuse: referencementRefuse,
     construireMentions: construireMentions,
