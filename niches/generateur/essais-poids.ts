@@ -31,6 +31,7 @@ const site = new Function(
     legalHtml: string;
     confidentialite: string;
     cgv: string;
+    produits?: string;
     notFound: string;
     entetes: string;
   };
@@ -64,6 +65,7 @@ const exemples = [
   { nom: "boulanger", fiche: "donnees-boulanger.json" },
   { nom: "artisan", fiche: "donnees-artisan.json" },
   { nom: "coiffeur", fiche: "donnees-coiffeur.json" },
+  { nom: "epicerie", fiche: "donnees-epicerie.json" },
 ];
 
 const octets = (t: string) => Buffer.byteLength(t, "utf8");
@@ -89,6 +91,7 @@ for (const exemple of exemples) {
     ["mentions", livre.legalHtml, false],
     ["confidentialite", livre.confidentialite, false],
     ["cgv", livre.cgv, true],
+    ["produits", (livre as { produits?: string }).produits || "", true],
     ["404", livre.notFound, false],
   ];
 
@@ -100,7 +103,7 @@ for (const exemple of exemples) {
       continue;
     }
     /* Une page légale a son propre budget, plus serré que l'accueil. */
-    const budget = nom === "accueil" ? BUDGETS.accueil : BUDGETS.legal;
+    const budget = nom === "accueil" ? BUDGETS.accueil : nom === "produits" ? BUDGETS.produits : BUDGETS.legal;
     verifier(`${exemple.nom} · ${nom} sous ${budget} octets`, dansBudget(poids, budget), poids + " o");
     if (!facultative) ligne(exemple.nom, nom, poids, budget);
   }

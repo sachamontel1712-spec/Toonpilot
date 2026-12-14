@@ -354,6 +354,7 @@
     { cle: "avant", titre: "Avant / après", alt: "Avant et après le travail", sert: "montre le résultat fini." },
   ];
   var PHOTOS_MAX = 6;
+  var PRODUITS_MAX = 12;
 
   function rolePhoto(cle) {
     for (var i = 0; i < ROLES_PHOTO.length; i++) if (ROLES_PHOTO[i].cle === cle) return ROLES_PHOTO[i];
@@ -557,6 +558,25 @@
       .slice(0, 3);
     if (formules.length && !formules.some(function (x) { return x.elue; })) formules[0].elue = true;
 
+    /* Les produits : douze au plus, un prix TTC obligatoire. Un produit sans
+       prix ne sort pas : il n'y aurait rien à commander. Le treizième est
+       refusé par l'app, pas tronqué en silence. */
+    var produits = (f.produits || [])
+      .map(function (p) {
+        return {
+          nom: couper(p && p.nom, 60),
+          prix: couper(p && p.prix, 24),
+          description: couper(p && p.description, 160),
+          photo: p && p.photo ? String(p.photo) : "",
+          disponible: !p || p.disponible !== false,
+          surCommande: !!(p && p.surCommande),
+        };
+      })
+      .filter(function (p) {
+        return p.nom && p.prix;
+      })
+      .slice(0, PRODUITS_MAX);
+
     var avis = (f.avis || [])
       .map(function (a) {
         return { texte: couper(a && a.texte, 118), nom: couper(a && a.nom, 40) };
@@ -611,7 +631,12 @@
       palette: palette,
       mentions: f.mentions || {},
       vente: f.vente || {},
+      produits: produits,
     };
+
+    /* Un commerce qui prend des commandes à distance vend en ligne : le groupe
+       « Vente en ligne » passe à oui, et les CGV deviennent obligatoires. */
+    if (produits.length) base.vente = Object.assign({}, base.vente, { enLigne: "oui" });
 
     /* La description est composée de faits : activité, commune, ouverture,
        produits listés. Rien d'autre n'entre dedans. */
@@ -1767,7 +1792,8 @@
       { href: "#horaires", texte: "Horaires" },
       { href: "#contact", texte: "Contact" },
     ];
-    if (galerieVisible(f)) l.splice(1, 0, { href: "#photos", texte: "Photos" });
+    if (f.produits && f.produits.length) l.splice(1, 0, { href: "produits.html", texte: "Produits" });
+    if (galerieVisible(f)) l.splice(f.produits && f.produits.length ? 2 : 1, 0, { href: "#photos", texte: "Photos" });
     return l.slice(0, 5);
   }
 
@@ -2524,6 +2550,7 @@
     var pages = [["", "1.0"]];
     if (!uneSeulePage) {
       pages.push(["mentions-legales.html", "0.3"], ["confidentialite.html", "0.3"]);
+      if (f.produits && f.produits.length) pages.push(["produits.html", "0.6"]);
       if (txt((f.vente || {}).enLigne) === "oui") pages.push(["cgv.html", "0.3"]);
     }
     var out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
@@ -2655,8 +2682,9 @@
       notFound: serre(page404(f, lienCss)),
       confidentialite: serre(construireConfidentialite(fiche, opts)),
       cgv: serre(construireCgv(fiche, opts)),
-      bloquants: cgvBloquants(fiche),
-      miseEnLigne: cgvBloquants(fiche).concat(miseEnLigneBloquants(fiche)),
+      produits: serre(construireProduits(fiche, opts)),
+      bloquants: cgvBloquants(fiche).concat(produitsBloquants(fiche)),
+      miseEnLigne: cgvBloquants(fiche).concat(produitsBloquants(fiche)).concat(miseEnLigneBloquants(fiche)),
       csp: CSP_SITE,
       /* Les fichiers du dossier images/ : l'app les écrit à côté des pages. */
       images: (f.photos || [])
@@ -2925,6 +2953,103 @@
   /* Conditions generales de vente : seulement si le commerce vend en ligne.
      Le texte reprend les reponses de la fiche ; une rubrique sans reponse
      affiche « A COMPLETER ». Aucune clause copiee, aucun conseil juridique. */
+  /*
+   * La page des produits : une liste, un prix TTC, et un bouton « Commander »
+   * qui ouvre un message déjà écrit (mailto), ou le composeur (tel, sms).
+   * Aucun panier, aucun paiement, aucun JavaScript : la commande part par le
+   * canal que le commerçant utilise déjà.
+   */
+  function lienCommande(f, p) {
+    var v = f.vente || {};
+    if (f.email) {
+      var sujet = "Commande : " + p.nom;
+      var corps = "Bonjour, je souhaite commander : " + p.nom + " (" + p.prix + "). Merci.";
+      return (
+        "mailto:" + encodeURIComponent(f.email).replace(/%40/g, "@") +
+        "?subject=" + encodeURIComponent(sujet) + "&body=" + encodeURIComponent(corps)
+      );
+    }
+    if (f.telephone) return "tel:" + telLien(f.telephone);
+    if (txt(v.sms)) return "sms:" + String(txt(v.sms)).replace(/[^0-9+]/g, "");
+    return "index.html#contact";
+  }
+
+  /* Ce qui empêche de publier une liste de produits : plus de douze, ou un
+     produit sans prix (il n'y aurait rien à commander). */
+  function produitsBloquants(fiche) {
+    var liste = (fiche && fiche.produits) || [];
+    var b = [];
+    if (liste.length > PRODUITS_MAX) {
+      b.push({
+        id: "produits",
+        message: liste.length + " produits : le maximum est " + PRODUITS_MAX + ". Retire-en " + (liste.length - PRODUITS_MAX) + " avant de publier.",
+      });
+    }
+    var sansPrix = liste.filter(function (p) {
+      return p && txt(p.nom) && !txt(p.prix);
+    }).length;
+    if (sansPrix) {
+      b.push({ id: "produit-prix", message: sansPrix + " produit(s) sans prix : un prix TTC est obligatoire pour commander." });
+    }
+    return b;
+  }
+
+  function construireProduits(fiche, opts) {
+    var f = normaliser(fiche);
+    if (!f.produits.length) return "";
+    var lienCss = (opts && opts.cssHref) || "style.css";
+    var cartes = f.produits
+      .map(function (p) {
+        return [
+          '        <article class="carte">',
+          p.photo && /^images\//.test(p.photo) ? '          <img src="' + esc(p.photo) + '" alt="" width="600" height="450" loading="lazy" decoding="async">' : "",
+          '          <h2 class="carte-n">' + esc(p.nom) + "</h2>",
+          '          <p class="carte-p">' + esc(p.prix) + " TTC</p>",
+          p.description ? '          <p class="carte-d">' + esc(p.description) + "</p>" : "",
+          '          <p class="carte-d">' + (p.disponible ? "Disponible" : "Épuisé pour le moment") + (p.surCommande ? " · sur commande" : "") + "</p>",
+          '          <a class="btn btn-principal" href="' + esc(lienCommande(f, p)) + '">Commander</a>',
+          "        </article>",
+        ]
+          .filter(Boolean)
+          .join("\n");
+      })
+      .join("\n");
+    return [
+      "<!doctype html>",
+      '<html lang="fr">',
+      "<head>",
+      '  <meta charset="utf-8">',
+      '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+      "  <title>Produits — " + esc(f.nom) + "</title>",
+      '  <meta name="description" content="' + esc(f.produits.length + " produit(s) de " + f.nom + (f.ville ? ", à " + f.ville : "") + ". Prix TTC, commande par message ou par téléphone.") + '">',
+      '  <meta name="robots" content="index,follow">',
+      '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
+      '  <link rel="stylesheet" href="' + esc(lienCss) + '">',
+      "  <script>" + SCRIPT_MODE_BOOT + "</script>",
+      "</head>",
+      '<body class="t-' + f.template + '">',
+      '  <main class="largeur page">',
+      '    <p class="sous-sec"><a href="index.html">' + esc(f.nom) + "</a></p>",
+      '    <h1 class="titre-sec">Les produits</h1>',
+      '    <p class="sous-sec">Prix TTC. La commande part par message ou par téléphone : aucun paiement sur cette page.</p>',
+      '    <div class="grille">',
+      cartes,
+      "    </div>",
+      '    <p class="sous-sec marge22">Modèle de départ à relire par le commerçant avant la mise en ligne.</p>',
+      '    <p class="sous-sec"><a href="index.html">Retour à l&#39;accueil</a> · ' +
+        (txt((f.vente || {}).enLigne) === "oui" ? '<a href="cgv.html">CGV</a> · ' : "") +
+        '<a href="mentions-legales.html">Mentions légales</a></p>',
+      "  </main>",
+      "</body>",
+      "</html>",
+      "",
+    ]
+      .filter(function (x) {
+        return x !== "";
+      })
+      .join("\n");
+  }
+
   function construireCgv(fiche, opts) {
     var lienCss = (opts && opts.cssHref) || "style.css";
     var f = normaliser(fiche);

@@ -1406,6 +1406,7 @@ export function regenerer(id: string): { html: string; at: string } {
     "mentions-legales.html": servir(paquet.legalHtml),
     "confidentialite.html": servir(paquet.confidentialite || ""),
     "cgv.html": servir(paquet.cgv || ""),
+    "produits.html": servir(paquet.produits || ""),
     "404.html": servir(paquet.notFound || ""),
     "robots.txt": paquet.robots || "",
     "sitemap.xml": paquet.sitemap || "",
@@ -1430,7 +1431,9 @@ export function regenerer(id: string): { html: string; at: string } {
   client.siteAt = at;
   client.siteCss = nomCss;
   ecrire(client);
-  return { html, at };
+  /* Ce qui empêche de publier (produits en trop, prix manquant, CGV
+     incomplète) : l'app le montre, le test le lit. */
+  return { html, at, bloquants: paquet.bloquants || [] };
 }
 
 /* Ce que chaque règle demande : une réponse de la fiche, ou un réglage du site.

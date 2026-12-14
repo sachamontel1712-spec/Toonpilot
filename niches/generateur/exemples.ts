@@ -30,6 +30,7 @@ const fabrique = new Function(
       robots: string;
       sitemap: string;
       notFound: string;
+      produits?: string;
       confidentialite: string;
       cgv: string;
       bloquants: { id: string; message: string }[];
@@ -72,6 +73,7 @@ const exemples = [
   { dossier: "boulanger", fiche: "donnees-boulanger.json" },
   { dossier: "artisan", fiche: "donnees-artisan.json" },
   { dossier: "coiffeur", fiche: "donnees-coiffeur.json" },
+  { dossier: "epicerie", fiche: "donnees-epicerie.json" },
 ];
 
 const demos: unknown[] = [];
@@ -89,6 +91,7 @@ for (const ex of exemples) {
   await Bun.write(join(sortie, "mentions-legales.html"), site.legalHtml);
   await Bun.write(join(sortie, "confidentialite.html"), site.confidentialite);
   if (site.cgv) await Bun.write(join(sortie, "cgv.html"), site.cgv);
+  if (site.produits) await Bun.write(join(sortie, "produits.html"), site.produits);
   await Bun.write(join(sortie, "mode.js"), site.jsMode);
   await Bun.write(join(sortie, "etat.js"), site.js);
   await Bun.write(join(sortie, "_headers"), site.entetes);
@@ -107,6 +110,7 @@ for (const ex of exemples) {
   {
     const noms = ["index.html", "mentions-legales.html", "confidentialite.html", "404.html"];
     if (await Bun.file(join(sortie, "cgv.html")).exists()) noms.push("cgv.html");
+    if (await Bun.file(join(sortie, "produits.html")).exists()) noms.push("produits.html");
     const lourdes: string[] = [];
     let maxi = 0;
     /* L'accueil de la démo porte la bande de démonstration et trois images :

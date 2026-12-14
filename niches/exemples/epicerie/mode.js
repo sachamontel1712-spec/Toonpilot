@@ -1,0 +1,1 @@
+(function(d){var m;try{m=localStorage.getItem('montaj-mode')}catch(e){}if(m!='clair'&&m!='sombre'){m=matchMedia('(prefers-color-scheme:dark)').matches?'sombre':'clair'}d.setAttribute('data-mode',m)})(document.documentElement)

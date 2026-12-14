@@ -1,0 +1,98 @@
+{
+  "demo": true,
+  "domaine": "https://epicerie-du-canal.example",
+  "paiements": "Carte bancaire, espèces",
+  "offre": "neuf",
+  "contenuFourni": true,
+  "template": "bouche",
+  "metier": "boulanger",
+  "nom": "Épicerie du Canal",
+  "activite": "Produits de producteurs et épicerie fine",
+  "specialite": "Six producteurs à moins de 40 km, au poids et sans emballage.",
+  "accroche": "Les produits des producteurs du canal, servis sans emballage.",
+  "presentation": "Une épicerie de quartier qui travaille avec six producteurs à moins de 40 km. Bocaux consignés, commande par message et retrait le lendemain.",
+  "adresse": "4 quai des Marins",
+  "codePostal": "44000",
+  "ville": "Exemple-sur-Loire",
+  "telephone": "01 23 45 67 90",
+  "email": "contact@exemple-epicerie.fr",
+  "couleur": "#8a5a2b",
+  "couleur2": "#2f6b4f",
+  "produits": [
+    {
+      "nom": "Miel de châtaignier",
+      "prix": "7,50 €",
+      "description": "Pot de 500 g, récolte de l'année, producteur de la vallée.",
+      "disponible": true
+    },
+    {
+      "nom": "Farine de petit épeautre",
+      "prix": "3,20 €",
+      "description": "Sac de 1 kg, moulue sur meule de pierre.",
+      "disponible": true
+    },
+    {
+      "nom": "Confiture de rhubarbe",
+      "prix": "4,80 €",
+      "description": "Pot de 320 g, cuite au chaudron, sans pectine ajoutée.",
+      "disponible": true
+    },
+    {
+      "nom": "Lentilles vertes du canal",
+      "prix": "2,90 €",
+      "description": "Sachet de 500 g, récolte locale.",
+      "disponible": true
+    },
+    {
+      "nom": "Panier de saison",
+      "prix": "18,00 €",
+      "description": "Cinq légumes du moment, contenu annoncé le matin.",
+      "disponible": true,
+      "surCommande": true
+    },
+    {
+      "nom": "Bocal de conserve maison",
+      "prix": "6,40 €",
+      "description": "Bocal consigné de 500 g, retour du bocal repris à la boutique.",
+      "disponible": false,
+      "surCommande": true
+    }
+  ],
+  "horaires": {
+    "lundi": "Fermé",
+    "mardi": "9h–13h, 15h–19h",
+    "mercredi": "9h–13h, 15h–19h",
+    "jeudi": "9h–13h, 15h–19h",
+    "vendredi": "9h–13h, 15h–19h",
+    "samedi": "9h–13h",
+    "dimanche": "Fermé"
+  },
+  "services": [
+    { "nom": "Vrac au poids", "prix": "au kilo", "description": "Riz, lentilles, farines : vous apportez votre bocal." },
+    { "nom": "Panier de saison", "prix": "18,00 €", "description": "Cinq légumes du moment, à retirer le lendemain." },
+    { "nom": "Commande par message", "prix": "", "description": "Vous écrivez, on prépare, vous passez chercher." }
+  ],
+  "etapes": [
+    "Choisissez sur la page Produits, ou passez à la boutique.",
+    "Envoyez votre liste par message ou par téléphone.",
+    "Passez chercher le lendemain, aux horaires affichés."
+  ],
+  "zone": ["Exemple-sur-Loire", "Sainte-Rive", "Le Port"],
+  "mentions": {
+    "editeur": "Épicerie du Canal",
+    "forme": "SARL au capital de 5 000 €",
+    "siret": "000 000 000 00000",
+    "rcs": "RCS Nantes 000 000 000",
+    "tva": "FR 00 000000000",
+    "siege": "4 quai des Marins, 44000 Exemple-sur-Loire",
+    "directeur": "Camille Exemple",
+    "hebergeur": "Hébergeur d'exemple",
+    "hebergeurAdresse": "1 rue de l'Exemple, 75000 Paris",
+    "hebergeurTel": "01 00 00 00 00"
+  },
+  "vente": {
+    "enLigne": "oui",
+    "retractation": "14 jours à compter de la réception, sauf produits frais.",
+    "mediateur": "Médiateur de la consommation d'exemple, 1 rue de l'Exemple, 75000 Paris"
+  }
+}

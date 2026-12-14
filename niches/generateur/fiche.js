@@ -245,6 +245,17 @@
           champ: "services",
           pour: "section prestations, premier écran",
         },
+        {
+          id: "produits",
+          question: "Quels produits peut-on commander ?",
+          court: "Produits à commander",
+          aide:
+            "Douze produits au plus. Nom, prix TTC obligatoire, description courte. « Disponible » décoché = épuisé. « Sur commande » = préparé à la demande. Visible sur le site, dans la page Produits.",
+          genre: "liste",
+          max: 12,
+          champ: "produits",
+          pour: "page produits.html, liée au menu",
+        },
       ],
     },
     {
@@ -560,6 +571,15 @@
       { cle: "date", nom: "Date", genre: "court", max: 20 },
     ],
     zone: [{ cle: "nom", nom: "Commune", genre: "court", max: 60 }],
+    /* Un produit : un nom, un prix TTC obligatoire, une phrase, et deux cases.
+       Pas de photo pour l'instant : la photo d'un produit n'est pas branchée. */
+    produits: [
+      { cle: "nom", nom: "Nom du produit", genre: "court", max: 60 },
+      { cle: "prix", nom: "Prix TTC", genre: "court", max: 24 },
+      { cle: "description", nom: "Description courte", genre: "long", max: 160 },
+      { cle: "disponible", nom: "Disponible", genre: "case" },
+      { cle: "surCommande", nom: "Sur commande", genre: "case" },
+    ],
     /* Une photo = un fichier du commerce + une description. Jamais une image
        reprise d'un autre site, jamais une image generique inventee. */
     photos: [
@@ -714,6 +734,9 @@
       avis: liste(f, "avis").slice(0, 2),
       zone: liste(f, "zone").slice(0, 6),
       photos: liste(f, "photos").slice(0, 6),
+      /* Tous les produits passent : le moteur publie les douze premiers et
+         refuse le treizième avec un message, au lieu de le tronquer en silence. */
+      produits: liste(f, "produits"),
       etapes: ["etape1", "etape2", "etape3"].map(function (id) { return texte(f, id); }),
       horaires: {},
       mentions: {},

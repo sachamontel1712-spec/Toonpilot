@@ -374,6 +374,48 @@
               "prix": "sur devis"
             }
           ]
+        },
+        {
+          "id": "produits",
+          "question": "Quels produits peut-on commander ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "liste",
+          "saisie": "liste",
+          "max": 12,
+          "court": "Produits à commander",
+          "champs": [
+            {
+              "cle": "nom",
+              "nom": "Nom du produit",
+              "genre": "court",
+              "max": 60
+            },
+            {
+              "cle": "prix",
+              "nom": "Prix TTC",
+              "genre": "court",
+              "max": 24
+            },
+            {
+              "cle": "description",
+              "nom": "Description courte",
+              "genre": "long",
+              "max": 160
+            },
+            {
+              "cle": "disponible",
+              "nom": "Disponible",
+              "genre": "case"
+            },
+            {
+              "cle": "surCommande",
+              "nom": "Sur commande",
+              "genre": "case"
+            }
+          ],
+          "etat": "a_demander",
+          "valeur": []
         }
       ]
     },

@@ -371,7 +371,7 @@ const champsConnus = new Set([
   "nom", "metier", "ville", "accroche", "activite", "specialite", "presentation",
   "interlocuteur", "rdvJour", "rdvHeure",
   "telephone", "email", "adresse", "codePostal", "domaine",
-  "paiements", "services", "formules", "avis", "zone", "photos",
+  "paiements", "services", "formules", "avis", "zone", "photos", "produits",
   "etapes", "horaires", "mentions", "vente",
 ]);
 fabrique.fiche.GROUPES.forEach((g) =>

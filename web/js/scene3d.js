@@ -991,7 +991,11 @@ function applyAction(c, act, t, q = 0) {
     c.armR.rotation.x = -0.35 - 0.72 * (bend / 0.8);
     c.armL.rotation.z = 0.1;
     c.armR.rotation.z = -0.1;
-    c.head.rotation.x = 0.2 * (bend / 0.8);
+    // La tête contre-tourne : c'est le buste qui se penche. Sans cela, la
+    // tête partait à 46° et plus, et l'image montrait un personnage la tête
+    // à l'horizontale (mesure : tête à 33,9° en « regarder », plus de 45° en
+    // « poser »).
+    c.head.rotation.x = -0.55 * bend;
     c.root.position.z = baseZ + (kq > 0.62 ? -((kq - 0.62) / 0.38) * 0.26 : 0);
   } else if (act === "donner") {
     // Donner : un bras tendu à hauteur de poitrine, main ouverte, petit pas.
@@ -1071,9 +1075,9 @@ function applyAction(c, act, t, q = 0) {
     // (le geste est décrit ci-dessus : un seul bloc, sinon le second écrasait
     // le premier et le bras retombait)
   } else if (act === "regarder") {
-    // Regarder : buste penché vers l'objet, tête baissée, bras le long du corps.
+    // Regarder : buste penché vers l'objet, tête qui suit sans plonger.
     c.body.rotation.x = 0.32;
-    c.head.rotation.x = 0.28;
+    c.head.rotation.x = -0.12;
     c.armL.rotation.x = -0.2;
     c.armR.rotation.x = -0.2;
     c.root.position.y = -0.12;
@@ -5223,6 +5227,27 @@ export function createStage3D(W, H, style, video, timeline) {
     }
     return out;
   }
+  /** La ligne caméra → point est-elle libre ? On ignore le corps mesuré. */
+  const dansArbre = (o, root) => { let p = o; while (p) { if (p === root) return true; p = p.parent; } return false; };
+  const vueLibre = (x, z, y, sauf) => {
+    const pt = new THREE.Vector3(x, y, z);
+    const dist = camera.position.distanceTo(pt);
+    occRay.set(camera.position, pt.clone().sub(camera.position).normalize());
+    occRay.near = 0.05;
+    occRay.far = Math.max(0.1, dist - 0.45);
+    const list = [...occludersOf(currentSet)];
+    if (propHolder.children.length) list.push(propHolder);
+    if (partner.root.visible) list.push(partner.root);
+    if (ghost && ghost.root.visible) list.push(ghost.root);
+    for (const [, gg] of guestCast) if (gg.root.visible) list.push(gg.root);
+    for (const h of occRay.intersectObjects(list, true)) {
+      if (sauf && dansArbre(h.object, sauf)) continue;
+      const m = h.object.material;
+      if (m && m.transparent && (m.opacity ?? 1) < 0.35) continue;
+      return false;
+    }
+    return true;
+  };
   /** Le héros est-il vraiment caché ? Le centre du visage compte double. */
   function reallyHidden(occ) {
     return occ.some((b) => b.dx === 0) || occ.length >= 3;
@@ -5868,7 +5893,20 @@ export function createStage3D(W, H, style, video, timeline) {
       partner.root.position.set(partnerX + place.x, 0, 0.12 + place.z);
       partner.root.rotation.y = 0.55 * dir;
       // deux corps ne se touchent jamais à l'écran
-      separateOnScreen(hero, partner, 0.34);
+      separateOnScreen(hero, partner, 0.5);
+      // Même règle pour le second nommé : un mur ne doit pas le cacher.
+      if (partner.root.visible && !vueLibre(partner.root.position.x, partner.root.position.z, 2.1, partner.root)) {
+        const repli = partner.root.position.clone();
+        let pose = false;
+        for (const d of [0.9, 1.5, 2.2]) {
+          for (const sg of [1, -1]) {
+            const nx = heroX + place.x + sg * d;
+            if (vueLibre(nx, repli.z, 2.1, partner.root)) { partner.root.position.x = nx; pose = true; break; }
+          }
+          if (pose) break;
+        }
+        if (!pose) partner.root.position.copy(repli);
+      }
     }
 
     // ---- regard : vers l'autre, vers l'accessoire, ou de côté — jamais dans l'objectif
@@ -6019,7 +6057,33 @@ export function createStage3D(W, H, style, video, timeline) {
         // la caméra : de profil, le bras levé passe derrière le corps.
         if (act) g.root.rotation.y *= 0.35;
         g.root.visible = true;
-        separateOnScreen(hero, g, 0.34);
+        // Deux corps à la même place : le revenant prend le côté libre.
+        if (partner.root.visible) separateOnScreen(partner, g, 0.5);
+        // Puis il sort de derrière un mur : on l'essaie de l'autre côté de
+        // l'axe caméra et plus loin, jusqu'à ce que la vue soit libre.
+        if (!vueLibre(g.root.position.x, g.root.position.z, 2.1, g.root)) {
+          const repli = g.root.position.clone();
+          let pose = false;
+          for (const d of [1.0, 1.6, 2.4]) {
+            for (const sg of [off.sign, -off.sign]) {
+              const nx = heroX + place.x + off.px * (dist + d) * sg;
+              const nz = heroZ + place.z + off.pz * (dist + d) * sg;
+              if (vueLibre(nx, nz, 2.1, g.root)) {
+                g.root.position.set(nx, repli.y, nz);
+                g.root.rotation.y = Math.atan2(heroX + place.x - nx, heroZ + place.z - nz);
+                if (act) g.root.rotation.y *= 0.35;
+                pose = true;
+                break;
+              }
+            }
+            if (pose) break;
+          }
+          if (!pose) g.root.position.copy(repli);
+        }
+        separateOnScreen(hero, g, 0.5);
+        // Le revenant et le second nommé se posaient l'un sur l'autre :
+        // recouvrement mesuré jusqu'à 100 % de la plus petite boîte.
+        if (showPartner) separateOnScreen(partner, g, 0.5);
         const halo = g.root.getObjectByName("ghostHalo");
         if (halo) halo.rotation.y = t * 0.6;
         poseCharacter(g, {
@@ -6516,12 +6580,19 @@ export function createStage3D(W, H, style, video, timeline) {
         }
         return false;
       };
-      for (let k = 0; k < 10 && nommesRoots.length && deborde(); k++) {
+      let recule = 0;
+      for (let k = 0; k < 24 && nommesRoots.length && deborde(); k++) {
         const dir = new THREE.Vector3().subVectors(camera.position, target);
         if (dir.lengthSq() < 0.0001) break;
-        camera.position.addScaledVector(dir.normalize(), 0.9);
+        camera.position.addScaledVector(dir.normalize(), 0.35);
         camera.lookAt(target);
+        camera.updateMatrixWorld(true);
+        recule++;
       }
+      // Sans ce second rendu, le recul restait une intention : l'image gardait
+      // le cadrage serré et le contrôle mesurait une caméra que personne ne
+      // voyait. C'est la cause des « 1,000 dans le cadre » sur des plans coupés.
+      if (recule) renderer.render(scene, camera);
     }
 
     // ---- contrôle automatique de l'image (window.__verifier) : qui est à
@@ -6529,6 +6600,123 @@ export function createStage3D(W, H, style, video, timeline) {
     // qui reste dans le cadre. Aucun œil humain n'est nécessaire.
     try {
       const persos = [];
+      // ---- mesure honnête de la surface -------------------------------
+      // La boîte de 8 coins donnait « 1,000 dans le cadre » à un personnage
+      // coupé au bord droit et à un personnage caché : elle ne voyait ni la
+      // silhouette réelle, ni l'occlusion. Ici : tous les sommets du maillage,
+      // enveloppe convexe projetée, découpe au cadre, puis masque de pixels
+      // pour savoir ce qui reste vraiment visible derrière les corps et le
+      // décor.
+      const WM = 270, HM = 480;
+      if (!api._masque) {
+        try {
+          const cm = document.createElement("canvas");
+          cm.width = WM; cm.height = HM;
+          api._masque = new THREE.WebGLRenderer({ canvas: cm, antialias: false, preserveDrawingBuffer: true });
+          api._masque.setPixelRatio(1);
+          api._masque.setSize(WM, HM, false);
+          api._masque.setClearColor(0x000000, 1);
+        } catch { api._masque = null; }
+      }
+      const blancM = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      // Les autres corps et le décor écrivent NOIR : avec colorWrite à faux,
+      // ils passaient derrière la cible déjà blanche et ne l effaçaient pas.
+      const cacheM = new THREE.MeshBasicMaterial({ color: 0x000000, depthWrite: true });
+      const voirM = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+      // Un cache noir par matériau d'origine : s'il est transparent, le cache
+      // l'est aussi, avec la même opacité. Avant, tout devenait opaque.
+      const noirCache = new Map();
+      const noirPour = (orig) => {
+        if (!orig) return cacheM;
+        let m = noirCache.get(orig);
+        if (!m) {
+          m = new THREE.MeshBasicMaterial({ color: 0x000000 });
+          if (orig.transparent) { m.transparent = true; m.opacity = orig.opacity ?? 1; m.depthWrite = false; }
+          noirCache.set(orig, m);
+        }
+        return m;
+      };
+      const toutMesh = [];
+      scene.traverse((o) => { if (o.isMesh) toutMesh.push(o); });
+      const membres = (root) => { const s = new Set(); root.traverse((o) => { if (o.isMesh) s.add(o); }); return s; };
+      const pixelsBlancs = () => {
+        const r = api._masque;
+        if (!r) return 0;
+        // Le ciel de la scène servait de fond : tout l'écran passait pour du
+        // personnage. Fond noir le temps du masque.
+        const fond = scene.background;
+        scene.background = null;
+        r.render(scene, camera);
+        scene.background = fond;
+        const gl = r.getContext();
+        const buf = new Uint8Array(WM * HM * 4);
+        gl.readPixels(0, 0, WM, HM, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+        let n = 0;
+        for (let i = 0; i < buf.length; i += 4) if (buf[i] > 128) n++;
+        return n;
+      };
+      const surface = (root) => {
+        if (!api._masque) return null;
+        const cible = membres(root);
+        const sauve = toutMesh.map((m) => m.material);
+        for (const m of toutMesh) m.material = cible.has(m) ? blancM : voirM;
+        const seul = pixelsBlancs();
+        toutMesh.forEach((m, i) => {
+          const orig = Array.isArray(sauve[i]) ? sauve[i][0] : sauve[i];
+          m.material = cible.has(m) ? blancM : noirPour(orig);
+        });
+        const vu = pixelsBlancs();
+        toutMesh.forEach((m, i) => { m.material = sauve[i]; });
+        return { seul, vu };
+      };
+      // enveloppe convexe des sommets projetés, découpée au cadre
+      const aireSilhouette = (root) => {
+        const pts = [];
+        root.updateMatrixWorld(true);
+        const v = new THREE.Vector3();
+        root.traverse((o) => {
+          const pos = o.isMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+          if (!pos) return;
+          for (let i = 0; i < pos.count; i++) {
+            v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).project(camera);
+            pts.push([(v.x * 0.5 + 0.5) * W, (0.5 - v.y * 0.5) * H]);
+          }
+        });
+        if (pts.length < 3) return null;
+        pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        const croix = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+        const bas = [];
+        for (const q of pts) { while (bas.length >= 2 && croix(bas[bas.length - 2], bas[bas.length - 1], q) <= 0) bas.pop(); bas.push(q); }
+        const haut = [];
+        for (let i = pts.length - 1; i >= 0; i--) { const q = pts[i]; while (haut.length >= 2 && croix(haut[haut.length - 2], haut[haut.length - 1], q) <= 0) haut.pop(); haut.push(q); }
+        const hull = bas.slice(0, -1).concat(haut.slice(0, -1));
+        const aireP = (poly) => {
+          let s = 0;
+          for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; s += a[0] * b[1] - b[0] * a[1]; }
+          return Math.abs(s) / 2;
+        };
+        const dedansCote = (pt, cote) => (cote === 0 ? pt[0] >= 0 : cote === 1 ? pt[0] <= W : cote === 2 ? pt[1] >= 0 : pt[1] <= H);
+        const coupe = (poly) => {
+          let out = poly;
+          for (let cote = 0; cote < 4; cote++) {
+            const inp = out;
+            out = [];
+            for (let i = 0; i < inp.length; i++) {
+              const a = inp[i], b = inp[(i + 1) % inp.length];
+              const da = dedansCote(a, cote), db = dedansCote(b, cote);
+              if (da) out.push(a);
+              if (da !== db) {
+                const lim = cote < 2 ? (cote === 0 ? 0 : W) : (cote === 2 ? 0 : H);
+                const t = cote < 2 ? (lim - a[0]) / (b[0] - a[0]) : (lim - a[1]) / (b[1] - a[1]);
+                out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+              }
+            }
+            if (!out.length) return 0;
+          }
+          return aireP(out);
+        };
+        return { all: aireP(hull), in: coupe(hull), hull };
+      };
       const ajoute = (root, nom, role, perso) => {
         if (!root) return;
         const box = new THREE.Box3().setFromObject(root);
@@ -6545,18 +6733,26 @@ export function createStage3D(W, H, style, video, timeline) {
           }
           return { x0: Math.round(Math.min(...xs)), y0: Math.round(Math.min(...ys)), x1: Math.round(Math.max(...xs)), y1: Math.round(Math.max(...ys)) };
         };
-        const proj = [];
-        for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
-          p.set(x, y, z).project(camera);
-          proj.push([p.x, p.y]);
+        // Silhouette réelle + occlusion réelle.
+        const visible = !!root.visible;
+        const sil = visible ? aireSilhouette(root) : null;
+        const surf = visible ? surface(root) : null;
+        const cadrage = sil && sil.all > 0 ? Math.min(1, sil.in / sil.all) : 0;
+        const occultation = surf && surf.seul > 0 ? Math.min(1, surf.vu / surf.seul) : (visible ? 1 : 0);
+        const part = cadrage * occultation;
+        const pxBox = sil && sil.hull.length
+          ? (() => {
+              const xs = sil.hull.map((q) => q[0]), ys = sil.hull.map((q) => q[1]);
+              return { x0: Math.round(Math.min(...xs)), y0: Math.round(Math.min(...ys)), x1: Math.round(Math.max(...xs)), y1: Math.round(Math.max(...ys)) };
+            })()
+          : null;
+        // Inclinaison de la tête par rapport à la verticale du monde.
+        let angleTete = null;
+        if (perso && perso.head) {
+          const qh = perso.head.getWorldQuaternion(new THREE.Quaternion());
+          const up = new THREE.Vector3(0, 1, 0).applyQuaternion(qh);
+          angleTete = +((Math.acos(Math.max(-1, Math.min(1, up.y))) * 180) / Math.PI).toFixed(1);
         }
-        const px = proj.map((v) => v[0]);
-        const py = proj.map((v) => v[1]);
-        const x0 = Math.min(...px), x1 = Math.max(...px), y0 = Math.min(...py), y1 = Math.max(...py);
-        const total = Math.max(0.0001, (x1 - x0) * (y1 - y0));
-        const ix = Math.max(0, Math.min(x1, 1) - Math.max(x0, -1));
-        const iy = Math.max(0, Math.min(y1, 1) - Math.max(y0, -1));
-        const dedans = Math.max(0, Math.min(1, (ix * iy) / total));
         let mat = null;
         root.traverse((o) => { if (!mat && o.isMesh && o.material && o.material.transparent) mat = o.material; });
         const hsl = mat && mat.color ? mat.color.getHSL({ h: 0, s: 0, l: 0 }) : null;
@@ -6580,7 +6776,7 @@ export function createStage3D(W, H, style, video, timeline) {
         persos.push({
           // Trace : quel maillage est mesuré et avec quel matériau.
           maille: root.name,
-          px: enPixels(box),
+          px: pxBox || enPixels(box),
           tete: tetePx,
           main: mainPx,
           brasPx,
@@ -6588,8 +6784,14 @@ export function createStage3D(W, H, style, video, timeline) {
           bras: +((bras * 180) / Math.PI).toFixed(1),
           nom,
           role,
-          visible: !!root.visible,
-          dedans: +dedans.toFixed(3),
+          visible,
+          dedans: +cadrage.toFixed(3),
+          occlusion: +occultation.toFixed(3),
+          part: +part.toFixed(3),
+          angleTete,
+          aire: sil ? { all: Math.round(sil.all), in: Math.round(sil.in) } : null,
+          pixels: surf,
+          contour: sil ? sil.hull.map((q) => [Math.round(q[0]), Math.round(q[1])]) : null,
           opacite: mat ? +(mat.opacity ?? 1).toFixed(2) : 1,
           teinte: hsl ? Math.round(hsl.h * 360) : null,
         });
