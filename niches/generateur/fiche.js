@@ -94,12 +94,13 @@
         {
           id: "activite",
           question: "Que fait l'entreprise, en une phrase ?",
-          court: "Activité de l'entreprise",
-          aide: "Ce que l'entreprise fait vraiment, au registre. Différent de la phrase d'accroche, qui donne le ton du site.",
+          court: "Activité de l'entreprise — visible sur le site",
+          aide:
+            "Ce que l'entreprise fait vraiment, au registre. Visible sur le site : cette phrase entre dans la description de la page. Une seule phrase courte.",
           genre: "texte",
           max: 120,
           champ: "activite",
-          feuille: false,
+          feuille: true,
           pour: "description de page : la phrase du site, jamais dans le corps",
         },
         {
