@@ -96,6 +96,12 @@ for (const ex of exemples) {
   await Bun.write(join(sortie, "404.html"), site.notFound);
   if (site.sitemap) await Bun.write(join(sortie, "sitemap.xml"), site.sitemap);
   await Bun.write(join(sortie, "apercu.png"), site.apercu);
+  /* Les images du site : les motifs de démonstration sont des fichiers, plus
+     des data URI dans la page. Sans ce dossier, la page montre des cadres vides. */
+  if (site.images?.length) {
+    await mkdir(join(sortie, "images"), { recursive: true });
+    for (const image of site.images) await Bun.write(join(sortie, "images", image.nom), image.octets);
+  }
 
   /* Chaque page du site, pas seulement l'accueil, reste légère. */
   {
@@ -103,9 +109,9 @@ for (const ex of exemples) {
     if (await Bun.file(join(sortie, "cgv.html")).exists()) noms.push("cgv.html");
     const lourdes: string[] = [];
     let maxi = 0;
-    /* L'accueil de la démo porte trois images d'attente : 20 Ko. Les autres
-       pages, comme celles d'un site livré, restent sous 15 Ko. */
-    const plafond = (nom: string) => (nom === "index.html" ? 21500 : 15000);
+    /* L'accueil de la démo porte la bande de démonstration et trois images :
+       16 Ko. Les autres pages, comme celles d'un site livré, restent sous 15 Ko. */
+    const plafond = (nom: string) => (nom === "index.html" ? 16000 : 15000);
     for (const nom of noms) {
       const taille = (await Bun.file(join(sortie, nom)).text()).length;
       maxi = Math.max(maxi, taille);
@@ -115,7 +121,7 @@ for (const ex of exemples) {
     if (lourdes.length) echecs += 1;
     console.log(
       (lourdes.length ? "  RATÉ " : "  ok   ") +
-        "chaque page reste sous son plafond (15 Ko, 21,5 Ko pour la démo) — " +
+        "chaque page reste sous son plafond (15 Ko, 16 Ko pour la démo) — " +
         (lourdes.length ? lourdes.join(", ") : noms.length + " pages, la plus lourde fait " + maxi + " o")
     );
   }
@@ -621,7 +627,8 @@ for (const note of essai.notes) console.log(`  ${note}`);
       ld.name === fiche.nom &&
       ld.address?.addressLocality === fiche.ville &&
       String(ld.telephone || "").replace(/\D/g, "").slice(-9) === telFiche.slice(-9) &&
-      [...new Set((ld.openingHoursSpecification || []).map((x: any) => String(x.dayOfWeek).split("/").pop()))]
+      /* Un jour peut être groupé avec ses semblables : on compte les jours. */
+      [...new Set((ld.openingHoursSpecification || []).flatMap((x: any) => [].concat(x.dayOfWeek).map((d: any) => String(d).split("/").pop())))]
         .length === joursFiche.length,
     ld ? `${ld.name} · ${joursFiche.length} jour(s) d'horaires` : "sans objet",
   );
@@ -926,7 +933,8 @@ for (const note of essai.notes) console.log(`  ${note}`);
   );
   verifier(
     "le style de cette ligne tient dans le bloc du premier écran",
-    (siteBase.html.match(/<style>([\s\S]*?)<\/style>/) || ["", ""])[1].includes(".spec{"),
+    /* La règle n'est utile que si la ligne est sur la page. */
+    !ligneSousLeTitre || (siteBase.html.match(/<style>([\s\S]*?)<\/style>/) || ["", ""])[1].includes(".spec{"),
     "pas de saut à l'arrivée de la feuille",
   );
 

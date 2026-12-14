@@ -243,16 +243,25 @@ test("aucune description inventée : la phrase du rôle, rien d'autre", () => {
 test("un motif par métier, aux couleurs de la palette, jamais gris", () => {
   const motifs: Record<string, string[]> = {};
   for (const metier of ["boulanger", "artisan", "coiffeur"]) {
-    const html = construire({ ...fiche, metier, demo: true, photos: [] }, { inlineCss: false }).html;
-    const srcs = [...html.matchAll(/<img [^>]*src="(data:image\/svg\+xml,[^"]+)"/g)].map((m) => decodeURIComponent(m[1]));
-    expect(srcs.length).toBe(3);
-    for (const svg of srcs) {
+    const site = construire({ ...fiche, metier, demo: true, photos: [] }, { inlineCss: false });
+    /* Le motif est un fichier du dossier images/, pas un data URI dans la page. */
+    const liens = [...site.html.matchAll(/<img [^>]*src="(images\/motif-[^"]+)"/g)].map((m) => m[1]);
+    expect(liens.length).toBe(3);
+    const svgs = (site.images || [])
+      .filter((i: { nom: string }) => liens.includes("images/" + i.nom))
+      .map((i: { octets: Uint8Array | number[] | string }) =>
+        typeof i.octets === "string"
+          ? i.octets
+          : new TextDecoder().decode(i.octets instanceof Uint8Array ? i.octets : new Uint8Array(i.octets)),
+      );
+    expect(svgs.length).toBe(3);
+    for (const svg of svgs) {
       /* Les couleurs viennent de la palette, pas d'un gris de remplissage. */
       expect(svg).not.toMatch(/#(?:808080|888|888888|ccc|cccccc|999|999999)/i);
       expect(svg).toMatch(/#[0-9a-f]{6}/i);
       expect(svg).toContain("fill=");
     }
-    motifs[metier] = srcs;
+    motifs[metier] = svgs;
   }
   /* Les trois métiers ne dessinent pas la même chose. */
   expect(motifs.boulanger[0]).not.toBe(motifs.artisan[0]);

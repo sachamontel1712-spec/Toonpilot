@@ -52,19 +52,6 @@
      n'est pas exécuté (vérifié dans Chrome : aucune violation signalée).
      frame-ancestors n'est pas lue dans une balise <meta> : la vraie valeur
      voyage dans le fichier _headers, à la racine du site. */
-  /* Le script du mode tient en quelques lignes : il reste dans la page pour
-     eviter un aller-retour, et la politique l'autorise par son empreinte. */
-  /* Empreinte SHA-256 du script ci-dessous, en base64. Le test de securite la
-     recalcule : si le script change, le controle echoue. */
-  var HASH_MODE = "sha256-2u+nU03ubBAghLNjhYPDOWe6jZYPOqFRg7FoEmhvLCg=";
-  var CSP_SITE =
-    "default-src 'none'; script-src 'self' '" + HASH_MODE + "'; style-src 'self'; img-src 'self' data:; " +
-    "font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; " +
-    "object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
-  var CSP_META =
-    "default-src 'none'; script-src 'self' '" + HASH_MODE + "'; style-src 'self'; img-src 'self' data:; " +
-    "font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; " +
-    "object-src 'none'; upgrade-insecure-requests";
 
   /* Le libellé long commence toujours par le libellé court : le h1 et le titre
      contiennent donc le métier, et le contrôle le vérifie sans exception. */
@@ -427,12 +414,12 @@
     var jeu = familles[metier] || [];
     var formes = jeu[(Number(i) || 0) % (jeu.length || 1)];
     if (!formes) return "";
-    var svg =
+    return (
       "<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='900' viewBox='0 0 800 600' role='img'>" +
       "<rect width='800' height='600' fill='" + clair + "'/>" +
       formes +
-      "</svg>";
-    return "data:image/svg+xml," + encodeURIComponent(svg);
+      "</svg>"
+    );
   }
 
   /* Un métier sans formes propres n'a pas de motif : sans photo réelle, sa
@@ -647,9 +634,14 @@
     base.inlineImages = !!(opts && opts.inlineCss);
 
     if (!base.photos && base.demo && motifDisponible(base.metier)) {
+      /* Le motif est un fichier du dossier images/, comme une photo : la page
+         ne le porte pas. L'aperçu garde la version en ligne. */
       base.photos = [0, 1, 2].map(function (n) {
+        var svg = motif(n, base.palette, base.metier);
         return {
-          src: motif(n, base.palette, base.metier),
+          src: "data:image/svg+xml," + encodeURIComponent(svg),
+          fichier: "motif-" + (n + 1) + ".svg",
+          octets: svg,
           alt: "",
         };
       });
@@ -761,41 +753,122 @@
     return out;
   }
 
+  /* Apres sha256 : l'empreinte du script du mode se calcule sur le script. */
+  /* Le script du mode tient en quelques lignes : il reste dans la page pour
+     eviter un aller-retour, et la politique l'autorise par son empreinte. */
+  /* Le script du mode tient en quelques lignes : il reste dans la page pour
+     eviter un aller-retour. La politique l'autorise par son empreinte, et
+     l'empreinte se calcule sur le script lui-meme : elle ne peut pas mentir. */
+  /* Pose le mode avant le premier rendu : pas de clignotement. Le choix du
+     visiteur est garde dans localStorage, jamais envoye nulle part. */
+  var SCRIPT_MODE_BOOT =
+    "(function(d){var m;try{m=localStorage.getItem('montaj-mode')}catch(e){}" +
+    "if(m!='clair'&&m!='sombre'){m=matchMedia('(prefers-color-scheme:dark)').matches?'sombre':'clair'}" +
+    "d.setAttribute('data-mode',m)})(document.documentElement)";
+
+  var HASH_MODE = "sha256-" + sha256(SCRIPT_MODE_BOOT);
+  var CSP_SITE =
+    "default-src 'none'; script-src 'self' '" + HASH_MODE + "'; style-src 'self'; img-src 'self' data:; " +
+    "font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; " +
+    "object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
+  /* Le meta ne repete pas ce que default-src 'none' couvre deja ; le fichier
+     _headers, lui, garde la politique complete. */
+  var CSP_META =
+    "default-src 'none'; script-src 'self' '" + HASH_MODE + "'; style-src 'self'; img-src 'self' data:; " +
+    "font-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests";
+
   /* Les styles du premier ecran : les memes lignes que la feuille complete,
      gardees par selecteur. Rien n'est recopie a la main. */
   var PREMIER_ECRAN = /^(?::root|\*|html|body|h1|h2|h3|p|a|img|section|\.largeur|\.saut|\.barre|\.marque|\.menu|\.tel-haut|\.mode-b|\.heros|\.sur-titre|\.accroche|\.spec|\.actions|\.btn|@media \(max-width)/;
-  function cssPremierEcran(feuille) {
-    var lignes = String(feuille || "").split("\n");
-    var garde = [];
-    /* Une regle peut tenir sur plusieurs lignes : on suit les accolades. */
-    var ouvertes = 0;
-    var dansMedia = false;
-    for (var i = 0; i < lignes.length; i++) {
-      var l = lignes[i];
-      if (!l || !l.trim()) continue;
-      if (!ouvertes && l.indexOf("/*") === 0) continue;
-      if (!ouvertes && !dansMedia) {
-        var sel = l.split("{")[0];
-        if (!PREMIER_ECRAN.test(sel)) continue;
-        /* Le survol et le focus ne deplacent rien : ils restent dans la feuille. */
-        if (sel.indexOf(":hover") >= 0 || sel.indexOf(":focus") >= 0 || sel.indexOf("aria-current") >= 0) continue;
-        /* Un ombrage de defilement ne se voit pas sur le premier ecran. */
-        if (sel.indexOf("::before") >= 0 || sel.indexOf("::after") >= 0) continue;
-        /* Le sous-titre de la marque est masque sur telephone : la feuille le pose. */
-        if (sel.indexOf(".marque-m") >= 0) continue;
-        if (l.charAt(l.length - 1) === "{" && l.indexOf("@media") === 0) dansMedia = true;
+  /* Le CSS ne perd rien a perdre ses espaces autour de { } ; : et , : la
+     valeur est la meme, le rendu aussi. */
+  function cssSerre(texte) {
+    return String(texte || "")
+      .replace(/[ \t]*\n[ \t]*/g, "")
+      .replace(/\s*([{};:,])\s*/g, "$1")
+      .replace(/;}/g, "}")
+      .trim();
+  }
+
+  function cssPremierEcran(feuille, corps) {
+    var texte = String(feuille || "");
+    /* Les classes réellement écrites dans la page. Une règle qui ne nomme
+       aucune d'elles ne s'applique à rien : elle ne part pas. */
+    var presente = {};
+    (String(corps || "").match(/class="[^"]*"/g) || []).forEach(function (a) {
+      a.slice(7, -1)
+        .split(/\s+/)
+        .forEach(function (c) {
+          if (c) presente[c] = true;
+        });
+    });
+    var utile = function (sel) {
+      /* Ce que le script pose après le premier écran reste : il arrive vite. */
+      if (/attente|\.js\b|actif/.test(sel)) return true;
+      var classes = sel.match(/\.[a-zA-Z][\w-]*/g) || [];
+      if (!classes.length) return true;
+      for (var i = 0; i < classes.length; i++) if (presente[classes[i].slice(1)]) return true;
+      return false;
+    };
+    /* Le mouvement ne peint aucun pixel : ni transition ni animation dans le
+       bloc du premier écran. La feuille les apporte, avec la règle qui les
+       éteint quand le visiteur demande moins de mouvement. */
+    var anime = function (declarations) {
+      return /transition|animation/.test(declarations);
+    };
+    var garderRegle = function (sel, declarations) {
+      if (!PREMIER_ECRAN.test(sel)) return false;
+      if (/:hover|:focus|aria-current|::before|::after/.test(sel)) return false;
+      /* Le sous-titre de la marque est masque sur telephone : la feuille le pose. */
+      if (sel.indexOf(".marque-m") >= 0) return false;
+      if (anime(declarations)) return false;
+      return utile(sel);
+    };
+    /* Un bloc se lit a ses accolades : les media queries s'imbriquent. */
+    var lire = function (source) {
+      var sortie = [];
+      var i = 0;
+      while (i < source.length) {
+        var ouvre = source.indexOf("{", i);
+        if (ouvre < 0) break;
+        var tete = source.slice(i, ouvre).replace(/\/\*[\s\S]*?\*\//g, "").trim();
+        var profondeur = 0;
+        var j = ouvre;
+        for (; j < source.length; j++) {
+          var c = source.charAt(j);
+          if (c === "{") profondeur++;
+          else if (c === "}") {
+            profondeur--;
+            if (!profondeur) break;
+          }
+        }
+        var dedans = source.slice(ouvre + 1, j);
+        if (tete.indexOf("@media") === 0) {
+          var gardees = lire(dedans);
+          if (gardees.length) sortie.push(tete + "{" + gardees.join("") + "}");
+        } else if (tete.indexOf("@") !== 0 && garderRegle(tete, dedans)) {
+          sortie.push(tete + "{" + dedans + "}");
+        }
+        i = j + 1;
       }
-      garde.push(l);
-      for (var j = 0; j < l.length; j++) {
-        if (l.charAt(j) === "{") ouvertes++;
-        else if (l.charAt(j) === "}") ouvertes--;
-      }
-      if (dansMedia && ouvertes <= 0) {
-        dansMedia = false;
-        ouvertes = 0;
-      }
-    }
-    return garde.join("\n");
+      return sortie;
+    };
+    var corpsCss = lire(texte).join("");
+    /* Une variable que le bloc n'utilise nulle part se lira dans la feuille
+       complete : rien ne la reclame avant elle. */
+    var sortie = corpsCss.replace(
+      /(:root(?:\[data-mode="sombre"\])?)\{([^}]*)\}/g,
+      function (tout, tete, decls) {
+        var ailleurs = corpsCss.split(tout).join("");
+        var restees = decls.split(";").filter(function (d) {
+          var nom = (d.match(/^(--[\w-]+):/) || [])[1];
+          if (!nom) return !!d.trim();
+          return ailleurs.indexOf("var(" + nom + ")") >= 0 || ailleurs.indexOf("var(" + nom + ",") >= 0;
+        });
+        return restees.length ? tete + "{" + restees.join(";") + "}" : "";
+      },
+    );
+    return cssSerre(sortie);
   }
 
   function css(p, sombre) {
@@ -1017,24 +1090,18 @@
     if (image) l.push('  <meta property="og:image" content="' + esc(image) + '">');
     l.push(
       '  <meta property="og:type" content="website">',
-      '  <meta property="og:locale" content="fr_FR">',
-      '  <meta property="og:site_name" content="' + esc(f.nom) + '">',
+      /* og:title porte deja le nom du commerce : og:site_name le repeterait.
+         og:locale se lit dans lang="fr" ; twitter reprend og, sans copie. */
       '  <meta property="og:title" content="' + esc(titre) + '">',
       '  <meta property="og:description" content="' + esc(description) + '">'
     );
     if (url) l.push('  <meta property="og:url" content="' + esc(url) + '">');
-    if (image)
-      l.push(
-        '  <meta property="og:image:width" content="1200">',
-        '  <meta property="og:image:height" content="630">',
-        '  <meta property="og:image:alt" content="' + esc(f.nom + (f.ville ? " · " + f.ville : "")) + '">'
-      );
-    l.push(
-      '  <meta name="twitter:card" content="summary_large_image">',
-      '  <meta name="twitter:title" content="' + esc(titre) + '">',
-      '  <meta name="twitter:description" content="' + esc(description) + '">'
-    );
-    if (image) l.push('  <meta name="twitter:image" content="' + esc(image) + '">');
+    /* Largeur et hauteur de l'aperçu se lisent dans l'image ; son texte de
+       remplacement repete le titre de la page : rien a en garder. */
+    /* X (Twitter) reprend og:title, og:description et og:image quand les
+       balises twitter manquent : une seule carte suffit. */
+    l.push('  <meta name="twitter:card" content="summary_large_image">');
+
     return l;
   }
 
@@ -1598,12 +1665,31 @@
   }
 
   function jsonld(f) {
-    var jours = [];
+    /* Deux jours qui ouvrent aux memes heures tiennent dans une seule entree,
+       et le jour s'ecrit « Tuesday » : meme donnee, moins d'octets. */
+    var parPlage = {};
+    var ordre = [];
     JOURS.forEach(function (j, i) {
-      horaireParse(f.horaires[j]).forEach(function (p) {
+      var plages = horaireParse(f.horaires[j]);
+      if (!plages.length) return;
+      var cle = plages
+        .map(function (p) {
+          return p.opens + "-" + p.closes;
+        })
+        .join("|");
+      if (!parPlage[cle]) {
+        parPlage[cle] = { plages: plages, jours: [] };
+        ordre.push(cle);
+      }
+      parPlage[cle].jours.push(JOURS_SCHEMA[i]);
+    });
+    var jours = [];
+    ordre.forEach(function (cle) {
+      var e = parPlage[cle];
+      e.plages.forEach(function (p) {
         jours.push({
           "@type": "OpeningHoursSpecification",
-          dayOfWeek: "https://schema.org/" + JOURS_SCHEMA[i],
+          dayOfWeek: e.jours.length === 1 ? e.jours[0] : e.jours,
           opens: p.opens,
           closes: p.closes,
         });
@@ -1614,7 +1700,6 @@
       "@context": "https://schema.org",
       "@type": TYPES_SCHEMA[f.metier] || "LocalBusiness",
       name: f.nom,
-      description: f.description,
       telephone: f.telephone ? telLien(f.telephone) : undefined,
       address: {
         "@type": "PostalAddress",
@@ -1625,9 +1710,9 @@
       },
       openingHoursSpecification: jours.length ? jours : undefined,
       areaServed: f.zone && f.zone.length ? f.zone : undefined,
-      url: f.domaine ? adressePage(f, "") : undefined,
+      /* L'adresse de la page se lit dans le lien canonique, et le courriel
+         dans le lien mailto : le robot les trouve sans qu'on les répète. */
       image: adressePage(f, imagePartage(f)) || undefined,
-      email: f.email || undefined,
     };
     return JSON.stringify(d).replace(/</g, "\\u003c");
   }
@@ -2149,11 +2234,6 @@
       .join("\n");
   }
 
-  /* Pose le mode avant le premier rendu : pas de clignotement. Le choix du
-     visiteur est garde dans localStorage, jamais envoye nulle part. */
-  var SCRIPT_MODE_BOOT =
-    "(function(){var m='';try{m=localStorage.getItem('montaj-mode')||''}catch(e){}if(m!=='clair'&&m!=='sombre'){m=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair';}document.documentElement.setAttribute('data-mode',m);})()";
-
   /* Pose le mode, puis rend active la feuille chargee en media=print : le
      premier ecran est deja peint par le bloc de styles, la suite arrive sans
      bloquer. */
@@ -2226,12 +2306,15 @@
     var lienCss = (opts && opts.cssHref) || "style.css";
     /* Les styles du premier ecran tiennent dans la page, et la politique les
        autorise par leur empreinte : aucun unsafe-inline. */
-    var critique = cssPremierEcran(feuille);
-    var hashStyle = "sha256-" + sha256(critique);
-    var hashBoot = "sha256-" + sha256(SCRIPT_BOOT);
+    /* Le bloc critique se calcule après coup : il lit les classes du corps.
+       Les deux emplacements sont remplis une fois la page assemblée. */
+    var critique = "";
+    var hashStyle = "sha256-@@HASH@@";
+    /* L'accueil execute le script complet : son empreinte s'ajoute a celle du
+       script du mode que la politique porte deja. */
     var cspPage = CSP_META.replace("style-src 'self'", "style-src 'self' '" + hashStyle + "'").replace(
       "script-src 'self'",
-      "script-src 'self' '" + hashBoot + "'",
+      "script-src 'self' '" + "sha256-" + sha256(SCRIPT_BOOT) + "'",
     );
     var provenance =
       f.offre === "refonte" && f.accordEcrit
@@ -2247,12 +2330,12 @@
       "  <title>" + esc(f.titre) + "</title>",
       '  <meta name="description" content="' + esc(f.description) + '">',
       '  <meta name="theme-color" content="' + esc(f.palette.dominante) + '">',
-      ...metaPartage(f, f.titre, f.description, ""),
+      "  @@PARTAGE@@",
       provenance,
       inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + cspPage + '">',
       /* Sans feuille, la page reste lisible : le texte garde sa taille, les
          liens restent soulignes. */
-      inline ? "  <style>\n" + feuille + "\n  </style>" : "  <style>" + critique + "</style>",
+      inline ? "  <style>\n" + feuille + "\n  </style>" : "  <style>@@CSS@@</style>",
       inline ? "" : '  <link rel="preload" as="style" href="' + esc(lienCss) + '">',
       inline ? "" : '  <link id="css-complet" rel="stylesheet" href="' + esc(lienCss) + '" media="print">',
       '  <script>' + SCRIPT_BOOT + '</script>',
@@ -2303,6 +2386,17 @@
       })
       .join("\n");
 
+    /* Le partage et le referencement restent sur toutes les pages, y compris
+       celles des exemples : elles montrent ce qu'un site livre porte. */
+    html = html.replace("@@PARTAGE@@", metaPartage(f, f.titre, f.description, "").join("\n"));
+
+    if (!inline) {
+      critique = cssPremierEcran(feuille, html.slice(html.indexOf("<body")));
+      html = html
+        .replace("@@CSS@@", critique)
+        .replace("sha256-@@HASH@@", "sha256-" + sha256(critique));
+    }
+
     return paquet(html, feuille, fiche, f, opts);
   }
 
@@ -2312,7 +2406,8 @@
      Netlify, Cloudflare Pages). Il n'est jamais servi comme une page. */
   function entetes(hashStyle) {
     var csp = hashStyle ? CSP_SITE.replace("style-src 'self'", "style-src 'self' '" + hashStyle + "'") : CSP_SITE;
-    csp = csp.replace("script-src 'self'", "script-src 'self' 'sha256-" + sha256(SCRIPT_BOOT) + "'");
+    /* Les pages legales n'executent que le script du mode. */
+    csp = csp.replace("script-src 'self'", "script-src 'self' '" + HASH_MODE + "'");
     return [
       "/*",
       "  Content-Security-Policy: " + csp,
@@ -2436,28 +2531,41 @@
     var lienCss = (opts && opts.cssHref) || "style.css";
     /* L'indentation du generateur ne sert a personne : on la retire. */
     var serre = function (h) {
-      /* Le navigateur reduit deja les espaces : on les retire avant l'envoi. */
+      /* Ce qui part chez le visiteur : aucun commentaire de generation, aucun
+         espace autour d'une balise de bloc (il ne se voit pas), un seul espace
+         entre deux mots. L'espace entre deux elements en ligne, lui, reste :
+         c'est lui qui separe deux mots. */
+      var blocs =
+        "div|p|section|header|footer|main|nav|ul|ol|li|h1|h2|h3|article|details|summary|table|tr|td|th|figure|form|fieldset|noscript";
       return String(h || "")
+        .replace(/<!--[\s\S]*?-->/g, "")
+        .replace(new RegExp("\\s*(</?(?:" + blocs + ")\\b[^>]*>)", "g"), "$1")
+        .replace(new RegExp("(</?(?:" + blocs + ")\\b[^>]*>)\\s+", "g"), "$1")
         .replace(/[ \t]+/g, " ")
-        .replace(/ ?\n ?/g, "\n")
-        .replace(/\n{2,}/g, "\n");
+        .replace(/ +>/g, ">")
+        .trim();
     };
     var legalHtml = construireMentions(fiche, opts);
     var confidentialite = construireConfidentialite(fiche, opts);
     var cgv = construireCgv(fiche, opts);
+    var page = serre(inline
+      ? legalDansLeFichier(html, [
+          ["mentions", legalHtml],
+          ["confidentialite", confidentialite],
+          ["cgv", cgv],
+        ])
+      : html);
     return {
-      html: serre(inline
-        ? legalDansLeFichier(html, [
-            ["mentions", legalHtml],
-            ["confidentialite", confidentialite],
-            ["cgv", cgv],
-          ])
-        : html),
+      html: page,
       css: feuille,
       legalHtml: serre(legalHtml),
       js: inline ? "" : SCRIPT_ETAT + "\n",
       jsMode: inline ? "" : SCRIPT_MODE_BOOT + "\n",
-      entetes: entetes("sha256-" + sha256(cssPremierEcran(feuille))),
+      /* Le fichier _headers autorise le bloc de styles par son empreinte : elle
+         se lit sur la page, pas sur une seconde construction du bloc. */
+      entetes: entetes(
+        "sha256-" + sha256((page.match(/<style>([\s\S]*?)<\/style>/) || ["", ""])[1] || ""),
+      ),
       robots: robotsTxt(f),
       sitemap: sitemapXml(f, inline),
       apercu: apercuPng(f),
