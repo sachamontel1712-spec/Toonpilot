@@ -445,18 +445,18 @@ describe("le site se réécrit par lots", () => {
 /* ------------------------------------------------------------------ l'export */
 
 describe("l'export du site", () => {
-  test("sans domaine, le sitemap n'est pas livré, et l'export le dit", () => {
+  test("sans domaine, le sitemap n'est pas livré, et l'export le dit", async () => {
     const c = creerClient({ nom: "Commerce export" });
-    const res = exporterSite(c.id);
+    const res = await exporterSite(c.id);
     expect(res.domaine).toBeNull();
     expect(res.fichiers.some((f) => f.nom === "sitemap.xml")).toBe(false);
     expect(res.avertissement).toContain("sitemap");
     expect(res.avertissement).toContain("non donné");
   });
 
-  test("avec un domaine, les adresses du sitemap et de la page sont réelles", () => {
+  test("avec un domaine, les adresses du sitemap et de la page sont réelles", async () => {
     const c = creerClient({ nom: "Commerce export 2" });
-    const res = exporterSite(c.id, "https://boulangerie-essai.fr/");
+    const res = await exporterSite(c.id, "https://boulangerie-essai.fr/");
     expect(res.domaine).toBe("boulangerie-essai.fr");
     expect(res.fichiers.some((f) => f.nom === "sitemap.xml")).toBe(true);
     expect(res.avertissement).toContain("boulangerie-essai.fr");

@@ -2459,6 +2459,11 @@
       "/*.css",
       "  Cache-Control: public, max-age=3600",
       "",
+      /* Les images portent un nom unique (p_<horodatage>), donc un cache long
+         ne sert jamais une ancienne photo. */
+      "/images/*",
+      "  Cache-Control: public, max-age=31536000, immutable",
+      "",
     ].join("\n");
   }
 

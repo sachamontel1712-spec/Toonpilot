@@ -4,7 +4,7 @@
  * dans un dossier temporaire.
  */
 import { afterAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -18,11 +18,20 @@ const {
   ordonnerPhotos,
   lireClient,
   regenerer,
+  exporterSite,
+  preparerPhoto,
   photoGrande,
   fichierPhoto,
+  largeurAffichee,
   ROLES_PHOTO,
   rolePhotoValide,
 } = await import("../clients");
+
+/* Effaçe les copies -grand d'une fiche : on simule une grande copie manquante. */
+function clientsEffacerGrandes(id: string) {
+  const d = join(process.env.MONTAJ_CLIENTS_DIR!, id, "photos");
+  for (const f of readdirSync(d)) if (/-grand\.(jpg|png|webp)$/i.test(f)) rmSync(join(d, f), { force: true });
+}
 
 afterAll(() => {
   rmSync(process.env.MONTAJ_CLIENTS_DIR!, { recursive: true, force: true });
@@ -35,6 +44,9 @@ function jpeg(n: number): Uint8Array {
   for (let i = 4; i < o.length; i++) o[i] = (i * 31 + n * 17) & 0xff;
   return o;
 }
+
+/* Le nom d'une photo sans son extension : la principale devient <nom>-grand. */
+const nomSansExt = (src: string) => (src.split("/").pop() || "").replace(/\.\w+$/, "");
 
 function photosDe(id: string): { src: string; alt: string; role: string }[] {
   const q = lireClient(id)!.fiche.groupes.flatMap((g) => g.questions).find((x) => x.id === "photos")!;
@@ -86,13 +98,14 @@ describe("le rôle et l'ordre des photos", () => {
     const html = regenerer(id).html;
     const ordre = [...html.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]);
     expect(ordre.length).toBe(3);
-    expect(ordre[0]).toContain(srcs[2].split("/").pop()!);
-    expect(ordre[1]).toContain(srcs[1].split("/").pop()!);
-    expect(ordre[2]).toContain(srcs[0].split("/").pop()!);
-    /* La photo principale part tout de suite, et demande sa grande copie. */
-    expect(html).toMatch(
-      new RegExp("src=\"[^\"]*" + srcs[2].split("/").pop() + "\\?g=1\"[^>]*loading=\"eager\""),
-    );
+    expect(ordre[0]).toContain(nomSansExt(srcs[2]));
+    expect(ordre[1]).toContain(nomSansExt(srcs[1]));
+    expect(ordre[2]).toContain(nomSansExt(srcs[0]));
+    /* La photo principale part tout de suite, et porte un vrai nom de fichier. */
+    const nomPrincipal = srcs[2].split("/").pop()!.replace(/\.\w+$/, "");
+    expect(html).toMatch(new RegExp("src=\"[^\"]*" + nomPrincipal + "-grand\\.[a-z]+\"[^>]*loading=\"eager\""));
+    /* Aucun paramètre dans une adresse d'image. */
+    expect(html).not.toMatch(/<img [^>]*\?/);
   });
 
   test("deux photos en façade : la première sert, l'autre reste dans la fiche", () => {
@@ -102,7 +115,7 @@ describe("le rôle et l'ordre des photos", () => {
     const html = regenerer(id).html;
     const imgs = [...html.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]);
     expect(imgs.length).toBe(1);
-    expect(imgs[0]).toContain(srcs[0].split("/").pop()!);
+    expect(imgs[0]).toContain(nomSansExt(srcs[0]));
     /* Aucune photo refusée : les deux sont dans la fiche. */
     expect(photosDe(id).length).toBe(2);
   });
@@ -113,8 +126,8 @@ describe("le rôle et l'ordre des photos", () => {
     const html = regenerer(id).html;
     const imgs = [...html.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]);
     expect(imgs.length).toBe(2);
-    expect(imgs[0]).toContain(srcs[1].split("/").pop()!);
-    expect(imgs[1]).toContain(srcs[0].split("/").pop()!);
+    expect(imgs[0]).toContain(nomSansExt(srcs[1]));
+    expect(imgs[1]).toContain(nomSansExt(srcs[0]));
     expect(html).not.toMatch(/photo à venir|Vos photos arriveront|Photo d'exemple/i);
   });
 
@@ -150,7 +163,10 @@ async function photoDe(largeur: number, n = 0): Promise<{ id: string; src: strin
     largeur,
   });
   const src = photosDe(c.id)[0].src;
-  return { id: c.id, src, nom: src.split("/").pop()! };
+  const nom = src.split("/").pop()!;
+  /* La copie 900 px, comme le fait la route d'envoi. */
+  await preparerPhoto(c.id, nom);
+  return { id: c.id, src, nom };
 }
 
 const largeurDe = async (fichier: string) => Math.round(Number((await new Image(await Bun.file(fichier).bytes()).metadata()).width));
@@ -165,7 +181,8 @@ describe("la grande copie d'une photo principale", () => {
     const { id, nom } = await photoDe(2000, 1);
     changerRolePhoto(id, photosDe(id)[0].src, "facade");
     const html = regenerer(id).html;
-    expect(html).toMatch(new RegExp(nom + "\\?g=1"));
+    expect(html).toMatch(new RegExp(nom.replace(/\.\w+$/, "") + "-grand\\.[a-z]+"));
+    expect(html).not.toMatch(/<img [^>]*\?/);
     const g = await photoGrande(id, nom);
     expect(g?.fichier).toContain("-grand");
     expect(await largeurDe(g!.fichier)).toBe(1600);
@@ -182,13 +199,12 @@ describe("la grande copie d'une photo principale", () => {
     expect(await largeurDe(g!.fichier)).toBe(1000);
   });
 
-  test("une photo de 600 px n'a pas de grande copie : son original suffit", async () => {
+  test("une photo de 600 px reste à 600 px : aucun agrandissement", async () => {
     const { id, nom } = await photoDe(600, 3);
     changerRolePhoto(id, photosDe(id)[0].src, "facade");
     regenerer(id);
     const g = await photoGrande(id, nom);
-    expect(g?.fichier).toBe(fichierPhoto(id, nom)!);
-    expect(grandes(id).length).toBe(0);
+    expect(await largeurDe(g!.fichier)).toBe(600);
     /* La fiche garde la largeur : l'app peut le dire. */
     expect((photosDe(id)[0] as any).largeur).toBe(600);
   });
@@ -214,7 +230,7 @@ describe("la grande copie d'une photo principale", () => {
     changerRolePhoto(a.id, s0, "detail");
     changerRolePhoto(a.id, s1, "facade");
     const html = regenerer(a.id).html;
-    expect(html).toMatch(new RegExp(s1.split("/").pop() + "\\?g=1"));
+    expect(html).toMatch(new RegExp(base1 + "-grand\\.[a-z]+"));
     /* Plus rien pour l'ancienne principale : l'ancienne copie est effacée. */
     const restantes = grandes(a.id);
     for (const f of restantes) expect(f.startsWith(base1)).toBe(true);
@@ -239,8 +255,93 @@ describe("la grande copie d'une photo principale", () => {
     expect(fiche.map((p) => p.src)).toEqual([a, k]);
     const imgs = [...apres.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]);
     expect(imgs.length).toBe(2);
-    expect(imgs[0]).toContain(k.split("/").pop()!);
-    expect(imgs[1]).toContain(a.split("/").pop()!);
+    expect(imgs[0]).toContain(nomSansExt(k));
+    expect(imgs[1]).toContain(nomSansExt(a));
+  });
+});
+
+describe("le dossier livré", () => {
+  const dossierLivre = (id: string) => join(process.env.MONTAJ_CLIENTS_DIR!, id, "livraison");
+  const imagesLivre = (id: string) => {
+    const d = join(dossierLivre(id), "images");
+    return readdirSync(d).sort();
+  };
+  const largeurFichier = async (f: string) => Math.round(Number((await new Image(await Bun.file(f).bytes()).metadata()).width) || 0);
+
+  test("chaque image a un vrai nom, présent dans le dossier, à sa largeur", async () => {
+    const a = await photoDe(2000, 5);
+    const octetsB = await imageDe(1800);
+    ajouterPhoto(a.id, { octets: octetsB, type: "image/jpeg", alt: "Deuxième photo du site", largeur: 1800 });
+    await preparerPhoto(a.id, nomSansExt(photosDe(a.id)[1].src) + ".jpg");
+    const s0 = photosDe(a.id)[0].src;
+    changerRolePhoto(a.id, s0, "facade");
+    const exporte = await exporterSite(a.id);
+    const index = readFileSync(join(dossierLivre(a.id), "index.html"), "utf8");
+    /* Aucune adresse d'image ne porte de paramètre. */
+    expect(index).not.toMatch(/<img [^>]*\?/);
+    expect(index).not.toContain("/photos/");
+    const srcs = [...index.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]);
+    expect(srcs.length).toBe(2);
+    const larg = [];
+    for (const src of srcs) {
+      /* Le fichier existe, et c'est bien celui que la page nomme. */
+      expect(existsSync(join(dossierLivre(a.id), src))).toBe(true);
+      larg.push(await largeurFichier(join(dossierLivre(a.id), src)));
+    }
+    /* La façade part en 1 600 px, l'autre en 900 px. */
+    expect(larg[0]).toBe(1600);
+    expect(larg[1]).toBe(900);
+    /* Le dossier ne porte que ces deux images. */
+    expect(imagesLivre(a.id).length).toBe(2);
+    expect(exporte.fichiers.filter((f) => f.nom.startsWith("images/")).length).toBe(2);
+    expect(readdirSync(join(process.env.MONTAJ_CLIENTS_DIR!, a.id, "livraison"))).not.toContain("photos");
+    /* Le fichier lourd d'origine ne part pas. */
+    expect(exporte.fichiers.some((f) => /^images\/p_[a-z0-9]+\.(jpg|png)$/.test(f.nom))).toBe(false);
+    /* Le cache long des images est écrit dans _headers. */
+    const entetes = readFileSync(join(dossierLivre(a.id), "_headers"), "utf8");
+    expect(entetes).toContain("/images/*");
+    expect(entetes).toContain("immutable");
+  });
+
+  test("une grande copie manquante donne la 900 px, jamais un lien mort", async () => {
+    const a = await photoDe(2000, 6);
+    changerRolePhoto(a.id, photosDe(a.id)[0].src, "facade");
+    regenerer(a.id);
+    /* L'original disparaît : la grande copie ne peut plus être faite. */
+    clientsEffacerGrandes(a.id);
+    rmSync(fichierPhoto(a.id, photosDe(a.id)[0].src.split("/").pop()!)!, { force: true });
+    await exporterSite(a.id);
+    const index = readFileSync(join(dossierLivre(a.id), "index.html"), "utf8");
+    const srcs = [...index.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]);
+    expect(srcs.length).toBe(1);
+    expect(existsSync(join(dossierLivre(a.id), srcs[0]))).toBe(true);
+    expect(await largeurFichier(join(dossierLivre(a.id), srcs[0]))).toBe(900);
+    expect(index).not.toMatch(/<img [^>]*\?/);
+  });
+
+  test("la largeur notée est celle qu'on voit : la rotation EXIF compte", async () => {
+    /* Une photo 1 200 x 900, tournée à droite par son EXIF : on la voit 900 de large. */
+    const source = await Bun.file(join(import.meta.dir, "../../niches/exemples/boulanger/apercu.png")).bytes();
+    const droite = await new Image(source).resize(1200, 900).jpeg({ quality: 85 }).bytes();
+    const tiff = new Uint8Array([
+      0x4d, 0x4d, 0x00, 0x2a, 0x00, 0x00, 0x00, 0x08, 0x00, 0x01, 0x01, 0x12, 0x00, 0x03, 0x00, 0x00,
+      0x00, 0x01, 0x00, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    ]);
+    const charge = new Uint8Array(6 + tiff.length);
+    charge.set([0x45, 0x78, 0x69, 0x66, 0x00, 0x00], 0);
+    charge.set(tiff, 6);
+    const taille = charge.length + 2;
+    const app1 = new Uint8Array(2 + taille);
+    app1.set([0xff, 0xe1, (taille >> 8) & 0xff, taille & 0xff], 0);
+    app1.set(charge, 4);
+    const tournee = new Uint8Array(droite.length + app1.length);
+    tournee.set(droite.subarray(0, 2), 0);
+    tournee.set(app1, 2);
+    tournee.set(droite.subarray(2), 2 + app1.length);
+    /* Le fichier brut est en paysage (1 200), l'image se voit en portrait (900). */
+    expect(Math.round(Number((await new Image(tournee).metadata()).width))).toBe(900);
+    expect(await largeurAffichee(tournee)).toBe(900);
+    expect(await largeurAffichee(droite)).toBe(1200);
   });
 });
 

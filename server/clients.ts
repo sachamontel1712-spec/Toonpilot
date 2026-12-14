@@ -813,15 +813,28 @@ export function supprimerPhoto(id: string, src: string): ClientFiche {
   return lireClient(client.id) || client;
 }
 
+/**
+ * La largeur d'une photo telle qu'on la voit. Bun.Image applique la rotation
+ * EXIF avant de mesurer : une photo verticale prise à l'horizontale annonce sa
+ * largeur d'affichage, pas celle des octets du fichier. Zéro si illisible.
+ */
+export async function largeurAffichee(octets: Uint8Array): Promise<number> {
+  try {
+    const Image = (Bun as any).Image;
+    if (!Image) return 0;
+    const meta = await new Image(octets).metadata();
+    return Math.round(Number(meta && meta.width) || 0);
+  } catch {
+    return 0;
+  }
+}
+
 /** La largeur d'une photo, lue dans son fichier. Zéro si on ne sait pas lire. */
 export async function largeurPhoto(id: string, nom: string): Promise<number> {
   const f = fichierPhoto(id, nom);
   if (!f) return 0;
   try {
-    const Image = (Bun as any).Image;
-    if (!Image) return 0;
-    const meta = await new Image(await Bun.file(f).bytes()).metadata();
-    return Math.round(Number(meta && meta.width) || 0);
+    return await largeurAffichee(await Bun.file(f).bytes());
   } catch {
     return 0;
   }
@@ -829,10 +842,11 @@ export async function largeurPhoto(id: string, nom: string): Promise<number> {
 
 /**
  * La grande copie d'une photo principale : 1 600 px de large au plus, tirée de
- * l'original. On n'agrandit jamais : une photo de 1 200 px reste à 1 200 px, et
- * une photo de 900 px n'a pas de grande copie du tout (son original suffit).
- * Les fichiers s'appellent <nom>-grand.jpg et <nom>-grand.webp ; le WebP ne
- * reste que s'il est plus léger que le JPEG.
+ * l'original. On n'agrandit jamais : une photo de 1 200 px reste à 1 200 px.
+ * La copie porte un vrai nom de fichier, <nom>-grand.<ext> : le site livré n'a
+ * donc aucun paramètre dans ses adresses, et un hébergeur statique sert le bon
+ * fichier. Un PNG reste un PNG (sa transparence est gardée). Le WebP jumeau ne
+ * reste que s'il est plus léger.
  */
 export async function photoGrande(
   id: string,
@@ -840,13 +854,13 @@ export async function photoGrande(
 ): Promise<{ fichier: string; webp: string | null; largeur: number } | null> {
   const f = fichierPhoto(id, nom);
   if (!f) return null;
-  const base = f.replace(/\.(jpg|png|webp)$/i, "");
-  const grandJpeg = base + "-grand.jpg";
-  const grandWebp = base + "-grand.webp";
+  const ext = ((f.match(/\.(jpg|png|webp)$/i) || [])[1] || "jpg").toLowerCase();
+  const grand = f.replace(/\.(jpg|png|webp)$/i, ext === "png" ? "-grand.png" : "-grand.jpg");
+  const jumeau = grand.replace(/\.(jpg|png)$/i, ".webp");
   const Image = (Bun as any).Image;
   if (!Image) return { fichier: f, webp: null, largeur: 0 };
-  if (existsSync(grandJpeg)) {
-    return { fichier: grandJpeg, webp: existsSync(grandWebp) ? grandWebp : null, largeur: 0 };
+  if (existsSync(grand)) {
+    return { fichier: grand, webp: existsSync(jumeau) ? jumeau : null, largeur: 0 };
   }
   try {
     const brut = await Bun.file(f).bytes();
@@ -855,26 +869,24 @@ export async function photoGrande(
     const largeur = Math.round(Number(meta && meta.width) || 0);
     const hauteur = Math.round(Number(meta && meta.height) || 0);
     if (!largeur) return { fichier: f, webp: null, largeur: 0 };
-    /* Sous 900 px, l'original est déjà ce que le site affiche : rien à faire. */
-    if (largeur <= 900) return { fichier: f, webp: null, largeur };
     const l = Math.min(1600, largeur);
     const h = Math.max(1, Math.round((hauteur * l) / largeur));
     const cible = l < largeur ? new Image(brut).resize(l, h) : new Image(brut);
-    const octets = await cible.jpeg({ quality: 84 }).bytes();
+    const octets = ext === "png" ? await cible.png().bytes() : await cible.jpeg({ quality: 84 }).bytes();
     if (!octets || octets.byteLength < 1000) return { fichier: f, webp: null, largeur };
-    writeFileSync(grandJpeg, octets);
-    let webp: string | null = null;
+    writeFileSync(grand, octets);
+    let twin: string | null = null;
     try {
       const w = await new Image(brut)
         .resize(l, h)
         .webp({ quality: 80 })
         .bytes();
       if (w && w.byteLength >= 1000 && w.byteLength < octets.byteLength) {
-        writeFileSync(grandWebp, w);
-        webp = grandWebp;
+        writeFileSync(jumeau, w);
+        twin = jumeau;
       }
     } catch {}
-    return { fichier: grandJpeg, webp, largeur };
+    return { fichier: grand, webp: twin, largeur };
   } catch {
     return { fichier: f, webp: null, largeur: 0 };
   }
@@ -890,9 +902,11 @@ export async function produireGrande(id: string): Promise<void> {
   if (!client) return;
   const f = join(clientsDir(), id, "site.html");
   if (!existsSync(f)) return;
-  const m = readFileSync(f, "utf8").match(/<img src="[^"]*\/photos\/(p_[a-z0-9]+\.(?:jpg|png|webp))\?g=1"/);
+  const m = readFileSync(f, "utf8").match(/<img src="[^"]*\/photos\/(p_[a-z0-9]+)-grand\.(?:jpg|png|webp)"/);
   if (!m) return;
-  await photoGrande(id, m[1]);
+  const liste = photosCompletes(client.fiche).map((p) => String(p.src || "").split("/").pop() || "");
+  const source = liste.find((n) => n.startsWith(m[1] + "."));
+  if (source) await photoGrande(id, source);
 }
 
 /**
@@ -1085,9 +1099,16 @@ const TYPES_SITE: Record<string, string> = {
 function marquerPrincipale(page: string): { html: string; nom: string } {
   const m = String(page || "").match(/<img src="([^"]+)"([^>]*fetchpriority="high"[^>]*)>/);
   if (!m) return { html: page, nom: "" };
-  const nom = (m[1].split("/").pop() || "");
-  if (!/^p_[a-z0-9]+\.(jpg|png|webp)$/.test(nom)) return { html: page, nom: "" };
-  return { html: String(page).split(m[0]).join('<img src="' + m[1] + '?g=1"' + m[2] + ">"), nom };
+  const src = m[1];
+  const nom = src.split("/").pop() || "";
+  const parts = nom.match(/^(p_[a-z0-9]+)\.(jpg|png|webp)$/);
+  if (!parts) return { html: page, nom: "" };
+  /* Un vrai nom de fichier, pas un paramètre : la copie s'appelle -grand. */
+  const grand = parts[1] + "-grand." + parts[2];
+  return {
+    html: String(page).split(m[0]).join('<img src="' + src.split(nom).join(grand) + '"' + m[2] + ">"),
+    nom,
+  };
 }
 
 /** Écrit le site de la fiche dans data/clients/<id>/. */
@@ -1142,7 +1163,7 @@ export function regenerer(id: string): { html: string; at: string } {
   if (existsSync(dossierPhotos)) {
     const garde = principale.nom.replace(/\.(jpg|png|webp)$/i, "");
     for (const f of readdirSync(dossierPhotos)) {
-      if (!/-grand\.(jpg|webp)$/i.test(f)) continue;
+      if (!/-grand\.(jpg|png|webp)$/i.test(f)) continue;
       if (garde && f.startsWith(garde + "-grand")) continue;
       rmSync(join(dossierPhotos, f), { force: true });
     }
@@ -1316,13 +1337,16 @@ export function domaineValide(brut: unknown): string | null {
   return t;
 }
 
-export function exporterSite(
+export async function exporterSite(
   id: string,
   domaineBrut?: unknown
-): { fichiers: { nom: string; octets: number }[]; octets: number; domaine: string | null; avertissement: string } {
+): Promise<{ fichiers: { nom: string; octets: number }[]; octets: number; domaine: string | null; avertissement: string }> {
   const client = lireClient(id);
   if (!client) throw new Error("Fiche introuvable");
   const source = join(clientsDir(), id);
+  /* La grande copie de la principale est faite ici : le dossier livré ne
+     dépend pas de la dernière visite ni d'une manipulation antérieure. */
+  await produireGrande(id);
   if (!existsSync(join(source, "site.html"))) regenerer(id);
   const cible = join(source, "livraison");
   rmSync(cible, { recursive: true, force: true });
@@ -1363,12 +1387,58 @@ export function exporterSite(
     writeFileSync(join(cible, nom), contenu);
     fichiers.push({ nom, octets: statSync(join(cible, nom)).size });
   };
+  /* Les images du site : un vrai nom de fichier chacune, et rien d'autre dans
+     le dossier. Un hébergeur statique sert donc exactement ce que la page
+     montre, sans paramètre à interpréter. */
+  const sourcePhotos = join(source, "photos");
+  const dossierImages = join(cible, "images");
+  const images = new Map<string, string>();
+  const choisirImage = (ref: string): string => {
+    if (images.has(ref)) return images.get(ref)!;
+    const ext = ((ref.match(/\.(jpg|png|webp)$/i) || [])[1] || "jpg").toLowerCase();
+    const base = ref.replace(/-grand\.(jpg|png|webp)$/i, "").replace(/\.(jpg|png|webp)$/i, "");
+    const original = base + "." + ext;
+    /* La grande copie d'abord (c'est celle que la page montre) ; si elle
+       manque, la 900 px ; en dernier l'original. Jamais un 404. */
+    const candidats = [
+      base + "-grand.webp",
+      base + "-grand." + ext,
+      base + "-900.webp",
+      base + "-900.jpg",
+      original,
+    ];
+    const choisi = candidats.find((c) => existsSync(join(sourcePhotos, c))) || "";
+    if (!choisi) {
+      images.set(ref, "");
+      return "";
+    }
+    mkdirSync(dossierImages, { recursive: true });
+    writeFileSync(join(dossierImages, choisi), readFileSync(join(sourcePhotos, choisi)));
+    /* Une image peut être citée deux fois (galerie et aperçu de partage) :
+       elle ne compte qu'une fois dans la liste livrée. */
+    const nomLivre = "images/" + choisi;
+    if (!fichiers.some((f) => f.nom === nomLivre)) {
+      fichiers.push({ nom: nomLivre, octets: statSync(join(dossierImages, choisi)).size });
+    }
+    images.set(ref, "images/" + choisi);
+    return "images/" + choisi;
+  };
+  const htmlSource = existsSync(join(source, "site.html")) ? readFileSync(join(source, "site.html"), "utf8") : "";
+  /* Toutes les adresses de photo, dans la page comme dans l'aperçu de partage. */
+  const refImage = /\/sites\/[\w-]+\/photos\/(p_[a-z0-9]+(?:-grand)?\.(?:jpg|png|webp))/g;
+  for (const m of htmlSource.matchAll(refImage)) choisirImage(m[1]);
+  /* Une image dont le fichier a disparu sort de la page : pas de case cassée. */
+  const htmlImages = (html: string) =>
+    html
+      .replace(refImage, (_t, ref: string) => images.get(ref) || "")
+      .replace(/<img [^>]*src=""[^>]*>/g, "")
+      .replace(/<meta property="og:image" content="">/g, "");
   for (const nom of readdirSync(source).sort()) {
     if (nom === "livraison" || nom === "photos") continue;
     const chemin = join(source, nom);
     if (!statSync(chemin).isFile()) continue;
     if (nom === "site.html") {
-      ecrireFichier("index.html", portable(readFileSync(chemin, "utf8")));
+      ecrireFichier("index.html", portable(htmlImages(htmlSource)));
       continue;
     }
     /* Le sitemap ne part que si le domaine est connu : sinon il mentirait. */
@@ -1389,16 +1459,8 @@ export function exporterSite(
     }
     ecrireFichier(nom, readFileSync(chemin));
   }
-  /* Les photos du commerce partent avec la page. */
-  const photos = join(source, "photos");
-  if (existsSync(photos)) {
-    mkdirSync(join(cible, "photos"), { recursive: true });
-    for (const nom of readdirSync(photos).sort()) {
-      const chemin = join(photos, nom);
-      if (!statSync(chemin).isFile()) continue;
-      writeFileSync(join(cible, "photos", nom), readFileSync(chemin));
-    }
-  }
+  /* Le dossier images/ est déjà écrit : une image par photo de la page, avec
+     son vrai nom. Ni original, ni copie qui ne sert pas. */
   const octets = fichiers.reduce((s, f) => s + f.octets, 0);
   return {
     fichiers,
@@ -1414,10 +1476,10 @@ export function exporterSite(
  * L'archive du site : le dossier livré, zippé, avec un nom lisible. C'est ce
  * que le navigateur enregistre, du PC comme du téléphone.
  */
-export function archiveSite(id: string, domaineBrut?: unknown): { nom: string; octets: Uint8Array } {
+export async function archiveSite(id: string, domaineBrut?: unknown): Promise<{ nom: string; octets: Uint8Array }> {
   const client = lireClient(id);
   if (!client) throw new Error("Fiche introuvable");
-  exporterSite(id, domaineBrut);
+  await exporterSite(id, domaineBrut);
   const dossier = join(clientsDir(), id, "livraison");
   const entrees: { nom: string; octets: Uint8Array }[] = [];
   const ajouter = (base: string, prefixe: string) => {

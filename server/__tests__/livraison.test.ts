@@ -47,11 +47,11 @@ describe("l'archive du site", () => {
     expect(nomArchive("Épicerie Générale & Cie")).toBe("site-epicerie-generale-cie.zip");
   });
 
-  test("l'archive contient tout le site, et aucun chemin d'essai", () => {
+  test("l'archive contient tout le site, et aucun chemin d'essai", async () => {
     const c = creerClient({ nom: "Boulangerie de l'Essai", commune: "Exemple-sur-Loire" });
     repondre(c.id, "telephone", { valeur: "02 40 00 00 00", etat: "public_sur" });
     repondre(c.id, "adresse", { valeur: "12 rue des Tanneurs", etat: "public_sur" });
-    const { nom, octets } = archiveSite(c.id, "boulangerie-essai.fr");
+    const { nom, octets } = await archiveSite(c.id, "boulangerie-essai.fr");
 
     expect(nom).toBe("site-boulangerie-de-l-essai.zip");
     /* Un vrai ZIP : signature, et une fin de répertoire. */
@@ -79,10 +79,10 @@ describe("l'archive du site", () => {
     expect(sitemap).toContain("https://boulangerie-essai.fr/");
   });
 
-  test("deux archives du même site sont identiques", () => {
+  test("deux archives du même site sont identiques", async () => {
     const c = creerClient({ nom: "Commerce stable" });
-    const a = archiveSite(c.id, "exemple-essai.fr");
-    const b = archiveSite(c.id, "exemple-essai.fr");
+    const a = await archiveSite(c.id, "exemple-essai.fr");
+    const b = await archiveSite(c.id, "exemple-essai.fr");
     expect(a.nom).toBe(b.nom);
     expect(a.octets.length).toBe(b.octets.length);
   });

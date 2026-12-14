@@ -53,6 +53,7 @@ import {
   creerClient,
   fichePourEcran,
   fichierPhoto,
+  largeurAffichee,
   photoGrande,
   photoServie,
   lireClient,
@@ -902,7 +903,7 @@ async function api(req: Request, url: URL): Promise<Response> {
     if (body.which === "livraison" && !demande) return fail("Fiche inconnue", 400);
     if (body.which === "livraison" && !existsSync(demande)) {
       try {
-        exporterSite(String(body.client || ""), body.domaine || "");
+        await exporterSite(String(body.client || ""), body.domaine || "");
       } catch (e: any) {
         return fail(e?.message || "Dossier absent", 400);
       }
@@ -975,7 +976,7 @@ async function api(req: Request, url: URL): Promise<Response> {
   if (zipMatch && method === "GET") {
     if (!lireClient(zipMatch[1])) return fail("Fiche introuvable", 404);
     try {
-      const archive = archiveSite(zipMatch[1], url.searchParams.get("domaine") || "");
+      const archive = await archiveSite(zipMatch[1], url.searchParams.get("domaine") || "");
       return new Response(archive.octets, {
         headers: {
           "Content-Type": "application/zip",
@@ -990,7 +991,7 @@ async function api(req: Request, url: URL): Promise<Response> {
   const xMatch = p.match(/^\/api\/clients\/([\w-]+)\/export$/);
   if (xMatch && method === "GET") {
     try {
-      return json(exporterSite(xMatch[1], url.searchParams.get("domaine") || ""));
+      return json(await exporterSite(xMatch[1], url.searchParams.get("domaine") || ""));
     } catch (e: any) {
       return fail(e?.message || "Export impossible", 400);
     }
@@ -1090,11 +1091,8 @@ async function api(req: Request, url: URL): Promise<Response> {
         const octets = new Uint8Array(await req.arrayBuffer());
         /* La largeur de l'original est notée tout de suite : l'app sait si la
            grande copie est possible, sans agrandir un pixel. */
-        let largeur = 0;
-        try {
-          const meta = await new (Bun as any).Image(octets).metadata();
-          largeur = Math.round(Number(meta && meta.width) || 0);
-        } catch {}
+        /* La largeur d'affichage, rotation EXIF comprise. */
+        const largeur = await largeurAffichee(octets);
         const maj = ajouterPhoto(id, {
           octets,
           type: String(req.headers.get("content-type") || ""),
@@ -1230,16 +1228,18 @@ Bun.serve({
         const mPhoto = reste.match(/^([\w-]{4,40})\/photos\/([\w.-]{4,60})$/);
         if (mPhoto) {
           /* La photo part réduite à 900 px : le téléphone ne télécharge pas 3 Mo.
-             La photo principale porte ?g=1 : elle part en 1 600 px au plus. */
+             Une photo principale s'appelle <nom>-grand.<ext> : elle part en
+             1 600 px au plus. Aucun paramètre dans l'adresse. */
           /* Un navigateur récent reçoit le WebP ; un ancien, le JPEG. Même adresse. */
           const accepteWebp = String(req.headers.get("accept") || "").includes("image/webp");
-          const grande = url.searchParams.get("g") === "1";
-          let fichier = accepteWebp ? photoWebp(mPhoto[1], mPhoto[2]) : null;
-          if (!fichier) fichier = await photoServie(mPhoto[1], mPhoto[2]);
-          if (grande) {
-            const g = await photoGrande(mPhoto[1], mPhoto[2]);
+          const grande = /-grand\.(jpg|png|webp)$/i.test(mPhoto[2]);
+          const source = grande ? mPhoto[2].replace(/-grand(\.(jpg|png|webp))$/i, "$1") : mPhoto[2];
+          let fichier = grande ? null : accepteWebp ? photoWebp(mPhoto[1], source) : null;
+          if (!fichier && grande) {
+            const g = await photoGrande(mPhoto[1], source);
             if (g) fichier = (accepteWebp && g.webp) || g.fichier;
           }
+          if (!fichier) fichier = await photoServie(mPhoto[1], source);
           if (!fichier) return new Response("Photo inconnue", { status: 404 });
           const type = /\.webp$/i.test(fichier)
             ? "image/webp"

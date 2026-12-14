@@ -237,13 +237,15 @@ ajouter("la fiche garde le rôle de chaque photo", JSON.stringify(roles) === JSO
 const page = await (await fetch(base + "/sites/" + client.id + "/")).text();
 const imgs = [...page.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]);
 /* Le nom du fichier, sans le ?g=1 de la grande copie. */
-const nomImage = (u: string) => u.split("?")[0].split("/").pop();
+/* Le nom du fichier, ramené à celui de la photo d'origine. */
+const nomImage = (u: string) => (u.split("?")[0].split("/").pop() || "").replace(/-grand(\.[a-z]+)$/, "$1");
 ajouter("le site met la façade en premier", imgs.length === 3 && imgs[0].includes("p_") && (q.valeur as any[])[2].src.split("/").pop() === nomImage(imgs[0]), imgs.length + " images");
 
 /* La photo principale demande sa grande copie. L'original fait 450 px : le
    serveur ne l'agrandit pas, et l'app le dit. */
-ajouter("la photo principale demande sa grande copie", /\?g=1$/.test(imgs[0]), imgs[0]);
-const rep = await fetch(base + imgs[0].split("?")[0] + "?g=1");
+ajouter("la photo principale a un vrai nom de fichier", /-grand\.(jpg|png|webp)$/.test(imgs[0]), imgs[0]);
+ajouter("aucune adresse d'image ne porte de paramètre", !/<img [^>]*\?/.test(page), (/<img [^>]*\?/.test(page) ? "un paramètre traîne" : "aucun"));
+const rep = await fetch(base + imgs[0]);
 const octetsImage = new Uint8Array(await rep.arrayBuffer());
 const servie = Math.round(Number((await new (Bun as any).Image(octetsImage).metadata()).width) || 0);
 ajouter("sans agrandissement : la photo principale reste à 450 px", servie === 450, servie + " px servi");
