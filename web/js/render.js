@@ -1559,6 +1559,9 @@ const CAPTION_INK = "#d4f23a";
  * La ponctuation collée au mot est retirée (l'apostrophe interne reste).
  */
 function drawCaptions(ctx, W, H, scene, local, alpha) {
+  // Contrôle : le rectangle du mot affiché, en pixels, pour mesurer le
+  // chevauchement avec les visages (window.__verifier donne les têtes).
+  if (typeof window !== "undefined") window.__motAffiche = null;
   const sched = wordSchedule(scene.narration, scene.dur);
   if (!sched.length) return;
   // le mot en cours (le dernier commencé) : un seul à l'écran
@@ -1608,6 +1611,16 @@ function drawCaptions(ctx, W, H, scene, local, alpha) {
   ctx.fillStyle = CAPTION_INK;
   ctx.fillText(word, 0, 0);
   ctx.restore();
+  if (typeof window !== "undefined") {
+    const demi = (w0 * sc) / 2;
+    window.__motAffiche = {
+      mot: word,
+      x0: Math.round(W / 2 - demi),
+      x1: Math.round(W / 2 + demi),
+      y0: Math.round(y - size * sc * 0.62),
+      y1: Math.round(y + size * sc * 0.62),
+    };
+  }
 }
 
 /* Lignes de vitesse : elles partent du bord et laissent le visage et le mot

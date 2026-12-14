@@ -911,8 +911,10 @@ function applyAction(c, act, t, q = 0) {
     c.head.rotation.x = -0.06;
     c.armL.rotation.x = -1.32 * g;
     c.armR.rotation.x = -1.3 * g;
-    c.armL.rotation.z = 0.1;
-    c.armR.rotation.z = -0.1;
+    // Les deux bras s'écartent en montant : tendus pile devant, ils se
+    // cachaient derrière le buste.
+    c.armL.rotation.z = 0.1 - 1.7 * g;
+    c.armR.rotation.z = -0.1 + 1.7 * g;
     c.legL.rotation.x = st * 0.34;
     c.legR.rotation.x = -st * 0.34;
     c.root.position.y = Math.abs(st) * 0.02;
@@ -924,9 +926,13 @@ function applyAction(c, act, t, q = 0) {
     // Le poing part bas et monte franchement au milieu de la scène : l'écart
     // d'angle ne dépend plus de l'instant où on regarde.
     const kp = Math.min(1, Math.max(0, q));
-    const punch = lerp(-0.55, -2.6, Math.min(1, kp * 1.8)) + Math.sin(t * 6.4) * 0.12;
+    const montee = Math.min(1, kp * 1.8);
+    const punch = lerp(-0.55, -1.0, montee) + Math.sin(t * 6.4) * 0.12;
     c.armR.rotation.x = punch;
-    c.armR.rotation.z = -0.3;
+    // Le poing monte SUR LE CÔTÉ (rotation z) : les rotations x seules
+    // laissaient le bras à hauteur de taille, caché dans le buste. Sonde :
+    // z = 2,0 rad met le bras à hauteur d'épaule, 60 px hors du corps.
+    c.armR.rotation.z = -0.3 + 2.0 * montee;
     c.armL.rotation.x = -0.35;
     c.body.rotation.x = 0.06 + (kp > 0.45 ? 0.2 : 0);
     c.body.rotation.y = (kp > 0.45 ? 0.1 : -0.08);
@@ -997,8 +1003,10 @@ function applyAction(c, act, t, q = 0) {
     // L'amplitude va de -0,15 rad (bras le long du corps) à -1,60 rad (bras
     // tendu devant) : environ 83° d'écart, stable quel que soit l'instant.
     const gt = Math.min(1, Math.max(0, q) * 1.9);
-    c.armR.rotation.x = lerp(-0.15, -1.6, gt);
-    c.armR.rotation.z = -0.12 * gt;
+    c.armR.rotation.x = lerp(-0.15, -0.9, gt);
+    // Le bras se lève latéralement : tendu pile devant le buste, il ne se
+    // lisait pas à l'image (mesure de 13,2 s et 18,5 s).
+    c.armR.rotation.z = -0.12 + 1.9 * gt;
     c.armL.rotation.x = -0.12;
     c.armL.rotation.z = 0.1;
     c.body.rotation.x = 0.03;
@@ -5903,7 +5911,13 @@ export function createStage3D(W, H, style, video, timeline) {
       mood: endZone ? "happy" : sceneMood(cur, idx),
       still: !endZone && !speaking && !act && !restless,
     });
-    applyAction(hero, act, t, sceneQ);
+    // Le geste va au personnage NOMMÉ par la phrase, pas toujours au héros :
+    // « Marc frappe » faisait frapper Léo ; Marc restait les bras baissés et
+    // l'image ne montrait aucun geste, même avec 71,6° dans les données.
+    let acteur = hero;
+    const nommeDans = (p) => p && p.nom && new RegExp("(^|[^\\p{L}])" + p.nom + "([^\\p{L}]|$)", "u").test(cur.narration || "");
+    if (distribution && nommeDans(distribution.central) && ghost) acteur = ghost;
+    applyAction(acteur, act, t, sceneQ);
     // Sur un vélo, on regarde DEVANT soi : le modèle du vélo est posé le long
     // de l'axe X, le cavalier doit donc se tourner de 90° dans le sens de la
     // marche. Sans cela il restait assis de face, comme sur une chaise.
@@ -5994,6 +6008,9 @@ export function createStage3D(W, H, style, video, timeline) {
         const gz = heroZ + place.z + off.pz * dist * off.sign;
         g.root.position.set(gx, 0.06 + Math.sin(t * 1.7) * 0.03, gz);
         g.root.rotation.y = Math.atan2(heroX + place.x - gx, heroZ + place.z - gz);
+        // Quand c'est lui qui joue le geste, il s'ouvre d'un quart de tour vers
+        // la caméra : de profil, le bras levé passe derrière le corps.
+        if (act) g.root.rotation.y *= 0.35;
         g.root.visible = true;
         separateOnScreen(hero, g, 0.34);
         const halo = g.root.getObjectByName("ghostHalo");
@@ -6505,11 +6522,22 @@ export function createStage3D(W, H, style, video, timeline) {
     // qui reste dans le cadre. Aucun œil humain n'est nécessaire.
     try {
       const persos = [];
-      const ajoute = (root, nom, role) => {
+      const ajoute = (root, nom, role, perso) => {
         if (!root) return;
         const box = new THREE.Box3().setFromObject(root);
         if (box.isEmpty()) return;
         const p = new THREE.Vector3();
+        // Boîtes en pixels de l'image (0..W, 0..H) : le cadrage, la part du
+        // groupe et le chevauchement des sous-titres se mesurent là.
+        const enPixels = (bb) => {
+          const xs = [], ys = [];
+          for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) {
+            p.set(x, y, z).project(camera);
+            xs.push((p.x * 0.5 + 0.5) * W);
+            ys.push((0.5 - p.y * 0.5) * H);
+          }
+          return { x0: Math.round(Math.min(...xs)), y0: Math.round(Math.min(...ys)), x1: Math.round(Math.max(...xs)), y1: Math.round(Math.max(...ys)) };
+        };
         const proj = [];
         for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
           p.set(x, y, z).project(camera);
@@ -6530,9 +6558,25 @@ export function createStage3D(W, H, style, video, timeline) {
         root.traverse((o) => {
           if (o.name === "bras") bras = Math.max(bras, Math.abs(o.rotation.x) + Math.abs(o.rotation.z));
         });
+        let tetePx = null, mainPx = null;
+        if (perso && perso.head) {
+          const hb = new THREE.Box3().setFromObject(perso.head);
+          if (!hb.isEmpty()) tetePx = enPixels(hb);
+        }
+        let brasPx = null;
+        if (perso && perso.armR) {
+          p.setFromMatrixPosition(perso.armR.matrixWorld).project(camera);
+          mainPx = [Math.round((p.x * 0.5 + 0.5) * W), Math.round((0.5 - p.y * 0.5) * H)];
+          const ab = new THREE.Box3().setFromObject(perso.armR);
+          if (!ab.isEmpty()) brasPx = enPixels(ab);
+        }
         persos.push({
           // Trace : quel maillage est mesuré et avec quel matériau.
           maille: root.name,
+          px: enPixels(box),
+          tete: tetePx,
+          main: mainPx,
+          brasPx,
           matId: mat ? String(mat.uuid).slice(0, 8) : "aucun",
           bras: +((bras * 180) / Math.PI).toFixed(1),
           nom,
@@ -6543,10 +6587,10 @@ export function createStage3D(W, H, style, video, timeline) {
           teinte: hsl ? Math.round(hsl.h * 360) : null,
         });
       };
-      ajoute(hero.root, hero.root.name, "heros");
-      ajoute(partner.root, partner.root.name, "secondaire");
-      ajoute(ghost && ghost.root, ghost ? ghost.root.name : "", "central");
-      for (const [id, c] of guestCast) ajoute(c.root, id, "invite");
+      ajoute(hero.root, hero.root.name, "heros", hero);
+      ajoute(partner.root, partner.root.name, "secondaire", partner);
+      ajoute(ghost && ghost.root, ghost ? ghost.root.name : "", "central", ghost);
+      for (const [id, c] of guestCast) ajoute(c.root, id, "invite", c);
       api.verif = { t: +t.toFixed(2), scene: idx, persos };
     } catch {}
 
