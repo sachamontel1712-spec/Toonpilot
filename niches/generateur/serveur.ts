@@ -18,6 +18,7 @@
  */
 import { join, normalize, dirname, extname, resolve } from "node:path";
 import { reponseRecherche, reponseFiche } from "./api-publique.ts";
+import { reponsePhoto } from "./api-photo.ts";
 
 const ICI = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const RACINE = resolve(ICI).toLowerCase();
@@ -51,6 +52,10 @@ const serveur = Bun.serve({
       if (req.method !== "GET") return new Response("méthode", { status: 405 });
       return reponseFiche(u, process.env);
     }
+
+    /* Une photo arrive ici avant tout enregistrement : le poids et la
+       signature sont vérifiés par le serveur, pas seulement par le navigateur. */
+    if (u.pathname === "/api/photo") return reponsePhoto(req);
 
     /* Fichiers du générateur, et rien d'autre : pas de dossier parent. */
     const demande = u.pathname === "/" ? "/index.html" : u.pathname;

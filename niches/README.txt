@@ -17,9 +17,13 @@ Contenu fourni par le client, accord ecrit avant toute reprise.
 - Une refonte demande deux cases cochees dans le formulaire : « textes et photos
   fournis par le commercant » et « accord ecrit avant toute reprise ».
 - Sans ces deux cases, le generateur refuse de telecharger le site.
-- Les photos viennent du commercant. Elles sont reduites a 1200 px et compressees
-  dans le navigateur. Sans description ecrite par le client, la photo n'entre pas
-  dans la page (regle A4).
+- Les photos viennent du commercant. Six au plus par site, un role par photo
+  dans cet ordre : facade, interieur, produit ou prestation, equipe, detail,
+  avant/apres. La premiere est produite en 1600 px, les autres en 900 px, en
+  WebP quand c'est plus leger, en JPEG sinon. 20 Mo au plus par fichier, refuse
+  par le navigateur ET par le serveur local (/api/photo). Une photo sans
+  description reste sur la page avec la phrase neutre de son role. Les photos
+  sont ecrites dans images/ : la page reste sous ses plafonds.
 - Aucune donnee client reelle dans ce dossier : les trois exemples sont fictifs et
   le disent a l'ecran.
 
@@ -326,9 +330,10 @@ OU VIVENT LES FICHIERS
 - Les cinq questions « Services en plus » portent horsSite: true. Elles sont
   pour Sacha, jamais pour la page. L'app lit le drapeau, elle ne devine plus
   d'apres le prefixe svc_.
-- Une photo = un fichier du commerce (src) + une description ecrite par lui
-  (alt) + le metier concerne. Aucune image reprise d'un autre site, aucune
-  image generique. Sans fichier ou sans description, rien ne s'affiche.
+- Une photo = un fichier du commerce + son role + une description ecrite par
+  lui. Aucune image reprise d'un autre site, aucune image generique. Sans
+  fichier, rien ne s'affiche ; sans description, la phrase du role prend la
+  place (voir niches/generateur/photos.js).
 - fiches/exemple-*.json : les trois exemples, etats compris.
 - rendez-vous/questions.html : la feuille d'une page, imprimable, deux colonnes,
   avec les trois palettes du metier a entourer (une feuille par metier)
@@ -393,7 +398,8 @@ Ordre des sections, du haut vers le bas :
    trait de la seconde couleur, etiquette « Mise en avant », pas d'aplat plein) ;
 4. comment ca se passe : trois etapes numerotees, mots propres au metier ;
 5. bande d'appel : teinte tres claire, trait de marque, une phrase, un bouton ;
-6. photos du commerce ; sans photo, la section et son lien de menu disparaissent ;
+6. photos du commerce, six au plus ; sans photo, la section et son lien de menu
+   disparaissent, sauf en demonstration ou un motif du metier tient la place ;
 7. qui je suis : la presentation deja saisie, en trois blocs courts ;
 8. avis des clients ;
 9. questions frequentes : trois ou quatre, en details/summary, sans JavaScript ;

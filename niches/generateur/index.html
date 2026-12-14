@@ -135,6 +135,11 @@
   .photo .p-alt input{border:0;border-top:1px solid var(--line);border-radius:0;font-size:11px;padding:6px 7px;background:transparent}
   .photo .p-alt button{border:0;border-top:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
   .photo .p-alt button:hover{color:var(--err)}
+  .photo-role{padding:5px 7px 0;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+  .photo-note{padding:2px 7px 6px;font-size:10.5px;line-height:1.35;color:var(--warn)}
+  .photo-note.ok{color:var(--muted)}
+  .photo-etat{grid-column:1/-1;margin:0 0 6px;font-size:11.5px;line-height:1.45;color:var(--muted)}
+  .photo-etat b{color:var(--ink)}
 
   /* ---------- colonne aperçu ---------- */
   .preview-col{display:flex;flex-direction:column;min-width:0;background:#0b0e12}
@@ -352,6 +357,7 @@
 <script src="palettes.js"></script>
 <script src="reglages.js"></script>
 <script src="moteur.js"></script>
+<script src="photos.js"></script>
 <script src="regles.js"></script>
 <script src="donnees-demo.js"></script>
 <script src="formulaire.js"></script>
@@ -378,7 +384,20 @@
     p.accordEcrit = $("accordEcrit").checked;
     p.contenuFourni = $("contenuFourni").checked;
     p.demo = !!(fiche.reglages && fiche.reglages.demo);
-    p.photos = photos.filter(function (x) { return x.alt && x.alt.trim(); });
+    /* Six photos au plus partent sur la page ; les autres restent dans la
+       fiche. Une photo sans description garde sa place, avec la phrase neutre
+       de son rôle. */
+    p.photos = photos.slice(0, MontajPhotos.MAX).map(function (x, i) {
+      return {
+        src: x.src,
+        fichier: x.fichier,
+        octets: x.octets,
+        largeur: x.largeur,
+        hauteur: x.hauteur,
+        role: MontajPhotos.roleDe(x, i).cle,
+        alt: MontajPhotos.altDe(x, i),
+      };
+    });
     return p;
   }
 
@@ -388,20 +407,49 @@
     s.className = "status" + (type ? " " + type : "");
   }
 
-  function reduire(fichier) {
+  /* Poids d'un data URI, sans le décoder : la base 64 fait 4 octets pour 3. */
+  function poidsData(d) {
+    var i = String(d).indexOf(",");
+    var s = String(d).slice(i + 1);
+    var fin = s.slice(-2) === "==" ? 2 : s.slice(-1) === "=" ? 1 : 0;
+    return Math.round((s.length * 3) / 4) - fin;
+  }
+
+  /* 1 600 px pour la première photo, 900 px pour les autres ; WebP quand il est
+     plus léger, JPEG sinon. */
+  function reduire(fichier, rang) {
     return new Promise(function (res, rej) {
+      var refus = MontajPhotos.refusFichier(fichier);
+      if (refus) { rej(new Error(refus)); return; }
       var img = new Image();
       var url = URL.createObjectURL(fichier);
       img.onload = function () {
-        var r = Math.min(1, 1200 / Math.max(img.width, img.height));
+        var cote = MontajPhotos.cible(rang);
+        var r = Math.min(1, cote / Math.max(img.width, img.height));
         var c = document.createElement("canvas");
         c.width = Math.round(img.width * r);
         c.height = Math.round(img.height * r);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
         URL.revokeObjectURL(url);
-        res(c.toDataURL("image/jpeg", 0.82));
+        var jpeg = { src: c.toDataURL("image/jpeg", 0.82), type: "image/jpeg" };
+        var webp = null;
+        try {
+          var w = c.toDataURL("image/webp", 0.8);
+          if (w.indexOf("data:image/webp") === 0) webp = { src: w, type: "image/webp" };
+        } catch (e) {}
+        jpeg.octets = poidsData(jpeg.src);
+        if (webp) webp.octets = poidsData(webp.src);
+        var choisi = MontajPhotos.choisirFormat(webp, jpeg);
+        res({
+          src: choisi.src,
+          type: choisi.type,
+          octets: choisi.octets,
+          fichier: MontajPhotos.nomFichier(rang, choisi.type),
+          largeur: c.width,
+          hauteur: c.height,
+        });
       };
-      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error("image illisible")); };
+      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error(MontajPhotos.MESSAGE_ILLISIBLE)); };
       img.src = url;
     });
   }
@@ -410,22 +458,50 @@
     if (!refs || !refs.photos) return;
     var zone = refs.photos.zone;
     zone.innerHTML = "";
+
+    /* Ce qui manque encore, et à quoi la photo servira. */
+    var etat = document.createElement("p");
+    etat.className = "photo-etat";
+    etat.textContent = MontajPhotos.manque(photos.length);
+    zone.appendChild(etat);
+    var enTrop = MontajPhotos.trop(photos.length);
+    if (enTrop) {
+      var suite = document.createElement("p");
+      suite.className = "photo-etat";
+      suite.textContent = enTrop;
+      zone.appendChild(suite);
+    }
+
     photos.forEach(function (p, i) {
+      var role = MontajPhotos.roleDe(p, i);
       var box = document.createElement("div");
       box.className = "photo";
       var img = document.createElement("img");
       img.src = p.src;
       img.alt = "";
       box.appendChild(img);
+      var nom = document.createElement("div");
+      nom.className = "photo-role";
+      nom.textContent = i < MontajPhotos.MAX ? i + 1 + ". " + role.titre : i + 1 + ". Hors de la page";
+      box.appendChild(nom);
       var ligne = document.createElement("div");
       ligne.className = "p-alt";
       var alt = document.createElement("input");
       alt.type = "text";
       alt.placeholder = "Que voit-on ?";
       alt.maxLength = 118;
-      alt.setAttribute("aria-label", "Description de la photo " + (i + 1));
+      alt.setAttribute("aria-label", "Description de la photo " + (i + 1) + " : " + role.titre);
       alt.value = p.alt || "";
-      alt.oninput = function () { photos[i].alt = alt.value; render(); };
+      /* La frappe ne reconstruit pas la grille : seule la note du dessous suit. */
+      alt.oninput = function () {
+        photos[i].alt = alt.value;
+        note.className = "photo-note" + (MontajPhotos.altEcrit(photos[i]) ? " ok" : "");
+        note.textContent = MontajPhotos.altEcrit(photos[i])
+          ? photos[i].alt.trim().length + " caractères." +
+            (photos[i].alt.trim().length < 60 ? " Une phrase de 60 à 120 caractères décrit mieux." : "")
+          : "Description à écrire : la page affiche « " + MontajPhotos.altDe(photos[i], i) + " ».";
+        render();
+      };
       var del = document.createElement("button");
       del.type = "button";
       del.textContent = "×";
@@ -434,19 +510,49 @@
       ligne.appendChild(alt);
       ligne.appendChild(del);
       box.appendChild(ligne);
+      /* Tant que la phrase n'est pas écrite, la page affiche la phrase du rôle.
+         L'app le dit, au lieu de laisser croire que la description est prête. */
+      var note = document.createElement("div");
+      note.className = "photo-note" + (MontajPhotos.altEcrit(p) ? " ok" : "");
+      note.textContent = i >= MontajPhotos.MAX
+        ? "Cette photo reste dans la fiche : six photos au plus sur la page."
+        : MontajPhotos.altEcrit(p)
+        ? p.alt.trim().length + " caractères." +
+          (p.alt.trim().length < 60 ? " Une phrase de 60 à 120 caractères décrit mieux." : "")
+        : "Description à écrire : la page affiche « " + MontajPhotos.altDe(p, i) + " ».";
+      box.appendChild(note);
       zone.appendChild(box);
     });
   }
 
   function ajouterFichiers(liste) {
-    var fichiers = Array.prototype.slice.call(liste || []).slice(0, 6 - photos.length);
-    if (!fichiers.length) { dire("6 photos maximum.", "err"); return; }
-    Promise.all(fichiers.map(reduire)).then(function (urls) {
-      urls.forEach(function (src) { photos.push({ src: src, alt: "" }); });
-      afficherPhotos();
-      render();
-      dire("Photo(s) ajoutée(s). Écrivez maintenant ce qu'on voit.", "warn");
-    }).catch(function () { dire("Une photo n'a pas pu être lue.", "err"); });
+    var arrives = Array.prototype.slice.call(liste || []);
+    if (!arrives.length) return;
+    var refus = arrives.map(function (f) { return MontajPhotos.refusFichier(f); }).filter(Boolean);
+    var fichiers = arrives.filter(function (f) { return !MontajPhotos.refusFichier(f); });
+    if (!fichiers.length) { dire(refus[0] || MontajPhotos.MESSAGE_ILLISIBLE, "err"); return; }
+
+    /* Le serveur local vérifie à son tour : poids et signature du fichier. */
+    var controle = location.protocol === "file:"
+      ? Promise.resolve()
+      : Promise.all(fichiers.map(function (f) {
+          return fetch("/api/photo", { method: "POST", body: f })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { if (!j || !j.ok) throw new Error((j && j.message) || MontajPhotos.MESSAGE_ILLISIBLE); });
+        }));
+
+    controle
+      .then(function () {
+        return Promise.all(fichiers.map(function (f, i) { return reduire(f, photos.length + i); }));
+      })
+      .then(function (rendues) {
+        rendues.forEach(function (x) { photos.push(x); });
+        afficherPhotos();
+        render();
+        var enTrop = MontajPhotos.trop(photos.length);
+        dire(enTrop || (refus.length ? refus[0] : "Photo(s) ajoutée(s). Écrivez maintenant ce qu'on voit."), enTrop || refus.length ? "warn" : "ok");
+      })
+      .catch(function (e) { dire(String((e && e.message) || MontajPhotos.MESSAGE_ILLISIBLE), "err"); });
   }
 
   /* La fiche garde la provenance de chaque valeur pré-remplie, comme elle garde
@@ -908,7 +1014,22 @@
         await ecrire("robots.txt", site.robots);
         await ecrire("404.html", site.notFound);
         if (site.sitemap) await ecrire("sitemap.xml", site.sitemap);
-        dire((site.sitemap ? 10 : 9) + " fichiers écrits dans " + dir.name + " (" + c.r.reussi + " règles ok).", "ok");
+        /* Les photos partent une par une dans images/ : la page reste légère. */
+        var images = site.images || [];
+        if (images.length) {
+          var dossierImages = await dir.getDirectoryHandle("images", { create: true });
+          for (var k = 0; k < images.length; k++) {
+            var h2 = await dossierImages.getFileHandle(images[k].nom, { create: true });
+            var w2 = await h2.createWritable();
+            await w2.write(images[k].octets);
+            await w2.close();
+          }
+        }
+        dire(
+          (site.sitemap ? 10 : 9) + " fichiers" + ((site.images || []).length ? " et " + site.images.length + " photos" : "") +
+            " écrits dans " + dir.name + " (" + c.r.reussi + " règles ok).",
+          "ok"
+        );
         return;
       } catch (e) {
         if (e && e.name === "AbortError") { dire("Téléchargement annulé."); return; }

@@ -254,14 +254,14 @@
           var input = el("input", { type: "file", id: "fichiers", accept: "image/*", multiple: "multiple", style: "display:none" });
           var bouton = el("button", { type: "button", class: "depot", id: "addPhoto" });
           bouton.appendChild(el("span", { class: "depot-t", text: "Ajouter les photos du commerce" }));
-          bouton.appendChild(el("span", { class: "depot-d", text: "Cliquez ici, ou glissez les photos. 6 au plus." }));
+          bouton.appendChild(el("span", { class: "depot-d", text: "Cliquez ici, ou glissez les photos. Six vont sur la page ; les autres restent dans la fiche." }));
           box.appendChild(zone);
           box.appendChild(input);
           box.appendChild(bouton);
           box.appendChild(
             el("p", {
               class: "hint",
-              text: "Chaque photo est réduite à 1 200 px dans le navigateur. Sans description, elle n'entre pas dans la page.",
+              text: "Six photos au plus, avec un rôle dans l'ordre : façade, intérieur, produit ou prestation, équipe, détail, avant/après. La première est produite en 1 600 px, les autres en 900 px, en WebP quand c'est plus léger. Une photo sans description reste sur la page avec la phrase de son rôle, et l'app vous demande la vraie phrase. 20 Mo au plus par fichier.",
             })
           );
           refs.photos = { zone: zone, input: input, bouton: bouton };

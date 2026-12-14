@@ -355,27 +355,90 @@
     return couper(nom, place) + " — " + queue;
   }
 
-  function motif(i, palette) {
-    /* Photo d'attente : deux teintes de la marque, sans l'accent (trop vif). */
+  /* Les six rôles d'une photo, dans l'ordre de la page. Une photo sans
+     description écrite par le commerçant garde sa place et prend la phrase
+     neutre de son rôle : elle est vraie, et ne décrit rien d'autre. */
+  var ROLES_PHOTO = [
+    { cle: "facade", titre: "Façade", alt: "Façade de la boutique", sert: "montre où l'on entre." },
+    { cle: "interieur", titre: "Intérieur", alt: "Intérieur du commerce", sert: "montre la salle ou l'atelier." },
+    { cle: "produit", titre: "Produit ou prestation", alt: "Produit ou prestation du commerce", sert: "montre ce que le client achète." },
+    { cle: "equipe", titre: "L'équipe", alt: "L'équipe au travail", sert: "montre qui va le recevoir." },
+    { cle: "detail", titre: "Un détail", alt: "Détail du métier", sert: "montre la matière ou le geste." },
+    { cle: "avant", titre: "Avant / après", alt: "Avant et après le travail", sert: "montre le résultat fini." },
+  ];
+  var PHOTOS_MAX = 6;
+
+  function rolePhoto(i) {
+    return ROLES_PHOTO[Math.max(0, Number(i) || 0) % ROLES_PHOTO.length];
+  }
+
+  /* Photos d'attente : des formes du métier, aux couleurs de la marque, sans
+     l'accent (trop vif). Jamais un carré gris. */
+  function motif(i, palette, metier) {
     var a = palette.dominante;
     var b = palette.secondaire;
     var clair = melange(palette.fond, palette.dominante, 0.1);
-    var formes = [
-      "<circle cx='440' cy='300' r='190' fill='" + a + "' opacity='.34'/>" +
-        "<rect x='130' y='160' width='210' height='300' rx='26' fill='" + b + "' opacity='.55'/>",
-      "<rect x='90' y='330' width='620' height='14' fill='" + a + "' opacity='.45'/>" +
-        "<circle cx='310' cy='230' r='118' fill='" + b + "' opacity='.5'/>" +
-        "<circle cx='510' cy='230' r='118' fill='" + a + "' opacity='.26'/>",
-      "<rect x='120' y='110' width='560' height='380' rx='18' fill='" + b + "' opacity='.28'/>" +
-        "<rect x='190' y='180' width='180' height='240' rx='10' fill='" + a + "' opacity='.45'/>" +
-        "<rect x='430' y='180' width='180' height='110' rx='10' fill='" + a + "' opacity='.26'/>",
-    ][i % 3];
+    var f = function (c) {
+      return "fill='" + c + "'";
+    };
+    var familles = {
+      boulanger: [
+        "<ellipse cx='400' cy='330' rx='250' ry='130' " + f(a) + " opacity='.4'/>" +
+          "<path d='M260 310 q40 -50 80 0 M370 300 q40 -50 80 0 M480 310 q40 -50 80 0' stroke='" +
+          b +
+          "' stroke-width='18' fill='none' opacity='.7' stroke-linecap='round'/>",
+        "<rect x='150' y='150' width='500' height='300' rx='16' " + f(b) + " opacity='.3'/>" +
+          "<ellipse cx='300' cy='300' rx='70' ry='110' " + f(a) + " opacity='.5'/>" +
+          "<ellipse cx='470' cy='300' rx='70' ry='110' " + f(a) + " opacity='.3'/>",
+        "<rect x='110' y='380' width='580' height='22' rx='11' " + f(a) + " opacity='.5'/>" +
+          "<ellipse cx='270' cy='330' rx='100' ry='55' " + f(b) + " opacity='.5'/>" +
+          "<ellipse cx='470' cy='330' rx='100' ry='55' " + f(a) + " opacity='.3'/>",
+      ],
+      artisan: [
+        "<path d='M170 430 h190 q70 0 70 -70 v-130' stroke='" +
+          a +
+          "' stroke-width='46' fill='none' opacity='.45' stroke-linecap='round'/>" +
+          "<circle cx='430' cy='230' r='52' " + f(b) + " opacity='.6'/>",
+        "<rect x='230' y='290' width='340' height='210' rx='10' " + f(b) + " opacity='.3'/>" +
+          "<path d='M180 300 L400 160 L620 300 Z' " + f(a) + " opacity='.5'/>",
+        "<rect x='160' y='285' width='360' height='56' rx='28' " + f(a) + " opacity='.45'/>" +
+          "<circle cx='560' cy='313' r='66' " + f(b) + " opacity='.4'/>",
+      ],
+      coiffeur: [
+        "<circle cx='400' cy='320' r='150' " + f(b) + " opacity='.35'/>" +
+          "<path d='M250 320 a150 150 0 0 1 300 0' " + f(a) + " opacity='.5'/>",
+        "<rect x='200' y='140' width='400' height='340' rx='40' " + f(b) + " opacity='.28'/>" +
+          "<rect x='255' y='215' width='110' height='190' rx='55' " + f(a) + " opacity='.4'/>" +
+          "<path d='M470 215 l80 190 M550 215 l-80 190' stroke='" + a + "' stroke-width='14' opacity='.5' stroke-linecap='round'/>",
+        "<rect x='150' y='320' width='200' height='150' rx='40' " + f(a) + " opacity='.4'/>" +
+          "<rect x='450' y='320' width='200' height='150' rx='40' " + f(b) + " opacity='.5'/>",
+      ],
+      commerce: [
+        "<circle cx='440' cy='300' r='190' " + f(a) + " opacity='.34'/>" +
+          "<rect x='130' y='160' width='210' height='300' rx='26' " + f(b) + " opacity='.55'/>",
+        "<rect x='90' y='330' width='620' height='14' " + f(a) + " opacity='.45'/>" +
+          "<circle cx='310' cy='230' r='118' " + f(b) + " opacity='.5'/>" +
+          "<circle cx='510' cy='230' r='118' " + f(a) + " opacity='.26'/>",
+        "<rect x='120' y='110' width='560' height='380' rx='18' " + f(b) + " opacity='.28'/>" +
+          "<rect x='190' y='180' width='180' height='240' rx='10' " + f(a) + " opacity='.45'/>" +
+          "<rect x='430' y='180' width='180' height='110' rx='10' " + f(a) + " opacity='.26'/>",
+      ],
+    };
+    var jeu = familles[metier] || [];
+    var formes = jeu[(Number(i) || 0) % (jeu.length || 1)];
+    if (!formes) return "";
     var svg =
-      "<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600' role='img'>" +
+      "<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='900' viewBox='0 0 800 600' role='img'>" +
       "<rect width='800' height='600' fill='" + clair + "'/>" +
       formes +
       "</svg>";
     return "data:image/svg+xml," + encodeURIComponent(svg);
+  }
+
+  /* Un métier sans formes propres n'a pas de motif : sans photo réelle, sa
+     section photos n'a rien à montrer et disparaît. */
+  function motifDisponible(metier) {
+    return ["boulanger", "artisan", "coiffeur", "commerce"].indexOf(txt(metier)) >= 0;
   }
 
   /* « exemple.fr/ », « https://exemple.fr » et « Exemple.FR » donnent tous
@@ -406,7 +469,7 @@
     return PALETTE;
   }
 
-  function normaliser(fiche) {
+  function normaliser(fiche, opts) {
     var f = fiche || {};
     var metier = txt(f.metier).toLowerCase() || "professionnel";
     var m = METIERS[metier] || { court: "Professionnel", long: "Professionnel", accent: "#334155" };
@@ -429,14 +492,40 @@
       })
       .slice(0, 6);
 
+    /* Une photo = un fichier, son rôle et sa description. Sans description
+       écrite par le commerçant, la photo garde sa place et prend la phrase
+       neutre de son rôle ; un motif de démonstration reste décoratif (alt vide). */
     var photos = (f.photos || [])
       .map(function (p) {
-        return { src: txt(p && p.src), alt: txt(p && p.alt) };
+        var src = txt(p && p.src);
+        var fichier = txt(p && p.fichier);
+        return {
+          src: src,
+          fichier: fichier,
+          ecrit: txt(p && p.alt),
+          motif: !!src && src.indexOf("data:image/svg+xml") === 0,
+          largeur: Number(p && p.largeur) || 0,
+          hauteur: Number(p && p.hauteur) || 0,
+          octets: (p && p.octets) || null,
+        };
       })
       .filter(function (p) {
-        return p.src && p.alt;
+        return p.src || p.fichier;
       })
-      .slice(0, 6);
+      .slice(0, PHOTOS_MAX)
+      /* Le rôle suit le rang de la photo publiée, pas son rang d'arrivée : une
+         photo retirée ne décale pas les phrases des suivantes. */
+      .map(function (p, i) {
+        var role = rolePhoto(i);
+        return {
+          src: p.src,
+          fichier: p.fichier,
+          alt: p.ecrit || (p.motif ? "" : role.alt),
+          largeur: p.largeur,
+          hauteur: p.hauteur,
+          octets: p.octets,
+        };
+      });
 
     /* Trois formules au plus, une seule mise en avant. Le commerçant fournit
        les noms et les prix : rien n'est inventé. */
@@ -553,10 +642,14 @@
       .filter(Boolean)
       .slice(0, 6);
 
-    if (!base.photos && base.demo) {
+    /* Exporté, le site sert ses photos depuis images/ ; en aperçu, il les porte
+       dans la page. */
+    base.inlineImages = !!(opts && opts.inlineCss);
+
+    if (!base.photos && base.demo && motifDisponible(base.metier)) {
       base.photos = [0, 1, 2].map(function (n) {
         return {
-          src: motif(n, base.palette),
+          src: motif(n, base.palette, base.metier),
           alt: "",
         };
       });
@@ -788,8 +881,13 @@
       ".prix-l .n{font-weight:750;font-size:15.5px}",
       ".prix-l .d{display:block;color:var(--doux);font-size:14.5px;margin-top:2px;max-width:52ch}",
       ".prix-l b{color:var(--texte);font-weight:800;white-space:nowrap;font-size:15.5px}",
-      ".photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:22px}",
-      ".photos img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--voile)}",
+      ".photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:22px}",
+      /* Le cadrage prend le haut de l'image : un visage reste entier sur téléphone. */
+      ".photos img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 32%;border-radius:12px;background:var(--voile)}",
+      /* Une ou deux photos ne s'étirent pas sur toute la largeur : elles gardent
+         la taille d'une vignette de galerie. */
+      ".photos.peu{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px}",
+      "@media(max-width:520px){.photos.peu{grid-template-columns:1fr;max-width:none}}",
       "#prestations{padding-top:clamp(22px,3vw,34px)}",
       ".formules{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-top:22px}",
       ".formule{border:1px solid var(--trait);border-radius:var(--r-s);padding:18px;background:var(--fond);display:flex;flex-direction:column;gap:8px;box-shadow:var(--ombre-douce)}",
@@ -1686,30 +1784,43 @@
   }
 
   function galerie(f) {
-    /* Pas de photo du client : pas de section. Le texte d'attente est réservé à
-       la démonstration et ne part jamais sur un site livré. */
+    /* Pas de photo du client et pas de motif du métier : pas de section. Le
+       texte d'attente est réservé à la démonstration et ne part jamais sur un
+       site livré. */
     if (!f.photos.length) return "";
     var imgs = f.photos
       .map(function (p, i) {
+        /* Sur un site exporté, la photo est un fichier du dossier images/ ; en
+           aperçu, elle reste dans la page. */
+        var src = p.fichier && !f.inlineImages ? "images/" + p.fichier : p.src;
+        if (!src) return "";
+        var l = p.largeur || (p.fichier ? (i === 0 ? 1600 : 900) : 800);
+        var h = p.hauteur || Math.round(l * 0.75);
         return (
           '        <img src="' +
-          esc(p.src) +
+          esc(src) +
           '" alt="' +
           esc(p.alt) +
-          '" width="800" height="600"' +
-          /* Un motif de démonstration est un data URI : il se charge tout de
-             suite, sinon une capture montre des cadres vides. Une vraie photo,
-             elle, reste en chargement différé. */
-          (i > 0 && p.src.indexOf("data:") !== 0 ? ' loading="lazy"' : "") +
+          '" width="' +
+          l +
+          '" height="' +
+          h +
+          '"' +
+          /* La première photo part tout de suite, et avant les autres. Les
+             suivantes attendent leur tour. Un motif de démonstration est un
+             data URI : il se charge toujours, sinon une capture montre des
+             cadres vides. */
+          (i === 0 ? ' loading="eager" fetchpriority="high"' : src.indexOf("data:") !== 0 ? ' loading="lazy"' : "") +
           ' decoding="async">'
         );
       })
+      .filter(Boolean)
       .join("\n");
     return [
       '  <section id="photos">',
       '    <div class="largeur">',
       '      <h2 class="titre-sec">Le commerce en photos</h2>',
-      '      <div class="photos">',
+      '      <div class="photos' + (f.photos.length < 3 ? " peu" : "") + '">',
       imgs,
       "      </div>",
       "    </div>",
@@ -2109,7 +2220,7 @@
   ].join("\n");
 
   function construireSite(fiche, opts) {
-    var f = normaliser(fiche);
+    var f = normaliser(fiche, opts);
     var inline = !!(opts && opts.inlineCss);
     var feuille = css(f.palette, f.paletteSombre);
     var lienCss = (opts && opts.cssHref) || "style.css";
@@ -2356,6 +2467,14 @@
       bloquants: cgvBloquants(fiche),
       miseEnLigne: cgvBloquants(fiche).concat(miseEnLigneBloquants(fiche)),
       csp: CSP_SITE,
+      /* Les fichiers du dossier images/ : l'app les écrit à côté des pages. */
+      images: (f.photos || [])
+        .filter(function (p) {
+          return p.fichier && p.octets;
+        })
+        .map(function (p) {
+          return { nom: p.fichier, octets: p.octets };
+        }),
     };
   }
 
@@ -2784,6 +2903,9 @@
     contraste: contraste,
     accentLisible: accentLisible,
     horaireParse: horaireParse,
+    ROLES_PHOTO: ROLES_PHOTO,
+    PHOTOS_MAX: PHOTOS_MAX,
+    motifDisponible: motifDisponible,
     telLien: telLien,
     couper: couper,
   };

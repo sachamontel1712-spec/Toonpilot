@@ -561,13 +561,24 @@ verifier(
   "src (fichier), alt (ce qu'on voit), metier"
 );
 const avecPhotos = fabrique.site.construireSite(
-  { nom: "Essai", metier: "artisan", ville: "Tours", photos: [{ alt: "Sans fichier" }, { src: "photo.jpg" }, { src: "bonne.jpg", alt: "Chantier fini" }] },
+  {
+    nom: "Essai",
+    metier: "artisan",
+    ville: "Tours",
+    photos: [
+      { alt: "Sans fichier" },
+      { src: "data:image/webp;base64,AAAA" },
+      { src: "data:image/webp;base64,BBBB", alt: "Chantier fini" },
+    ],
+  },
   { inlineCss: false }
 );
 verifier(
-  "photo sans fichier ou sans description invisible",
-  avecPhotos.html.indexOf("Sans fichier") < 0 && avecPhotos.html.indexOf("photo.jpg") < 0 && avecPhotos.html.indexOf("bonne.jpg") > 0,
-  "une seule photo complète s'affiche"
+  "photo sans fichier invisible, photo sans description gardée",
+  avecPhotos.html.indexOf("Sans fichier") < 0 &&
+    avecPhotos.html.indexOf("Façade de la boutique") > 0 &&
+    avecPhotos.html.indexOf("Chantier fini") > 0,
+  "une photo sans fichier ne sort pas ; une photo sans description prend la phrase de son rôle"
 );
 const compte = (modeleJson as { _compte: { questions: number; feuille: number } })._compte;
 const nonImprimees = fabrique.fiche.GROUPES.flatMap((g) => g.questions).filter((q) => !surFeuille(q.id)).map((q) => q.id);
