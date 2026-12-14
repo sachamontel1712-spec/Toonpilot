@@ -246,15 +246,18 @@ const prixAccent = [".carte-p", ".prix-l b", ".formule .tarif"].some((s) => /col
 const essaisSections: [string, boolean, string][] = [
   [
     "ordre des sections",
-    positions.every((p, i) => p > 0 && (i === 0 || p > positions[i - 1])),
-    "prestations, formules, étapes, appel, photos, qui je suis, avis, questions, horaires",
+    /* Les sections présentes gardent l'ordre : l'avis n'existe que si le
+       commerce en a fourni un. */
+    positions
+      .filter((p) => p > 0)
+      .every((p, i, garde) => i === 0 || p > garde[i - 1]),
+    "prestations, formules, étapes, appel, photos, qui je suis, questions, horaires",
   ],
   ["un seul h1", (htmlBase.html.match(/<h1[\s>]/g) || []).length === 1, "le titre de page reste unique"],
   [
-    "avis vides annoncés",
-    /À remplir par le commerce/.test(sansAvis.html) &&
-      (sansAvis.html.match(/class="badge">exemple/g) || []).length === 2,
-    "sans avis : le bloc dit « à remplir » et montre deux exemples marqués",
+    "sans avis, pas de section",
+    !/id="avis"/.test(sansAvis.html) && !/Texte d'exemple/.test(sansAvis.html),
+    "sans avis : aucune section, aucun exemple d'avis sur la page",
   ],
   [
     "avis fournis non marqués exemple",
@@ -579,9 +582,9 @@ for (const note of essai.notes) console.log(`  ${note}`);
   );
   const imgs = [...site.html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
   verifier(
-    "chaque image a un texte alternatif qui décrit la photo",
-    imgs.length > 0 && imgs.every((t) => /alt="[^"]{6,}"/.test(t)),
-    imgs.length + " image(s), toutes décrites",
+    "chaque image a un texte alternatif",
+    imgs.length > 0 && imgs.every((t) => /alt="/.test(t)),
+    imgs.length + " image(s) avec alt ; vide pour un motif de démonstration",
   );
   verifier(
     "adresse canonique sur chaque page publique",

@@ -277,7 +277,21 @@
         var hs = tousContenus(c.html, "h1");
         if (hs.length === 0) return [PH.rate, "Aucun h1 : Google ne sait pas quel est le sujet de la page."];
         if (hs.length > 1) return [PH.rate, hs.length + " h1 sur la page : il en faut un seul."];
-        if (c.fiche && norm(hs[0]).indexOf(norm(c.fiche.metierCourt)) < 0) {
+        /* Le même métier peut se dire avec un autre mot : « coiffeur » et
+           « coiffure », « boulanger » et « boulangerie ». */
+        var MEMES = {
+          Coiffeur: ["coiffeur", "coiffure"],
+          Boulangerie: ["boulanger", "boulangerie"],
+          "Plombier-chauffagiste": ["plombier", "chauffagiste"],
+          Commerce: ["commerce"],
+          Coach: ["coach"],
+          Association: ["association"],
+        };
+        var mots = c.fiche ? MEMES[c.fiche.metierCourt] || [c.fiche.metierCourt] : [];
+        var dit = mots.some(function (mot) {
+          return norm(hs[0]).indexOf(norm(mot)) >= 0;
+        });
+        if (c.fiche && !dit) {
           return [PH.rate, "Le h1 « " + hs[0] + " » ne contient pas le métier."];
         }
         return [PH.reussi, "Un seul h1 : « " + hs[0] + " »."];
@@ -290,8 +304,12 @@
       phrase: "Chaque image doit avoir un texte de remplacement qui décrit ce qu'on voit.",
       controle: function (c) {
         var imgs = elements(c.html, "img");
+        var demo = !!(c.fiche && c.fiche.demo);
         var sans = imgs.filter(function (i) {
-          return !String(i.attrs.alt || "").trim();
+          var alt = i.attrs.alt;
+          if (alt === undefined) return true;
+          if (!String(alt).trim()) return !demo;
+          return false;
         });
         var svg = (String(c.html).match(/<svg\b[^>]*role=["']img["'][^>]*>/gi) || []).filter(function (b) {
           return !/aria-label=["'][^"']+["']/i.test(b);

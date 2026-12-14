@@ -259,7 +259,7 @@ verifier("aucun métier supposé", !/Boulanger|Plombier|Coiffeur/.test(hVide), "
 verifier("aucun prix", !/€|\beuros\b/.test(hVide), "aucun montant");
 verifier("aucun horaire", !/\b\d{1,2}\s?h\s?\d{2}\b/.test(hVide.replace(/<[^>]+>/g, " ")), "aucune plage horaire");
 verifier("aucun téléphone", !/\b0\d(?:[ .]\d{2}){4}\b/.test(hVide), "aucun numéro");
-verifier("aucun avis inventé", !/Avis fournis/.test(hVide) && /à remplir|À remplir/.test(hVide), "le bloc avis dit qu'il est à remplir");
+verifier("aucun avis inventé", !/Avis fournis/.test(hVide) && !/Avis des clients/.test(hVide) && !/id="avis"/.test(hVide), "sans avis : aucune section d'avis, rien d'inventé");
 verifier("manques annoncés", (hVide.match(/à compléter/gi) || []).length >= 3, "les réponses absentes restent visibles");
 
 console.log("\nUne valeur sans l'état « public et sûr » ne sort pas :");

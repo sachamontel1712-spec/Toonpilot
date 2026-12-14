@@ -69,12 +69,12 @@
   /* Le libellé long commence toujours par le libellé court : le h1 et le titre
      contiennent donc le métier, et le contrôle le vérifie sans exception. */
   var METIERS = {
-    professionnel: { court: "Professionnel", long: "Professionnel", accent: "#334155" },
-    boulanger: { court: "Boulanger", long: "Boulangerie artisanale", accent: "#b45309" },
-    artisan: { court: "Artisan", long: "Artisan plombier-chauffagiste", accent: "#1d4ed8" },
-    coiffeur: { court: "Coiffeur", long: "Coiffeur et esthéticienne", accent: "#9333ea" },
+    professionnel: { court: "Commerce", long: "Commerce", accent: "#334155" },
+    boulanger: { court: "Boulangerie", long: "Boulangerie artisanale", accent: "#b45309" },
+    artisan: { court: "Plombier-chauffagiste", long: "Artisan plombier-chauffagiste", accent: "#1d4ed8" },
+    coiffeur: { court: "Coiffeur", long: "Salon de coiffure", accent: "#9333ea" },
     association: { court: "Association", long: "Association locale", accent: "#0f766e" },
-    coach: { court: "Coach", long: "Coach et soutien scolaire", accent: "#c2410c" },
+    coach: { court: "Coach", long: "Coach", accent: "#c2410c" },
   };
 
   /* Trois templates. Même socle de règles, forme et mots différents. */
@@ -82,7 +82,8 @@
     bouche: {
       nom: "Commerce de bouche",
       prestations: "Nos produits",
-      sousPrestations: "Ce que nous préparons, et le prix quand il est fixe.",
+      sousPrestations: "Ce que nous préparons, avec le prix quand il est affiché.",
+      sousEtapes: "Trois étapes, de la commande au retrait en boutique.",
       forme: "cartes",
       etapes: [
         "Passez à la boutique, aux horaires affichés.",
@@ -94,6 +95,7 @@
       nom: "Artisan",
       prestations: "Nos interventions",
       sousPrestations: "Ce qu'on répare ou installe, avec le prix de départ.",
+      sousEtapes: "Trois étapes, du premier appel au règlement sur place.",
       forme: "liste",
       etapes: [
         "Appelez, et décrivez ce qui ne va pas.",
@@ -105,10 +107,11 @@
       nom: "Service à rendez-vous",
       prestations: "Prestations et tarifs",
       sousPrestations: "Ce que nous faisons, le prix et ce qui est compris.",
+      sousEtapes: "Trois étapes, de la prise de rendez-vous au règlement sur place.",
       forme: "liste",
       etapes: [
         "Appelez pour demander un rendez-vous.",
-        "Le rendez-vous dure le temps annoncé avec la prestation.",
+        "Le rendez-vous dure la durée annoncée pour la prestation.",
         "Vous réglez sur place, à la fin du rendez-vous.",
       ],
     },
@@ -120,6 +123,9 @@
     "On convient d'un passage ou d'un rendez-vous.",
     "Le règlement se fait sur place, à la fin.",
   ];
+
+  /* La phrase sous le titre suit les étapes choisies. */
+  var ETAPES_SOUS = "Trois étapes, de l'appel au règlement sur place.";
 
   var SECTEUR_PAR_METIER = {
     boulanger: "bouche",
@@ -331,13 +337,16 @@
 
   function titrePage(f) {
     var queue = f.metierCourt + (f.ville ? " à " + f.ville : "");
+    /* « Boulangerie des Quatre Coins » dit déjà le métier : le titre garde le
+       nom entier et la ville, sans répéter le métier. */
+    var ditLeMetier = f.nom.toLowerCase().indexOf(f.metierCourt.toLowerCase()) >= 0;
     var essais = [
+      ditLeMetier && f.ville ? f.nom + " — " + f.ville : "",
       f.nom + " — " + queue,
       f.nom + " — " + f.metierCourt + (f.ville ? ", " + f.ville : ""),
-      f.nom + " — " + f.metierCourt,
     ];
     for (var i = 0; i < essais.length; i++) {
-      if (essais[i].length <= 60) return essais[i];
+      if (essais[i] && essais[i].length <= 60) return essais[i];
     }
     /* Le nom est coupé, jamais la ville ni le métier : le titre garde les deux. */
     var place = 60 - queue.length - 5;
@@ -531,6 +540,12 @@
       : txt(f.metier)
         ? (TEMPLATES[template] || TEMPLATES.bouche).etapes
         : ETAPES_NEUTRES;
+    /* La phrase sous le titre suit la source des étapes, jamais un slogan. */
+    base.sousEtapes = etapesFiche.length
+      ? "Trois étapes, dans l'ordre du commerce."
+      : txt(f.metier)
+        ? (TEMPLATES[template] || TEMPLATES.bouche).sousEtapes
+        : ETAPES_SOUS;
     base.zone = (f.zone || [])
       .map(function (z) {
         return couper(z, 40);
@@ -542,7 +557,7 @@
       base.photos = [0, 1, 2].map(function (n) {
         return {
           src: motif(n, base.palette),
-          alt: "Photo d'exemple : motif neutre. Remplacez-la par une photo du commerce.",
+          alt: "",
         };
       });
     }
@@ -1575,7 +1590,7 @@
       '  <section class="heros" id="haut">',
       '    <div class="largeur heros-in">',
       "      <div>",
-      '        <p class="sur-titre">' + esc(f.nom) + (f.ville ? " · " + esc(f.ville) : "") + "</p>",
+        /* Le nom et la ville sont déjà dans la barre : le titre dit le métier. */
       "        <h1>" + esc(f.h1) + "</h1>",
       '        <p class="accroche bloc">' +
         esc(f.accroche) +
@@ -1592,9 +1607,9 @@
       "      </div>",
       '      <aside class="fiche">',
       '        <h2 class="fiche-t">Horaires et prix</h2>',
-      '        <p class="fiche-jour">' +
-        (f.horaireAujourdhui ? esc("Aujourd'hui : " + f.horaireAujourdhui) : "Aujourd'hui : <mark>à compléter</mark>") +
-        "</p>",
+      (f.horaireAujourdhui
+        ? '        <p class="fiche-jour">' + esc("Aujourd'hui : " + f.horaireAujourdhui) + "</p>"
+        : ""),
       prix || '        <p class="carte-d">Les prix sont à demander par téléphone.</p>',
       f.adresse || f.ville
         ? '        <p class="fiche-a"><a href="' +
@@ -1704,11 +1719,56 @@
 
   function formulesSection(f) {
     if (!f.formules.length) return "";
-    var cartes = f.formules
+    /* Une « formule » qui répète une prestation déjà écrite plus haut, au même
+       prix, n'apprend rien au visiteur : on ne la montre pas. S'il ne reste
+       rien, la section disparaît au lieu de doubler la précédente. */
+    var plat = function (t) {
+      return String(t || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    };
+    var dejaNom = {};
+    var dejaTexte = [];
+    (f.services || []).forEach(function (s) {
+      var n = plat(s.nom);
+      if (n) dejaNom[n] = true;
+      var d = plat(s.description);
+      if (d.length > 16) dejaTexte.push(d);
+    });
+    var mots = function (t) {
+      return plat(t)
+        .split(" ")
+        .filter(function (w) {
+          return w.length >= 4;
+        });
+    };
+    var redit = function (detail) {
+      var d = mots(detail);
+      if (d.length < 3) return false;
+      return dejaTexte.some(function (t) {
+        var autres = t.split(" ");
+        var communs = d.filter(function (w) {
+          return autres.indexOf(w) >= 0;
+        });
+        /* Les trois quarts des mots déjà écrits plus haut : même information. */
+        return communs.length / d.length >= 0.75;
+      });
+    };
+    var nouvelles = f.formules.filter(function (x) {
+      var n = plat(x.nom);
+      if (dejaNom[n]) return false;
+      return !redit(x.detail);
+    });
+    /* Une seule formule isolée ne fait pas une section : deux au moins. */
+    if (nouvelles.length < 2) return "";
+    var cartes = nouvelles
       .map(function (x) {
         return [
           '        <article class="formule' + (x.elue ? " elue" : "") + '">',
-          x.elue ? '          <span class="drapeau">Mise en avant</span>' : "",
+'',
           '          <h3 class="nom">' + esc(x.nom) + "</h3>",
           x.prix ? '          <p class="tarif">' + esc(x.prix) + "</p>" : "",
           x.detail ? '          <p class="detail bloc">' + esc(x.detail) + "</p>" : "",
@@ -1722,7 +1782,7 @@
       '  <section id="formules">',
       '    <div class="largeur">',
       '      <h2 class="titre-sec">Nos formules</h2>',
-      '      <p class="sous-sec">Les tarifs sont ceux du commerce. Une formule est mise en avant, les autres restent disponibles.</p>',
+      '',
       '      <div class="formules">',
       cartes,
       "      </div>",
@@ -1746,7 +1806,7 @@
       '  <section id="etapes">',
       '    <div class="largeur">',
       '      <h2 class="titre-sec">Comment ça se passe</h2>',
-            '        <p class="sous-sec">Trois étapes, sans surprise. Le téléphone reste le chemin le plus court.</p>',
+        '      <p class="sous-sec">' + esc(f.sousEtapes || ETAPES_SOUS) + "</p>",
       '      <div class="etapes">',
       lignes,
       "      </div>",
@@ -1789,45 +1849,27 @@
     ].join("\n");
   }
 
-  /* Aucun avis inventé présenté comme vrai. Sans avis fourni, le bloc dit qu'il
-     est à remplir et montre deux exemples marqués « exemple ». */
+  /* Aucun avis inventé, aucun exemple d'avis : sans avis fourni, pas de section. */
   function avisSection(f) {
-    var cartes;
-    if (f.avis.length) {
-      cartes = f.avis
-        .map(function (a) {
-          return [
-            '        <article class="avis">',
-            '          <p class="bloc">« ' + esc(a.texte) + ' »</p>',
-            a.nom ? '          <p class="avis-nom">' + esc(a.nom) + "</p>" : "",
-            "        </article>",
-          ]
-            .filter(Boolean)
-            .join("\n");
-        })
-        .join("\n");
-    } else {
-      cartes = [
-        '        <article class="avis">',
-        '          <span class="badge">exemple</span>',
-        '          <p class="bloc">Texte d\'exemple. Le commerce remplace cette phrase par une citation reçue d\'un client.</p>',
-        '          <p class="avis-nom">Exemple — à remplacer</p>',
-        "        </article>",
-        '        <article class="avis">',
-        '          <span class="badge">exemple</span>',
-        '          <p class="bloc">Deuxième exemple, pour montrer la place d\'un avis court et daté.</p>',
-        '          <p class="avis-nom">Exemple — à remplacer</p>',
-        "        </article>",
-      ].join("\n");
-    }
+    if (!f.avis.length) return "";
+    var cartes = f.avis
+      .map(function (a) {
+        return [
+          '        <article class="avis">',
+          '          <p class="bloc">« ' + esc(a.texte) + " »</p>",
+          a.nom ? '          <p class="avis-nom">' + esc(a.nom) + "</p>" : "",
+          "        </article>",
+        ]
+          .filter(Boolean)
+          .join("\n");
+      })
+      .join("\n");
 
     return [
       '  <section id="avis">',
       '    <div class="largeur">',
       '      <h2 class="titre-sec">Avis des clients</h2>',
-      f.avis.length
-        ? '      <p class="sous-sec">Avis fournis par le commerce. Ce sont ses mots, pas les nôtres.</p>'
-        : '      <p class="sous-sec">À remplir par le commerce : deux avis réels suffisent. Aucun avis n\'est inventé ici.</p>',
+      '      <p class="sous-sec">Avis fournis par le commerce. Ce sont ses mots, pas les nôtres.</p>',
       '      <div class="grille avis-grille">',
       cartes,
       "      </div>",
@@ -1843,8 +1885,8 @@
     q.push([
       "Quels sont vos horaires ?",
       f.ouvertAujourdhui
-        ? "Aujourd'hui, " + jour + " : " + f.horaireAujourdhui + ". Les sept jours sont écrits plus bas."
-        : "Aujourd'hui, " + jour + " : fermé. Les sept jours sont écrits plus bas.",
+        ? "Aujourd'hui, " + jour + " : " + f.horaireAujourdhui + ". Les horaires de la semaine sont écrits plus bas."
+        : "Aujourd'hui, " + jour + " : fermé. Les horaires de la semaine sont écrits plus bas.",
     ]);
     if (f.adresse || f.ville) {
       q.push([
@@ -1859,7 +1901,11 @@
     }
     if (f.paiements) q.push(["Quels moyens de paiement ?", f.paiements + "."]);
     if (f.services.length) {
-      q.push(["Les prix sont-ils fixes ?", "Le prix affiché est celui du commerce. Ce qui n'est pas chiffré s'annonce avant l'intervention."]);
+      q.push([
+        "Les prix sont-ils fixes ?",
+        "Le prix affiché est celui du commerce. Ce qui n'est pas chiffré s'annonce " +
+          (f.template === "artisan" ? "avant l'intervention." : f.template === "rdv" ? "avant le rendez-vous." : "avant la commande."),
+      ]);
     }
 
     var blocs = q
@@ -1925,7 +1971,7 @@
       '  <section class="bande" id="horaires">',
       '    <div class="largeur">',
       '      <h2 class="titre-sec">Horaires et accès</h2>',
-      '      <p class="sous-sec">Les horaires affichés ici sont ceux qui font foi.</p>',
+      '      <p class="sous-sec">Jour par jour, du lundi au dimanche.</p>',
       '      <div class="deux">',
       '        <div class="liste">',
       lignes,
