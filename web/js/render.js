@@ -2373,7 +2373,7 @@ async function renderVideoOffline({
           tete: p.angleTete,
         }));
       if (!window.__mesures) window.__mesures = [];
-      window.__mesures.push({ t, scene: stage.last?.setId || "", act: stage.last?.act || "", persos });
+      window.__mesures.push({ t, scene: stage.last?.setId || "", act: stage.last?.act || "", masques: stage.last?.masques || [], persos });
     } catch (e) {
       if (!window.__mesureErreur) window.__mesureErreur = String(e?.message || e);
     }

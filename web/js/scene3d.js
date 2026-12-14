@@ -5211,6 +5211,56 @@ export function createStage3D(W, H, style, video, timeline) {
     if (partner.root.visible) list.push(partner.root);
     for (const [, g] of guestCast) if (g.root.visible) list.push(g.root);
     if (ghost?.root.visible) list.push(ghost.root);
+    // Règle des 30 % : test géométrique, sans pixels. Un meuble visible dont
+    // la boîte projetée couvre plus de 30 % de la boîte d'un personnage nommé,
+    // et qui se trouve entre la caméra et lui, est masqué pour cette image.
+    // Il est remis en place à l'image suivante (maskedNow).
+    const masques = [];
+    try {
+      const boite = (min, max) => {
+        let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
+          const q = new THREE.Vector3(x, y, z).project(camera);
+          if (!Number.isFinite(q.x) || q.z > 1) continue;
+          x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x);
+          y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
+        }
+        if (!(x1 > x0) || !(y1 > y0)) return null;
+        return { x0, y0, x1, y1 };
+      };
+      const corps = [];
+      const ajoute = (root, x, z) => {
+        if (!root) return;
+        corps.push({ root, b: boite(new THREE.Vector3(x - 0.45, 0, z - 0.35), new THREE.Vector3(x + 0.45, 1.9, z + 0.35)), d: camera.position.distanceTo(new THREE.Vector3(x, 1, z)) });
+      };
+      ajoute(hero, heroWX, heroWZ);
+      if (partner.root.visible) ajoute(partner.root, partner.root.position.x, partner.root.position.z);
+      if (ghost?.root.visible) ajoute(ghost.root, ghost.root.position.x, ghost.root.position.z);
+      for (const [, g] of guestCast) if (g.root.visible) ajoute(g.root, g.root.position.x, g.root.position.z);
+      for (const c of corps) {
+        if (!c.b) continue;
+        for (const o of list) {
+          if (!o || o.visible === false) continue;
+          if (familyOf(o) !== "décor") continue;
+          if (dansArbre(o, c.root)) continue;
+          const bx = new THREE.Box3().setFromObject(o);
+          if (bx.isEmpty()) continue;
+          const b = boite(bx.min, bx.max);
+          if (!b) continue;
+          if (camera.position.distanceTo(bx.getCenter(new THREE.Vector3())) >= c.d - 0.15) continue;
+          const ix = Math.max(0, Math.min(c.b.x1, b.x1) - Math.max(c.b.x0, b.x0));
+          const iy = Math.max(0, Math.min(c.b.y1, b.y1) - Math.max(c.b.y0, b.y0));
+          const aire = (c.b.x1 - c.b.x0) * (c.b.y1 - c.b.y0);
+          if (aire > 0 && (ix * iy) / aire > 0.3) {
+            o.visible = false;
+            maskedNow.push(o);
+            if (masques.length < 12) masques.push(String(o.name || o.parent?.name || o.geometry?.type || "meuble"));
+          }
+        }
+      }
+    } catch {}
+    api._masques = masques;
+
     const out = [];
     for (const [y, dx] of OCC_POINTS) {
       const pt = new THREE.Vector3(heroWX + dx, y, heroWZ);
@@ -6857,7 +6907,7 @@ export function createStage3D(W, H, style, video, timeline) {
       api.verif = { t: +t.toFixed(2), scene: idx, persos };
     } catch {}
 
-    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, occlLeft: occ.left, occBlocked: occ.blocked, garde: api._garde || null, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)], ghostAt: ghost?.root.visible ? [ghost.root.position.x, ghost.root.position.z].map((v) => +v.toFixed(1)) : null };
+    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, masques: api._masques || [], occlLeft: occ.left, occBlocked: occ.blocked, garde: api._garde || null, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)], ghostAt: ghost?.root.visible ? [ghost.root.position.x, ghost.root.position.z].map((v) => +v.toFixed(1)) : null };
   }
 
   function dispose() {

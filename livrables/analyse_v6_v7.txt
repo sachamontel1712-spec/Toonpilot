@@ -1,0 +1,10 @@
+v6 : 2514/2757 = 91.2 %
+v7 : 2537/2757 = 92.0 %
+bedroom : v6 446/446 (100.0 %) → v7 446/446 (100.0 %)
+hallway : v6 343/479 (71.6 %) → v7 366/479 (76.4 %)
+kitchen : v6 448/448 (100.0 %) → v7 448/448 (100.0 %)
+street : v6 1277/1384 (92.3 %) → v7 1277/1384 (92.3 %)
+meubles masqués : 1647/2757 images en ont au moins un, moyenne 1.12 par image
+objets les plus masqués : BoxGeometry×3101
+planches demandées à t = 31.3, 46.167, 0 s (scènes bedroom, kitchen, street)
+copie : 93037573 octets
