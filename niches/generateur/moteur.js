@@ -927,7 +927,7 @@
       ".largeur{width:min(1060px,90vw);margin:0 auto}",
       ".bloc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:60ch}",
       ".saut{position:absolute;left:-9999px}",
-      ".saut:focus{left:12px;top:12px;z-index:30;background:var(--fond);color:var(--texte);padding:10px 14px;border:2px solid var(--accent);border-radius:8px}",
+      ".saut:focus{left:12px;top:12px;z-index:30;background:var(--fond);padding:10px 14px;border:2px solid var(--accent);border-radius:8px}",
       ".demo{background:var(--texte);color:var(--fond);font-size:12px;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:7px 12px}",
       ".barre{position:sticky;top:0;z-index:10;background:linear-gradient(155deg,var(--dominante),var(--profonde));color:var(--sur-dominante);box-shadow:0 1px 0 color-mix(in srgb,var(--profonde) 55%,#0000),0 8px 24px -18px color-mix(in srgb,var(--profonde) 70%,#0000)}",
       ".progres{position:absolute;left:0;right:0;bottom:0;height:3px;background:color-mix(in srgb,var(--sur-dominante) 16%,#0000)}",
@@ -938,11 +938,15 @@
       ".marque-n{display:block;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
       ".marque-m{display:block;font-size:12px;color:color-mix(in srgb,var(--sur-dominante) 80%,var(--dominante))}",
       ".menu{display:flex;gap:18px;margin-left:auto;font-size:14.5px}",
-      ".menu a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:color-mix(in srgb,var(--sur-dominante) 84%,var(--dominante))}",
-      ".menu a:hover{color:var(--sur-dominante);text-decoration:underline}",
+      ".menu a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;text-decoration:none;color:color-mix(in srgb,var(--sur-dominante) 84%,var(--dominante))}",
+      /* Le survol n'existe que sous une souris : rien ne reste « collé » au
+         doigt sur un écran tactile. */
+      "@media(hover:hover){.menu a:hover{text-decoration:underline}}",
+      /* Le clavier se voit : un contour de 3 px, à la couleur du texte. */
+      ":focus-visible{outline:3px solid}",
       ".menu a[aria-current=\"true\"]{color:var(--sur-dominante);box-shadow:inset 0 -2px 0 var(--sur-dominante)}",
       ".tel-haut{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:var(--sur-dominante);white-space:nowrap;border-bottom:2px solid var(--sur-dominante);padding-bottom:2px}",
-      ".mode-b{border:1px solid var(--sur-dominante);border-radius:9px;padding:0 12px;background:transparent}",
+      ".mode-b{border:1px solid var(--sur-dominante);border-radius:9px;padding:0 12px;min-height:44px;background:transparent}",
       /* Les photos gardent un liseré : sur fond sombre, une image claire reste
          une image, avec son contour. */
       "section{padding:clamp(36px,6vw,64px) 0}",
@@ -955,7 +959,7 @@
       ".spec{font-weight:600}",
       ".actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}",
       ".btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:var(--r-s);font-size:16px;border:1.5px solid #0000}",
-      ".btn-principal{background:var(--accent);color:var(--sur-accent);box-shadow:0 1px 0 color-mix(in srgb,var(--texte) 18%,#0000),0 8px 18px -12px color-mix(in srgb,var(--accent) 80%,#0000)}",
+      ".btn-principal{background:var(--accent);color:var(--sur-accent);box-shadow:0 1px 0 color-mix(in srgb,var(--texte) 18%,#0000)}",
 
       ".btn-secondaire{border-color:color-mix(in srgb,var(--texte) 26%,var(--fond));color:var(--texte);background:color-mix(in srgb,var(--fond) 92%,var(--dominante))}",
       ".fiche{background:var(--fond);color:var(--texte);border:1px solid var(--trait);border-top:4px solid var(--marque);border-radius:var(--r);padding:20px;box-shadow:var(--ombre)}",

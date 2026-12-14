@@ -917,6 +917,89 @@ ajouter(
 );
 ajouter("sur téléphone, aucun survol ne s'applique", anim.survol === false, String(anim.survol));
 
+/* ---------------------------------------------------------------- les interactions */
+console.log("Les interactions du site livré");
+/* La feuille servie, pour lire les règles : tout survol est sous (hover:hover). */
+const pageSite = await (await fetch(siteUrl)).text();
+const nomFeuille = (pageSite.match(/href="(style-[a-z0-9]+\.css)"/) || [])[1] || "";
+const cssSite = nomFeuille ? await (await fetch(siteUrl + nomFeuille)).text() : "";
+/* Retire un bloc @media (hover:hover), imbriqué compris ; on recommence tant
+   qu'il en reste. Ce qui reste ne doit porter aucun survol. */
+function retirerBlocSurvol(css: string): string {
+  const m = /\(hover:\s*hover\)/.exec(css);
+  if (!m) return css;
+  const debut = css.lastIndexOf("@media", m.index);
+  if (debut < 0) return css.slice(0, m.index) + css.slice(m.index + m[0].length);
+  let j = css.indexOf("{", m.index);
+  let prof = 0;
+  for (; j < css.length; j++) {
+    if (css[j] === "{") prof++;
+    else if (css[j] === "}") {
+      prof--;
+      if (!prof) break;
+    }
+  }
+  return css.slice(0, debut) + css.slice(j + 1);
+}
+let horsSurvol = cssSite;
+while (/\(hover:\s*hover\)/.test(horsSurvol)) horsSurvol = retirerBlocSurvol(horsSurvol);
+ajouter(
+  "tout survol est sous (hover:hover) : rien ne colle au doigt",
+  cssSite.length > 1000 && !/:hover/.test(horsSurvol),
+  (horsSurvol.match(/:hover/g) || []).length + " survol(s) hors média, " + cssSite.length + " o de CSS",
+);
+ajouter(
+  "le focus clavier est dessiné : contour de 3 px",
+  /:focus-visible\{outline:3px solid/.test(cssSite),
+  (cssSite.match(/:focus-visible\{[^}]*\}/) || ["absent"])[0],
+);
+/* Le clavier : deux Tab, et le contour se voit. */
+await js("document.body.focus()");
+await envoyer("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+await envoyer("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+await envoyer("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+await envoyer("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+await dormir(200);
+const clavierSite = JSON.parse(
+  String(
+    await js(`(function () {
+  var a = document.activeElement;
+  var s = getComputedStyle(a);
+  return JSON.stringify({
+    balise: a.tagName + (a.className ? "." + String(a.className).split(" ")[0] : ""),
+    contour: s.outlineStyle + " " + s.outlineWidth,
+    visible: a.matches(":focus-visible")
+  });
+})()`),
+  ),
+);
+ajouter(
+  "au clavier, l'élément choisi montre un contour net",
+  clavierSite.visible === true && parseFloat(clavierSite.contour.split(" ")[1] || "0") >= 2,
+  clavierSite.balise + " → " + clavierSite.contour,
+);
+await capture("montaj-390-focus.png");
+/* Les zones tactiles : 44 px au moins, sur les boutons, le menu, la FAQ. */
+const zones = JSON.parse(
+  String(
+    await js(`(function () {
+  var petits = [];
+  [".btn", ".menu a", ".faq summary", ".mode-b", ".tel-haut"].forEach(function (sel) {
+    [].forEach.call(document.querySelectorAll(sel), function (e) {
+      var b = e.getBoundingClientRect();
+      if (b.height < 43.5 || b.width < 43.5) petits.push(sel + " " + Math.round(b.width) + "x" + Math.round(b.height));
+    });
+  });
+  return JSON.stringify({ petits: petits, n: document.querySelectorAll(".btn,.menu a,.faq summary,.mode-b,.tel-haut").length });
+})()`),
+  ),
+);
+ajouter(
+  "chaque zone tactile fait 44 px au moins",
+  zones.n > 3 && zones.petits.length === 0,
+  zones.petits.slice(0, 3).join(", ") || zones.n + " zones mesurées",
+);
+
 /* Une section qui arrive à l'écran : la capture, puis l'état. */
 await js(`(function () {
   var secs = [].slice.call(document.querySelectorAll("main section"));
