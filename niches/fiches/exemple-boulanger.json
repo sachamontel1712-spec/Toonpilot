@@ -92,8 +92,8 @@
           "genre": "court",
           "saisie": "texte",
           "max": 120,
-          "feuille": false,
-          "court": "Activité de l'entreprise",
+          "feuille": true,
+          "court": "Activité de l'entreprise — visible sur le site",
           "etat": "a_demander",
           "valeur": ""
         },
