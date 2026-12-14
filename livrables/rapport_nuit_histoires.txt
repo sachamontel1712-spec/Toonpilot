@@ -82,8 +82,8 @@ H5 — DURÉE DANS LA CIBLE : FAIT
 H6 — RE-RENDU ET PLANCHES : FAIT
 - a1_court_v3.mp4 écrit dans C:\\Sauvegardes\\Montaj_rendus (hors Git).
 - Planches dans livrables/planches (png 1080x1920) :
-  a1v3_t50 (début, 5,0 s : trois corps, rue de nuit, Marc bleu à droite),
-  a1v3_t460 (milieu, 46,0 s : intérieur, trois corps),
+  a1v3_t50 (début, 5,0 s : plan rapproché, Sara au centre, Léo à gauche, Marc bleu au bord gauche, à moitié derrière Léo),
+  a1v3_t460 (milieu, 46,0 s : intérieur, Léo et Sara lisibles, Marc caché derrière eux),
   a1v3_t880 (fin, 88,0 s : Léo devant, Marc bleu derrière à gauche),
   a1v3_t410 (41,0 s : plan rapproché de Sara penchée, Léo et Marc aux bords),
   a1v3_t786 (78,6 s : Sara coupée au bord droit),
@@ -134,7 +134,7 @@ H10 — PASSAGE FINAL
   quels, pas d'étape de build.
 - Défauts ouverts, dits sans détour :
   1. Sara coupée au bord dans la scène 16 (0,80 de sa boîte, jamais sous 0,70).
-  2. 4 instants en plan rapproché alors que 3 nommés sont présents.
+  2. Plans rapprochés alors que 3 nommés sont présents : 4 instants du balayage (8,1 / 39,1 / 52,1 / 82,1 s), et deux planches le montrent (5,0 s et 46,0 s).
   3. Le bras levé se perd parfois contre le corps du voisin (dernière image de
      frapper).
   4. Marc, translucide, passe derrière un autre corps dans plusieurs plans.
