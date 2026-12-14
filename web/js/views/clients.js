@@ -84,8 +84,12 @@ function majProgression(root, ecran) {
   if (!ecran) return;
   const n = root.querySelector("#prog-num");
   if (n) n.textContent = String(ecran.repondues);
+  const bn = root.querySelector("#barre-num");
+  if (bn) bn.textContent = String(ecran.repondues);
   const d = root.querySelector("#prog-total");
   if (d) d.textContent = String(ecran.total);
+  const bt = root.querySelector("#barre-total");
+  if (bt) bt.textContent = String(ecran.total);
   const barre = root.querySelector("#prog-bar");
   if (barre) barre.style.width = Math.round((ecran.repondues / Math.max(1, ecran.total)) * 100) + "%";
   const liste = root.querySelector("#manque-liste");
@@ -228,16 +232,22 @@ function champHtml(q) {
 
 /* ---------------- blocs ---------------- */
 
-function blocGroupe(g) {
+function blocGroupe(g, suivant) {
   const vues = g.questions.filter((q) => !q.horsSite);
   if (!vues.length) return "";
-  return `<div class="card" style="margin-bottom:12px" data-groupe="${esc(g.id)}">
-    <div class="card-head"><div>
-      <div class="card-title">${esc(g.titre)}</div>
-      ${g.quand ? `<div class="card-sub">${esc(g.quand)}${g.aide ? " · " + esc(g.aide) : ""}</div>` : ""}
-    </div>
-    <span class="small muted">${vues.filter((q) => q.etat === "public_sur" && vaut(q.valeur)).length}/${vues.length}</span>
-    </div>
+  const repondues = vues.filter((q) => q.etat === "public_sur" && vaut(q.valeur)).length;
+  return `<details class="card groupe" style="margin-bottom:12px" data-groupe="${esc(g.id)}" id="gr-${esc(g.id)}" open>
+    <summary class="card-head">
+      <div>
+        <div class="card-title">${esc(g.titre)}</div>
+        ${g.quand ? `<div class="card-sub">${esc(g.quand)}${g.aide ? " · " + esc(g.aide) : ""}</div>` : ""}
+      </div>
+      <span class="small muted" style="display:flex;gap:8px;align-items:center;flex:none">
+        <span>${repondues}/${vues.length}</span>
+        <span class="gr-chev" aria-hidden="true">▸</span>
+      </span>
+    </summary>
+    <div class="gr-corps">
     ${vues
       .map(
         (q) => `<div class="field" style="margin-top:12px" data-q="${esc(q.id)}">
@@ -245,7 +255,7 @@ function blocGroupe(g) {
           <span>${esc(q.question)}</span>
           <span class="small" style="display:flex;gap:6px;align-items:center">
             <span class="small muted" data-save="${esc(q.id)}"></span>
-            <select class="input" style="width:auto;padding:2px 6px;font-size:12px" data-etat="${esc(q.id)}">
+            <select class="input etat-sel" data-etat="${esc(q.id)}">
               ${ETATS.map((e) => `<option value="${e}" ${q.etat === e ? "selected" : ""}>${ETAT_LABEL[e]}</option>`).join("")}
             </select>
           </span>
@@ -254,7 +264,13 @@ function blocGroupe(g) {
       </div>`
       )
       .join("")}
-  </div>`;
+    </div>
+    ${
+      suivant
+        ? `<button class="btn btn-sm gr-suivant" type="button" data-suivant="${esc(suivant.id)}">Groupe suivant : ${esc(suivant.titre)} →</button>`
+        : ""
+    }
+  </details>`;
 }
 
 function blocNotes(notes, groupes) {
@@ -280,6 +296,39 @@ function blocNotes(notes, groupes) {
 }
 
 /* ---------------- actions ---------------- */
+
+/* Pendant un appel, un seul groupe est ouvert : le suivant est à un geste.
+   Sur un grand écran, tous les groupes restent ouverts. */
+function brancherGroupes(root) {
+  const groupes = [...root.querySelectorAll("details[data-groupe]")];
+  if (!groupes.length) return;
+  const etroit = () => matchMedia("(max-width: 900px)").matches;
+  const ouvrir = (cible) => {
+    for (const d of groupes) if (d !== cible) d.open = false;
+    cible.open = true;
+  };
+  /* Le premier groupe qui attend une réponse : c'est là que l'appel reprend. */
+  if (etroit()) {
+    const enAttente = groupes.find((d) =>
+      [...d.querySelectorAll("[data-input]")].some((champ) => !champ.value.trim()),
+    );
+    ouvrir(enAttente || groupes[0]);
+  }
+  for (const d of groupes) {
+    d.addEventListener("toggle", () => {
+      if (d.open && etroit()) for (const x of groupes) if (x !== d) x.open = false;
+    });
+  }
+  root.querySelectorAll("[data-suivant]").forEach((b) => {
+    b.onclick = () => {
+      const cible = root.querySelector('details[data-groupe="' + b.dataset.suivant + '"]');
+      if (!cible) return;
+      ouvrir(cible);
+      b.blur();
+      cible.scrollIntoView({ block: "start", behavior: "smooth" });
+    };
+  });
+}
 
 function rafraichirApercu(root) {
   const frame = root.querySelector("#apercu");
@@ -501,8 +550,14 @@ function brancherReglages(root, id, reglages, catalogue) {
       const r = await api(`/api/clients/${id}/regles`);
       dernier = r;
       etat.className = r.aCorriger ? "small err" : "small good";
-      etat.textContent =
-        r.reussi + " passées, " + r.attente + " en attente de contenu, " + r.aCorriger + " à corriger, " + r.sansObjet + " sans objet";
+      /* Deux écritures du même compte : la longue sur un écran large, la
+         courte sur un téléphone, où une seule ligne doit suffire. */
+      etat.innerHTML =
+        '<span class="resume-long">' +
+        r.reussi + " passées, " + r.attente + " en attente de contenu, " + r.aCorriger + " à corriger, " + r.sansObjet + " sans objet" +
+        '</span><span class="resume-court">' +
+        r.reussi + " ok · " + r.attente + " à demander · " + r.aCorriger + " à corriger · " + r.sansObjet + " sans objet" +
+        "</span>";
       if (listeRegles) {
         listeRegles.innerHTML = "";
         if (montre) montrerListe(r);
@@ -573,6 +628,14 @@ function brancherReglages(root, id, reglages, catalogue) {
       let cible = genre === "champ" ? champVise(a.dataset.vers) : root.querySelector(sel);
       if (genre === "groupe") cible = vide(cible) || cible;
       if (!cible) return;
+      /* Un groupe fermé cache ses champs : on l'ouvre avant de viser dedans. */
+      const det = cible.closest("details[data-groupe]");
+      if (det && !det.open) {
+        root.querySelectorAll("details[data-groupe]").forEach((x) => {
+          if (x !== det) x.open = false;
+        });
+        det.open = true;
+      }
       const boite = cible.closest(".card") || cible;
       cible.scrollIntoView({ block: "center" });
       const avant = boite.style.outline;
@@ -651,6 +714,9 @@ async function fiche(root, ctx, id) {
   const lan = ctx.state?.lan || { enabled: false, url: "" };
   const notes = ecran.notes || [];
   const nom = String(ecran.groupes.flatMap((g) => g.questions).find((q) => q.id === "nom")?.valeur || "Sans nom");
+  /* Chaque groupe connaît le suivant : le bouton « groupe suivant » le nomme. */
+  const avecVues = ecran.groupes.filter((g) => g.questions.some((q) => !q.horsSite));
+  const groupesFiche = avecVues.map((g, i) => blocGroupe(g, avecVues[i + 1])).join("");
 
   root.innerHTML = `
     <div class="page-head">
@@ -665,8 +731,8 @@ async function fiche(root, ctx, id) {
       </div>
     </div>
 
-    <div class="grid c2" style="align-items:start;gap:16px">
-      <div>
+    <div class="grid c2 fiche-grid" style="align-items:start;gap:16px">
+      <div class="fiche-col">
         <div class="card" style="margin-bottom:12px" data-resume="1">
           <div class="card-head"><div class="card-title">Le site</div>
             <span class="badge queue"><b id="prog-num">${ecran.repondues}</b> / <span id="prog-total">${ecran.total}</span></span></div>
@@ -741,10 +807,10 @@ async function fiche(root, ctx, id) {
           <div class="small muted" style="margin:8px 0 6px">Ce qui manque avant la mise en ligne (${ecran.manquent.length}) :</div>
           <div id="manque-liste">${HTMLmanques(ecran.manquent)}</div>
         </div>
-        ${ecran.groupes.map(blocGroupe).join("")}
+        ${groupesFiche}
         ${blocNotes(notes, ecran.groupes)}
       </div>
-      <div style="position:sticky;top:12px">
+      <div class="fiche-apercu" id="colonne-apercu" style="position:sticky;top:12px">
         <div class="card" style="padding:8px">
           <div class="card-head" style="padding:6px 6px 10px"><div class="card-title">Le site d'exemple</div>
             <a class="small" href="${siteUrl}" target="_blank" rel="noopener">nouvel onglet ↗</a></div>
@@ -752,6 +818,11 @@ async function fiche(root, ctx, id) {
             style="width:100%;height:70vh;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>
         </div>
       </div>
+    </div>
+
+    <div class="barre-fiche" id="barre-fiche">
+      <div class="barre-prog"><b id="barre-num">${ecran.repondues}</b> / <span id="barre-total">${ecran.total}</span><span class="barre-mot"> répondu</span></div>
+      <button class="btn btn-primary" id="barre-maj" type="button">↻ Site à jour</button>
     </div>
 
     <div class="h-section">Depuis le téléphone</div>
@@ -769,8 +840,7 @@ async function fiche(root, ctx, id) {
   `;
 
   root.querySelector("#retour").onclick = () => ctx.go("clients");
-  root.querySelector("#maj-site").onclick = async (e) => {
-    const b = e.currentTarget;
+  const mettreAJour = async (b) => {
     b.disabled = true;
     try {
       await api(`/api/clients/${id}/site`, { method: "POST", body: {} });
@@ -782,6 +852,21 @@ async function fiche(root, ctx, id) {
       b.disabled = false;
     }
   };
+  root.querySelector("#maj-site").onclick = (e) => mettreAJour(e.currentTarget);
+  const barre = root.querySelector("#barre-maj");
+  if (barre) barre.onclick = () => mettreAJour(barre);
+
+  /* La barre du bas s'efface pendant la saisie : elle ne doit pas masquer le
+     champ où Sacha écrit, ni la liste que le clavier rétrécit. */
+  root.classList.remove("saisie");
+  const saisie = (actif) => root.classList.toggle("saisie", actif);
+  root.addEventListener("focusin", (e) => {
+    const t = e.target;
+    if (t && t.matches && t.matches("input, textarea, select")) saisie(true);
+  });
+  root.addEventListener("focusout", () => saisie(false));
+
+  brancherGroupes(root);
 
   brancherChamps(root, ctx, id, ecran);
   brancherReglages(root, id, ecran.reglages, catalogue);

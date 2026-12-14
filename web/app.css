@@ -689,3 +689,104 @@ button, .chip, .tab { position: relative; overflow: hidden; }
   .view { max-width: 100%; }
   .mono { word-break: break-all; }
 }
+/* ---------- la fiche : groupes repliables, barre du bas ---------- */
+.groupe > summary {
+  list-style: none; cursor: pointer; user-select: none; align-items: flex-start;
+}
+.groupe > summary::-webkit-details-marker { display: none; }
+.groupe .gr-chev {
+  display: inline-block; color: var(--dim); font-size: 13px; line-height: 1;
+  transition: transform 0.15s;
+}
+.groupe[open] .gr-chev { transform: rotate(90deg); }
+.groupe:not([open]) > summary { margin-bottom: 0; }
+.groupe .gr-suivant { width: 100%; margin-top: 14px; justify-content: space-between; }
+.etat-sel { width: auto; padding: 2px 6px; font-size: 12px; flex: none; }
+.resume-court { display: none; }
+/* La barre du bas n'existe que sur téléphone : sur un écran large, les deux
+   boutons du haut suffisent. */
+.barre-fiche { display: none; }
+.saisie .barre-fiche { display: none !important; }
+
+/* ---------- téléphone : 390 px, l'écran de Sacha ---------- */
+@media (max-width: 640px) {
+  /* La barre de navigation tenait deux bandes et une barre de défilement,
+     soit un tiers du premier écran. Ici : une bande, des icônes, 44 px. */
+  .rail {
+    position: static; height: auto; margin: 8px 8px 0; padding: 4px 6px;
+    gap: 2px; border-radius: 16px; overflow-x: auto; max-width: none;
+  }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail { scrollbar-width: none; }
+  .rail-brand { margin: 0 4px 0 0; padding: 8px; flex: none; }
+  .rail-marque { display: none; }
+  .rail-item { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .rail-item .rail-lb { display: none; }
+  .rail-item .nav-badge { position: absolute; top: 1px; right: 1px; min-width: 15px; height: 15px; font-size: 9.5px; }
+  .rail-item svg { width: 20px; height: 20px; }
+  .rail-cfg { width: 44px; height: 44px; padding: 0; justify-content: center; flex: none; }
+  .rail-cfg span { display: none; }
+  .topbar { height: 52px; min-height: 52px; padding: 0 12px; flex-wrap: nowrap; }
+  .acct { max-width: 52vw; }
+
+  /* Ce qu'on lit et ce qu'on tape : 16 px, sinon l'iPhone zoome d'office. */
+  .input, .select, .textarea, .etat-sel { font-size: 16px; }
+  input:not([type="checkbox"]):not([type="color"]):not([type="file"]):not([type="range"]),
+  select,
+  textarea { font-size: 16px; }
+  .label { font-size: 16px; }
+  .card-title { font-size: 17px; }
+  .small { font-size: 13.5px; }
+  .card-sub { font-size: 14px; }
+  .hint { font-size: 13px; }
+  .page-sub { font-size: 15px; }
+  .chip { min-height: 44px; padding: 10px 14px; font-size: 13.5px; }
+  /* Un tableau plus large que l'écran défile dans sa boîte, pas la page. */
+  .table { display: block; overflow-x: auto; white-space: nowrap; }
+
+  /* La fiche pendant un appel : la progression, les questions, puis le reste. */
+  .fiche-grid { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+  .fiche-grid > .fiche-col, .fiche-grid > .fiche-apercu { display: contents; }
+  .fiche-grid [data-resume] { order: 1; }
+  .fiche-grid [data-questions] { order: 2; }
+  .fiche-grid details[data-groupe] { order: 3; }
+  .fiche-grid [data-notes] { order: 4; }
+  .fiche-grid [data-reglages] { order: 5; }
+  .fiche-grid [data-public] { order: 6; }
+  /* L aperçu est dans une colonne en display:contents : ses cartes prennent
+     l ordre elles-mêmes, sinon elles passent avant les questions. */
+  .fiche-grid #colonne-apercu { order: 7; position: static !important; }
+  .fiche-grid #colonne-apercu > * { order: 7; }
+  .fiche-grid > * { margin-bottom: 0; }
+  /* Une carte en colonne prend la largeur de l'écran, jamais celle de son
+     contenu : sans min-width, un champ large poussait la page à droite. */
+  .fiche-grid .card, .fiche-grid details { min-width: 0; max-width: 100%; }
+  .command-send { height: 44px; width: 44px; }
+  /* Le clavier ouvert : la barre s'efface d'elle-même, sans attendre le JS. */
+  .main:has(input:focus, textarea:focus, select:focus) .barre-fiche { display: none !important; }
+  .groupe > summary { gap: 8px; }
+  .groupe[open] > summary { margin-bottom: 8px; }
+
+  /* Le résumé des règles tient sur une ligne, la liste défile dans sa boîte. */
+  #reg-etat { white-space: nowrap; font-size: 13px; }
+  #reg-etat .resume-court { display: block; }
+  #reg-etat .resume-long { display: none; }
+  /* Le bouton du haut doublonne celui du bas : il laisse la place aux questions. */
+  #maj-site { display: none; }
+  #reg-regles { max-height: 55vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  /* La liste des questions à poser pendant l appel : courte, elle défile. */
+  #manque-liste { max-height: 38vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+  /* Les actions de la fiche à portée du pouce, au-dessus de la zone sûre. */
+  .barre-fiche {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 55;
+    gap: 10px; align-items: center;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    background: var(--panel); border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 22px color-mix(in srgb, var(--c5) 12%, transparent);
+  }
+  .barre-fiche .barre-prog { font-size: 13px; color: var(--muted); flex: none; }
+  .barre-fiche .barre-prog b { color: var(--text); font-size: 16px; }
+  .barre-fiche .btn { flex: 1; height: 44px; }
+  .main { padding-bottom: 104px; }
+}

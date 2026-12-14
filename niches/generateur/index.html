@@ -148,6 +148,22 @@
   .lst .del{flex:none;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--muted);cursor:pointer;width:26px;height:26px}
   .liste-simple{display:grid;gap:6px}
   .photos-q{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:8px}
+
+  /* Téléphone : les champs à 16 px, sinon iOS zoome sur le champ touché, et
+     toute cible à 44 px. La page se lit sans glisser de côté. */
+  @media (max-width:640px){
+    body{font-size:16px}
+    input:not([type=checkbox]):not([type=color]):not([type=file]),textarea,select{font-size:16px;min-height:44px}
+    .btn{min-height:44px}
+    label,.q-tete label,.hint{font-size:13px}
+    /* un select à moins de 16 px fait zoomer l'iPhone sur toute la page */
+    .etat-sel{font-size:16px;max-width:150px;min-height:44px}
+    .device button{min-height:44px;padding:10px 12px}
+    .propal-r button{min-height:44px;font-size:13px}
+    .lst .del{width:44px;height:44px}
+    .hours-row{grid-template-columns:64px 1fr}
+    .actions .btn{flex:1}
+  }
 </style>
 </head>
 <body>
