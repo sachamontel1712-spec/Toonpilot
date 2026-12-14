@@ -35,7 +35,14 @@ const FICHES = mkdtempSync(join(tmpdir(), "montaj-ecran-"));
 const base = `http://127.0.0.1:${PORT}`;
 const enfant = Bun.spawn([process.execPath, "run", "server/index.ts"], {
   cwd: RACINE,
-  env: { ...process.env, PORT: String(PORT), AUTOTOONS_PORT: "", MONTAJ_CLIENTS_DIR: FICHES },
+  env: {
+    ...process.env,
+    PORT: String(PORT),
+    AUTOTOONS_PORT: "",
+    MONTAJ_CLIENTS_DIR: FICHES,
+    /* Un tunnel inventé : « Démarrer le lien » change d'état sans rien ouvrir. */
+    MONTAJ_TUNNEL_SIMULE: "1",
+  },
   stdin: "ignore",
   stdout: "ignore",
   stderr: "ignore",
@@ -455,6 +462,98 @@ ajouter(
   margesSure + " marges, 100dvh",
 );
 
+/* ------------------------------------------- l'accès depuis le téléphone */
+console.log("Accès depuis le téléphone");
+await aller(base + "/#/settings");
+const carteLien = await js(`(function () {
+  var c = document.querySelector("#lien-corps");
+  if (!c) return "absente";
+  var carte = c.closest(".card");
+  var demarrer = c.querySelector("#lien-ouvrir");
+  return JSON.stringify({
+    titre: carte ? carte.querySelector(".card-title").textContent.trim() : "",
+    etat: (c.querySelector(".lien-etat") || { textContent: "" }).textContent.replace(/\s+/g, " ").trim(),
+    codeVisible: !!c.querySelector("#lien-code-valeur"),
+    boutonCode: (c.querySelector("#lien-voir-code") || { textContent: "" }).textContent.trim(),
+    demarrer: demarrer ? Math.round(demarrer.getBoundingClientRect().height) : 0,
+    arrete: c.querySelector("#lien-couper") ? c.querySelector("#lien-couper").disabled : null,
+    deborde: document.documentElement.scrollWidth
+  });
+})()`);
+const cl = JSON.parse(String(carteLien));
+ajouter("la carte s'appelle « Accès depuis le téléphone »", /Accès depuis le téléphone/.test(cl.titre), cl.titre);
+ajouter("le code n'apparaît pas tant qu'on ne le demande pas", cl.codeVisible === false && /Afficher le code/.test(cl.boutonCode), cl.boutonCode);
+ajouter("l'état dit « Lien arrêté »", /Lien arrêté/.test(cl.etat), cl.etat);
+ajouter("les boutons font 44 px", cl.demarrer === 44, cl.demarrer + " px");
+ajouter("« Arrêter » est inactif quand le lien est arrêté", cl.arrete === true, String(cl.arrete));
+ajouter("la carte ne déborde pas à 390 px", cl.deborde === LARGEUR, cl.deborde + " px");
+
+const vu = await js(`(function () {
+  document.querySelector("#lien-voir-code").click();
+  var v = document.querySelector("#lien-code-valeur");
+  var num = v ? v.querySelector(".lien-code-num") : null;
+  return JSON.stringify({
+    visible: !!v,
+    chiffres: num ? num.textContent.trim() : "",
+    taille: num ? parseFloat(getComputedStyle(num).fontSize) : 0,
+    bouton: document.querySelector("#lien-voir-code").textContent.trim()
+  });
+})()`);
+const vl = JSON.parse(String(vu));
+ajouter("un geste affiche le code, six chiffres en gros", vl.visible && /^\d{6}$/.test(vl.chiffres) && vl.taille >= 30, vl.chiffres.length + " chiffres, " + vl.taille + " px");
+ajouter("le bouton dit « Masquer le code »", /Masquer le code/.test(vl.bouton), vl.bouton);
+
+const cache = await js(`(function () {
+  document.querySelector("#lien-voir-code").click();
+  return JSON.stringify({ visible: !!document.querySelector("#lien-code-valeur"), bouton: document.querySelector("#lien-voir-code").textContent.trim() });
+})()`);
+const ca = JSON.parse(String(cache));
+ajouter("le second geste le cache", ca.visible === false && /Afficher le code/.test(ca.bouton), ca.bouton);
+
+const avantCode = await js(`fetch("/api/lien/etat").then(function (r) { return r.json(); }).then(function (j) { return j.code; })`);
+
+await js(`document.querySelector("#lien-ouvrir").click()`);
+await dormir(2200);
+const actif = await js(`(function () {
+  var c = document.querySelector("#lien-corps");
+  var a = c.querySelector(".lien-adresse");
+  return JSON.stringify({
+    etat: (c.querySelector(".lien-etat") || { textContent: "" }).textContent.replace(/\s+/g, " ").trim(),
+    adresse: a ? a.textContent : "",
+    deborde: a ? a.scrollWidth > a.clientWidth + 1 : true,
+    copier: !!c.querySelector("#lien-copier"),
+    codeVisible: !!c.querySelector("#lien-code-valeur")
+  });
+})()`);
+const ac = JSON.parse(String(actif));
+ajouter("« Démarrer le lien » donne l'état « Lien actif »", /Lien actif/.test(ac.etat), ac.etat);
+ajouter("l'adresse à ouvrir s'affiche, sans déborder", ac.adresse.length > 10 && !ac.deborde, ac.adresse + (ac.deborde ? " (déborde)" : ""));
+ajouter("« Copier le lien » est là, le code reste caché", ac.copier && !ac.codeVisible, "copier " + ac.copier + ", code " + ac.codeVisible);
+
+/* Un nouveau code : l'ancien ne vaut plus, et l'API le refuse. */
+await js(`document.querySelector("#lien-voir-code").click()`);
+await js(`document.querySelector("#lien-nouveau-code").click()`);
+await dormir(1500);
+const apresCode = await js(`fetch("/api/lien/etat").then(function (r) { return r.json(); }).then(function (j) { return j.code; })`);
+const refus = await js(`fetch("/api/entree", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: "${avantCode}" }) }).then(function (r) { return r.status; })`);
+ajouter(
+  "« Nouveau code » invalide l'ancien",
+  typeof apresCode === "string" && apresCode !== avantCode && refus === 401,
+  "ancien refusé " + refus,
+);
+
+await js(`document.querySelector("#lien-couper").click()`);
+await dormir(1400);
+const fini = await js(`(function () {
+  var c = document.querySelector("#lien-corps");
+  return JSON.stringify({
+    etat: (c.querySelector(".lien-etat") || { textContent: "" }).textContent.replace(/\s+/g, " ").trim(),
+    adresse: !!c.querySelector(".lien-adresse")
+  });
+})()`);
+const fi = JSON.parse(String(fini));
+ajouter("« Arrêter le lien » revient à « Lien arrêté », sans adresse", /Lien arrêté/.test(fi.etat) && fi.adresse === false, fi.etat);
+
 /* ---------------------------------------------------------------- les captures */
 const capture = async (nom: string) => {
   const shot = await envoyer("Page.captureScreenshot", { format: "png" });
@@ -470,6 +569,21 @@ await dormir(1000);
 await js(`document.querySelector("[data-reglages]").scrollIntoView({ block: "start" })`);
 await dormir(500);
 await capture("montaj-390-regles.png");
+
+/* Le carton de l'accès au téléphone : caché, affiché, puis lien actif. */
+await aller(base + "/#/settings");
+await js("document.querySelector('#lien-corps').scrollIntoView({ block: 'center' })");
+await dormir(400);
+await capture("montaj-390-lien-cache.png");
+await js("document.querySelector('#lien-voir-code').click()");
+await dormir(300);
+await capture("montaj-390-lien-code.png");
+await js("document.querySelector('#lien-voir-code').click()");
+await js("document.querySelector('#lien-ouvrir').click()");
+await dormir(2200);
+await js("document.querySelector('#lien-corps').scrollIntoView({ block: 'center' })");
+await dormir(400);
+await capture("montaj-390-lien-actif.png");
 
 ws.close();
 try { chrome.kill(); } catch {}

@@ -157,3 +157,46 @@ describe("la porte", () => {
     expect(e["Cache-Control"]).toContain("no-store");
   });
 });
+describe("le nouveau code", () => {
+  const horloge = () => {
+    let t = 1000;
+    return { maintenant: () => (t += 1000) };
+  };
+
+  test("l'ancien code ne vaut plus, le nouveau oui", () => {
+    const g = new Guichet({ code: "111111", maintenant: horloge().maintenant });
+    expect(g.code).toBe("111111");
+    const r = g.regenerer();
+    expect(r.code).not.toBe("111111");
+    expect(/^\d{6}$/.test(r.code)).toBe(true);
+    expect(g.code).toBe(r.code);
+    expect(g.essayer("111111", "pc").ok).toBe(false);
+    expect(g.essayer(r.code, "pc").ok).toBe(true);
+  });
+
+  test("les sessions ouvertes tombent, et le compte est rendu", () => {
+    let n = 0;
+    const g = new Guichet({ code: "111111", maintenant: horloge().maintenant, jeton: () => "j" + ++n });
+    g.ouvrirSession();
+    g.ouvrirSession();
+    expect(g.ouvertes).toBe(2);
+    expect(g.session("j1")).not.toBeNull();
+    const r = g.regenerer();
+    expect(r.fermees).toBe(2);
+    expect(g.ouvertes).toBe(0);
+    expect(g.session("j1")).toBeNull();
+    expect(g.session("j2")).toBeNull();
+  });
+
+  test("le compteur d'essais repart à zéro", () => {
+    const h = horloge();
+    const g = new Guichet({ code: "111111", maintenant: h.maintenant });
+    g.essayer("000000", "pc");
+    g.essayer("000001", "pc");
+    g.regenerer();
+    /* Après le nouveau code, trois essais sont de nouveau permis. */
+    expect(g.essayer("000002", "pc").ok).toBe(false);
+    expect(g.essayer("000003", "pc").ok).toBe(false);
+    expect(g.essayer("000004", "pc").ok).toBe(false);
+  });
+});

@@ -119,6 +119,18 @@ export class Guichet {
     return this.sessions.delete(jeton);
   }
 
+  /**
+   * Un nouveau code : l'ancien ne vaut plus, et les sessions ouvertes tombent.
+   * Les appareils déjà connectés devront ressaisir le nouveau.
+   */
+  regenerer(): { code: string; fermees: number } {
+    this.codeCourant = tirerCode(this.options.hasard);
+    const fermees = this.sessions.size;
+    this.sessions.clear();
+    this.essais.clear();
+    return { code: this.codeCourant, fermees };
+  }
+
   /** Le nombre de sessions ouvertes : sert aux essais et au diagnostic. */
   get ouvertes(): number {
     return this.sessions.size;

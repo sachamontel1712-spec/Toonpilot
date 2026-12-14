@@ -36,8 +36,8 @@ export default {
       <div class="grid c2" style="align-items:start">
         <div class="stack">
           <div class="card">
-            <div class="card-head"><div><div class="card-title">Accès par lien</div>
-            <div class="card-sub">Ouvre Montaj sur le téléphone. Le code à six chiffres est obligatoire.</div></div></div>
+            <div class="card-head"><div><div class="card-title">Accès depuis le téléphone</div>
+            <div class="card-sub">Ouvre Montaj sur l'iPhone, sans passer par le PC. Le code à six chiffres reste obligatoire.</div></div></div>
             <div id="lien-corps"><div class="small muted">Chargement…</div></div>
           </div>
 
@@ -601,10 +601,12 @@ export default {
         });
       };
     });
-    // ---- la carte « Accès par lien » : ouvrir, lire, couper ----
+    // ---- la carte « Accès depuis le téléphone » : état, boutons, code ----
     const corpsLien = root.querySelector("#lien-corps");
     if (corpsLien) {
       let suivi = null;
+      let codeVisible = false;
+      let dernier = { lien: { etat: "ferme" }, code: null };
       const secondes = (ms) => {
         const n = Math.max(0, Math.round((Number(ms) || 0) / 1000));
         return n <= 1 ? "1 seconde" : n + " secondes";
@@ -618,66 +620,106 @@ export default {
         }
       };
       let adresseLocale = "http://127.0.0.1:4399";
-      const dessiner = ({ lien, code, local }) => {
+
+      /* Le code se demande : caché au repos, il s'affiche d'un geste et se
+         cache du même geste. Rien dans la page tant qu'il est caché. */
+      const blocCode = (code) => {
+        if (!code) {
+          return `<div class="hint" style="margin-top:14px">Le code s'affiche sur le PC, ou depuis une session déjà ouverte.</div>`;
+        }
+        return `<div class="lien-code">
+          <button class="btn btn-sm" id="lien-voir-code" type="button" aria-expanded="${codeVisible ? "true" : "false"}">${
+            codeVisible ? "Masquer le code" : "Afficher le code"
+          }</button>
+          ${
+            codeVisible
+              ? `<div id="lien-code-valeur">
+                   <div class="lien-code-num">${esc(code)}</div>
+                   <div class="row" style="gap:8px;flex-wrap:wrap">
+                     <button class="btn btn-sm" id="lien-copier-code" type="button">Copier le code</button>
+                     <button class="btn btn-sm btn-danger" id="lien-nouveau-code" type="button">Nouveau code</button>
+                   </div>
+                   <div class="hint">Un nouveau code ferme les sessions ouvertes : les appareils déjà connectés devront le ressaisir.</div>
+                 </div>`
+              : `<div class="hint" style="margin-top:8px">Le code à six chiffres reste masqué, pour qu'il ne finisse pas dans une capture.</div>`
+          }
+        </div>`;
+      };
+
+      const dessiner = (r) => {
+        if (!r) return;
+        dernier = r;
+        const { lien, code, local } = r;
         if (local) adresseLocale = local;
         if (!document.body.contains(corpsLien)) return;
-        if (lien.etat === "ouverture") {
-          corpsLien.innerHTML = `
-            <div class="row" style="gap:8px;align-items:center">
-              <span class="badge">ouverture…</span>
-              <span class="small muted">${secondes(lien.depuisMs)}</span>
-            </div>
-            <div class="small muted" style="margin-top:8px">La première fois, le tunnel se télécharge : cela peut prendre une minute.</div>`;
-          return;
-        }
-        if (lien.etat === "ouvert") {
-          corpsLien.innerHTML = `
-            <div class="small muted">Lien ouvert. Sur le téléphone : ouvre-le, puis tape le code.</div>
-            <div class="mono" style="font-size:15px;word-break:break-all;margin-top:8px;user-select:all">${esc(lien.adresse || "")}</div>
-            <div class="small muted" style="margin-top:14px">Sur ce PC, utilise cette adresse : pas besoin du code</div>
-            <div class="mono" style="font-size:15px;word-break:break-all;margin-top:8px;user-select:all">${esc(adresseLocale)}</div>
-            <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
-              <button class="btn btn-sm" id="lien-local-ouvrir">Ouvrir sur ce PC</button>
-            </div>
-            <div class="small muted" style="margin-top:14px">Code à six chiffres</div>
-            <div class="mono" style="font-size:30px;letter-spacing:6px;font-weight:700;user-select:all">${esc(code || "")}</div>
-            <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">
-              <button class="btn btn-sm" id="lien-copier">Copier le lien</button>
-              <button class="btn btn-sm" id="lien-copier-code">Copier le code</button>
-              <button class="btn btn-sm btn-danger" id="lien-couper">Couper le lien</button>
-            </div>
-            <div class="small muted" style="margin-top:12px">Ce lien est public. Coupe-le quand tu as fini.
-            Session de deux heures.${lien.dureeMs ? ` Ouvert en ${secondes(lien.dureeMs)}.` : ""}</div>`;
-          corpsLien.querySelector("#lien-local-ouvrir").onclick = () => {
-            window.open(adresseLocale, "_blank", "noopener");
-          };
-          corpsLien.querySelector("#lien-copier").onclick = () => copier(lien.adresse || "", "Lien");
-          corpsLien.querySelector("#lien-copier-code").onclick = () => copier(code || "", "Code");
-          corpsLien.querySelector("#lien-couper").onclick = async (e) => {
-            const b = e.currentTarget;
-            b.disabled = true;
-            try {
-              await api("/api/lien/couper", { method: "POST", body: {} });
-              toast("Lien coupé. Montaj reste ouvert sur ce PC.", "ok");
-            } catch (err) {
-              toast(err.message, "err");
-            }
+        const actif = lien.etat === "ouvert";
+        const ouverture = lien.etat === "ouverture";
+        const dit = actif
+          ? "Lien actif"
+          : ouverture
+            ? "Lien en ouverture…"
+            : "Lien arrêté";
+        corpsLien.innerHTML = `
+          <div class="lien-etat">
+            <span class="dot ${actif ? "" : "off"}"></span>
+            <b>${dit}</b>
+            <span class="small muted">${
+              actif
+                ? "· ouvert depuis " + secondes(lien.dureeMs)
+                : ouverture
+                  ? "· " + secondes(lien.depuisMs) + " d'attente"
+                  : "· le téléphone ne peut pas se connecter"
+            }</span>
+          </div>
+          ${lien.etat === "erreur" && lien.message ? `<div class="small warn" style="margin-top:8px">${esc(lien.message)}</div>` : ""}
+          <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-primary" id="lien-ouvrir" type="button" ${actif || ouverture ? "disabled" : ""}>Démarrer le lien</button>
+            <button class="btn btn-sm" id="lien-couper" type="button" ${actif || ouverture ? "" : "disabled"}>Arrêter le lien</button>
+          </div>
+          ${
+            actif
+              ? `<div class="small muted" style="margin-top:14px">Adresse à ouvrir sur le téléphone :</div>
+                 <div class="mono lien-adresse">${esc(lien.adresse || "")}</div>
+                 <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+                   <button class="btn btn-sm" id="lien-copier" type="button">Copier le lien</button>
+                   <button class="btn btn-sm btn-ghost" id="lien-local-ouvrir" type="button">Ouvrir sur ce PC</button>
+                 </div>
+                 <div class="hint">Le lien est public : coupe-le quand tu as fini. Une session dure deux heures.</div>`
+              : ouverture
+                ? `<div class="hint" style="margin-top:12px">La première fois, le tunnel se télécharge : cela peut prendre une minute.</div>`
+                : ""
+          }
+          ${blocCode(code)}`;
+
+        corpsLien.querySelector("#lien-ouvrir")?.addEventListener("click", lancer);
+        corpsLien.querySelector("#lien-couper")?.addEventListener("click", couper);
+        corpsLien.querySelector("#lien-copier")?.addEventListener("click", () => copier(lien.adresse || "", "Lien"));
+        corpsLien.querySelector("#lien-local-ouvrir")?.addEventListener("click", () => window.open(adresseLocale, "_blank", "noopener"));
+        corpsLien.querySelector("#lien-voir-code")?.addEventListener("click", () => {
+          codeVisible = !codeVisible;
+          dessiner(dernier);
+        });
+        corpsLien.querySelector("#lien-copier-code")?.addEventListener("click", () => copier(dernier.code || "", "Code"));
+        corpsLien.querySelector("#lien-nouveau-code")?.addEventListener("click", async (e) => {
+          const b = e.currentTarget;
+          b.disabled = true;
+          try {
+            const res = await api("/api/lien/nouveau-code", { method: "POST", body: {} });
+            codeVisible = true;
+            toast(
+              res.appareils > 0
+                ? `Nouveau code. ${res.appareils} appareil(s) devront le ressaisir, celui-ci compris.`
+                : "Nouveau code. L'ancien ne vaut plus.",
+              "ok",
+            );
             await rafraichir();
-          };
-          return;
-        }
-        if (lien.etat === "erreur") {
-          corpsLien.innerHTML = `
-            <div class="small warn">${esc(lien.message || "Le lien n'a pas pu s'ouvrir.")}</div>
-            <button class="btn btn-sm btn-primary" id="lien-ouvrir" style="margin-top:10px">Réessayer</button>`;
-        } else {
-          corpsLien.innerHTML = `
-            <div class="small muted">Le lien est fermé. Montaj continue de tourner sur ce PC.</div>
-            <button class="btn btn-sm btn-primary" id="lien-ouvrir" style="margin-top:10px">Ouvrir le lien</button>`;
-        }
-        const bouton = corpsLien.querySelector("#lien-ouvrir");
-        if (bouton) bouton.onclick = () => lancer();
+          } catch (err) {
+            toast(err.message, "err");
+            b.disabled = false;
+          }
+        });
       };
+
       const rafraichir = async () => {
         try {
           const r = await api("/api/lien/etat");
@@ -701,16 +743,29 @@ export default {
         }, 1200);
       };
       const lancer = async () => {
-        corpsLien.innerHTML = `<div class="row" style="gap:8px;align-items:center"><span class="badge">ouverture…</span></div>`;
+        const bouton = corpsLien.querySelector("#lien-ouvrir");
+        if (bouton) bouton.disabled = true;
         try {
           await api("/api/lien/ouvrir", { method: "POST", body: {} });
         } catch (err) {
+          /* La panne est dite dans la carte, en une phrase : pas de code d'erreur. */
           toast(err.message, "err");
           await rafraichir();
           return;
         }
         await rafraichir();
         suivre();
+      };
+      const couper = async (e) => {
+        const b = e.currentTarget;
+        b.disabled = true;
+        try {
+          await api("/api/lien/couper", { method: "POST", body: {} });
+          toast("Lien arrêté. Montaj reste ouvert sur ce PC.", "ok");
+        } catch (err) {
+          toast(err.message, "err");
+        }
+        await rafraichir();
       };
       const premier = await rafraichir();
       if (premier === "ouverture") suivre();

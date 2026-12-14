@@ -94,7 +94,18 @@ const FICHIERS_PREFILL = new Set([
 const LIEN = process.env.MONTAJ_LIEN === "1";
 const acces = new Guichet();
 // Un seul tunnel à la fois, ouvert depuis l'app ou repris du lanceur.
-const tunnel = new Tunnel({ port: PORT });
+// MONTAJ_TUNNEL_SIMULE=1 sert aux essais et aux captures : l'adresse est fausse,
+// rien ne sort sur le réseau. Jamais en usage réel.
+const TUNNEL_SIMULE = process.env.MONTAJ_TUNNEL_SIMULE === "1";
+const tunnel = new Tunnel(
+  TUNNEL_SIMULE
+    ? {
+        port: PORT,
+        telecharger: async () => {},
+        lancer: async () => ({ adresse: "https://lien-de-test.trycloudflare.com", arreter: () => {} }),
+      }
+    : { port: PORT }
+);
 // Le code d'accès vit en mémoire : on dit aux journaux de le masquer aussi.
 ajouterSecretsMasques(() => [acces.code]);
 
@@ -409,10 +420,11 @@ async function api(req: Request, url: URL): Promise<Response> {
   if (p === "/api/lien/etat" && method === "GET")
     return json({
       lien: tunnel.vue(),
-      // Le code ne sort que vers le PC lui-même : une session du tunnel ne le
-      // relit jamais. Sur le PC, il s'affiche pour être tapé sur le téléphone.
-      code: estLocal(req, PORT, ipDuPair(req)) ? acces.code : null,
-      codeSurLePC: true,
+      // Le code sort vers le PC, et vers une session déjà ouverte : Sacha lit
+      // le code depuis son iPhone, sans revenir au PC. Une requête sans session
+      // ne le reçoit jamais.
+      code: estLocal(req, PORT, ipDuPair(req)) || sessionDe(req) ? acces.code : null,
+      codeSurLePC: estLocal(req, PORT, ipDuPair(req)),
       local: `http://127.0.0.1:${PORT}`,
     });
   if (p === "/api/lien/ouvrir" && method === "POST") {
@@ -422,6 +434,14 @@ async function api(req: Request, url: URL): Promise<Response> {
     return json({ lien: tunnel.vue() });
   }
   if (p === "/api/lien/couper" && method === "POST") return json({ lien: tunnel.couper() });
+  if (p === "/api/lien/nouveau-code" && method === "POST") {
+    // Le nouveau code tombe les sessions : l'appareil qui le demande devra le
+    // ressaisir aussi, comme les autres.
+    if (!estLocal(req, PORT, ipDuPair(req)) && !sessionDe(req)) return fail("Code d'accès demandé.", 401);
+    const r = acces.regenerer();
+    log("info", "Code d'accès changé : les appareils connectés devront le ressaisir.");
+    return json({ ok: true, code: r.code, appareils: r.fermees, lien: tunnel.vue() });
+  }
   if (p === "/api/lien/adopter" && method === "POST") {
     // Réservé au lanceur, sur le PC : jamais depuis le tunnel.
     if (vientDuLien(req))
@@ -1183,8 +1203,9 @@ async function retryWaiting(item: { videoId: string; reason?: string }): Promise
 startQueue(retryWaiting);
 console.log(`\n  Montaj — http://${HOST}:${PORT}\n`);
 if (LIEN) {
-  // Le code ne vit qu'ici : la fenêtre du lanceur, et nulle part ailleurs.
-  console.log(`  CODE D'ACCES : ${acces.code}\n`);
+  // Le code ne s'écrit jamais : ni journal, ni fichier, ni capture. Il se lit
+  // dans l'app, « Accès depuis le téléphone ».
+  console.log("  Code d'accès : à lire dans l'app, Réglages → Accès depuis le téléphone.\n");
 }
 
 // Lanceur fermé d'un coup : le serveur ne doit pas rester seul, ni le tunnel.
