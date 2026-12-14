@@ -92,6 +92,26 @@ for (const ex of exemples) {
   await Bun.write(join(sortie, "404.html"), site.notFound);
   if (site.sitemap) await Bun.write(join(sortie, "sitemap.xml"), site.sitemap);
 
+  /* Chaque page du site, pas seulement l'accueil, reste légère. */
+  {
+    const noms = ["index.html", "mentions-legales.html", "confidentialite.html", "404.html"];
+    if (await Bun.file(join(sortie, "cgv.html")).exists()) noms.push("cgv.html");
+    const lourdes: string[] = [];
+    let maxi = 0;
+    for (const nom of noms) {
+      const taille = (await Bun.file(join(sortie, nom)).text()).length;
+      maxi = Math.max(maxi, taille);
+      if (taille >= 15000) lourdes.push(nom + " " + taille + " o");
+    }
+    controles += 1;
+    if (lourdes.length) echecs += 1;
+    console.log(
+      (lourdes.length ? "  RATÉ " : "  ok   ") +
+        "chaque page du site reste sous 15 Ko — " +
+        (lourdes.length ? lourdes.join(", ") : noms.length + " pages, la plus lourde fait " + maxi + " o")
+    );
+  }
+
   /* Le mode est posé par mode.js : chaque script cité par la page doit exister. */
   const cites = [...site.html.matchAll(/<script src="([a-z.]+)"/g)].map((m) => m[1]);
   const manquants: string[] = [];
@@ -265,7 +285,32 @@ const essaisSections: [string, boolean, string][] = [
     !prixAccent,
     "les montants restent en texte foncé ; l'accent sert au bouton et aux petits détails",
   ],
-  ["page sous 30 Ko", poidsPage < 30000, `${poidsPage} o de HTML et de CSS (plafond 30 000)`],
+  ["HTML d'accueil sous 15 Ko", Buffer.byteLength(htmlBase.html) < 15000, `${Buffer.byteLength(htmlBase.html)} o de HTML (plafond 15 000)`],
+  ["CSS commun sous 25 Ko", Buffer.byteLength(htmlBase.css) < 25000, `${Buffer.byteLength(htmlBase.css)} o de CSS (plafond 25 000)`],
+  ["le CSS part dans son fichier", !/<style/.test(htmlBase.html) && /<link rel="stylesheet" href="style\.css">/.test(htmlBase.html), "aucun style dans la page : une feuille séparée"],
+  [
+    "les photos arrivent en différé, la première tout de suite",
+    (function () {
+      const s2 = fabrique.site.construireSite(
+        { ...ficheBoulanger, photos: [{ src: "/photos/a.jpg", alt: "Devanture du commerce" }, { src: "/photos/b.jpg", alt: "Le comptoir" }] },
+        { inlineCss: false }
+      ).html;
+      const imgs = s2.match(/<img [^>]*>/g) || [];
+      return imgs.length === 2 && !/loading="lazy"/.test(imgs[0]) && /loading="lazy"/.test(imgs[1]) && imgs.every((i) => /width="\d+" height="\d+"/.test(i));
+    })(),
+    "la première image est prioritaire, les suivantes en chargement différé, toutes avec leurs dimensions",
+  ],
+  ["aucune police téléchargée", !/@font-face/.test(htmlBase.css) && !/fonts\.googleapis/.test(htmlBase.html), "les polices du système suffisent"],
+  [
+    "aucun blocage du premier écran",
+    (function () {
+      const enLigne = [...htmlBase.html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+      const externes = [...htmlBase.html.matchAll(/<script [^>]*src="[^"]+"[^>]*>/g)].map((m) => m[0]);
+      const bloquants = externes.filter((t) => !/defer|async/.test(t));
+      return bloquants.length === 0 && enLigne.length <= 1 && enLigne.every((s) => s.length < 400);
+    })(),
+    "au plus un petit script de mode en ligne, aucun script externe qui retienne l'affichage",
+  ],
   [
     "mentions toujours à compléter",
     /À COMPLÉTER/.test(fabrique.site.construireSite(ficheBoulanger, { inlineCss: false }).legalHtml),

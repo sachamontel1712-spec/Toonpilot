@@ -11,6 +11,7 @@
  * Code de sortie 1 dès qu'un point échoue.
  */
 import { join, dirname } from "node:path";
+import { createHash } from "node:crypto";
 import { mesurer } from "../mesure/palette.ts";
 
 const ICI = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
@@ -147,10 +148,18 @@ function analyse(p: Paquet): Controle[] {
   const executables = tousScripts.filter(
     (s) => !/application\/ld\+json/i.test(s.attributs) && !/\ssrc=/.test(s.attributs)
   );
+  /* Un script en ligne n'est toléré que si la politique porte son empreinte :
+     la même page ne peut donc pas en exécuter un autre. */
+  const empreinte = (code: string) => "sha256-" + createHash("sha256").update(code, "utf8").digest("base64");
+  const cspTexte = p.html.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/);
+  const politique = cspTexte ? cspTexte[1] : "";
+  const nonCouverts = executables.filter((x) => politique.indexOf(empreinte(x.contenu)) < 0);
+  /* Le même script revient sur chaque page : on compte les textes distincts. */
+  const textesDistincts = new Set(executables.map((x) => x.contenu.trim()));
   ajouter(
     "script-en-ligne",
-    executables.length === 0,
-    `${executables.length} script(s) exécutable(s) en ligne (0 attendu)`
+    nonCouverts.length === 0 && textesDistincts.size <= 1,
+    `${executables.length} script(s) en ligne, ${nonCouverts.length} sans empreinte dans la CSP`
   );
   ajouter(
     "script-externe",

@@ -52,12 +52,17 @@
      n'est pas exécuté (vérifié dans Chrome : aucune violation signalée).
      frame-ancestors n'est pas lue dans une balise <meta> : la vraie valeur
      voyage dans le fichier _headers, à la racine du site. */
+  /* Le script du mode tient en quelques lignes : il reste dans la page pour
+     eviter un aller-retour, et la politique l'autorise par son empreinte. */
+  /* Empreinte SHA-256 du script ci-dessous, en base64. Le test de securite la
+     recalcule : si le script change, le controle echoue. */
+  var HASH_MODE = "sha256-2u+nU03ubBAghLNjhYPDOWe6jZYPOqFRg7FoEmhvLCg=";
   var CSP_SITE =
-    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
+    "default-src 'none'; script-src 'self' '" + HASH_MODE + "'; style-src 'self'; img-src 'self' data:; " +
     "font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; " +
     "object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
   var CSP_META =
-    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
+    "default-src 'none'; script-src 'self' '" + HASH_MODE + "'; style-src 'self'; img-src 'self' data:; " +
     "font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; " +
     "object-src 'none'; upgrade-insecure-requests";
 
@@ -766,7 +771,7 @@
       image: f.photos && f.photos.length ? f.photos[0].src : undefined,
       email: f.email || undefined,
     };
-    return JSON.stringify(d, null, 2).replace(/</g, "\\u003c");
+    return JSON.stringify(d).replace(/</g, "\\u003c");
   }
 
   /* ---------------- rendu ---------------- */
@@ -1291,6 +1296,7 @@
     var f = normaliser(fiche);
     var inline = !!(opts && opts.inlineCss);
     var feuille = css(f.palette, f.paletteSombre);
+    var lienCss = (opts && opts.cssHref) || "style.css";
     var provenance =
       f.offre === "refonte" && f.accordEcrit
         ? "<!-- Contenu fourni par le commerçant. Accord écrit avant reprise. -->"
@@ -1305,10 +1311,10 @@
       "  <title>" + esc(f.titre) + "</title>",
       '  <meta name="description" content="' + esc(f.description) + '">',
       '  <meta name="theme-color" content="' + esc(f.palette.dominante) + '">',
-      inline ? '  <script>' + SCRIPT_MODE_BOOT + '</script>' : '  <script src="mode.js"></script>',
+      '  <script>' + SCRIPT_MODE_BOOT + '</script>',
       provenance,
       inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
-      inline ? "  <style>\n" + feuille + "\n  </style>" : '  <link rel="stylesheet" href="style.css">',
+      inline ? "  <style>\n" + feuille + "\n  </style>" : '  <link rel="stylesheet" href="' + esc(lienCss) + '">',
       '  <script type="application/ld+json">',
       jsonld(f),
       "  </script>",
@@ -1403,7 +1409,8 @@
     ].join("\n");
   }
 
-  function page404(f) {
+  function page404(f, lienCss) {
+    lienCss = lienCss || "style.css";
     return [
       "<!doctype html>",
       '<html lang="fr">',
@@ -1414,8 +1421,8 @@
       '  <meta name="description" content="Cette page n\'existe plus. Retour au site de ' + esc(f.nom) + ".\">",
       '  <meta name="robots" content="noindex">',
       '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
-      '  <link rel="stylesheet" href="style.css">',
-      '  <script src="mode.js"></script>',
+      '  <link rel="stylesheet" href="' + esc(lienCss) + '">',
+      '  <script>' + SCRIPT_MODE_BOOT + '</script>',
       "</head>",
       '<body class="t-' + f.template + '">',
       '  <main class="largeur p404">',
@@ -1472,27 +1479,36 @@
   /* Le paquet complet : ce qui part chez l'hebergeur, rien de plus. */
   function paquet(html, feuille, fiche, f, opts) {
     var inline = !!(opts && opts.inlineCss);
+    var lienCss = (opts && opts.cssHref) || "style.css";
+    /* L'indentation du generateur ne sert a personne : on la retire. */
+    var serre = function (h) {
+      /* Le navigateur reduit deja les espaces : on les retire avant l'envoi. */
+      return String(h || "")
+        .replace(/[ \t]+/g, " ")
+        .replace(/ ?\n ?/g, "\n")
+        .replace(/\n{2,}/g, "\n");
+    };
     var legalHtml = construireMentions(fiche, opts);
     var confidentialite = construireConfidentialite(fiche, opts);
     var cgv = construireCgv(fiche, opts);
     return {
-      html: inline
+      html: serre(inline
         ? legalDansLeFichier(html, [
             ["mentions", legalHtml],
             ["confidentialite", confidentialite],
             ["cgv", cgv],
           ])
-        : html,
+        : html),
       css: feuille,
-      legalHtml: legalHtml,
+      legalHtml: serre(legalHtml),
       js: inline ? "" : SCRIPT_ETAT + "\n",
       jsMode: inline ? "" : SCRIPT_MODE_BOOT + "\n",
       entetes: entetes(),
       robots: robotsTxt(f),
       sitemap: sitemapXml(f),
-      notFound: page404(f),
-      confidentialite: construireConfidentialite(fiche, opts),
-      cgv: construireCgv(fiche, opts),
+      notFound: serre(page404(f, lienCss)),
+      confidentialite: serre(construireConfidentialite(fiche, opts)),
+      cgv: serre(construireCgv(fiche, opts)),
       bloquants: cgvBloquants(fiche),
       miseEnLigne: cgvBloquants(fiche).concat(miseEnLigneBloquants(fiche)),
       csp: CSP_SITE,
@@ -1502,6 +1518,7 @@
   var A_COMPLETER = "À COMPLÉTER";
 
   function construireMentions(fiche, opts) {
+    var lienCss = (opts && opts.cssHref) || "style.css";
     var f = normaliser(fiche);
     var inline = !!(opts && opts.inlineCss);
     var m = f.mentions || {};
@@ -1572,8 +1589,8 @@
       '  <meta name="description" content="Mentions légales de ' + esc(f.nom) + ".\">",
       '  <meta name="robots" content="noindex">',
       inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
-      inline ? "  <style>\n" + css(f.palette, f.paletteSombre) + "\n  </style>" : '  <link rel="stylesheet" href="style.css">',
-      inline ? "" : '  <script src="mode.js"></script>',
+      inline ? "  <style>\n" + css(f.palette, f.paletteSombre) + "\n  </style>" : '  <link rel="stylesheet" href="' + esc(lienCss) + '">',
+      '  <script>' + SCRIPT_MODE_BOOT + '</script>',
       "</head>",
       '<body class="t-' + f.template + '">',
       '  <header class="barre">',
@@ -1617,6 +1634,7 @@
   /* Page des donnees personnelles : un texte court, factuel, tire de la fiche.
      Aucune collecte n'est decrite en plus de ce que le site fait vraiment. */
   function construireConfidentialite(fiche, opts) {
+    var lienCss = (opts && opts.cssHref) || "style.css";
     var f = normaliser(fiche);
     var inline = !!(opts && opts.inlineCss);
     var m = f.mentions || {};
@@ -1675,8 +1693,8 @@
       '  <meta name="description" content="Ce que ' + esc(f.nom) + " fait de vos données, et comment les faire effacer.\">",
       '  <meta name="robots" content="noindex">',
       inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
-      inline ? "  <style>\n" + css(f.palette, f.paletteSombre) + "\n  </style>" : '  <link rel="stylesheet" href="style.css">',
-      inline ? "" : '  <script src="mode.js"></script>',
+      inline ? "  <style>\n" + css(f.palette, f.paletteSombre) + "\n  </style>" : '  <link rel="stylesheet" href="' + esc(lienCss) + '">',
+      '  <script>' + SCRIPT_MODE_BOOT + '</script>',
       "</head>",
       '<body class="t-' + f.template + '">',
       '  <header class="barre">',
@@ -1754,6 +1772,7 @@
      Le texte reprend les reponses de la fiche ; une rubrique sans reponse
      affiche « A COMPLETER ». Aucune clause copiee, aucun conseil juridique. */
   function construireCgv(fiche, opts) {
+    var lienCss = (opts && opts.cssHref) || "style.css";
     var f = normaliser(fiche);
     var inline = !!(opts && opts.inlineCss);
     var v = f.vente || {};
@@ -1857,8 +1876,8 @@
       '  <meta name="description" content="Conditions générales de vente en ligne de ' + esc(f.nom) + ".\">",
       '  <meta name="robots" content="noindex">',
       inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
-      inline ? "  <style>\n" + css(f.palette, f.paletteSombre) + "\n  </style>" : '  <link rel="stylesheet" href="style.css">',
-      inline ? "" : '  <script src="mode.js"></script>',
+      inline ? "  <style>\n" + css(f.palette, f.paletteSombre) + "\n  </style>" : '  <link rel="stylesheet" href="' + esc(lienCss) + '">',
+      '  <script>' + SCRIPT_MODE_BOOT + '</script>',
       "</head>",
       '<body class="t-' + f.template + '">',
       '  <header class="barre">',

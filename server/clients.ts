@@ -13,6 +13,7 @@
 import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
 import { networkInterfaces } from "node:os";
 import { DATA_DIR } from "./db";
 
@@ -68,6 +69,8 @@ export type ClientFiche = {
   createdAt: string;
   updatedAt: string;
   siteAt?: string;
+  /** Le CSS du site, avec l'empreinte dans son nom. */
+  siteCss?: string;
   fiche: Fiche;
 };
 
@@ -289,6 +292,7 @@ export function listeClients() {
       createdAt: client.createdAt,
       updatedAt: client.updatedAt,
       siteAt: client.siteAt || null,
+      siteCss: client.siteCss || null,
       siteUrl: `/sites/${client.id}`,
     });
   }
@@ -453,6 +457,31 @@ export function supprimerPhoto(id: string, src: string): ClientFiche {
   return lireClient(client.id) || client;
 }
 
+/**
+ * La photo prête pour le site : 900 px de large au plus. La version réduite est
+ * écrite à côté de l'original, une seule fois. L'original n'est jamais touché.
+ */
+export async function photoServie(id: string, nom: string): Promise<string | null> {
+  const f = fichierPhoto(id, nom);
+  if (!f) return null;
+  const reduit = f.replace(/\.(jpg|png|webp)$/i, "-900.jpg");
+  if (existsSync(reduit)) return reduit;
+  try {
+    const Image = (Bun as any).Image;
+    if (!Image) return f;
+    const image = new Image(await Bun.file(f).bytes());
+    const meta = await image.metadata();
+    if (!meta || !Number(meta.width) || Number(meta.width) <= 900) return f;
+    const haut = Math.max(1, Math.round((Number(meta.height) * 900) / Number(meta.width)));
+    const octets = await image.resize(900, haut).jpeg({ quality: 82 }).bytes();
+    if (!octets || octets.byteLength < 1000) return f;
+    writeFileSync(reduit, octets);
+    return reduit;
+  } catch {
+    return f;
+  }
+}
+
 /** Le chemin d'un fichier photo, s'il est bien dans le dossier de cette fiche. */
 export function fichierPhoto(id: string, nom: string): string | null {
   if (!idValide(id) || !/^p_[a-z0-9]+\.(jpg|png|webp)$/.test(nom)) return null;
@@ -468,7 +497,30 @@ function photosCompletes(fiche: Fiche): { src?: string; alt?: string; metier?: s
   return brut.filter((p: any) => p && String(p.src || "").trim() && String(p.alt || "").trim().length >= 3);
 }
 
-/** Écrit le site de la fiche dans data/clients/<id>/site.html. */
+/* Les fichiers d'un site servi : le HTML d'entrée, puis ses voisins. Le CSS
+   porte une empreinte : le navigateur le garde un an, et un nouveau CSS prend
+   un nouveau nom. */
+const PAGES_SITE = [
+  "mode.js",
+  "etat.js",
+  "mentions-legales.html",
+  "confidentialite.html",
+  "cgv.html",
+  "404.html",
+  "robots.txt",
+  "sitemap.xml",
+  "_headers",
+] as const;
+
+const TYPES_SITE: Record<string, string> = {
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".html": "text/html; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
+};
+
+/** Écrit le site de la fiche dans data/clients/<id>/. */
 export function regenerer(id: string): { html: string; at: string } {
   const client = lireClient(id);
   if (!client) throw new Error("Fiche introuvable");
@@ -477,14 +529,43 @@ export function regenerer(id: string): { html: string; at: string } {
   // le moteur ne montre qu'une photo complète ; on ne lui passe que celles-là
   plat.photos = photosCompletes(client.fiche).map((p) => ({ src: p.src, alt: p.alt }));
   const reglages = client.fiche.reglages || {};
-  const site = vitrine.construireSite({ ...plat, ...reglages, demo: false }, { inlineCss: true });
+  /* Le CSS part à côté du HTML. Sa longueur ne change pas son contenu : on
+     calcule d'abord l'empreinte, puis on écrit les pages qui le citent. */
+  const paquet = vitrine.construireSite({ ...plat, ...reglages, demo: false }, { inlineCss: false });
+  const empreinte = createHash("sha256").update(paquet.css).digest("hex").slice(0, 10);
+  const nomCss = "style-" + empreinte + ".css";
+  const base = "/sites/" + id + "/";
+  /* Les liens du site restent relatifs : une balise base dit où ils tombent. */
+  const servir = (page: string) =>
+    String(page || "")
+      .split('href="style.css"')
+      .join('href="' + nomCss + '"')
+      .split("<head>")
+      .join('<head>\n<base href="' + base + '">');
+  const html = servir(paquet.html);
   const dossier = join(clientsDir(), id);
   if (!existsSync(dossier)) mkdirSync(dossier, { recursive: true });
-  writeFileSync(join(dossier, "site.html"), site.html, "utf8");
+  writeFileSync(join(dossier, "site.html"), html, "utf8");
+  writeFileSync(join(dossier, nomCss), paquet.css, "utf8");
+  const voisins: Record<string, string> = {
+    "mode.js": paquet.jsMode || "",
+    "etat.js": paquet.js || "",
+    "mentions-legales.html": servir(paquet.legalHtml),
+    "confidentialite.html": servir(paquet.confidentialite || ""),
+    "cgv.html": servir(paquet.cgv || ""),
+    "404.html": servir(paquet.notFound || ""),
+    "robots.txt": paquet.robots || "",
+    "sitemap.xml": paquet.sitemap || "",
+    "_headers": paquet.entetes || "",
+  };
+  for (const [nom, contenu] of Object.entries(voisins)) {
+    if (contenu) writeFileSync(join(dossier, nom), contenu, "utf8");
+  }
   const at = new Date().toISOString();
   client.siteAt = at;
+  client.siteCss = nomCss;
   ecrire(client);
-  return { html: site.html, at };
+  return { html, at };
 }
 
 /* Ce que chaque règle demande : une réponse de la fiche, ou un réglage du site.
@@ -520,7 +601,6 @@ export function verifierRegles(id: string): {
     cible: { genre: "champ" | "reglage" | "groupe"; id: string; nom: string } | null;
     raison: string;
     cibles: { genre: "champ" | "reglage" | "groupe"; id: string; nom: string }[];
-    raison: string;
   }[];
   rates: { id: string; message: string }[];
 } {
@@ -632,11 +712,30 @@ function sourcesPlusRecentes(site: string): boolean {
   }
 }
 
+/** Un fichier du site (CSS, page légale, script), avec son type et son cache. */
+export function fichierSite(id: string, nom: string): { chemin: string; type: string; cache: string } | null {
+  if (!idValide(id)) return null;
+  const estCss = /^style-[a-f0-9]{10}\.css$/.test(nom);
+  if (!estCss && !(PAGES_SITE as readonly string[]).includes(nom)) return null;
+  const chemin = join(clientsDir(), id, nom);
+  if (!existsSync(chemin)) return null;
+  const ext = nom.slice(nom.lastIndexOf("."));
+  return {
+    chemin,
+    type: TYPES_SITE[ext] || "application/octet-stream",
+    /* Le CSS a un nom unique : il ne change jamais. Le reste suit la fiche. */
+    cache: estCss ? "public, max-age=31536000, immutable" : "no-store",
+  };
+}
+
 export function siteDe(id: string): string | null {
   const client = lireClient(id);
   if (!client) return null;
   const f = join(clientsDir(), id, "site.html");
-  if (existsSync(f) && !sourcesPlusRecentes(f)) return readFileSync(f, "utf8");
+  const css = join(clientsDir(), id, client.siteCss || "");
+  if (existsSync(f) && !sourcesPlusRecentes(f) && (!client.siteCss || existsSync(css))) {
+    return readFileSync(f, "utf8");
+  }
   return regenerer(id).html;
 }
 

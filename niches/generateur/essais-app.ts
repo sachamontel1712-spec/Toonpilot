@@ -336,7 +336,12 @@ for (const p of neufPalettes) {
 }
 ajouter("menu, page et blocs à 4,5:1 dans les deux modes", faibles.length === 0, faibles.slice(0, 3).join(" ; "));
 const siteSombre = await (await fetch(base + "/sites/" + id)).text();
-ajouter("la page porte les deux modes", siteSombre.indexOf('data-mode="sombre"]{') > 0);
+const cssDuSite = async (page: string) => {
+  const nom = (page.match(/style-[a-f0-9]{10}\.css/) || [""])[0];
+  return nom ? (await fetch(base + "/sites/" + id + "/" + nom)).text() : "";
+};
+const feuilleSite = await cssDuSite(siteSombre);
+ajouter("le CSS porte les deux modes", feuilleSite.indexOf('data-mode="sombre"]{') > 0);
 ajouter("le bouton de mode est dans la barre", siteSombre.indexOf("data-mode-bouton") > 0);
 ajouter("le mode suit le système à défaut de choix", siteSombre.indexOf("prefers-color-scheme") > 0);
 ajouter("le choix du visiteur est gardé sous une seule clé", siteSombre.indexOf("montaj-mode") > 0);
@@ -449,7 +454,8 @@ ajouter("chaque palette donne un nom et une couleur", !!(c2 && c2.nom && c2.coul
 
 /* --------------------------- le sombre n'a aucun fond clair */
 const sombreBytes = await (await fetch(base + "/sites/" + id)).text();
-ajouter("la feuille porte le bloc sombre", sombreBytes.indexOf('data-mode="sombre"]{') > 0);
+const feuilleSombre = await cssDuSite(sombreBytes);
+ajouter("la feuille porte le bloc sombre", feuilleSombre.indexOf('data-mode="sombre"]{') > 0);
 const pagesSource = await Bun.file("niches/generateur/moteur.js").text();
 const feuillesSombres = pagesSource.split("css(f.palette, f.paletteSombre)").length - 1;
 ajouter("les pages légales, CGV et 404 ont aussi le mode sombre", feuillesSombres >= 4, String(feuillesSombres) + " feuilles");
@@ -892,6 +898,26 @@ if (await Bun.file(chrome).exists()) {
   procF.kill();
   await dortF(400);
   try { rmSync(profilF, { recursive: true, force: true }); } catch {}
+}
+
+/* --------------------------- le site servi : CSS à part, cache long */
+{
+  const page = await (await fetch(base + "/sites/" + idNeuve)).text();
+  const nomCss = (page.match(/style-[a-f0-9]{10}\.css/) || [""])[0];
+  ajouter("le site servi garde son CSS dans un fichier", !!nomCss && !/<style/.test(page), nomCss || "aucun lien");
+  ajouter("la page ne porte pas sa feuille", page.length < 15000, String(Buffer.byteLength(page)) + " o de HTML");
+  if (nomCss) {
+    const repCss = await fetch(base + "/sites/" + idNeuve + "/" + nomCss);
+    const texte = await repCss.text();
+    ajouter(
+      "le CSS nommé se garde un an",
+      repCss.status === 200 && (repCss.headers.get("cache-control") || "").includes("immutable") && texte.length > 1000,
+      (repCss.headers.get("cache-control") || "sans cache") + ", " + texte.length + " o",
+    );
+    ajouter("le CSS commun reste sous 25 Ko", texte.length < 25000, texte.length + " o");
+  }
+  const mentions = await fetch(base + "/sites/" + idNeuve + "/mentions-legales.html");
+  ajouter("les pages légales sont servies à côté", mentions.status === 200 && (await mentions.text()).includes("<h1"), String(mentions.status));
 }
 
 console.log(`\n${controles} essais de l'app, ${echecs} en échec.`);

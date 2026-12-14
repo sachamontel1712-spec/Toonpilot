@@ -52,12 +52,14 @@ import {
   creerClient,
   fichePourEcran,
   fichierPhoto,
+  photoServie,
   lireClient,
   listeClients,
   modele as modeleFiches,
   regenerer,
   repondre as repondreQuestion,
   siteDe,
+  fichierSite,
   supprimerPhoto,
   catalogueReglages,
   majReglages,
@@ -121,7 +123,12 @@ function porteActive(req: Request): boolean {
 /** Toutes les réponses portent les mêmes en-têtes : pas d'index, pas de cache. */
 function avecEntetes(reponse: Response): Response {
   const entetes = new Headers(reponse.headers);
-  for (const [cle, valeur] of Object.entries(entetesSur())) entetes.set(cle, valeur);
+  for (const [cle, valeur] of Object.entries(entetesSur())) {
+    /* Un fichier au nom unique (le CSS du site) se garde un an : on ne
+       remplace pas son cache par un no-store. */
+    if (cle === "Cache-Control" && String(reponse.headers.get("Cache-Control") || "").includes("immutable")) continue;
+    entetes.set(cle, valeur);
+  }
   return new Response(reponse.body, { status: reponse.status, statusText: reponse.statusText, headers: entetes });
 }
 
@@ -1079,9 +1086,21 @@ Bun.serve({
         // une photo de la fiche : /sites/<id>/photos/<fichier>
         const mPhoto = reste.match(/^([\w-]{4,40})\/photos\/([\w.-]{4,60})$/);
         if (mPhoto) {
-          const fichier = fichierPhoto(mPhoto[1], mPhoto[2]);
+          /* La photo part réduite à 900 px : le téléphone ne télécharge pas 3 Mo. */
+          const fichier = await photoServie(mPhoto[1], mPhoto[2]);
           if (!fichier) return new Response("Photo inconnue", { status: 404 });
-          return serveFile(fichier);
+          return new Response(Bun.file(fichier), {
+            headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" },
+          });
+        }
+        /* Un fichier du site : CSS nomm\u00E9 par empreinte, page l\u00E9gale, script. */
+        const mFichier = reste.match(/^([\w-]{4,40})\/([\w.-]{1,60})$/);
+        if (mFichier) {
+          const f = fichierSite(mFichier[1], mFichier[2]);
+          if (!f) return new Response("Fichier inconnu", { status: 404 });
+          return new Response(Bun.file(f.chemin), {
+            headers: { "Content-Type": f.type, "Cache-Control": f.cache },
+          });
         }
         const id = reste;
         if (!/^[\w-]{4,40}$/.test(id)) return new Response("Fiche inconnue", { status: 404 });
