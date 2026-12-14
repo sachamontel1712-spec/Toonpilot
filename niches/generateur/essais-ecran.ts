@@ -208,7 +208,8 @@ const mesurer = async () => {
   }
 };
 
-const lire = (r: any) => (r?.erreur ? r.erreur : "aucun");
+/* La preuve d'un contrôle : la liste fautive, ou « aucun ». */
+const lire = (r: any) => (Array.isArray(r) ? r.join(", ") || "aucun" : r?.erreur ? r.erreur : "aucun");
 
 /* ---------------------------------------------------------------- la liste */
 console.log("Liste des clients");
@@ -254,6 +255,106 @@ const saisie = await js(`(function () {
 })()`);
 ajouter("la barre s'efface pendant la saisie, puis revient", String(saisie) === "none puis flex", String(saisie));
 
+/* Le clavier de l'iPhone : la zone visible tombe de moitié. */
+await js(`(function () {
+  var champ = document.querySelector("details[open] [data-q] input[data-input]");
+  if (!champ) return "aucun champ";
+  champ.focus();
+  return String(Math.round(window.scrollY));
+})()`);
+await dormir(700);
+await envoyer("Emulation.setDeviceMetricsOverride", {
+  width: LARGEUR,
+  height: 422,
+  deviceScaleFactor: 2,
+  mobile: true,
+});
+await dormir(900);
+const clavier = await js(`(function () {
+  var el = document.activeElement;
+  if (!el || !el.closest) return "aucun champ actif";
+  var boite = el.closest("[data-q]") || el;
+  var r = boite.getBoundingClientRect();
+  var vv = window.visualViewport;
+  return JSON.stringify({
+    haut: Math.round(r.top - vv.offsetTop),
+    bas: Math.round(r.bottom - vv.offsetTop),
+    moitie: Math.round(vv.height / 2),
+    vue: Math.round(vv.height),
+    y: Math.round(window.scrollY),
+    barre: getComputedStyle(document.querySelector("#barre-fiche")).display
+  });
+})()`);
+const kl = JSON.parse(String(clavier));
+ajouter(
+  "le champ visé passe dans la moitié haute au-dessus du clavier",
+  kl.haut >= 15 && kl.bas <= kl.moitie + 1,
+  "champ " + kl.haut + "→" + kl.bas + " px, moitié haute " + kl.moitie + " px (vue " + kl.vue + " px)",
+);
+ajouter("la barre du bas ne revient pas sous le clavier", kl.barre === "none", "barre " + kl.barre);
+
+/* Le clavier se referme : le champ garde le focus, la page ne bouge plus. */
+await envoyer("Emulation.setDeviceMetricsOverride", {
+  width: LARGEUR,
+  height: HAUTEUR,
+  deviceScaleFactor: 2,
+  mobile: true,
+});
+await dormir(700);
+const apresClavier = await js(`(function () {
+  var el = document.activeElement;
+  return JSON.stringify({
+    actif: el ? el.tagName : "aucun",
+    champ: !!(el && el.matches && el.matches("input[data-input]")),
+    y: Math.round(window.scrollY)
+  });
+})()`);
+const ak = JSON.parse(String(apresClavier));
+ajouter(
+  "clavier fermé : le focus reste, la page ne saute pas",
+  ak.champ && ak.y === kl.y,
+  "y " + kl.y + " → " + ak.y + ", actif " + ak.actif,
+);
+await js("document.activeElement && document.activeElement.blur()");
+
+/* Le haut de la fiche : la première question tient dans le premier écran. */
+await aller(base + "/#/clients?fiche=" + client.id);
+const premier = await js(`(function () {
+  var q = document.querySelector("details[data-groupe][open] [data-q]");
+  if (!q) return "aucune question ouverte";
+  var r = q.getBoundingClientRect();
+  var nom = document.querySelector("#fiche-nom");
+  var retour = document.querySelector("#retour");
+  var rdv = document.querySelector(".fiche-rdv");
+  return JSON.stringify({
+    haut: Math.round(r.top + window.scrollY),
+    ecran: window.innerHeight,
+    nomTronque: !!nom && nom.scrollWidth > nom.clientWidth + 1,
+    retour: retour ? Math.round(retour.getBoundingClientRect().height) : 0,
+    pastille: rdv ? rdv.textContent.trim() : ""
+  });
+})()`);
+const pq = JSON.parse(String(premier));
+ajouter(
+  "la première question est à moins d'un écran du haut",
+  typeof pq.haut === "number" && pq.haut < pq.ecran * 0.9,
+  pq.haut + " px sur " + pq.ecran,
+);
+ajouter(
+  "le haut tient sur une ligne : retour 44 px, pastille courte",
+  pq.retour === 44 && /RDV/.test(pq.pastille),
+  "retour " + pq.retour + ", pastille « " + pq.pastille + " »",
+);
+
+/* Le nom trop long se déplie d'un toucher. */
+const deplie = await js(`(function () {
+  var nom = document.querySelector("#fiche-nom");
+  if (!nom) return "aucun titre";
+  nom.click();
+  return nom.className + ":" + nom.getAttribute("aria-expanded") + ":" + (nom.scrollWidth <= nom.clientWidth + 1 ? "entier" : "coupé");
+})()`);
+ajouter("le nom se déplie d'un toucher", /ouvert:true:entier$/.test(String(deplie)), String(deplie));
+
 /* ---------------------------------------------------------------- les 20 règles */
 console.log("Carte « Vérifier les 20 règles »");
 await js(`document.querySelector("#reg-verif").click()`);
@@ -291,12 +392,68 @@ await aller(base + "/#/create");
 const creationPage = await mesurer();
 ajouter("la page de génération ne déborde pas", creationPage.defilement === LARGEUR, creationPage.defilement + " px");
 ajouter("ses boutons font 44 px", creationPage.boutons.length === 0, lire(creationPage.boutons));
+const envoi = await js(`(function () {
+  var b = document.querySelector("#gen-script");
+  if (!b) return JSON.stringify({ absent: true });
+  var mot = b.querySelector(".envoi-mot");
+  return JSON.stringify({
+    texte: b.textContent.trim(),
+    hauteur: Math.round(b.getBoundingClientRect().height),
+    mot: mot ? getComputedStyle(mot).display : "absent"
+  });
+})()`);
+const ev = JSON.parse(String(envoi));
+ajouter("le bouton d'envoi dit « Envoyer »", /Envoyer/.test(String(ev.texte)) && ev.mot !== "none", ev.texte + " (mot " + ev.mot + ")");
+ajouter("le bouton d'envoi fait 44 px de haut", ev.hauteur === 44, ev.hauteur + " px");
 
 await aller(base + "/niches/pre-remplissage/");
 const registre = await mesurer();
 ajouter("la recherche de commerce ne déborde pas", registre.defilement === LARGEUR, registre.defilement + " px");
 ajouter("ses champs font 16 px", registre.champs.length === 0, lire(registre.champs));
 ajouter("ses boutons font 44 px", registre.boutons.length === 0, lire(registre.boutons));
+/* La page du registre prend les couleurs de l'app, en clair et en sombre. */
+const clair = await js(`(function () {
+  var lien = document.querySelector("a.lien-app");
+  var mode = document.getElementById("mode");
+  return JSON.stringify({
+    fond: getComputedStyle(document.body).backgroundColor,
+    texte: getComputedStyle(document.body).color,
+    police: getComputedStyle(document.body).fontFamily,
+    lien: lien ? lien.getAttribute("href") : "",
+    mode: mode ? mode.textContent : ""
+  });
+})()`);
+const rc = JSON.parse(String(clair));
+ajouter("le registre prend le fond crème de l'app", rc.fond === "rgb(245, 241, 232)", rc.fond + ", texte " + rc.texte);
+ajouter("il garde la typographie de l'app", /Inter/.test(String(rc.police)), String(rc.police).slice(0, 40));
+ajouter("un lien ramène à l'app", String(rc.lien).indexOf("/#/clients") === 0, String(rc.lien));
+
+const sombre = await js(`(function () {
+  var bouton = document.getElementById("mode");
+  if (!bouton) return "aucun bouton";
+  bouton.click();
+  return JSON.stringify({
+    fond: getComputedStyle(document.body).backgroundColor,
+    texte: getComputedStyle(document.body).color,
+    bouton: bouton.textContent.trim()
+  });
+})()`);
+const rs = JSON.parse(String(sombre));
+ajouter("le bouton donne le mode sombre", rs.fond === "rgb(18, 18, 18)" && /Mode clair/.test(rs.bouton), rs.fond + ", bouton « " + rs.bouton + " »");
+const retourClair = await js(`(function () {
+  document.getElementById("mode").click();
+  return getComputedStyle(document.body).backgroundColor;
+})()`);
+ajouter("et il revient au mode clair", String(retourClair) === "rgb(245, 241, 232)", String(retourClair));
+
+/* La zone sûre : la barre et le dernier bouton restent au-dessus de la barre de Safari. */
+const feuilleCss = await (await fetch(base + "/app.css")).text();
+const margesSure = (feuilleCss.match(/env\(safe-area-inset-bottom\)/g) || []).length;
+ajouter(
+  "la barre du bas et le bas de page respectent la zone sûre",
+  margesSure >= 2 && feuilleCss.includes("100dvh"),
+  margesSure + " marges, 100dvh",
+);
 
 /* ---------------------------------------------------------------- les captures */
 const capture = async (nom: string) => {

@@ -133,7 +133,7 @@ function panelTopic(st) {
       <div class="card-head"><div><div class="card-title">2. Ton sujet</div><div class="card-sub">Un angle précis bat un thème vague</div></div></div>
       <div class="command">
         <input class="command-input" id="topic" placeholder="Décris ton sujet… ex : ${esc(st.topics[0])}" value="${esc(draft.topic)}" />
-        <button class="command-send" id="gen-script" title="Générer le script">↑</button>
+        <button class="command-send" id="gen-script" title="Générer le script" aria-label="Envoyer le sujet">↑<span class="envoi-mot">Envoyer</span></button>
       </div>
       <div class="row" style="margin-top:10px">
         <button class="chip" id="suggest">🎲 Sujets suggérés</button>

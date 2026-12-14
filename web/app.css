@@ -129,7 +129,7 @@ button { font-family: inherit; }
 ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 8px; border: 3px solid var(--bg); }
 
 /* ---------- shell ---------- */
-.shell { display: grid; grid-template-columns: 294px minmax(0, 1fr); min-height: 100vh; }
+.shell { display: grid; grid-template-columns: 294px minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
 .content { min-width: 0; display: flex; flex-direction: column; }
 
 /* ---------- barre latérale (celle de « Mes outils IA ») ---------- */
@@ -702,6 +702,9 @@ button, .chip, .tab { position: relative; overflow: hidden; }
 .groupe:not([open]) > summary { margin-bottom: 0; }
 .groupe .gr-suivant { width: 100%; margin-top: 14px; justify-content: space-between; }
 .etat-sel { width: auto; padding: 2px 6px; font-size: 12px; flex: none; }
+/* Le mot long et le bouton « Site » n'existent que sur téléphone. */
+.tete-court { display: none; }
+.fiche-site-rapide { display: none; }
 .resume-court { display: none; }
 /* La barre du bas n'existe que sur téléphone : sur un écran large, les deux
    boutons du haut suffisent. */
@@ -748,8 +751,8 @@ button, .chip, .tab { position: relative; overflow: hidden; }
   .fiche-grid { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
   .fiche-grid > .fiche-col, .fiche-grid > .fiche-apercu { display: contents; }
   .fiche-grid [data-resume] { order: 1; }
-  .fiche-grid [data-questions] { order: 2; }
-  .fiche-grid details[data-groupe] { order: 3; }
+  .fiche-grid details[data-groupe] { order: 2; }
+  .fiche-grid [data-questions] { order: 3; }
   .fiche-grid [data-notes] { order: 4; }
   .fiche-grid [data-reglages] { order: 5; }
   .fiche-grid [data-public] { order: 6; }
@@ -788,5 +791,47 @@ button, .chip, .tab { position: relative; overflow: hidden; }
   .barre-fiche .barre-prog { font-size: 13px; color: var(--muted); flex: none; }
   .barre-fiche .barre-prog b { color: var(--text); font-size: 16px; }
   .barre-fiche .btn { flex: 1; height: 44px; }
-  .main { padding-bottom: 104px; }
+  /* La barre de Safari mange le bas de l'écran, et l'encoche encore plus. */
+  .main { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  .barre-fiche { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+
+  /* Le bouton d'envoi de la génération dit ce qu'il fait. */
+  .command-send {
+    width: auto; min-width: 44px; height: 44px; padding: 0 14px;
+    display: flex; align-items: center; gap: 6px; font-size: 15px;
+  }
+  .envoi-mot { display: inline; font-size: 14px; font-weight: 650; }
 }
+
+/* Sous 480 px, le haut de la fiche tient sur une ligne : le nom, puis deux
+   pastilles. Le nom trop long s'arrête sur « … », et se déplie d'un toucher. */
+@media (max-width: 480px) {
+  .fiche-tete {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto;
+    gap: 8px; align-items: center; margin-bottom: 10px;
+  }
+  .fiche-tete-txt, .fiche-actions { display: contents; }
+  .fiche-tete .row { display: contents; }
+  .fiche-retour {
+    order: 1; width: 44px; height: 44px; padding: 0; justify-content: center;
+    font-size: 17px;
+  }
+  .tete-mot { display: none; }
+  .tete-court { display: inline; }
+  .fiche-nom {
+    order: 2; grid-column: 2; margin: 0 !important; font-size: 19px;
+    line-height: 1.2; min-width: 0; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; cursor: pointer;
+  }
+  .fiche-nom.ouvert { white-space: normal; overflow: visible; }
+  .fiche-sous { display: none; }
+  .fiche-site-rapide { display: inline-flex; order: 3; height: 44px; padding: 0 12px; font-size: 13px; }
+  .fiche-rdv { order: 4; height: 44px; padding: 0 12px; font-size: 13px; }
+  .fiche-tete .btn { flex: none; }
+}
+
+/* Le mot du bouton d'envoi n'existe pas sur un grand écran : la flèche suffit. */
+@media (min-width: 641px) {
+  .envoi-mot { display: none; }
+}
+

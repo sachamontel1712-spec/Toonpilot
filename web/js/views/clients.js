@@ -719,15 +719,16 @@ async function fiche(root, ctx, id) {
   const groupesFiche = avecVues.map((g, i) => blocGroupe(g, avecVues[i + 1])).join("");
 
   root.innerHTML = `
-    <div class="page-head">
-      <div>
-        <button class="btn btn-sm" id="retour">← Clients</button>
-        <h1 class="page-title" style="margin-top:10px">${esc(nom)}</h1>
-        <div class="page-sub">Site écrit ${client.siteAt ? timeAgo(client.siteAt) : "—"} · <a href="${siteUrl}" target="_blank" rel="noopener">ouvrir la page</a></div>
+    <div class="page-head fiche-tete">
+      <div class="fiche-tete-txt">
+        <button class="btn btn-sm fiche-retour" id="retour" aria-label="Retour aux clients">←<span class="tete-mot"> Clients</span></button>
+        <h1 class="page-title fiche-nom" id="fiche-nom" style="margin-top:10px" title="${esc(nom)}">${esc(nom)}</h1>
+        <div class="page-sub fiche-sous">Site écrit ${client.siteAt ? timeAgo(client.siteAt) : "—"} · <a href="${siteUrl}" target="_blank" rel="noopener">ouvrir la page</a></div>
       </div>
-      <div class="row">
+      <div class="row fiche-actions">
         <button class="btn" id="maj-site">↻ Mettre le site à jour</button>
-        <a class="btn" href="/feuille" target="_blank" rel="noopener">🖨 Au rendez-vous (feuille)</a>
+        <a class="btn fiche-rdv" href="/feuille" target="_blank" rel="noopener" aria-label="Feuille de rendez-vous">🖨 <span class="tete-mot">Au rendez-vous (feuille)</span><span class="tete-court">RDV</span></a>
+        <a class="btn fiche-site-rapide" href="${siteUrl}" target="_blank" rel="noopener">Site ↗</a>
       </div>
     </div>
 
@@ -840,6 +841,14 @@ async function fiche(root, ctx, id) {
   `;
 
   root.querySelector("#retour").onclick = () => ctx.go("clients");
+  const nomTitre = root.querySelector("#fiche-nom");
+  if (nomTitre) {
+    nomTitre.setAttribute("aria-expanded", "false");
+    nomTitre.onclick = () => {
+      const ouvert = nomTitre.classList.toggle("ouvert");
+      nomTitre.setAttribute("aria-expanded", ouvert ? "true" : "false");
+    };
+  }
   const mettreAJour = async (b) => {
     b.disabled = true;
     try {
@@ -860,11 +869,44 @@ async function fiche(root, ctx, id) {
      champ où Sacha écrit, ni la liste que le clavier rétrécit. */
   root.classList.remove("saisie");
   const saisie = (actif) => root.classList.toggle("saisie", actif);
+
+  /* Le clavier d'un iPhone cache la moitié basse. Au focus, la question visée
+     remonte dans la moitié haute de la zone visible, à 16 px du bord. On ne
+     remonte jamais tout seul : la page ne saute pas quand le clavier se ferme. */
+  const vue = window.visualViewport;
+  const hauteurVue = () => (vue ? vue.height : window.innerHeight);
+  const amener = (el) => {
+    if (!el || !el.getBoundingClientRect) return;
+    /* Sur un grand écran le champ se voit déjà : on ne déplace rien. */
+    if (!matchMedia("(max-width: 640px)").matches) return;
+    const boite = el.closest("[data-q]") || el;
+    const r = boite.getBoundingClientRect();
+    const haut = r.top - (vue ? vue.offsetTop : 0);
+    const bas = r.bottom - (vue ? vue.offsetTop : 0);
+    if (haut >= 16 && bas <= hauteurVue() / 2) return;
+    window.scrollTo({ top: Math.max(0, window.scrollY + haut - 16), behavior: "smooth" });
+  };
+  let vise = null;
   root.addEventListener("focusin", (e) => {
     const t = e.target;
-    if (t && t.matches && t.matches("input, textarea, select")) saisie(true);
+    if (!t || !t.matches || !t.matches("input, textarea, select")) return;
+    vise = t;
+    saisie(true);
+    /* 260 ms : le temps que le clavier finisse de s'ouvrir. */
+    setTimeout(() => amener(vise), 260);
   });
-  root.addEventListener("focusout", () => saisie(false));
+  root.addEventListener("focusout", () => {
+    vise = null;
+    saisie(false);
+  });
+  /* Le clavier ouvert rétrécit la zone visible sans prévenir : on recale. */
+  if (vue) {
+    vue.addEventListener("resize", () => {
+      if (!vise || document.activeElement !== vise) return;
+      saisie(true);
+      setTimeout(() => amener(vise), 120);
+    });
+  }
 
   brancherGroupes(root);
 

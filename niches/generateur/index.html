@@ -5,11 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Montaj · Niches — générateur de site vitrine</title>
 <style>
+  /* Les couleurs de l'app Montaj : crème, doré, gris, noir doux. Le mode suit
+     le système, et le bouton du haut force clair ou sombre. */
   :root{
-    --bg:#0f1216; --panel:#161a20; --panel2:#1c2129; --line:#2a3038;
-    --ink:#eef1f5; --muted:#9aa4b1; --dim:#6d7683;
-    --accent:#f0a000; --ok:#2ec27e; --err:#ff5d5d; --warn:#e3b341;
+    --bg:#F5F1E8; --panel:#FFFDF8; --panel2:#F1ECE1; --line:#DAD4C8;
+    --ink:#1E1E1E; --muted:#3A3A3A; --dim:#6B675F;
+    --accent:#C8A96A; --accent-ink:#856427;
+    --ok:#2F6B4A; --err:#8C2F2F; --warn:#8A5B10;
     --radius:12px;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="clair"]){
+      --bg:#121212; --panel:#1E1E1E; --panel2:#262421; --line:#3B3833;
+      --ink:#F5F1E8; --muted:#C9C3B8; --dim:#9A948A;
+      --accent:#C8A96A; --accent-ink:#E4C88A;
+      --ok:#7BD1A2; --err:#F08A8A; --warn:#E3B341;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="sombre"]{
+    --bg:#121212; --panel:#1E1E1E; --panel2:#262421; --line:#3B3833;
+    --ink:#F5F1E8; --muted:#C9C3B8; --dim:#9A948A;
+    --accent:#C8A96A; --accent-ink:#E4C88A;
+    --ok:#7BD1A2; --err:#F08A8A; --warn:#E3B341;
+    color-scheme:dark;
   }
   *,*::before,*::after{box-sizing:border-box}
   html,body{height:100%}
@@ -164,12 +185,52 @@
     .hours-row{grid-template-columns:64px 1fr}
     .actions .btn{flex:1}
   }
+
+  /* ---------- alignée sur l'app : couleurs, typographie, largeur ---------- */
+  body{
+    background:var(--bg); color:var(--ink);
+    font:15px/1.55 "Inter","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  }
+  .app{
+    max-width:1180px; margin:0 auto; background:var(--bg);
+    border-left:1px solid var(--line); border-right:1px solid var(--line);
+  }
+  h1{font-family:var(--serif); font-weight:500; font-size:26px; letter-spacing:-.01em; line-height:1.15}
+  .head .kicker{color:var(--accent-ink)}
+  .head p{font-size:13.5px; color:var(--muted); line-height:1.5}
+  legend{color:var(--dim)}
+  label{font-size:12px; color:var(--muted)}
+  a{color:var(--accent-ink); text-underline-offset:2px}
+  .btn{border-radius:12px; background:var(--panel2); border-color:var(--line); font-size:13.5px}
+  .btn:hover{border-color:var(--muted)}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:#1E1E1E}
+  .btn.primary:hover{filter:none; background:var(--accent-ink); color:#FFFDF8}
+  input,select,textarea{border-radius:12px; background:var(--panel2)}
+  .lst .del,.svc-row .del,.add{border-radius:10px}
+  /* le retour vers l'app et le choix du mode, à la même place que dans l'app */
+  .head-liens{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px}
+  .lien-app,.mode-bouton{
+    display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 12px;
+    border:1px solid var(--line); border-radius:999px; background:var(--panel);
+    color:var(--ink); font:inherit; font-size:12.5px; font-weight:650;
+    text-decoration:none; cursor:pointer;
+  }
+  .lien-app:hover,.mode-bouton:hover{border-color:var(--muted)}
+
+  /* Sur téléphone, les deux pastilles du haut font 44 px de haut. */
+  @media (max-width:640px){
+    .lien-app,.mode-bouton{height:44px}
+  }
 </style>
 </head>
 <body>
 <div class="app">
   <div class="form-col">
     <div class="head">
+      <div class="head-liens">
+        <a class="lien-app" href="/#/clients" title="Retour à l'app Montaj">← Montaj</a>
+        <button type="button" class="mode-bouton" id="mode" aria-label="Changer de mode clair ou sombre">Mode sombre</button>
+      </div>
       <div class="kicker">Montaj · outil Niches</div>
       <h1>Fiche du commerçant</h1>
       <p>Une seule fiche : remplie avant l'appel avec des sources publiques, puis complétée pendant le rendez-vous. Une réponse « à demander » ne sort jamais dans la page. Rien ne part sur le réseau sans votre clic.</p>
@@ -958,6 +1019,35 @@
   var villeDuLien = (params.get("ville") || "").trim();
   if (nomDuLien) $("pubNom").value = nomDuLien;
   if (villeDuLien) $("pubVille").value = villeDuLien;
+})();
+</script>
+<script>
+/* Le mode : celui du système par défaut, celui de l'app si Sacha l'a choisi,
+   et le bouton garde le choix pour la prochaine fois. */
+(function () {
+  var CLE = "autotoons.theme";
+  var racine = document.documentElement;
+  try {
+    var garde = localStorage.getItem(CLE);
+    if (garde === "clair" || garde === "sombre") racine.dataset.theme = garde;
+  } catch (e) {}
+  var bouton = document.getElementById("mode");
+  if (!bouton) return;
+  var actuel = function () {
+    var t = racine.dataset.theme;
+    if (t === "clair" || t === "sombre") return t;
+    return matchMedia("(prefers-color-scheme: dark)").matches ? "sombre" : "clair";
+  };
+  var peindre = function () {
+    bouton.textContent = actuel() === "sombre" ? "Mode clair" : "Mode sombre";
+  };
+  bouton.addEventListener("click", function () {
+    var suivant = actuel() === "sombre" ? "clair" : "sombre";
+    racine.dataset.theme = suivant;
+    try { localStorage.setItem(CLE, suivant); } catch (e) {}
+    peindre();
+  });
+  peindre();
 })();
 </script>
 </body>
