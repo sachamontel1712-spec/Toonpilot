@@ -754,6 +754,9 @@ export function ajouterPhoto(
 ): ClientFiche {
   const client = lireClient(id);
   if (!client) throw new Error("Fiche introuvable");
+  /* Le HEIC se reconnaît à ses octets, pas à son extension ni à son type : un
+     iPhone peut annoncer « image/heic » ou rien du tout. */
+  if (entree.octets && estHeic(entree.octets)) throw new Error(REFUS_HEIC);
   const ext = EXTENSIONS[String(entree.type || "").toLowerCase()];
   if (!ext) throw new Error("Format refusé : prends un JPG, un PNG ou un WebP");
   if (!entree.octets || entree.octets.byteLength < 1000) throw new Error("Fichier vide ou trop petit");
@@ -849,6 +852,25 @@ export async function largeurPhoto(id: string, nom: string): Promise<number> {
  * fichier. Un PNG reste un PNG (sa transparence est gardée). Le WebP jumeau ne
  * reste que s'il est plus léger.
  */
+/**
+ * Vrai si le fichier est un HEIC / HEIF, reconnu à ses premiers octets et non
+ * à son extension : « ftyp » puis une marque de la famille HEIF. Un tel fichier
+ * ne s'affiche pas sur tous les navigateurs : on le refuse avec une phrase
+ * claire, plutôt que de livrer une photo que le client ne verra pas.
+ */
+export function estHeic(octets: Uint8Array): boolean {
+  if (octets.byteLength < 12) return false;
+  const mot = (o: number) => String.fromCharCode(octets[o], octets[o + 1], octets[o + 2], octets[o + 3]);
+  if (mot(4) !== "ftyp") return false;
+  const marque = mot(8).toLowerCase();
+  return ["heic", "heix", "hevc", "hevx", "heim", "heis", "hevm", "hevs", "mif1", "msf1"].includes(marque);
+}
+
+/** La phrase du refus HEIC : la même dans l'app et au serveur. */
+export const REFUS_HEIC =
+  "Ce format (HEIC) ne s'affiche pas sur tous les navigateurs : convertis la photo en JPEG " +
+  "(sur iPhone : Réglages > Appareil photo > Formats > Le plus compatible).";
+
 /**
  * Vrai si l'image a des pixels transparents. Un PNG est lu (canal alpha) ; un
  * WebP est reconnu à son en-tête VP8X / VP8L. Un JPEG n'a jamais de
