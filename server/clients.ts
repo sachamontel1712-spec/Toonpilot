@@ -913,23 +913,32 @@ const LARGEURS_GRAND = [1600, 1400, 1200];
  * PNG reste un PNG (sa transparence est gardée). Le WebP jumeau ne reste que
  * s'il fait gagner au moins 15 %.
  */
-export async function photoGrande(
-  id: string,
-  nom: string
-): Promise<{ fichier: string; webp: string | null; largeur: number; octets: number } | null> {
+export type CopiePhoto = {
+  fichier: string;
+  webp: string | null;
+  largeur: number;
+  octets: number;
+  /* Chaque essai d'encodage, dans l'ordre : largeur, qualité, poids. Les tests
+     s'en servent pour montrer le chemin suivi ; rien d'autre ne le lit. */
+  essais: { largeur: number; qualite: number; octets: number }[];
+};
+
+export async function photoGrande(id: string, nom: string): Promise<CopiePhoto | null> {
   const f = fichierPhoto(id, nom);
   if (!f) return null;
   const ext = ((f.match(/\.(jpg|png|webp)$/i) || [])[1] || "jpg").toLowerCase();
   const grand = f.replace(/\.(jpg|png|webp)$/i, ext === "png" ? "-grand.png" : "-grand.jpg");
   const jumeau = grand.replace(/\.(jpg|png)$/i, ".webp");
   const Image = (Bun as any).Image;
-  if (!Image) return { fichier: f, webp: null, largeur: 0, octets: 0 };
+  if (!Image) return { fichier: f, webp: null, largeur: 0, octets: 0, essais: [] };
   if (existsSync(grand) && statSync(grand).size <= POIDS_GRAND) {
     return {
       fichier: grand,
       webp: existsSync(jumeau) ? jumeau : null,
       largeur: await largeurAffichee(await Bun.file(grand).bytes()),
       octets: statSync(grand).size,
+      /* La copie existait déjà : aucun essai à montrer. */
+      essais: [],
     };
   }
   try {
@@ -938,7 +947,7 @@ export async function photoGrande(
     const meta = await new Image(brut).metadata();
     const largeur = Math.round(Number(meta && meta.width) || 0);
     const hauteur = Math.round(Number(meta && meta.height) || 0);
-    if (!largeur) return { fichier: f, webp: null, largeur: 0, octets: 0 };
+    if (!largeur) return { fichier: f, webp: null, largeur: 0, octets: 0, essais: [] };
     const depart = Math.min(1600, largeur);
     const paliers = [depart, ...LARGEURS_GRAND.filter((w) => w < depart)];
     /* Une image transparente (logo, détourage) ne passe jamais en JPEG : le JPEG
@@ -952,7 +961,7 @@ export async function photoGrande(
         if (o && o.byteLength >= 500) meilleur = { octets: o, w };
         if (meilleur && meilleur.octets.byteLength <= POIDS_GRAND) break;
       }
-      if (!meilleur) return { fichier: f, webp: null, largeur: 0, octets: 0 };
+      if (!meilleur) return { fichier: f, webp: null, largeur: 0, octets: 0, essais: [] };
       const sortiePng = f.replace(/\.(jpg|png|webp)$/i, "-grand.png");
       writeFileSync(sortiePng, meilleur.octets);
       let jumeauGarde: string | null = null;
@@ -966,9 +975,17 @@ export async function photoGrande(
           rmSync(jumeau, { force: true });
         }
       } catch {}
-      return { fichier: sortiePng, webp: jumeauGarde, largeur: meilleur.w, octets: meilleur.octets.byteLength };
+      return {
+        fichier: sortiePng,
+        webp: jumeauGarde,
+        largeur: meilleur.w,
+        octets: meilleur.octets.byteLength,
+        essais: [{ largeur: meilleur.w, qualite: 0, octets: meilleur.octets.byteLength }],
+      };
     }
     let octets: Uint8Array | null = null;
+    /* Chaque essai est noté : largeur, qualité, poids. */
+    const essais: { largeur: number; qualite: number; octets: number }[] = [];
     let garde = depart;
     for (const w of paliers) {
       const h = Math.max(1, Math.round((hauteur * w) / largeur));
@@ -985,13 +1002,14 @@ export async function photoGrande(
           if (o && o.byteLength >= 1000) {
             octets = o;
             garde = w;
+            essais.push({ largeur: w, qualite: q, octets: o.byteLength });
           }
           if (o && o.byteLength <= POIDS_GRAND) break;
         }
       }
       if (octets && octets.byteLength <= POIDS_GRAND) break;
     }
-    if (!octets || octets.byteLength < 1000) return { fichier: f, webp: null, largeur: 0, octets: 0 };
+    if (!octets || octets.byteLength < 1000) return { fichier: f, webp: null, largeur: 0, octets: 0, essais };
     /* Un PNG trop lourd passe en JPEG : la transparence est perdue, mais la page
        reste legere. Le nom dit la vraie nature du fichier. */
     let sortie = grand;
@@ -1022,9 +1040,10 @@ export async function photoGrande(
       webp: existsSync(jumeau) ? jumeau : null,
       largeur: garde,
       octets: octets.byteLength,
+      essais,
     };
   } catch {
-    return { fichier: f, webp: null, largeur: 0, octets: 0 };
+    return { fichier: f, webp: null, largeur: 0, octets: 0, essais: [] };
   }
 }
 
