@@ -1730,10 +1730,18 @@
         .replace(/[^a-z0-9]+/g, " ")
         .trim();
     };
+    var simple = function (t) {
+      return plat(t)
+        .split(" ")
+        .map(function (w) {
+          return w.replace(/s$/, "");
+        })
+        .join(" ");
+    };
     var dejaNom = {};
     var dejaTexte = [];
     (f.services || []).forEach(function (s) {
-      var n = plat(s.nom);
+      var n = simple(s.nom);
       if (n) dejaNom[n] = true;
       var d = plat(s.description);
       if (d.length > 16) dejaTexte.push(d);
@@ -1758,7 +1766,7 @@
       });
     };
     var nouvelles = f.formules.filter(function (x) {
-      var n = plat(x.nom);
+      var n = simple(x.nom);
       if (dejaNom[n]) return false;
       return !redit(x.detail);
     });

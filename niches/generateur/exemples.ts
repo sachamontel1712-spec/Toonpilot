@@ -271,9 +271,9 @@ const essaisSections: [string, boolean, string][] = [
   ],
   [
     "trois formules, une seule mise en avant",
-    (htmlBase.html.match(/<article class="formule/g) || []).length === 3 &&
+    ((n) => n >= 2 && n <= 3)((htmlBase.html.match(/<article class="formule/g) || []).length) &&
       (htmlBase.html.match(/class="formule elue"/g) || []).length === 1,
-    "trois paliers au plus, un seul mis en avant",
+    "deux ou trois paliers, un seul mis en avant",
   ],
   [
     "questions fréquentes courtes",
