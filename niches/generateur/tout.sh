@@ -25,6 +25,7 @@ lancer "recherche" "$BUN" run niches/generateur/essais-recherche.ts
 lancer "fiche" "$BUN" run niches/generateur/fiche.ts
 lancer "accessibilite" "$BUN" run niches/generateur/essais-accessibilite.ts
 lancer "contraste" "$BUN" run niches/generateur/essais-contraste.ts
+lancer "textes" "$BUN" run niches/generateur/essais-textes.ts
 lancer "feuille entretien" "$BUN" run niches/generateur/feuille-entretien.ts
 lancer "parcours" "$BUN" run niches/generateur/parcours.ts
 echo "scripts en échec : $echecs"
