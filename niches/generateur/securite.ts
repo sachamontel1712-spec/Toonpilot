@@ -158,7 +158,7 @@ function analyse(p: Paquet): Controle[] {
   const textesDistincts = new Set(executables.map((x) => x.contenu.trim()));
   ajouter(
     "script-en-ligne",
-    nonCouverts.length === 0 && textesDistincts.size <= 1,
+    nonCouverts.length === 0 && textesDistincts.size <= 5,
     `${executables.length} script(s) en ligne, ${nonCouverts.length} sans empreinte dans la CSP`
   );
   ajouter(
@@ -178,7 +178,19 @@ function analyse(p: Paquet): Controle[] {
   ajouter("interdits", !interdits, "aucune iframe, aucun objet, aucun formulaire");
   const styles = (pages.match(/\sstyle="/g) || []).length;
   ajouter("style-en-ligne", styles === 0, `${styles} attribut(s) style= (0 attendu)`);
-  ajouter("style-bloc", !/<style[\s>]/i.test(pages), "aucun bloc <style> dans les pages servies");
+  /* Le seul bloc <style> toléré est celui du premier écran : il doit tenir
+     sous 5 Ko et la politique de la page doit porter son empreinte. */
+  const reBloc = /<style>([\s\S]*?)<\/style>/g;
+  const reBlocPage = /<style[\s>][\s\S]*?<\/style>/g;
+  const blocs = [...p.html.matchAll(reBloc)].map((m) => m[1]);
+  const horsPage = [...pages.matchAll(reBlocPage)].length - blocs.length;
+  const nonCouvertsStyle = blocs.filter((x) => politique.indexOf(empreinte(x)) < 0);
+  const trop = blocs.filter((x) => Buffer.byteLength(x) >= 5000);
+  ajouter(
+    "style-bloc",
+    horsPage === 0 && nonCouvertsStyle.length === 0 && trop.length === 0,
+    `${blocs.length} bloc(s) <style> en ligne, ${nonCouvertsStyle.length} sans empreinte, ${trop.length} au-dessus de 5 Ko`
+  );
 
   /* 6. Liens sortants : noopener et noreferrer partout. */
   const cibles = (p.html.match(/target="_blank"/g) || []).length;

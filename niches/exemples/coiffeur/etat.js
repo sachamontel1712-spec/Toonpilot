@@ -39,7 +39,7 @@ function demarrer(){
   var b=document.querySelector("[data-mode-bouton]");
   if(b){
     var d=document.documentElement;
-    var p=function(){var m=d.getAttribute("data-mode")==="sombre";b.setAttribute("aria-pressed",m?"true":"false");b.textContent=m?"Clair":"Sombre";};
+    var p=function(){var m=d.getAttribute("data-mode")==="sombre";b.setAttribute("aria-pressed",m?"true":"false");b.textContent=m?"Clair":"Sombre";b.title=m?"Passer en clair":"Passer en sombre";};
     b.onclick=function(){var m=d.getAttribute("data-mode")==="sombre"?"clair":"sombre";d.setAttribute("data-mode",m);try{localStorage.setItem("montaj-mode",m)}catch(e){}p();};
     p();
   }

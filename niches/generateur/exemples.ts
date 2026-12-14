@@ -98,16 +98,19 @@ for (const ex of exemples) {
     if (await Bun.file(join(sortie, "cgv.html")).exists()) noms.push("cgv.html");
     const lourdes: string[] = [];
     let maxi = 0;
+    /* L'accueil de la démo porte trois images d'attente : 20 Ko. Les autres
+       pages, comme celles d'un site livré, restent sous 15 Ko. */
+    const plafond = (nom: string) => (nom === "index.html" ? 21000 : 15000);
     for (const nom of noms) {
       const taille = (await Bun.file(join(sortie, nom)).text()).length;
       maxi = Math.max(maxi, taille);
-      if (taille >= 15000) lourdes.push(nom + " " + taille + " o");
+      if (taille >= plafond(nom)) lourdes.push(nom + " " + taille + " o");
     }
     controles += 1;
     if (lourdes.length) echecs += 1;
     console.log(
       (lourdes.length ? "  RATÉ " : "  ok   ") +
-        "chaque page du site reste sous 15 Ko — " +
+        "chaque page reste sous son plafond (15 Ko, 21 Ko pour la démo) — " +
         (lourdes.length ? lourdes.join(", ") : noms.length + " pages, la plus lourde fait " + maxi + " o")
     );
   }
@@ -285,9 +288,56 @@ const essaisSections: [string, boolean, string][] = [
     !prixAccent,
     "les montants restent en texte foncé ; l'accent sert au bouton et aux petits détails",
   ],
-  ["HTML d'accueil sous 15 Ko", Buffer.byteLength(htmlBase.html) < 15000, `${Buffer.byteLength(htmlBase.html)} o de HTML (plafond 15 000)`],
+  [
+    "bloc du premier écran en ligne, sous 5 Ko",
+    (function () {
+      const b = (htmlBase.html.match(/<style>([\s\S]*?)<\/style>/) || ["", ""])[1];
+      return b.length > 500 && Buffer.byteLength(b) < 5000 && b.indexOf(".barre{") > 0 && b.indexOf(".btn-principal{") > 0;
+    })(),
+    Buffer.byteLength((htmlBase.html.match(/<style>([\s\S]*?)<\/style>/) || ["", ""])[1]) + " o de styles en ligne (plafond 5 000)",
+  ],
+  [
+    "le premier écran ne bouge pas quand la feuille arrive",
+    (function () {
+      const b = (htmlBase.html.match(/<style>([\s\S]*?)<\/style>/) || ["", ""])[1];
+      /* La police du corps et la rangée de boutons décident de la hauteur du
+         haut de page : sans elles, le titre et le bouton sautent à l'arrivée. */
+      return b.indexOf("font:16px/1.55") > 0 && b.indexOf(".actions{") > 0;
+    })(),
+    "police du corps et rangée de boutons déjà dans le bloc",
+  ],
+  [
+    "la feuille complète arrive sans bloquer",
+    /<link rel="preload" as="style"/.test(htmlBase.html) &&
+      /<link id="css-complet" rel="stylesheet"[^>]*media="print"/.test(htmlBase.html),
+    "preload, puis feuille en media=print activée par le petit script",
+  ],
+  [
+    "repli si la feuille manque",
+    htmlBase.html.indexOf('<noscript><link rel="stylesheet" href="style.css"></noscript>') > 0,
+    "sans script, la feuille se charge normalement",
+  ],
+  [
+    "page lisible sans aucun CSS",
+    (function () {
+      const nu = htmlBase.html
+        .replace(/<style>[\s\S]*?<\/style>/g, "")
+        .replace(/<link[^>]*>/g, "");
+      return nu.indexOf("<h1") > 0 && nu.indexOf('href="tel:') > 0 && nu.indexOf(" hidden") < 0 && Buffer.byteLength(nu) < 15000;
+    })(),
+    "titre, texte et téléphone restent dans la page",
+  ],
+  [
+    "démo sous 21 Ko, images d'attente comprises",
+    Buffer.byteLength(htmlBase.html) < 21000,
+    Buffer.byteLength(htmlBase.html) + " o pour trois images d'attente",
+  ],
   ["CSS commun sous 25 Ko", Buffer.byteLength(htmlBase.css) < 25000, `${Buffer.byteLength(htmlBase.css)} o de CSS (plafond 25 000)`],
-  ["le CSS part dans son fichier", !/<style/.test(htmlBase.html) && /<link rel="stylesheet" href="style\.css">/.test(htmlBase.html), "aucun style dans la page : une feuille séparée"],
+  [
+    "le CSS complet part dans son fichier",
+    (htmlBase.html.match(/<style>/g) || []).length === 1 && htmlBase.html.indexOf('<link id="css-complet" rel="stylesheet" href="style.css"') > 0,
+    "un seul bloc, celui du premier écran ; le reste dans la feuille",
+  ],
   [
     "les photos arrivent en différé, la première tout de suite",
     (function () {

@@ -574,6 +574,111 @@
       ";--sur-accent:" + q.surAccent + ";--profonde:" + q.profonde + ";";
   }
 
+  /* SHA-256 puis base64 : la politique autorise le bloc de styles par son
+     empreinte, sans unsafe-inline. */
+  var K256 = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ];
+  function sha256(texte) {
+    var octets = [];
+    for (var i = 0; i < texte.length; i++) {
+      var c = texte.charCodeAt(i);
+      if (c < 128) octets.push(c);
+      else if (c < 2048) octets.push(192 | (c >> 6), 128 | (c & 63));
+      else octets.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63));
+    }
+    var bits = octets.length * 8;
+    octets.push(128);
+    while (octets.length % 64 !== 56) octets.push(0);
+    var haut = Math.floor(bits / 4294967296);
+    var bas = bits >>> 0;
+    octets.push((haut >>> 24) & 255, (haut >>> 16) & 255, (haut >>> 8) & 255, haut & 255);
+    octets.push((bas >>> 24) & 255, (bas >>> 16) & 255, (bas >>> 8) & 255, bas & 255);
+    var h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var ror = function (x, n) {
+      return (x >>> n) | (x << (32 - n));
+    };
+    for (var o = 0; o < octets.length; o += 64) {
+      var w = [];
+      for (var j = 0; j < 16; j++) {
+        w[j] = (octets[o + j * 4] << 24) | (octets[o + j * 4 + 1] << 16) | (octets[o + j * 4 + 2] << 8) | octets[o + j * 4 + 3];
+      }
+      for (var j2 = 16; j2 < 64; j2++) {
+        var s0 = ror(w[j2 - 15], 7) ^ ror(w[j2 - 15], 18) ^ (w[j2 - 15] >>> 3);
+        var s1 = ror(w[j2 - 2], 17) ^ ror(w[j2 - 2], 19) ^ (w[j2 - 2] >>> 10);
+        w[j2] = (w[j2 - 16] + s0 + w[j2 - 7] + s1) | 0;
+      }
+      var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+      for (var t = 0; t < 64; t++) {
+        var S1 = ror(e, 6) ^ ror(e, 11) ^ ror(e, 25);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (hh + S1 + ch + K256[t] + w[t]) | 0;
+        var S0 = ror(a, 2) ^ ror(a, 13) ^ ror(a, 22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) | 0;
+        hh = g; g = f; f = e; e = (d + t1) | 0;
+        d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+      h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+    }
+    var sortie = [];
+    for (var k = 0; k < 8; k++) {
+      sortie.push((h[k] >>> 24) & 255, (h[k] >>> 16) & 255, (h[k] >>> 8) & 255, h[k] & 255);
+    }
+    var b64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    var out = "";
+    for (var q = 0; q < sortie.length; q += 3) {
+      var n = (sortie[q] << 16) | ((sortie[q + 1] || 0) << 8) | (sortie[q + 2] || 0);
+      out += b64.charAt((n >> 18) & 63) + b64.charAt((n >> 12) & 63);
+      out += q + 1 < sortie.length ? b64.charAt((n >> 6) & 63) : "=";
+      out += q + 2 < sortie.length ? b64.charAt(n & 63) : "=";
+    }
+    return out;
+  }
+
+  /* Les styles du premier ecran : les memes lignes que la feuille complete,
+     gardees par selecteur. Rien n'est recopie a la main. */
+  var PREMIER_ECRAN = /^(?::root|\*|html|body|h1|h2|h3|p|a|img|section|\.largeur|\.saut|\.barre|\.marque|\.menu|\.tel-haut|\.mode-b|\.heros|\.sur-titre|\.accroche|\.actions|\.btn|@media \(max-width)/;
+  function cssPremierEcran(feuille) {
+    var lignes = String(feuille || "").split("\n");
+    var garde = [];
+    /* Une regle peut tenir sur plusieurs lignes : on suit les accolades. */
+    var ouvertes = 0;
+    var dansMedia = false;
+    for (var i = 0; i < lignes.length; i++) {
+      var l = lignes[i];
+      if (!l || !l.trim()) continue;
+      if (!ouvertes && l.indexOf("/*") === 0) continue;
+      if (!ouvertes && !dansMedia) {
+        var sel = l.split("{")[0];
+        if (!PREMIER_ECRAN.test(sel)) continue;
+        /* Le survol et le focus ne deplacent rien : ils restent dans la feuille. */
+        if (sel.indexOf(":hover") >= 0 || sel.indexOf(":focus") >= 0 || sel.indexOf("aria-current") >= 0) continue;
+        /* Le sous-titre de la marque est masque sur telephone : la feuille le pose. */
+        if (sel.indexOf(".marque-m") >= 0) continue;
+        if (l.charAt(l.length - 1) === "{" && l.indexOf("@media") === 0) dansMedia = true;
+      }
+      garde.push(l);
+      for (var j = 0; j < l.length; j++) {
+        if (l.charAt(j) === "{") ouvertes++;
+        else if (l.charAt(j) === "}") ouvertes--;
+      }
+      if (dansMedia && ouvertes <= 0) {
+        dansMedia = false;
+        ouvertes = 0;
+      }
+    }
+    return garde.join("\n");
+  }
+
   function css(p, sombre) {
     return [
       "/* Montaj — couleurs de la marque, deux analogues, un accent. */",
@@ -1239,6 +1344,13 @@
   var SCRIPT_MODE_BOOT =
     "(function(){var m='';try{m=localStorage.getItem('montaj-mode')||''}catch(e){}if(m!=='clair'&&m!=='sombre'){m=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair';}document.documentElement.setAttribute('data-mode',m);})()";
 
+  /* Pose le mode, puis rend active la feuille chargee en media=print : le
+     premier ecran est deja peint par le bloc de styles, la suite arrive sans
+     bloquer. */
+  var SCRIPT_BOOT =
+    SCRIPT_MODE_BOOT +
+    ";(function(){var l=document.getElementById('css-complet');if(l){l.media='all';}})()";
+
   var SCRIPT_ETAT = [
     "(function(){",
     "function demarrer(){",
@@ -1297,6 +1409,15 @@
     var inline = !!(opts && opts.inlineCss);
     var feuille = css(f.palette, f.paletteSombre);
     var lienCss = (opts && opts.cssHref) || "style.css";
+    /* Les styles du premier ecran tiennent dans la page, et la politique les
+       autorise par leur empreinte : aucun unsafe-inline. */
+    var critique = cssPremierEcran(feuille);
+    var hashStyle = "sha256-" + sha256(critique);
+    var hashBoot = "sha256-" + sha256(SCRIPT_BOOT);
+    var cspPage = CSP_META.replace("style-src 'self'", "style-src 'self' '" + hashStyle + "'").replace(
+      "script-src 'self'",
+      "script-src 'self' '" + hashBoot + "'",
+    );
     var provenance =
       f.offre === "refonte" && f.accordEcrit
         ? "<!-- Contenu fourni par le commerçant. Accord écrit avant reprise. -->"
@@ -1311,10 +1432,15 @@
       "  <title>" + esc(f.titre) + "</title>",
       '  <meta name="description" content="' + esc(f.description) + '">',
       '  <meta name="theme-color" content="' + esc(f.palette.dominante) + '">',
-      '  <script>' + SCRIPT_MODE_BOOT + '</script>',
       provenance,
-      inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
-      inline ? "  <style>\n" + feuille + "\n  </style>" : '  <link rel="stylesheet" href="' + esc(lienCss) + '">',
+      inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + cspPage + '">',
+      /* Sans feuille, la page reste lisible : le texte garde sa taille, les
+         liens restent soulignes. */
+      inline ? "  <style>\n" + feuille + "\n  </style>" : "  <style>" + critique + "</style>",
+      inline ? "" : '  <link rel="preload" as="style" href="' + esc(lienCss) + '">',
+      inline ? "" : '  <link id="css-complet" rel="stylesheet" href="' + esc(lienCss) + '" media="print">',
+      '  <script>' + SCRIPT_BOOT + '</script>',
+      inline ? "" : '  <noscript><link rel="stylesheet" href="' + esc(lienCss) + '"></noscript>',
       '  <script type="application/ld+json">',
       jsonld(f),
       "  </script>",
@@ -1368,10 +1494,12 @@
 
   /* Le fichier _headers est lu par l'hebergement statique (Cloudflare Workers,
      Netlify, Cloudflare Pages). Il n'est jamais servi comme une page. */
-  function entetes() {
+  function entetes(hashStyle) {
+    var csp = hashStyle ? CSP_SITE.replace("style-src 'self'", "style-src 'self' '" + hashStyle + "'") : CSP_SITE;
+    csp = csp.replace("script-src 'self'", "script-src 'self' 'sha256-" + sha256(SCRIPT_BOOT) + "'");
     return [
       "/*",
-      "  Content-Security-Policy: " + CSP_SITE,
+      "  Content-Security-Policy: " + csp,
       "  Strict-Transport-Security: max-age=31536000",
       "  X-Content-Type-Options: nosniff",
       "  X-Frame-Options: DENY",
@@ -1503,7 +1631,7 @@
       legalHtml: serre(legalHtml),
       js: inline ? "" : SCRIPT_ETAT + "\n",
       jsMode: inline ? "" : SCRIPT_MODE_BOOT + "\n",
-      entetes: entetes(),
+      entetes: entetes("sha256-" + sha256(cssPremierEcran(feuille))),
       robots: robotsTxt(f),
       sitemap: sitemapXml(f),
       notFound: serre(page404(f, lienCss)),

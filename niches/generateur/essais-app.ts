@@ -903,8 +903,28 @@ if (await Bun.file(chrome).exists()) {
 /* --------------------------- le site servi : CSS à part, cache long */
 {
   const page = await (await fetch(base + "/sites/" + idNeuve)).text();
+  /* Le premier écran : styles dans la page, feuille complète non bloquante. */
+  const blocCss = (page.match(/<style>([\s\S]*?)<\/style>/) || ["", ""])[1];
+  ajouter("le site servi porte son bloc du premier écran", blocCss.length > 500 && Buffer.byteLength(blocCss) < 5000, Buffer.byteLength(blocCss) + " o");
+  ajouter(
+    "la CSP autorise ce bloc par empreinte",
+    (page.match(/style-src 'self' 'sha256-[^']+'/) || [""])[0].length > 20,
+    (page.match(/style-src 'self' '[^']*'/) || [""])[0],
+  );
+  ajouter(
+    "la feuille complète n'attend pas pour peindre",
+    page.indexOf('<link rel="preload" as="style"') > 0 && page.indexOf('id="css-complet" rel="stylesheet"') > 0 && page.indexOf('media="print"') > 0,
+    "preload, puis feuille différée",
+  );
+  ajouter("le repli noscript est là", page.indexOf("<noscript><link rel=\"stylesheet\"") > 0);
   const nomCss = (page.match(/style-[a-f0-9]{10}\.css/) || [""])[0];
-  ajouter("le site servi garde son CSS dans un fichier", !!nomCss && !/<style/.test(page), nomCss || "aucun lien");
+  /* La feuille complète reste un fichier : la page ne porte que le bloc du
+     premier écran, et il tient sous 5 Ko. */
+  ajouter(
+    "le site servi garde sa feuille dans un fichier",
+    !!nomCss && Buffer.byteLength(blocCss) > 500 && Buffer.byteLength(blocCss) < 5000,
+    (nomCss || "aucun lien") + ", bloc en ligne de " + Buffer.byteLength(blocCss) + " o",
+  );
   ajouter("la page ne porte pas sa feuille", page.length < 15000, String(Buffer.byteLength(page)) + " o de HTML");
   if (nomCss) {
     const repCss = await fetch(base + "/sites/" + idNeuve + "/" + nomCss);
@@ -916,6 +936,14 @@ if (await Bun.file(chrome).exists()) {
     );
     ajouter("le CSS commun reste sous 25 Ko", texte.length < 25000, texte.length + " o");
   }
+  /* Sans la feuille, la page reste lisible : titre et texte en HTML. Le
+     numero n'est exige que si la fiche en porte un : cette fiche d'essai est vide. */
+  const telFiche = String(JSON.stringify(ficheNeuve || {})).match(/0\d(?:[ .-]?\d{2}){4}/);
+  ajouter(
+    "le site servi reste lisible sans CSS",
+    page.indexOf("<h1") > 0 && (!telFiche || page.indexOf("tel:") > 0) && !/<(body|main|h1)[^>]*\shidden/.test(page),
+    "titre " + page.indexOf("<h1") + ", tel " + (telFiche ? page.indexOf("tel:") : "sans numero dans la fiche"),
+  );
   const mentions = await fetch(base + "/sites/" + idNeuve + "/mentions-legales.html");
   ajouter("les pages légales sont servies à côté", mentions.status === 200 && (await mentions.text()).includes("<h1"), String(mentions.status));
 }
