@@ -142,3 +142,5 @@ H10 — PASSAGE FINAL
 - Je n'ai pas pu : lire le MP4 image par image (pas de ffmpeg/ffprobe ; la
   durée et les pistes viennent de l'en-tête du fichier, les images du même
   moteur de rendu) ; vérifier le son en l'écoutant.
+PUSH : niches-proto poussee sur origin (4a9c595..4ab44ec). main non touchee, aucune fusion.
+RAPPEL : l application ouverte sur le port 4399 garde en memoire l ancien texte ; la relancer avant de retoucher la video.
