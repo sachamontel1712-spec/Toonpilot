@@ -30,7 +30,71 @@ export type Tache = {
   appels: number;
   /** Relances : nombre de reprises après un échec. */
   relances: number;
+  /** Instant à partir duquel une reprise AUTOMATIQUE est permise (0 = jamais). */
+  repriseA?: number;
+  /** Pourquoi la tâche attend, en une phrase. */
+  motif?: string;
 };
+
+/**
+ * Le prochain minuit à Los Angeles : c'est l'heure de renouvellement du quota
+ * gratuit. Calcul par Intl (jamais d'heure en dur) puis recalage sur la
+ * seconde, pour rester juste au changement d'heure.
+ */
+export function minuitPacifiqueSuivant(now = Date.now()): number {
+  const parts = (ms: number) => {
+    const f = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Los_Angeles",
+      hour12: false,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    }).formatToParts(new Date(ms));
+    const g = (t: string) => Number(f.find((p) => p.type === t)?.value || 0);
+    // « 24 » sort à minuit selon les moteurs : on ramène à 0
+    return (g("hour") % 24) * 3600 + g("minute") * 60 + g("second");
+  };
+  let candidat = now + (24 * 3600 - parts(now)) * 1000;
+  for (let k = 0; k < 3; k++) {
+    const reste = parts(candidat);
+    if (reste === 0) break;
+    candidat -= reste * 1000;
+  }
+  return candidat;
+}
+
+/** L'heure de Paris, en clair, pour le message de la tâche. */
+export function heureDeParis(ms: number): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    hour: "2-digit",
+    minute: "2-digit",
+    day: "2-digit",
+    month: "2-digit",
+  }).format(new Date(ms));
+}
+
+export type GenreErreur = "quota_journalier" | "debit" | "autre";
+
+/**
+ * Classe une erreur du fournisseur. Le code et le texte sont regardés :
+ * un 429 avec un délai court est un débit, sans délai c'est le quota du jour.
+ */
+export function classerErreurFournisseur(e: any): { genre: GenreErreur; delaiMs?: number } {
+  const msg = String(e?.message || e || "");
+  const code = Number(e?.status || e?.statusCode || 0);
+  const quota = code === 429 || /\b429\b|quota|rate limit|trop de requêtes/i.test(msg);
+  if (!quota) return { genre: "autre" };
+  const delai = Number(e?.retryAfterMs ?? (Number(e?.retryAfter) || 0) * 1000);
+  if (Number.isFinite(delai) && delai > 0) return { genre: "debit", delaiMs: delai };
+  // Un « quota journalier » explicite, ou un 429 sans délai : quota du jour.
+  return { genre: "quota_journalier" };
+}
+
+/** Une reprise automatique n'est permise qu'après l'heure calculée. */
+export function peutRelancerAuto(t: Tache, now = Date.now()): boolean {
+  return t.statut === "attente" && !!t.repriseA && now >= t.repriseA;
+}
 
 export type Ecrire = (t: {
   tache: Tache;
@@ -122,7 +186,10 @@ export class Taches {
     return t;
   }
 
-  /** Reprise : on repart de la scène manquante, jamais de la première. */
+  /**
+   * Reprise : on repart de la scène manquante, jamais de la première.
+   * Le clic de Sacha passe toujours, même avant l'heure du renouvellement.
+   */
   async reprendre(id: string): Promise<Tache> {
     const t = this.une(id);
     if (this.enCours === id) return t;
@@ -173,15 +240,30 @@ export class Taches {
         t.erreur = `scène ${t.scenes.length + 1} non écrite : la tâche reprendra là.`;
       }
     } catch (e: any) {
-      const quota = e?.code === "QUOTA" || /429|quota/i.test(String(e?.message || ""));
       const budget = e?.code === "BUDGET_EXCEEDED";
+      const classe = classerErreurFournisseur(e);
+      const sc = t.manquante + 1;
       t.statut = "attente";
-      t.erreur = budget
-        ? `budget de ${Math.round(t.budgetMs / 60000)} min dépassé : la tâche reprendra à la scène ${t.manquante + 1}.`
-        : quota
-          ? `quota du fournisseur atteint : la tâche attend, elle reprendra à la scène ${t.manquante + 1}.`
-          : `échec à la scène ${t.manquante + 1} : ${String(e?.message || e).slice(0, 200)}. La tâche reprendra là.`;
       t.manquante = t.scenes.length;
+      t.repriseA = 0;
+      if (budget) {
+        // Le budget n'est pas la faute du fournisseur : rien à attendre.
+        t.motif = "budget";
+        t.erreur = `budget de ${Math.round(t.budgetMs / 60000)} min dépassé : la tâche reprendra à la scène ${sc}.`;
+      } else if (classe.genre === "quota_journalier") {
+        const quand = minuitPacifiqueSuivant(this.maintenant());
+        t.repriseA = quand;
+        t.motif = "quota_journalier";
+        t.erreur = `quota journalier du fournisseur épuisé : la tâche attend et ne reprendra pas seule avant le renouvellement (${heureDeParis(quand)}, heure de Paris). Elle reprendra à la scène ${sc}, ou tout de suite si tu cliques « Reprendre ».`;
+      } else if (classe.genre === "debit") {
+        const quand = this.maintenant() + Number(classe.delaiMs || 60000);
+        t.repriseA = quand;
+        t.motif = "debit";
+        t.erreur = `trop de requêtes en peu de temps : la tâche attend ${Math.round(((classe.delaiMs || 60000) / 1000))} s puis reprendra à la scène ${sc}.`;
+      } else {
+        t.motif = "erreur";
+        t.erreur = `échec à la scène ${sc} : ${String(e?.message || e).slice(0, 200)}. La tâche reprendra là, sur « Reprendre ».`;
+      }
     } finally {
       if (this.enCours === id) this.enCours = null;
       this.sauver();

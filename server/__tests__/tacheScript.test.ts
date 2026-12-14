@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { mkdtempSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Taches, TacheEnCours } from "../tacheScript";
+import { Taches, TacheEnCours, minuitPacifiqueSuivant, heureDeParis, peutRelancerAuto, classerErreurFournisseur } from "../tacheScript";
 
 const dossier = () => mkdtempSync(join(tmpdir(), "taches-"));
 const attente = (ms = 60) => Bun.sleep(ms);
@@ -107,5 +107,79 @@ describe("création de script en tâche de fond", () => {
     await attente();
     const brut = readFileSync(fichier, "utf8").toLowerCase();
     for (const mot of ["apikey", "sk-", "api_key", "secret"]) expect(brut.includes(mot)).toBe(false);
+  });
+});
+
+describe("politique 429 : quota du jour, débit, autre", () => {
+  const localLA = (ms: number) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", hour12: false, hour: "2-digit", minute: "2-digit" })
+      .format(new Date(ms))
+      .replace("24:", "00:");
+
+  it("le renouvellement est le prochain minuit à Los Angeles", () => {
+    const now = Date.UTC(2026, 11, 15, 22, 30, 0); // 14 h 30 à Los Angeles
+    const quand = minuitPacifiqueSuivant(now);
+    expect(quand).toBeGreaterThan(now);
+    expect(quand - now).toBeLessThanOrEqual(24 * 3600 * 1000);
+    expect(localLA(quand)).toBe("00:00");
+  });
+
+  it("429 sans délai : quota journalier, aucune reprise automatique avant l'heure", async () => {
+    let appels = 0;
+    const ecrire = async () => {
+      appels += 1;
+      throw Object.assign(new Error("429 Too Many Requests: quota exceeded"), { status: 429 });
+    };
+    const t = new Taches(join(dossier(), "taches.json"), ecrire);
+    const job = t.demarrer({ topic: "quota", styleId: "roblox" });
+    await attente(80);
+    const apres = t.une(job.id);
+    expect(apres.statut).toBe("attente");
+    expect(apres.motif).toBe("quota_journalier");
+    expect(apres.repriseA).toBeGreaterThan(Date.now());
+    expect(localLA(apres.repriseA!)).toBe("00:00");
+    expect(String(apres.erreur)).toContain("quota journalier");
+    expect(String(apres.erreur)).toContain(heureDeParis(apres.repriseA!));
+    // aucune relance automatique : un seul appel, et pas avant l'heure
+    expect(appels).toBe(1);
+    expect(peutRelancerAuto(apres)).toBe(false);
+    expect(peutRelancerAuto(apres, apres.repriseA! + 1000)).toBe(true);
+    await attente(80);
+    expect(appels).toBe(1);
+  });
+
+  it("429 avec délai : débit, la tâche attend le délai demandé", async () => {
+    const ecrire = async () => {
+      throw Object.assign(new Error("429 rate limit"), { status: 429, retryAfterMs: 30_000 });
+    };
+    const t = new Taches(join(dossier(), "taches.json"), ecrire);
+    const job = t.demarrer({ topic: "debit", styleId: "roblox" });
+    await attente(80);
+    const apres = t.une(job.id);
+    expect(apres.motif).toBe("debit");
+    expect(apres.repriseA! - Date.now()).toBeLessThanOrEqual(30_500);
+    expect(String(apres.erreur)).toContain("trop de requêtes");
+    expect(peutRelancerAuto(apres)).toBe(false);
+  });
+
+  it("503 fournisseur : en attente sans heure, reprise sur le clic seulement", async () => {
+    const ecrire = async () => {
+      throw Object.assign(new Error("503 Fournisseur injoignable"), { code: "PROVIDER_DOWN" });
+    };
+    const t = new Taches(join(dossier(), "taches.json"), ecrire);
+    const job = t.demarrer({ topic: "panne", styleId: "roblox" });
+    await attente(80);
+    const apres = t.une(job.id);
+    expect(apres.statut).toBe("attente");
+    expect(apres.motif).toBe("erreur");
+    expect(apres.repriseA || 0).toBe(0);
+    expect(peutRelancerAuto(apres)).toBe(false);
+    expect(String(apres.erreur)).toContain("Reprendre");
+  });
+
+  it("classe les trois familles d'erreur", () => {
+    expect(classerErreurFournisseur({ status: 429 }).genre).toBe("quota_journalier");
+    expect(classerErreurFournisseur({ status: 429, retryAfterMs: 5000 }).genre).toBe("debit");
+    expect(classerErreurFournisseur(new Error("503 injoignable")).genre).toBe("autre");
   });
 });
