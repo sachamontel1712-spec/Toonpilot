@@ -1117,8 +1117,9 @@
   function metaPartage(f, titre, description, fichier) {
     var url = adressePage(f, fichier);
     var image = imagePartage(f);
-    /* Sans domaine connu, le chemin reste relatif : mieux qu'aucune image. */
-    if (image.indexOf("http") !== 0) image = adressePage(f, image) || image;
+    /* Sans domaine, aucune adresse absolue n'existe : og:image est omise. Une
+       adresse relative ne sert à aucune messagerie. */
+    if (image.indexOf("http") !== 0) image = adressePage(f, image);
     var l = [];
     if (url) l.push('  <link rel="canonical" href="' + esc(url) + '">');
     if (image) l.push('  <meta property="og:image" content="' + esc(image) + '">');

@@ -607,9 +607,11 @@ const essaisPhotos: [string, boolean, string][] = [
     "texte glissé dans un site livré → échec",
   ],
   [
-    "une photo suffit à rouvrir la section",
-    /id="photos"/.test(livreAvec.html) && /href="#photos"/.test(livreAvec.html),
-    "photo du commerce présente",
+    /* Une seule photo : elle prend la place d'honneur, dans le premier écran.
+       Pas de galerie pour une photo, donc pas de lien « Photos » non plus. */
+    "une photo suffit à la montrer",
+    /class="heros-photo"/.test(livreAvec.html) && !/href="#photos"/.test(livreAvec.html),
+    "photo du commerce dans le premier écran",
   ],
 ];
 controles += essaisPhotos.length;

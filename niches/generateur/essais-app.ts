@@ -976,8 +976,12 @@ if (await Bun.file(chrome).exists()) {
   /* Le partage : balises d'aperçu et carte d'aperçu servie avec le site. */
   ajouter(
     "la page porte ses balises d'aperçu",
-    /property="og:title"/.test(page) && /property="og:description"/.test(page) && /property="og:image"/.test(page),
-    "titre, phrase et image",
+    /* Fiche neuve : ni domaine, ni photo. og:image est donc omise, et jamais
+       remplacée par une adresse relative. */
+    /property="og:title"/.test(page) &&
+      /property="og:description"/.test(page) &&
+      !/property="og:image"/.test(page),
+    "titre et phrase ; pas d'image sans domaine",
   );
   const carte = await fetch(base + "/sites/" + idNeuve + "/apercu.png");
   const octets = new Uint8Array(await carte.arrayBuffer());
