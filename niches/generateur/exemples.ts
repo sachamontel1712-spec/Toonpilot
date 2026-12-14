@@ -82,18 +82,22 @@ let controles = 0;
 
 for (const ex of exemples) {
   const brute = JSON.parse(await Bun.file(join(ICI, ex.fiche)).text());
-  /* Les deux photos de test de l'épicerie sont des PNG synthétiques
-     (photos-test.ts) : le JSON ne peut pas porter leurs octets, on les lit ici. */
+  /* La liste des démos garde le JSON pur : les octets des photos de test
+     n'entrent que dans la copie qui construit le site et écrit images/. */
+  demos.push(brute);
+  const avecPhotos = { ...brute };
   if (Array.isArray(brute.photos)) {
+    avecPhotos.photos = [];
     for (const p of brute.photos) {
+      const copie = { ...p };
       if (p && p.fichier && !p.octets) {
         const f = Bun.file(join(ICI, "photos-test", p.fichier));
-        if (await f.exists()) p.octets = new Uint8Array(await f.arrayBuffer());
+        if (await f.exists()) copie.octets = new Uint8Array(await f.arrayBuffer());
       }
+      avecPhotos.photos.push(copie);
     }
   }
-  demos.push(brute);
-  const site = fabrique.site.construireSite(brute, { inlineCss: false });
+  const site = fabrique.site.construireSite(avecPhotos, { inlineCss: false });
   const sortie = join(RACINE, "exemples", ex.dossier);
   await mkdir(sortie, { recursive: true });
   await Bun.write(join(sortie, "index.html"), site.html);

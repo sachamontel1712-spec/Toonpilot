@@ -297,6 +297,22 @@ window.DEMOS = [
     "email": "contact@exemple-epicerie.fr",
     "couleur": "#8a5a2b",
     "couleur2": "#2f6b4f",
+    "photos": [
+      {
+        "fichier": "devanture.png",
+        "alt": "Devanture de l'épicerie : vitrine, cageots de légumes et porte vitrée",
+        "role": "facade",
+        "largeur": 1200,
+        "hauteur": 900
+      },
+      {
+        "fichier": "comptoir.png",
+        "alt": "Étagères du comptoir : bocaux et sacs de produits",
+        "role": "interieur",
+        "largeur": 1200,
+        "hauteur": 900
+      }
+    ],
     "produits": [
       {
         "nom": "Miel de châtaignier",
@@ -387,8 +403,14 @@ window.DEMOS = [
     },
     "vente": {
       "enLigne": "oui",
-      "retractation": "14 jours à compter de la réception, sauf produits frais.",
-      "mediateur": "Médiateur de la consommation d'exemple, 1 rue de l'Exemple, 75000 Paris"
+      "clients": "particuliers",
+      "livraison": "retrait",
+      "frais": "retrait à la boutique, sous 24 h",
+      "retractation": true,
+      "retractationComment": "un message ou un e-mail avant le retrait ; les produits frais ne sont pas repris",
+      "mediateur": "Médiateur de la consommation d'exemple",
+      "mediateurContact": "1 rue de l'Exemple, 75000 Paris — 01 00 00 00 00",
+      "paiement": "au retrait à la boutique"
     }
   }
 ];
