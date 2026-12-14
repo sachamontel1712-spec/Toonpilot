@@ -17,6 +17,7 @@ import { createHash } from "node:crypto";
 import { networkInterfaces } from "node:os";
 import { DATA_DIR } from "./db";
 import { nomArchive, zip } from "./zip";
+import { transparencePng } from "./png";
 
 const requireCjs = createRequire(import.meta.url);
 const ROOT = join(import.meta.dir, "..");
@@ -848,6 +849,31 @@ export async function largeurPhoto(id: string, nom: string): Promise<number> {
  * fichier. Un PNG reste un PNG (sa transparence est gardée). Le WebP jumeau ne
  * reste que s'il est plus léger.
  */
+/**
+ * Vrai si l'image a des pixels transparents. Un PNG est lu (canal alpha) ; un
+ * WebP est reconnu à son en-tête VP8X / VP8L. Un JPEG n'a jamais de
+ * transparence. En cas de doute, on répond `true` : mieux vaut garder une image
+ * un peu plus lourde que remplir son fond de noir.
+ */
+export function aTransparence(octets: Uint8Array): boolean {
+  if (octets.byteLength > 33 && octets[0] === 0x89 && octets[1] === 0x50) {
+    return transparencePng(octets) !== false;
+  }
+  /* RIFF....WEBP, puis le premier morceau : VP8X (étendu) ou VP8L (sans perte). */
+  if (
+    octets.byteLength > 30 &&
+    octets[0] === 0x52 &&
+    octets[1] === 0x49 &&
+    octets[2] === 0x46 &&
+    octets[3] === 0x46
+  ) {
+    const type = String.fromCharCode(octets[12], octets[13], octets[14], octets[15]);
+    if (type === "VP8X") return (octets[20] & 0x10) !== 0;
+    if (type === "VP8L") return (octets[24] & 0x10) !== 0;
+  }
+  return false;
+}
+
 /** Les plafonds de poids des copies servies, en octets. */
 export const POIDS_GRAND = 300 * 1024;
 export const POIDS_900 = 150 * 1024;
@@ -893,6 +919,33 @@ export async function photoGrande(
     if (!largeur) return { fichier: f, webp: null, largeur: 0, octets: 0 };
     const depart = Math.min(1600, largeur);
     const paliers = [depart, ...LARGEURS_GRAND.filter((w) => w < depart)];
+    /* Une image transparente (logo, détourage) ne passe jamais en JPEG : le JPEG
+       n'a pas de transparence, et son fond sortirait noir. Elle reste PNG, et
+       son jumeau WebP garde aussi la transparence. */
+    if (aTransparence(brut)) {
+      let meilleur: { octets: Uint8Array; w: number } | null = null;
+      for (const w of paliers) {
+        const h = Math.max(1, Math.round((hauteur * w) / largeur));
+        const o = await new Image(brut).resize(w, h).png().bytes();
+        if (o && o.byteLength >= 500) meilleur = { octets: o, w };
+        if (meilleur && meilleur.octets.byteLength <= POIDS_GRAND) break;
+      }
+      if (!meilleur) return { fichier: f, webp: null, largeur: 0, octets: 0 };
+      const sortiePng = f.replace(/\.(jpg|png|webp)$/i, "-grand.png");
+      writeFileSync(sortiePng, meilleur.octets);
+      let jumeauGarde: string | null = null;
+      try {
+        const h = Math.max(1, Math.round((hauteur * meilleur.w) / largeur));
+        const w = await new Image(brut).resize(meilleur.w, h).webp({ quality: 80 }).bytes();
+        if (w && w.byteLength >= 500 && w.byteLength < meilleur.octets.byteLength * 0.85) {
+          writeFileSync(jumeau, w);
+          jumeauGarde = jumeau;
+        } else {
+          rmSync(jumeau, { force: true });
+        }
+      } catch {}
+      return { fichier: sortiePng, webp: jumeauGarde, largeur: meilleur.w, octets: meilleur.octets.byteLength };
+    }
     let octets: Uint8Array | null = null;
     let garde = depart;
     for (const w of paliers) {
@@ -1021,7 +1074,9 @@ export async function photoServie(id: string, nom: string): Promise<string | nul
   const f = fichierPhoto(id, nom);
   if (!f) return null;
   const reduit = f.replace(/\.(jpg|png|webp)$/i, "-900.jpg");
+  const reduitPng = f.replace(/\.(jpg|png|webp)$/i, "-900.png");
   if (existsSync(reduit)) return reduit;
+  if (existsSync(reduitPng)) return reduitPng;
   try {
     const Image = (Bun as any).Image;
     if (!Image) return f;
@@ -1034,6 +1089,16 @@ export async function photoServie(id: string, nom: string): Promise<string | nul
     const hauteur = Number(meta.height);
     /* Déjà petite : la page la reçoit telle quelle. */
     if (largeur <= 900) return f;
+    /* Une image transparente reste PNG : le JPEG la remplirait de noir. */
+    if (aTransparence(brut)) {
+      const png = await new Image(brut)
+        .resize(900, Math.max(1, Math.round((hauteur * 900) / largeur)))
+        .png()
+        .bytes();
+      if (!png || png.byteLength < 500) return f;
+      writeFileSync(reduitPng, png);
+      return reduitPng;
+    }
     const octets = await new Image(brut)
       .resize(900, Math.max(1, Math.round((hauteur * 900) / largeur)))
       .jpeg({ quality: 82 })
@@ -1067,6 +1132,31 @@ export async function preparerPhoto(id: string, nom: string): Promise<{ jpeg: nu
   const h = largeur > 900 ? Math.max(1, Math.round((hauteur * 900) / largeur)) : hauteur;
   let jpeg = 0;
   let webp = 0;
+  /* Une image transparente reste PNG : pas d'aplat noir. */
+  if (aTransparence(brut)) {
+    let png: Uint8Array | null = null;
+    try {
+      const o = await new Image(brut).resize(l, h).png().bytes();
+      if (o && o.byteLength > 500) png = o;
+    } catch {}
+    let w: Uint8Array | null = null;
+    try {
+      const o = await new Image(brut).resize(l, h).webp({ quality: 80 }).bytes();
+      if (o && o.byteLength > 500) w = o;
+    } catch {}
+    if (png) {
+      writeFileSync(base + "-900.png", png);
+      rmSync(base + "-900.jpg", { force: true });
+      jpeg = png.byteLength;
+    }
+    if (png && w && w.byteLength < png.byteLength * 0.85) {
+      writeFileSync(base + "-900.webp", w);
+      webp = w.byteLength;
+    } else {
+      rmSync(base + "-900.webp", { force: true });
+    }
+    return { jpeg, webp, largeur: Math.min(largeur, 900) };
+  }
   /* 150 ko au plus : la qualité descend par paliers, jamais sous 60. */
   try {
     let octets: Uint8Array | null = null;
