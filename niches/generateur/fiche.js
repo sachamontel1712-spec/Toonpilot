@@ -23,6 +23,9 @@
     saisi: "Saisi par toi",
     a_demander: "À demander",
     manquant: "Manquant",
+    /* Deux marques d'appel : la question ne bloque pas, elle revient après. */
+    ne_sait_pas: "Il ne sait pas",
+    a_rappeler: "À rappeler",
   };
 
   /* Deux états ouvrent la porte de la page : la valeur publique confirmée, et
@@ -101,7 +104,7 @@
         },
         {
           id: "specialite",
-          question: "Qu'est-ce qui vous distingue d'un autre {métier} ?",
+          question: "Qu'est-ce qui vous distingue d'un autre commerce du même métier ?",
           court: "Spécialité",
           aide: "Une phrase courte, avec les mots du commerçant. Ce qui se voit, se goûte ou se mesure : la matière, la méthode, le délai, le geste.",
           genre: "texte",
@@ -147,6 +150,36 @@
           max: 80,
           champ: "email",
           pour: "contact, données de commerce",
+        },
+        {
+          id: "interlocuteur",
+          question: "Qui décroche ?",
+          court: "Qui décroche",
+          aide: "Le prénom de la personne au bout du fil.",
+          genre: "texte",
+          max: 40,
+          champ: "interlocuteur",
+          pour: "rien dans la page : pour rappeler la bonne personne",
+        },
+        {
+          id: "rdv_jour",
+          question: "Quel jour pour le rendez-vous ?",
+          court: "Jour du rendez-vous",
+          aide: "Le jour où tu passes au commerce.",
+          genre: "texte",
+          max: 30,
+          champ: "rdvJour",
+          pour: "rien dans la page",
+        },
+        {
+          id: "rdv_heure",
+          question: "Quelle heure pour le rendez-vous ?",
+          court: "Heure du rendez-vous",
+          aide: "Une heure précise, pas « vers midi ».",
+          genre: "texte",
+          max: 12,
+          champ: "rdvHeure",
+          pour: "rien dans la page",
         },
         {
           id: "adresse",
@@ -825,8 +858,206 @@
     });
   }
 
+
+  /* ---- La feuille d'appel -------------------------------------------
+     Quatre blocs, dans l'ordre d'un appel. Chaque bloc nomme ses questions :
+     une question qui vit dans deux blocs n'existe jamais deux fois.
+     Les questions déjà répondues dans la fiche ne sont pas posées. */
+
+  var BLOCS_APPEL = [
+    {
+      id: "ouverture",
+      titre: "Ouverture",
+      aide: "Bonjour, se nommer, dire pourquoi on appelle. Le nom du commerce est déjà connu.",
+      dit: [
+        "Bonjour, je vous appelle au sujet de la page de {nom}. Vous avez deux minutes ?",
+        "Je ne vends rien au téléphone : je vérifie deux ou trois choses avec vous.",
+      ],
+      questions: ["interlocuteur", "telephone"],
+      photos: false,
+    },
+    {
+      id: "site",
+      titre: "Ce qu'il faut pour le site",
+      aide: "Ce que la page ne peut pas inventer : horaires, prix, étapes, spécialité, photos, mentions.",
+      dit: [],
+      questions: [
+        "hlundi", "hmardi", "hmercredi", "hjeudi", "hvendredi", "hsamedi", "hdimanche",
+        "services", "specialite", "etape1", "etape2", "etape3",
+        "photos", "adresse", "codePostal", "m_editeur", "m_forme", "m_siret",
+      ],
+      photos: true,
+    },
+    {
+      id: "absent",
+      titre: "Ce qu'il n'a pas",
+      aide: "Quatre services qu'un client demande souvent. Un « non » suffit, et il ne revient pas.",
+      dit: ["Vous ne faites pas ça ? Très bien, je le note : la page ne le proposera pas."],
+      questions: ["svc_reservation", "svc_click", "svc_fidelite", "v_livraison"],
+      photos: false,
+    },
+    {
+      id: "rdv",
+      titre: "Pour le rendez-vous",
+      aide: "Le jour, l'heure, et par où on se rappelle.",
+      dit: ["On se voit {rdvJour} à {rdvHeure}. Je vous envoie un message la veille."],
+      questions: ["rdv_jour", "rdv_heure", "email"],
+      photos: false,
+    },
+  ];
+
+  /* Ce que le site ne peut pas attendre. Une essentielle manquante est nommée
+     en clair sur la feuille, pas seulement comptée. */
+  var ESSENTIELLES = [
+    "hlundi", "hmardi", "hmercredi", "hjeudi", "hvendredi", "hsamedi", "hdimanche",
+    "services", "specialite", "etape1", "etape2", "etape3",
+    "photos", "m_editeur", "m_siret",
+  ];
+
+  /* Trois à cinq photos par métier, nommées simplement, et la phrase à dire. */
+  var PHRASE_PHOTOS = "Je prends trois photos avec mon téléphone, ça suffit : pas besoin de photographe.";
+  var PHOTOS_METIER = {
+    boulanger: {
+      phrase: PHRASE_PHOTOS,
+      photos: [
+        "La vitrine, vue de la rue",
+        "Le fournil, pendant la cuisson",
+        "Le pain de près, sur l'étal",
+        "L'équipe derrière le comptoir",
+      ],
+    },
+    coiffeur: {
+      phrase: PHRASE_PHOTOS,
+      photos: [
+        "Le salon, vu de l'entrée",
+        "Une coupe avant et après",
+        "Les produits utilisés",
+        "Le coin couleur, propre",
+      ],
+    },
+    artisan: {
+      phrase: "Je prends trois photos avec mon téléphone : sur un chantier, ça suffit.",
+      photos: [
+        "Le véhicule, avec le nom dessus",
+        "Un chantier en cours",
+        "Les outils, posés propres",
+        "Avant et après une intervention",
+      ],
+    },
+  };
+
+  /* Les photos à demander pour un métier. Un métier inconnu ne propose rien :
+     mieux vaut aucune liste qu'une liste fausse. */
+  function photosMetier(metier) {
+    return PHOTOS_METIER[metier] || { phrase: "", photos: [] };
+  }
+
+  /* Un bloc de la feuille, rempli avec l'état réel de la fiche :
+     - `posees` : les questions encore ouvertes, une par ligne ;
+     - `repondues` : celles qu'on ne redemande pas, comptées pour la jauge ;
+     - `essentielles` : celles qui manquent et que le site attend. */
+  function feuilleAppel(f) {
+    var parId = {};
+    var groupeDe = {};
+    ((f && f.groupes) || []).forEach(function (g) {
+      (g.questions || []).forEach(function (q) {
+        parId[q.id] = q;
+        groupeDe[q.id] = g.titre;
+      });
+    });
+    var blocs = BLOCS_APPEL.map(function (b) {
+      var dedans = b.questions
+        .filter(function (id) {
+          return parId[id];
+        })
+        .map(function (id) {
+          var q = parId[id];
+          return {
+            id: id,
+            question: q.question,
+            court: String(q.court || q.question)
+              .replace(/\{m[ée]tier\}/gi, "votre métier")
+              .replace(/\{nom\}/gi, "votre commerce"),
+            etat: q.etat || "a_demander",
+            valeur: q.valeur,
+            genre: q.genre || "texte",
+            groupe: groupeDe[id] || "",
+            essentielle: ESSENTIELLES.indexOf(id) >= 0,
+            repondue: REPONDU[q.etat] === true && !listeVide(q.valeur),
+            /* « Il ne sait pas » et « à rappeler » sortent de la feuille : la
+               question ne bloque pas l'appel, elle revient plus tard. */
+            marquee: q.etat === "ne_sait_pas" || q.etat === "a_rappeler",
+          };
+        });
+      return {
+        id: b.id,
+        titre: b.titre,
+        aide: b.aide,
+        dit: b.dit,
+        photos: b.photos === true,
+        posees: dedans.filter(function (q) {
+          return !q.repondue && !q.marquee;
+        }),
+        marquees: dedans.filter(function (q) {
+          return q.marquee;
+        }),
+        repondues: dedans.filter(function (q) {
+          return q.repondue;
+        }).length,
+        total: dedans.length,
+      };
+    });
+    var toutes = blocs.reduce(function (n, b) {
+      return n + b.total;
+    }, 0);
+    var faites = blocs.reduce(function (n, b) {
+      return n + b.repondues;
+    }, 0);
+    /* Une essentielle ne quitte pas la liste parce qu'elle est marquée : le
+       site l'attend toujours. Elle n'est simplement plus posée pendant l'appel. */
+    var essentielles = [];
+    blocs.forEach(function (b) {
+      b.posees.concat(b.marquees).forEach(function (q) {
+        if (q.essentielle) essentielles.push(q);
+      });
+    });
+    return {
+      blocs: blocs,
+      repondues: faites,
+      total: toutes,
+      essentielles: essentielles,
+      marquees: blocs.reduce(function (n, b) {
+        return n + b.marquees.length;
+      }, 0),
+      ligneProgression:
+        faites + " / " + toutes + " répondu · " + essentielles.length + (essentielles.length === 1 ? " essentielle manquante" : " essentielles manquantes"),
+    };
+  }
+
+  /* Les questions qui s'impriment : celles des quatre blocs, et elles seules. */
+  var IDS_FEUILLE = [];
+  BLOCS_APPEL.forEach(function (b) {
+    b.questions.forEach(function (id) {
+      if (IDS_FEUILLE.indexOf(id) < 0) IDS_FEUILLE.push(id);
+    });
+  });
+
+  function listeVide(v) {
+    if (v === null || v === undefined) return true;
+    if (typeof v === "string") return v.trim() === "";
+    if (Array.isArray(v)) return v.length === 0;
+    if (typeof v === "object") return Object.keys(v).every(function (k) { return listeVide(v[k]); });
+    return false;
+  }
+
   var api = {
     ETATS: ETATS,
+    BLOCS_APPEL: BLOCS_APPEL,
+    ESSENTIELLES: ESSENTIELLES,
+    PHOTOS_METIER: PHOTOS_METIER,
+    photosMetier: photosMetier,
+    feuilleAppel: feuilleAppel,
+    IDS_FEUILLE: IDS_FEUILLE,
     REPONDU: REPONDU,
     GENRES: GENRES,
     CHAMPS: CHAMPS,

@@ -726,6 +726,31 @@ button, .chip, .tab { position: relative; overflow: hidden; }
 .barre-fiche { display: none; }
 .saisie .barre-fiche { display: none !important; }
 
+
+/* ---- La feuille d'appel : lisible au téléphone, un bloc à la fois ---- */
+.appel-tete { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; list-style: none; cursor: pointer; }
+.appel-tete::-webkit-details-marker { display: none; }
+.appel[open] .appel-tete { margin-bottom: 6px; }
+.appel-ligne { margin: 6px 0 4px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appel-noms { margin: 0 0 8px; }
+.appel-bloc { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+.appel-bloc summary { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; cursor: pointer; min-height: 44px; }
+.appel-titre { font-weight: 700; font-size: 16px; }
+.appel-aide { margin: 2px 0 8px; }
+.appel-dit { font-size: 14px; margin: 0 0 6px; padding: 6px 8px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--panel-lift)); }
+.appel-photos { font-size: 14px; margin: 8px 0 4px; }
+.appel-liste { margin: 0 0 8px; padding-left: 18px; font-size: 14px; }
+.appel-q { display: block; margin: 0 0 14px; }
+.appel-label { display: block; font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.appel-ess { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.appel-input { width: 100%; font-size: 16px; min-height: 44px; }
+.appel-marques { display: flex; gap: 8px; margin-top: 6px; }
+.appel-marque { min-height: 44px; padding: 0 14px; font-size: 14px; flex: 1; }
+@media (max-width: 640px) {
+  .appel-marques { flex-direction: column; }
+  .appel-marque { width: 100%; }
+}
+
 /* ---------- téléphone : 390 px, l'écran de Sacha ---------- */
 @media (max-width: 640px) {
   /* La barre de navigation tenait deux bandes et une barre de défilement,
@@ -853,4 +878,3 @@ button, .chip, .tab { position: relative; overflow: hidden; }
 @media (min-width: 641px) {
   .envoi-mot { display: none; }
 }
-

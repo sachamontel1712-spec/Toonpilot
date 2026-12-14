@@ -4,7 +4,9 @@
     "public_sur": "Public et sûr",
     "saisi": "Saisi par toi",
     "a_demander": "À demander",
-    "manquant": "Manquant"
+    "manquant": "Manquant",
+    "ne_sait_pas": "Il ne sait pas",
+    "a_rappeler": "À rappeler"
   },
   "_genres": [
     "court",
@@ -12,8 +14,127 @@
     "liste"
   ],
   "_compte": {
-    "questions": 59,
-    "feuille": 53
+    "questions": 62,
+    "feuille": 27
+  },
+  "_appel": "La feuille d'appel : quatre blocs dans l'ordre de l'appel. Une question déjà répondue ne se repose pas. Deux marques ne bloquent pas la question : ne_sait_pas et a_rappeler.",
+  "_blocs": [
+    {
+      "id": "ouverture",
+      "titre": "Ouverture",
+      "aide": "Bonjour, se nommer, dire pourquoi on appelle. Le nom du commerce est déjà connu.",
+      "dit": [
+        "Bonjour, je vous appelle au sujet de la page de {nom}. Vous avez deux minutes ?",
+        "Je ne vends rien au téléphone : je vérifie deux ou trois choses avec vous."
+      ],
+      "questions": [
+        "interlocuteur",
+        "telephone"
+      ],
+      "photos": false
+    },
+    {
+      "id": "site",
+      "titre": "Ce qu'il faut pour le site",
+      "aide": "Ce que la page ne peut pas inventer : horaires, prix, étapes, spécialité, photos, mentions.",
+      "dit": [],
+      "questions": [
+        "hlundi",
+        "hmardi",
+        "hmercredi",
+        "hjeudi",
+        "hvendredi",
+        "hsamedi",
+        "hdimanche",
+        "services",
+        "specialite",
+        "etape1",
+        "etape2",
+        "etape3",
+        "photos",
+        "adresse",
+        "codePostal",
+        "m_editeur",
+        "m_forme",
+        "m_siret"
+      ],
+      "photos": true
+    },
+    {
+      "id": "absent",
+      "titre": "Ce qu'il n'a pas",
+      "aide": "Quatre services qu'un client demande souvent. Un « non » suffit, et il ne revient pas.",
+      "dit": [
+        "Vous ne faites pas ça ? Très bien, je le note : la page ne le proposera pas."
+      ],
+      "questions": [
+        "svc_reservation",
+        "svc_click",
+        "svc_fidelite",
+        "v_livraison"
+      ],
+      "photos": false
+    },
+    {
+      "id": "rdv",
+      "titre": "Pour le rendez-vous",
+      "aide": "Le jour, l'heure, et par où on se rappelle.",
+      "dit": [
+        "On se voit {rdvJour} à {rdvHeure}. Je vous envoie un message la veille."
+      ],
+      "questions": [
+        "rdv_jour",
+        "rdv_heure",
+        "email"
+      ],
+      "photos": false
+    }
+  ],
+  "_appelEssentielles": [
+    "hlundi",
+    "hmardi",
+    "hmercredi",
+    "hjeudi",
+    "hvendredi",
+    "hsamedi",
+    "hdimanche",
+    "services",
+    "specialite",
+    "etape1",
+    "etape2",
+    "etape3",
+    "photos",
+    "m_editeur",
+    "m_siret"
+  ],
+  "_photosMetier": {
+    "boulanger": {
+      "phrase": "Je prends trois photos avec mon téléphone, ça suffit : pas besoin de photographe.",
+      "photos": [
+        "La vitrine, vue de la rue",
+        "Le fournil, pendant la cuisson",
+        "Le pain de près, sur l'étal",
+        "L'équipe derrière le comptoir"
+      ]
+    },
+    "coiffeur": {
+      "phrase": "Je prends trois photos avec mon téléphone, ça suffit : pas besoin de photographe.",
+      "photos": [
+        "Le salon, vu de l'entrée",
+        "Une coupe avant et après",
+        "Les produits utilisés",
+        "Le coin couleur, propre"
+      ]
+    },
+    "artisan": {
+      "phrase": "Je prends trois photos avec mon téléphone : sur un chantier, ça suffit.",
+      "photos": [
+        "Le véhicule, avec le nom dessus",
+        "Un chantier en cours",
+        "Les outils, posés propres",
+        "Avant et après une intervention"
+      ]
+    }
   },
   "_photos": "Une photo = un fichier du commerce (src) + une description (alt) + le métier concerné. Aucune image reprise d'un autre site, aucune image générique : sans fichier ou sans description, rien ne s'affiche.",
   "version": 1,
@@ -21,7 +142,9 @@
     "public_sur": "Public et sûr",
     "saisi": "Saisi par toi",
     "a_demander": "À demander",
-    "manquant": "Manquant"
+    "manquant": "Manquant",
+    "ne_sait_pas": "Il ne sait pas",
+    "a_rappeler": "À rappeler"
   },
   "groupes": [
     {
@@ -114,7 +237,7 @@
         },
         {
           "id": "specialite",
-          "question": "Qu'est-ce qui vous distingue d'un autre {métier} ?",
+          "question": "Qu'est-ce qui vous distingue d'un autre commerce du même métier ?",
           "horsSite": false,
           "defaut": "a_demander",
           "genre": "court",
@@ -167,6 +290,42 @@
           "saisie": "texte",
           "max": 80,
           "court": "E-mail",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "interlocuteur",
+          "question": "Qui décroche ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 40,
+          "court": "Qui décroche",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "rdv_jour",
+          "question": "Quel jour pour le rendez-vous ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 30,
+          "court": "Jour du rendez-vous",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "rdv_heure",
+          "question": "Quelle heure pour le rendez-vous ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 12,
+          "court": "Heure du rendez-vous",
           "etat": "a_demander",
           "valeur": ""
         },

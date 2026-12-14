@@ -41,7 +41,11 @@ const notesDuFichier = questionsDuFichier
   .filter((q: any) => q.horsSite === true)
   .map((q: any) => q.id)
   .sort();
-const feuilleDuFichier = questionsDuFichier.filter((q: any) => q.feuille !== false).length;
+/* Ce que la feuille d'appel imprime : les questions des quatre blocs, comptées
+   une fois. Un drapeau « feuille » n'est plus la source de ce compte. */
+const feuilleDuFichier = new Set(
+  ((brutDuFichier as any)._blocs || []).flatMap((b: any) => b.questions as string[])
+).size;
 
 describe("modèle de questions", () => {
   test("vient de niches/fiches/modele.json, pas d'une copie", () => {

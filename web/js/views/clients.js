@@ -295,6 +295,115 @@ function blocNotes(notes, groupes) {
   </div>`;
 }
 
+
+/* ---------------- la feuille d'appel ---------------- */
+
+/* Quatre blocs, dans l'ordre d'un appel. Une question répondue ne revient pas ;
+   une question marquée « il ne sait pas » ou « à rappeler » s'en va aussi, et
+   reste dans la fiche. */
+function HTMLappel(appel, nom) {
+  if (!appel) return "";
+  const ess = appel.essentielles || [];
+  const dire = (t) =>
+    esc(String(t).replace("{nom}", nom || "…").replace("{rdvJour}", "…").replace("{rdvHeure}", "…"));
+  return `<details class="card appel" style="margin-bottom:12px" data-appel="1">
+    <summary class="appel-tete">
+      <span class="card-title">Feuille d'appel</span>
+      <span class="small muted">Ouvrir pendant l'appel</span>
+    </summary>
+    <p class="appel-ligne" data-appel-ligne="1"><b>${appel.repondues} / ${appel.total} répondu</b> · ${ess.length} ${ess.length === 1 ? "essentielle manquante" : "essentielles manquantes"}</p>
+    ${ess.length ? `<p class="small appel-noms" data-appel-noms="1">Il manque : ${nomsManques(ess)}</p>` : '<p class="small good" data-appel-noms="1">Tout ce que le site attend est là.</p>'}
+    ${appel.marquees ? `<p class="small muted" data-appel-marquees="1">${appel.marquees} ${appel.marquees === 1 ? "question marquée" : "questions marquées"} : elles reviennent après l'appel.</p>` : ""}
+    ${(appel.blocs || [])
+      .map(
+        (b) => `<details class="appel-bloc" data-bloc="${esc(b.id)}" open>
+      <summary><span class="appel-titre">${esc(b.titre)}</span><span class="small muted">${b.repondues} / ${b.total}</span></summary>
+      <p class="small muted appel-aide">${esc(b.aide)}</p>
+      ${(b.dit || []).map((d) => `<p class="appel-dit">« ${dire(d)} »</p>`).join("")}
+      ${
+        b.photos && appel.photos
+          ? `<p class="appel-photos">Photos, avec la phrase : « ${esc(appel.photos.phrase)} »</p>
+        <ul class="appel-liste">${appel.photos.photos.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`
+          : ""
+      }
+      ${
+        b.posees.length
+          ? b.posees.map((q) => HTMLappelQuestion(q)).join("")
+          : '<p class="small good">Tout est répondu dans ce bloc.</p>'
+      }
+    </details>`
+      )
+      .join("")}
+  </details>`;
+}
+
+/* Les manques, nommés une fois par groupe : « Horaires (7), Spécialité, Photos ». */
+function nomsManques(ess) {
+  const par = new Map();
+  for (const e of ess) {
+    const cle = e.groupe || e.court;
+    const vu = par.get(cle) || { nom: cle, n: 0 };
+    vu.n += 1;
+    par.set(cle, vu);
+  }
+  const parts = [...par.values()].map((v) => (v.n > 1 ? `${esc(v.nom)} (${v.n})` : esc(v.nom)));
+  const courts = ess.length <= 3 ? ess.map((e) => esc(e.court)) : parts;
+  return courts.join(", ") + ".";
+}
+
+function HTMLappelQuestion(q) {
+  const deja = q.etat === "ne_sait_pas" ? "Il ne sait pas" : q.etat === "a_rappeler" ? "À rappeler" : "";
+  return `<div class="appel-q" data-appel-q="${esc(q.id)}">
+    <label class="appel-label" for="appel-${esc(q.id)}">${esc(q.court)}${
+      q.essentielle ? ' <span class="appel-ess">essentiel</span>' : ""
+    }</label>
+    <input class="input appel-input" id="appel-${esc(q.id)}" data-appel-input="${esc(q.id)}" value="${esc(deja)}" placeholder="La réponse, pendant l'appel" />
+    <div class="appel-marques">
+      <button class="btn appel-marque" type="button" data-marque="ne_sait_pas" data-q="${esc(q.id)}">Il ne sait pas</button>
+      <button class="btn appel-marque" type="button" data-marque="a_rappeler" data-q="${esc(q.id)}">À rappeler</button>
+    </div>
+  </div>`;
+}
+
+async function sauverAppel(root, ctx, clientId, question, valeur, etat) {
+  try {
+    await api(`/api/clients/${clientId}/answers`, { method: "POST", body: { id: question.id, valeur, etat } });
+    await rafraichirAppel(root, ctx, clientId);
+    rafraichirApercu(root);
+  } catch (e) {
+    toast(e.message, "err");
+  }
+}
+
+async function rafraichirAppel(root, ctx, clientId) {
+  const carte = root.querySelector("[data-appel]");
+  if (!carte) return;
+  const { ecran } = await api(`/api/clients/${clientId}`);
+  const nom = String(ecran.groupes.flatMap((g) => g.questions).find((q) => q.id === "nom")?.valeur || "");
+  carte.outerHTML = HTMLappel(ecran.appel, nom);
+  brancherAppel(root, ctx, clientId);
+}
+
+function brancherAppel(root, ctx, clientId) {
+  const carte = root.querySelector("[data-appel]");
+  if (!carte) return;
+  const questions = new Map();
+  for (const g of (root.__groupes || [])) for (const q of g.questions) questions.set(q.id, q);
+  carte.querySelectorAll("[data-appel-input]").forEach((champ) => {
+    champ.onchange = () => {
+      const q = { id: champ.dataset.appelInput };
+      sauverAppel(root, ctx, clientId, q, champ.value.trim(), champ.value.trim() ? "public_sur" : undefined);
+    };
+  });
+  carte.querySelectorAll("[data-marque]").forEach((bouton) => {
+    bouton.onclick = () => {
+      const q = { id: bouton.dataset.q };
+      bouton.disabled = true;
+      sauverAppel(root, ctx, clientId, q, undefined, bouton.dataset.marque);
+    };
+  });
+}
+
 /* ---------------- actions ---------------- */
 
 /* Pendant un appel, un seul groupe est ouvert : le suivant est à un geste.
@@ -734,6 +843,7 @@ async function fiche(root, ctx, id) {
 
     <div class="grid c2 fiche-grid" style="align-items:start;gap:16px">
       <div class="fiche-col">
+        ${HTMLappel(ecran.appel, nom)}
         <div class="card" style="margin-bottom:12px" data-resume="1">
           <div class="card-head"><div class="card-title">Le site</div>
             <span class="badge queue"><b id="prog-num">${ecran.repondues}</b> / <span id="prog-total">${ecran.total}</span></span></div>
@@ -910,7 +1020,9 @@ async function fiche(root, ctx, id) {
 
   brancherGroupes(root);
 
+  root.__groupes = ecran.groupes;
   brancherChamps(root, ctx, id, ecran);
+  brancherAppel(root, ctx, id);
   brancherReglages(root, id, ecran.reglages, catalogue);
 }
 

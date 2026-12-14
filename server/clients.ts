@@ -201,6 +201,89 @@ export function progression(fiche: Fiche) {
   };
 }
 
+
+/** Une question de la feuille d'appel, avec son état réel. */
+export type AppelQuestion = {
+  id: string;
+  court: string;
+  genre: string;
+  etat: string;
+  essentielle: boolean;
+  /** Le groupe de la fiche, pour nommer les manques sans répéter sept jours. */
+  groupe: string;
+};
+
+export type AppelBloc = {
+  id: string;
+  titre: string;
+  aide: string;
+  dit: string[];
+  photos: boolean;
+  repondues: number;
+  total: number;
+  /** Combien de questions ont été marquées dans ce bloc, pendant l'appel. */
+  marquees: number;
+  posees: AppelQuestion[];
+};
+
+/** La feuille d'appel : quatre blocs, une jauge, les photos du métier. */
+export type Appel = {
+  ligne: string;
+  repondues: number;
+  total: number;
+  /** Combien de questions ont été marquées pendant l'appel, tous blocs compris. */
+  marquees: number;
+  essentielles: { id: string; court: string; groupe: string }[];
+  blocs: AppelBloc[];
+  photos: { phrase: string; photos: string[] };
+};
+
+/**
+ * La feuille telle qu'elle se remplit pendant l'appel : l'ordre vient du
+ * modèle, l'état vient de la fiche. Une question déjà répondue ne se repose
+ * pas ; une question marquée « il ne sait pas » ou « à rappeler » non plus.
+ */
+export function appelPourEcran(fiche: Fiche, metier: string): Appel {
+  const f = libs().fiche as unknown as {
+    feuilleAppel: (x: Fiche) => {
+      blocs: any[];
+      repondues: number;
+      total: number;
+      essentielles: any[];
+      ligneProgression: string;
+    };
+    photosMetier: (m: string) => { phrase: string; photos: string[] };
+  };
+  const r = f.feuilleAppel(fiche);
+  const photos = f.photosMetier(metier);
+  return {
+    ligne: r.ligneProgression,
+    repondues: r.repondues,
+    total: r.total,
+    marquees: r.marquees,
+    essentielles: r.essentielles.map((q: any) => ({ id: q.id, court: q.court, groupe: q.groupe || "" })),
+    blocs: r.blocs.map((b) => ({
+      id: b.id,
+      titre: b.titre,
+      aide: b.aide,
+      dit: b.dit,
+      photos: b.photos,
+      repondues: b.repondues,
+      total: b.total,
+      marquees: Array.isArray(b.marquees) ? b.marquees.length : b.marquees,
+      posees: b.posees.map((q: any) => ({
+        id: q.id,
+        court: q.court,
+        genre: q.genre || "texte",
+        etat: q.etat,
+        essentielle: q.essentielle === true,
+        groupe: q.groupe || "",
+      })),
+    })),
+    photos,
+  };
+}
+
 /**
  * La fiche telle que l'écran la montre : l'ordre, les intitulés et la façon de
  * saisir viennent du modèle (modele.json), les réponses viennent de la fiche
@@ -228,7 +311,17 @@ export function fichePourEcran(client: ClientFiche) {
   }
   const p = progression({ version: client.fiche.version, groupes });
   const reglages = libs().reglages.appliquer(client.fiche.reglages || {});
-  return { groupes, ...p, compte: m.compte, reglages, alertes: alertesTexte(client.fiche) };
+  const metier = String(
+    groupes.flatMap((g) => g.questions).find((q) => q.id === "metier")?.valeur || ""
+  );
+  return {
+    groupes,
+    ...p,
+    compte: m.compte,
+    reglages,
+    alertes: alertesTexte(client.fiche),
+    appel: appelPourEcran({ version: client.fiche.version, groupes }, metier),
+  };
 }
 
 /**
@@ -375,7 +468,11 @@ export function repondre(
     if (reponse.valeur !== undefined) {
       q.valeur = typeof reponse.valeur === "string" ? valeurDepuisTexte(q.id, reponse.valeur) : reponse.valeur;
     }
-    if (reponse.etat && ["public_sur", "a_demander", "manquant"].includes(reponse.etat)) q.etat = reponse.etat;
+    if (
+      reponse.etat &&
+      ["public_sur", "a_demander", "manquant", "saisi", "ne_sait_pas", "a_rappeler"].includes(reponse.etat)
+    )
+      q.etat = reponse.etat;
     return true;
   };
   let trouve = false;

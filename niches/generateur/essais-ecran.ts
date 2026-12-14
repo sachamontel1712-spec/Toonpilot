@@ -13,6 +13,7 @@
 import { join, dirname } from "node:path";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { essaisAppel, essaiImpression } from "./essais-appel";
 
 const ICI = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const RACINE = join(ICI, "..", "..");
@@ -584,6 +585,11 @@ await dormir(2200);
 await js("document.querySelector('#lien-corps').scrollIntoView({ block: 'center' })");
 await dormir(400);
 await capture("montaj-390-lien-actif.png");
+
+/* La feuille d'appel, au téléphone puis sur le papier. */
+const outils = { base, clientId: client.id, envoyer, js, aller, capture, dormir, ajouter };
+await essaisAppel(outils);
+await essaiImpression(outils);
 
 ws.close();
 try { chrome.kill(); } catch {}

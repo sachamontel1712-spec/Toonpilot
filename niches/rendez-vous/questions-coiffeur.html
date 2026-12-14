@@ -20,6 +20,7 @@
     .q label{flex:1}
     .etats{font-size:9.5px;color:var(--muted);white-space:nowrap;letter-spacing:.04em}
     .ligne{border-bottom:1px solid var(--line);height:15px;margin-top:2px}
+    .sousbloc{break-inside:avoid}
     .ligne.double{height:30px}
     .aide{color:var(--muted);font-size:10.5px;margin-top:2px}
     .modele{margin:0 0 6px;padding:5px 8px;border-left:3px solid var(--accent);background:#fdf6ee;font-size:10.5px;font-weight:650}
@@ -31,416 +32,226 @@
     .pal span.nom{color:var(--muted);font-size:9.5px;min-width:96px}
     .sw{display:flex;gap:2px;flex:1}
     .sw i{height:11px;flex:1;border:1px solid #00000040;border-radius:2px}
-    @media print{.pal{font-size:7px;line-height:1.05}.pals{gap:1px;margin:1px 0 2px}.pal b{min-width:56px}.pal span.nom{font-size:7px;min-width:58px}.sw i{height:6px}.sous{margin-bottom:8px}.entete{margin-bottom:6px}.pied{margin-top:10px;padding-top:4px}.corps{margin-top:2px}body{font-size:9px;line-height:1.2}.page{width:auto;padding:0}h2{margin-top:2px;font-size:9px;padding-bottom:1px}.quand{font-size:7.5px;line-height:1.05;margin-bottom:1px}.q{margin-bottom:0}.ligne{height:7.5px}.ligne.double{height:14px}.corps{column-count:2;column-gap:7mm}.q,h2{break-inside:avoid}h2{break-after:avoid}.pied{font-size:8px}.modele{font-size:7px;padding:1px 4px;margin-bottom:1px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}
+    @media print{.pal{font-size:7px;line-height:1.05}.pals{gap:1px;margin:1px 0 2px}.pal b{min-width:56px}.pal span.nom{font-size:7px;min-width:58px}.sw i{height:6px}.sous{margin-bottom:8px}.entete{margin-bottom:6px}.pied{margin-top:10px;padding-top:4px}.corps{margin-top:2px}body{font-size:10.5px;line-height:1.25}.page{width:auto;padding:0}h2{margin-top:6px;font-size:11px;padding-bottom:2px}.quand{font-size:8.5px;line-height:1.15;margin-bottom:2px}.q{margin-bottom:0}.ligne{height:15px;border-bottom:1px solid #3a3a3a}.ligne.double{height:28px}.corps{column-count:2;column-gap:7mm}.q,h2,.sousbloc{break-inside:avoid}h2{break-after:avoid}.pied{font-size:8px}.modele{font-size:9px;padding:2px 5px;margin-bottom:2px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}
   </style>
 </head>
 <body>
   <div class="page">
-    <h1>Feuille de rendez-vous</h1>
-    <p class="sous">Un commerce par feuille. Écrire à côté de chaque question. À droite : P = public et sûr, A = à demander, M = manquant.</p>
+    <h1>Feuille d'appel</h1>
+    <p class="sous">Un commerce par feuille. Quatre blocs, dans l'ordre d'un appel. Écrire sur la ligne, et cocher : répondu, ne sait pas, à rappeler.</p>
     <div class="entete"><span>Commerce</span><span>Date</span><span>Interlocuteur</span></div>
     <div class="entete"><span>Téléphone</span><span>Offre : site neuf / refonte</span><span>Prix annoncé</span></div>
     <div class="corps">
-    <h2>Identité du commerce</h2>
-    <p class="quand">Avant l'appel, avec des sources publiques — Ce qui se voit déjà en ligne. À vérifier, jamais à supposer.</p>
+    <h2>Ouverture</h2>
+    <p class="quand">Bonjour, se nommer, dire pourquoi on appelle. Le nom du commerce est déjà connu.</p>
     <div class="q">
       <div class="int">
-        <label>Dans quelle commune se trouve le commerce ?</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <label>Qui décroche</label>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
-    <div class="q">
-      <div class="int">
-        <label>Présentation (3 phrases)</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne double"></div>
-    </div>
-    <h2>Contact et accès</h2>
-    <p class="quand">Avant l'appel, puis confirmation — Un numéro faux coûte une vente. On le fait confirmer à voix haute.</p>
     <div class="q">
       <div class="int">
         <label>Téléphone</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
-    <div class="q">
-      <div class="int">
-        <label>E-mail</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Adresse du local</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Code postal</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Adresse du site</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <h2>Horaires</h2>
-    <p class="quand">À demander pendant le rendez-vous — Un horaire faux fait perdre un client qui trouve porte close.</p>
+    <p class="modele">Bonjour, je vous appelle au sujet de la page de …. Vous avez deux minutes ?</p>
+    <p class="modele">Je ne vends rien au téléphone : je vérifie deux ou trois choses avec vous.</p>
+    <h2>Ce qu'il faut pour le site</h2>
+    <p class="quand">Ce que la page ne peut pas inventer : horaires, prix, étapes, spécialité, photos, mentions.</p>
     <div class="q">
       <div class="int">
         <label>Lundi</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
         <label>Mardi</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
         <label>Mercredi</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
         <label>Jeudi</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
         <label>Vendredi</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
         <label>Samedi</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
         <label>Dimanche</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
-    <h2>Prestations et prix</h2>
-    <p class="quand">À demander pendant le rendez-vous — Six au plus. Un prix se donne à l'euro près ou pas du tout.</p>
     <div class="q">
       <div class="int">
         <label>Prestations et prix</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne double"></div>
     </div>
-    <h2>Formules</h2>
-    <p class="quand">À demander pendant le rendez-vous — Trois paliers au plus, une seule mise en avant. Facultatif.</p>
     <div class="q">
       <div class="int">
-        <label>Formules et forfaits</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne double"></div>
-    </div>
-    <h2>Paiement</h2>
-    <p class="quand">À demander pendant le rendez-vous — Beaucoup de clients demandent avant de venir.</p>
-    <div class="q">
-      <div class="int">
-        <label>Moyens de paiement</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <label>Spécialité</label>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
-    <h2>Services en plus</h2>
-    <p class="quand">Pendant le rendez-vous, en une phrase chacun — On note seulement ce que le commerce a déjà, ou pas. Rien ne se construit ici, et rien ne part sur le site.</p>
-    <div class="q">
-      <div class="int">
-        <label>Prend-il des réservations ?</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Fait-il de la commande à emporter ?</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Propose-t-il le click and collect ?</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>A-t-il une carte de fidélité ?</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Prend-il les rendez-vous lui-même ?</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <h2>Vente en ligne</h2>
-    <p class="quand">Pendant le rendez-vous — Si le commerce ne vend rien en ligne, la page dit « aucune vente en ligne » et les conditions générales de vente n'existent pas. Si la réponse est oui, elles deviennent une page du site. Modèle de départ à relire par le commerçant, ne tient pas lieu de conseil juridique.</p>
-    <div class="q">
-      <div class="int">
-        <label>Vente en ligne</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Clients</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Livraison ou retrait</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Frais et délai</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Rétractation 14 jours</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Comment exercer</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Médiateur</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Contact médiateur</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Paiement en ligne</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <p class="modele">Modèle de départ à relire par le commerçant, ne tient pas lieu de conseil juridique.</p>
-    <h2>Comment ça se passe</h2>
-    <p class="quand">À demander pendant le rendez-vous — Trois étapes, dans les mots du commerçant. C'est ce qui rassure.</p>
     <div class="q">
       <div class="int">
         <label>Première étape, quand un client appelle</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
         <label>Deuxième étape</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
         <label>Troisième étape</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
-    <p class="aide">Exemple de reformulation à lui proposer : « Vous appelez, je vous dis si c'est possible, on fixe un passage, et le règlement se fait sur place. C'est bien ça ? »</p>
-    <h2>Photos</h2>
-    <p class="quand">À demander, puis fournies par le commerçant — Les photos viennent du commerçant, jamais d'ailleurs. Une description par photo.</p>
     <div class="q">
       <div class="int">
         <label>Photos à demander</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne double"></div>
     </div>
-    <p class="aide">Photos utiles, s'il en a : Restaurant — plats, salle, terrasse ; Boulangerie — vitrine, pains, pâtisseries ; Artisan — chantiers ou réalisations, atelier ; Coiffeur — salon, réalisations. Prendre seulement celles qu'il a.</p>
-    <h2>Avis</h2>
-    <p class="quand">À demander pendant le rendez-vous — Deux avis au plus, avec un prénom et une date. Jamais recopiés d'un autre site.</p>
     <div class="q">
       <div class="int">
-        <label>Avis citables</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <label>Adresse du local</label>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
-      <div class="ligne double"></div>
+      <div class="ligne"></div>
     </div>
-    <h2>Zone d'intervention</h2>
-    <p class="quand">À demander pendant le rendez-vous — Utile pour un artisan ou un service qui se déplace.</p>
     <div class="q">
       <div class="int">
-        <label>Communes desservies</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <label>Code postal</label>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
-      <div class="ligne double"></div>
+      <div class="ligne"></div>
     </div>
-    <h2>Mentions légales</h2>
-    <p class="quand">À demander pendant le rendez-vous — Sans ces réponses, la page affiche « À COMPLÉTER ». Aucun nom n'est inventé.</p>
     <div class="q">
       <div class="int">
         <label>Raison sociale</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
         <label>Forme et capital</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
         <label>SIRET</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <div class="sousbloc">
+    <p class="aide">Photos à demander, avec la phrase : « Je prends trois photos avec mon téléphone, ça suffit : pas besoin de photographe. »</p>
+    <div class="q"><label>Le salon, vu de l'entrée</label><div class="ligne"></div></div>
+    <div class="q"><label>Une coupe avant et après</label><div class="ligne"></div></div>
+    <div class="q"><label>Les produits utilisés</label><div class="ligne"></div></div>
+    <div class="q"><label>Le coin couleur, propre</label><div class="ligne"></div></div>
+    </div>
+    <p class="aide">Trois étapes, à lui faire reformuler : « Vous appelez, je vous dis si c'est possible, on fixe un passage, et le règlement se fait sur place. C'est bien ça ? »</p>
+    <h2>Ce qu'il n'a pas</h2>
+    <p class="quand">Quatre services qu'un client demande souvent. Un « non » suffit, et il ne revient pas.</p>
+    <div class="q">
+      <div class="int">
+        <label>Prend-il des réservations ?</label>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
-        <label>RCS ou SIREN</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <label>Propose-t-il le click and collect ?</label>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
-        <label>Dispense d'immatriculation</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <label>A-t-il une carte de fidélité ?</label>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
-        <label>TVA</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <label>Livraison ou retrait</label>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
+      </div>
+      <div class="ligne"></div>
+    </div>
+    <p class="modele">Vous ne faites pas ça ? Très bien, je le note : la page ne le proposera pas.</p>
+    <p class="modele">Modèle de départ à relire par le commerçant, ne tient pas lieu de conseil juridique.</p>
+    <h2>Pour le rendez-vous</h2>
+    <p class="quand">Le jour, l'heure, et par où on se rappelle.</p>
+    <div class="q">
+      <div class="int">
+        <label>Jour du rendez-vous</label>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
-        <label>Non assujetti à la TVA</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <label>Heure du rendez-vous</label>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
     <div class="q">
       <div class="int">
-        <label>Nom de l'exploitant</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
+        <label>E-mail</label>
+        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>
       </div>
       <div class="ligne"></div>
     </div>
-    <div class="q">
-      <div class="int">
-        <label>Prénom</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Entrepreneur individuel (EI)</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Siège</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Responsable de publication</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Durée de conservation</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Hébergeur</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Adresse hébergeur</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
-    <div class="q">
-      <div class="int">
-        <label>Téléphone hébergeur</label>
-        <span class="etats">P&nbsp; A&nbsp; M</span>
-      </div>
-      <div class="ligne"></div>
-    </div>
+    <p class="modele">On se voit ____ à ____. Je vous envoie un message la veille.</p>
 
     <h2>Notes libres pendant l'appel</h2>
     <div class="ligne"></div>

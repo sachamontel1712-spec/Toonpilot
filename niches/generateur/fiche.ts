@@ -108,8 +108,13 @@ await Bun.write(
       _genres: fabrique.fiche.GENRES,
       _compte: {
         questions: fabrique.fiche.GROUPES.reduce((n, g) => n + g.questions.length, 0),
-        feuille: fabrique.fiche.GROUPES.reduce((n, g) => n + g.questions.filter((q) => q.feuille !== false).length, 0),
+        feuille: fabrique.fiche.IDS_FEUILLE.length,
       },
+      _appel:
+        "La feuille d'appel : quatre blocs dans l'ordre de l'appel. Une question déjà répondue ne se repose pas. Deux marques ne bloquent pas la question : ne_sait_pas et a_rappeler.",
+      _blocs: fabrique.fiche.BLOCS_APPEL,
+      _appelEssentielles: fabrique.fiche.ESSENTIELLES,
+      _photosMetier: fabrique.fiche.PHOTOS_METIER,
       _photos:
         "Une photo = un fichier du commerce (src) + une description (alt) + le métier concerné. Aucune image reprise d'un autre site, aucune image générique : sans fichier ou sans description, rien ne s'affiche.",
       ...modele,
@@ -166,6 +171,7 @@ const feuille = [
   "    .q label{flex:1}",
   "    .etats{font-size:9.5px;color:var(--muted);white-space:nowrap;letter-spacing:.04em}",
   "    .ligne{border-bottom:1px solid var(--line);height:15px;margin-top:2px}",
+  "    .sousbloc{break-inside:avoid}",
   "    .ligne.double{height:30px}",
   "    .aide{color:var(--muted);font-size:10.5px;margin-top:2px}",
   "    .modele{margin:0 0 6px;padding:5px 8px;border-left:3px solid var(--accent);background:#fdf6ee;font-size:10.5px;font-weight:650}",
@@ -177,13 +183,13 @@ const feuille = [
   "    .pal span.nom{color:var(--muted);font-size:9.5px;min-width:96px}",
   "    .sw{display:flex;gap:2px;flex:1}",
   "    .sw i{height:11px;flex:1;border:1px solid #00000040;border-radius:2px}",
-  "    @media print{.pal{font-size:7px;line-height:1.05}.pals{gap:1px;margin:1px 0 2px}.pal b{min-width:56px}.pal span.nom{font-size:7px;min-width:58px}.sw i{height:6px}.sous{margin-bottom:8px}.entete{margin-bottom:6px}.pied{margin-top:10px;padding-top:4px}.corps{margin-top:2px}body{font-size:9px;line-height:1.2}.page{width:auto;padding:0}h2{margin-top:2px;font-size:9px;padding-bottom:1px}.quand{font-size:7.5px;line-height:1.05;margin-bottom:1px}.q{margin-bottom:0}.ligne{height:7.5px}.ligne.double{height:14px}.corps{column-count:2;column-gap:7mm}.q,h2{break-inside:avoid}h2{break-after:avoid}.pied{font-size:8px}.modele{font-size:7px;padding:1px 4px;margin-bottom:1px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}",
+  "    @media print{.pal{font-size:7px;line-height:1.05}.pals{gap:1px;margin:1px 0 2px}.pal b{min-width:56px}.pal span.nom{font-size:7px;min-width:58px}.sw i{height:6px}.sous{margin-bottom:8px}.entete{margin-bottom:6px}.pied{margin-top:10px;padding-top:4px}.corps{margin-top:2px}body{font-size:10.5px;line-height:1.25}.page{width:auto;padding:0}h2{margin-top:6px;font-size:11px;padding-bottom:2px}.quand{font-size:8.5px;line-height:1.15;margin-bottom:2px}.q{margin-bottom:0}.ligne{height:15px;border-bottom:1px solid #3a3a3a}.ligne.double{height:28px}.corps{column-count:2;column-gap:7mm}.q,h2,.sousbloc{break-inside:avoid}h2{break-after:avoid}.pied{font-size:8px}.modele{font-size:9px;padding:2px 5px;margin-bottom:2px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}",
   "  </style>",
   "</head>",
   "<body>",
   '  <div class="page">',
-  "    <h1>Feuille de rendez-vous</h1>",
-  '    <p class="sous">Un commerce par feuille. Écrire à côté de chaque question. À droite : P = public et sûr, A = à demander, M = manquant.</p>',
+  "    <h1>Feuille d'appel</h1>",
+  '    <p class="sous">Un commerce par feuille. Quatre blocs, dans l\'ordre d\'un appel. Écrire sur la ligne, et cocher : répondu, ne sait pas, à rappeler.</p>',
   '    <div class="entete"><span>Commerce</span><span>Date</span><span>Interlocuteur</span></div>',
   '    <div class="entete"><span>Téléphone</span><span>Offre : site neuf / refonte</span><span>Prix annoncé</span></div>',
 ].join("\n");
@@ -192,50 +198,44 @@ const feuille = [
    Les trois questions déjà connues (nom, activité, accroche) restent dans la
    fiche, avec l'état « public et sûr » par défaut. */
 const LIGNE_MODELE = fabrique.site.LIGNE_MODELE;
-const imprimables = fabrique.fiche.GROUPES.flatMap((g) => g.questions.filter((q) => q.feuille !== false));
+const surFeuille = (id: string) => fabrique.fiche.IDS_FEUILLE.indexOf(id) >= 0;
+const imprimables = fabrique.fiche.GROUPES.flatMap((g) => g.questions).filter((q) => surFeuille(q.id));
 const totalQuestions = fabrique.fiche.GROUPES.flatMap((g) => g.questions).length;
-const feuilleGroupes = fabrique.fiche.GROUPES.map((g) => {
-  const questions = g.questions.filter((q) => q.feuille !== false);
-  const lignes = questions.map((q) => {
-    const long = q.genre === "long" || q.genre === "liste";
-    return [
-      '    <div class="q">',
-      '      <div class="int">',
-      "        <label>" + (q.court || q.question) + "</label>",
-      '        <span class="etats">P&nbsp; A&nbsp; M</span>',
-      "      </div>",
-      '      <div class="ligne' + (long ? " double" : "") + '"></div>',
-      "    </div>",
-    ].join("\n");
-  });
 
-  let extra = "";
-  if (g.id === "photos") {
-    extra =
-      '\n    <p class="aide">Photos utiles, s\'il en a : ' +
-      (g.questions[0].exemples || []).map((e) => e[0] + " — " + e[1]).join(" ; ") +
-      '. Prendre seulement celles qu\'il a.</p>';
-  }
-  if (g.id === "vente_en_ligne") {
-    extra = '\n    <p class="modele">' + LIGNE_MODELE + "</p>";
-  }
-  if (g.id === "etapes") {
-    extra =
-      '\n    <p class="aide">Exemple de reformulation à lui proposer : « Vous appelez, je vous dis si c\'est possible, on fixe un passage, et le règlement se fait sur place. C\'est bien ça ? »</p>';
-  }
-  return (
-    "    <h2>" +
-    g.titre +
-    "</h2>\n" +
-    '    <p class="quand">' +
-    g.quand +
-    " — " +
-    g.aide +
-    "</p>\n" +
-    lignes.join("\n") +
-    extra
-  );
-});
+/* La feuille suit l'appel : quatre blocs, dans l'ordre. Une question qui n'est
+   dans aucun bloc n'est plus posée sur le papier ; elle reste dans la fiche. */
+function blocsFeuille(cle: string): string[] {
+  return fabrique.fiche.feuilleAppel(fabrique.fiche.vide()).blocs.map((b: any) => {
+    const lignes = b.posees.map((q: any) => {
+      const long = q.genre === "long" || q.genre === "liste";
+      return [
+        '    <div class="q">',
+        '      <div class="int">',
+        "        <label>" + q.court + "</label>",
+        '        <span class="etats">☐ répondu&nbsp;&nbsp; ☐ ne sait pas&nbsp;&nbsp; ☐ à rappeler</span>',
+        "      </div>",
+        '      <div class="ligne' + (long ? " double" : "") + '"></div>',
+        "    </div>",
+      ].join("\n");
+    });
+    let extra = "";
+    for (const d of b.dit)
+      extra +=
+        '\n    <p class="modele">' +
+        String(d).replace("{nom}", "…").replace("{rdvJour}", "____").replace("{rdvHeure}", "____") +
+        "</p>";
+    if (b.photos) {
+      const p = fabrique.fiche.photosMetier(cle);
+      extra += '\n    <div class="sousbloc">\n    <p class="aide">Photos à demander, avec la phrase : « ' + p.phrase + " »</p>";
+      extra += p.photos.map((ph: string) => '\n    <div class="q"><label>' + ph + '</label><div class="ligne"></div></div>').join("");
+      extra += "\n    </div>";
+      extra +=
+        '\n    <p class="aide">Trois étapes, à lui faire reformuler : « Vous appelez, je vous dis si c\'est possible, on fixe un passage, et le règlement se fait sur place. C\'est bien ça ? »</p>';
+    }
+    if (b.id === "absent") extra += '\n    <p class="modele">' + LIGNE_MODELE + "</p>";
+    return '    <h2>' + b.titre + '</h2>\n    <p class="quand">' + b.aide + "</p>\n" + lignes.join("\n") + extra;
+  });
+}
 
 const feuilleFin = [
   "",
@@ -279,7 +279,7 @@ for (const cle of Object.keys(fabrique.palettes.METIERS)) {
   const html =
     feuille +
     '\n    <div class="corps">\n' +
-    feuilleGroupes.join("\n") +
+    blocsFeuille(cle).join("\n") +
     "\n" +
     feuilleFin +
     "\n" +
@@ -411,6 +411,7 @@ let doublon = "";
 let sansChamp = "";
 const champsConnus = new Set([
   "nom", "metier", "ville", "accroche", "activite", "specialite", "presentation",
+  "interlocuteur", "rdvJour", "rdvHeure",
   "telephone", "email", "adresse", "codePostal", "domaine",
   "paiements", "services", "formules", "avis", "zone", "photos",
   "etapes", "horaires", "mentions", "vente",
@@ -427,13 +428,16 @@ verifier("identifiants uniques", doublon === "", doublon ? "doublon : " + doublo
 verifier("chaque question alimente un champ", sansChamp === "", sansChamp ? "sans champ : " + sansChamp : "toutes les questions ont un champ");
 
 const htmlFeuille = await Bun.file(join(RACINE, "rendez-vous", "questions.html")).text();
-const ordreOk = fabrique.fiche.GROUPES.every((g, i, arr) => {
-  const ici = htmlFeuille.indexOf(g.titre);
-  if (ici < 0) return false;
-  if (i === 0) return true;
-  return ici > htmlFeuille.indexOf(arr[i - 1].titre);
-});
-verifier("feuille dans l'ordre", ordreOk, fabrique.fiche.GROUPES.map((g) => g.titre).join(" → "));
+const titresBlocs = ["Ouverture", "Ce qu'il faut pour le site", "Ce qu'il n'a pas", "Pour le rendez-vous"];
+const positions = titresBlocs.map((t) => htmlFeuille.indexOf("<h2>" + t + "</h2>"));
+const ordreOk = positions.every((p, i) => p >= 0 && (i === 0 || p > positions[i - 1]));
+verifier("feuille dans l'ordre de l'appel", ordreOk, titresBlocs.join(" → "));
+const h2Feuille = [...htmlFeuille.matchAll(/<h2>([^<]+)<\/h2>/g)].map((m) => m[1]);
+verifier(
+  "quatre blocs d'appel, pas plus",
+  titresBlocs.every((t) => h2Feuille.includes(t)) && h2Feuille.length <= 7,
+  h2Feuille.join(" · "),
+);
 const questionsManquantes = imprimables.filter((q) => !htmlFeuille.includes(q.court || q.question));
 verifier(
   "toutes les questions à poser sont sur la feuille",
@@ -444,8 +448,14 @@ const connues = ["Nom exact du commerce", "Activité principale", "En une phrase
 const restees = connues.filter((t) => htmlFeuille.includes(t));
 verifier("pas de question déjà connue", restees.length === 0, restees.length ? "encore imprimées : " + restees.join(", ") : "nom, activité et accroche ne s'impriment plus");
 verifier("notes libres", /Notes libres pendant l'appel/.test(htmlFeuille), "une zone pour écrire pendant l'appel");
-verifier("photos guidées par métier", /Restaurant — plats, salle, terrasse/.test(htmlFeuille) && /s'il en a/.test(htmlFeuille), "types de photos, et « s'il en a »");
-verifier("reformulation proposée", /reformulation/.test(htmlFeuille), "un exemple à lire au commerçant sous les trois étapes");
+const feuilleB = feuilles["boulanger"] || "";
+const photosB = fabrique.fiche.photosMetier("boulanger");
+verifier(
+  "photos guidées par métier",
+  photosB.photos.every((p: string) => feuilleB.includes(p)) && feuilleB.includes(photosB.phrase),
+  photosB.photos.length + " photos boulanger, avec la phrase à dire",
+);
+verifier("reformulation proposée", /reformuler/.test(htmlFeuille), "un exemple à lire au commerçant sous les trois étapes");
 verifier("feuille imprimable", /@media print/.test(htmlFeuille) && /@page/.test(htmlFeuille), "règle d'impression et marge de page");
 const feuillesOk = Object.keys(fabrique.palettes.METIERS).every((cle) => {
   const html = feuilles[cle] || "";
@@ -459,13 +469,13 @@ verifier(
   feuillesOk,
   Object.keys(fabrique.palettes.METIERS).length + " feuilles (" + Object.keys(fabrique.palettes.METIERS).join(", ") + "), cinq pastilles par palette"
 );
-const debutVente = htmlFeuille.indexOf("<h2>Vente en ligne</h2>");
-const finVente = htmlFeuille.indexOf("<h2>", debutVente + 10);
-const blocVente = debutVente >= 0 ? htmlFeuille.slice(debutVente, finVente > 0 ? finVente : undefined) : "";
+const debutAbsent = htmlFeuille.indexOf("<h2>Ce qu'il n'a pas</h2>");
+const finAbsent = htmlFeuille.indexOf("<h2>", debutAbsent + 10);
+const blocAbsent = debutAbsent >= 0 ? htmlFeuille.slice(debutAbsent, finAbsent > 0 ? finAbsent : undefined) : "";
 verifier(
-  "feuille : ligne « modèle » sous « Vente en ligne »",
-  blocVente.includes(LIGNE_MODELE),
-  "la phrase apparaît dans le bloc du groupe, avant le premier champ"
+  "feuille : ligne « modèle » dans « Ce qu'il n'a pas »",
+  blocAbsent.includes(LIGNE_MODELE),
+  "la phrase apparaît dans le bloc de la vente en ligne"
 );
 const groupeVente = fabrique.fiche.GROUPES.find((g) => g.id === "vente_en_ligne");
 verifier(
@@ -597,7 +607,7 @@ verifier(
   "une seule photo complète s'affiche"
 );
 const compte = (modeleJson as { _compte: { questions: number; feuille: number } })._compte;
-const nonImprimees = fabrique.fiche.GROUPES.flatMap((g) => g.questions).filter((q) => q.feuille === false).map((q) => q.id);
+const nonImprimees = fabrique.fiche.GROUPES.flatMap((g) => g.questions).filter((q) => !surFeuille(q.id)).map((q) => q.id);
 verifier(
   "compte du modèle = questions imprimées + non imprimées",
   compte.questions === compte.feuille + nonImprimees.length && compte.feuille === imprimables.length,

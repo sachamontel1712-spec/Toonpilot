@@ -4,7 +4,9 @@
     "public_sur": "Public et sûr",
     "saisi": "Saisi par toi",
     "a_demander": "À demander",
-    "manquant": "Manquant"
+    "manquant": "Manquant",
+    "ne_sait_pas": "Il ne sait pas",
+    "a_rappeler": "À rappeler"
   },
   "groupes": [
     {
@@ -97,7 +99,7 @@
         },
         {
           "id": "specialite",
-          "question": "Qu'est-ce qui vous distingue d'un autre {métier} ?",
+          "question": "Qu'est-ce qui vous distingue d'un autre commerce du même métier ?",
           "horsSite": false,
           "defaut": "a_demander",
           "genre": "court",
@@ -152,6 +154,42 @@
           "court": "E-mail",
           "etat": "public_sur",
           "valeur": "contact@exemple-boulangerie.fr"
+        },
+        {
+          "id": "interlocuteur",
+          "question": "Qui décroche ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 40,
+          "court": "Qui décroche",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "rdv_jour",
+          "question": "Quel jour pour le rendez-vous ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 30,
+          "court": "Jour du rendez-vous",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "rdv_heure",
+          "question": "Quelle heure pour le rendez-vous ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 12,
+          "court": "Heure du rendez-vous",
+          "etat": "a_demander",
+          "valeur": ""
         },
         {
           "id": "adresse",
