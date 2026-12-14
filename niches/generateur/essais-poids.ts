@@ -36,10 +36,29 @@ const site = new Function(
   };
 };
 
-const PLAFOND_HTML = 15_000;
-const PLAFOND_DEMO = 15_000;
-const PLAFOND_CSS = 25_000;
+/* Les budgets de poids, écrits aussi dans niches/BUDGETS.md. Un seul endroit
+   pour les nombres : ce fichier. */
+export const BUDGETS = {
+  accueil: 15_000,
+  produits: 20_000,
+  legal: 12_000,
+  css: 14_000,
+  photoGrande: 300 * 1024,
+  copie900: 150 * 1024,
+};
 const PLAFOND_CRITIQUE = 5_000;
+
+/** Vrai si la taille tient dans le budget : strictement sous le plafond. */
+export function dansBudget(taille: number, budget: number): boolean {
+  return taille > 0 && taille < budget;
+}
+
+/* Le tableau final : une ligne par page, sa taille et sa marge. */
+const tableau: string[] = [];
+const ligne = (exemple: string, page: string, taille: number, budget: number) =>
+  tableau.push(
+    `| ${exemple} | ${page} | ${taille} o | ${budget} o | ${budget - taille} o |`,
+  );
 
 const exemples = [
   { nom: "boulanger", fiche: "donnees-boulanger.json" },
@@ -80,11 +99,10 @@ for (const exemple of exemples) {
       verifier(`${exemple.nom} · ${nom} absente faute de vente`, true, "page non produite");
       continue;
     }
-    verifier(
-      `${exemple.nom} · ${nom} sous ${PLAFOND_HTML} octets`,
-      poids < PLAFOND_HTML,
-      poids + " o",
-    );
+    /* Une page légale a son propre budget, plus serré que l'accueil. */
+    const budget = nom === "accueil" ? BUDGETS.accueil : BUDGETS.legal;
+    verifier(`${exemple.nom} · ${nom} sous ${budget} octets`, dansBudget(poids, budget), poids + " o");
+    if (!facultative) ligne(exemple.nom, nom, poids, budget);
   }
 
   /* 2. Aucun commentaire de génération ne part chez le visiteur. */
@@ -105,10 +123,11 @@ for (const exemple of exemples) {
 
   /* 4. La feuille et le bloc du premier écran. */
   verifier(
-    `${exemple.nom} · feuille complète sous ${PLAFOND_CSS} octets`,
-    octets(livre.css) < PLAFOND_CSS,
+    `${exemple.nom} · feuille complète sous ${BUDGETS.css} octets`,
+    dansBudget(octets(livre.css), BUDGETS.css),
     octets(livre.css) + " o",
   );
+  ligne(exemple.nom, "CSS", octets(livre.css), BUDGETS.css);
   const critique = octets(blocStyle(livre.html));
   verifier(
     `${exemple.nom} · bloc du premier écran sous ${PLAFOND_CRITIQUE} octets`,
@@ -129,11 +148,25 @@ for (const exemple of exemples) {
   /* L'accueil d'exemple : la bande de démonstration en plus, et rien d'autre. */
   const poidsDemo = octets(demo.html);
   verifier(
-    `${exemple.nom} · accueil d'exemple sous ${PLAFOND_DEMO} octets`,
-    poidsDemo < PLAFOND_DEMO,
+    `${exemple.nom} · accueil d'exemple sous ${BUDGETS.accueil} octets`,
+    dansBudget(poidsDemo, BUDGETS.accueil),
     poidsDemo + " o",
   );
+  ligne(exemple.nom, "accueil d'exemple", poidsDemo, BUDGETS.accueil);
 }
 
+/* La preuve que le contrôle sait dire non : deux tailles au-dessus. */
+verifier(
+  "le contrôle refuse une page au-dessus du budget",
+  !dansBudget(BUDGETS.accueil, BUDGETS.accueil) &&
+    !dansBudget(BUDGETS.legal + 1, BUDGETS.legal) &&
+    !dansBudget(0, BUDGETS.accueil) &&
+    dansBudget(BUDGETS.accueil - 1, BUDGETS.accueil),
+  "15 000 refusé, 12 001 refusé, 14 999 accepté",
+);
+
+console.log("\n| exemple | page | taille | budget | marge |");
+console.log("|---|---|---|---|---|");
+for (const l of tableau) console.log(l);
 console.log(`\n${controles} contrôles, ${echecs} en échec.`);
 if (echecs) process.exit(1);
