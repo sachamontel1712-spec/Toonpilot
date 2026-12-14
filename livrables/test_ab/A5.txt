@@ -1,0 +1,46 @@
+TEST A5 — sujet : « Dans cet immeuble, l ascenseur ne monte que si on dit la verite. »
+Pipeline A (petits appels : un plan, puis une scene a la fois). Tache de fond tmxnwp2v738f.
+ETAT : INCOMPLET. La tache s est arretee a la scene 10 sur un quota fournisseur (reponse 429).
+Les 9 scenes ecrites sont conservees telles quelles ; la reprise repartira de la scene 10.
+Appels de cette execution : 10 (1 plan + 9 scenes ecrites). Relances : 1. Reponses du relecteur : non atteintes.
+
+SCENE 1 — decor hallway — heure soir — geste marcher — ecran « LUC REVIENT HANTER »
+  narration : Luc revient hanter le couloir. Marc attend devant la cabine bloquee.
+  (11 mots ; prenoms cites : Luc, Marc)
+
+SCENE 2 — decor hallway — heure soir — geste donner — ecran « MARC ATTEND »
+  narration : Marc appuie sur le bouton. L'ascenseur reste immobile. Marc attend la cabine sans succès.
+  (14 mots ; prenoms cites : Marc)
+
+SCENE 3 — decor hallway — heure soir — geste parler — ecran « LÉA EXPLIQUE »
+  narration : Léa explique la règle mystérieuse. Marc attend devant la porte.
+  (10 mots ; prenoms cites : Léa, Marc)
+
+SCENE 4 — decor elevator — heure nuit — geste marcher — ecran « TRIO ENTRE »
+  narration : Le trio entre dans la cabine. Luc, Marc et Léa patientent. L'ascenseur reste immobile sans succès.
+  (16 mots ; prenoms cites : Luc, Marc, Léa)
+
+SCENE 5 — decor elevator — heure nuit — geste parler — ecran « MARC AVOUE »
+  narration : Marc avoue son mensonge passé. La cabine démarre enfin.
+  (9 mots ; prenoms cites : Marc)
+
+SCENE 6 — decor elevator — heure nuit — geste marcher — ecran « LÉA CONFESSE »
+  narration : Léa avoue ses erreurs cachées. Elle tremble dans la cabine. Marc observe Luc immobile.
+  (14 mots ; prenoms cites : Léa, Elle, Marc, Luc)
+
+SCENE 7 — decor elevator — heure nuit — geste regarder — ecran « LUC RÉVÈLE »
+  narration : Luc regarde Marc sans aucun espoir. Il avoue enfin son erreur fatale. L'ascenseur bloque net dans la nuit.
+  (18 mots ; prenoms cites : Luc, Marc)
+
+SCENE 8 — decor elevator — heure nuit — geste regarder — ecran « TENSION MONTE »
+  narration : L'ascenseur reste immobile entre deux étages. Marc et Léa fixent Luc nerveusement. La tension monte dans l'habitacle.
+  (17 mots ; prenoms cites : Marc, Léa, Luc)
+
+SCENE 9 — decor elevator — heure nuit — geste montrer — ecran « SILENCE DEVIENT INSUPPORTABLE »
+  narration : Luc montre le panneau. Le silence devient insupportable ici. Marc attend sans succes.
+  (13 mots ; prenoms cites : Luc, Marc)
+
+MOTS ECRITS : 122 — secondes estimees a 4,21 mots/s : 29.0
+Prenoms vus : Luc (6), Marc (9), Léa (4), Elle (1)
+Scenes a plus de 2 prenoms : 3 (sur 9) — le script est donc aussi un cas de test pour la regle « deux noms au maximum ».
+Aucun rendu de ce script.
