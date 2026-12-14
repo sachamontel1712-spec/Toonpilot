@@ -878,6 +878,179 @@ ajouter("site livré : aucune photo d'exemple", livré.exemple === false);
 await js("window.scrollTo(0, 0)");
 await dormir(300);
 await capture("montaj-390-site.png");
+/* ---------------------------------------------------------------- les animations */
+console.log("Les animations du site livré");
+const siteUrl = base + "/sites/" + parcoursComplet.id + "/";
+await envoyer("Emulation.setDeviceMetricsOverride", { width: LARGEUR, height: HAUTEUR, deviceScaleFactor: 2, mobile: true });
+await envoyer("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
+await aller(siteUrl);
+/* Le mode clair, comme à la première visite : le site garde le choix du visiteur. */
+await js('localStorage.removeItem("montaj-mode")');
+await js("location.reload()");
+await dormir(1400);
+const anim = JSON.parse(
+  String(
+    await js(`(function () {
+  var secs = [].slice.call(document.querySelectorAll("main section"));
+  var s = getComputedStyle(secs[secs.length - 1]);
+  return JSON.stringify({
+    sections: secs.length,
+    attente: document.querySelectorAll("main section.attente").length,
+    attenteTout: document.querySelectorAll(".attente").length,
+    transition: s.transitionProperty,
+    duree: s.transitionDuration,
+    survol: window.matchMedia("(hover:hover)").matches,
+    barre: document.querySelector("[data-progres]").getBoundingClientRect().height
+  });
+})()`),
+  ),
+);
+ajouter(
+  "les sections sous le premier écran attendent leur tour",
+  anim.sections > 2 && anim.attente > 0 && anim.attente < anim.sections,
+  anim.attente + " section(s) en attente sur " + anim.sections + " (" + anim.attenteTout + " bloc(s))",
+);
+ajouter(
+  "l'apparition dure 300 ms et n'anime que opacity et transform",
+  String(anim.duree).split(", ").every((d) => d === "0.3s") && /opacity/.test(anim.transition) && /transform/.test(anim.transition),
+  anim.duree + " : " + anim.transition,
+);
+ajouter("sur téléphone, aucun survol ne s'applique", anim.survol === false, String(anim.survol));
+
+/* Une section qui arrive à l'écran : la capture, puis l'état. */
+await js(`(function () {
+  var secs = [].slice.call(document.querySelectorAll("main section"));
+  var cible = secs[2] || secs[0];
+  window.scrollTo(0, cible.getBoundingClientRect().top + window.pageYOffset - 170);
+})()`);
+await dormir(500);
+await capture("montaj-390-section.png");
+await js("window.scrollTo(0, document.body.scrollHeight)");
+await dormir(900);
+const vueBrute = String(
+  await js(`(function () {
+  try {
+    var secs = [].slice.call(document.querySelectorAll("main section"));
+    var barre = document.querySelector("[data-progres]");
+    return JSON.stringify({
+      attente: document.querySelectorAll(".attente").length,
+      invisibles: secs.filter(function (s) { return parseFloat(getComputedStyle(s).opacity) < 0.99; }).length,
+      barre: barre ? getComputedStyle(barre).transform : "sans barre",
+      defile: document.querySelector(".barre") ? document.querySelector(".barre").hasAttribute("data-defile") : null
+    });
+  } catch (e) {
+    return "PANNE " + e.message;
+  }
+})()`),
+);
+const vue = JSON.parse(vueBrute.startsWith("{") ? vueBrute : JSON.stringify({ attente: -1, invisibles: -1, barre: vueBrute, defile: false }));
+ajouter(
+  "après défilement, tout est visible et plus rien n'attend",
+  vue.attente === 0 && vue.invisibles === 0,
+  vue.attente + " en attente, " + vue.invisibles + " invisible(s)",
+);
+ajouter(
+  "la barre de lecture avance en transform, et la barre se détache",
+  /^matrix\(/.test(String(vue.barre)) && vue.defile === true,
+  vue.barre + ", data-defile " + vue.defile,
+);
+
+/* Le réglage système : tout est là, tout de suite, sans mouvement. */
+await envoyer("Emulation.setEmulatedMedia", {
+  features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+});
+await aller(siteUrl);
+const calme = JSON.parse(
+  String(
+    await js(`(function () {
+  var secs = [].slice.call(document.querySelectorAll("main section"));
+  var s = getComputedStyle(secs[secs.length - 1]);
+  return JSON.stringify({
+    attente: document.querySelectorAll(".attente").length,
+    invisibles: secs.filter(function (x) { return parseFloat(getComputedStyle(x).opacity) < 0.99; }).length,
+    translate: s.transform,
+    duree: s.transitionDuration,
+    texte: (document.body.innerText || "").length
+  });
+})()`),
+  ),
+);
+ajouter(
+  "mouvement réduit : rien n'attend, rien ne glisse, la page reste entière",
+  calme.attente === 0 && calme.invisibles === 0 && (calme.translate === "none" || calme.translate === "") && calme.texte > 500,
+  calme.attente + " en attente, transform " + calme.translate + ", " + calme.texte + " signes",
+);
+ajouter("mouvement réduit : aucune transition ne s'applique", calme.duree === "0s", calme.duree);
+
+/* Sans script : la page est entière, rien n'est caché. */
+await envoyer("Emulation.setScriptExecutionDisabled", { value: true });
+await aller(siteUrl);
+const sansJs = JSON.parse(
+  String(
+    await js(`(function () {
+  var secs = [].slice.call(document.querySelectorAll("main section"));
+  return JSON.stringify({
+    sections: secs.length,
+    attente: document.querySelectorAll(".attente").length,
+    invisibles: secs.filter(function (x) { return parseFloat(getComputedStyle(x).opacity) < 0.99; }).length,
+    texte: (document.body.innerText || "").length,
+    tel: !!document.querySelector('a[href^="tel:"]')
+  });
+})()`),
+  ),
+);
+ajouter(
+  "sans JavaScript, toutes les sections sont visibles et lisibles",
+  sansJs.sections > 2 && sansJs.attente === 0 && sansJs.invisibles === 0 && sansJs.texte > 500 && sansJs.tel === true,
+  sansJs.sections + " sections, " + sansJs.attente + " en attente, " + sansJs.texte + " signes",
+);
+await envoyer("Emulation.setScriptExecutionDisabled", { value: false });
+await envoyer("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
+
+/* Sur bureau : le survol d'un bouton, mesuré puis capturé. */
+await envoyer("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+await envoyer("Emulation.setTouchEmulationEnabled", { enabled: false });
+await aller(siteUrl);
+const cibleBtn = JSON.parse(
+  String(
+    await js(`(function () {
+  var b = document.querySelector(".actions .btn, .btn");
+  b.scrollIntoView({ block: "center" });
+  var r = b.getBoundingClientRect();
+  return JSON.stringify({
+    x: Math.round(r.left + r.width / 2),
+    y: Math.round(r.top + r.height / 2),
+    hauteur: Math.round(r.height),
+    avant: getComputedStyle(b).transform,
+    survol: window.matchMedia("(hover:hover)").matches
+  });
+})()`),
+  ),
+);
+await envoyer("Input.dispatchMouseEvent", { type: "mouseMoved", x: cibleBtn.x, y: cibleBtn.y, button: "none" });
+await dormir(360);
+const survol = JSON.parse(
+  String(
+    await js(`(function () {
+  var b = document.querySelector(".actions .btn, .btn");
+  return JSON.stringify({ apres: getComputedStyle(b).transform, duree: getComputedStyle(b).transitionDuration });
+})()`),
+  ),
+);
+await capture("montaj-1280-survol.png");
+ajouter("sur bureau, le survol lève le bouton de 1 px", /matrix\(1, 0, 0, 1, 0, -1\)/.test(String(survol.apres)), cibleBtn.avant + " → " + survol.apres);
+ajouter(
+  "le survol dure 150 à 400 ms, et le bouton garde 44 px",
+  (() => {
+    const ms = String(survol.duree)
+      .split(",")
+      .map((v) => parseFloat(v) * 1000);
+    return cibleBtn.hauteur >= 44 && ms.every((v) => v >= 150 && v <= 400);
+  })(),
+  cibleBtn.hauteur + " px, " + survol.duree,
+);
+await envoyer("Emulation.setTouchEmulationEnabled", { enabled: true });
+await envoyer("Emulation.setDeviceMetricsOverride", { width: LARGEUR, height: HAUTEUR, deviceScaleFactor: 2, mobile: true });
 
 ws.close();
 try { chrome.kill(); } catch {}

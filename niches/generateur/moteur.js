@@ -671,6 +671,8 @@
         if (!PREMIER_ECRAN.test(sel)) continue;
         /* Le survol et le focus ne deplacent rien : ils restent dans la feuille. */
         if (sel.indexOf(":hover") >= 0 || sel.indexOf(":focus") >= 0 || sel.indexOf("aria-current") >= 0) continue;
+        /* Un ombrage de defilement ne se voit pas sur le premier ecran. */
+        if (sel.indexOf("::before") >= 0 || sel.indexOf("::after") >= 0) continue;
         /* Le sous-titre de la marque est masque sur telephone : la feuille le pose. */
         if (sel.indexOf(".marque-m") >= 0) continue;
         if (l.charAt(l.length - 1) === "{" && l.indexOf("@media") === 0) dansMedia = true;
@@ -722,7 +724,7 @@
       ".demo{background:var(--texte);color:var(--fond);font-size:12px;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:7px 12px}",
       ".barre{position:sticky;top:0;z-index:10;background:linear-gradient(155deg,var(--dominante),var(--profonde));color:var(--sur-dominante);box-shadow:0 1px 0 color-mix(in srgb,var(--profonde) 55%,#0000),0 8px 24px -18px color-mix(in srgb,var(--profonde) 70%,#0000)}",
       ".progres{position:absolute;left:0;right:0;bottom:0;height:3px;background:color-mix(in srgb,var(--sur-dominante) 16%,#0000)}",
-      ".progres span{display:block;height:100%;width:0;background:var(--sur-dominante);transition:width .14s linear}",
+      ".progres span{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;background:var(--sur-dominante)}",
       ".barre-in{display:flex;align-items:center;gap:16px;padding:10px 0;min-height:64px}",
       ".marque{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--sur-dominante);min-width:0}",
       ".marque-point{width:34px;height:34px;flex:none;border-radius:9px;background:var(--pt,var(--sur-dominante));color:var(--marque);display:grid;place-items:center;font-weight:800;font-size:16px}",
@@ -745,9 +747,9 @@
       ".accroche{margin-top:14px;font-size:clamp(1rem,1.3vw,1.15rem);color:var(--doux)}",
       ".spec{font-weight:600}",
       ".actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}",
-      ".btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:var(--r-s);font-size:16px;border:1.5px solid #0000;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}",
+      ".btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:var(--r-s);font-size:16px;border:1.5px solid #0000}",
       ".btn-principal{background:var(--accent);color:var(--sur-accent);box-shadow:0 1px 0 color-mix(in srgb,var(--texte) 18%,#0000),0 8px 18px -12px color-mix(in srgb,var(--accent) 80%,#0000)}",
-      ".btn-principal:hover{filter:brightness(1.06)}",
+
       ".btn-secondaire{border-color:color-mix(in srgb,var(--texte) 26%,var(--fond));color:var(--texte);background:color-mix(in srgb,var(--fond) 92%,var(--dominante))}",
       ".fiche{background:var(--fond);color:var(--texte);border:1px solid var(--trait);border-top:4px solid var(--marque);border-radius:var(--r);padding:20px;box-shadow:var(--ombre)}",
       ".fiche-t{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--doux);margin-bottom:10px}",
@@ -761,7 +763,7 @@
       ".sous-sec{margin-top:8px;color:var(--doux);max-width:56ch}",
       ".modele{margin:14px 0 0;padding:11px 14px;border-left:4px solid var(--accent);background:var(--voile);font-size:16px;font-weight:650}",
       ".grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}",
-      ".carte{border:1px solid var(--trait);border-radius:var(--r-s);padding:18px;display:flex;flex-direction:column;gap:6px;background:var(--fond);box-shadow:var(--ombre-douce);transition:transform .22s ease,box-shadow .22s ease}",
+      ".carte{border:1px solid var(--trait);border-radius:var(--r-s);padding:18px;display:flex;flex-direction:column;gap:6px;background:var(--fond);box-shadow:var(--ombre-douce)}",
       ".carte-n{font-size:16px;font-weight:750}",
       ".carte-d{color:var(--doux);font-size:16px}",
       ".carte-p{margin-top:auto;padding-top:8px;font-weight:800;color:var(--texte);font-size:16px}",
@@ -775,7 +777,7 @@
       ".photos img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--voile)}",
       "#prestations{padding-top:clamp(22px,3vw,34px)}",
       ".formules{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-top:22px}",
-      ".formule{border:1px solid var(--trait);border-radius:var(--r-s);padding:18px;background:var(--fond);display:flex;flex-direction:column;gap:8px;box-shadow:var(--ombre-douce);transition:transform .22s ease,box-shadow .22s ease}",
+      ".formule{border:1px solid var(--trait);border-radius:var(--r-s);padding:18px;background:var(--fond);display:flex;flex-direction:column;gap:8px;box-shadow:var(--ombre-douce)}",
       ".formule .nom{font-size:15.5px;font-weight:750}",
       ".formule .tarif{font-size:1.35rem;font-weight:800;color:var(--texte)}",
       ".formule .detail{font-size:16px;color:var(--doux)}",
@@ -790,7 +792,7 @@
       ".cta-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}",
       ".apropos{display:grid;gap:10px;max-width:62ch;margin-top:16px}",
       ".avis-grille{margin-top:20px}",
-      ".avis{border:1px solid var(--trait);border-radius:var(--r-s);padding:18px;background:var(--fond);display:grid;gap:8px;align-content:start;box-shadow:var(--ombre-douce);transition:transform .22s ease,box-shadow .22s ease}",
+      ".avis{border:1px solid var(--trait);border-radius:var(--r-s);padding:18px;background:var(--fond);display:grid;gap:8px;align-content:start;box-shadow:var(--ombre-douce)}",
       ".avis p{font-size:16px}",
       ".avis-nom{font-size:13.5px;color:var(--doux)}",
       ".badge{justify-self:start;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--accent);border:1px solid var(--trait);border-radius:999px;padding:2px 9px}",
@@ -840,13 +842,23 @@
          boutons gardent 44 px de haut. */
       /* Barre de téléphone : deux rangées, le numéro en bouton. */
       "@media (prefers-reduced-motion:no-preference){",
-      ".vu{animation:monte .42s cubic-bezier(.22,.61,.36,1) both}",
-      "@keyframes monte{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}",
-      ".carte:hover,.formule:hover,.avis:hover{transform:translateY(-2px);box-shadow:var(--ombre)}",
-      ".btn:active{transform:translateY(1px)}",
-      ".btn-principal:active{filter:brightness(.96)}",
+      /* Les sections arrivent une par une, une seule fois, et seulement
+         si elles etaient hors de l ecran. */
+      "main section,main .carte,main .formule,main .avis{transition:opacity .3s cubic-bezier(.22,.61,.36,1),transform .3s cubic-bezier(.22,.61,.36,1)}",
+      ".attente{opacity:0;transform:translateY(10px)}",
+      /* Le survol ne bouge que sous une souris : rien ne glisse sous le doigt. */
+      "@media (hover:hover){",
+      ".btn{transition:transform .16s ease}",
+      ".btn:hover{transform:translateY(-1px)}",
+      ".carte,.formule,.avis{transition:opacity .3s cubic-bezier(.22,.61,.36,1),transform .2s ease}",
+      ".carte:hover,.formule:hover,.avis:hover{transform:translateY(-2px)}",
       "}",
-      "@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.progres span{transition:none}}",
+      /* La barre collante se detache de la page quand on defile. */
+      '.barre::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--profonde) 30%,#0000),#0000);opacity:0;transition:opacity .2s ease}',
+      ".barre[data-defile]::after{opacity:1}",
+      ".progres span{transition:transform .15s linear}",
+      "}",
+      "@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.attente{opacity:1;transform:none}}",
       "@media (max-width:560px){.barre-in{padding:6px 0}.marque{flex:1;margin:0}.marque-n{font-size:13px;white-space:normal}.mode-b{padding:0 6px;font-size:13px}}",
       "@media (max-width:380px){.btn{width:100%}.marque-point{display:none}}",
     ].join("\n");
@@ -2005,11 +2017,13 @@
     '  var cibles=liens.map(function(a){return document.getElementById(a.getAttribute("href").slice(1));});',
     '  var calme=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;',
     "  var attente=false;",
+    '  var entete=document.querySelector(".barre");',
     "  function dessine(){",
     "    attente=false;",
     "    var h=document.documentElement.scrollHeight-window.innerHeight;",
     "    var p=h>0?Math.min(1,Math.max(0,window.pageYOffset/h)):0;",
-    '    if(barre)barre.style.width=(p*100).toFixed(2)+"%";',
+    '    if(barre)barre.style.transform="scaleX("+p.toFixed(4)+")";',
+    '    if(entete)entete.toggleAttribute("data-defile",window.pageYOffset>8);',
     "    var actif=-1;",
     "    for(var i=0;i<cibles.length;i++){if(cibles[i]&&cibles[i].getBoundingClientRect().top<=140)actif=i;}",
     '    for(var j=0;j<liens.length;j++){if(j===actif)liens[j].setAttribute("aria-current","true");else liens[j].removeAttribute("aria-current");}',
@@ -2018,12 +2032,15 @@
     '  window.addEventListener("scroll",demande,{passive:true});',
     '  window.addEventListener("resize",demande);',
     "  dessine();",
-    '  var entete=document.querySelector(".barre");',
     '  if(entete)document.documentElement.style.setProperty("--decalage",Math.round(entete.getBoundingClientRect().height+14)+"px");',
+    /* Les blocs hors de l'ecran attendent leur tour. Ce qui est deja visible ne
+       bouge pas : le premier ecran ne clignote jamais. */
     '  if(!calme&&"IntersectionObserver" in window){',
-    '    var blocs=document.querySelectorAll("main section,main .carte,main .formule,main .avis");',
-    '    var obs=new IntersectionObserver(function(entrees){entrees.forEach(function(e){if(e.isIntersecting){e.target.classList.add("vu");obs.unobserve(e.target);}});},{threshold:.12,rootMargin:"0px 0px -8% 0px"});',
-    "    blocs.forEach(function(b){obs.observe(b);});",
+    '    var blocs=[].slice.call(document.querySelectorAll("main section,main .carte,main .formule,main .avis"));',
+    "    var file=[],pas=0;",
+    '    function suite(){pas=0;var e=file.shift();if(e)e.classList.remove("attente");if(file.length)pas=setTimeout(suite,90);}',
+    '    var obs=new IntersectionObserver(function(es){var n=0;es.forEach(function(e){if(e.isIntersecting){obs.unobserve(e.target);file.push(e.target);n++;}});if(n&&!pas)pas=setTimeout(suite,0);},{threshold:.12,rootMargin:"0px 0px -8% 0px"});',
+    '    blocs.forEach(function(b){if(b.getBoundingClientRect().top>innerHeight+40)b.classList.add("attente");obs.observe(b);});',
     "  }",
     '  var b=document.querySelector("[data-mode-bouton]");',
     '  if(b){',
