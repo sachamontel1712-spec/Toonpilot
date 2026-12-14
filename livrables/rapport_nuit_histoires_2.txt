@@ -1,0 +1,106 @@
+[AGENT: HISTOIRES] RAPPORT DE LA NUIT DU 15/12
+Branche : niches-proto (aucune fusion, aucun changement de branche).
+Commit du travail : 9d47faf.
+
+H1. MESURE HONNETE DU CADRAGE — fait, avec deux reserves
+- Avant : 179 instants sur 182 annonces conformes (3 en defaut). C'etait faux.
+  Deux causes trouvees :
+  1. la boite de 8 coins ne voyait ni la silhouette reelle ni l'occlusion ;
+  2. le garde-fou de cadrage reculait la camera APRES le rendu, sans redessiner :
+     la video gardait l'image serree et le controle mesurait une camera que
+     personne ne voyait. C'est exactement ce que tu as vu sur a1v3_t410.
+- Maintenant : enveloppe convexe de TOUS les sommets projetes, decoupee au
+  cadre (Sutherland-Hodgman) ; occlusion par masque de pixels 270x480 rendu
+  avec colorWrite:false (surface seule) et objets noirs a opacite reelle
+  (surface visible). part = dedans x occlusion. Plus : angle de tete et
+  recouvrement des boites de corps.
+- Apres : 44 instants conformes sur 182 (24,2 %), 85 instants sous 0,70.
+  Cadrage seul (surface dans le cadre) : 1,000 a 181 instants, 0,988 a 21,6 s.
+- Preuve visuelle : livrables/planches/h1z_t206.png = rendu + boites dessinees.
+  A 20,6 s la boite de Leo est vide sur le mur, etiquette « Leo 1 % » ; Marc
+  est a 93 %. L'image et la mesure disent la meme chose : le heros est
+  derriere le mur. h1z_t410.png : les trois nommes avec leurs parts.
+- RESERVE 1 : la mesure n'est pas stable. Le lissage de camera (camNudge,
+  tenu 8 images) fait dependre un instant de l'historique : 41,0 s donne
+  0,962 en balayage et 0,249 en image isolee. Un chiffre par instant n'est
+  donc pas encore reproductible.
+- RESERVE 2 : sur h1z_t206, la boite de Leo est decalee vers la droite par
+  rapport a son corps visible. La projection des boites et l'image ne se
+  superposent pas encore : le chiffre d'occlusion n'est pas certifie.
+- Les 10 pires instants (part du nomme, cadrage x occlusion) :
+  20,6 s sc4 Leo 0,016 | 24,6 s sc5 Leo 0,025 | 19,1 s sc4 Leo 0,047 |
+  10,6 s sc3 Leo 0,055 | 23,6 s sc5 Marc 0,076 | 18,6 s sc4 Marc 0,080 |
+  8,1 s sc2 Leo 0,100 | 21,1 s sc5 Leo 0,108 | 21,6 s sc5 Marc 0,161 |
+  25,6 s sc5 Marc 0,164.
+
+H2. CADRAGE >= 95 % — NON ATTEINT
+- Conformite reelle (part >= 0,90 pour chaque nomme) : 44/182 = 24,2 %
+  (avant la soiree, l'ancienne mesure annoncait 98,4 % — chiffre faux).
+- Par scene (instants conformes / instants) :
+  1:5/9 2:3/11 3:0/10 4:1/11 5:0/10 6:0/11 7:0/12 8:0/9 9:0/9 10:0/10
+  11:0/10 12:1/11 13:9/9 14:5/9 15:1/11 16:2/11 17:8/10 18:9/9
+- Ce qui marche : plus aucun personnage coupe par le bord (1,000 partout sauf
+  un instant) depuis que le recul de camera est redessine.
+- Ce qui ne marche pas : les corps derriere un mur ou un meuble. Exemple
+  mesure ET vu : 20,6 s, Leo entierement cache par l'angle de cloison.
+- Defaut connu et non corrige : 41,0 s, Marc est coupe au bord gauche
+  (cadrage 0,552) alors que le garde-fou de recul aurait du le rattraper.
+  Cause probable : il est deplace par separateOnScreen apres le calcul du
+  plan, et le recul ne suffit pas dans ce cas.
+
+H3. POSTURE ET CHEVAUCHEMENT — fait pour la tete, partiel pour les corps
+- Tete a plus de 30 degres : 0 instant (avant : 45 instants, 21 en « poser »,
+  20 en « regarder »). La tete contre-tourne de 0,55 x l'inclinaison du buste.
+- Recouvrement des boites de corps > 20 % de la plus petite : 60 instants
+  (avant 91). Pas encore <= 20 % partout.
+
+H4. LE REVENANT MASQUE — NON ATTEINT
+- Instants ou Marc est nomme : 182 ; instants sous 70 % de surface visible :
+  74 (avant 113). Le degagement ajoute (recherche d'une ligne de vue libre le
+  long de l'axe camera) ne suffit pas.
+
+H5. RENDU a1_court_v4 — fait
+- C:\Sauvegardes\Montaj_rendus\a1_court_v4.mp4 — 92,16 s (mvhd), 93 014 284
+  octets, avc1 1080x1920 + mp4a. Hors Git.
+- Planches : livrables/planches/a1v4_t106 (geste frapper, Marc nomme),
+  a1v4_t150, a1v4_t178 (geste tendre), a1v4_t410 (trois personnages),
+  a1v4_t450, a1v4_t780 (geste poser) ; h1z_t206 et h1z_t410 (boites de
+  debogage).
+- Ce que j'ai regarde moi-meme : t410 (Leo penche au centre, Sara assise a
+  gauche, Marc bleu coupe au bord gauche), t410 en boites, t206 en boites,
+  t106 (rue de nuit, Leo et Marc entiers), t410 plein cadre.
+- Je n'ai pas regarde les 2760 images : la conformite du MP4 n'est donc pas
+  certifiee, seulement mesuree.
+
+H6. TEST DE GENERATION A5 — BLOQUE
+- « Tester le fournisseur » repond ok (gemini-3.1-flash-lite, 3,6 s, liste de
+  modeles). Mais POST /api/script sur le sujet demande echoue apres 40,4 s :
+  503 « Fournisseur injoignable : ... Aucun fournisseur disponible ... ».
+- Une seule execution, aucune relance, aucun 429.
+- La video en attente creee par cet echec (v_mxnv0vwjhsoh) a ete supprimee
+  (DELETE 200) pour qu'aucune file ne relance le fournisseur toute seule.
+- livrables/test_ab/A5.txt n'est pas cree : il n'y a pas de script.
+
+H7. PASSAGE FINAL
+- bun test server/__tests__ : 538 pass, 1 fail, 539 tests, 45 fichiers.
+  Avant : 533 pass, 0 fail.
+  L'echec est server/__tests__/activite.test.ts (« la fiche dit visible sur le
+  site »), 201 ms. Il vient des fichiers niches/generateur modifies et non
+  commites par l'agent NICHES (fiche.js, moteur.js, donnees-demo.js...) : je
+  n'y ai pas touche.
+- Build serveur : bun build server/index.ts --target=bun : ok (1,0 Mo).
+
+CE QUE JE N'AI PAS PU VERIFIER
+- La stabilite de la mesure d'un instant a l'autre (voir reserve H1).
+- L'alignement exact des boites sur l'image (reserve H1, 2).
+- H2 et H4 : objectif non atteint, chiffres ci-dessus.
+- Le fournisseur de texte en generation (H6).
+- Le contenu des 2760 images du MP4 : trois planches regardees, pas plus.
+
+DEFAUTS OUVERTS
+1. Mesure non reproductible (camera lissee) et boites non alignees sur l'image.
+2. Personnages derriere les murs (scenes 4 a 12, 15 et 16).
+3. 41,0 s : Marc coupe au bord gauche.
+4. Recouvrement des corps > 20 % a 60 instants.
+5. Revenant sous 70 % a 74 instants.
+6. Fournisseur de texte : test de connexion ok, generation refusee.
