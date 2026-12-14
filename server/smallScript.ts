@@ -97,6 +97,10 @@ export type SmallArgs = {
   actions: string[];
   /** Graine du tirage d'obstacles (tests). */
   seed?: number;
+  /** Scènes déjà écrites par une passe précédente : on reprend après elles. */
+  deja?: any[];
+  /** Appelé après chaque scène valide (la tâche l'enregistre tout de suite). */
+  onScene?: (scene: any, index: number, total: number) => void;
 };
 
 type PlanScene = {
@@ -217,7 +221,8 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       ...planScene.flatMap((s) => [...words(s.fait), ...words(s.obstacle)]),
     ]),
   ];
-  const scenes: ScriptScene[] = [];
+  // reprise : les scènes déjà écrites restent, on ne les réécrit pas
+  const scenes: ScriptScene[] = [...((args.deja as ScriptScene[]) || [])];
   // Le budget de mots vise 430 à 465 mots, à 5,03 mots par seconde (mesure
   // réelle de la voix fr-homme) : 90 s visées donnent 453 mots.
   const cibleMots = Math.max(MIN_MOTS, Math.min(MAX_MOTS, motsPourSecondes(targetSeconds)));
@@ -227,7 +232,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   let regenerated = 0;
   const MOODS: Record<string, string> = { a: "neutral", b: "neutral", c: "shock", d: "happy", e: "sad", f: "happy" };
 
-  for (let i = 0; i < n; i++) {
+  for (let i = scenes.length; i < n; i++) {
     const cell = planScene[i];
     const prev = i > 0 ? scenes[i - 1] : null;
     const base = [
@@ -379,6 +384,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       sc.problems = bestProblems;
     }
     scenes.push(sc);
+    args.onScene?.(sc, i, n);
   }
 
   // ---- DURÉE : on ne relance jamais tout le film. Si l'estimation sort de

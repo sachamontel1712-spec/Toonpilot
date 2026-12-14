@@ -21,6 +21,7 @@ import {
 } from "./db";
 import { STYLES, getStyle } from "./styles";
 import { buildPrompt, generateScript, isQuotaError, suggestTopicGroups, suggestTopics, testerFournisseur } from "./llm";
+import { Taches, TacheEnCours, TacheInconnue } from "./tacheScript";
 import { feuilleDeFiche } from "./feuille";
 import { sceneForVideo } from "./scenePayload";
 import { checkImportedScript, parseImportedScript } from "./importScript";
@@ -85,6 +86,31 @@ import {
 import { reponseRecherche, reponseFiche } from "../niches/generateur/api-publique.ts";
 
 const PORT = Number(process.env.AUTOTOONS_PORT) || Number(process.env.PORT) || 4399;
+
+// ---- taches de script : un seul ecrivain, six minutes pour la tache entiere
+let _taches: Taches | null = null;
+function tachesScript(): Taches {
+  if (_taches) return _taches;
+  _taches = new Taches(
+    join(ROOT, "data", "taches_script.json"),
+    async ({ tache, deja, surScene }) => {
+      const script = await generateScript({
+        topic: tache.topic,
+        style: getStyle(tache.styleId),
+        lang: getDB().settings.lang,
+        llm: { ...getDB().settings.llm, budgetS: 360 } as any,
+        targetSeconds: 90,
+        sceneCount: tache.sceneCount,
+        deja,
+        onScene: (scene: any, i: number) => surScene(scene, i),
+      } as any);
+      return { scenes: (script as any)?.scenes || [] };
+    },
+    () => Date.now(),
+    6 * 60 * 1000,
+  );
+  return _taches;
+}
 // Le PC ne s'ouvre au réseau local que sur demande : MONTAJ_LAN=1, pour lire
 // une fiche depuis le téléphone pendant un rendez-vous. Par défaut, il reste
 // fermé à la machine.
@@ -428,6 +454,34 @@ async function api(req: Request, url: URL): Promise<Response> {
   // ---------- le fournisseur de texte, testé sur demande ----------
   // Un appel court, une phrase claire, et la liste des modèles. La clé ne
   // sort jamais : elle n'est lue que par le serveur.
+  // ---------- creation de script en tache de fond, reprenable ----------
+  // Une requete HTTP ne peut pas tenir 34 appels espaces : la tache vit apres
+  // elle, ecrit chaque scene des qu'elle est valide et reprend a la manquante.
+  if (p.startsWith("/api/script/tache") && (method === "GET" || method === "POST")) {
+    const taches = tachesScript();
+    try {
+      if (p === "/api/script/tache" && method === "POST") {
+        const body: any = await req.json().catch(() => ({}));
+        const topic = String(body?.topic || "").trim();
+        if (!topic) return fail("Donne un sujet (ou clique sur un sujet suggere)");
+        const t = taches.demarrer({ topic, styleId: String(body?.styleId || "roblox"), sceneCount: Number(body?.sceneCount) || undefined });
+        log("info", "Creation en tache de fond : " + t.id + " (" + t.sceneCount + " scenes).");
+        return json({ tache: { id: t.id, statut: t.statut, sceneCount: t.sceneCount, manquante: t.manquante, scenes: t.scenes.length } });
+      }
+      if (p === "/api/script/tache" && method === "GET")
+        return json({ taches: taches.toutes().map((t) => ({ id: t.id, topic: t.topic, statut: t.statut, sceneCount: t.sceneCount, scenes: t.scenes.length, manquante: t.manquante, erreur: t.erreur, relances: t.relances })) });
+      const m = /^\/api\/script\/tache\/([^/]+)\/(reprendre|arreter)$/.exec(p);
+      if (m && method === "POST") {
+        const t = m[2] === "reprendre" ? await taches.reprendre(m[1]) : taches.arreter(m[1]);
+        return json({ tache: { id: t.id, statut: t.statut, scenes: t.scenes.length, manquante: t.manquante, erreur: t.erreur } });
+      }
+      return json({ taches: taches.toutes() });
+    } catch (e: any) {
+      if (e instanceof TacheEnCours) return fail(e.message, 409);
+      if (e instanceof TacheInconnue) return fail(e.message, 404);
+      return fail(String(e?.message || e), 500);
+    }
+  }
   // « Utiliser ce fournisseur pour écrire les scripts » : change seulement le
   // fournisseur actif (et son modèle s'il est donné). La clé ne bouge pas et
   // ne sort jamais du serveur.

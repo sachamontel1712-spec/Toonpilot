@@ -2515,6 +2515,9 @@ export async function generateScript(opts: {
         // Un appel par scène, chacun prenant son délai dans le budget commun.
         ask: (prompt: string, capMs?: number) => callProviders(prompt, llm, capMs ?? 30_000),
         actions: [...ACTION_IDS],
+        // reprise d'une tâche de fond : les scènes déjà écrites sont gardées
+        deja: (opts as any).deja,
+        onScene: (opts as any).onScene,
       });
       draft.targetSeconds = targetSeconds;
       return finish(draft, null, null, false);
