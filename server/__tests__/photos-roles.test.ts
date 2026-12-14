@@ -21,6 +21,7 @@ const {
   exporterSite,
   preparerPhoto,
   photoGrande,
+  produireGrande,
   fichierPhoto,
   largeurAffichee,
   ROLES_PHOTO,
@@ -101,9 +102,9 @@ describe("le rôle et l'ordre des photos", () => {
     expect(ordre[0]).toContain(nomSansExt(srcs[2]));
     expect(ordre[1]).toContain(nomSansExt(srcs[1]));
     expect(ordre[2]).toContain(nomSansExt(srcs[0]));
-    /* La photo principale part tout de suite, et porte un vrai nom de fichier. */
+    /* La photo principale part tout de suite, sous un nom de fichier réel. */
     const nomPrincipal = srcs[2].split("/").pop()!.replace(/\.\w+$/, "");
-    expect(html).toMatch(new RegExp("src=\"[^\"]*" + nomPrincipal + "-grand\\.[a-z]+\"[^>]*loading=\"eager\""));
+    expect(html).toMatch(new RegExp("src=\"[^\"]*" + nomPrincipal + "(-grand)?\\.[a-z]+\"[^>]*loading=\"eager\""));
     /* Aucun paramètre dans une adresse d'image. */
     expect(html).not.toMatch(/<img [^>]*\?/);
   });
@@ -180,6 +181,7 @@ describe("la grande copie d'une photo principale", () => {
   test("la copie 1 600 px vient de l'original, et la page la demande", async () => {
     const { id, nom } = await photoDe(2000, 1);
     changerRolePhoto(id, photosDe(id)[0].src, "facade");
+    await produireGrande(id);
     const html = regenerer(id).html;
     expect(html).toMatch(new RegExp(nom.replace(/\.\w+$/, "") + "-grand\\.[a-z]+"));
     expect(html).not.toMatch(/<img [^>]*\?/);
@@ -229,6 +231,8 @@ describe("la grande copie d'une photo principale", () => {
     /* La seconde devient la façade : la page change de photo principale. */
     changerRolePhoto(a.id, s0, "detail");
     changerRolePhoto(a.id, s1, "facade");
+    /* Comme la route : la nouvelle principale a sa copie avant la page. */
+    await produireGrande(a.id);
     const html = regenerer(a.id).html;
     expect(html).toMatch(new RegExp(base1 + "-grand\\.[a-z]+"));
     /* Plus rien pour l'ancienne principale : l'ancienne copie est effacée. */
@@ -291,9 +295,18 @@ describe("le dossier livré", () => {
     /* La façade part en 1 600 px, l'autre en 900 px. */
     expect(larg[0]).toBe(1600);
     expect(larg[1]).toBe(900);
-    /* Le dossier ne porte que ces deux images. */
-    expect(imagesLivre(a.id).length).toBe(2);
-    expect(exporte.fichiers.filter((f) => f.nom.startsWith("images/")).length).toBe(2);
+    /* Le dossier porte ces deux photos : le WebP et son repli JPEG chacune. */
+    const fichiersImages = imagesLivre(a.id);
+    expect(fichiersImages.length).toBe(4);
+    expect(exporte.fichiers.filter((f) => f.nom.startsWith("images/")).length).toBe(4);
+    expect(fichiersImages.filter((f) => f.endsWith(".webp")).length).toBe(2);
+    expect(fichiersImages.filter((f) => /\.(jpg|png)$/.test(f)).length).toBe(2);
+    /* Comme un hébergeur statique : chaque adresse de la page a son fichier. */
+    for (const m of index.matchAll(/<source [^>]*srcset="([^"]+)"/g)) {
+      expect(existsSync(join(dossierLivre(a.id), m[1]))).toBe(true);
+    }
+    /* Le repli est là : le WebP en source, le JPEG en image. */
+    expect(index).toMatch(/<picture><source srcset="[^"]*\.webp" type="image\/webp"><img src="[^"]*\.(jpg|png)"/);
     expect(readdirSync(join(process.env.MONTAJ_CLIENTS_DIR!, a.id, "livraison"))).not.toContain("photos");
     /* Le fichier lourd d'origine ne part pas. */
     expect(exporte.fichiers.some((f) => /^images\/p_[a-z0-9]+\.(jpg|png)$/.test(f.nom))).toBe(false);
@@ -317,6 +330,37 @@ describe("le dossier livré", () => {
     expect(existsSync(join(dossierLivre(a.id), srcs[0]))).toBe(true);
     expect(await largeurFichier(join(dossierLivre(a.id), srcs[0]))).toBe(900);
     expect(index).not.toMatch(/<img [^>]*\?/);
+  });
+
+  test("les copies restent sous les plafonds de poids", async () => {
+    const a = await photoDe(2400, 7);
+    const src = photosDe(a.id)[0].src;
+    const nom = src.split("/").pop()!;
+    changerRolePhoto(a.id, src, "facade");
+    const g = await photoGrande(a.id, nom);
+    /* 300 ko au plus pour la principale. */
+    expect(g!.octets).toBeLessThanOrEqual(300 * 1024);
+    expect(g!.largeur).toBe(1600);
+    /* Le poids réel est noté dans la fiche : l'app le montre. */
+    await produireGrande(a.id);
+    expect(Number((photosDe(a.id)[0] as any).grande?.octets)).toBeLessThanOrEqual(300 * 1024);
+    /* La copie 900 px reste sous 150 ko. */
+    const prep = await preparerPhoto(a.id, nom);
+    expect(prep!.jpeg || prep!.webp).toBeLessThanOrEqual(150 * 1024);
+  });
+
+  test("une fiche sans photo s'exporte : aucune image, rien de cassé", async () => {
+    const c = creerClient({ nom: "Commerce sans photo" });
+    const res = await exporterSite(c.id);
+    const index = readFileSync(join(dossierLivre(c.id), "index.html"), "utf8");
+    expect(index).not.toMatch(/<img [^>]*\/photos\//);
+    expect(index).not.toContain("images/");
+    /* Aucun fichier d'image n'est livré pour rien. */
+    expect(existsSync(join(dossierLivre(c.id), "images"))).toBe(false);
+    expect(res.fichiers.some((f) => f.nom.startsWith("images/"))).toBe(false);
+    /* Et la page tient debout : cap, style, script. */
+    expect(index).toContain("<title>");
+    expect(res.fichiers.some((f) => f.nom === "index.html")).toBe(true);
   });
 
   test("la largeur notée est celle qu'on voit : la rotation EXIF compte", async () => {

@@ -848,19 +848,41 @@ export async function largeurPhoto(id: string, nom: string): Promise<number> {
  * fichier. Un PNG reste un PNG (sa transparence est gardée). Le WebP jumeau ne
  * reste que s'il est plus léger.
  */
+/** Les plafonds de poids des copies servies, en octets. */
+export const POIDS_GRAND = 300 * 1024;
+export const POIDS_900 = 150 * 1024;
+/* Les qualités essayées, de la meilleure à la plus basse. On ne descend
+   jamais sous 60 : en dessous, la photo se voit. */
+const QUALITES = [80, 75, 70, 65, 60];
+/* Si même à 60 c'est trop lourd, la largeur descend par paliers. */
+const LARGEURS_GRAND = [1600, 1400, 1200];
+
+/**
+ * La grande copie d'une photo principale : 1 600 px de large au plus, 300 ko au
+ * plus. La qualité descend par paliers (80, 75, 70, 65, 60), puis la largeur
+ * (1 600, 1 400, 1 200). La copie porte un vrai nom de fichier,
+ * <nom>-grand.<ext> : le site livré n'a aucun paramètre dans ses adresses. Un
+ * PNG reste un PNG (sa transparence est gardée). Le WebP jumeau ne reste que
+ * s'il fait gagner au moins 15 %.
+ */
 export async function photoGrande(
   id: string,
   nom: string
-): Promise<{ fichier: string; webp: string | null; largeur: number } | null> {
+): Promise<{ fichier: string; webp: string | null; largeur: number; octets: number } | null> {
   const f = fichierPhoto(id, nom);
   if (!f) return null;
   const ext = ((f.match(/\.(jpg|png|webp)$/i) || [])[1] || "jpg").toLowerCase();
   const grand = f.replace(/\.(jpg|png|webp)$/i, ext === "png" ? "-grand.png" : "-grand.jpg");
   const jumeau = grand.replace(/\.(jpg|png)$/i, ".webp");
   const Image = (Bun as any).Image;
-  if (!Image) return { fichier: f, webp: null, largeur: 0 };
-  if (existsSync(grand)) {
-    return { fichier: grand, webp: existsSync(jumeau) ? jumeau : null, largeur: 0 };
+  if (!Image) return { fichier: f, webp: null, largeur: 0, octets: 0 };
+  if (existsSync(grand) && statSync(grand).size <= POIDS_GRAND) {
+    return {
+      fichier: grand,
+      webp: existsSync(jumeau) ? jumeau : null,
+      largeur: await largeurAffichee(await Bun.file(grand).bytes()),
+      octets: statSync(grand).size,
+    };
   }
   try {
     const brut = await Bun.file(f).bytes();
@@ -868,27 +890,66 @@ export async function photoGrande(
     const meta = await new Image(brut).metadata();
     const largeur = Math.round(Number(meta && meta.width) || 0);
     const hauteur = Math.round(Number(meta && meta.height) || 0);
-    if (!largeur) return { fichier: f, webp: null, largeur: 0 };
-    const l = Math.min(1600, largeur);
-    const h = Math.max(1, Math.round((hauteur * l) / largeur));
-    const cible = l < largeur ? new Image(brut).resize(l, h) : new Image(brut);
-    const octets = ext === "png" ? await cible.png().bytes() : await cible.jpeg({ quality: 84 }).bytes();
-    if (!octets || octets.byteLength < 1000) return { fichier: f, webp: null, largeur };
-    writeFileSync(grand, octets);
-    let twin: string | null = null;
+    if (!largeur) return { fichier: f, webp: null, largeur: 0, octets: 0 };
+    const depart = Math.min(1600, largeur);
+    const paliers = [depart, ...LARGEURS_GRAND.filter((w) => w < depart)];
+    let octets: Uint8Array | null = null;
+    let garde = depart;
+    for (const w of paliers) {
+      const h = Math.max(1, Math.round((hauteur * w) / largeur));
+      const source = w < largeur ? new Image(brut).resize(w, h) : new Image(brut);
+      if (ext === "png") {
+        const o = await source.png().bytes();
+        if (o && o.byteLength >= 1000) {
+          octets = o;
+          garde = w;
+        }
+      } else {
+        for (const q of QUALITES) {
+          const o = await new Image(brut).resize(w, h).jpeg({ quality: q }).bytes();
+          if (o && o.byteLength >= 1000) {
+            octets = o;
+            garde = w;
+          }
+          if (o && o.byteLength <= POIDS_GRAND) break;
+        }
+      }
+      if (octets && octets.byteLength <= POIDS_GRAND) break;
+    }
+    if (!octets || octets.byteLength < 1000) return { fichier: f, webp: null, largeur: 0, octets: 0 };
+    /* Un PNG trop lourd passe en JPEG : la transparence est perdue, mais la page
+       reste legere. Le nom dit la vraie nature du fichier. */
+    let sortie = grand;
+    if (ext === "png" && octets.byteLength > POIDS_GRAND) {
+      for (const q of QUALITES) {
+        const h = Math.max(1, Math.round((hauteur * garde) / largeur));
+        const o = await new Image(brut).resize(garde, h).jpeg({ quality: q }).bytes();
+        if (o && o.byteLength >= 1000) {
+          octets = o;
+          sortie = garde < largeur ? grand.replace(/-grand\.png$/i, "-grand.jpg") : grand.replace(/-grand\.png$/i, "-grand.jpg");
+        }
+        if (octets.byteLength <= POIDS_GRAND) break;
+      }
+    }
+    writeFileSync(sortie, octets);
+    /* Le WebP ne part que s'il fait gagner vraiment de la place. */
     try {
-      const w = await new Image(brut)
-        .resize(l, h)
-        .webp({ quality: 80 })
-        .bytes();
-      if (w && w.byteLength >= 1000 && w.byteLength < octets.byteLength) {
+      const h = Math.max(1, Math.round((hauteur * garde) / largeur));
+      const w = await new Image(brut).resize(garde, h).webp({ quality: 75 }).bytes();
+      if (w && w.byteLength >= 1000 && w.byteLength < octets.byteLength * 0.85) {
         writeFileSync(jumeau, w);
-        twin = jumeau;
+      } else {
+        rmSync(jumeau, { force: true });
       }
     } catch {}
-    return { fichier: grand, webp: twin, largeur };
+    return {
+      fichier: sortie,
+      webp: existsSync(jumeau) ? jumeau : null,
+      largeur: garde,
+      octets: octets.byteLength,
+    };
   } catch {
-    return { fichier: f, webp: null, largeur: 0 };
+    return { fichier: f, webp: null, largeur: 0, octets: 0 };
   }
 }
 
@@ -897,16 +958,59 @@ export async function photoGrande(
  * chaque changement de photo : le dossier ne dépend plus de la première visite,
  * et l'export ne change pas d'un coup à l'autre.
  */
+/**
+ * Note dans la fiche le poids réel des copies servies. L'app le montre, et
+ * signale les photos qui touchent le plafond. Aucune page n'est réécrite :
+ * ces nombres ne changent rien au site.
+ */
+export function noterPoids(
+  id: string,
+  src: string,
+  valeurs: { copie?: number; grande?: { octets: number; largeur: number } }
+): void {
+  const client = lireClient(id);
+  if (!client) return;
+  let touche = false;
+  for (const g of client.fiche.groupes) {
+    for (const q of g.questions) {
+      if (q.id !== "photos" || !Array.isArray(q.valeur)) continue;
+      q.valeur = (q.valeur as Record<string, unknown>[]).map((p) => {
+        if (!p || p.src !== src) return p;
+        touche = true;
+        return {
+          ...p,
+          ...(valeurs.copie ? { poids: valeurs.copie } : {}),
+          ...(valeurs.grande ? { grande: valeurs.grande } : {}),
+        };
+      });
+    }
+  }
+  if (touche) {
+    client.updatedAt = new Date().toISOString();
+    ecrire(client);
+  }
+}
+
 export async function produireGrande(id: string): Promise<void> {
   const client = lireClient(id);
   if (!client) return;
   const f = join(clientsDir(), id, "site.html");
   if (!existsSync(f)) return;
-  const m = readFileSync(f, "utf8").match(/<img src="[^"]*\/photos\/(p_[a-z0-9]+)-grand\.(?:jpg|png|webp)"/);
+  /* La principale est celle qui part en premier, pas encore renommée. */
+  const m = readFileSync(f, "utf8").match(
+    /<img src="[^"]*\/photos\/(p_[a-z0-9]+)\.(jpg|png|webp)"[^>]*fetchpriority="high"/
+  );
   if (!m) return;
-  const liste = photosCompletes(client.fiche).map((p) => String(p.src || "").split("/").pop() || "");
-  const source = liste.find((n) => n.startsWith(m[1] + "."));
-  if (source) await photoGrande(id, source);
+  const source = m[1] + "." + m[2];
+  const g = await photoGrande(id, source);
+  if (!g) return;
+  if (g.octets) {
+    noterPoids(id, "/sites/" + id + "/photos/" + source, {
+      grande: { octets: g.octets, largeur: g.largeur },
+    });
+  }
+  /* La page est réécrite avec le vrai nom de la copie, maintenant qu'elle existe. */
+  regenerer(id);
 }
 
 /**
@@ -959,29 +1063,32 @@ export async function preparerPhoto(id: string, nom: string): Promise<{ jpeg: nu
   const largeur = Number(meta.width);
   const hauteur = Number(meta.height);
   const base = f.replace(/\.(jpg|png|webp)$/i, "");
-  const cible = largeur > 900 ? new Image(brut).resize(900, Math.max(1, Math.round((hauteur * 900) / largeur))) : new Image(brut);
+  const l = largeur > 900 ? 900 : largeur;
+  const h = largeur > 900 ? Math.max(1, Math.round((hauteur * 900) / largeur)) : hauteur;
   let jpeg = 0;
   let webp = 0;
+  /* 150 ko au plus : la qualité descend par paliers, jamais sous 60. */
   try {
-    const octets = await cible.jpeg({ quality: 82 }).bytes();
-    if (octets && octets.byteLength > 1000) {
+    let octets: Uint8Array | null = null;
+    for (const q of QUALITES) {
+      const o = await new Image(brut).resize(l, h).jpeg({ quality: q }).bytes();
+      if (o && o.byteLength > 1000) octets = o;
+      if (o && o.byteLength <= POIDS_900) break;
+    }
+    if (octets) {
       writeFileSync(base + "-900.jpg", octets);
       jpeg = octets.byteLength;
     }
   } catch {}
   try {
-    const octets = await new Image(brut)
-      .resize(largeur > 900 ? 900 : largeur, largeur > 900 ? Math.max(1, Math.round((hauteur * 900) / largeur)) : hauteur)
-      .webp({ quality: 80 })
-      .bytes();
+    const octets = await new Image(brut).resize(l, h).webp({ quality: 75 }).bytes();
     if (octets && octets.byteLength > 1000) {
       writeFileSync(base + "-900.webp", octets);
       webp = octets.byteLength;
     }
   } catch {}
-  /* Le WebP ne gagne que sur une vraie photo. Sur une image de bruit, il est
-     plus lourd : on le jette, et le JPEG reste seul. */
-  if (webp > 0 && jpeg > 0 && webp >= jpeg) {
+  /* Le WebP ne reste que s'il fait gagner au moins 15 %. */
+  if (webp > 0 && jpeg > 0 && webp >= jpeg * 0.85) {
     rmSync(base + "-900.webp", { force: true });
     webp = 0;
   }
@@ -1096,19 +1203,39 @@ const TYPES_SITE: Record<string, string> = {
  * La photo principale porte `?g=1` : le serveur sert alors la grande copie.
  * Aucune autre ne change d'adresse.
  */
-function marquerPrincipale(page: string): { html: string; nom: string } {
-  const m = String(page || "").match(/<img src="([^"]+)"([^>]*fetchpriority="high"[^>]*)>/);
-  if (!m) return { html: page, nom: "" };
-  const src = m[1];
-  const nom = src.split("/").pop() || "";
-  const parts = nom.match(/^(p_[a-z0-9]+)\.(jpg|png|webp)$/);
-  if (!parts) return { html: page, nom: "" };
-  /* Un vrai nom de fichier, pas un paramètre : la copie s'appelle -grand. */
-  const grand = parts[1] + "-grand." + parts[2];
-  return {
-    html: String(page).split(m[0]).join('<img src="' + src.split(nom).join(grand) + '"' + m[2] + ">"),
-    nom,
-  };
+/**
+ * Chaque photo de la page reçoit ses vrais fichiers : la copie `-grand` pour la
+ * principale, la `-900` pour les autres. Un `<picture>` propose le WebP quand il
+ * existe, avec le JPEG en repli : un navigateur sans WebP voit quand même la
+ * photo. Aucun paramètre dans les adresses.
+ */
+function habillerPhotos(page: string, id: string): { html: string; nom: string } {
+  const debut = "/sites/" + id + "/photos/";
+  const dossier = join(clientsDir(), id, "photos");
+  let principale = "";
+  const html = String(page || "").replace(/<img src="([^"]+)"([^>]*)>/g, (balise, src: string, suite: string) => {
+    if (!src.startsWith(debut)) return balise;
+    const nom = src.slice(debut.length);
+    const parts = nom.match(/^(p_[a-z0-9]+)\.(jpg|png|webp)$/);
+    if (!parts) return balise;
+    const estPrincipale = /fetchpriority="high"/.test(suite);
+    const suffixe = estPrincipale ? "-grand" : "-900";
+    /* La copie peut avoir changé de nature (un PNG trop lourd devient un JPEG) :
+       on prend la première qui existe. */
+    const fichier =
+      [parts[1] + suffixe + "." + parts[2], parts[1] + suffixe + ".jpg", parts[1] + suffixe + ".png"].find((n) =>
+        existsSync(join(dossier, n))
+      ) || "";
+    const jumeau = parts[1] + suffixe + ".webp";
+    const srcFinal = debut + (fichier || nom);
+    if (estPrincipale) principale = nom;
+    const img = '<img src="' + srcFinal + '"' + suite + ">";
+    /* Le repli est toujours là : le WebP passe en source, le JPEG reste l'image. */
+    return existsSync(join(dossier, jumeau))
+      ? '<picture><source srcset="' + debut + jumeau + '" type="image/webp">' + img + "</picture>"
+      : img;
+  });
+  return { html, nom: principale };
 }
 
 /** Écrit le site de la fiche dans data/clients/<id>/. */
@@ -1136,7 +1263,7 @@ export function regenerer(id: string): { html: string; at: string } {
   /* La photo principale (celle qui part en premier) reçoit sa grande copie : la
      même adresse, avec ?g=1. Le serveur la fabrique à la première visite, et
      supprime celle qui ne sert plus. */
-  const principale = marquerPrincipale(paquet.html);
+  const principale = habillerPhotos(paquet.html, id);
   const html = servir(principale.html);
   const dossier = join(clientsDir(), id);
   if (!existsSync(dossier)) mkdirSync(dossier, { recursive: true });
@@ -1396,17 +1523,15 @@ export async function exporterSite(
   const choisirImage = (ref: string): string => {
     if (images.has(ref)) return images.get(ref)!;
     const ext = ((ref.match(/\.(jpg|png|webp)$/i) || [])[1] || "jpg").toLowerCase();
-    const base = ref.replace(/-grand\.(jpg|png|webp)$/i, "").replace(/\.(jpg|png|webp)$/i, "");
+    const base = ref.replace(/(-grand|-900)?\.(jpg|png|webp)$/i, "");
     const original = base + "." + ext;
-    /* La grande copie d'abord (c'est celle que la page montre) ; si elle
-       manque, la 900 px ; en dernier l'original. Jamais un 404. */
-    const candidats = [
-      base + "-grand.webp",
-      base + "-grand." + ext,
-      base + "-900.webp",
-      base + "-900.jpg",
-      original,
-    ];
+    /* Une source WebP reste du WebP : c'est le repli de l'image qui garantit
+       l'affichage. Un JPEG reste un JPEG. La grande copie d'abord, puis la
+       900 px, en dernier l'original. Jamais un 404. */
+    const candidats =
+      ext === "webp"
+        ? [base + "-grand.webp", base + "-900.webp"]
+        : [base + "-grand." + ext, base + "-900." + ext, base + "-900.jpg", original];
     const choisi = candidats.find((c) => existsSync(join(sourcePhotos, c))) || "";
     if (!choisi) {
       images.set(ref, "");
@@ -1425,13 +1550,14 @@ export async function exporterSite(
   };
   const htmlSource = existsSync(join(source, "site.html")) ? readFileSync(join(source, "site.html"), "utf8") : "";
   /* Toutes les adresses de photo, dans la page comme dans l'aperçu de partage. */
-  const refImage = /\/sites\/[\w-]+\/photos\/(p_[a-z0-9]+(?:-grand)?\.(?:jpg|png|webp))/g;
+  const refImage = /\/sites\/[\w-]+\/photos\/(p_[a-z0-9]+(?:-grand|-900)?\.(?:jpg|png|webp))/g;
   for (const m of htmlSource.matchAll(refImage)) choisirImage(m[1]);
   /* Une image dont le fichier a disparu sort de la page : pas de case cassée. */
   const htmlImages = (html: string) =>
     html
       .replace(refImage, (_t, ref: string) => images.get(ref) || "")
       .replace(/<img [^>]*src=""[^>]*>/g, "")
+      .replace(/<source [^>]*srcset=""[^>]*>/g, "")
       .replace(/<meta property="og:image" content="">/g, "");
   for (const nom of readdirSync(source).sort()) {
     if (nom === "livraison" || nom === "photos") continue;

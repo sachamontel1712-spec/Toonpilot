@@ -237,9 +237,13 @@ ajouter("la fiche garde le rôle de chaque photo", JSON.stringify(roles) === JSO
 const page = await (await fetch(base + "/sites/" + client.id + "/")).text();
 const imgs = [...page.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]);
 /* Le nom du fichier, sans le ?g=1 de la grande copie. */
-/* Le nom du fichier, ramené à celui de la photo d'origine. */
-const nomImage = (u: string) => (u.split("?")[0].split("/").pop() || "").replace(/-grand(\.[a-z]+)$/, "$1");
-ajouter("le site met la façade en premier", imgs.length === 3 && imgs[0].includes("p_") && (q.valeur as any[])[2].src.split("/").pop() === nomImage(imgs[0]), imgs.length + " images");
+/* Le nom du fichier, ramené à celui de la photo d'origine. Un PNG trop lourd
+   devient un JPEG : l'extension peut donc changer. */
+const nomImage = (u: string) =>
+  (u.split("?")[0].split("/").pop() || "")
+    .replace(/\.(jpg|png|webp)$/i, "")
+    .replace(/-(grand|900)$/, "");
+ajouter("le site met la façade en premier", imgs.length === 3 && imgs[0].includes("p_") && nomImage((q.valeur as any[])[2].src) === nomImage(imgs[0]), imgs.length + " images");
 
 /* La photo principale demande sa grande copie. L'original fait 450 px : le
    serveur ne l'agrandit pas, et l'app le dit. */

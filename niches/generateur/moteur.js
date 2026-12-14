@@ -983,6 +983,9 @@
       ".photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:22px}",
       /* Le cadrage prend le haut de l'image : un visage reste entier sur téléphone. */
       ".photos img,.photos>div{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 32%;border-radius:12px;background:var(--voile)}",
+      /* Le <picture> remplace l'image quand un WebP plus léger existe : la case
+         et le cadrage ne changent pas. */
+      ".photos picture{display:block}",
       /* Le motif de démonstration est un décor CSS : la case est la même. */
       ".photos>div{background-position:50% 32%;background-size:cover;background-repeat:no-repeat}",
       "#photos .photos>div:nth-child(1){background-image:url(images/motif-1.svg)}",

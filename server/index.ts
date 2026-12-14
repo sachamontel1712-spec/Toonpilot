@@ -53,7 +53,9 @@ import {
   creerClient,
   fichePourEcran,
   fichierPhoto,
+  fichierPhoto,
   largeurAffichee,
+  noterPoids,
   photoGrande,
   photoServie,
   lireClient,
@@ -1103,7 +1105,11 @@ async function api(req: Request, url: URL): Promise<Response> {
         /* La copie de 900 px se prépare ici : la première visite n'attend rien. */
         const derniere = maj.fiche.groupes.flatMap((g) => g.questions).find((q) => q.id === "photos")?.valeur as any[];
         const src = derniere && derniere.length ? String(derniere[derniere.length - 1].src || "") : "";
-        if (src) await preparerPhoto(id, src.split("/").pop() || "");
+        if (src) {
+          const prep = await preparerPhoto(id, src.split("/").pop() || "");
+          /* Le poids réel de la copie servie : l'app le montre. */
+          if (prep && (prep.jpeg || prep.webp)) noterPoids(id, src, { copie: prep.jpeg || prep.webp });
+        }
         await produireGrande(id);
         log("info", `Photo ajoutée à la fiche ${id} (${Math.round(octets.byteLength / 1024)} ko)`);
         return json({ client: maj, ecran: fichePourEcran(maj) });
@@ -1233,7 +1239,13 @@ Bun.serve({
           /* Un navigateur récent reçoit le WebP ; un ancien, le JPEG. Même adresse. */
           const accepteWebp = String(req.headers.get("accept") || "").includes("image/webp");
           const grande = /-grand\.(jpg|png|webp)$/i.test(mPhoto[2]);
-          const source = grande ? mPhoto[2].replace(/-grand(\.(jpg|png|webp))$/i, "$1") : mPhoto[2];
+          /* Le nom servi peut être la grande copie ou la 900 : le fichier
+             d'origine est le même, sans le suffixe. La copie peut avoir changé
+             de nature (un PNG trop lourd devient un JPEG) : on essaie les trois
+             extensions. */
+          const racine = mPhoto[2].replace(/-(?:grand|900)\.(?:jpg|png|webp)$/i, "").replace(/\.(?:jpg|png|webp)$/i, "");
+          const source =
+            ["jpg", "png", "webp"].map((e) => racine + "." + e).find((n) => fichierPhoto(mPhoto[1], n)) || mPhoto[2];
           let fichier = grande ? null : accepteWebp ? photoWebp(mPhoto[1], source) : null;
           if (!fichier && grande) {
             const g = await photoGrande(mPhoto[1], source);

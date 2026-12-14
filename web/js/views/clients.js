@@ -291,9 +291,13 @@ function champPhotos(q) {
     role: r,
     n: photos.filter((p) => roleValide(p.role) === r.cle).length,
   })).filter((x) => x.n > 1);
+  /* Le poids réel de la copie servie : la grande pour la principale, la 900 px
+     pour les autres. Une photo au plafond est dite en une ligne. */
+  const auPlafond = photos.filter((p) => p.grande && Number(p.grande.octets) >= 300 * 1024 * 0.95).length;
   const notes = [
     aClasser ? `${aClasser} photo${aClasser > 1 ? "s" : ""} à classer : elle${aClasser > 1 ? "s s'affichent" : " s'affiche"} après celles qui ont un rôle.` : "",
     ...doubles.map((d) => `Deux photos en ${d.role.titre} : la première est utilisée.`),
+    auPlafond ? `${auPlafond} photo${auPlafond > 1 ? "s" : ""} au plafond de 300 ko : la qualité a déjà été baissée au maximum.` : "",
   ].filter(Boolean);
   return `<div data-photos="${esc(q.id)}">
     ${notes.length ? `<div class="small" style="margin-bottom:8px">${notes.map((n) => esc(n)).join("<br>")}</div>` : ""}
@@ -305,12 +309,17 @@ function champPhotos(q) {
             /* La largeur de l'original est connue : sous 1 600 px, le serveur
                ne fabrique pas de grande copie, et l'app le dit. */
             const largeur = Number(p.largeur) || 0;
+            const grande = p.grande && Number(p.grande.octets) ? p.grande : null;
+            const octets = grande ? Number(grande.octets) : Number(p.poids) || 0;
+            const poids = octets ? ` · ${Math.round(octets / 1024)} ko` : "";
+            const largeurCopie = grande && Number(grande.largeur) ? Number(grande.largeur) : 0;
+            const reduite = largeurCopie && largeur && largeurCopie < largeur ? ` · réduite à ${largeurCopie} px pour rester légère` : "";
             const note = p === principale
-              ? "Photo principale du site" +
-                (largeur && largeur < 1600
+              ? "Photo principale du site" + poids + reduite +
+                (largeur && largeur < 1600 && !reduite
                   ? ` · ${largeur} px de large : elle reste à cette taille, le site ne l'agrandit pas`
                   : "")
-              : surLaPage
+              : surLaPage + poids
                 ? "Sur la page"
                 : "Reste dans la fiche : deux photos portent ce rôle, ou six sont déjà sur la page.";
             return `<div class="card" style="padding:8px" data-photo-carte="${esc(p.src)}">
