@@ -647,7 +647,7 @@
      Chaque question garde son genre, sa saisie, ses sous-champs, son drapeau
      horsSite, ses options, sa limite, son etat par defaut et sa presence sur
      la feuille. Chaque groupe garde son quand et son aide. */
-  var CLES_QUESTION = ["genre", "saisie", "horsSite", "options", "max", "defaut", "feuille", "court", "propose"];
+  var CLES_QUESTION = ["genre", "saisie", "horsSite", "options", "max", "defaut", "feuille", "court", "propose", "aide"];
 
   function metaQuestion(q) {
     var o = { horsSite: q.horsSite === true, defaut: q.defaut || "a_demander" };

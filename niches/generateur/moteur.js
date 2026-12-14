@@ -62,6 +62,7 @@
     coiffeur: { court: "Coiffeur", long: "Salon de coiffure", accent: "#9333ea" },
     association: { court: "Association", long: "Association locale", accent: "#0f766e" },
     coach: { court: "Coach", long: "Coach", accent: "#c2410c" },
+    epicerie: { court: "Épicerie", long: "Épicerie de quartier", accent: "#8a5a2b" },
   };
 
   /* Trois templates. Même socle de règles, forme et mots différents. */

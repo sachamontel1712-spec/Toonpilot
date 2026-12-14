@@ -25,6 +25,7 @@
           "saisie": "texte",
           "max": 80,
           "feuille": false,
+          "aide": "Déjà connu : on ne le demande pas au téléphone. À vérifier en ligne.",
           "etat": "public_sur",
           "valeur": "Boulangerie des Quatre Coins"
         },
@@ -58,6 +59,7 @@
             ]
           ],
           "feuille": false,
+          "aide": "Déjà connue (boulangerie, restaurant, artisan…). On ne la demande pas.",
           "etat": "public_sur",
           "valeur": "boulanger"
         },
@@ -69,6 +71,7 @@
           "genre": "court",
           "saisie": "texte",
           "max": 46,
+          "aide": "La commune du local, pas celle du siège.",
           "etat": "public_sur",
           "valeur": "Exemple-sur-Loire"
         },
@@ -81,6 +84,7 @@
           "saisie": "texte",
           "max": 160,
           "feuille": false,
+          "aide": "Déjà connue : on ne pose pas la question dont on a la réponse.",
           "etat": "public_sur",
           "valeur": "Le pain cuit ici, chaque matin, dès 6 h 30."
         },
@@ -94,6 +98,7 @@
           "max": 120,
           "feuille": true,
           "court": "Activité de l'entreprise — visible sur le site",
+          "aide": "Ce que l'entreprise fait vraiment, au registre. Visible sur le site : cette phrase entre dans la description de la page. Une seule phrase courte.",
           "etat": "a_demander",
           "valeur": ""
         },
@@ -107,6 +112,7 @@
           "max": 120,
           "feuille": false,
           "court": "Spécialité",
+          "aide": "Une phrase courte, avec les mots du commerçant. Ce qui se voit, se goûte ou se mesure : la matière, la méthode, le délai, le geste.",
           "etat": "a_demander",
           "valeur": ""
         },
@@ -119,6 +125,7 @@
           "saisie": "texte",
           "max": 400,
           "court": "Présentation (3 phrases)",
+          "aide": "Depuis quand, pour qui, ce qui distingue. Le client dicte.",
           "etat": "public_sur",
           "valeur": "Farines de deux moulins, levain gardé depuis huit ans. Viennoiseries au beurre, cuites sur place. Les commandes de fêtes se passent 48 h à l'avance, par téléphone."
         }
@@ -140,6 +147,7 @@
           "saisie": "texte",
           "max": 24,
           "court": "Téléphone",
+          "aide": "Celui qui sonne vraiment, pas le numéro du répondeur.",
           "etat": "public_sur",
           "valeur": "01 23 45 67 89"
         },
@@ -152,6 +160,7 @@
           "saisie": "texte",
           "max": 80,
           "court": "E-mail",
+          "aide": "Une adresse lue souvent. Facultatif.",
           "etat": "public_sur",
           "valeur": "contact@exemple-boulangerie.fr"
         },
@@ -164,6 +173,7 @@
           "saisie": "texte",
           "max": 40,
           "court": "Qui décroche",
+          "aide": "Le prénom de la personne au bout du fil.",
           "etat": "a_demander",
           "valeur": ""
         },
@@ -176,6 +186,7 @@
           "saisie": "texte",
           "max": 30,
           "court": "Jour du rendez-vous",
+          "aide": "Le jour où tu passes au commerce.",
           "etat": "a_demander",
           "valeur": ""
         },
@@ -188,6 +199,7 @@
           "saisie": "texte",
           "max": 12,
           "court": "Heure du rendez-vous",
+          "aide": "Une heure précise, pas « vers midi ».",
           "etat": "a_demander",
           "valeur": ""
         },
@@ -200,6 +212,7 @@
           "saisie": "texte",
           "max": 80,
           "court": "Adresse du local",
+          "aide": "Numéro et rue, comme sur la boîte aux lettres.",
           "etat": "public_sur",
           "valeur": "12 rue des Tanneurs"
         },
@@ -212,6 +225,7 @@
           "saisie": "texte",
           "max": 8,
           "court": "Code postal",
+          "aide": "Cinq chiffres.",
           "etat": "public_sur",
           "valeur": "37000"
         },
@@ -224,6 +238,7 @@
           "saisie": "texte",
           "max": 80,
           "court": "Adresse du site",
+          "aide": "Le domaine du commerce, ou une adresse libre. Facultatif.",
           "etat": "public_sur",
           "valeur": "https://boulangerie-des-quatre-coins.example"
         }
@@ -331,6 +346,7 @@
           "saisie": "liste",
           "max": 6,
           "court": "Prestations et prix",
+          "aide": "Nom, description courte, prix. Le prix est facultatif.",
           "champs": [
             {
               "cle": "nom",
@@ -384,6 +400,7 @@
           "saisie": "liste",
           "max": 12,
           "court": "Produits à commander",
+          "aide": "Douze produits au plus. Nom, prix TTC obligatoire, description courte. « Disponible » décoché = épuisé. « Sur commande » = préparé à la demande. Visible sur le site, dans la page Produits.",
           "champs": [
             {
               "cle": "nom",
@@ -435,6 +452,7 @@
           "saisie": "liste",
           "max": 3,
           "court": "Formules et forfaits",
+          "aide": "Un nom, un prix, ce qui est compris. Une seule formule en avant.",
           "champs": [
             {
               "cle": "nom",
@@ -498,6 +516,7 @@
           "saisie": "texte",
           "max": 118,
           "court": "Moyens de paiement",
+          "aide": "Carte, espèces, chèque, virement, titres restaurant.",
           "etat": "public_sur",
           "valeur": "Carte bancaire, espèces, chèques"
         }
@@ -518,6 +537,7 @@
           "genre": "court",
           "saisie": "texte",
           "max": 80,
+          "aide": "Oui, non, ou seulement le soir. Une phrase suffit.",
           "etat": "a_demander",
           "valeur": ""
         },
@@ -529,6 +549,7 @@
           "genre": "court",
           "saisie": "texte",
           "max": 80,
+          "aide": "À emporter, ou sur place seulement.",
           "etat": "a_demander",
           "valeur": ""
         },
@@ -540,6 +561,7 @@
           "genre": "court",
           "saisie": "texte",
           "max": 80,
+          "aide": "Commander en ligne et venir chercher.",
           "etat": "a_demander",
           "valeur": ""
         },
@@ -551,6 +573,7 @@
           "genre": "court",
           "saisie": "texte",
           "max": 80,
+          "aide": "Papier, application, ou aucune.",
           "etat": "a_demander",
           "valeur": ""
         },
@@ -562,6 +585,7 @@
           "genre": "court",
           "saisie": "texte",
           "max": 80,
+          "aide": "Par téléphone, par agenda en ligne, ou sans rendez-vous.",
           "etat": "a_demander",
           "valeur": ""
         }
@@ -788,6 +812,7 @@
           "saisie": "photos",
           "max": 6,
           "court": "Photos à demander",
+          "aide": "Devanture, produits, atelier. Une description écrite par lui.",
           "champs": [
             {
               "cle": "src",
@@ -828,6 +853,7 @@
           "saisie": "liste",
           "max": 2,
           "court": "Avis citables",
+          "aide": "Une citation reçue par le commerçant, avec prénom et date.",
           "champs": [
             {
               "cle": "texte",
@@ -869,6 +895,7 @@
           "saisie": "liste-simple",
           "max": 6,
           "court": "Communes desservies",
+          "aide": "Quatre communes suffisent. Une par ligne.",
           "champs": [
             {
               "cle": "nom",

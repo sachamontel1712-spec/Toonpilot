@@ -284,7 +284,7 @@ window.DEMOS = [
     "offre": "neuf",
     "contenuFourni": true,
     "template": "bouche",
-    "metier": "boulanger",
+    "metier": "epicerie",
     "nom": "Épicerie du Canal",
     "activite": "Produits de producteurs et épicerie fine",
     "specialite": "Six producteurs à moins de 40 km, au poids et sans emballage.",
