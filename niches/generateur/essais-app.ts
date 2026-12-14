@@ -399,6 +399,12 @@ ajouter(
   "l'alerte s'affiche dans la carte des questions",
   (await Bun.file("web/js/views/clients.js").text()).includes("alertes-texte"),
 );
+/* La spécialité se demande : une fiche neuve doit la réclamer. */
+ajouter(
+  "la spécialité fait partie des questions à poser",
+  (ecranNeuve?.manquent || []).some((m: any) => m.id === "specialite"),
+  (ecranNeuve?.manquent || []).map((m: any) => m.id).filter((x: string) => x === "specialite").join(",") || "absente",
+);
 const reglesRep = await fetch(base + "/api/clients/" + idNeuve + "/regles");
 const reglesRes = (await reglesRep.json()) as any;
 ajouter("les 20 règles se vérifient depuis l'app", reglesRep.status === 200 && reglesRes.total === 20, String(reglesRep.status) + " " + JSON.stringify(reglesRes).slice(0, 80));

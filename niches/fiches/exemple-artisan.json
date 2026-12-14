@@ -96,6 +96,19 @@
           "valeur": ""
         },
         {
+          "id": "specialite",
+          "question": "Qu'est-ce qui vous distingue d'un autre {métier} ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 120,
+          "feuille": false,
+          "court": "Spécialité",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
           "id": "presentation",
           "question": "Trois phrases pour présenter le commerce et la personne.",
           "horsSite": false,

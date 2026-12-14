@@ -744,8 +744,11 @@ for (const note of essai.notes) console.log(`  ${note}`);
       Number(attendu.slice(0, 2)) <= 9 ? !!annonce && annonce[1] === attendu : !annonce,
       (annonce ? annonce[1] : "pas d'heure") + " pour un minimum à " + attendu,
     );
-    /* Chaque produit cité vient de la liste de la fiche. */
-    const apres = desc.split(" : ")[1] || "";
+    /* Chaque produit cité vient de la liste de la fiche. La spécialité, elle,
+       est une phrase du commerçant : on la sort avant de compter. */
+    const specTexte = String(fiche.specialite || "").replace(/\.$/, "");
+    const specMin = specTexte.charAt(0).toLowerCase() + specTexte.slice(1);
+    const apres = (desc.split(" : ")[1] || "").replace(specMin, "");
     const produitsFiche = (fiche.services || []).map((s: any) =>
       String(typeof s === "string" ? s : s.nom).toLowerCase(),
     );
@@ -814,6 +817,121 @@ for (const note of essai.notes) console.log(`  ${note}`);
       .some((f) => f.includes("superlatif")),
     "refusée",
   );
+}
+
+/* ---------------- la spécialité, et une ouverture qui ne ment pas ---------------- */
+{
+  const verifier = (nom: string, ok: boolean, detail: string) => {
+    controles++;
+    if (!ok) echecs++;
+    console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
+  };
+  const modele = JSON.parse(await Bun.file(join(RACINE, "fiches", "modele.json")).text());
+  const question = modele.groupes.flatMap((g: any) => g.questions).find((q: any) => q.id === "specialite");
+  verifier(
+    "la spécialité est une question de la fiche",
+    !!question &&
+      question.horsSite !== true &&
+      question.feuille === false &&
+      (question.max || 0) <= 120 &&
+      /distingue/.test(question.question),
+    question ? question.question : "ABSENTE",
+  );
+
+  const base = JSON.parse(await Bun.file(join(ICI, "donnees-boulanger.json")).text());
+  const desc = (f: any) =>
+    (((fabrique.site.construireSite(f, { inlineCss: false }).html.match(/name="description" content="([^"]*)"/) ||
+      ["", ""])[1] || "") as string).trim();
+
+  /* La spécialité passe avant les produits, et avant l'ouverture. */
+  const d = desc(base);
+  const placeSpec = d.toLowerCase().indexOf(base.specialite.toLowerCase().replace(/\.$/, ""));
+  const premierProduit = d.toLowerCase().indexOf(base.services[0].nom.toLowerCase());
+  verifier(
+    "la spécialité passe avant les produits",
+    placeSpec > 0 && (premierProduit < 0 || placeSpec < premierProduit),
+    (placeSpec >= 0 ? "spécialité à " + placeSpec : "spécialité ABSENTE") +
+      ", premier produit " + (premierProduit >= 0 ? premierProduit : "non cité"),
+  );
+
+  /* L'ouverture est celle de la majorité des jours, sinon elle se taît. */
+  const avecException = {
+    ...base,
+    services: [],
+    specialite: "",
+    horaires: {
+      lundi: "14h–18h",
+      mardi: "7h–19h",
+      mercredi: "7h–19h",
+      jeudi: "7h–19h",
+      vendredi: "7h–19h",
+      samedi: "7h–19h",
+      dimanche: "Fermé",
+    },
+  };
+  const dEx = desc(avecException);
+  verifier(
+    "un jour qui ouvre plus tard est nommé",
+    dEx.includes("ouverture dès 7 h") && dEx.includes("sauf le lundi à 14 h"),
+    dEx,
+  );
+
+  const sansMajorite = {
+    ...base,
+    services: [],
+    specialite: "",
+    horaires: {
+      lundi: "6h30–13h",
+      mardi: "6h30–13h",
+      mercredi: "10h–19h",
+      jeudi: "10h–19h",
+      vendredi: "10h–19h",
+      samedi: "10h–19h",
+      dimanche: "Fermé",
+    },
+  };
+  const dSm = desc(sansMajorite);
+  verifier(
+    "pas de majorité : aucune heure n'est annoncée",
+    !/ouverture dès/.test(dSm) && !dSm.includes("6 h 30"),
+    dSm,
+  );
+
+  /* L'accroche tombe sur la spécialité quand le commerçant n'a pas de phrase. */
+  const sansAccroche = { ...base, accroche: "" };
+  const siteSa = fabrique.site.construireSite(sansAccroche, { inlineCss: false });
+  const accrocheSa = ((siteSa.html.match(/<p class="accroche bloc">([\s\S]*?)<\/p>/) || ["", ""])[1] || "")
+    .replace(/<[^>]+>/g, " ")
+    .trim();
+  verifier(
+    "sans phrase du commerçant, l'accroche est la spécialité",
+    accrocheSa.startsWith(sansAccroche.specialite),
+    accrocheSa.slice(0, 70),
+  );
+
+  /* La ligne de spécialité s'affiche sous le titre, dans le premier écran. */
+  const siteBase = fabrique.site.construireSite(base, { inlineCss: false });
+  const hero = (siteBase.html.match(/<h1>[\s\S]*?<\/h1>([\s\S]*?)<\/div>/) || ["", ""])[1] || "";
+  verifier(
+    "la spécialité est une ligne sous le titre d'accueil",
+    /<span class="spec">[^<]+<\/span>/.test(hero) && hero.includes(base.specialite),
+    "une ligne, pas un paragraphe",
+  );
+  verifier(
+    "le style de cette ligne tient dans le bloc du premier écran",
+    (siteBase.html.match(/<style>([\s\S]*?)<\/style>/) || ["", ""])[1].includes(".spec{"),
+    "pas de saut à l'arrivée de la feuille",
+  );
+
+  /* Les trois exemples restent sous 160 caractères, spécialité comprise. */
+  const longues: string[] = [];
+  for (const nom of ["boulanger", "artisan", "coiffeur"]) {
+    const f = JSON.parse(await Bun.file(join(ICI, `donnees-${nom}.json`)).text());
+    const t = desc(f);
+    if (t.length > 160) longues.push(nom + " " + t.length);
+    verifier(`${nom} : description sous 160 avec la spécialité`, t.length <= 160 && t.length >= 60, t.length + " c");
+  }
+  verifier("aucune description ne dépasse 160", longues.length === 0, longues.join(", ") || "trois phrases");
 }
 
 console.log(`\n${controles} contrôles, ${echecs} en échec.`);

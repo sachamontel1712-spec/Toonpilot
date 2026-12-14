@@ -12,7 +12,7 @@
     "liste"
   ],
   "_compte": {
-    "questions": 58,
+    "questions": 59,
     "feuille": 53
   },
   "_photos": "Une photo = un fichier du commerce (src) + une description (alt) + le métier concerné. Aucune image reprise d'un autre site, aucune image générique : sans fichier ou sans description, rien ne s'affiche.",
@@ -109,6 +109,19 @@
           "max": 120,
           "feuille": false,
           "court": "Activité de l'entreprise",
+          "etat": "a_demander",
+          "valeur": ""
+        },
+        {
+          "id": "specialite",
+          "question": "Qu'est-ce qui vous distingue d'un autre {métier} ?",
+          "horsSite": false,
+          "defaut": "a_demander",
+          "genre": "court",
+          "saisie": "texte",
+          "max": 120,
+          "feuille": false,
+          "court": "Spécialité",
           "etat": "a_demander",
           "valeur": ""
         },

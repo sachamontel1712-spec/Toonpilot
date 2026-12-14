@@ -481,7 +481,7 @@
       codePostal: txt(f.codePostal).slice(0, 8),
       adresse: couper(txt(f.adresse), 80),
       activite: couper(txt(f.activite), 120),
-      specialite: couper(txt(f.specialite), 60),
+      specialite: couper(txt(f.specialite), 120),
       telephone: telAffiche(f.telephone).slice(0, 20),
       email: txt(f.email).slice(0, 80),
       domaine: domainePropre(f.domaine),
@@ -507,7 +507,7 @@
     base.description = phraseDescription(base);
     /* L'accroche est la phrase du commerçant. S'il n'en a pas donné, la phrase
        de faits prend sa place : jamais un slogan fabriqué. */
-    base.accroche = couper(txt(f.accroche) || base.description, 160);
+    base.accroche = couper(txt(f.accroche) || txt(f.specialite) || base.description, 160);
     base.presentation = paragraphes(txt(f.presentation), 3);
     base.titre = titrePage(base);
     base.h1 = base.metierLong + (base.ville ? " à " + base.ville : "");
@@ -655,7 +655,7 @@
 
   /* Les styles du premier ecran : les memes lignes que la feuille complete,
      gardees par selecteur. Rien n'est recopie a la main. */
-  var PREMIER_ECRAN = /^(?::root|\*|html|body|h1|h2|h3|p|a|img|section|\.largeur|\.saut|\.barre|\.marque|\.menu|\.tel-haut|\.mode-b|\.heros|\.sur-titre|\.accroche|\.actions|\.btn|@media \(max-width)/;
+  var PREMIER_ECRAN = /^(?::root|\*|html|body|h1|h2|h3|p|a|img|section|\.largeur|\.saut|\.barre|\.marque|\.menu|\.tel-haut|\.mode-b|\.heros|\.sur-titre|\.accroche|\.spec|\.actions|\.btn|@media \(max-width)/;
   function cssPremierEcran(feuille) {
     var lignes = String(feuille || "").split("\n");
     var garde = [];
@@ -743,6 +743,7 @@
       ".sur-titre{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}",
       ".heros h1{font-size:clamp(1.9rem,4.2vw,3rem);max-width:17ch}",
       ".accroche{margin-top:14px;font-size:clamp(1rem,1.3vw,1.15rem);color:var(--doux)}",
+      ".spec{font-weight:600}",
       ".actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}",
       ".btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:var(--r-s);font-size:16px;border:1.5px solid #0000;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}",
       ".btn-principal{background:var(--accent);color:var(--sur-accent);box-shadow:0 1px 0 color-mix(in srgb,var(--texte) 18%,#0000),0 8px 18px -12px color-mix(in srgb,var(--accent) 80%,#0000)}",
@@ -1228,18 +1229,44 @@
   /* Aucun superlatif, aucun point d'exclamation : la phrase décrit, elle ne crie pas. */
   var INTERDITS_TEXTE = /(!|meilleur|meilleure|n°\s?1|num[eé]ro\s+un|incontournable|exceptionnel|leader|top\s?\d)/i;
 
-  /* L'heure d'ouverture la plus tôt de la semaine, dite simplement. */
-  function premiereOuverture(f) {
-    var tot = "";
-    for (var i = 0; i < JOURS.length; i++) {
-      horaireParse(f.horaires[JOURS[i]]).forEach(function (p) {
-        if (p.opens && (!tot || p.opens < tot)) tot = p.opens;
-      });
-    }
-    if (!tot) return "";
-    var h = Number(tot.slice(0, 2));
-    var mn = Number(tot.slice(3, 5));
+/* "06:30" -> "6 h 30", "14:00" -> "14 h". */
+  function heureFrancaise(hhmm) {
+    var h = Number(String(hhmm).slice(0, 2));
+    var mn = Number(String(hhmm).slice(3, 5));
     return h + " h" + (mn ? " " + (mn < 10 ? "0" + mn : mn) : "");
+  }
+
+  /* L'heure d'ouverture, dite seulement si elle vaut la plupart des jours.
+     Un jour qui ouvre plus tard est nommé, ou l'heure n'est pas écrite. */
+  function ouvertureJuste(f) {
+    var jours = [];
+    for (var i = 0; i < JOURS.length; i++) {
+      var p = horaireParse(f.horaires[JOURS[i]]);
+      if (p.length && p[0].opens) jours.push({ jour: JOURS[i], heure: p[0].opens });
+    }
+    if (!jours.length) return null;
+    var compte = {};
+    for (var j = 0; j < jours.length; j++) compte[jours[j].heure] = (compte[jours[j].heure] || 0) + 1;
+    var mode = "";
+    var max = 0;
+    for (var h in compte) {
+      if (compte[h] > max || (compte[h] === max && h < mode)) {
+        mode = h;
+        max = compte[h];
+      }
+    }
+    /* La moitié des jours ne suffit pas : il faut la majorité. */
+    if (max * 2 <= jours.length) return null;
+    if (Number(mode.slice(0, 2)) > 9) return null;
+    var court = "ouverture dès " + heureFrancaise(mode);
+    var autres = jours.filter(function (x) {
+      return x.heure !== mode;
+    });
+    var long = court;
+    if (autres.length === 1 && autres[0].heure > mode) {
+      long = court + ", sauf le " + autres[0].jour + " à " + heureFrancaise(autres[0].heure);
+    }
+    return { court: court, long: long };
   }
 
   /* Le jour de fermeture, seulement s'il en existe un seul dans la semaine. */
@@ -1260,9 +1287,7 @@
     for (var i = 0; i < f.services.length && out.length < 2; i++) {
       var nom = String(f.services[i].nom || "").trim();
       if (!nom || INTERDITS_TEXTE.test(nom)) continue;
-      if (nom.charAt(0) !== nom.charAt(0).toUpperCase() || /^[A-Z]{2}/.test(nom)) {
-        /* déjà une minuscule, ou un sigle : on garde */
-      } else {
+      if (nom.charAt(0) === nom.charAt(0).toUpperCase() && !/^[A-Z]{2}/.test(nom)) {
         nom = nom.charAt(0).toLowerCase() + nom.slice(1);
       }
       out.push(nom);
@@ -1270,32 +1295,59 @@
     return out;
   }
 
-  /* Une phrase : ce que le commerce fait, où, puis un fait concret de la fiche. */
+  /* Une phrase reprise au milieu d'une autre commence en minuscule. */
+  function enMinuscule(t) {
+    var s = String(t || "");
+    if (!s) return s;
+    if (s.charAt(0) === s.charAt(0).toUpperCase() && !/^[A-Z]{2}/.test(s)) {
+      return s.charAt(0).toLowerCase() + s.slice(1);
+    }
+    return s;
+  }
+
+  function sansPointFinal(t) {
+    return String(t || "").replace(/[.\s]+$/, "");
+  }
+
+  function assemblerDescription(debut, faits) {
+    var p = faits.length ? debut + " : " + faits.join(", ") : debut;
+    return p.replace(/\s+/g, " ").replace(/\s+([,.])/g, "$1").trim();
+  }
+
+  /* Une phrase : ce que le commerce fait, où, puis ce qui le distingue, son
+     ouverture, ses produits. La spécialité vient d'une réponse du commerçant. */
   function phraseDescription(f) {
     var activite = txt(f.activite);
     var quoi = activite && !INTERDITS_TEXTE.test(activite) ? activite : f.metierLong;
-    quoi = String(quoi || "").replace(/[.\s]+$/, "");
+    quoi = sansPointFinal(quoi);
     var ou = f.ville ? ", à " + f.ville : "";
-    /* Le début tient toujours sous le plafond, même avec une longue activité. */
-    if (quoi.length + ou.length > 150) quoi = couper(quoi, Math.max(24, 150 - ou.length)).replace(/[.\s]+$/, "");
-    var debut = quoi + ou;
+    if (quoi.length + ou.length > 140) quoi = couper(quoi, Math.max(24, 140 - ou.length));
+    var debut = sansPointFinal(quoi + ou);
 
     var faits = [];
-    var ouverture = premiereOuverture(f);
-    if (ouverture && Number(ouverture.slice(0, 2)) <= 9) faits.push("ouverture dès " + ouverture);
+    var spec = txt(f.specialite);
+    if (spec && !INTERDITS_TEXTE.test(spec)) faits.push(enMinuscule(sansPointFinal(spec)));
+    var heure = ouvertureJuste(f);
+    var placeHeure = -1;
+    if (heure) {
+      placeHeure = faits.length;
+      faits.push(heure.long);
+    }
     var produits = produitsFiche(f);
     if (produits.length) faits.push(produits.join(", "));
     var ferme = jourFermeture(f);
-    if (!faits.length && ferme) faits.push("fermé le " + ferme);
+    if (!produits.length && ferme) faits.push("fermé le " + ferme);
 
-    var phrase = debut;
-    if (faits.length) phrase = debut + " : " + faits.join(", ");
-    phrase = phrase.replace(/\s+/g, " ").replace(/\s+([,.])/g, "$1").trim();
-    /* Plafond de la description : on retire le dernier fait, jamais au milieu. */
+    var phrase = assemblerDescription(debut, faits);
+    /* La phrase d'exception ne coûte pas la phrase entière. */
+    if (phrase.length > 159 && placeHeure >= 0 && heure.long !== heure.court) {
+      faits[placeHeure] = heure.court;
+      phrase = assemblerDescription(debut, faits);
+    }
+    /* Plafond : on retire le dernier fait, jamais au milieu. */
     while (phrase.length > 159 && faits.length) {
       faits.pop();
-      phrase = faits.length ? debut + " : " + faits.join(", ") : debut;
-      phrase = phrase.replace(/\s+/g, " ").trim();
+      phrase = assemblerDescription(debut, faits);
     }
     if (!/[.!?]$/.test(phrase)) phrase += ".";
     return phrase;
@@ -1306,7 +1358,10 @@
     var l = [];
     if (!txt(f.activite)) l.push("description faible : l'activité de l'entreprise manque");
     if (!f.services.length) l.push("description faible : il manque les produits ou les services");
-    if (!premiereOuverture(f)) l.push("description faible : il manque les horaires d'ouverture");
+    if (!JOURS.some(function (j) { return horaireParse(f.horaires[j]).length; })) {
+      l.push("description faible : il manque les horaires d'ouverture");
+    }
+    if (!txt(f.specialite)) l.push("description faible : la spécialité manque");
     if (!txt(f.accroche)) l.push("accroche à demander : aucune phrase du commerçant");
     else if (INTERDITS_TEXTE.test(txt(f.accroche))) l.push("accroche à revoir : superlatif ou point d'exclamation");
     return l;
@@ -1405,7 +1460,10 @@
       "      <div>",
       '        <p class="sur-titre">' + esc(f.nom) + (f.ville ? " · " + esc(f.ville) : "") + "</p>",
       "        <h1>" + esc(f.h1) + "</h1>",
-      '        <p class="accroche bloc">' + esc(f.accroche) + "</p>",
+      '        <p class="accroche bloc">' +
+        esc(f.accroche) +
+        (f.specialite && f.specialite !== f.accroche ? '<br><span class="spec">' + esc(f.specialite) + "</span>" : "") +
+        "</p>",
       '        <div class="actions">',
       f.telephone
         ? '          <a class="btn btn-principal" href="tel:' + esc(telLien(f.telephone)) + '">Appeler maintenant</a>'

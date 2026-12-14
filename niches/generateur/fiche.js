@@ -100,6 +100,17 @@
           pour: "description de page : la phrase du site, jamais dans le corps",
         },
         {
+          id: "specialite",
+          question: "Qu'est-ce qui vous distingue d'un autre {métier} ?",
+          court: "Spécialité",
+          aide: "Une phrase courte, avec les mots du commerçant. Ce qui se voit, se goûte ou se mesure : la matière, la méthode, le délai, le geste.",
+          genre: "texte",
+          max: 120,
+          champ: "specialite",
+          feuille: false,
+          pour: "description de page, accroche, ligne sous le titre"
+        },
+        {
           id: "presentation",
           question: "Trois phrases pour présenter le commerce et la personne.",
           court: "Présentation (3 phrases)",
@@ -656,6 +667,7 @@
       ville: texte(f, "ville"),
       accroche: texte(f, "accroche"),
       activite: texte(f, "activite"),
+      specialite: texte(f, "specialite"),
       presentation: texte(f, "presentation"),
       telephone: texte(f, "telephone"),
       email: texte(f, "email"),

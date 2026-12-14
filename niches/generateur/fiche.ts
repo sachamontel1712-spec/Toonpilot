@@ -410,7 +410,7 @@ const ids = new Set<string>();
 let doublon = "";
 let sansChamp = "";
 const champsConnus = new Set([
-  "nom", "metier", "ville", "accroche", "activite", "presentation",
+  "nom", "metier", "ville", "accroche", "activite", "specialite", "presentation",
   "telephone", "email", "adresse", "codePostal", "domaine",
   "paiements", "services", "formules", "avis", "zone", "photos",
   "etapes", "horaires", "mentions", "vente",
