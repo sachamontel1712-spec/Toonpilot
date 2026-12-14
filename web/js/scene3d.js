@@ -5408,11 +5408,8 @@ export function createStage3D(W, H, style, video, timeline) {
         fixed.push(`caméra déplacée (${dx};${dy})`);
         // on vise ce décalage, et on l'applique lissé : le cadre glisse au lieu
         // de sauter d'une image à l'autre
-        camNudge.tx = dx;
-        camNudge.ty = dy;
-        camNudge.hold = 8;
-        camNudge.x += (dx - camNudge.x) * 0.2;
-        camNudge.y += (dy - camNudge.y) * 0.2;
+        camNudge.x = dx;
+        camNudge.y = dy;
         camera.position.copy(base).addScaledVector(right, camNudge.x).addScaledVector(up, camNudge.y);
         camera.lookAt(targetRef);
         camera.updateMatrixWorld(true);
@@ -6543,10 +6540,11 @@ export function createStage3D(W, H, style, video, timeline) {
     let occ = { fixed: [], left: [] };
     // le décalage du garde-fou se pose et revient en douceur, avant le contrôle
     if (!api.override && !api.poster) {
-      if (camNudge.hold > 0) camNudge.hold--;
-      else { camNudge.tx = 0; camNudge.ty = 0; }
-      camNudge.x += (camNudge.tx - camNudge.x) * 0.2;
-      camNudge.y += (camNudge.ty - camNudge.y) * 0.2;
+      // Remis à zéro à chaque image : la caméra est une fonction du temps et
+      // de la scène, pas de l'image précédente. Même instant, même image,
+      // en balayage comme en image isolée.
+      camNudge.x = 0;
+      camNudge.y = 0;
       if (Math.abs(camNudge.x) > 0.008 || Math.abs(camNudge.y) > 0.008) {
         const rx = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
         const uy = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
@@ -6557,8 +6555,6 @@ export function createStage3D(W, H, style, video, timeline) {
       occ = resolveOcclusion(heroWX, heroWZ, target, ghost && ghost.root.visible ? ghost : null);
     }
 
-    renderer.render(scene, camera);
-    // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
     // ---- cadrage garanti : un nommé ne reste jamais hors champ ni coupé.
     // On recule la caméra par petits pas jusqu'à ce que les boîtes de tous les
     // nommés visibles tiennent dans 92 % du cadre.
@@ -6589,11 +6585,45 @@ export function createStage3D(W, H, style, video, timeline) {
         camera.updateMatrixWorld(true);
         recule++;
       }
-      // Sans ce second rendu, le recul restait une intention : l'image gardait
-      // le cadrage serré et le contrôle mesurait une caméra que personne ne
-      // voyait. C'est la cause des « 1,000 dans le cadre » sur des plans coupés.
-      if (recule) renderer.render(scene, camera);
+      // Le cadre est calculé AVANT le rendu : plus de recul après coup, donc
+      // plus d'image qui contredit la mesure.
+      api._recule = recule;
     }
+
+    // ---- coupe de théâtre : un mur, une cloison ou un meuble entre la caméra
+    // et un nommé est masqué POUR CETTE IMAGE. C'est le procédé du théâtre :
+    // on enlève ce qui cache l'acteur au lieu de reculer hors de la pièce.
+    {
+      const nommes = [];
+      if (hero.root.visible) nommes.push(hero.root);
+      if (partner.root.visible) nommes.push(partner.root);
+      if (ghost && ghost.root.visible) nommes.push(ghost.root);
+      const murs = new Set();
+      const w = new THREE.Vector3();
+      for (const r of nommes) {
+        r.getWorldPosition(w);
+        for (const y of [1.2, 2.2, 3.0]) {
+          const pt = new THREE.Vector3(w.x, y, w.z);
+          const dist = camera.position.distanceTo(pt);
+          if (dist < 0.8) continue;
+          occRay.set(camera.position, pt.clone().sub(camera.position).normalize());
+          occRay.near = 0.05;
+          occRay.far = Math.max(0.1, dist - 0.35);
+          for (const h of occRay.intersectObjects([...occludersOf(currentSet)], true)) {
+            const mm = h.object.material;
+            if (mm && mm.transparent && (mm.opacity ?? 1) < 0.35) continue;
+            if (dansArbre(h.object, r)) break;
+            murs.add(h.object);
+            break;
+          }
+        }
+      }
+      for (const o of murs) { o.visible = false; maskedNow.push(o); }
+      api._coupe = murs.size;
+    }
+
+    renderer.render(scene, camera);
+    // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
 
     // ---- contrôle automatique de l'image (window.__verifier) : qui est à
     // l'écran, son matériau (opacité, teinte) et la part de sa boîte englobante
