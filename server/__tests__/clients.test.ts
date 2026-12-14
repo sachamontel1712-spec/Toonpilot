@@ -124,8 +124,8 @@ describe("modèle de questions", () => {
       .map((q) => q.id)
       .sort();
     expect(duFichier).toEqual(notesDuFichier);
-    /* L'activité sert la description du site, pas le corps de la page. */
-    expect(duFichier).toContain("activite");
+    /* L'activité n'est pas une note interne : elle alimente la description. */
+    expect(questionsDuFichier.find((q: any) => q.id === "activite")?.horsSite).not.toBe(true);
   });
 
   test("tout ce qui touche le commerce est « à demander » par défaut", () => {

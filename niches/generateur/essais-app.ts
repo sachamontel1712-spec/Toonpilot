@@ -194,7 +194,9 @@ const parId = new Map(questions.map((q: any) => [q.id, q]));
 const sept = ["nom", "adresse", "codePostal", "ville", "m_siret", "m_rcs", "m_siege"];
 ajouter("la fiche de l'app garde les sept champs publics", sept.every((id) => parId.has(id)), sept.filter((id) => !parId.has(id)).join(","));
 ajouter("la fiche de l'app garde la question d'activité", parId.has("activite"));
-ajouter("l'activité est une question hors site", parId.get("activite")?.horsSite === true);
+/* L'activité se demande et se publie dans la description : ce n'est pas une
+   note interne. Elle ne doit pas pour autant s'afficher dans le corps. */
+ajouter("l'activité n'est pas une note interne", parId.get("activite")?.horsSite !== true, "elle sert la description");
 ajouter("l'activité est sa propre question, pas l'accroche", parId.get("activite")?.id !== parId.get("accroche")?.id && parId.has("accroche"));
 
 /* ------------------------------------------------- les réglages du site */
@@ -385,6 +387,18 @@ const neuve = (await rep.json()) as any;
 const idNeuve = neuve?.client?.id;
 const ecranNeuve = neuve?.ecran;
 ajouter("une fiche sans réglages reçoit ceux du métier", !!(idNeuve && ecranNeuve?.reglages?.template), JSON.stringify(ecranNeuve?.reglages || null).slice(0, 80));
+/* Une fiche neuve n'a ni activité, ni produits, ni horaires : l'app doit le dire. */
+const alertesTexte = Array.isArray(ecranNeuve?.alertes) ? ecranNeuve.alertes : [];
+ajouter(
+  "une fiche pauvre avertit sur sa description",
+  alertesTexte.some((x: string) => x.includes("activité")) &&
+    alertesTexte.some((x: string) => x.includes("produits")),
+  alertesTexte.join(" / ") || "aucune alerte",
+);
+ajouter(
+  "l'alerte s'affiche dans la carte des questions",
+  (await Bun.file("web/js/views/clients.js").text()).includes("alertes-texte"),
+);
 const reglesRep = await fetch(base + "/api/clients/" + idNeuve + "/regles");
 const reglesRes = (await reglesRep.json()) as any;
 ajouter("les 20 règles se vérifient depuis l'app", reglesRep.status === 200 && reglesRes.total === 20, String(reglesRep.status) + " " + JSON.stringify(reglesRes).slice(0, 80));
@@ -892,11 +906,13 @@ if (await Bun.file(chrome).exists()) {
 
     await ev(`window.__pasRecharge = 1`);
     const avantResume = await ev(`document.querySelector("#reg-etat").textContent`);
-    await ev(`(function(){var c=document.querySelector('[data-input="accroche"]');c.scrollIntoView({block:"center"});c.focus();c.value="Du pain cuit au four, tous les matins, depuis 1998.";c.dispatchEvent(new Event("input",{bubbles:true}));window.__y=Math.round(window.scrollY);return 1})()`);
+    await ev(`(function(){var c=document.querySelector('[data-input="telephone"]');c.scrollIntoView({block:"center"});c.focus();c.value="02 40 00 00 00";c.dispatchEvent(new Event("input",{bubbles:true}));window.__y=Math.round(window.scrollY);return 1})()`);
     await dortF(2200);
     const apresResume = await ev(`document.querySelector("#reg-etat").textContent`);
     const memes = await ev(`JSON.stringify({page:window.__pasRecharge===1,avant:window.__y,apres:Math.round(window.scrollY),liste:document.querySelectorAll("#reg-regles li").length})`);
     const mm = JSON.parse(memes || "{}");
+    /* Le téléphone débloque une règle : le résumé doit bouger. L'accroche, elle,
+     ne bloque plus rien : la description se compose des faits. */
     ajouter("le résumé change après une frappe, sans recharger", !!avantResume && avantResume !== apresResume && mm.page === true, avantResume + " → " + apresResume);
     ajouter("le résumé ne bouge pas le défilement", Math.abs((mm.apres || 0) - (mm.avant || 0)) <= 2, memes);
     ajouter("le détail reste ouvert après le rafraîchissement", mm.liste === 20, memes);

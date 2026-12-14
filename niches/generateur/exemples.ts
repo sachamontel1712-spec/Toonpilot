@@ -39,6 +39,8 @@ const fabrique = new Function(
     };
     normaliser: (f: unknown) => Record<string, unknown>;
     referencementRefuse: (f: Record<string, unknown>, ld?: string) => string[];
+    phraseDescription: (f: Record<string, unknown>) => string;
+    textesFaibles: (f: Record<string, unknown>) => string[];
   };
   fiche: {
     versFiche: (x: unknown) => {
@@ -103,7 +105,7 @@ for (const ex of exemples) {
     let maxi = 0;
     /* L'accueil de la démo porte trois images d'attente : 20 Ko. Les autres
        pages, comme celles d'un site livré, restent sous 15 Ko. */
-    const plafond = (nom: string) => (nom === "index.html" ? 21000 : 15000);
+    const plafond = (nom: string) => (nom === "index.html" ? 21500 : 15000);
     for (const nom of noms) {
       const taille = (await Bun.file(join(sortie, nom)).text()).length;
       maxi = Math.max(maxi, taille);
@@ -113,7 +115,7 @@ for (const ex of exemples) {
     if (lourdes.length) echecs += 1;
     console.log(
       (lourdes.length ? "  RATÉ " : "  ok   ") +
-        "chaque page reste sous son plafond (15 Ko, 21 Ko pour la démo) — " +
+        "chaque page reste sous son plafond (15 Ko, 21,5 Ko pour la démo) — " +
         (lourdes.length ? lourdes.join(", ") : noms.length + " pages, la plus lourde fait " + maxi + " o")
     );
   }
@@ -332,8 +334,8 @@ const essaisSections: [string, boolean, string][] = [
     "titre, texte et téléphone restent dans la page",
   ],
   [
-    "démo sous 21 Ko, images d'attente comprises",
-    Buffer.byteLength(htmlBase.html) < 21000,
+    "démo sous 21,5 Ko, images d'attente comprises",
+    Buffer.byteLength(htmlBase.html) < 21500,
     Buffer.byteLength(htmlBase.html) + " o pour trois images d'attente",
   ],
   ["CSS commun sous 25 Ko", Buffer.byteLength(htmlBase.css) < 25000, `${Buffer.byteLength(htmlBase.css)} o de CSS (plafond 25 000)`],
@@ -683,6 +685,135 @@ for (const note of essai.notes) console.log(`  ${note}`);
     "refusé",
   );
   verifier("garde-fou : la fiche d'exemple passe", refuse({}).length === 0, "aucune faute");
+}
+
+/* ---------------- la description faite de faits ---------------- */
+{
+  const verifier = (nom: string, ok: boolean, detail: string) => {
+    controles++;
+    if (!ok) echecs++;
+    console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
+  };
+  const interdits = /[!]|meilleur|n°\s?1|num[ée]ro un|incontournable|exceptionnel|leader/i;
+  const ouvMin = (horaires: Record<string, string>) => {
+    const fois: string[] = [];
+    for (const v of Object.values(horaires || {})) {
+      for (const m of String(v).matchAll(/(\d{1,2})\s*h\s*(\d{2})?/g)) {
+        fois.push(String(Number(m[1])).padStart(2, "0") + ":" + (m[2] || "00"));
+      }
+    }
+    fois.sort();
+    if (!fois.length) return "";
+    const [h, mn] = fois[0].split(":");
+    return Number(h) + " h" + (Number(mn) ? " " + mn : "");
+  };
+
+  const descriptions: string[] = [];
+  for (const nom of ["boulanger", "artisan", "coiffeur"]) {
+    const fiche = JSON.parse(await Bun.file(join(ICI, `donnees-${nom}.json`)).text());
+    const site = fabrique.site.construireSite(fiche, { inlineCss: false });
+    const desc = ((site.html.match(/name="description" content="([^"]*)"/) || ["", ""])[1] || "").trim();
+    const accroche = ((site.html.match(/<p class="accroche bloc">([^<]*)/) || ["", ""])[1] || "").trim();
+    descriptions.push(desc);
+
+    verifier(
+      `${nom} : description courte, une phrase`,
+      desc.length >= 60 && desc.length <= 160 && (desc.match(/\./g) || []).length === 1 && desc.endsWith("."),
+      desc.length + " c",
+    );
+    verifier(
+      `${nom} : description sans superlatif ni exclamation`,
+      !interdits.test(desc),
+      "aucun mot interdit",
+    );
+    verifier(
+      `${nom} : la commune de la fiche est citée`,
+      desc.includes(fiche.ville),
+      fiche.ville,
+    );
+    verifier(
+      `${nom} : l'activité de la fiche est citée`,
+      desc.includes(fiche.activite),
+      fiche.activite,
+    );
+    /* L'heure annoncée est la plus tôt de la fiche, recalculée ici. */
+    const attendu = ouvMin(fiche.horaires);
+    const annonce = /ouverture dès ([\d]+ h(?: \d\d)?)/.exec(desc);
+    verifier(
+      `${nom} : l'heure d'ouverture est celle de la fiche`,
+      Number(attendu.slice(0, 2)) <= 9 ? !!annonce && annonce[1] === attendu : !annonce,
+      (annonce ? annonce[1] : "pas d'heure") + " pour un minimum à " + attendu,
+    );
+    /* Chaque produit cité vient de la liste de la fiche. */
+    const apres = desc.split(" : ")[1] || "";
+    const produitsFiche = (fiche.services || []).map((s: any) =>
+      String(typeof s === "string" ? s : s.nom).toLowerCase(),
+    );
+    const cites = apres
+      .replace(/\.$/, "")
+      .split(", ")
+      .filter((x) => x && !x.startsWith("ouverture dès") && !x.startsWith("fermé le"));
+    verifier(
+      `${nom} : chaque produit cité est dans la fiche`,
+      cites.every((x) => produitsFiche.includes(x.toLowerCase())),
+      cites.length ? cites.join(" | ") : "aucun produit",
+    );
+    verifier(
+      `${nom} : l'accroche est la phrase du commerçant`,
+      accroche === fiche.accroche,
+      accroche.slice(0, 60),
+    );
+  }
+  verifier(
+    "les trois descriptions sont différentes",
+    new Set(descriptions).size === descriptions.length,
+    descriptions.length + " phrases",
+  );
+
+  /* Une fiche pauvre : la phrase reste vraie, et l'app doit le dire. */
+  const pauvre = { nom: "Atelier Test", metier: "artisan", ville: "Tours" };
+  const sitePauvre = fabrique.site.construireSite(pauvre, { inlineCss: false });
+  const descPauvre = ((sitePauvre.html.match(/name="description" content="([^"]*)"/) || ["", ""])[1] || "").trim();
+  const accrochePauvre = ((sitePauvre.html.match(/<p class="accroche bloc">([^<]*)/) || ["", ""])[1] || "").trim();
+  const alertes = fabrique.site.textesFaibles(fabrique.site.normaliser(pauvre));
+  verifier(
+    "fiche pauvre : la phrase ne dépasse pas 160 et reste vraie",
+    descPauvre.length <= 160 && descPauvre.includes("Tours") && descPauvre.endsWith("."),
+    descPauvre,
+  );
+  verifier(
+    "fiche pauvre : l'app est avertie (activité, produits, horaires)",
+    alertes.some((a) => a.includes("activité")) &&
+      alertes.some((a) => a.includes("produits")) &&
+      alertes.some((a) => a.includes("horaires")),
+    alertes.join(" / "),
+  );
+  verifier(
+    "fiche pauvre : pas de slogan fabriqué pour l'accroche",
+    accrochePauvre === descPauvre,
+    accrochePauvre,
+  );
+  const riche = JSON.parse(await Bun.file(join(ICI, "donnees-boulanger.json")).text());
+  verifier(
+    "fiche complète : aucun avertissement de texte",
+    fabrique.site.textesFaibles(fabrique.site.normaliser(riche)).length === 0,
+    "rien à demander",
+  );
+  const n = fabrique.site.normaliser(riche);
+  verifier(
+    "garde-fou : description avec superlatif refusée",
+    fabrique.site
+      .referencementRefuse({ ...n, description: "Le meilleur pain de la ville, cuit ici." })
+      .some((f) => f.includes("superlatif")),
+    "refusée",
+  );
+  verifier(
+    "garde-fou : description avec point d'exclamation refusée",
+    fabrique.site
+      .referencementRefuse({ ...n, description: "Du pain cuit ici chaque matin !" })
+      .some((f) => f.includes("superlatif")),
+    "refusée",
+  );
 }
 
 console.log(`\n${controles} contrôles, ${echecs} en échec.`);

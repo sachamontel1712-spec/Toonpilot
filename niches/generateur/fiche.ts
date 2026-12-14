@@ -410,7 +410,7 @@ const ids = new Set<string>();
 let doublon = "";
 let sansChamp = "";
 const champsConnus = new Set([
-  "nom", "metier", "ville", "accroche", "presentation",
+  "nom", "metier", "ville", "accroche", "activite", "presentation",
   "telephone", "email", "adresse", "codePostal", "domaine",
   "paiements", "services", "formules", "avis", "zone", "photos",
   "etapes", "horaires", "mentions", "vente",
@@ -558,9 +558,12 @@ verifier(
   listes.length + " listes : " + listes.map((q) => q.id + " (" + q.champs.map((c) => c.nom).join(", ") + ")").join(" · ")
 );
 const servicesPlus = fabrique.fiche.GROUPES.flatMap((g) => g.questions).filter((q) => q.horsSite === true);
+/* Les notes internes sont exactement les questions du groupe « Services en plus » :
+   le compte suit le fichier, il n'est pas écrit ici. */
+const groupePlus = fabrique.fiche.GROUPES.find((g) => g.id === "services_en_plus");
 verifier(
-  "six notes internes marquées horsSite",
-  servicesPlus.length === 6,
+  "les notes internes sont les services en plus",
+  !!groupePlus && servicesPlus.length === groupePlus.questions.length,
   servicesPlus.length + " questions horsSite : " + servicesPlus.map((q) => q.question).join(", ")
 );
 const hebergeurQ = fabrique.fiche.question("m_hebergeurChoix");

@@ -737,6 +737,7 @@ async function fiche(root, ctx, id) {
         </div>
         <div class="card" style="margin-bottom:12px" data-questions="1">
           <div class="card-head"><div class="card-title">Questions à poser</div></div>
+          ${(ecran.alertes || []).length ? `<div class="small warn" id="alertes-texte" style="margin:8px 0 0">${ecran.alertes.map((a) => esc(a)).join("<br>")}</div>` : ""}
           <div class="small muted" style="margin:8px 0 6px">Ce qui manque avant la mise en ligne (${ecran.manquent.length}) :</div>
           <div id="manque-liste">${HTMLmanques(ecran.manquent)}</div>
         </div>

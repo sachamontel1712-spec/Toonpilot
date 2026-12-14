@@ -102,7 +102,7 @@
         {
           "id": "activite",
           "question": "Que fait l'entreprise, en une phrase ?",
-          "horsSite": true,
+          "horsSite": false,
           "defaut": "a_demander",
           "genre": "court",
           "saisie": "texte",

@@ -228,7 +228,17 @@ export function fichePourEcran(client: ClientFiche) {
   }
   const p = progression({ version: client.fiche.version, groupes });
   const reglages = libs().reglages.appliquer(client.fiche.reglages || {});
-  return { groupes, ...p, compte: m.compte, reglages };
+  return { groupes, ...p, compte: m.compte, reglages, alertes: alertesTexte(client.fiche) };
+}
+
+/**
+ * Ce qui rend la phrase de présentation faible : activité, produits, horaires,
+ * accroche du commerçant. L'app le montre au lieu de publier une phrase creuse.
+ */
+export function alertesTexte(fiche: Fiche): string[] {
+  const { fiche: f, vitrine } = libs();
+  const plat = f.depuisFiche(fiche) as Record<string, unknown>;
+  return (vitrine.textesFaibles as (x: unknown) => string[])(plat);
 }
 
 /** Les réglages proposés : templates, offres, palettes, valeurs par défaut. */

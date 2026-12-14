@@ -480,6 +480,8 @@
       ville: couper(txt(f.ville), 46),
       codePostal: txt(f.codePostal).slice(0, 8),
       adresse: couper(txt(f.adresse), 80),
+      activite: couper(txt(f.activite), 120),
+      specialite: couper(txt(f.specialite), 60),
       telephone: telAffiche(f.telephone).slice(0, 20),
       email: txt(f.email).slice(0, 80),
       domaine: domainePropre(f.domaine),
@@ -500,13 +502,14 @@
       vente: f.vente || {},
     };
 
-    base.accroche = couper(
-      txt(f.accroche) || base.metierLong + (base.ville ? " à " + base.ville : ""),
-      120
-    );
+    /* La description est composée de faits : activité, commune, ouverture,
+       produits listés. Rien d'autre n'entre dedans. */
+    base.description = phraseDescription(base);
+    /* L'accroche est la phrase du commerçant. S'il n'en a pas donné, la phrase
+       de faits prend sa place : jamais un slogan fabriqué. */
+    base.accroche = couper(txt(f.accroche) || base.description, 160);
     base.presentation = paragraphes(txt(f.presentation), 3);
     base.titre = titrePage(base);
-    base.description = couper(sansPointFinal(base.accroche), 150) + ".";
     base.h1 = base.metierLong + (base.ville ? " à " + base.ville : "");
 
     /* Un site qui triche sur son titre, sa description ou ses données ne sort pas. */
@@ -1210,6 +1213,7 @@
     var fautes = [];
     if (String(f.titre || "").length > 60) fautes.push("titre de page au-dessus de 60 caractères");
     if (String(f.description || "").length > 160) fautes.push("description au-dessus de 160 caractères");
+    if (INTERDITS_TEXTE.test(String(f.description || ""))) fautes.push("description avec superlatif ou point d'exclamation");
     var rep = repetitionTriple(f.description);
     if (rep) fautes.push("mot « " + rep + " » répété trois fois dans la description");
     var ld = texteLd || jsonld(f);
@@ -1217,6 +1221,95 @@
       fautes.push("note ou avis dans les données structurées");
     }
     return fautes;
+  }
+
+/* ---------------- la phrase de présentation, tirée des faits ---------------- */
+
+  /* Aucun superlatif, aucun point d'exclamation : la phrase décrit, elle ne crie pas. */
+  var INTERDITS_TEXTE = /(!|meilleur|meilleure|n°\s?1|num[eé]ro\s+un|incontournable|exceptionnel|leader|top\s?\d)/i;
+
+  /* L'heure d'ouverture la plus tôt de la semaine, dite simplement. */
+  function premiereOuverture(f) {
+    var tot = "";
+    for (var i = 0; i < JOURS.length; i++) {
+      horaireParse(f.horaires[JOURS[i]]).forEach(function (p) {
+        if (p.opens && (!tot || p.opens < tot)) tot = p.opens;
+      });
+    }
+    if (!tot) return "";
+    var h = Number(tot.slice(0, 2));
+    var mn = Number(tot.slice(3, 5));
+    return h + " h" + (mn ? " " + (mn < 10 ? "0" + mn : mn) : "");
+  }
+
+  /* Le jour de fermeture, seulement s'il en existe un seul dans la semaine. */
+  function jourFermeture(f) {
+    var fermes = [];
+    var ouverts = 0;
+    for (var i = 0; i < JOURS.length; i++) {
+      var p = horaireParse(f.horaires[JOURS[i]]);
+      if (p.length) ouverts++;
+      else if (f.horaires[JOURS[i]] && estFerme(f.horaires[JOURS[i]])) fermes.push(JOURS[i]);
+    }
+    return ouverts === 6 && fermes.length === 1 ? fermes[0] : "";
+  }
+
+  /* Les produits listés dans la fiche, en minuscules, sans slogan. */
+  function produitsFiche(f) {
+    var out = [];
+    for (var i = 0; i < f.services.length && out.length < 2; i++) {
+      var nom = String(f.services[i].nom || "").trim();
+      if (!nom || INTERDITS_TEXTE.test(nom)) continue;
+      if (nom.charAt(0) !== nom.charAt(0).toUpperCase() || /^[A-Z]{2}/.test(nom)) {
+        /* déjà une minuscule, ou un sigle : on garde */
+      } else {
+        nom = nom.charAt(0).toLowerCase() + nom.slice(1);
+      }
+      out.push(nom);
+    }
+    return out;
+  }
+
+  /* Une phrase : ce que le commerce fait, où, puis un fait concret de la fiche. */
+  function phraseDescription(f) {
+    var activite = txt(f.activite);
+    var quoi = activite && !INTERDITS_TEXTE.test(activite) ? activite : f.metierLong;
+    quoi = String(quoi || "").replace(/[.\s]+$/, "");
+    var ou = f.ville ? ", à " + f.ville : "";
+    /* Le début tient toujours sous le plafond, même avec une longue activité. */
+    if (quoi.length + ou.length > 150) quoi = couper(quoi, Math.max(24, 150 - ou.length)).replace(/[.\s]+$/, "");
+    var debut = quoi + ou;
+
+    var faits = [];
+    var ouverture = premiereOuverture(f);
+    if (ouverture && Number(ouverture.slice(0, 2)) <= 9) faits.push("ouverture dès " + ouverture);
+    var produits = produitsFiche(f);
+    if (produits.length) faits.push(produits.join(", "));
+    var ferme = jourFermeture(f);
+    if (!faits.length && ferme) faits.push("fermé le " + ferme);
+
+    var phrase = debut;
+    if (faits.length) phrase = debut + " : " + faits.join(", ");
+    phrase = phrase.replace(/\s+/g, " ").replace(/\s+([,.])/g, "$1").trim();
+    /* Plafond de la description : on retire le dernier fait, jamais au milieu. */
+    while (phrase.length > 159 && faits.length) {
+      faits.pop();
+      phrase = faits.length ? debut + " : " + faits.join(", ") : debut;
+      phrase = phrase.replace(/\s+/g, " ").trim();
+    }
+    if (!/[.!?]$/.test(phrase)) phrase += ".";
+    return phrase;
+  }
+
+  /* Ce qui manque pour une phrase qui donne envie d'y aller. */
+  function textesFaibles(f) {
+    var l = [];
+    if (!txt(f.activite)) l.push("description faible : l'activité de l'entreprise manque");
+    if (!f.services.length) l.push("description faible : il manque les produits ou les services");
+    if (!premiereOuverture(f)) l.push("description faible : il manque les horaires d'ouverture");
+    if (!txt(f.accroche)) l.push("accroche à demander : aucune phrase du commerçant");
+    else if (INTERDITS_TEXTE.test(txt(f.accroche))) l.push("accroche à revoir : superlatif ou point d'exclamation");
+    return l;
   }
 
   function jsonld(f) {
@@ -2442,6 +2535,8 @@
     titrePage: titrePage,
     construireSite: construireSite,
     apercuPng: apercuPng,
+    phraseDescription: phraseDescription,
+    textesFaibles: textesFaibles,
     referencementRefuse: referencementRefuse,
     construireMentions: construireMentions,
     construireCgv: construireCgv,
