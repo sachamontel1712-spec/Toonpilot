@@ -1,9 +1,10 @@
 # Accessibilité — ce qui est vérifié, et ce qui ne l'est pas
 
-Contrôle : `bun run niches/generateur/essais-accessibilite.ts` — 143 contrôles,
+Contrôle : `bun run niches/generateur/essais-accessibilite.ts` — 147 contrôles,
 0 en échec au 15/12. Il lit les pages livrées des quatre exemples (boulanger,
 artisan, coiffeur, épicerie), page par page : accueil, produits, mentions,
-données personnelles, CGV, 404.
+données personnelles, CGV, 404. Les couples de couleurs sont mesurés en mode
+clair et en mode sombre.
 
 ## Les règles vérifiées, page par page
 
@@ -29,6 +30,10 @@ données personnelles, CGV, 404.
 
 Le plus faible est `accent/fond` de l'artisan, à 4,58:1 : au-dessus du seuil,
 mais avec 0,08 de marge. Toute retouche de cette palette doit être remesurée.
+
+En mode sombre, les mêmes couples sont mesurés sur les variables du bloc
+`:root[data-mode="sombre"]` : les rapports tombent au même niveau (le générateur
+de palette vise les mêmes seuils dans les deux modes).
 
 ## La preuve d'échec
 

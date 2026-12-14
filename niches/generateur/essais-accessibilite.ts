@@ -96,6 +96,28 @@ for (const dossier of dossiers) {
   const faibles = paires.filter(([, r]) => Number(r) < 4.5);
   verifier(dossier + " · contraste", faibles.length === 0, paires.map(([n, r]) => n + " " + r + ":1").join(", "));
 
+  /* Le mode sombre a ses propres variables : mêmes couples, même seuil. */
+  const iSombre = css.indexOf('data-mode="sombre"');
+  const blocSombre = iSombre >= 0 ? css.slice(iSombre, css.indexOf("}", iSombre)) : "";
+  const s = variables(blocSombre);
+  const pairesSombre: [string, string, number][] = [];
+  const ajouterSombre = (nom: string, a?: string, b?: string) => {
+    if (!a || !b) return;
+    const ca = hex(a);
+    const cb = hex(b);
+    if (ca && cb) pairesSombre.push([nom, contraste(ca, cb).toFixed(2), 4.5]);
+  };
+  ajouterSombre("texte/fond", s.texte, s.fond);
+  ajouterSombre("sur-dominante/dominante", s["sur-dominante"], s.dominante);
+  ajouterSombre("sur-accent/accent", s["sur-accent"], s.accent);
+  ajouterSombre("accent/fond", s.accent, s.fond);
+  const faiblesSombre = pairesSombre.filter(([, r]) => Number(r) < 4.5);
+  verifier(
+    dossier + " · contraste sombre",
+    pairesSombre.length >= 3 && faiblesSombre.length === 0,
+    pairesSombre.length ? pairesSombre.map(([n, r]) => n + " " + r + ":1").join(", ") : "bloc sombre introuvable",
+  );
+
   for (const page of PAGES) {
     let html = "";
     try {
