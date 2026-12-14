@@ -1,0 +1,113 @@
+[AGENT: HISTOIRES] RAPPORT — nuit du 15/12, quatrieme passage (dernier tour cadrage)
+Branche : niches-proto. Rien fusionne, pas change de branche.
+
+H1. MESURE PENDANT LE RENDU — FAIT
+- Le rendu ecrit une ligne par image dans livrables/mesures_rendu_a1_court_v6.csv
+  (231 Ko, donc dans Git). Colonnes : image, t, decor, geste, puis pour Leo,
+  Sara et Marc : part visible, part dans le cadre, occlusion, angle de tete.
+- Nombre d'images : piste video 91,909 s a 30 images/s = 2757 images ;
+  le CSV a 2757 lignes. Les deux chiffres sont affiches, ils sont egaux.
+  (Ta liste disait 2760 pour 92 s : la piste video fait 91,909 s, pas 92,0.)
+- Planches EXTRAITES du MP4 (element video, decodage du navigateur, aucune
+  scene redessinee) : livrables/planches/a1v6_t59, a1v6_t106, a1v6_t137,
+  a1v6_t410, a1v6_t450, a1v6_t780.
+- Verification croisee, 3 instants, image contre ligne du CSV :
+  5,9 s : image = rue de nuit, Leo (rouge) et Marc (bleu) entiers, aucun
+    corps coupe ; CSV = Leo 0,932 (cadre 1,000), Marc 0,940 (cadre 1,000).
+  10,6 s : image = meme rue, Leo et Marc entiers et bien visibles ; CSV =
+    Leo 0,024 / Marc 0,991. LA LIGNE CONTREDIT L'IMAGE.
+  41,0 s : image = chambre, Leo au centre, Sara a gauche, Marc a droite,
+    aucun des trois n'est coupe ; CSV = Leo 0,988, Sara 0,925, Marc 0,784,
+    et surtout les trois « dans le cadre » a 1,000.
+- Conclusion H1 : la chaine image -> CSV fonctionne (1 ligne par image, meme
+  nombre), mais la colonne OCCLUSION n'est PAS fiable : a 10,6 s elle passe de
+  0,985 a 0,024 d'une image a la suivante alors que l'image ne change pas.
+  Cause probable : le masque de pixels noir (cache des autres objets) n'a pas
+  la meme transparence que le rendu pour un objet de ce decor. Je ne le
+  corrige pas ce tour : le cadrage, lui, est mesurable et coherent avec l'image.
+
+H2. LE DEFAUT DE 41,0 s — CAUSE TROUVEE, DEFAUT ABSENT DE v6
+- Cause : le garde-fou jugeait la BOITE englobante. Un coin de boite peut
+  passer derriere la camera : sa projection devient absurde, le garde-fou
+  reculait 24 fois (8,4 m) sans jamais obtenir un cadre « propre », et la
+  camera sortait de la piece. Le diagnostic l'a montre noir sur blanc :
+  recul=24, debordeAvant=true, debordeApres=true, et pourtant les trois
+  personnages mesures dans le cadre a 1,000.
+- Correction : le garde-fou juge maintenant les SOMMETS projetes (comme la
+  mesure), et si le groupe ne tient pas malgre tout, la visee est recentree
+  sur son centre. Le recul n'est plus un aveugle.
+- Verification sur le MP4 v6 : a 41,0 s les trois nommes sont a 1,000 dans le
+  cadre, et l'image extraite du MP4 le montre (aucun corps coupe). Aucune
+  image du CSV n'a de nomme SOUS 0,70 DANS LE CADRE a 41,0 s.
+- Reste : 244 images sur 2757 ont un nomme sous 0,70 dans le cadre (8,8 %).
+
+H3. AU PLUS DEUX NOMS PAR SCENE — PARTIEL / BLOQUE
+- Compte dans A1 (18 scenes) : 11 scenes ont 3 noms — scenes 1, 6, 7, 8, 9,
+  10, 11, 12, 15, 16, 17 (Leo, Sara, Marc). Les 7 autres ont 1 ou 2 noms.
+- Le prompt dit deja « Deux personnages nommes au maximum » (server/llm.ts,
+  ligne 169), mais le validateur et le relecteur ne le font pas respecter :
+  aucun test ne le verifie, et ces 11 scenes prouvent que la regle ne tient pas.
+- Le gabarit de placement (deux devant a +/-0,25, revenant decale, distance
+  >= 0,8 largeur) n'est PAS ecrit. Rien de nouveau cote generateur ce tour :
+  sans test avec fournisseur factice, je ne peux pas dire que la regle tient.
+- Surface visible moyenne et recouvrement par scene : non fournis, la colonne
+  d'occlusion n'etant pas fiable (H1). Par decor, sur la part mesuree :
+  rue 890/1384 images conformes, couloir 256/479, chambre 1/446, cuisine 0/448.
+
+H4. GENERATION LONGUE EN TACHE DE FOND REPRENABLE — BLOQUE
+- Non fait. Aucune tache de fond, aucune reprise a la scene manquante, aucune
+  progression « scene 11 sur 18 » : le code en est encore a la requete unique
+  de 150 s. Je le note bloque plutot que de le maquiller. C'est le prochain
+  gros morceau, et il conditionne H5.
+
+H5. TEST A5 — BLOQUE (deux echecs deja comptes)
+- Nuit precedente : « Aucun fournisseur disponible ». Ce tour-ci, avant H4 :
+  fournisseur actif choisi (compatible OpenAI), 10 scenes ecrites, puis 503 a
+  la scene 11. Deux echecs de suite sur ce point : je ne relance pas, comme
+  convenu. livrables/test_ab/A5.txt n'existe pas.
+- Aucune cle affichee, aucun compte, aucun paiement.
+
+H6. RENDU a1_court_v6 — FAIT
+- C:\Sauvegardes\Montaj_rendus\a1_court_v6.mp4 : 92,16 s (mvhd),
+  93 017 574 octets, avc1 1080x1920 + mp4a. Hors Git.
+- Planches extraites du MP4 : un tiers chacun (5,9 s / 41,0 s / 78,0 s),
+  Marc nomme (10,6 s, sous-titre « Marc »), trois personnages (41,0 s),
+  gestes frapper (13,7 s) et tendre (17,8 s en v5, 45,0 s ici).
+- Tableau final, en images conformes sur 2757 :
+  cadrage reel (chaque nomme >= 0,90 DANS LE CADRE) : 2305/2757 = 83,6 %
+  images avec un nomme sous 0,70 dans le cadre : 244 (8,8 %)
+  surface visible (cadre x occlusion) : 1147/2757 = 41,6 % — NON CERTIFIE,
+    la colonne occlusion contredit l'image a 10,6 s
+  tete > 30 degres : 0 image ; sous-titres sur un visage : 0 (regle du mot
+    unique inchangee) ; duree : 92,16 s ; piste audio : oui.
+- Le critere honnete complet (surface visible) donne 41,6 %, sous 80 % :
+  ON S'ARRETE ICI. Je ne relance pas de tour de mesure.
+
+CE QUE SACHA DOIT REGARDER A L'OEIL
+1. Le MP4 v6 avec le son, en entier : la duree et la voix, puis les scenes de
+   chambre et de cuisine (bedroom 1/446, kitchen 0/448 images conformes : ce
+   sont les deux decors ou quelque chose masque encore un corps).
+2. Les six planches extraites (a1v6_*) : elles viennent du MP4, pas d'un rendu.
+3. La scene a 41,0 s : plus personne n'est coupe, mais Marc y est a 78 % de
+   surface visible (un meuble passe devant).
+
+CE QUE JE N'AI PAS PU VERIFIER
+- La colonne occlusion du CSV (voir 10,6 s).
+- Le gabarit de placement et la regle des deux noms : non ecrits, non testes.
+- La reprise d'une generation apres echec : non ecrite.
+- Le MP4 a l'oeil sur 2757 images : trois extraites regardees.
+
+DEFAUTS OUVERTS
+1. Mesure d'occlusion fausse par intermittence (10,6 s).
+2. Chambre et cuisine : presque aucune image conforme (meubles devant les corps).
+3. 11 scenes de A1 a trois noms, sans gabarit de placement.
+4. Generation longue : pas de tache de fond, pas de reprise.
+5. A5 : aucun script complet.
+
+H7. TESTS ET BUILDS
+- bun test server/__tests__ : 547 pass, 0 fail, 46 fichiers (avant : 547/0).
+- bun build server/index.ts : ok (1,0 Mo).
+- bun build web/js/app.js : erreur « Unexpected ) » a settings.js:399, cause par
+  un « catch (err: any) » TypeScript dans un fichier .js (mon ajout du bouton).
+  Corrige, build ok (1,49 Mo). Le commit dbd011d contenait donc ce defaut :
+  il est repare dans le commit qui suit.
