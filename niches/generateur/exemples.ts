@@ -35,8 +35,10 @@ const fabrique = new Function(
       bloquants: { id: string; message: string }[];
       miseEnLigne: { id: string; message: string }[];
       csp: string;
+      apercu: Uint8Array;
     };
     normaliser: (f: unknown) => Record<string, unknown>;
+    referencementRefuse: (f: Record<string, unknown>, ld?: string) => string[];
   };
   fiche: {
     versFiche: (x: unknown) => {
@@ -91,6 +93,7 @@ for (const ex of exemples) {
   await Bun.write(join(sortie, "robots.txt"), site.robots);
   await Bun.write(join(sortie, "404.html"), site.notFound);
   if (site.sitemap) await Bun.write(join(sortie, "sitemap.xml"), site.sitemap);
+  await Bun.write(join(sortie, "apercu.png"), site.apercu);
 
   /* Chaque page du site, pas seulement l'accueil, reste légère. */
   {
@@ -322,6 +325,7 @@ const essaisSections: [string, boolean, string][] = [
     (function () {
       const nu = htmlBase.html
         .replace(/<style>[\s\S]*?<\/style>/g, "")
+        .replace(/src="data:[^"]*"/g, "")
         .replace(/<link[^>]*>/g, "");
       return nu.indexOf("<h1") > 0 && nu.indexOf('href="tel:') > 0 && nu.indexOf(" hidden") < 0 && Buffer.byteLength(nu) < 15000;
     })(),
@@ -519,6 +523,166 @@ for (const note of essai.notes) console.log(`  ${note}`);
     accents.every((a) => !(a.hsl.h >= 50 && a.hsl.h <= 90)),
     accents.map((a) => `${a.accent} (${Math.round(a.hsl.h)}°)`).join(", ")
   );
+}
+
+/* ---------------- référencement, partage, aperçu ---------------- */
+{
+  const verifier = (nom: string, ok: boolean, detail: string) => {
+    controles++;
+    if (!ok) echecs++;
+    console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
+  };
+  const fiche = JSON.parse(await Bun.file(join(ICI, "donnees-boulanger.json")).text());
+  const site = fabrique.site.construireSite(fiche, { inlineCss: false });
+  const pages: [string, string][] = [
+    ["accueil", site.html],
+    ["mentions", site.legalHtml],
+    ["données", site.confidentialite],
+    ["404", site.notFound],
+  ];
+  const publiques = pages.filter(([n]) => n !== "404");
+  const titre = (h: string) => ((h.match(/<title>([^<]*)<\/title>/) || ["", ""])[1] || "").trim();
+  const description = (h: string) =>
+    ((h.match(/<meta name="description" content="([^"]*)"/) || ["", ""])[1] || "").trim();
+
+  const titres = publiques.map(([, h]) => titre(h));
+  verifier(
+    "un titre de page propre, différent par page",
+    titres.every((t) => t.length > 10 && t.length <= 60) && new Set(titres).size === titres.length,
+    titres.map((t) => t.length + " c").join(", "),
+  );
+  const descs = publiques.map(([, h]) => description(h));
+  verifier(
+    "une description par page, sous 160 caractères, en une phrase",
+    descs.every((d) => d.length > 20 && d.length <= 160 && /\.$/.test(d)),
+    descs.map((d) => d.length + " c").join(", "),
+  );
+  verifier(
+    "un seul titre principal par page",
+    pages.every(([, h]) => (h.match(/<h1[\s>]/g) || []).length === 1),
+    pages.map(([n, h]) => n + " " + (h.match(/<h1[\s>]/g) || []).length).join(", "),
+  );
+  verifier(
+    "sous-titres dans le bon ordre",
+    pages.every(([, h]) => {
+      let haut = 1;
+      for (const m of h.matchAll(/<h([1-6])[\s>]/g)) {
+        const n = Number(m[1]);
+        if (n > haut + 1) return false;
+        haut = Math.max(haut, n);
+      }
+      return true;
+    }),
+    "jamais de niveau sauté",
+  );
+  const imgs = [...site.html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+  verifier(
+    "chaque image a un texte alternatif qui décrit la photo",
+    imgs.length > 0 && imgs.every((t) => /alt="[^"]{6,}"/.test(t)),
+    imgs.length + " image(s), toutes décrites",
+  );
+  verifier(
+    "adresse canonique sur chaque page publique",
+    publiques.every(([, h]) => /<link rel="canonical" href="https:\/\/[^"]+"/.test(h)) &&
+      !/rel="canonical"/.test(site.notFound),
+    "accueil, mentions, données ; pas la 404",
+  );
+  verifier(
+    "langue déclarée",
+    pages.every(([, h]) => h.includes('<html lang="fr">')),
+    "fr sur les quatre pages",
+  );
+
+  const ldTexte = (site.html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || ["", ""])[1];
+  let ld: Record<string, any> | null = null;
+  try {
+    ld = JSON.parse(ldTexte) as Record<string, any>;
+  } catch {
+    ld = null;
+  }
+  verifier(
+    "données structurées valides",
+    !!ld && ld["@context"] === "https://schema.org" && typeof ld["@type"] === "string",
+    ld ? String(ld["@type"]) : "JSON illisible",
+  );
+  const joursFiche = Object.entries((fiche.horaires || {}) as Record<string, string>).filter(
+    ([, v]) => String(v).trim() && !/ferm/i.test(String(v)),
+  );
+  /* Le lien téléphone porte l'indicatif : on compare les neuf derniers chiffres. */
+  const telFiche = String(fiche.telephone || "").replace(/\D/g, "");
+  verifier(
+    "données structurées : seulement ce que dit la fiche",
+    !!ld &&
+      ld.name === fiche.nom &&
+      ld.address?.addressLocality === fiche.ville &&
+      String(ld.telephone || "").replace(/\D/g, "").slice(-9) === telFiche.slice(-9) &&
+      [...new Set((ld.openingHoursSpecification || []).map((x: any) => String(x.dayOfWeek).split("/").pop()))]
+        .length === joursFiche.length,
+    ld ? `${ld.name} · ${joursFiche.length} jour(s) d'horaires` : "sans objet",
+  );
+  verifier(
+    "aucune note, aucun avis dans les données",
+    !!ld && !/aggregateRating|ratingValue|reviewCount|"review"/.test(ldTexte),
+    "rien d'inventé",
+  );
+  verifier(
+    "balises d'aperçu sur chaque page publique",
+    publiques.every(
+      ([, h]) =>
+        /property="og:title"/.test(h) && /property="og:description"/.test(h) && /property="og:image"/.test(h),
+    ),
+    "titre, phrase et image",
+  );
+  verifier(
+    "aperçu avec une adresse absolue",
+    /property="og:image" content="https:\/\/[^"]+"/.test(site.html),
+    "le domaine du site sert d'adresse",
+  );
+  const png = site.apercu;
+  const signature = [137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => png[i] === v);
+  const largeur = (png[16] << 24) | (png[17] << 16) | (png[18] << 8) | png[19];
+  const hauteur = (png[20] << 24) | (png[21] << 16) | (png[22] << 8) | png[23];
+  verifier(
+    "carte d'aperçu en PNG, 1200 × 630",
+    signature && largeur === 1200 && hauteur === 630,
+    `${png.length} o, ${largeur} × ${hauteur}`,
+  );
+  verifier(
+    "robots.txt ouvre le site et annonce le plan",
+    /^User-agent: \*$/m.test(site.robots) && /^Allow: \/$/m.test(site.robots) && site.robots.includes("Sitemap: "),
+    site.robots.trim().split("\n").join(" / "),
+  );
+  const locs = [...site.sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  verifier(
+    "plan de site complet, sans page privée",
+    locs.length === 3 &&
+      locs.some((l) => /\/$/.test(l)) &&
+      locs.some((l) => /mentions-legales\.html$/.test(l)) &&
+      locs.some((l) => /confidentialite\.html$/.test(l)) &&
+      !locs.some((l) => /404|apercu/.test(l)),
+    locs.length + " adresse(s) publique(s)",
+  );
+
+  const n = fabrique.site.normaliser(fiche);
+  const refuse = (mod: Record<string, unknown>, ldFaux?: string) =>
+    fabrique.site.referencementRefuse({ ...n, ...mod }, ldFaux);
+  verifier("garde-fou : titre de 61 caractères refusé", refuse({ titre: "T".repeat(61) }).length > 0, "refusé");
+  verifier(
+    "garde-fou : description de 161 caractères refusée",
+    refuse({ description: "a".repeat(160) + "." }).length > 0,
+    "refusée",
+  );
+  verifier(
+    "garde-fou : mot-clé répété trois fois refusé",
+    refuse({ description: "Vitrine vitrine vitrine, ouverte le matin." }).length > 0,
+    "refusé",
+  );
+  verifier(
+    "garde-fou : note ou avis dans les données refusé",
+    refuse({}, '{"@type":"Bakery","aggregateRating":{"ratingValue":4.8}}').length > 0,
+    "refusé",
+  );
+  verifier("garde-fou : la fiche d'exemple passe", refuse({}).length === 0, "aucune faute");
 }
 
 console.log(`\n${controles} contrôles, ${echecs} en échec.`);

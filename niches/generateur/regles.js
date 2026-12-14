@@ -125,7 +125,7 @@
     var liste = Array.isArray(t) ? t : [t];
     for (var i = 0; i < liste.length; i++) {
       var s = String(liste[i] || "");
-      if (/Business|Store|Shop|Bakery|Restaurant|LocalBusiness|Organization|FoodEstablishment/i.test(s)) return true;
+      if (/Business|Store|Shop|Bakery|Restaurant|LocalBusiness|Organization|FoodEstablishment|Plumber|HairSalon|Electrician|RoofingContractor|ProfessionalService/i.test(s)) return true;
     }
     return false;
   }

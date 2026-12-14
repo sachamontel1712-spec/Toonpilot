@@ -105,6 +105,11 @@ function scripts(html: string): { attributs: string; contenu: string }[] {
    balises qui vont chercher quelque chose. Un lien <a href> n'en est pas une. */
 function ressourcesDistantes(html: string, css: string): string[] {
   const trouvees: string[] = [];
+  /* Le canonique et les balises d'aperçu sont des adresses, pas des chargements. */
+  html = String(html || "")
+    .replace(/<link rel="canonical"[^>]*>/g, "")
+    .replace(/<meta[^>]*property="og:[^"]*"[^>]*>/g, "")
+    .replace(/<meta[^>]*name="twitter:[^"]*"[^>]*>/g, "");
   const re = /<(img|script|link|source|iframe|video|audio|object|embed)\b[^>]*?\s(?:src|href)\s*=\s*["'](https?:\/\/[^"']*)/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(html))) trouvees.push(m[1].toLowerCase() + " " + m[2]);
@@ -211,11 +216,17 @@ function analyse(p: Paquet): Controle[] {
     !p.sitemap || p.robots.includes("Sitemap: ") ,
     "robots.txt indique le plan de site quand il existe"
   );
+  const adresses = (p.sitemap.match(/<loc>(https:\/\/[^<]+)<\/loc>/g) || []).map((x) => x.slice(5, -6));
+  const pagesPubliques = 3 + (p.cgv ? 1 : 0);
   ajouter(
     "sitemap",
     /^<\?xml version="1\.0" encoding="UTF-8"\?>/.test(p.sitemap) &&
-      (p.sitemap.match(/<loc>https:\/\/[^<]+<\/loc>/g) || []).length === 1,
-    "sitemap.xml est un XML valide, avec une seule adresse absolue"
+      adresses.length === pagesPubliques &&
+      adresses.some((a) => a.endsWith("/")) &&
+      adresses.some((a) => a.endsWith("mentions-legales.html")) &&
+      adresses.some((a) => a.endsWith("confidentialite.html")) &&
+      !adresses.some((a) => /404|apercu/.test(a)),
+    `sitemap.xml : ${adresses.length} adresse(s) publique(s), aucune page privée`
   );
   ajouter(
     "404",

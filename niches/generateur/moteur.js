@@ -509,6 +509,12 @@
     base.description = couper(sansPointFinal(base.accroche), 150) + ".";
     base.h1 = base.metierLong + (base.ville ? " à " + base.ville : "");
 
+    /* Un site qui triche sur son titre, sa description ou ses données ne sort pas. */
+    var fautesReferencement = referencementRefuse(base);
+    if (fautesReferencement.length) {
+      throw new Error("Site refusé : " + fautesReferencement.join(" ; ") + ".");
+    }
+
     /* Trois étapes : les mots du commerçant quand il les a donnés, sinon le
        texte du métier. Jamais un mélange des deux. */
     var etapesFiche = (f.etapes || [])
@@ -844,6 +850,375 @@
 
   /* ---------------- JSON-LD ---------------- */
 
+/* ---------------- référencement, partage, aperçu ---------------- */
+
+  /* Type schema.org du métier. Rien d'autre n'est déclaré : un type inconnu
+     retombe sur LocalBusiness, jamais sur un type inventé. */
+  var TYPES_SCHEMA = {
+    boulanger: "Bakery",
+    artisan: "Plumber",
+    coiffeur: "HairSalon",
+    coach: "EducationalOrganization",
+    association: "Organization",
+    professionnel: "LocalBusiness",
+  };
+
+  function adressePage(f, fichier) {
+    var base = f.domaine ? String(f.domaine).replace(/\/+$/, "") : "";
+    if (!base) return "";
+    return base + "/" + (fichier || "");
+  }
+
+  /* Une photo intégrée en data URI ne sert pas d'aperçu : les messageries
+     n'acceptent qu'une adresse. Sans photo, la carte dessinée prend la place. */
+  function imagePartage(f) {
+    var p = f.photos && f.photos.length ? f.photos[0].src : "";
+    if (!p || p.indexOf("data:") === 0) return "apercu.png";
+    return p;
+  }
+
+  /* Titre, adresse canonique et balises d'aperçu pour une page. */
+  function metaPartage(f, titre, description, fichier) {
+    var url = adressePage(f, fichier);
+    var image = imagePartage(f);
+    /* Sans domaine connu, le chemin reste relatif : mieux qu'aucune image. */
+    if (image.indexOf("http") !== 0) image = adressePage(f, image) || image;
+    var l = [];
+    if (url) l.push('  <link rel="canonical" href="' + esc(url) + '">');
+    if (image) l.push('  <meta property="og:image" content="' + esc(image) + '">');
+    l.push(
+      '  <meta property="og:type" content="website">',
+      '  <meta property="og:locale" content="fr_FR">',
+      '  <meta property="og:site_name" content="' + esc(f.nom) + '">',
+      '  <meta property="og:title" content="' + esc(titre) + '">',
+      '  <meta property="og:description" content="' + esc(description) + '">'
+    );
+    if (url) l.push('  <meta property="og:url" content="' + esc(url) + '">');
+    if (image)
+      l.push(
+        '  <meta property="og:image:width" content="1200">',
+        '  <meta property="og:image:height" content="630">',
+        '  <meta property="og:image:alt" content="' + esc(f.nom + (f.ville ? " · " + f.ville : "")) + '">'
+      );
+    l.push(
+      '  <meta name="twitter:card" content="summary_large_image">',
+      '  <meta name="twitter:title" content="' + esc(titre) + '">',
+      '  <meta name="twitter:description" content="' + esc(description) + '">'
+    );
+    if (image) l.push('  <meta name="twitter:image" content="' + esc(image) + '">');
+    return l;
+  }
+
+  /* ---------- carte d'aperçu 1200 × 630, dessinée sans dépendance ----------
+     Deux couleurs seulement (marque et blanc), un octet par pixel ramené à un
+     bit : le fichier reste sous 100 Ko et se compresse sans outil externe. */
+
+  var GLYPHES = {
+    A: "01110/10001/10001/11111/10001/10001/10001",
+    B: "11110/10001/10001/11110/10001/10001/11110",
+    C: "01110/10001/10000/10000/10000/10001/01110",
+    D: "11110/10001/10001/10001/10001/10001/11110",
+    E: "11111/10000/10000/11110/10000/10000/11111",
+    F: "11111/10000/10000/11110/10000/10000/10000",
+    G: "01110/10001/10000/10111/10001/10001/01111",
+    H: "10001/10001/10001/11111/10001/10001/10001",
+    I: "11111/00100/00100/00100/00100/00100/11111",
+    J: "00111/00010/00010/00010/00010/10010/01100",
+    K: "10001/10010/10100/11000/10100/10010/10001",
+    L: "10000/10000/10000/10000/10000/10000/11111",
+    M: "10001/11011/10101/10101/10001/10001/10001",
+    N: "10001/11001/10101/10011/10001/10001/10001",
+    O: "01110/10001/10001/10001/10001/10001/01110",
+    P: "11110/10001/10001/11110/10000/10000/10000",
+    Q: "01110/10001/10001/10001/10101/10010/01101",
+    R: "11110/10001/10001/11110/10100/10010/10001",
+    S: "01111/10000/10000/01110/00001/00001/11110",
+    T: "11111/00100/00100/00100/00100/00100/00100",
+    U: "10001/10001/10001/10001/10001/10001/01110",
+    V: "10001/10001/10001/10001/10001/01010/00100",
+    W: "10001/10001/10001/10101/10101/11011/10001",
+    X: "10001/10001/01010/00100/01010/10001/10001",
+    Y: "10001/10001/01010/00100/00100/00100/00100",
+    Z: "11111/00001/00010/00100/01000/10000/11111",
+    "0": "01110/10011/10101/10101/10101/11001/01110",
+    "1": "00100/01100/00100/00100/00100/00100/01110",
+    "2": "01110/10001/00001/00010/00100/01000/11111",
+    "3": "11111/00010/00100/00010/00001/10001/01110",
+    "4": "00010/00110/01010/10010/11111/00010/00010",
+    "5": "11111/10000/11110/00001/00001/10001/01110",
+    "6": "00110/01000/10000/11110/10001/10001/01110",
+    "7": "11111/00001/00010/00100/01000/01000/01000",
+    "8": "01110/10001/10001/01110/10001/10001/01110",
+    "9": "01110/10001/10001/01111/00001/00010/01100",
+    " ": "00000/00000/00000/00000/00000/00000/00000",
+    "-": "00000/00000/00000/11111/00000/00000/00000",
+    ".": "00000/00000/00000/00000/00000/01100/01100",
+    ",": "00000/00000/00000/00000/01100/01100/00100",
+    "'": "00100/00100/00000/00000/00000/00000/00000",
+    ":": "00000/01100/01100/00000/01100/01100/00000",
+  };
+
+  function plierTexte(t) {
+    var map = {
+      "À": "A", "Â": "A", "Ä": "A", "É": "E", "È": "E", "Ê": "E", "Ë": "E",
+      "Î": "I", "Ï": "I", "Ô": "O", "Ö": "O", "Ù": "U", "Û": "U", "Ü": "U",
+      "Ç": "C", "·": "-", "’": "'", "‘": "'", "–": "-", "—": "-",
+    };
+    var s = String(t || "");
+    var out = "";
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      out += map[c] || c;
+    }
+    return out
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toUpperCase();
+  }
+
+  function decouperTexte(texte, colonnes) {
+    var mots = String(texte).split(/\s+/).filter(Boolean);
+    var lignes = [];
+    var ligne = "";
+    for (var i = 0; i < mots.length; i++) {
+      var m = mots[i];
+      while (m.length > colonnes) {
+        if (ligne) {
+          lignes.push(ligne);
+          ligne = "";
+        }
+        lignes.push(m.slice(0, colonnes));
+        m = m.slice(colonnes);
+      }
+      var essai = ligne ? ligne + " " + m : m;
+      if (essai.length <= colonnes) ligne = essai;
+      else {
+        if (ligne) lignes.push(ligne);
+        ligne = m;
+      }
+    }
+    if (ligne) lignes.push(ligne);
+    return lignes;
+  }
+
+  function dessinerTexte(bits, L, H, x0, y0, texte, echelle) {
+    var x = x0;
+    for (var i = 0; i < texte.length; i++) {
+      var g = (GLYPHES[texte.charAt(i)] || GLYPHES[" "]).split("/");
+      for (var r = 0; r < g.length; r++) {
+        for (var c = 0; c < g[r].length; c++) {
+          if (g[r].charAt(c) !== "1") continue;
+          for (var dy = 0; dy < echelle; dy++) {
+            var y = y0 + r * echelle + dy;
+            if (y < 0 || y >= H) continue;
+            for (var dx = 0; dx < echelle; dx++) {
+              var xp = x + c * echelle + dx;
+              if (xp < 0 || xp >= L) continue;
+              bits[y * L + xp] = 1;
+            }
+          }
+        }
+      }
+      x += 6 * echelle;
+    }
+    return x;
+  }
+
+  function dessinerPlein(bits, L, H, x0, y0, largeur, hauteur) {
+    for (var y = y0; y < y0 + hauteur && y < H; y++) {
+      for (var x = x0; x < x0 + largeur && x < L; x++) {
+        if (y >= 0 && x >= 0) bits[y * L + x] = 1;
+      }
+    }
+  }
+
+  var TABLE_CRC = null;
+  function crc32(donnees) {
+    if (!TABLE_CRC) {
+      TABLE_CRC = [];
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        TABLE_CRC[n] = c >>> 0;
+      }
+    }
+    var crc = 0xffffffff;
+    for (var i = 0; i < donnees.length; i++) crc = TABLE_CRC[(crc ^ donnees[i]) & 255] ^ (crc >>> 8);
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function adler32(donnees) {
+    var a = 1;
+    var b = 0;
+    for (var i = 0; i < donnees.length; i++) {
+      a = (a + donnees[i]) % 65521;
+      b = (b + a) % 65521;
+    }
+    return ((b << 16) | a) >>> 0;
+  }
+
+  /* zlib sans compression : des blocs stockés, acceptés par tous les lecteurs. */
+  function zlibStocke(donnees) {
+    var parts = [new Uint8Array([0x78, 0x01])];
+    var i = 0;
+    while (i < donnees.length) {
+      var n = Math.min(65535, donnees.length - i);
+      var bloc = new Uint8Array(5 + n);
+      bloc[0] = i + n >= donnees.length ? 1 : 0;
+      bloc[1] = n & 255;
+      bloc[2] = (n >>> 8) & 255;
+      bloc[3] = ~n & 255;
+      bloc[4] = (~n >>> 8) & 255;
+      bloc.set(donnees.subarray(i, i + n), 5);
+      parts.push(bloc);
+      i += n;
+    }
+    var ad = adler32(donnees);
+    parts.push(new Uint8Array([(ad >>> 24) & 255, (ad >>> 16) & 255, (ad >>> 8) & 255, ad & 255]));
+    var taille = 0;
+    for (var p = 0; p < parts.length; p++) taille += parts[p].length;
+    var out = new Uint8Array(taille);
+    var pos = 0;
+    for (var q = 0; q < parts.length; q++) {
+      out.set(parts[q], pos);
+      pos += parts[q].length;
+    }
+    return out;
+  }
+
+  function pngChunk(type, donnees) {
+    var out = new Uint8Array(12 + donnees.length);
+    var vue = new DataView(out.buffer);
+    vue.setUint32(0, donnees.length);
+    for (var i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+    out.set(donnees, 8);
+    var crcDonnees = new Uint8Array(4 + donnees.length);
+    for (var j = 0; j < 4; j++) crcDonnees[j] = type.charCodeAt(j);
+    crcDonnees.set(donnees, 4);
+    vue.setUint32(8 + donnees.length, crc32(crcDonnees));
+    return out;
+  }
+
+  function hexRgb(hex) {
+    var h = String(hex || "#334155").replace("#", "");
+    if (h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+    return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0];
+  }
+
+  /* Carte de partage : nom du commerce et métier, en blanc sur la couleur de
+     marque. Aucune donnée que la fiche ne contient pas. */
+  function apercuPng(f) {
+    var L = 1200;
+    var H = 630;
+    var bits = new Uint8Array(L * H);
+    var marge = 72;
+    var utile = L - 2 * marge;
+
+    var nom = plierTexte(f.nom);
+    var echelle = 16;
+    var lignes = [];
+    while (echelle > 6) {
+      lignes = decouperTexte(nom, Math.floor(utile / (6 * echelle)));
+      if (lignes.length * 9 * echelle <= 300) break;
+      echelle -= 1;
+    }
+    var y = 170 - Math.max(0, (lignes.length - 1) * 20);
+    for (var i = 0; i < lignes.length; i++) {
+      dessinerTexte(bits, L, H, marge, y, lignes[i], echelle);
+      y += 9 * echelle;
+    }
+    dessinerPlein(bits, L, H, marge, y + 24, 108, 8);
+    y += 74;
+
+    var sous = plierTexte([f.metierLong, f.ville].filter(Boolean).join(" - "));
+    var lignesSous = decouperTexte(sous, Math.floor(utile / (6 * 5)));
+    for (var j = 0; j < lignesSous.length && j < 2; j++) {
+      dessinerTexte(bits, L, H, marge, y, lignesSous[j], 5);
+      y += 9 * 5;
+    }
+
+    var largeurOctets = (L + 7) >> 3;
+    var brut = new Uint8Array((largeurOctets + 1) * H);
+    for (var r = 0; r < H; r++) {
+      var base = r * (largeurOctets + 1);
+      brut[base] = 0;
+      for (var c = 0; c < largeurOctets; c++) {
+        var octet = 0;
+        for (var k = 0; k < 8; k++) {
+          var x = c * 8 + k;
+          if (x < L && bits[r * L + x]) octet |= 0x80 >> k;
+        }
+        brut[base + 1 + c] = octet;
+      }
+    }
+
+    var ihdr = new Uint8Array(13);
+    var vue = new DataView(ihdr.buffer);
+    vue.setUint32(0, L);
+    vue.setUint32(4, H);
+    ihdr[8] = 1;
+    ihdr[9] = 3;
+    ihdr[10] = 0;
+    ihdr[11] = 0;
+    ihdr[12] = 0;
+    var fondRgb = hexRgb(f.couleur);
+    var plte = new Uint8Array([fondRgb[0], fondRgb[1], fondRgb[2], 255, 255, 255]);
+    var morceaux = [
+      new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
+      pngChunk("IHDR", ihdr),
+      pngChunk("PLTE", plte),
+      pngChunk("IDAT", zlibStocke(brut)),
+      pngChunk("IEND", new Uint8Array(0)),
+    ];
+    var taille = 0;
+    for (var m = 0; m < morceaux.length; m++) taille += morceaux[m].length;
+    var png = new Uint8Array(taille);
+    var pos = 0;
+    for (var n = 0; n < morceaux.length; n++) {
+      png.set(morceaux[n], pos);
+      pos += morceaux[n].length;
+    }
+    return png;
+  }
+
+  /* ---------- garde-fou : un site qui triche ne sort pas ---------- */
+
+  var MOTS_VIDES = {
+    avec: 1, pour: 1, dans: 1, chez: 1, votre: 1, notre: 1, vous: 1, nous: 1,
+    tous: 1, tout: 1, toute: 1, plus: 1, sans: 1, sur: 1, une: 1, des: 1,
+    les: 1, est: 1, sont: 1, que: 1, qui: 1, aux: 1, par: 1, du: 1, de: 1,
+    la: 1, le: 1, et: 1, en: 1, il: 1, on: 1,
+  };
+
+  function repetitionTriple(texte) {
+    var mots = plierTexte(texte)
+      .toLowerCase()
+      .split(/[^a-z0-9]+/);
+    var compte = {};
+    for (var i = 0; i < mots.length; i++) {
+      var m = mots[i];
+      if (!m || m.length < 4 || MOTS_VIDES[m]) continue;
+      compte[m] = (compte[m] || 0) + 1;
+      if (compte[m] >= 3) return m;
+    }
+    return "";
+  }
+
+  /* Rend la liste des fautes. Vide : le site passe. Le second argument sert
+     aux essais : il permet de présenter des données structurées fautives. */
+  function referencementRefuse(f, texteLd) {
+    var fautes = [];
+    if (String(f.titre || "").length > 60) fautes.push("titre de page au-dessus de 60 caractères");
+    if (String(f.description || "").length > 160) fautes.push("description au-dessus de 160 caractères");
+    var rep = repetitionTriple(f.description);
+    if (rep) fautes.push("mot « " + rep + " » répété trois fois dans la description");
+    var ld = texteLd || jsonld(f);
+    if (/aggregateRating|ratingValue|reviewCount|"review"/.test(ld)) {
+      fautes.push("note ou avis dans les données structurées");
+    }
+    return fautes;
+  }
+
   function jsonld(f) {
     var jours = [];
     JOURS.forEach(function (j, i) {
@@ -859,7 +1234,7 @@
 
     var d = {
       "@context": "https://schema.org",
-      "@type": "LocalBusiness",
+      "@type": TYPES_SCHEMA[f.metier] || "LocalBusiness",
       name: f.nom,
       description: f.description,
       telephone: f.telephone ? telLien(f.telephone) : undefined,
@@ -872,8 +1247,8 @@
       },
       openingHoursSpecification: jours.length ? jours : undefined,
       areaServed: f.zone && f.zone.length ? f.zone : undefined,
-      url: f.domaine || undefined,
-      image: f.photos && f.photos.length ? f.photos[0].src : undefined,
+      url: f.domaine ? adressePage(f, "") : undefined,
+      image: adressePage(f, imagePartage(f)) || undefined,
       email: f.email || undefined,
     };
     return JSON.stringify(d).replace(/</g, "\\u003c");
@@ -1432,6 +1807,7 @@
       "  <title>" + esc(f.titre) + "</title>",
       '  <meta name="description" content="' + esc(f.description) + '">',
       '  <meta name="theme-color" content="' + esc(f.palette.dominante) + '">',
+      ...metaPartage(f, f.titre, f.description, ""),
       provenance,
       inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + cspPage + '">',
       /* Sans feuille, la page reste lisible : le texte garde sa taille, les
@@ -1521,20 +1897,30 @@
 
   /* Un plan de site ne contient que la page d'accueil : les mentions legales
      portent noindex. Sans adresse connue, pas de plan de site du tout. */
-  function sitemapXml(f) {
+  /* Toutes les pages publiques y sont, les pages légales comprises. La 404 et
+     la page d'aperçu n'y sont jamais. En page unique (aperçu de l'app), les
+     pages légales sont dans le fichier : il n'y a qu'une adresse. */
+  function sitemapXml(f, uneSeulePage) {
     if (!f.domaine) return "";
-    return [
-      '<?xml version="1.0" encoding="UTF-8"?>',
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-      "  <url>",
-      "    <loc>" + esc(f.domaine) + "/</loc>",
-      "    <lastmod>" + VERSION + "</lastmod>",
-      "    <changefreq>monthly</changefreq>",
-      "    <priority>1.0</priority>",
-      "  </url>",
-      "</urlset>",
-      "",
-    ].join("\n");
+    var base = String(f.domaine).replace(/\/+$/, "");
+    var pages = [["", "1.0"]];
+    if (!uneSeulePage) {
+      pages.push(["mentions-legales.html", "0.3"], ["confidentialite.html", "0.3"]);
+      if (txt((f.vente || {}).enLigne) === "oui") pages.push(["cgv.html", "0.3"]);
+    }
+    var out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
+    for (var i = 0; i < pages.length; i++) {
+      out.push(
+        "  <url>",
+        "    <loc>" + esc(base + "/" + pages[i][0]) + "</loc>",
+        "    <lastmod>" + VERSION + "</lastmod>",
+        "    <changefreq>monthly</changefreq>",
+        "    <priority>" + pages[i][1] + "</priority>",
+        "  </url>"
+      );
+    }
+    out.push("</urlset>", "");
+    return out.join("\n");
   }
 
   function page404(f, lienCss) {
@@ -1633,7 +2019,8 @@
       jsMode: inline ? "" : SCRIPT_MODE_BOOT + "\n",
       entetes: entetes("sha256-" + sha256(cssPremierEcran(feuille))),
       robots: robotsTxt(f),
-      sitemap: sitemapXml(f),
+      sitemap: sitemapXml(f, inline),
+      apercu: apercuPng(f),
       notFound: serre(page404(f, lienCss)),
       confidentialite: serre(construireConfidentialite(fiche, opts)),
       cgv: serre(construireCgv(fiche, opts)),
@@ -1715,7 +2102,7 @@
       '  <meta name="viewport" content="width=device-width, initial-scale=1">',
       "  <title>Mentions légales — " + esc(f.nom) + "</title>",
       '  <meta name="description" content="Mentions légales de ' + esc(f.nom) + ".\">",
-      '  <meta name="robots" content="noindex">',
+      ...metaPartage(f, "Mentions légales — " + f.nom, "Mentions légales de " + f.nom + ".", "mentions-legales.html"),
       inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
       inline ? "  <style>\n" + css(f.palette, f.paletteSombre) + "\n  </style>" : '  <link rel="stylesheet" href="' + esc(lienCss) + '">',
       '  <script>' + SCRIPT_MODE_BOOT + '</script>',
@@ -1819,7 +2206,7 @@
       '  <meta name="viewport" content="width=device-width, initial-scale=1">',
       "  <title>Données personnelles — " + esc(f.nom) + "</title>",
       '  <meta name="description" content="Ce que ' + esc(f.nom) + " fait de vos données, et comment les faire effacer.\">",
-      '  <meta name="robots" content="noindex">',
+      ...metaPartage(f, "Données personnelles — " + f.nom, "" + f.nom + ".", "confidentialite.html"),
       inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
       inline ? "  <style>\n" + css(f.palette, f.paletteSombre) + "\n  </style>" : '  <link rel="stylesheet" href="' + esc(lienCss) + '">',
       '  <script>' + SCRIPT_MODE_BOOT + '</script>',
@@ -2002,7 +2389,7 @@
       '  <meta name="viewport" content="width=device-width, initial-scale=1">',
       "  <title>Conditions générales de vente — " + esc(f.nom) + "</title>",
       '  <meta name="description" content="Conditions générales de vente en ligne de ' + esc(f.nom) + ".\">",
-      '  <meta name="robots" content="noindex">',
+      ...metaPartage(f, "Conditions générales de vente — " + f.nom, "Conditions générales de vente en ligne de " + f.nom + ".", "cgv.html"),
       inline ? "" : '  <meta http-equiv="Content-Security-Policy" content="' + CSP_META + '">',
       inline ? "  <style>\n" + css(f.palette, f.paletteSombre) + "\n  </style>" : '  <link rel="stylesheet" href="' + esc(lienCss) + '">',
       '  <script>' + SCRIPT_MODE_BOOT + '</script>',
@@ -2054,6 +2441,8 @@
     normaliser: normaliser,
     titrePage: titrePage,
     construireSite: construireSite,
+    apercuPng: apercuPng,
+    referencementRefuse: referencementRefuse,
     construireMentions: construireMentions,
     construireCgv: construireCgv,
     cgvBloquants: cgvBloquants,

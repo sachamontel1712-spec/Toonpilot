@@ -944,6 +944,22 @@ if (await Bun.file(chrome).exists()) {
     page.indexOf("<h1") > 0 && (!telFiche || page.indexOf("tel:") > 0) && !/<(body|main|h1)[^>]*\shidden/.test(page),
     "titre " + page.indexOf("<h1") + ", tel " + (telFiche ? page.indexOf("tel:") : "sans numero dans la fiche"),
   );
+  /* Le partage : balises d'aperçu et carte d'aperçu servie avec le site. */
+  ajouter(
+    "la page porte ses balises d'aperçu",
+    /property="og:title"/.test(page) && /property="og:description"/.test(page) && /property="og:image"/.test(page),
+    "titre, phrase et image",
+  );
+  const carte = await fetch(base + "/sites/" + idNeuve + "/apercu.png");
+  const octets = new Uint8Array(await carte.arrayBuffer());
+  ajouter(
+    "la carte d'aperçu est servie",
+    carte.status === 200 &&
+      (carte.headers.get("content-type") || "").includes("image/png") &&
+      [137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => octets[i] === v),
+    (carte.headers.get("content-type") || "sans type") + ", " + octets.length + " o",
+  );
+
   const mentions = await fetch(base + "/sites/" + idNeuve + "/mentions-legales.html");
   ajouter("les pages légales sont servies à côté", mentions.status === 200 && (await mentions.text()).includes("<h1"), String(mentions.status));
 }

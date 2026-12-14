@@ -510,6 +510,7 @@ const PAGES_SITE = [
   "robots.txt",
   "sitemap.xml",
   "_headers",
+  "apercu.png",
 ] as const;
 
 const TYPES_SITE: Record<string, string> = {
@@ -518,6 +519,7 @@ const TYPES_SITE: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
   ".xml": "application/xml; charset=utf-8",
+  ".png": "image/png",
 };
 
 /** Écrit le site de la fiche dans data/clients/<id>/. */
@@ -561,6 +563,8 @@ export function regenerer(id: string): { html: string; at: string } {
   for (const [nom, contenu] of Object.entries(voisins)) {
     if (contenu) writeFileSync(join(dossier, nom), contenu, "utf8");
   }
+  /* La carte de partage vient de la fiche : nom et métier, aucune photo inventée. */
+  if (paquet.apercu && paquet.apercu.length) writeFileSync(join(dossier, "apercu.png"), paquet.apercu);
   const at = new Date().toISOString();
   client.siteAt = at;
   client.siteCss = nomCss;
