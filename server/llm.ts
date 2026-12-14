@@ -1040,14 +1040,27 @@ export type ProviderAttempt = {
  * « Aucun fournisseur disponible » : le principal et le secours ont échoué.
  * Le code reste PROVIDER_DOWN pour que le serveur réponde 503 et non 400.
  */
-export function noProvider(causes: any[] = []): Error {
+export function noProvider(causes: any[] = [], llm?: any): Error {
   const detail = causes
     .map((c) => String(c?.message || c || ""))
     .filter(Boolean)
     .join(" · ")
     .slice(0, 200);
+  // Le message doit permettre de réparer sans deviner : quel fournisseur est
+  // actif, quel service est prêt mais non choisi, et où cliquer.
+  const actif = String(llm?.provider || "free");
+  const noms: Record<string, string> = {
+    free: "gratuit", offline: "hors-ligne", ollama: "Ollama local",
+    gemini: "Gemini", groq: "Groq", openrouter: "OpenRouter", compat: "compatible OpenAI",
+  };
+  const c = llm?.compat || {};
+  const pretMaisPasChoisi =
+    actif !== "compat" && !!String(c.baseUrl || "").trim() && !!String(c.apiKey || "").trim();
+  const conseil = pretMaisPasChoisi
+    ? " Le service compatible OpenAI est configuré : dans Réglages, clique « Utiliser ce fournisseur pour écrire les scripts »."
+    : " Dans Réglages, choisis un fournisseur et vérifie sa clé, puis clique « Tester le fournisseur ».";
   const err = new Error(
-    `Aucun fournisseur disponible : le fournisseur principal et le secours local n'ont pas répondu.${detail ? ` (${detail})` : ""}`,
+    `Aucun fournisseur disponible : le fournisseur actif (${noms[actif] || actif}) et le secours local n'ont pas répondu.${detail ? ` (${detail})` : ""}${conseil}`,
   );
   (err as any).code = "PROVIDER_DOWN";
   (err as any).kind = "NO_PROVIDER";
@@ -1209,7 +1222,7 @@ export async function callWithFallback(
       failures.push(e);
     }
   }
-  throw noProvider(failures);
+  throw noProvider(failures, llm);
 }
 
 /** Le refus vient-il du quota du modèle gratuit (et non d'une panne) ? */

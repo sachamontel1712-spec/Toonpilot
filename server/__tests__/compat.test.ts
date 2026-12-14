@@ -39,6 +39,25 @@ describe("fournisseur compatible OpenAI : conditions d'appel", () => {
     expect(String(err?.message)).toContain("Aucun fournisseur disponible");
   });
 
+  it("le refus dit quel fournisseur est actif et quel bouton cliquer", async () => {
+    // Le test de connexion peut réussir alors que le fournisseur actif est
+    // resté « gratuit » : le message doit le dire et désigner le bouton.
+    const pretMaisPasChoisi = { ...base, provider: "free", compat: { ...base.compat } };
+    let err: any = null;
+    try {
+      await callWithFallback("prompt", pretMaisPasChoisi, async () => {
+        throw new Error("muet");
+      });
+    } catch (e) {
+      err = e;
+    }
+    const m = String(err?.message || "");
+    expect(m).toContain("le fournisseur actif (gratuit)");
+    expect(m).toContain("Utiliser ce fournisseur pour écrire les scripts");
+    // Aucune clé ne doit apparaître dans le message.
+    expect(m).not.toContain("SK-TEST-123");
+  });
+
   it("n'est jamais appelé sans adresse", async () => {
     const sansUrl = { ...base, compat: { ...base.compat, baseUrl: "" } };
     const seen: ProviderAttempt[] = [];

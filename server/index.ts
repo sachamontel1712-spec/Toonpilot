@@ -428,6 +428,22 @@ async function api(req: Request, url: URL): Promise<Response> {
   // ---------- le fournisseur de texte, testé sur demande ----------
   // Un appel court, une phrase claire, et la liste des modèles. La clé ne
   // sort jamais : elle n'est lue que par le serveur.
+  // « Utiliser ce fournisseur pour écrire les scripts » : change seulement le
+  // fournisseur actif (et son modèle s'il est donné). La clé ne bouge pas et
+  // ne sort jamais du serveur.
+  if (p === "/api/llm/utiliser" && method === "POST") {
+    const corps: any = await req.json().catch(() => ({}));
+    const c: any = getDB().settings.llm.compat || {};
+    if (!String(c.baseUrl || "").trim() || !String(c.apiKey || "").trim())
+      return fail("Aucune adresse ou aucune clé compatible OpenAI n'est enregistrée. Renseigne-les d'abord.");
+    const modele = String(corps?.model || c.model || "").trim();
+    const llmPatch: any = { provider: "compat", compat: { enabled: true } };
+    if (modele) { llmPatch.compat.model = modele; llmPatch.model = modele; }
+    setSettings({ llm: llmPatch });
+    log("info", "Fournisseur actif : compatible OpenAI (choisi apres un test reussi).");
+    return json({ ok: true, provider: "compat", modele });
+  }
+
   if (p === "/api/llm/tester" && method === "POST") {
     const corps: any = await req.json().catch(() => ({}));
     const r = await testerFournisseur(getDB().settings.llm as any, String(corps?.model || "").trim() || undefined);

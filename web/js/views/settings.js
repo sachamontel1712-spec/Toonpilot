@@ -381,6 +381,29 @@ export default {
         etat.textContent = r.ok
           ? `Réponse en ${(r.ms / 1000).toFixed(1)} s avec ${r.modele}.`
           : r.erreur || "Le fournisseur n'a pas répondu.";
+        // Un test reussi ne suffit pas : le fournisseur actif peut rester
+        // « gratuit ». Ce bouton choisit le service testé, sans toucher la clé.
+        if (r.ok && st.llm.provider !== "compat" && liste.parentElement) {
+          const b = document.createElement("button");
+          b.className = "btn btn-sm btn-primary";
+          b.id = "utiliser-fournisseur";
+          b.textContent = "Utiliser ce fournisseur pour écrire les scripts";
+          b.onclick = async () => {
+            b.disabled = true;
+            try {
+              const u = await api("/api/llm/utiliser", { method: "POST", body: { model: r.modele } });
+              etat.className = "small good";
+              etat.textContent = u.ok
+                ? `Fournisseur actif : compatible OpenAI (${u.modele || "modèle par défaut"}). Les prochains scripts passent par lui.`
+                : u.error || "Le fournisseur n'a pas pu être choisi.";
+            } catch (err: any) {
+              etat.className = "small warn";
+              etat.textContent = err.message;
+            }
+            b.remove();
+          };
+          liste.parentElement.insertBefore(b, liste.nextSibling);
+        }
         if (r.modeles?.length) {
           liste.innerHTML = r.modeles
             .slice(0, 40)
