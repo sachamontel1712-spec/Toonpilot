@@ -396,7 +396,7 @@ export default {
               etat.textContent = u.ok
                 ? `Fournisseur actif : compatible OpenAI (${u.modele || "modèle par défaut"}). Les prochains scripts passent par lui.`
                 : u.error || "Le fournisseur n'a pas pu être choisi.";
-            } catch (err: any) {
+            } catch (err) {
               etat.className = "small warn";
               etat.textContent = err.message;
             }
