@@ -2357,11 +2357,34 @@ async function renderVideoOffline({
       console.warn("Scène 3D indisponible, repli sur le rendu 2D :", e?.message);
     }
   }
+  // Mesure par image : activée par le script de rendu. Elle mesure l'image
+  // qui vient d'être dessinée, la même que celle encodée dans le MP4.
+  const mesure = (t) => {
+    if (typeof window === "undefined" || !window.__mesureRendu || !stage) return;
+    try {
+      const v = stage.verifier();
+      const persos = (v?.persos || [])
+        .filter((p) => p.visible)
+        .map((p) => ({
+          nom: p.nom,
+          dedans: p.dedans,
+          occlusion: p.occlusion,
+          part: p.part,
+          tete: p.angleTete,
+        }));
+      if (!window.__mesures) window.__mesures = [];
+      window.__mesures.push({ t, scene: stage.last?.setId || "", act: stage.last?.act || "", persos });
+    } catch (e) {
+      if (!window.__mesureErreur) window.__mesureErreur = String(e?.message || e);
+    }
+  };
+
   const paint = (t) => {
     if (stage) {
       stage.draw(t);
       ctx.drawImage(stage.canvas, 0, 0, W, H);
       drawOverlay(ctx, W, H, style, video, timeline, settings, t);
+      mesure(t);
     } else {
       drawFrame(ctx, W, H, style, video, timeline, settings, t);
     }

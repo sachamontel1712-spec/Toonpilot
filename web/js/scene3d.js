@@ -6563,20 +6563,42 @@ export function createStage3D(W, H, style, video, timeline) {
       if (hero.root.visible && sceneCast?.heros) nommesRoots.push(hero.root);
       if (partner.root.visible && sceneCast?.secondaire) nommesRoots.push(partner.root);
       if (ghost && ghost.root.visible && sceneCast?.central) nommesRoots.push(ghost.root);
-      const boite = new THREE.Box3();
+      // Tous les sommets projetés, pas les coins d'une boîte : un coin peut
+      // être derrière la caméra et faire reculer sans fin.
       const p = new THREE.Vector3();
       const deborde = () => {
         for (const r of nommesRoots) {
-          boite.setFromObject(r);
-          if (boite.isEmpty()) continue;
-          for (const x of [boite.min.x, boite.max.x]) for (const y of [boite.min.y, boite.max.y]) for (const z of [boite.min.z, boite.max.z]) {
-            p.set(x, y, z).project(camera);
-            if (Math.abs(p.x) > 0.92 || Math.abs(p.y) > 0.92) return true;
-          }
+          r.updateMatrixWorld(true);
+          let hors = false;
+          r.traverse((o) => {
+            const pos = o.isMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+            if (!pos || hors) return;
+            for (let i = 0; i < pos.count; i++) {
+              p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).project(camera);
+              if (p.z > 1 || Math.abs(p.x) > 0.92 || Math.abs(p.y) > 0.92) { hors = true; break; }
+            }
+          });
+          if (hors) return true;
         }
         return false;
       };
+      // Si personne n'est derrière la caméra mais que le groupe ne tient pas,
+      // on vise son centre au lieu du seul héros : c'est la visée, pas la
+      // distance, qui laissait un nommé au bord.
+      if (nommesRoots.length > 1 && deborde()) {
+        const centre = new THREE.Vector3();
+        const w = new THREE.Vector3();
+        for (const r of nommesRoots) { r.getWorldPosition(w); centre.add(w); }
+        centre.divideScalar(nommesRoots.length);
+        for (let k = 0; k < 6 && deborde(); k++) {
+          if (!(centre.y > 0)) break;
+          target.lerp(centre, 0.5);
+          camera.lookAt(target);
+          camera.updateMatrixWorld(true);
+        }
+      }
       let recule = 0;
+      api._garde = { noms: nommesRoots.map((r) => (r === hero.root ? "heros" : r === partner.root ? "secondaire" : "central")), debordeAvant: deborde(), debordeApres: false };
       for (let k = 0; k < 24 && nommesRoots.length && deborde(); k++) {
         const dir = new THREE.Vector3().subVectors(camera.position, target);
         if (dir.lengthSq() < 0.0001) break;
@@ -6588,6 +6610,8 @@ export function createStage3D(W, H, style, video, timeline) {
       // Le cadre est calculé AVANT le rendu : plus de recul après coup, donc
       // plus d'image qui contredit la mesure.
       api._recule = recule;
+      api._garde.debordeApres = deborde();
+      api._garde.recul = recule;
     }
 
     // ---- coupe de théâtre : un mur, une cloison ou un meuble entre la caméra
@@ -6833,7 +6857,7 @@ export function createStage3D(W, H, style, video, timeline) {
       api.verif = { t: +t.toFixed(2), scene: idx, persos };
     } catch {}
 
-    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, occlLeft: occ.left, occlBlocked: occ.blocked, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)], ghostAt: ghost?.root.visible ? [ghost.root.position.x, ghost.root.position.z].map((v) => +v.toFixed(1)) : null };
+    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, occlLeft: occ.left, occBlocked: occ.blocked, garde: api._garde || null, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)], ghostAt: ghost?.root.visible ? [ghost.root.position.x, ghost.root.position.z].map((v) => +v.toFixed(1)) : null };
   }
 
   function dispose() {
