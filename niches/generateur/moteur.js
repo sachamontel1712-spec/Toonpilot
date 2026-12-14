@@ -982,12 +982,12 @@
       ".prix-l b{color:var(--texte);font-weight:800;white-space:nowrap;font-size:15.5px}",
       ".photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:22px}",
       /* Le cadrage prend le haut de l'image : un visage reste entier sur téléphone. */
-      ".photos img,.photos>div{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 32%;border-radius:12px;background:var(--voile)}",
-      /* Le <picture> remplace l'image quand un WebP plus léger existe : la case
-         et le cadrage ne changent pas. */
-      ".photos picture{display:block}",
+      /* La photo principale se voit dans le premier écran : même case et même
+         cadrage que la galerie. Le <picture> remplace l'image quand un WebP plus
+         léger existe, sans changer la case. */
+      ".photos img,.photos>div,.photos picture,.heros-photo{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 32%;border-radius:12px;background:var(--voile)}",
       /* Le motif de démonstration est un décor CSS : la case est la même. */
-      ".photos>div{background-position:50% 32%;background-size:cover;background-repeat:no-repeat}",
+      ".photos>div{background:var(--voile) no-repeat 50% 32%/cover}",
       "#photos .photos>div:nth-child(1){background-image:url(images/motif-1.svg)}",
       "#photos .photos>div:nth-child(2){background-image:url(images/motif-2.svg)}",
       "#photos .photos>div:nth-child(3){background-image:url(images/motif-3.svg)}",
@@ -1762,7 +1762,7 @@
       { href: "#horaires", texte: "Horaires" },
       { href: "#contact", texte: "Contact" },
     ];
-    if (f.photos && f.photos.length) l.splice(1, 0, { href: "#photos", texte: "Photos" });
+    if (galerieVisible(f)) l.splice(1, 0, { href: "#photos", texte: "Photos" });
     return l.slice(0, 5);
   }
 
@@ -1794,7 +1794,34 @@
       .join("\n");
   }
 
+  /* Une vraie photo du commerce peut prendre la place d'honneur, à droite du
+     titre. Un motif de démonstration ou une image portée par la page reste dans
+     la galerie : rien n'est dessiné en double. */
+  function photoEnHeros(f) {
+    var p = f.photos && f.photos.length ? f.photos[0] : null;
+    if (!p) return false;
+    var src = String(p.src || "");
+    if (!src || src.indexOf("data:") === 0) return false;
+    return !/^motif-[1-9]\.svg$/.test(String(p.fichier || ""));
+  }
+
+  /* La galerie garde sa place quand une autre photo reste à montrer. */
+  function galerieVisible(f) {
+    if (!f.photos || !f.photos.length) return false;
+    return !photoEnHeros(f) || f.photos.length > 1;
+  }
+
   function heros(f) {
+    var visuel = "";
+    if (photoEnHeros(f)) {
+      var p = f.photos[0];
+      var srcP = p.fichier && !f.inlineImages ? "images/" + p.fichier : p.src;
+      var lp = p.largeur || (p.fichier ? 1600 : 800);
+      var hp = p.hauteur || Math.round(lp * 0.75);
+      visuel =
+        '        <img src="' + esc(srcP) + '" class="heros-photo" alt="' + esc(p.alt) + '" width="' + lp +
+        '" height="' + hp + '" loading="eager" fetchpriority="high" decoding="async">';
+    }
     var prix = f.prixVisibles
       .map(function (s) {
         return (
@@ -1823,6 +1850,7 @@
       "        </div>",
       "      </div>",
       '      <aside class="fiche">',
+      visuel,
       '        <h2 class="fiche-t">Horaires et prix</h2>',
       (f.horaireAujourdhui
         ? '        <p class="fiche-jour">' + esc("Aujourd'hui : " + f.horaireAujourdhui) + "</p>"
@@ -1906,8 +1934,12 @@
     /* Pas de photo du client et pas de motif du métier : pas de section. Le
        texte d'attente est réservé à la démonstration et ne part jamais sur un
        site livré. */
-    if (!f.photos.length) return "";
-    var imgs = f.photos
+    if (!galerieVisible(f)) return "";
+    /* La photo de tête est déjà dans le premier écran : la galerie montre les
+       suivantes, dans le même ordre. */
+    var enHeros = photoEnHeros(f);
+    var liste = enHeros ? f.photos.slice(1) : f.photos;
+    var imgs = liste
       .map(function (p, i) {
         /* Sur un site exporté, la photo est un fichier du dossier images/ ; en
            aperçu, elle reste dans la page. */
@@ -1936,7 +1968,7 @@
              suivantes attendent leur tour. Un motif de démonstration est un
              data URI : il se charge toujours, sinon une capture montre des
              cadres vides. */
-          (i === 0 ? ' loading="eager" fetchpriority="high"' : src.indexOf("data:") !== 0 ? ' loading="lazy"' : "") +
+          (!enHeros && i === 0 ? ' loading="eager" fetchpriority="high"' : src.indexOf("data:") !== 0 ? ' loading="lazy"' : "") +
           ' decoding="async">'
         );
       })
@@ -1946,7 +1978,7 @@
       '  <section id="photos">',
       '    <div class="largeur">',
       '      <h2 class="titre-sec">Le commerce en photos</h2>',
-      '      <div class="photos' + (f.photos.length < 3 ? " peu" : "") + '">',
+      '      <div class="photos' + (liste.length < 3 ? " peu" : "") + '">',
       imgs,
       "      </div>",
       "    </div>",

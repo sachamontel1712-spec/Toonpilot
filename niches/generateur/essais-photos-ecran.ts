@@ -257,7 +257,7 @@ const notePrincipale = await js(`(function(){
   var z = document.querySelector('[data-photos="photos"]'); if (!z) return "";
   var t = [].map.call(z.querySelectorAll("[data-photo-carte]"), function (c) { return c.textContent || ""; })
     .filter(function (x) { return /Photo principale du site/.test(x); })[0] || "";
-  return t.replace(/\\s+/g, " ").trim().slice(0, 200);
+  return t.replace(/\\s+/g, " ").trim().slice(0, 600);
 })()`);
 ajouter("l'app dit que la photo principale reste à sa taille", /450 px de large/.test(String(notePrincipale)), String(notePrincipale).slice(-90));
 
