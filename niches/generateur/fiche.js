@@ -1015,6 +1015,9 @@
     }, 0);
     /* Une essentielle ne quitte pas la liste parce qu'elle est marquée : le
        site l'attend toujours. Elle n'est simplement plus posée pendant l'appel. */
+    var marquees = blocs.reduce(function (n, b) {
+      return n + b.marquees.length;
+    }, 0);
     var essentielles = [];
     blocs.forEach(function (b) {
       b.posees.concat(b.marquees).forEach(function (q) {
@@ -1030,7 +1033,13 @@
         return n + b.marquees.length;
       }, 0),
       ligneProgression:
-        faites + " / " + toutes + " répondu · " + essentielles.length + (essentielles.length === 1 ? " essentielle manquante" : " essentielles manquantes"),
+        faites +
+        " / " +
+        toutes +
+        " répondu · " +
+        essentielles.length +
+        (essentielles.length === 1 ? " essentielle manquante" : " essentielles manquantes") +
+        (marquees ? " · " + marquees + " marquée" + (marquees > 1 ? "s" : "") : ""),
     };
   }
 

@@ -14,6 +14,7 @@ const DIR = process.env.MONTAJ_CLIENTS_DIR as string;
 const RACINE = join(import.meta.dir, "..", "..");
 
 const { fichePourEcran, creerClient, lireClient, repondre } = await import("../clients");
+const { feuilleDeFiche } = await import("../feuille");
 
 afterAll(() => {
   rmSync(DIR, { recursive: true, force: true });
@@ -173,13 +174,76 @@ describe("les photos, par métier", () => {
   });
 });
 
+describe("la feuille d'une fiche", () => {
+  test("sans identifiant, le papier montre le modèle complet", () => {
+    expect(feuilleHtml).toContain("Qui décroche");
+    expect(feuilleHtml).toContain("Lundi");
+    expect(feuilleHtml).toContain("Prend-il des réservations ?");
+    expect(feuilleHtml).not.toContain("data-feuille-vide");
+  });
+
+  test("avec une fiche, seules les questions sans réponse s'impriment", () => {
+    repondre(id, "interlocuteur", { valeur: "Sacha", etat: "public_sur" });
+    repondre(id, "hmardi", { etat: "a_demander" });
+    repondre(id, "hlundi", { valeur: "6h30-13h", etat: "public_sur" });
+    const f = feuilleDeFiche(lireClient(id)!);
+    expect(f.html).not.toContain("<label>Qui décroche</label>");
+    expect(f.html).not.toContain("<label>Lundi</label>");
+    expect(f.html).toContain("<label>Mardi</label>");
+    const titres = [...f.html.matchAll(/<h2>([^<]+)<\/h2>/g)].map((m) => m[1]);
+    const quatre = titres.filter((x) =>
+      ["Ouverture", "Ce qu'il faut pour le site", "Ce qu'il n'a pas", "Pour le rendez-vous"].includes(x)
+    );
+    expect(quatre).toEqual(["Ouverture", "Ce qu'il faut pour le site", "Ce qu'il n'a pas", "Pour le rendez-vous"]);
+  });
+
+  test("la ligne de compte dit les réponses, les essentielles et les marques", () => {
+    const f = feuilleDeFiche(lireClient(id)!);
+    expect(f.ligne).toMatch(/^\d+ \/ \d+ répondu · \d+ essentielles? manquantes?( · \d+ marquées?)?$/);
+  });
+
+  test("une fiche complète donne une phrase, pas une page de lignes", () => {
+    const toutes = lireClient(id)!.fiche.groupes.flatMap((g) => g.questions);
+    for (const q of toutes) {
+      repondre(id, q.id, { valeur: q.genre === "liste" ? [{ nom: "Une ligne" }] : "Répondu", etat: "public_sur" });
+    }
+    const f = feuilleDeFiche(lireClient(id)!);
+    expect(f.reste).toBe(0);
+    expect(f.html).toContain("Tout est répondu");
+    expect(f.html).toContain('data-feuille-vide="1"');
+    expect(f.html).not.toContain('<section class="bloc"');
+  });
+
+  test("l'encadré des notes fait six lignes, et la page garde son rendez-vous", () => {
+    const f = feuilleDeFiche(lireClient(id)!);
+    expect((f.html.match(/<li><b>[1-6]<\/b>/g) || []).length).toBe(6);
+    expect(f.html).toContain("Prochain rendez-vous");
+    expect(f.html).toMatch(/<i class="jour"><\/i> \/ <i class="mois"><\/i> à <i class="heure"><\/i> h/);
+  });
+
+  test("chaque bloc est une seule section, jamais coupée", () => {
+    repondre(id, "hlundi", { etat: "a_demander" });
+    const f = feuilleDeFiche(lireClient(id)!);
+    const sections = [...f.html.matchAll(/<section class="bloc" data-bloc="([a-z]+)">/g)].map((m) => m[1]);
+    expect(sections.length).toBeGreaterThan(0);
+    for (const m of f.html.matchAll(/<section class="bloc" data-bloc="([a-z]+)">/g)) {
+      const debut = m.index || 0;
+      const fin = f.html.indexOf("</section>", debut);
+      expect(fin).toBeGreaterThan(debut);
+      expect(f.html.slice(debut, fin)).toContain("<h2>");
+    }
+  });
+});
+
 describe("la feuille imprimée", () => {
   test("deux colonnes, A4, et des lignes visibles", () => {
     expect(feuilleHtml).toMatch(/column-count:2/);
     expect(feuilleHtml).toMatch(/@page\{size:A4/);
     /* Une ligne d'écriture par question, en trait plein, pas en gris clair. */
     expect(feuilleHtml).toMatch(/\.ligne\{height:1[0-9]px;border-bottom:1px solid #3a3a3a\}/);
-    expect(feuilleHtml).toMatch(/\.q,h2,\.sousbloc\{break-inside:avoid\}/);
+    expect(feuilleHtml).toMatch(/\.q,h2,\.sousbloc,\.bloc,\.notes\{break-inside:avoid\}/);
+    /* Un titre ne reste jamais seul en bas, et un bloc ne commence pas à cheval. */
+    expect(feuilleHtml).toMatch(/h2\{break-after:avoid\}/);
   });
 
   test("une ligne par question, et les cases des trois marques", () => {

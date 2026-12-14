@@ -14,6 +14,7 @@ import { join, dirname } from "node:path";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { essaisAppel, essaiImpression } from "./essais-appel";
+import { essaiFeuilleImprimee } from "./essais-feuille";
 
 const ICI = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const RACINE = join(ICI, "..", "..");
@@ -590,6 +591,7 @@ await capture("montaj-390-lien-actif.png");
 const outils = { base, clientId: client.id, envoyer, js, aller, capture, dormir, ajouter };
 await essaisAppel(outils);
 await essaiImpression(outils);
+await essaiFeuilleImprimee(outils);
 
 ws.close();
 try { chrome.kill(); } catch {}

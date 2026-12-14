@@ -37,6 +37,9 @@ export function clientsDir(): string {
 export type SousChamp = { cle: string; nom: string; genre?: string; max?: number };
 
 export type FicheQuestion = {
+  /** L'intitulé court, celui de la feuille d'appel. */
+  court?: string;
+  aide?: string;
   id: string;
   question: string;
   etat: string;
@@ -105,7 +108,7 @@ let outils: {
   };
 } | null = null;
 
-function libs() {
+export function libs() {
   if (outils) return outils;
   const fiche = requireCjs("../niches/generateur/fiche.js");
   requireCjs("../niches/generateur/palette.js");
@@ -129,6 +132,9 @@ export function modele(): Modele {
       question: q.question,
       etat: q.etat || q.defaut || "a_demander",
       valeur: q.valeur ?? "",
+      ...(q.court ? { court: q.court } : {}),
+      ...(q.aide ? { aide: q.aide } : {}),
+      ...(q.pour ? { pour: q.pour } : {}),
       ...(q.genre ? { genre: q.genre } : {}),
       ...(q.saisie ? { saisie: q.saisie } : {}),
       ...(q.champs ? { champs: q.champs } : {}),

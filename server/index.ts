@@ -21,6 +21,7 @@ import {
 } from "./db";
 import { STYLES, getStyle } from "./styles";
 import { buildPrompt, generateScript, isQuotaError, suggestTopicGroups, suggestTopics, testerFournisseur } from "./llm";
+import { feuilleDeFiche } from "./feuille";
 import { sceneForVideo } from "./scenePayload";
 import { checkImportedScript, parseImportedScript } from "./importScript";
 import { enqueue, nextDelay, queueState, startQueue } from "./queue";
@@ -1098,7 +1099,16 @@ Bun.serve({
         return serveFile(join(ROOT, "niches", "rendez-vous", feuilleMetier[1]));
       }
       if (p === "/feuille" || p === "/feuille/") {
-        // La feuille de rendez-vous à imprimer, telle qu'elle existe dans niches/.
+        /* Avec un identifiant, la feuille ne pose que les questions encore
+           ouvertes ; sans identifiant, elle imprime le modèle complet. */
+        const idFiche = url.searchParams.get("fiche") || "";
+        const client = idFiche ? lireClient(idFiche) : null;
+        if (client) {
+          const feuille = feuilleDeFiche(client);
+          return new Response(feuille.html, {
+            headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+          });
+        }
         return serveFile(join(ROOT, "niches", "rendez-vous", "questions.html"));
       }
       if (p.startsWith("/sites/")) {

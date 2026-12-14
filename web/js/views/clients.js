@@ -311,7 +311,7 @@ function HTMLappel(appel, nom) {
       <span class="card-title">Feuille d'appel</span>
       <span class="small muted">Ouvrir pendant l'appel</span>
     </summary>
-    <p class="appel-ligne" data-appel-ligne="1"><b>${appel.repondues} / ${appel.total} répondu</b> · ${ess.length} ${ess.length === 1 ? "essentielle manquante" : "essentielles manquantes"}</p>
+    <p class="appel-ligne" data-appel-ligne="1"><b>${appel.repondues} / ${appel.total} répondu</b> · ${ess.length} ${ess.length === 1 ? "essentielle manquante" : "essentielles manquantes"}${appel.marquees ? ` · ${appel.marquees} marquée${appel.marquees > 1 ? "s" : ""}` : ""}</p>
     ${ess.length ? `<p class="small appel-noms" data-appel-noms="1">Il manque : ${nomsManques(ess)}</p>` : '<p class="small good" data-appel-noms="1">Tout ce que le site attend est là.</p>'}
     ${appel.marquees ? `<p class="small muted" data-appel-marquees="1">${appel.marquees} ${appel.marquees === 1 ? "question marquée" : "questions marquées"} : elles reviennent après l'appel.</p>` : ""}
     ${(appel.blocs || [])
@@ -836,7 +836,7 @@ async function fiche(root, ctx, id) {
       </div>
       <div class="row fiche-actions">
         <button class="btn" id="maj-site">↻ Mettre le site à jour</button>
-        <a class="btn fiche-rdv" href="/feuille" target="_blank" rel="noopener" aria-label="Feuille de rendez-vous">🖨 <span class="tete-mot">Au rendez-vous (feuille)</span><span class="tete-court">RDV</span></a>
+        <a class="btn fiche-rdv" href="/feuille?fiche=${client.id}" target="_blank" rel="noopener" aria-label="Feuille de rendez-vous">🖨 <span class="tete-mot">Au rendez-vous (feuille)</span><span class="tete-court">RDV</span></a>
         <a class="btn fiche-site-rapide" href="${siteUrl}" target="_blank" rel="noopener">Site ↗</a>
       </div>
     </div>
@@ -908,7 +908,7 @@ async function fiche(root, ctx, id) {
           </div></div>
           <div class="row" style="margin-top:10px">
             <a class="btn btn-primary" href="/niches/pre-remplissage/?nom=${encodeURIComponent(nom === "Sans nom" ? "" : nom)}" target="_blank" rel="noopener">Chercher au registre</a>
-            <a class="btn" href="/feuille" target="_blank" rel="noopener">Au rendez-vous</a>
+            <a class="btn" href="/feuille?fiche=${client.id}" target="_blank" rel="noopener">Au rendez-vous</a>
           </div>
           <div class="small muted" style="margin-top:8px">Le nom de cette fiche part déjà rempli sur la page. Une valeur tapée à la main reste « saisie par toi ».</div>
         </div>

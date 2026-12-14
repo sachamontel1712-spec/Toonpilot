@@ -731,7 +731,8 @@ button, .chip, .tab { position: relative; overflow: hidden; }
 .appel-tete { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; list-style: none; cursor: pointer; }
 .appel-tete::-webkit-details-marker { display: none; }
 .appel[open] .appel-tete { margin-bottom: 6px; }
-.appel-ligne { margin: 6px 0 4px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appel-ligne { margin: 6px 0 4px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+@media (max-width: 420px) { .appel-ligne { font-size: 11px; letter-spacing: -0.02em; margin-inline: -8px; } }
 .appel-noms { margin: 0 0 8px; }
 .appel-bloc { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
 .appel-bloc summary { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; cursor: pointer; min-height: 44px; }

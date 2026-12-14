@@ -98,6 +98,23 @@ export async function essaisAppel(o: Outils) {
     avant + " → " + a.questions + " questions, " + a.marquees,
   );
   o.ajouter("les manques restent nommés, par groupe", /^Il manque : /.test(a.noms) && a.noms.length > 20, a.noms);
+  /* La ligne porte maintenant le compte des marques : elle doit tenir entière. */
+  const ligneMarquee = await o.js(`(function () {
+    var c = document.querySelector("[data-appel-ligne]");
+    if (!c) return "absente";
+    return JSON.stringify({
+      texte: c.textContent.replace(/\\s+/g, " ").trim(),
+      hauteur: Math.round(c.getBoundingClientRect().height),
+      coupe: c.scrollWidth - c.clientWidth
+    });
+  })()`);
+  const lm = JSON.parse(String(ligneMarquee));
+  o.ajouter(
+    "la ligne de compte dit les marques, sur une seule ligne",
+    /marquée/.test(lm.texte) && lm.hauteur < 40 && lm.coupe <= 1,
+    lm.texte + " — " + lm.hauteur + " px, coupe " + lm.coupe + " px",
+  );
+
   const fiche = await (await fetch(o.base + "/api/clients/" + o.clientId, {
     headers: { origin: o.base },
   })).json();

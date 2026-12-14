@@ -13,6 +13,8 @@
 import { mkdir } from "node:fs/promises";
 import { join, dirname } from "node:path";
 
+import { htmlFeuille as pageFeuille } from "./feuille-page";
+
 const ICI = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const RACINE = join(ICI, "..");
 
@@ -148,51 +150,7 @@ for (const ex of exemples) {
 
 /* ---------------- la feuille de rendez-vous ---------------- */
 
-const feuille = [
-  "<!doctype html>",
-  '<html lang="fr">',
-  "<head>",
-  '  <meta charset="utf-8">',
-  '  <meta name="viewport" content="width=device-width, initial-scale=1">',
-  "  <title>Feuille de rendez-vous — Montaj Niches</title>",
-  "  <style>",
-  "    :root{--ink:#15181d;--muted:#5b6470;--line:#c9cfd6;--accent:#b45309}",
-  "    *{box-sizing:border-box}",
-  "    body{margin:0;background:#fff;color:var(--ink);font:13px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}",
-  "    .page{width:min(820px,94vw);margin:0 auto;padding:18px 0 40px}",
-  "    h1{font-size:20px;margin:0 0 4px}",
-  "    .sous{color:var(--muted);margin:0 0 14px;font-size:12px}",
-  "    .entete{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:12px}",
-  "    .entete span{flex:1;min-width:180px;border-bottom:1px solid var(--ink);padding-bottom:2px}",
-  "    h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 4px;border-bottom:2px solid var(--accent);padding-bottom:3px}",
-  "    .quand{color:var(--muted);font-size:11px;margin:0 0 6px}",
-  "    .q{margin:0 0 7px;break-inside:avoid}",
-  "    .q .int{display:flex;justify-content:space-between;gap:10px}",
-  "    .q label{flex:1}",
-  "    .etats{font-size:9.5px;color:var(--muted);white-space:nowrap;letter-spacing:.04em}",
-  "    .ligne{border-bottom:1px solid var(--line);height:15px;margin-top:2px}",
-  "    .sousbloc{break-inside:avoid}",
-  "    .ligne.double{height:30px}",
-  "    .aide{color:var(--muted);font-size:10.5px;margin-top:2px}",
-  "    .modele{margin:0 0 6px;padding:5px 8px;border-left:3px solid var(--accent);background:#fdf6ee;font-size:10.5px;font-weight:650}",
-  "    .pied{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}",
-  "    .corps{columns:1}",
-  "    .pals{display:grid;gap:3px;margin:3px 0 4px}",
-  "    .pal{display:flex;align-items:center;gap:6px;font-size:10.5px;line-height:1.2}",
-  "    .pal b{min-width:92px}",
-  "    .pal span.nom{color:var(--muted);font-size:9.5px;min-width:96px}",
-  "    .sw{display:flex;gap:2px;flex:1}",
-  "    .sw i{height:11px;flex:1;border:1px solid #00000040;border-radius:2px}",
-  "    @media print{.pal{font-size:7px;line-height:1.05}.pals{gap:1px;margin:1px 0 2px}.pal b{min-width:56px}.pal span.nom{font-size:7px;min-width:58px}.sw i{height:6px}.sous{margin-bottom:8px}.entete{margin-bottom:6px}.pied{margin-top:10px;padding-top:4px}.corps{margin-top:2px}body{font-size:10.5px;line-height:1.25}.page{width:auto;padding:0}h2{margin-top:6px;font-size:11px;padding-bottom:2px}.quand{font-size:8.5px;line-height:1.15;margin-bottom:2px}.q{margin-bottom:0}.ligne{height:15px;border-bottom:1px solid #3a3a3a}.ligne.double{height:28px}.corps{column-count:2;column-gap:7mm}.q,h2,.sousbloc{break-inside:avoid}h2{break-after:avoid}.pied{font-size:8px}.modele{font-size:9px;padding:2px 5px;margin-bottom:2px}a{color:inherit;text-decoration:none}@page{size:A4;margin:8mm}}",
-  "  </style>",
-  "</head>",
-  "<body>",
-  '  <div class="page">',
-  "    <h1>Feuille d'appel</h1>",
-  '    <p class="sous">Un commerce par feuille. Quatre blocs, dans l\'ordre d\'un appel. Écrire sur la ligne, et cocher : répondu, ne sait pas, à rappeler.</p>',
-  '    <div class="entete"><span>Commerce</span><span>Date</span><span>Interlocuteur</span></div>',
-  '    <div class="entete"><span>Téléphone</span><span>Offre : site neuf / refonte</span><span>Prix annoncé</span></div>',
-].join("\n");
+
 
 /* Ce qui s'imprime : on ne pose pas une question dont on connaît la réponse.
    Les trois questions déjà connues (nom, activité, accroche) restent dans la
@@ -233,22 +191,22 @@ function blocsFeuille(cle: string): string[] {
         '\n    <p class="aide">Trois étapes, à lui faire reformuler : « Vous appelez, je vous dis si c\'est possible, on fixe un passage, et le règlement se fait sur place. C\'est bien ça ? »</p>';
     }
     if (b.id === "absent") extra += '\n    <p class="modele">' + LIGNE_MODELE + "</p>";
-    return '    <h2>' + b.titre + '</h2>\n    <p class="quand">' + b.aide + "</p>\n" + lignes.join("\n") + extra;
+    return (
+      '    <section class="bloc" data-bloc="' +
+      b.id +
+      '">\n    <h2>' +
+      b.titre +
+      '</h2>\n    <p class="quand">' +
+      b.aide +
+      "</p>\n" +
+      lignes.join("\n") +
+      extra +
+      "\n    </section>"
+    );
   });
 }
 
-const feuilleFin = [
-  "",
-  '    <h2>Notes libres pendant l\'appel</h2>',
-  '    <div class="ligne"></div>',
-  '    <div class="ligne"></div>',
-  "",
-  '    <h2>Après l\'appel</h2>',
-  '    <div class="q"><label>Photos reçues (nombre, description)</label><div class="ligne double"></div></div>',
-  '    <div class="q"><label>Ce qui reste à demander, et quand</label><div class="ligne double"></div></div>',
-  '    <div class="q"><label>Accord écrit pour une refonte (oui / non, date)</label><div class="ligne"></div></div>',
-  '    <p class="pied">Aucune valeur inventée : une réponse absente reste « à compléter ». Sources publiques : niches/SOURCES_PUBLIQUES.txt.</p>',
-].join("\n");
+
 
 /* Les trois palettes du métier, à entourer pendant l'appel. La bande se lit
    avant les questions, hors des deux colonnes. */
@@ -273,18 +231,18 @@ function bandePalettes(cle: string): string {
   ].join("\n");
 }
 
-/* Les blocs de fin restent dans les deux colonnes : la feuille tient sur A4. */
+/* Le modèle complet : toutes les questions, les palettes, les notes libres. */
 const feuilles: Record<string, string> = {};
 for (const cle of Object.keys(fabrique.palettes.METIERS)) {
-  const html =
-    feuille +
-    '\n    <div class="corps">\n' +
-    blocsFeuille(cle).join("\n") +
-    "\n" +
-    feuilleFin +
-    "\n" +
-    bandePalettes(cle) +
-    "\n    </div>\n  </div>\n</body>\n</html>\n";
+  const html = pageFeuille({
+    titre: "Feuille d'appel",
+    sous:
+      "Un commerce par feuille. Quatre blocs, dans l'ordre d'un appel. Écrire sur la ligne, et cocher : répondu, ne sait pas, à rappeler.",
+    blocs: blocsFeuille(cle).join("\n"),
+    complement: bandePalettes(cle),
+    pied:
+      "Aucune valeur inventée : une réponse absente reste « à compléter ». Sources publiques : niches/SOURCES_PUBLIQUES.txt.",
+  });
   feuilles[cle] = html;
   await Bun.write(join(RACINE, "rendez-vous", `questions-${cle}.html`), html);
 }
@@ -447,7 +405,12 @@ verifier(
 const connues = ["Nom exact du commerce", "Activité principale", "En une phrase, que fait le commerce ?"];
 const restees = connues.filter((t) => htmlFeuille.includes(t));
 verifier("pas de question déjà connue", restees.length === 0, restees.length ? "encore imprimées : " + restees.join(", ") : "nom, activité et accroche ne s'impriment plus");
-verifier("notes libres", /Notes libres pendant l'appel/.test(htmlFeuille), "une zone pour écrire pendant l'appel");
+const notes = htmlFeuille.slice(htmlFeuille.indexOf('data-notes-libres="1"'));
+verifier(
+  "notes libres : six lignes numérotées et le prochain rendez-vous",
+  /Notes libres/.test(notes) && (notes.match(/<li><b>[1-6]<\/b>/g) || []).length === 6 && /Prochain rendez-vous/.test(notes),
+  (notes.match(/<li><b>[1-6]<\/b>/g) || []).length + " lignes, et la date du prochain rendez-vous",
+);
 const feuilleB = feuilles["boulanger"] || "";
 const photosB = fabrique.fiche.photosMetier("boulanger");
 verifier(
