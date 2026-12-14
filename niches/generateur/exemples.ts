@@ -587,10 +587,13 @@ for (const note of essai.notes) console.log(`  ${note}`);
     "jamais de niveau sauté",
   );
   const imgs = [...site.html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+  /* Les motifs de démonstration sont un décor CSS : plus d'image dans le HTML,
+     donc plus rien à décrire. Une vraie photo, elle, garde toujours son alt. */
+  const cases = (site.html.match(/<div class="photos">(?:<div><\/div>)+<\/div>/g) || []).length;
   verifier(
     "chaque image a un texte alternatif",
-    imgs.length > 0 && imgs.every((t) => /alt="/.test(t)),
-    imgs.length + " image(s) avec alt ; vide pour un motif de démonstration",
+    imgs.every((t) => /alt="/.test(t)) && cases === 1,
+    imgs.length + " image(s) avec alt, 3 cases de motif en décor CSS",
   );
   verifier(
     "adresse canonique sur chaque page publique",

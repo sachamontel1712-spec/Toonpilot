@@ -53,6 +53,7 @@ import {
   creerClient,
   fichePourEcran,
   fichierPhoto,
+  photoGrande,
   photoServie,
   lireClient,
   listeClients,
@@ -71,6 +72,7 @@ import {
   archiveSite,
   clientsDir,
   supprimerPhoto,
+  produireGrande,
   changerRolePhoto,
   ordonnerPhotos,
   catalogueReglages,
@@ -1054,6 +1056,8 @@ async function api(req: Request, url: URL): Promise<Response> {
       const body: any = await req.json().catch(() => ({}));
       try {
         const maj = changerRolePhoto(id, String(body.src || ""), String(body.role || ""));
+        /* La nouvelle principale a sa grande copie tout de suite. */
+        await produireGrande(id);
         return json({ client: maj, ecran: fichePourEcran(maj) });
       } catch (e: any) {
         return fail(e?.message || "Rôle non enregistré");
@@ -1064,6 +1068,7 @@ async function api(req: Request, url: URL): Promise<Response> {
       const body: any = await req.json().catch(() => ({}));
       try {
         const maj = ordonnerPhotos(id, Array.isArray(body.ordre) ? body.ordre : []);
+        await produireGrande(id);
         return json({ client: maj, ecran: fichePourEcran(maj) });
       } catch (e: any) {
         return fail(e?.message || "Ordre non enregistré");
@@ -1073,6 +1078,8 @@ async function api(req: Request, url: URL): Promise<Response> {
       const body: any = await req.json().catch(() => ({}));
       try {
         const maj = supprimerPhoto(id, String(body.src || ""));
+        /* La photo suivante devient la principale : elle a sa grande copie. */
+        await produireGrande(id);
         return json({ client: maj, ecran: fichePourEcran(maj) });
       } catch (e: any) {
         return fail(e?.message || "Photo non retirée");
@@ -1081,16 +1088,25 @@ async function api(req: Request, url: URL): Promise<Response> {
     if (!photoMatch[2] && method === "POST") {
       try {
         const octets = new Uint8Array(await req.arrayBuffer());
+        /* La largeur de l'original est notée tout de suite : l'app sait si la
+           grande copie est possible, sans agrandir un pixel. */
+        let largeur = 0;
+        try {
+          const meta = await new (Bun as any).Image(octets).metadata();
+          largeur = Math.round(Number(meta && meta.width) || 0);
+        } catch {}
         const maj = ajouterPhoto(id, {
           octets,
           type: String(req.headers.get("content-type") || ""),
           alt: decodeURIComponent(String(req.headers.get("x-alt") || "")),
           metier: decodeURIComponent(String(req.headers.get("x-metier") || "")),
+          largeur,
         });
         /* La copie de 900 px se prépare ici : la première visite n'attend rien. */
         const derniere = maj.fiche.groupes.flatMap((g) => g.questions).find((q) => q.id === "photos")?.valeur as any[];
         const src = derniere && derniere.length ? String(derniere[derniere.length - 1].src || "") : "";
         if (src) await preparerPhoto(id, src.split("/").pop() || "");
+        await produireGrande(id);
         log("info", `Photo ajoutée à la fiche ${id} (${Math.round(octets.byteLength / 1024)} ko)`);
         return json({ client: maj, ecran: fichePourEcran(maj) });
       } catch (e: any) {
@@ -1213,15 +1229,26 @@ Bun.serve({
         // une photo de la fiche : /sites/<id>/photos/<fichier>
         const mPhoto = reste.match(/^([\w-]{4,40})\/photos\/([\w.-]{4,60})$/);
         if (mPhoto) {
-          /* La photo part réduite à 900 px : le téléphone ne télécharge pas 3 Mo. */
+          /* La photo part réduite à 900 px : le téléphone ne télécharge pas 3 Mo.
+             La photo principale porte ?g=1 : elle part en 1 600 px au plus. */
           /* Un navigateur récent reçoit le WebP ; un ancien, le JPEG. Même adresse. */
           const accepteWebp = String(req.headers.get("accept") || "").includes("image/webp");
-          const webp = accepteWebp ? photoWebp(mPhoto[1], mPhoto[2]) : null;
-          const fichier = webp || (await photoServie(mPhoto[1], mPhoto[2]));
+          const grande = url.searchParams.get("g") === "1";
+          let fichier = accepteWebp ? photoWebp(mPhoto[1], mPhoto[2]) : null;
+          if (!fichier) fichier = await photoServie(mPhoto[1], mPhoto[2]);
+          if (grande) {
+            const g = await photoGrande(mPhoto[1], mPhoto[2]);
+            if (g) fichier = (accepteWebp && g.webp) || g.fichier;
+          }
           if (!fichier) return new Response("Photo inconnue", { status: 404 });
+          const type = /\.webp$/i.test(fichier)
+            ? "image/webp"
+            : /\.png$/i.test(fichier)
+              ? "image/png"
+              : "image/jpeg";
           return new Response(Bun.file(fichier), {
             headers: {
-              "Content-Type": webp ? "image/webp" : "image/jpeg",
+              "Content-Type": type,
               "Cache-Control": "public, max-age=31536000, immutable",
               Vary: "Accept",
             },

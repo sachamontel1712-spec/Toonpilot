@@ -359,9 +359,12 @@ test("un motif par métier, aux couleurs de la palette, jamais gris", () => {
   const motifs: Record<string, string[]> = {};
   for (const metier of ["boulanger", "artisan", "coiffeur"]) {
     const site = construire({ ...fiche, metier, demo: true, photos: [] }, { inlineCss: false });
-    /* Le motif est un fichier du dossier images/, pas un data URI dans la page. */
-    const liens = [...site.html.matchAll(/<img [^>]*src="(images\/motif-[^"]+)"/g)].map((m) => m[1]);
+    /* Le motif est un fichier du dossier images/, cité par la feuille : la page
+       ne porte que trois cases vides, et le décor reste au même endroit. */
+    const liens = [...site.css.matchAll(/url\((images\/motif-[^)]+\.svg)\)/g)].map((m) => m[1]);
     expect(liens.length).toBe(3);
+    expect((site.html.match(/<div class="photos">(?:<div><\/div>)+<\/div>/g) || []).length).toBe(1);
+    expect(site.html).not.toContain("data:image/svg+xml");
     const svgs = (site.images || [])
       .filter((i: { nom: string }) => liens.includes("images/" + i.nom))
       .map((i: { octets: Uint8Array | number[] | string }) =>

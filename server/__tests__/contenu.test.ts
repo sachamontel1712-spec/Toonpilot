@@ -166,7 +166,8 @@ describe("le contenu des trois exemples", () => {
       const titre = (s.match(/<h2[^>]*>([\s\S]*?)<\/h2>/) || ["", ""])[1].replace(/<[^>]+>/g, "").trim();
       expect(titre.length).toBeGreaterThan(3);
       const texte = visible(s);
-      const photos = (s.match(/<img /g) || []).length;
+      /* Une galerie vit de ses cases : une image, ou une case de motif en CSS. */
+      const photos = (s.match(/<img |<div><\/div>/g) || []).length;
       /* Une galerie vit de ses images ; une section de texte vit de son texte. */
       if (photos < 2) expect(texte.replace(titre, "").trim().length).toBeGreaterThan(80);
     }

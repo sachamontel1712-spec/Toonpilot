@@ -982,7 +982,12 @@
       ".prix-l b{color:var(--texte);font-weight:800;white-space:nowrap;font-size:15.5px}",
       ".photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:22px}",
       /* Le cadrage prend le haut de l'image : un visage reste entier sur téléphone. */
-      ".photos img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 32%;border-radius:12px;background:var(--voile)}",
+      ".photos img,.photos>div{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 32%;border-radius:12px;background:var(--voile)}",
+      /* Le motif de démonstration est un décor CSS : la case est la même. */
+      ".photos>div{background-position:50% 32%;background-size:cover;background-repeat:no-repeat}",
+      "#photos .photos>div:nth-child(1){background-image:url(images/motif-1.svg)}",
+      "#photos .photos>div:nth-child(2){background-image:url(images/motif-2.svg)}",
+      "#photos .photos>div:nth-child(3){background-image:url(images/motif-3.svg)}",
       /* Une ou deux photos ne s'étirent pas sur toute la largeur : elles gardent
          la taille d'une vignette de galerie. */
       ".photos.peu{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px}",
@@ -1905,6 +1910,13 @@
            aperçu, elle reste dans la page. */
         var src = p.fichier && !f.inlineImages ? "images/" + p.fichier : p.src;
         if (!src) return "";
+        /* Un motif de démonstration n'est pas une photo du commerce : il part en
+           décor CSS (#photos .photos>div), hors du HTML. La page de démonstration
+           s'allège d'autant, et rien ne change à l'écran : même case, même
+           cadrage, même ordre. */
+        if (p.fichier && !f.inlineImages && /^motif-[1-9]\.svg$/.test(p.fichier)) {
+          return "<div></div>";
+        }
         var l = p.largeur || (p.fichier ? (i === 0 ? 1600 : 900) : 800);
         var h = p.hauteur || Math.round(l * 0.75);
         return (

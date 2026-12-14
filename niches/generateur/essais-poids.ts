@@ -10,9 +10,9 @@
  *   4. la feuille complète tient sous 25 000 octets, le bloc critique du
  *      premier écran sous 5 000.
  *
- * Les pages des exemples gardent, en plus, la bande de démonstration et trois
- * images de démonstration : leur accueil a son propre plafond, à 16 000.
- * Code de sortie 1 dès qu'une règle échoue.
+ * Les pages des exemples gardent, en plus, la bande de démonstration : leur
+ * accueil a le même plafond que les autres, à 15 000 (les motifs de démonstration
+ * sont un décor CSS, hors du HTML). Code de sortie 1 dès qu'une règle échoue.
  */
 import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
@@ -37,7 +37,7 @@ const site = new Function(
 };
 
 const PLAFOND_HTML = 15_000;
-const PLAFOND_DEMO = 16_000;
+const PLAFOND_DEMO = 15_000;
 const PLAFOND_CSS = 25_000;
 const PLAFOND_CRITIQUE = 5_000;
 
@@ -126,7 +126,7 @@ for (const exemple of exemples) {
     "quatre pages",
   );
 
-  /* L'accueil d'exemple : la bande de démonstration et trois images en plus. */
+  /* L'accueil d'exemple : la bande de démonstration en plus, et rien d'autre. */
   const poidsDemo = octets(demo.html);
   verifier(
     `${exemple.nom} · accueil d'exemple sous ${PLAFOND_DEMO} octets`,

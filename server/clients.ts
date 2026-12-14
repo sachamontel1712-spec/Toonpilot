@@ -749,7 +749,7 @@ export function rolePhotoValide(v: unknown): string {
 
 export function ajouterPhoto(
   id: string,
-  entree: { octets: Uint8Array; type: string; alt: string; metier?: string }
+  entree: { octets: Uint8Array; type: string; alt: string; metier?: string; largeur?: number }
 ): ClientFiche {
   const client = lireClient(id);
   if (!client) throw new Error("Fiche introuvable");
@@ -774,8 +774,11 @@ export function ajouterPhoto(
   writeFileSync(join(dossier, nom), entree.octets);
 
   const src = `/sites/${id}/photos/${nom}`;
-  /* Nouvelle photo : « à classer » jusqu'à ce que l'utilisateur choisisse. */
-  const photo = { src, alt, metier: String(entree.metier || "").trim(), role: "" };
+  /* Nouvelle photo : « à classer » jusqu'à ce que l'utilisateur choisisse. La
+     largeur de l'original est gardée : l'app dit si la grande copie est
+     possible, sans agrandir un pixel. */
+  const largeur = Math.round(Number(entree.largeur) || 0);
+  const photo = { src, alt, metier: String(entree.metier || "").trim(), role: "", ...(largeur > 0 ? { largeur } : {}) };
   for (const g of client.fiche.groupes) {
     for (const q of g.questions) {
       if (q.id !== "photos") continue;
@@ -808,6 +811,88 @@ export function supprimerPhoto(id: string, src: string): ClientFiche {
   ecrire(client);
   regenerer(client.id);
   return lireClient(client.id) || client;
+}
+
+/** La largeur d'une photo, lue dans son fichier. Zéro si on ne sait pas lire. */
+export async function largeurPhoto(id: string, nom: string): Promise<number> {
+  const f = fichierPhoto(id, nom);
+  if (!f) return 0;
+  try {
+    const Image = (Bun as any).Image;
+    if (!Image) return 0;
+    const meta = await new Image(await Bun.file(f).bytes()).metadata();
+    return Math.round(Number(meta && meta.width) || 0);
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * La grande copie d'une photo principale : 1 600 px de large au plus, tirée de
+ * l'original. On n'agrandit jamais : une photo de 1 200 px reste à 1 200 px, et
+ * une photo de 900 px n'a pas de grande copie du tout (son original suffit).
+ * Les fichiers s'appellent <nom>-grand.jpg et <nom>-grand.webp ; le WebP ne
+ * reste que s'il est plus léger que le JPEG.
+ */
+export async function photoGrande(
+  id: string,
+  nom: string
+): Promise<{ fichier: string; webp: string | null; largeur: number } | null> {
+  const f = fichierPhoto(id, nom);
+  if (!f) return null;
+  const base = f.replace(/\.(jpg|png|webp)$/i, "");
+  const grandJpeg = base + "-grand.jpg";
+  const grandWebp = base + "-grand.webp";
+  const Image = (Bun as any).Image;
+  if (!Image) return { fichier: f, webp: null, largeur: 0 };
+  if (existsSync(grandJpeg)) {
+    return { fichier: grandJpeg, webp: existsSync(grandWebp) ? grandWebp : null, largeur: 0 };
+  }
+  try {
+    const brut = await Bun.file(f).bytes();
+    /* Bun.Image lit l'orientation EXIF : la copie sort déjà droite. */
+    const meta = await new Image(brut).metadata();
+    const largeur = Math.round(Number(meta && meta.width) || 0);
+    const hauteur = Math.round(Number(meta && meta.height) || 0);
+    if (!largeur) return { fichier: f, webp: null, largeur: 0 };
+    /* Sous 900 px, l'original est déjà ce que le site affiche : rien à faire. */
+    if (largeur <= 900) return { fichier: f, webp: null, largeur };
+    const l = Math.min(1600, largeur);
+    const h = Math.max(1, Math.round((hauteur * l) / largeur));
+    const cible = l < largeur ? new Image(brut).resize(l, h) : new Image(brut);
+    const octets = await cible.jpeg({ quality: 84 }).bytes();
+    if (!octets || octets.byteLength < 1000) return { fichier: f, webp: null, largeur };
+    writeFileSync(grandJpeg, octets);
+    let webp: string | null = null;
+    try {
+      const w = await new Image(brut)
+        .resize(l, h)
+        .webp({ quality: 80 })
+        .bytes();
+      if (w && w.byteLength >= 1000 && w.byteLength < octets.byteLength) {
+        writeFileSync(grandWebp, w);
+        webp = grandWebp;
+      }
+    } catch {}
+    return { fichier: grandJpeg, webp, largeur };
+  } catch {
+    return { fichier: f, webp: null, largeur: 0 };
+  }
+}
+
+/**
+ * Fabrique tout de suite la grande copie de la photo principale. Appelée après
+ * chaque changement de photo : le dossier ne dépend plus de la première visite,
+ * et l'export ne change pas d'un coup à l'autre.
+ */
+export async function produireGrande(id: string): Promise<void> {
+  const client = lireClient(id);
+  if (!client) return;
+  const f = join(clientsDir(), id, "site.html");
+  if (!existsSync(f)) return;
+  const m = readFileSync(f, "utf8").match(/<img src="[^"]*\/photos\/(p_[a-z0-9]+\.(?:jpg|png|webp))\?g=1"/);
+  if (!m) return;
+  await photoGrande(id, m[1]);
 }
 
 /**
@@ -993,6 +1078,18 @@ const TYPES_SITE: Record<string, string> = {
   ".png": "image/png",
 };
 
+/**
+ * La photo principale porte `?g=1` : le serveur sert alors la grande copie.
+ * Aucune autre ne change d'adresse.
+ */
+function marquerPrincipale(page: string): { html: string; nom: string } {
+  const m = String(page || "").match(/<img src="([^"]+)"([^>]*fetchpriority="high"[^>]*)>/);
+  if (!m) return { html: page, nom: "" };
+  const nom = (m[1].split("/").pop() || "");
+  if (!/^p_[a-z0-9]+\.(jpg|png|webp)$/.test(nom)) return { html: page, nom: "" };
+  return { html: String(page).split(m[0]).join('<img src="' + m[1] + '?g=1"' + m[2] + ">"), nom };
+}
+
 /** Écrit le site de la fiche dans data/clients/<id>/. */
 export function regenerer(id: string): { html: string; at: string } {
   const client = lireClient(id);
@@ -1015,7 +1112,11 @@ export function regenerer(id: string): { html: string; at: string } {
       .join('href="' + nomCss + '"')
       .split("<head>")
       .join('<head>\n<base href="' + base + '">');
-  const html = servir(paquet.html);
+  /* La photo principale (celle qui part en premier) reçoit sa grande copie : la
+     même adresse, avec ?g=1. Le serveur la fabrique à la première visite, et
+     supprime celle qui ne sert plus. */
+  const principale = marquerPrincipale(paquet.html);
+  const html = servir(principale.html);
   const dossier = join(clientsDir(), id);
   if (!existsSync(dossier)) mkdirSync(dossier, { recursive: true });
   writeFileSync(join(dossier, "site.html"), html, "utf8");
@@ -1036,6 +1137,16 @@ export function regenerer(id: string): { html: string; at: string } {
   }
   /* La carte de partage vient de la fiche : nom et métier, aucune photo inventée. */
   if (paquet.apercu && paquet.apercu.length) writeFileSync(join(dossier, "apercu.png"), paquet.apercu);
+  /* Une seule grande copie : celle que la page affiche. Les autres partent. */
+  const dossierPhotos = join(dossier, "photos");
+  if (existsSync(dossierPhotos)) {
+    const garde = principale.nom.replace(/\.(jpg|png|webp)$/i, "");
+    for (const f of readdirSync(dossierPhotos)) {
+      if (!/-grand\.(jpg|webp)$/i.test(f)) continue;
+      if (garde && f.startsWith(garde + "-grand")) continue;
+      rmSync(join(dossierPhotos, f), { force: true });
+    }
+  }
   const at = new Date().toISOString();
   client.siteAt = at;
   client.siteCss = nomCss;

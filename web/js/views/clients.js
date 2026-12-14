@@ -302,8 +302,14 @@ function champPhotos(q) {
         .map(
           (p) => {
             const surLaPage = utilisees.includes(p);
+            /* La largeur de l'original est connue : sous 1 600 px, le serveur
+               ne fabrique pas de grande copie, et l'app le dit. */
+            const largeur = Number(p.largeur) || 0;
             const note = p === principale
-              ? "Photo principale du site"
+              ? "Photo principale du site" +
+                (largeur && largeur < 1600
+                  ? ` · ${largeur} px de large : elle reste à cette taille, le site ne l'agrandit pas`
+                  : "")
               : surLaPage
                 ? "Sur la page"
                 : "Reste dans la fiche : deux photos portent ce rôle, ou six sont déjà sur la page.";
