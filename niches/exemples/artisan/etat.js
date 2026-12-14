@@ -16,11 +16,13 @@ function demarrer(){
   var cibles=liens.map(function(a){return document.getElementById(a.getAttribute("href").slice(1));});
   var calme=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var attente=false;
+  var entete=document.querySelector(".barre");
   function dessine(){
     attente=false;
     var h=document.documentElement.scrollHeight-window.innerHeight;
     var p=h>0?Math.min(1,Math.max(0,window.pageYOffset/h)):0;
-    if(barre)barre.style.width=(p*100).toFixed(2)+"%";
+    if(barre)barre.style.transform="scaleX("+p.toFixed(4)+")";
+    if(entete)entete.toggleAttribute("data-defile",window.pageYOffset>8);
     var actif=-1;
     for(var i=0;i<cibles.length;i++){if(cibles[i]&&cibles[i].getBoundingClientRect().top<=140)actif=i;}
     for(var j=0;j<liens.length;j++){if(j===actif)liens[j].setAttribute("aria-current","true");else liens[j].removeAttribute("aria-current");}
@@ -29,12 +31,13 @@ function demarrer(){
   window.addEventListener("scroll",demande,{passive:true});
   window.addEventListener("resize",demande);
   dessine();
-  var entete=document.querySelector(".barre");
   if(entete)document.documentElement.style.setProperty("--decalage",Math.round(entete.getBoundingClientRect().height+14)+"px");
   if(!calme&&"IntersectionObserver" in window){
-    var blocs=document.querySelectorAll("main section,main .carte,main .formule,main .avis");
-    var obs=new IntersectionObserver(function(entrees){entrees.forEach(function(e){if(e.isIntersecting){e.target.classList.add("vu");obs.unobserve(e.target);}});},{threshold:.12,rootMargin:"0px 0px -8% 0px"});
-    blocs.forEach(function(b){obs.observe(b);});
+    var blocs=[].slice.call(document.querySelectorAll("main section,main .carte,main .formule,main .avis"));
+    var file=[],pas=0;
+    function suite(){pas=0;var e=file.shift();if(e)e.classList.remove("attente");if(file.length)pas=setTimeout(suite,90);}
+    var obs=new IntersectionObserver(function(es){var n=0;es.forEach(function(e){if(e.isIntersecting){obs.unobserve(e.target);file.push(e.target);n++;}});if(n&&!pas)pas=setTimeout(suite,0);},{threshold:.12,rootMargin:"0px 0px -8% 0px"});
+    blocs.forEach(function(b){if(b.getBoundingClientRect().top>innerHeight+40)b.classList.add("attente");obs.observe(b);});
   }
   var b=document.querySelector("[data-mode-bouton]");
   if(b){

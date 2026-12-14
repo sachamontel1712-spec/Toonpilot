@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="Pain et viennoiseries cuits sur place à Exemple-sur-Loire, levain gardé huit ans, farines de deux moulins, ouverture dès 6 h 30, baguette de tradition.">
 <meta name="twitter:image" content="https://boulangerie-des-quatre-coins.example/apercu.png">
 <!-- Contenu déclaré fourni par le commerçant, ou site neuf. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kb/nk/FkDQk9o4XlbE3XmyeIT4Uq6ztjbxV0WnX6ACE=' 'sha256-2u+nU03ubBAghLNjhYPDOWe6jZYPOqFRg7FoEmhvLCg='; style-src 'self' 'sha256-QOjo4mkWqOY0o5IswQjsU/qyfY+ubalNyIfkKhC2VGo='; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kb/nk/FkDQk9o4XlbE3XmyeIT4Uq6ztjbxV0WnX6ACE=' 'sha256-2u+nU03ubBAghLNjhYPDOWe6jZYPOqFRg7FoEmhvLCg='; style-src 'self' 'sha256-/FZeNGfvEkC0/eLF8b6BpkWjuUkqyii6x0gLTx7ZUOI='; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
 <style>:root{--fond:#f8f9f9;--texte:#151917;--dominante:#1f7a4d;--marque:#1f7a4d;--secondaire:#85c1a4;--accent:#b8324c;--sur-dominante:#ffffff;--sur-secondaire:#151917;--sur-accent:#ffffff;--profonde:#12452c;--doux:color-mix(in srgb,var(--texte) 68%,var(--fond));
 --trait:color-mix(in srgb,var(--texte) 14%,var(--fond));
 --page:color-mix(in srgb,var(--dominante) 4%,var(--fond));
@@ -32,7 +32,6 @@
 --ombre:0 1px 2px color-mix(in srgb,var(--profonde) 12%,#0000),0 12px 30px -18px color-mix(in srgb,var(--profonde) 40%,#0000);
 --ombre-douce:0 1px 1px color-mix(in srgb,var(--profonde) 8%,#0000),0 5px 14px -10px color-mix(in srgb,var(--profonde) 26%,#0000)}
 :root[data-mode="sombre"]{--fond:#141a17;--texte:#eff1f0;--dominante:#175938;--marque:#175938;--secondaire:#224434;--accent:#d35e75;--sur-dominante:#ffffff;--sur-secondaire:#ffffff;--sur-accent:#000000;--profonde:#0f3321;--pt:#d35e75}
-*,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--page);color:var(--texte);
 font:16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
@@ -61,14 +60,13 @@ section[id],#contact{scroll-margin-top:var(--decalage)}
 .accroche{margin-top:14px;font-size:clamp(1rem,1.3vw,1.15rem);color:var(--doux)}
 .spec{font-weight:600}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:var(--r-s);font-size:16px;border:1.5px solid #0000;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:var(--r-s);font-size:16px;border:1.5px solid #0000}
 .btn-principal{background:var(--accent);color:var(--sur-accent);box-shadow:0 1px 0 color-mix(in srgb,var(--texte) 18%,#0000),0 8px 18px -12px color-mix(in srgb,var(--accent) 80%,#0000)}
 .btn-secondaire{border-color:color-mix(in srgb,var(--texte) 26%,var(--fond));color:var(--texte);background:color-mix(in srgb,var(--fond) 92%,var(--dominante))}
 @media (max-width:820px){:root{--decalage:148px}.heros-in{grid-template-columns:1fr}.barre-in{flex-wrap:wrap;gap:8px}.marque{margin-right:auto}.marque-m{display:none}
 .menu{order:3;width:100%;margin-left:0;justify-content:space-between;gap:10px;font-size:13px;border-top:1px solid color-mix(in srgb,var(--sur-dominante) 24%,var(--dominante));padding-top:4px}.tel-haut{font-size:14px}}
 @media (max-width:520px){.heros h1{max-width:none}.btn{padding:12px 15px}.prix-l{flex-wrap:wrap;gap:6px}}
-.btn:active{transform:translateY(1px)}
-.btn-principal:active{filter:brightness(.96)}
+.btn{transition:transform .16s ease}
 @media (max-width:560px){.barre-in{padding:6px 0}.marque{flex:1;margin:0}.marque-n{font-size:13px;white-space:normal}.mode-b{padding:0 6px;font-size:13px}}
 @media (max-width:380px){.btn{width:100%}.marque-point{display:none}}</style>
 <link rel="preload" as="style" href="style.css">
