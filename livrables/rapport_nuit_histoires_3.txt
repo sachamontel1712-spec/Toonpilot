@@ -1,0 +1,114 @@
+[AGENT: HISTOIRES] RAPPORT — nuit du 15/12, troisieme passage
+Branche : niches-proto (rien fusionne, pas change de branche). Commits indiques
+par point.
+
+H1. CAMERA ET POSITIONS DETERMINISTES — NON TENU
+- Ce qui est corrige : le decalage de camera (camNudge) est remis a zero a
+  chaque image et applique d'un coup, plus de lissage sur 8 images.
+- Verification (graine 42, 15 instants sur la grille du balayage) :
+  55.1 et 61.6 et 48.1 et 43.6 et 28.1 : ecart 0.00 (5 instants sur 15 exacts).
+  41.1 : Sara 0.892 / 0.917 (0.03). 78.1 : Marc 0.802 / 0.956 (0.15).
+  16.1 : Marc 0.179 / 0.754 (0.57). 25.1 : Marc 0.217 / 0.864 (0.65).
+  79.6 : Marc 0.755 / 0 (0.76). 23.1 : Leo 0.942 / 0.823 (0.12).
+  57.1 : Leo 0.745 / 0.829 (0.08). 68.6 : Leo 0.946 / 0.844 (0.10).
+  18.1 : Leo 0.855 / 0.419 (0.44). 41.1 Marc 0.769 / 0.769.
+  Plus grand ecart : 0.76 > 0.01 : LE POINT N'EST PAS FINI.
+- Cause restante : d'autres objets gardent un etat d'une image a l'autre.
+  L'accessoire nomme se deplace par acumulation (propHolder.position.x += ...,
+  une seule fois par image) ; le cavalier (kidRide) et la foule ont aussi un
+  etat. Tant que ces trois sources vivent, un instant depend de son histoire.
+  Je n'ai pas corrige ces trois-la : c'est le prochain pas, et il touche le
+  placement, pas la camera.
+
+H2. CAMERA SURE DANS LES DECORS D'INTERIEUR — PARTIEL
+- Fait : (1) le cadre est calcule AVANT le rendu (le recul n'est plus une
+  intention suivie d'une image differente) ; (2) coupe de theatre : un mur ou
+  une cloison entre la camera et un nomme est masque pour cette image et
+  restaure a la suivante (visible=false, maskedNow) ; (3) trois rayons par
+  nomme (hanches, poitrine, tete).
+- Mesure : le critere honnete (part >= 0.90 pour chaque nomme) donne
+  44 instants conformes sur 182 = 24,2 % (avant ce tour : 44/182 aussi : la
+  coupe de theatre n'a pas change le compte du balayage, elle change surtout
+  les cas de mur vus en image isolee).
+- Sous 80 % : selon ta consigne, j'ARRETE de poursuivre la mesure a ce tour.
+- Exemple verifie a l'oeil : 20,6 s (image isolee) montrait Leo entierement
+  derriere la cloison ; la boite de debogage le confirme (1 %).
+
+H3. MISE EN PLACE CALCULEE AVANT LE RENDU — PARTIEL
+- Fait : le cadre est calcule avant le rendu (plus de recul apres coup).
+- Non fait : le gabarit 1/2/3 avec distance minimale de 0,8 largeur et marge
+  de 6 % n'est pas ecrit. Les positions viennent encore du plan existant,
+  ecartees par separateOnScreen (0,5 d'ecart d'ecran).
+- Mesures du meme critere : 44/182 = 24,2 %. Recouvrement des boites de corps
+  > 20 % : 60 instants sur 182. Revenant nomme : 182 instants, sous 70 % de
+  surface visible : 74.
+- Par scene (instants conformes / instants) :
+  1:5/9 2:3/11 3:0/10 4:1/11 5:0/10 6:0/11 7:0/12 8:0/9 9:0/9 10:0/10
+  11:0/10 12:1/11 13:9/9 14:5/9 15:1/11 16:2/11 17:8/10 18:9/9
+- Defaut precis et non corrige : a 41,0 s Marc est coupe au bord gauche
+  (boite bleue a moitie hors cadre, 44 %). Le garde-fou de recul ne s'est pas
+  declenche sur ce plan ; je n'ai pas trouve pourquoi avant la fin du tour.
+
+H4. RENDU a1_court_v5 — FAIT
+- C:\Sauvegardes\Montaj_rendus\a1_court_v5.mp4 : 92,16 s (mvhd),
+  93 009 673 octets, avc1 1080x1920 + mp4a. Hors Git.
+- Planches : livrables/planches/a1v5_t59 (Marcher, 5,9 s), a1v5_t137
+  (frapper, 13,7 s), a1v5_t150, a1v5_t178 (tendre, 17,8 s), a1v5_t410
+  (trois personnages, 41,0 s), a1v5_t450, a1v5_t780 ; boites de debogage :
+  a1v5b_t59, a1v5b_t137, a1v5b_t410.
+- Les trois instants obligatoires, mesure contre image :
+  5,9 s : mesure Leo 87 %, Marc 99 %. Image : rue ou couloir, Leo et Marc
+    entiers, boites alignees sur les corps.
+  13,7 s : mesure Leo 98 %, Marc 97 %. Image : geste « frapper », les deux
+    corps entiers.
+  41,0 s : mesure Leo 96 %, Sara 89 %, Marc 44 %. Image : Marc (bleu) est
+    coupe par le bord gauche, sa boite bleue sort du cadre. MESURE ET IMAGE
+    SONT D'ACCORD — c'est un vrai defaut du plan, pas un defaut de mesure.
+- Je n'ai regarde que ces trois images et deux planches : le reste du MP4
+  n'est pas verifie a l'oeil.
+
+H5. FOURNISSEUR DE TEXTE — APP FAIT, GENERATION BLOQUEE
+- Fait dans l'app :
+  (1) route POST /api/llm/utiliser : apres un test reussi, elle met le
+      fournisseur actif sur « compatible OpenAI » et active ce service. Elle
+      ne touche jamais la cle (elle est seulement relue par le serveur).
+  (2) bouton « Utiliser ce fournisseur pour ecrire les scripts » sous l'etat
+      du test, qui appelle cette route et affiche le fournisseur actif.
+  (3) message d'echec enrichi : « Aucun fournisseur disponible : le
+      fournisseur actif (gratuit) et le secours local n'ont pas repondu.
+      Le service compatible OpenAI est configure : dans Reglages, clique
+      « Utiliser ce fournisseur pour ecrire les scripts » ». Aucune cle n'y
+      apparait (test dedie qui verifie que la cle factice est absente).
+- Tests : server/__tests__/compat.test.ts et secours.test.ts : 28 pass, 0 fail.
+  Nouveau test : « le refus dit quel fournisseur est actif et quel bouton
+  cliquer ».
+- Execution reelle A5 (UNE seule) : j'ai choisi le fournisseur compatible
+  OpenAI par la nouvelle route (reponse {ok:true, provider:compat, modele
+  gemini-3.1-flash-lite}), puis un POST /api/script sur le sujet demande.
+  Resultat : 503 apres 29,0 s — « scene 11 sans reponse du fournisseur ».
+  Les scenes 1 a 10 avaient repondu : le fournisseur fonctionne, il a manque
+  de temps sur la suite. Aucun script complet, donc livrables/test_ab/A5.txt
+  n'est PAS ecrit. Deuxieme echec de ce point : bloque (regle : deux echecs).
+- La video en attente creee par cet echec (v_mxnvr7rxzsn0) a ete supprimee
+  (DELETE 200) pour qu'aucune file ne relance le fournisseur seule.
+
+H6. TESTS — FAIT
+- bun test server/__tests__ : 547 pass, 0 fail, 46 fichiers.
+  L'echec de server/__tests__/activite.test.ts (nuit precedente) a disparu
+  apres les commits de l'agent NICHES. Je n'ai modifie aucun fichier de niches/.
+- Build serveur : bun build server/index.ts --target=bun : ok (1,0 Mo).
+
+DEFAUTS OUVERTS
+1. H1 : etat herite de l'accessoire, du cavalier et de la foule (ecart max
+   0,76 sur 15 instants). A corriger avant toute nouvelle mesure.
+2. 41,0 s : Marc coupe au bord gauche, garde-fou muet sur ce plan.
+3. Recouvrement des corps > 20 % a 60 instants.
+4. Revenant sous 70 % de surface visible a 74 instants.
+5. Conformite 24,2 % : sous 80 %, on arrete la mesure comme convenu.
+6. Generation A5 : le fournisseur repond mais l'ecriture d'un script complet
+   depasse son delai (blocage a la scene 11).
+
+CE QUE JE N'AI PAS PU VERIFIER
+- Le determinisme complet (H1) : echec mesure.
+- Le reste du MP4 a l'oeil : trois instants et deux planches regardes.
+- La generation d'un script entier par le fournisseur compatible.
