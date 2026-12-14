@@ -4,7 +4,7 @@
  * temporaire : aucune photo de client, aucun réseau.
  */
 import { afterAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import zlib from "node:zlib";
@@ -12,7 +12,7 @@ import zlib from "node:zlib";
 process.env.MONTAJ_CLIENTS_DIR = mkdtempSync(join(tmpdir(), "montaj-photos-"));
 const DIR = process.env.MONTAJ_CLIENTS_DIR;
 
-const { creerClient, ajouterPhoto, photoServie, fichierPhoto, lireClient } = await import("../clients");
+const { creerClient, ajouterPhoto, photoServie, fichierPhoto, lireClient, preparerPhoto, photoWebp } = await import("../clients");
 
 afterAll(() => {
   rmSync(DIR, { recursive: true, force: true });
@@ -181,5 +181,77 @@ describe("une photo de téléphone", () => {
       console.log(`  40 Mo : ${mo(entree.byteLength)} Mo → refusée (${message.split(".")[0]})`);
     },
     240_000
+  );
+});describe("la copie de 900 px, prête à l'ajout", () => {
+  test(
+    "JPEG et WebP sont écrits tout de suite, et le WebP est plus léger",
+    async () => {
+      const c = creerClient({ nom: "Commerce prêt" });
+      const poids: string[] = [];
+      for (const [l, h] of [
+        [2400, 1800],
+        [4000, 3000],
+      ]) {
+        const entree = await photo(l, h);
+        ajouterPhoto(c.id, { octets: entree, type: "image/jpeg", alt: "Le pain sur l'étal" });
+        const liste: any[] = lireClient(c.id)!.fiche.groupes.flatMap((g) => g.questions).find((q) => q.id === "photos")!.valeur as any[];
+        const src = String(liste[liste.length - 1].src);
+        const nom = src.split("/").pop()!;
+        const base = fichierPhoto(c.id, nom)!.replace(/\.(jpg|png|webp)$/i, "");
+
+        /* Rien n'est encore préparé : la page attendrait la première visite. */
+        expect(existsSync(base + "-900.jpg")).toBe(false);
+        const t = performance.now();
+        const fait = await preparerPhoto(c.id, nom);
+        const ms = Math.round(performance.now() - t);
+
+        /* Dès l'ajout, la copie de 900 px existe. */
+        expect(existsSync(base + "-900.jpg")).toBe(true);
+        const jpeg = statSync(base + "-900.jpg").size;
+        const webp = fait!.webp;
+        expect(fait!.largeur).toBe(900);
+        expect(jpeg).toBeGreaterThan(0);
+        /* Le WebP est gardé quand il fait gagner ; sinon il est jeté. */
+        if (webp > 0) expect(existsSync(base + "-900.webp")).toBe(true);
+        else expect(existsSync(base + "-900.webp")).toBe(false);
+
+        /* La page envoie la copie la plus légère : le WebP s'il gagne, le JPEG sinon. */
+        const serviJpeg = await photoServie(c.id, nom);
+        expect(serviJpeg).toContain("-900.jpg");
+        const serviWebp = photoWebp(c.id, nom);
+        if (serviWebp) expect(statSync(serviWebp).size).toBeLessThan(jpeg);
+        else expect(webp).toBe(0);
+        const metaJ = await new (Bun as any).Image(readFileSync(base + "-900.jpg")).metadata();
+        expect(metaJ.width).toBe(900);
+        if (serviWebp) {
+          const metaW = await new (Bun as any).Image(readFileSync(serviWebp)).metadata();
+          expect(metaW.width).toBe(900);
+        }
+        /** Ce que le site envoie : le WebP aux navigateurs récents, le JPEG sinon. */
+        poids.push(`${Math.round(entree.byteLength / 1024)} ko → JPEG ${Math.round(jpeg / 1024)} ko, WebP ${Math.round(webp / 1024)} ko (${ms} ms)`);
+      }
+      console.log("  900 px : " + poids.join(" · "));
+    },
+    180_000
+  );
+
+  test(
+    "la page ne recalcule plus rien à la première visite",
+    async () => {
+      const c = creerClient({ nom: "Commerce rapide" });
+      const entree = await photo(2400, 1800);
+      ajouterPhoto(c.id, { octets: entree, type: "image/jpeg", alt: "La vitrine, vue de la rue" });
+      const liste: any[] = lireClient(c.id)!.fiche.groupes.flatMap((g) => g.questions).find((q) => q.id === "photos")!.valeur as any[];
+      const nom = String(liste[0].src).split("/").pop()!;
+      await preparerPhoto(c.id, nom);
+      const t = performance.now();
+      const fichier = await photoServie(c.id, nom);
+      const ms = Math.round(performance.now() - t);
+      /* La copie existe : la première visite ne réencode rien. */
+      expect(fichier).toContain("-900.jpg");
+      expect(ms).toBeLessThan(40);
+      console.log(`  première visite : ${ms} ms`);
+    },
+    120_000
   );
 });

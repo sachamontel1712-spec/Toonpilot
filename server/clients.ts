@@ -16,6 +16,7 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { networkInterfaces } from "node:os";
 import { DATA_DIR } from "./db";
+import { nomArchive, zip } from "./zip";
 
 const requireCjs = createRequire(import.meta.url);
 const ROOT = join(import.meta.dir, "..");
@@ -563,31 +564,113 @@ export function creerClient(
 }
 
 /* Une réponse s'écrit tout de suite, le site au plus toutes les 400 ms :
-   pendant l'appel, 27 réponses ne réécrivent pas 27 fois les mêmes fichiers. */
-const reecritures = new Map<string, ReturnType<typeof setTimeout>>();
+   pendant l'appel, 27 réponses ne réécrivent pas 27 fois les mêmes fichiers.
+
+   Une seule réécriture tourne par fiche. Si la suivante arrive pendant que la
+   précédente travaille, elle attend son tour et repart avec la fiche à jour :
+   deux réécritures ne se chevauchent jamais, et la page n'est jamais en retard
+   d'un lot. */
 const ATTENTE_SITE = 400;
 
+type Travail = {
+  minuteur?: ReturnType<typeof setTimeout>;
+  enCours: boolean;
+  encore: boolean;
+  /** Combien de réécritures sont parties, et combien ont attendu leur tour. */
+  series: number;
+  attentes: number;
+  /** Le plus grand nombre de réécritures qui ont tourné en même temps. */
+  pic: number;
+  /** Combien tournent maintenant. */
+  actives: number;
+  /** Une lecture a écrit la page avant la fin du travail : le travail s'arrête. */
+  lectures: number;
+  /** Le numéro du dernier état écrit : un travail dépassé ne réécrit pas. */
+  jeton: number;
+};
+
+const travaux = new Map<string, Travail>();
+function travail(id: string): Travail {
+  let t = travaux.get(id);
+  if (!t) {
+    t = { enCours: false, encore: false, series: 0, attentes: 0, pic: 0, actives: 0, lectures: 0, jeton: 0 };
+    travaux.set(id, t);
+  }
+  return t;
+}
+
+/** La durée d'une réécriture. Un PC lent se simule : MONTAJ_REECRITURE_LENTE_MS. */
+function dureeReecriture(): number {
+  return Math.max(0, Number(process.env.MONTAJ_REECRITURE_LENTE_MS || 0));
+}
+
+async function lancerReecriture(id: string) {
+  const t = travail(id);
+  if (t.enCours) {
+    /* La précédente travaille encore : celle-ci attend, sans se superposer. */
+    if (!t.encore) t.attentes += 1;
+    t.encore = true;
+    return;
+  }
+  t.enCours = true;
+  t.series += 1;
+  /* Deux réécritures de la même fiche ne doivent jamais tourner ensemble. */
+  t.actives += 1;
+  t.pic = Math.max(t.pic, t.actives);
+  /* Le jeton dit quel état ce travail écrit. Une lecture qui part entre-temps
+     prend le jeton : le travail dépassé n'écrit rien de plus. */
+  const mien = ++t.jeton;
+  try {
+    const duree = dureeReecriture();
+    if (duree > 0) await new Promise((r) => setTimeout(r, duree));
+    if (t.jeton === mien) regenerer(id);
+    else t.lectures += 1;
+  } catch {
+    /* une fiche effacée pendant la réécriture : rien à faire */
+  } finally {
+    t.actives -= 1;
+    t.enCours = false;
+    if (t.encore) {
+      t.encore = false;
+      /* La fiche a changé pendant la réécriture : on repart avec son état. */
+      void lancerReecriture(id);
+    }
+  }
+}
+
 function planifierReecriture(id: string) {
-  const deja = reecritures.get(id);
-  if (deja) clearTimeout(deja);
-  const t = setTimeout(() => {
-    reecritures.delete(id);
-    try {
-      regenerer(id);
-    } catch {}
+  const t = travail(id);
+  if (t.minuteur) clearTimeout(t.minuteur);
+  t.minuteur = setTimeout(() => {
+    t.minuteur = undefined;
+    void lancerReecriture(id);
   }, ATTENTE_SITE);
   /* Le processus ne doit pas rester en vie pour une réécriture en attente. */
-  if (typeof (t as any).unref === "function") (t as any).unref();
-  reecritures.set(id, t);
+  if (typeof (t.minuteur as any).unref === "function") (t.minuteur as any).unref();
+}
+
+/** L'état des réécritures d'une fiche : ce que l'essai vérifie. */
+export function etatReecritures(id: string) {
+  const t = travail(id);
+  return {
+    series: t.series,
+    attentes: t.attentes,
+    pic: t.pic,
+    lectures: t.lectures,
+    enCours: t.enCours,
+  };
 }
 
 /** Réécrit tout de suite, sans attendre le lot : la sortie du champ, l'export. */
 export function regenererMaintenant(id: string): { html: string; at: string } {
-  const t = reecritures.get(id);
-  if (t) {
-    clearTimeout(t);
-    reecritures.delete(id);
+  const t = travail(id);
+  if (t.minuteur) {
+    clearTimeout(t.minuteur);
+    t.minuteur = undefined;
   }
+  /* Cette écriture est la plus fraîche : le travail en cours n'a plus rien à faire. */
+  t.jeton += 1;
+  t.encore = false;
   return regenerer(id);
 }
 
@@ -738,6 +821,64 @@ export async function photoServie(id: string, nom: string): Promise<string | nul
   } catch {
     return f;
   }
+}
+
+/**
+ * Prépare la photo tout de suite : une copie de 900 px en JPEG, et une en WebP.
+ * La première visite n'a plus rien à calculer. Les deux copies sont écrites à
+ * côté de l'original ; le navigateur choisit celle qu'il sait lire.
+ */
+export async function preparerPhoto(id: string, nom: string): Promise<{ jpeg: number; webp: number; largeur: number } | null> {
+  const f = fichierPhoto(id, nom);
+  if (!f) return null;
+  const Image = (Bun as any).Image;
+  if (!Image) return null;
+  const brut = await Bun.file(f).bytes();
+  const meta = await new Image(brut).metadata();
+  if (!meta || !Number(meta.width)) return null;
+  /* Bun.Image lit l'orientation EXIF : la photo sort déjà droite. */
+  const largeur = Number(meta.width);
+  const hauteur = Number(meta.height);
+  const base = f.replace(/\.(jpg|png|webp)$/i, "");
+  const cible = largeur > 900 ? new Image(brut).resize(900, Math.max(1, Math.round((hauteur * 900) / largeur))) : new Image(brut);
+  let jpeg = 0;
+  let webp = 0;
+  try {
+    const octets = await cible.jpeg({ quality: 82 }).bytes();
+    if (octets && octets.byteLength > 1000) {
+      writeFileSync(base + "-900.jpg", octets);
+      jpeg = octets.byteLength;
+    }
+  } catch {}
+  try {
+    const octets = await new Image(brut)
+      .resize(largeur > 900 ? 900 : largeur, largeur > 900 ? Math.max(1, Math.round((hauteur * 900) / largeur)) : hauteur)
+      .webp({ quality: 80 })
+      .bytes();
+    if (octets && octets.byteLength > 1000) {
+      writeFileSync(base + "-900.webp", octets);
+      webp = octets.byteLength;
+    }
+  } catch {}
+  /* Le WebP ne gagne que sur une vraie photo. Sur une image de bruit, il est
+     plus lourd : on le jette, et le JPEG reste seul. */
+  if (webp > 0 && jpeg > 0 && webp >= jpeg) {
+    rmSync(base + "-900.webp", { force: true });
+    webp = 0;
+  }
+  return { jpeg, webp, largeur: Math.min(largeur, 900) };
+}
+
+/** La copie WebP d'une photo, si elle existe : le navigateur récent la prend. */
+export function photoWebp(id: string, nom: string): string | null {
+  const f = fichierPhoto(id, nom);
+  if (!f) return null;
+  const webp = f.replace(/[.](jpg|png|webp)$/i, "-900.webp");
+  /* Jamais plus lourd que le JPEG : le WebP ne part que s il fait gagner. */
+  if (!existsSync(webp)) return null;
+  const jpeg = f.replace(/[.](jpg|png|webp)$/i, "-900.jpg");
+  if (existsSync(jpeg) && statSync(webp).size >= statSync(jpeg).size) return null;
+  return webp;
 }
 
 /** Le chemin d'un fichier photo, s'il est bien dans le dossier de cette fiche. */
@@ -1004,7 +1145,8 @@ export function exporterSite(
   rmSync(cible, { recursive: true, force: true });
   mkdirSync(cible, { recursive: true });
   const base = "/sites/" + id + "/";
-  const domaine = domaineValide(domaineBrut);
+  /* L adresse donnée une fois reste dans la fiche : les exports suivants la reprennent. */
+  const domaine = domaineValide(domaineBrut) || domaineValide(valeurDe(client.fiche, "domaine"));
   /* Le domaine donné entre dans la fiche : le sitemap et les adresses du site
      le reprennent, au lieu d un domaine inventé. */
   if (domaine) {
@@ -1085,6 +1227,31 @@ export function exporterSite(
   };
 }
 
+/**
+ * L'archive du site : le dossier livré, zippé, avec un nom lisible. C'est ce
+ * que le navigateur enregistre, du PC comme du téléphone.
+ */
+export function archiveSite(id: string, domaineBrut?: unknown): { nom: string; octets: Uint8Array } {
+  const client = lireClient(id);
+  if (!client) throw new Error("Fiche introuvable");
+  exporterSite(id, domaineBrut);
+  const dossier = join(clientsDir(), id, "livraison");
+  const entrees: { nom: string; octets: Uint8Array }[] = [];
+  const ajouter = (base: string, prefixe: string) => {
+    for (const nom of readdirSync(base).sort()) {
+      const chemin = join(base, nom);
+      if (statSync(chemin).isDirectory()) {
+        ajouter(chemin, prefixe + nom + "/");
+        continue;
+      }
+      entrees.push({ nom: prefixe + nom, octets: new Uint8Array(readFileSync(chemin)) });
+    }
+  };
+  ajouter(dossier, "");
+  const nom = String(client.fiche.groupes.flatMap((g) => g.questions).find((q) => q.id === "nom")?.valeur || "");
+  return { nom: nomArchive(nom), octets: zip(entrees) };
+}
+
 /** Un fichier du site (CSS, page légale, script), avec son type et son cache. */
 export function fichierSite(id: string, nom: string): { chemin: string; type: string; cache: string } | null {
   if (!idValide(id)) return null;
@@ -1106,7 +1273,8 @@ export function siteDe(id: string): string | null {
   if (!client) return null;
   const f = join(clientsDir(), id, "site.html");
   const css = join(clientsDir(), id, client.siteCss || "");
-  if (reecritures.has(id) || !existsSync(f) || sourcesPlusRecentes(f) || (client.siteCss && !existsSync(css))) {
+  const t = travail(id);
+  if (t.minuteur || t.enCours || t.encore || !existsSync(f) || sourcesPlusRecentes(f) || (client.siteCss && !existsSync(css))) {
     return regenererMaintenant(id).html;
   }
   if (existsSync(f) && !sourcesPlusRecentes(f) && (!client.siteCss || existsSync(css))) {

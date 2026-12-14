@@ -15,6 +15,9 @@ import { esc, toast, modal, timeAgo } from "../ui.js";
  * modèle à chaque appel, avec les réponses de la fiche.
  */
 
+/* L'app répond sur ce PC, pas depuis le téléphone du réseau local. */
+const surCePoste = () => /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+
 const ETATS = ["public_sur", "a_demander", "manquant"];
 const ETAT_LABEL = { public_sur: "Public et sûr", a_demander: "À demander", manquant: "Manquant" };
 
@@ -576,6 +579,15 @@ async function brancherPhotos(root, ctx, clientId, q) {
     const metier = zone.querySelector("[data-photo-metier]").value.trim();
     if (!fichier) return toast("Choisis d'abord une image.", "err");
     if (alt.length < 3) return toast("Écris ce qu'on voit sur la photo.", "err");
+    /* Une photo trop lourde ne part pas : le refus arrive avant le réseau. */
+    const MAX = 20 * 1024 * 1024;
+    if (fichier.size > MAX) {
+      const mo = Math.round((fichier.size / 1024 / 1024) * 10) / 10;
+      return toast(
+        "Photo trop lourde : " + mo + " Mo. Le maximum est 20 Mo. Reprends la photo en plus petit, ou réduis-la avant de l'envoyer.",
+        "err"
+      );
+    }
     bouton.disabled = true;
     bouton.innerHTML = `<span class="loader"></span> Envoi…`;
     try {
@@ -893,8 +905,8 @@ async function fiche(root, ctx, id) {
           <div class="studio-bar" style="margin:8px 0 8px"><i id="prog-bar" style="width:${Math.round((ecran.repondues / Math.max(1, ecran.total)) * 100)}%"></i></div>
           <div class="small muted">${ecran.manquent.length ? ecran.manquent.length + (ecran.manquent.length === 1 ? " question à poser" : " questions à poser") + " avant la mise en ligne." : "Tout est répondu : le site peut partir en ligne."}</div>
           <div class="row" style="margin-top:8px;gap:8px;align-items:center">
-            <button class="btn btn-sm" id="export-site" type="button">⤓ Exporter le site</button>
-            <span class="small muted">Les fichiers à mettre en ligne.</span>
+            <button class="btn btn-sm btn-primary" id="enregistrer-site" type="button">⤓ Enregistrer le site</button>
+            ${surCePoste() ? '<button class="btn btn-sm" id="ouvrir-dossier" type="button">Ouvrir le dossier</button>' : ""}
           </div>
 
         </div>
@@ -1121,41 +1133,51 @@ async function fiche(root, ctx, id) {
     };
   }
 
-  /* Exporter : l'adresse du site se demande ici, et part dans le sitemap. */
-  const exportBtn = root.querySelector("#export-site");
-  if (exportBtn) {
-    exportBtn.onclick = () => {
-      modal(
-        `<div class="card-head"><div><div class="card-title">Exporter le site</div>
-          <div class="card-sub">Les fichiers sont copiés dans un dossier prêt à envoyer.</div></div></div>
-        <div class="field" style="margin-top:10px"><label class="label">Adresse du site</label>
-          <input class="input" id="exp-domaine" placeholder="boulangerie-essai.fr" />
-          <div class="small muted" style="margin-top:4px">Sans « https:// » et sans page, par exemple boulangerie-essai.fr. Sans adresse, le sitemap n'est pas livré.</div></div>
-        <div class="row end" style="margin-top:14px">
-          <button class="btn" id="exp-annuler">Annuler</button>
-          <button class="btn btn-primary" id="exp-ok">Exporter</button>
-        </div>`,
-        {
-          onMount(el, close) {
-            el.querySelector("#exp-annuler").onclick = close;
-            el.querySelector("#exp-ok").onclick = async (e) => {
-              const b = e.currentTarget;
-              b.disabled = true;
-              b.innerHTML = '<span class="loader"></span> Export…';
-              try {
-                const d = el.querySelector("#exp-domaine").value.trim();
-                const res = await api(`/api/clients/${id}/export${d ? "?domaine=" + encodeURIComponent(d) : ""}`);
-                close();
-                toast(res.avertissement + " — " + res.fichiers.length + " fichiers.", "ok");
-              } catch (err) {
-                toast(err.message, "err");
-                b.disabled = false;
-                b.textContent = "Exporter";
-              }
-            };
-          },
-        }
-      );
+  /* L'adresse du site, demandée une fois : le sitemap et les partages la prennent. */
+  const demanderAdresse = (faire) => {
+    modal(
+      `<div class="card-head"><div><div class="card-title">L'adresse du site</div>
+        <div class="card-sub">Le sitemap et les partages prennent cette adresse. Sans adresse, le sitemap n'est pas livré.</div></div></div>
+      <div class="field" style="margin-top:10px"><label class="label">Adresse du site</label>
+        <input class="input" id="exp-domaine" placeholder="boulangerie-essai.fr" />
+        <div class="small muted" style="margin-top:4px">Sans « https:// » et sans page, par exemple boulangerie-essai.fr.</div></div>
+      <div class="row end" style="margin-top:14px">
+        <button class="btn" id="exp-annuler">Annuler</button>
+        <button class="btn btn-primary" id="exp-ok">Continuer</button>
+      </div>`,
+      {
+        onMount(el, close) {
+          el.querySelector("#exp-annuler").onclick = close;
+          el.querySelector("#exp-ok").onclick = () => {
+            const d = el.querySelector("#exp-domaine").value.trim();
+            close();
+            faire(d);
+          };
+        },
+      }
+    );
+  };
+
+  /* « Enregistrer le site » : une archive du dossier livré, du PC ou du téléphone. */
+  const enregistrer = root.querySelector("#enregistrer-site");
+  if (enregistrer) {
+    enregistrer.onclick = () =>
+      demanderAdresse((d) => {
+        toast("L'archive se prépare…", "ok");
+        location.href = `/api/clients/${id}/site.zip${d ? "?domaine=" + encodeURIComponent(d) : ""}`;
+      });
+  }
+
+  /* « Ouvrir le dossier » : seulement quand l'app tourne sur ce PC. */
+  const ouvrirDossier = root.querySelector("#ouvrir-dossier");
+  if (ouvrirDossier) {
+    ouvrirDossier.onclick = async () => {
+      try {
+        const res = await api("/api/open-folder", { method: "POST", body: { which: "livraison", client: id } });
+        toast("Dossier ouvert : " + res.path, "ok");
+      } catch (e) {
+        toast(e.message, "err");
+      }
     };
   }
 

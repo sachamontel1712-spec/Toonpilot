@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { Tunnel } from "./tunnel";
 import { join, normalize, sep } from "node:path";
 import type { Video } from "./db";
@@ -65,6 +65,11 @@ import {
   regenererMaintenant,
   confirmerPropositions,
   annulerConfirmation,
+  preparerPhoto,
+  photoWebp,
+  etatReecritures,
+  archiveSite,
+  clientsDir,
   supprimerPhoto,
   catalogueReglages,
   majReglages,
@@ -888,7 +893,17 @@ async function api(req: Request, url: URL): Promise<Response> {
   }
   if (p === "/api/open-folder" && method === "POST") {
     const body: any = await req.json().catch(() => ({}));
-    const target = body.which === "music" ? MUSIC_DIR : body.which === "sfx" ? SFX_DIR : MEDIA_DIR;
+    /* Le dossier livré d'une fiche : là où « Enregistrer » a posé les fichiers. */
+    const demande = body.which === "livraison" ? join(clientsDir(), String(body.client || ""), "livraison") : "";
+    if (body.which === "livraison" && !demande) return fail("Fiche inconnue", 400);
+    if (body.which === "livraison" && !existsSync(demande)) {
+      try {
+        exporterSite(String(body.client || ""), body.domaine || "");
+      } catch (e: any) {
+        return fail(e?.message || "Dossier absent", 400);
+      }
+    }
+    const target = body.which === "livraison" ? demande : body.which === "music" ? MUSIC_DIR : body.which === "sfx" ? SFX_DIR : MEDIA_DIR;
     try {
       const cmd = process.platform === "win32" ? ["explorer", target] : ["open", target];
       Bun.spawn(cmd, { stdout: "ignore", stderr: "ignore" });
@@ -950,6 +965,22 @@ async function api(req: Request, url: URL): Promise<Response> {
       return json(verifierRegles(rMatch[1]));
     } catch (e: any) {
       return fail(e?.message || "Vérification impossible", 400);
+    }
+  }
+  const zipMatch = p.match(/^\/api\/clients\/([\w-]+)\/site\.zip$/);
+  if (zipMatch && method === "GET") {
+    if (!lireClient(zipMatch[1])) return fail("Fiche introuvable", 404);
+    try {
+      const archive = archiveSite(zipMatch[1], url.searchParams.get("domaine") || "");
+      return new Response(archive.octets, {
+        headers: {
+          "Content-Type": "application/zip",
+          "Content-Disposition": 'attachment; filename="' + archive.nom + '"',
+          "Cache-Control": "no-store",
+        },
+      });
+    } catch (e: any) {
+      return fail(e?.message || "Archive impossible", 400);
     }
   }
   const xMatch = p.match(/^\/api\/clients\/([\w-]+)\/export$/);
@@ -1034,6 +1065,10 @@ async function api(req: Request, url: URL): Promise<Response> {
           alt: decodeURIComponent(String(req.headers.get("x-alt") || "")),
           metier: decodeURIComponent(String(req.headers.get("x-metier") || "")),
         });
+        /* La copie de 900 px se prépare ici : la première visite n'attend rien. */
+        const derniere = maj.fiche.groupes.flatMap((g) => g.questions).find((q) => q.id === "photos")?.valeur as any[];
+        const src = derniere && derniere.length ? String(derniere[derniere.length - 1].src || "") : "";
+        if (src) await preparerPhoto(id, src.split("/").pop() || "");
         log("info", `Photo ajoutée à la fiche ${id} (${Math.round(octets.byteLength / 1024)} ko)`);
         return json({ client: maj, ecran: fichePourEcran(maj) });
       } catch (e: any) {
@@ -1157,10 +1192,17 @@ Bun.serve({
         const mPhoto = reste.match(/^([\w-]{4,40})\/photos\/([\w.-]{4,60})$/);
         if (mPhoto) {
           /* La photo part réduite à 900 px : le téléphone ne télécharge pas 3 Mo. */
-          const fichier = await photoServie(mPhoto[1], mPhoto[2]);
+          /* Un navigateur récent reçoit le WebP ; un ancien, le JPEG. Même adresse. */
+          const accepteWebp = String(req.headers.get("accept") || "").includes("image/webp");
+          const webp = accepteWebp ? photoWebp(mPhoto[1], mPhoto[2]) : null;
+          const fichier = webp || (await photoServie(mPhoto[1], mPhoto[2]));
           if (!fichier) return new Response("Photo inconnue", { status: 404 });
           return new Response(Bun.file(fichier), {
-            headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" },
+            headers: {
+              "Content-Type": webp ? "image/webp" : "image/jpeg",
+              "Cache-Control": "public, max-age=31536000, immutable",
+              Vary: "Accept",
+            },
           });
         }
         /* Un fichier du site : CSS nomm\u00E9 par empreinte, page l\u00E9gale, script. */

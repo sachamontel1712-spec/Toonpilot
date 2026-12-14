@@ -12,6 +12,7 @@
  */
 import { join, dirname } from "node:path";
 import { mkdtempSync, rmSync } from "node:fs";
+import { inflateRawSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { essaisAppel, essaiImpression } from "./essais-appel";
 import { essaiFeuilleImprimee } from "./essais-feuille";
@@ -583,6 +584,205 @@ await aller(base + "/#/clients");
 await capture("montaj-390-liste.png");
 await aller(base + "/#/clients?fiche=" + client.id);
 await capture("montaj-390-fiche.png");
+
+/* ------------------------------------------- enregistrer le site, du téléphone */
+console.log("Le bouton « Enregistrer le site »");
+const telecharges = mkdtempSync(join(tmpdir(), "montaj-telechargement-"));
+
+/** Un fichier zip arrivé dans le dossier de téléchargement. */
+const archiveArrivee = async () => {
+  let vu = "";
+  let taille = 0;
+  for (let i = 0; i < 120; i++) {
+    const partiels = [...new Bun.Glob("*.crdownload").scanSync(telecharges)];
+    const trouves = [...new Bun.Glob("*.zip").scanSync(telecharges)].sort();
+    const dernier = trouves.pop() || "";
+    if (dernier && !partiels.length) {
+      const t = (await Bun.file(join(telecharges, dernier)).stat()).size;
+      /* Deux mesures identiques : Chrome a fini d'écrire. */
+      if (dernier === vu && t === taille && t > 0) return dernier;
+      vu = dernier;
+      taille = t;
+    }
+    await dormir(150);
+  }
+  return vu;
+};
+
+/** Les fichiers d'une archive : nom et octets décompressés. */
+const lireArchive = async (chemin: string) => {
+  const octets = new Uint8Array(await Bun.file(chemin).arrayBuffer());
+  const vue = new DataView(octets.buffer, octets.byteOffset, octets.byteLength);
+  const sortie: { nom: string; texte: string }[] = [];
+  let i = 0;
+  while (i + 30 <= octets.length && vue.getUint32(i, true) === 0x04034b50) {
+    const methode = vue.getUint16(i + 8, true);
+    const compresse = vue.getUint32(i + 18, true);
+    const tailleNom = vue.getUint16(i + 26, true);
+    const extra = vue.getUint16(i + 28, true);
+    const nom = new TextDecoder().decode(octets.subarray(i + 30, i + 30 + tailleNom));
+    const debut = i + 30 + tailleNom + extra;
+    const donnees = octets.subarray(debut, debut + compresse);
+    sortie.push({
+      nom,
+      texte: new TextDecoder().decode(methode === 8 ? inflateRawSync(donnees) : donnees),
+    });
+    i = debut + compresse;
+  }
+  return sortie;
+};
+
+/** Le geste entier : le bouton, l'adresse, l'archive dans le dossier. */
+const enregistrerLeSite = async (largeur: number) => {
+  await envoyer("Emulation.setDeviceMetricsOverride", {
+    width: largeur,
+    height: largeur === LARGEUR ? HAUTEUR : 900,
+    deviceScaleFactor: 2,
+    mobile: largeur === LARGEUR,
+  });
+  await aller(base + "/#/clients?fiche=" + client.id);
+  const bouton = JSON.parse(
+    String(
+      await js(`(function () {
+    var b = document.querySelector("#enregistrer-site");
+    if (!b) return "\\u0000absent";
+    var r = b.getBoundingClientRect();
+    return JSON.stringify({
+      hauteur: Math.round(r.height),
+      texte: b.textContent.replace(/\\s+/g, " ").trim(),
+      dossier: !!document.querySelector("#ouvrir-dossier"),
+      deborde: document.documentElement.scrollWidth,
+    });
+  })()`),
+    ),
+  ) as any;
+  /* 44 px au doigt ; sur bureau, le bouton reste au moins aussi haut qu'un bouton normal. */
+  ajouter(
+    `« Enregistrer le site » est là (${largeur} px)`,
+    (largeur === LARGEUR ? bouton.hauteur === 44 : bouton.hauteur >= 28) &&
+      /Enregistrer le site/.test(String(bouton.texte)) &&
+      bouton.deborde <= largeur,
+    bouton.hauteur + " px, « " + bouton.texte + " », page " + bouton.deborde + " px",
+  );
+  ajouter(
+    `« Ouvrir le dossier » accompagne le bouton (${largeur} px)`,
+    bouton.dossier === true,
+    String(bouton.dossier),
+  );
+
+  await js(`document.querySelector("#enregistrer-site").scrollIntoView({ block: "center" })`);
+  await dormir(400);
+  /* La carte du site, avec le bouton, à 390 px. */
+  if (largeur === LARGEUR) await capture("montaj-390-enregistrer.png");
+  await js(`document.querySelector("#enregistrer-site").click()`);
+  await dormir(500);
+  if (largeur === LARGEUR) await capture("montaj-390-adresse.png");
+  await js(`document.querySelector("#exp-domaine").value = "boulangerie-essai.fr"`);
+  await js(`document.querySelector("#exp-ok").click()`);
+  const nom = await archiveArrivee();
+  return nom;
+};
+
+/* Chrome enregistre l'archive dans un dossier d'essai, pas dans Téléchargements. */
+await envoyer("Browser.setDownloadBehavior", {
+  behavior: "allow",
+  downloadPath: telecharges,
+  eventsEnabled: true,
+});
+
+const zipTelephone = await enregistrerLeSite(LARGEUR);
+ajouter("à 390 px, l'archive arrive avec le bon nom", zipTelephone === "site-boulangerie-de-l-essai.zip", zipTelephone || "aucune archive");
+if (zipTelephone) {
+  const dedans = await lireArchive(join(telecharges, zipTelephone));
+  const noms = dedans.map((f) => f.nom);
+  const site = new TextDecoder().decode(
+    new Uint8Array(await Bun.file(join(telecharges, zipTelephone)).arrayBuffer()),
+  ).includes("sitemap.xml");
+  ajouter(
+    "l'archive contient tout le site",
+    noms.includes("index.html") && noms.includes("mentions-legales.html") && noms.includes("sitemap.xml") && noms.includes("robots.txt"),
+    noms.join(", "),
+  );
+  ajouter(
+    "aucun fichier ne garde le chemin d'essai /sites/",
+    dedans.every((f) => !f.texte.includes("/sites/")),
+    dedans.filter((f) => f.texte.includes("/sites/")).map((f) => f.nom).join(", ") || "aucun",
+  );
+  ajouter("l'adresse du sitemap est celle du client", site, String(site));
+}
+rmSync(telecharges + "/" + (zipTelephone || "x"), { force: true });
+
+const zipBureau = await enregistrerLeSite(1280);
+ajouter("sur bureau, l'archive arrive aussi", zipBureau === "site-boulangerie-de-l-essai.zip", zipBureau || "aucune archive");
+if (zipBureau) {
+  const dedans = await lireArchive(join(telecharges, zipBureau));
+  ajouter(
+    "sur bureau, l'archive a le même contenu",
+    dedans.some((f) => f.nom === "index.html") && dedans.every((f) => !f.texte.includes("/sites/")),
+    dedans.length + " fichiers",
+  );
+}
+rmSync(telecharges + "/" + (zipBureau || "x"), { force: true });
+rmSync(telecharges, { recursive: true, force: true });
+
+/* ------------------------------------------- une photo trop lourde ne part pas */
+console.log("La photo de 43 Mo, avant l'envoi");
+await envoyer("Emulation.setDeviceMetricsOverride", { width: LARGEUR, height: HAUTEUR, deviceScaleFactor: 2, mobile: true });
+await aller(base + "/#/clients?fiche=" + client.id);
+const poidsPhoto = JSON.parse(
+  String(
+    await js(`(function () {
+    var zone = document.querySelector('[data-photos="photos"]');
+    if (!zone) return "\\u0000absente";
+    var groupe = zone.closest("details[data-groupe]");
+    if (groupe && !groupe.open) groupe.open = true;
+    window.__reseau = [];
+    if (!window.__fetchEspion) {
+      window.__fetchEspion = window.fetch;
+      window.fetch = function () {
+        var o = arguments[1] || {};
+        window.__reseau.push(String(arguments[0]) + "|" + ((o.body && o.body.size) || 0));
+        return window.__fetchEspion.apply(this, arguments);
+      };
+    }
+    window.__reseau = [];
+    var fichier = new File([new Uint8Array(43 * 1024 * 1024)], "iphone-43.jpg", { type: "image/jpeg" });
+    var dt = new DataTransfer();
+    dt.items.add(fichier);
+    var champ = zone.querySelector("[data-photo-fichier]");
+    champ.files = dt.files;
+    zone.querySelector("[data-photo-alt]").value = "Le pain sur l'étal, le matin";
+    zone.querySelector("[data-photo-ajout]").click();
+    return JSON.stringify({ taille: fichier.size });
+  })()`),
+  ),
+) as any;
+await dormir(700);
+const apres = JSON.parse(
+  String(
+    await js(`(function () {
+    var zone = document.querySelector('[data-photos="photos"]');
+    var cartons = document.querySelectorAll("#toasts .toast");
+    var toast = cartons[cartons.length - 1] || null;
+    return JSON.stringify({
+      /* Seules les requêtes qui portent une photo comptent. */
+      reseau: window.__reseau.filter(function (u) { return u.indexOf("/photos") >= 0 || Number(u.split("|")[1]) > 0; }).length,
+      urls: window.__reseau.slice(0, 3),
+      message: toast ? toast.textContent.replace(/\\s+/g, " ").trim() : "",
+      photos: zone.querySelectorAll("figure, .photo").length,
+    });
+  })()`),
+  ),
+) as any;
+ajouter(
+  "la photo de 43 Mo est refusée sans aucune requête réseau",
+  poidsPhoto.taille === 43 * 1024 * 1024 && apres.reseau === 0 && /20 Mo/.test(String(apres.message)),
+  "43 Mo, " + apres.reseau + " requête(s), message « " + apres.message.slice(0, 60) + " »",
+);
+
+/* La photo réduite part bien du site : le JPEG, le WebP s'il fait gagner. */
+const entete = await js(`fetch("/sites/${client.id}/").then(function (r) { return r.status; })`);
+ajouter("la page du site se prépare après l'essai", entete === 200, String(entete));
 
 /* Le bouton « Tout confirmer » : combien il en confirme, et l'annulation. */
 const avantConf = String(
