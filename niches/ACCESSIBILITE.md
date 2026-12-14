@@ -1,0 +1,59 @@
+# Accessibilité — ce qui est vérifié, et ce qui ne l'est pas
+
+Contrôle : `bun run niches/generateur/essais-accessibilite.ts` — 143 contrôles,
+0 en échec au 15/12. Il lit les pages livrées des quatre exemples (boulanger,
+artisan, coiffeur, épicerie), page par page : accueil, produits, mentions,
+données personnelles, CGV, 404.
+
+## Les règles vérifiées, page par page
+
+| Règle | Comment | Résultat |
+| --- | --- | --- |
+| Un seul `h1` | compte des `<h1>` | 1 par page |
+| Hiérarchie des titres sans saut | suite des `h1`…`h6` | aucun saut |
+| Liens avec nom accessible | texte, sinon `aria-label` ou `title` | 0 lien sans nom |
+| Boutons avec nom accessible | texte, sinon `aria-label` | 0 bouton sans nom |
+| `alt` sur chaque image | attribut présent ; vide accepté pour un motif décoratif | 0 image sans `alt` |
+| Langue de la page | `<html lang="fr">` | présent partout |
+| Ordre de tabulation | aucun `tabindex` positif (l'ordre suit le document) | 0 |
+| Contraste ≥ 4,5:1 | couples réels : texte/fond, sur-dominante/dominante, sur-accent/accent, accent/fond, doux/fond | voir ci-dessous |
+
+## Contraste mesuré (couples réellement employés)
+
+| Exemple | texte/fond | sur-dominante/dominante | sur-accent/accent | accent/fond | doux/fond |
+| --- | --- | --- | --- | --- | --- |
+| boulanger | 15,56:1 | 8,33:1 | 5,63:1 | 4,73:1 | 7,71:1 |
+| artisan | 15,88:1 | 14,14:1 | 5,27:1 | 4,58:1 | 7,78:1 |
+| coiffeur | 15,69:1 | 11,81:1 | 5,47:1 | 4,68:1 | 7,77:1 |
+| épicerie | 15,68:1 | 10,62:1 | 5,65:1 | 4,80:1 | 7,78:1 |
+
+Le plus faible est `accent/fond` de l'artisan, à 4,58:1 : au-dessus du seuil,
+mais avec 0,08 de marge. Toute retouche de cette palette doit être remesurée.
+
+## La preuve d'échec
+
+Le même contrôle tourne sur une page volontairement fautive, et sur une page
+correcte :
+
+- page fautive : `h2` sans `h1`, saut `h2 → h4`, lien sans texte autour d'une
+  image sans `alt`, bouton vide, image sans `alt`, `lang` absent, `tabindex="3"`,
+  gris `#999` sur blanc à 2,85:1 — les huit règles échouent, comme prévu ;
+- page correcte : un `h1`, un `h2`, un lien nommé, un bouton nommé, une image
+  avec `alt` et une image décorative à `alt=""` — les règles passent.
+
+## Ce qui n'est PAS vérifié
+
+- **Lecteur d'écran réel** (VoiceOver, NVDA, TalkBack) : non testé. Le contrôle
+  lit le HTML, il n'écoute pas la page.
+- **Safari et Firefox** : non testés. Les captures et les mesures viennent de
+  Chrome seulement.
+- **Vrai téléphone** : non testé. Les largeurs 375 et 1280 px sont émulées.
+- **Zoom 200 % et texte agrandi** : non mesuré.
+- **Navigation au clavier réelle** : l'ordre est déduit du document (aucun
+  `tabindex` positif), il n'est pas parcouru touche par touche.
+- **Mouvement réduit** : la feuille de styles ne pose pas d'animation, donc rien
+  à couper ; ce n'est pas mesuré pour autant.
+- **Les images des démos** : ce sont des motifs de fond CSS (`url(images/motif-*.svg)`),
+  pas des `<img>`. La règle `alt` ne s'applique donc à aucune image des exemples
+  aujourd'hui ; elle s'appliquera à la première photo de commerçant. C'est
+  pourquoi elle est prouvée sur les deux pages d'essai ci-dessus.
