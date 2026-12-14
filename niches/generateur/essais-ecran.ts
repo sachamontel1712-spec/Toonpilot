@@ -15,6 +15,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { essaisAppel, essaiImpression } from "./essais-appel";
 import { essaiFeuilleImprimee } from "./essais-feuille";
+import { fauxRegistre, parcours } from "./parcours";
 
 const ICI = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const RACINE = join(ICI, "..", "..");
@@ -34,6 +35,8 @@ function ajouter(id: string, ok: boolean, preuve = "") {
 /* ---------------------------------------------------------------- le serveur */
 const PORT = 14000 + Math.floor(Math.random() * 2000);
 const FICHES = mkdtempSync(join(tmpdir(), "montaj-ecran-"));
+/* Le registre simulé : la recherche du parcours ne sort jamais du poste. */
+const registreFaux = fauxRegistre();
 const base = `http://127.0.0.1:${PORT}`;
 const enfant = Bun.spawn([process.execPath, "run", "server/index.ts"], {
   cwd: RACINE,
@@ -44,6 +47,8 @@ const enfant = Bun.spawn([process.execPath, "run", "server/index.ts"], {
     MONTAJ_CLIENTS_DIR: FICHES,
     /* Un tunnel inventé : « Démarrer le lien » change d'état sans rien ouvrir. */
     MONTAJ_TUNNEL_SIMULE: "1",
+    MONTAJ_API: registreFaux.url,
+    MONTAJ_OSM: registreFaux.url + "/nominatim",
   },
   stdin: "ignore",
   stdout: "ignore",
@@ -64,6 +69,9 @@ async function attendre() {
 function finir(code: number) {
   try {
     enfant.kill();
+  } catch {}
+  try {
+    registreFaux.serveur.stop(true);
   } catch {}
   try {
     rmSync(FICHES, { recursive: true, force: true });
@@ -592,6 +600,43 @@ const outils = { base, clientId: client.id, envoyer, js, aller, capture, dormir,
 await essaisAppel(outils);
 await essaiImpression(outils);
 await essaiFeuilleImprimee(outils);
+
+/* Le parcours entier, puis le site livré, comme un client le voit. */
+const parcoursComplet = await parcours({ base, dossier: FICHES });
+ajouter(
+  "parcours complet : aucune étape ne casse",
+  parcoursComplet.problemes.length === 0,
+  parcoursComplet.problemes.join(" ; ") ||
+    parcoursComplet.requetes + " requêtes, " + parcoursComplet.totalMs + " ms, " + parcoursComplet.fichiers.length + " fichiers",
+);
+await envoyer("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+await aller(base + "/sites/" + parcoursComplet.id + "/");
+await dormir(400);
+const livré = JSON.parse(
+  String(
+    await js(`(function () {
+  var d = document.documentElement;
+  var tel = document.querySelector('a[href^="tel:"]');
+  var imgs = [].slice.call(document.images);
+  var texte = document.body.innerText || "";
+  return JSON.stringify({
+    debordement: Math.max(0, d.scrollWidth - d.clientWidth),
+    tel: !!tel && tel.getBoundingClientRect().width > 0,
+    telTexte: tel ? tel.textContent.replace(/\\s+/g, " ").trim() : "",
+    images: imgs.length,
+    cassees: imgs.filter(function (i) { return !i.complete || i.naturalWidth === 0; }).length,
+    marqueurs: (texte.match(/à compléter/gi) || []).length,
+    exemple: /photo d'exemple/i.test(texte)
+  });
+})()`),
+  ),
+);
+ajouter("site livré à 390 px : aucun débordement horizontal", livré.debordement <= 1, livré.debordement + " px");
+ajouter("site livré à 390 px : le téléphone est cliquable et lisible", livré.tel === true, livré.telTexte);
+ajouter("site livré : aucune image cassée", livré.cassees === 0, livré.cassees + " cassée(s) sur " + livré.images);
+ajouter("site livré : aucun « à compléter »", livré.marqueurs === 0, String(livré.marqueurs));
+ajouter("site livré : aucune photo d'exemple", livré.exemple === false);
+await capture("montaj-390-site.png");
 
 ws.close();
 try { chrome.kill(); } catch {}

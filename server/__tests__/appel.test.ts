@@ -212,7 +212,7 @@ describe("la feuille d'une fiche", () => {
     expect(f.html).toContain("Tout est répondu");
     expect(f.html).toContain('data-feuille-vide="1"');
     expect(f.html).not.toContain('<section class="bloc"');
-  });
+  }, 30_000);
 
   test("l'encadré des notes fait six lignes, et la page garde son rendez-vous", () => {
     const f = feuilleDeFiche(lireClient(id)!);

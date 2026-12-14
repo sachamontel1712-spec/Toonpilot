@@ -323,8 +323,19 @@ describe("photos", () => {
 });
 
 describe("conversion des réponses", () => {
-  test("une ligne par élément pour les listes", () => {
-    expect(valeurDepuisTexte("services", "A | 10 €\n\nB | 20 €")).toEqual(["A | 10 €", "B | 20 €"]);
+  test("une prestation garde son nom et son prix", () => {
+    expect(valeurDepuisTexte("services", "Pain au levain 3,90 €\nBaguette 1,10 €")).toEqual([
+      { nom: "Pain au levain", prix: "3,90 €", description: "" },
+      { nom: "Baguette", prix: "1,10 €", description: "" },
+    ]);
+    expect(valeurDepuisTexte("services", "Coupe | 25 € | cheveux courts")).toEqual([
+      { nom: "Coupe", prix: "25 €", description: "cheveux courts" },
+    ]);
+    expect(valeurDepuisTexte("services", "Sur commande")).toEqual([{ nom: "Sur commande", prix: "", description: "" }]);
+  });
+
+  test("les avis et la zone restent une ligne par élément", () => {
+    expect(valeurDepuisTexte("avis", "Très bon pain\n\nAccueil aimable")).toEqual(["Très bon pain", "Accueil aimable"]);
   });
 
   test("les formules gardent nom, prix et détail", () => {

@@ -61,6 +61,7 @@ import {
   repondre as repondreQuestion,
   siteDe,
   fichierSite,
+  exporterSite,
   supprimerPhoto,
   catalogueReglages,
   majReglages,
@@ -920,7 +921,17 @@ async function api(req: Request, url: URL): Promise<Response> {
   if (p === "/api/clients" && method === "POST") {
     const body: any = await req.json().catch(() => ({}));
     try {
-      const client = creerClient({ nom: body.nom, commune: body.commune, metier: body.metier });
+      const client = creerClient({
+        nom: body.nom,
+        commune: body.commune,
+        metier: body.metier,
+        /* Le candidat choisi au registre : une proposition, pas une réponse. */
+        ...(body.adresse ? { adresse: String(body.adresse) } : {}),
+        ...(body.codePostal ? { codePostal: String(body.codePostal) } : {}),
+        ...(body.siret ? { siret: String(body.siret) } : {}),
+        ...(body.siren ? { siren: String(body.siren) } : {}),
+        ...(body.activite ? { activite: String(body.activite) } : {}),
+      });
       log("info", `Fiche créée : ${client.id} — site écrit tout de suite`);
       return json({ client, ecran: fichePourEcran(client), clients: listeClients() });
     } catch (e: any) {
@@ -936,6 +947,14 @@ async function api(req: Request, url: URL): Promise<Response> {
       return json(verifierRegles(rMatch[1]));
     } catch (e: any) {
       return fail(e?.message || "Vérification impossible", 400);
+    }
+  }
+  const xMatch = p.match(/^\/api\/clients\/([\w-]+)\/export$/);
+  if (xMatch && method === "GET") {
+    try {
+      return json(exporterSite(xMatch[1]));
+    } catch (e: any) {
+      return fail(e?.message || "Export impossible", 400);
     }
   }
   const clMatch = p.match(/^\/api\/clients\/([\w-]+)(?:\/(answers|site|reglages))?$/);

@@ -423,13 +423,35 @@ export function valeurDepuisTexte(id: string, texte: string): unknown {
       return { nom: nom || "", prix: prix || "", detail: detail || "" };
     });
   }
-  if (["services", "photos", "avis", "zone"].includes(id)) return lignes;
+  if (id === "services") {
+    /* Le site montre le prix d'une prestation : il ne se perd pas dans le texte. */
+    return lignes.map((l) => {
+      if (l.includes("|")) {
+        const [nom, prix, description] = l.split("|").map((x) => x.trim());
+        return { nom: nom || "", prix: prix || "", description: description || "" };
+      }
+      const m = l.match(/^(.*?)\s+(\d+(?:[.,]\d{1,2})?\s*€)\s*$/);
+      return m ? { nom: m[1].trim(), prix: m[2].trim(), description: "" } : { nom: l, prix: "", description: "" };
+    });
+  }
+  if (["photos", "avis", "zone"].includes(id)) return lignes;
   return t.trim();
 }
 
 /* ---------------- création et réponses ---------------- */
 
-export function creerClient(input: { nom?: string; commune?: string; metier?: string }): ClientFiche {
+/** Ce que le registre public a donné, avant la création : jamais publié tel quel. */
+export type Registre = {
+  adresse?: string;
+  codePostal?: string;
+  siret?: string;
+  siren?: string;
+  activite?: string;
+};
+
+export function creerClient(
+  input: { nom?: string; commune?: string; metier?: string } & Registre
+): ClientFiche {
   const nom = String(input.nom || "").trim().slice(0, 80);
   if (!nom) throw new Error("Donne le nom du commerce");
   const commune = String(input.commune || "").trim().slice(0, 46);
@@ -450,6 +472,23 @@ export function creerClient(input: { nom?: string; commune?: string; metier?: st
   poser("nom", nom);
   if (commune) poser("ville", commune);
   if (metier) poser("metier", metier);
+  /* Les champs du registre entrent déjà remplis, mais à confirmer : la feuille
+     d'appel les repose, et rien ne part en ligne avant la confirmation. */
+  const proposer = (id: string, valeur: unknown) => {
+    for (const g of fiche.groupes) {
+      for (const q of g.questions) {
+        if (q.id !== id || !rempli(valeur)) continue;
+        q.valeur = String(valeur).slice(0, 200);
+        q.etat = "a_demander";
+        return;
+      }
+    }
+  };
+  proposer("adresse", input.adresse);
+  proposer("codePostal", input.codePostal);
+  proposer("m_siret", input.siret);
+  proposer("m_rcs", input.siren);
+  proposer("activite", input.activite);
 
   const maintenant = new Date().toISOString();
   const client: ClientFiche = {
@@ -827,6 +866,59 @@ function sourcesPlusRecentes(site: string): boolean {
   } catch {
     return true;
   }
+}
+
+/**
+ * L'export du site : les fichiers tels qu'on les livre, dans un sous-dossier
+ * « livraison ». La page d'accueil devient index.html, et plus aucun chemin ne
+ * passe par /sites/<id>/ : le dossier s'ouvre sur n'importe quel hébergeur.
+ */
+export function exporterSite(id: string): { fichiers: { nom: string; octets: number }[]; octets: number } {
+  const client = lireClient(id);
+  if (!client) throw new Error("Fiche introuvable");
+  const source = join(clientsDir(), id);
+  if (!existsSync(join(source, "site.html"))) regenerer(id);
+  const cible = join(source, "livraison");
+  rmSync(cible, { recursive: true, force: true });
+  mkdirSync(cible, { recursive: true });
+  const base = "/sites/" + id + "/";
+  /* Aucun lien absolu ne reste : le dossier se lit hors du serveur. */
+  const portable = (html: string) =>
+    html
+      .split('<base href="' + base + '">')
+      .join("")
+      .split(base)
+      .join("./");
+  const fichiers: { nom: string; octets: number }[] = [];
+  const ecrire = (nom: string, contenu: string | Uint8Array) => {
+    writeFileSync(join(cible, nom), contenu);
+    fichiers.push({ nom, octets: statSync(join(cible, nom)).size });
+  };
+  for (const nom of readdirSync(source).sort()) {
+    if (nom === "livraison" || nom === "photos") continue;
+    const chemin = join(source, nom);
+    if (!statSync(chemin).isFile()) continue;
+    if (nom === "site.html") {
+      ecrire("index.html", portable(readFileSync(chemin, "utf8")));
+      continue;
+    }
+    if (/\.html$/.test(nom)) {
+      ecrire(nom, portable(readFileSync(chemin, "utf8")));
+      continue;
+    }
+    ecrire(nom, readFileSync(chemin));
+  }
+  /* Les photos du commerce partent avec la page. */
+  const photos = join(source, "photos");
+  if (existsSync(photos)) {
+    mkdirSync(join(cible, "photos"), { recursive: true });
+    for (const nom of readdirSync(photos).sort()) {
+      const chemin = join(photos, nom);
+      if (!statSync(chemin).isFile()) continue;
+      writeFileSync(join(cible, "photos", nom), readFileSync(chemin));
+    }
+  }
+  return { fichiers, octets: fichiers.reduce((s, f) => s + f.octets, 0) };
 }
 
 /** Un fichier du site (CSS, page légale, script), avec son type et son cache. */
