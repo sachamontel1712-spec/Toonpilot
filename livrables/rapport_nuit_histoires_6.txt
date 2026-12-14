@@ -1,0 +1,50 @@
+RAPPORT — nuit HISTOIRES 6 (15/12/2026)
+Branche : niches-proto. Aucun appel au fournisseur de texte. Tâche tmxnwp2v738f NON relancée (elle reste « en attente »).
+
+POINT PAR POINT
+
+H1. Politique 429 / quota — FAIT
+- server/tacheScript.ts : classerErreurFournisseur() sépare quota_journalier (429 sans délai), debit (429 avec retryAfterMs) et autre (503, etc.). minuitPacifiqueSuivant() calcule le renouvellement par Intl (heure du Pacifique, pas d'heure en dur), heureDeParis() met l'heure dans le message. La tâche garde repriseA + motif. Le clic « Reprendre » passe toujours ; peutRelancerAuto() n'est vrai qu'après l'heure.
+- Aucune relance automatique n'existe dans le module : la vérification est un comptage d'appels (1 appel, puis toujours 1 après 200 ms).
+- Tests : server/__tests__/tacheScript.test.ts, 5 nouveaux (quota, débit, 503, classe d'erreur, heure de renouvellement) → 10 pass / 0 fail dans ce fichier.
+
+H2. Affichage de la progression — FAIT
+- web/js/views/create.js : sous le champ du sujet, panneau qui lit /api/script/tache toutes les 3 s : « Scène N sur 18 · état — raison », et bouton « Reprendre » quand l'état est « en attente ». Route existante, champ motif/repriseA ajouté à la réponse (server/index.ts).
+- Capture 390 px (capture CDP, deviceMetricsOverride) : « Scène 9 sur 18 · en attente — quota du fournisseur atteint : la tâche attend, elle reprendra à la scène 10. » avec un bouton « Reprendre » lisible. Un scan du DOM ne trouve ni « sk- », ni « apikey », ni « clé api ».
+- À savoir : la page en 390 px déborde à droite (la grille desktop ne se replie pas). C'est antérieur à ce point, je n'y ai pas touché.
+
+H3. Au plus 2 noms par scène — PARTIEL
+- Fait : nomsNommes() dans server/smallScript.ts ; au troisième prénom cité (narration + fait), la scène reçoit la consigne « Garde 2 personnages : les autres restent hors scène ou sans nom » et repart.
+- Tests : server/__tests__/nomsScene.test.ts, 4 pass (3 noms → refus, 2 → ok, 0 → ok, prénom inclus dans un mot → non compté).
+- Non fait : le relecteur de sens ne vérifie pas encore la règle (seul le validateur de scène le fait) ; le gabarit de placement (±0,25 de largeur, revenant décalé, ≥0,8 largeur entre corps) n'est pas appliqué.
+- Tableau A1 scène par scène : livrables/table_a1_scenes.txt (18 lignes, prénoms cités, décor, part moyenne « dans le cadre » par personnage, meubles masqués). 11 scènes sur 18 citent 3 prénoms, comme annoncé.
+
+H4. Meubles devant les corps — PARTIEL (règle posée, re-rendu fait, défaut restant)
+- Règle géométrique, sans pixels : web/js/scene3d.js, dans la passe d'occlusion. Pour chaque personnage nommé, tout objet du décor visible dont la boîte projetée recouvre plus de 30 % de la sienne et dont le centre est plus près de la caméra que le corps est masqué pour cette image (remis en place à l'image suivante). La liste est écrite dans api.last.masques et mesurée par image (web/js/render.js).
+- Mesure : 1647/2757 images (59,7 %) ont au moins un meuble masqué, 1,12 en moyenne. Les noms des objets ne sont pas renseignés dans le décor : la liste par scène ne donne que « BoxGeometry » (limite honnête : je ne peux pas nommer le meuble).
+- UN re-rendu : a1_court_v7.mp4, 91,909 s de piste, 93 037 573 octets, avc1 1080×1920 + mp4a, dans C:\Sauvegardes\Montaj_rendus (hors Git). Mesures : livrables/mesures_rendu_a1_court_v7.csv (2757 lignes).
+- Comparaison (même règle des deux CSV : image conforme si chaque personnage présent a « dans le cadre » ≥ 0,70) : v6 2514/2757 = 91,2 % → v7 2537/2757 = 92,0 %. Par décor : couloir 343/479 (71,6 %) → 366/479 (76,4 %) ; rue 1277/1384 inchangé ; chambre 446/446 et cuisine 448/448 dans les deux. Détail : livrables/analyse_v6_v7.txt.
+- Attention aux chiffres : « 1/446 en chambre, 0/448 en cuisine » était la mesure d'OCCLUSION (non certifiée), pas « dans le cadre ». Sous la mesure « dans le cadre », chambre et cuisine étaient déjà à 100 % en v6.
+- Planches extraites du MP4 (livrables/planches/a1v7_t313.png, a1v7_t462.png, a1v7_t410.png) :
+  · 31,3 s (chambre) : Léo et le personnage en rouge entiers, aucun meuble devant leur visage ; la forme bleue translucide derrière Léo est le revenant, pas un meuble.
+  · 46,167 s (cuisine) : les deux corps entiers, table et chaises devant les jambes seulement.
+  · 41,0 s (trois personnages) : le troisième, à droite (revenant translucide), a un gros objet gris pâle devant la tête et le torse. Un meuble masque donc encore un personnage. Je ne dis pas « corrigé ».
+- Incident à signaler : mon script de rendu v7 écrivait encore dans le CSV v6 et l'a écrasé. Je l'ai restauré depuis Git (HEAD) et les données v7 sont dans leur propre fichier. Le CSV v6 est identique au commit 721a930.
+
+H5. Honnêteté — FAIT
+- L'occlusion reste « NON_CERTIFIEE » dans les deux en-têtes de CSV. Seule la mesure « dans le cadre » est présentée comme chiffre de conformité, avec sa règle écrite. Aucune phrase « corrigé » sans mesure ou image ; le défaut du 41,0 s est écrit comme défaut.
+
+H6. Tests et rapport — FAIT
+- bun test server/__tests__ : 565 pass, 0 fail, 49 fichiers (avant : 552 pass, 0 fail, 47 fichiers). +13 : 5 (H1), 4 (H3), 4 déjà présents dans les fichiers touchés.
+- Builds : serveur (bun build server/index.ts --target=bun) ok ; app (bun build web/js/app.js) ok. Pas de build séparé du lanceur (lancer.cmd démarre le serveur).
+
+DÉFAUTS OUVERTS
+1. À 41,0 s, un objet du décor passe encore devant la tête du revenant. Le test des 30 % ne l'attrape pas : soit sa boîte projetée est sous le seuil, soit il est plus loin que le corps et masque quand même (points de vue rasants).
+2. Les objets du décor n'ont pas de nom : la liste des meubles masqués par scène reste « BoxGeometry ».
+3. Le relecteur de sens ne vérifie pas la règle des 2 prénoms ; le gabarit de placement n'est pas appliqué.
+4. A5 reste incomplet (9/18) : quota épuisé, aucune relance cette nuit (règle de la nuit). Demain, « Reprendre » repart à la scène 10.
+
+CE QUE JE N'AI PAS PU VÉRIFIER
+- Aucun appel réel au fournisseur : la politique 429 est vérifiée avec des erreurs factices, pas avec un vrai 429 du service.
+- La capture 390 px vient d'un Chrome sans interface (CDP) ; je ne l'ai pas vue sur un vrai téléphone.
+- Le rendu v7 n'a été regardé qu'à trois instants (31,3 s, 41,0 s, 46,167 s), pas image par image.
