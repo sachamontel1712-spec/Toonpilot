@@ -71,12 +71,10 @@ describe("le relecteur demande au plus deux prénoms par scène", () => {
     expect(lireRelecture(JSON.stringify(r), 6)).toBe(null);
   });
 
-  test("une réponse à trois questions (sans « noms ») reste lisible", () => {
+  test("une réponse à trois questions (sans « noms ») n'est plus une relecture complète", () => {
     const r: any = reponse(true);
     delete r.noms;
-    const rel = lireRelecture(JSON.stringify(r), 6)!;
-    expect(rel.ok).toBe(true);
-    expect(rel.questions.length).toBe(3);
+    expect(lireRelecture(JSON.stringify(r), 6)).toBeNull();
   });
 
   test("fournisseur factice : la scène 2 à trois prénoms est relancée et corrigée", async () => {

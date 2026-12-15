@@ -73,11 +73,17 @@ const MOTS_COMMUNS = new Set(
   (
     "les le la un une des ce cette ces il elle ils elles on mais puis alors quand dans sur sous avec sans pour par " +
     "tout tous toute toutes rien personne soudain devant derriere pres loin ici la-bas ensuite enfin deja encore " +
-    "numero numeros chiffre chiffres temoin temoins"
+    "numero numeros chiffre chiffres temoin temoins " +
+    "sa son ses aucun aucune chacun chacune chaque leur leurs mon ma mes ton ta tes notre votre nos vos cet cette un une des du de d au aux a et ou ni car donc or puis si ne pas plus moins tres trop bien mal oui non deja encore ici apres avant depuis pendant contre sans vers chez entre comme quand alors ensuite enfin"
   ).split(/\s+/),
 );
 
-export function prenomsCites(narration: string): string[] {
+/**
+ * Prénoms cités. Avec une liste `connus` (les noms de la distribution du
+ * script), seuls ces noms sont comptés : « Sa », « Aucun », « Il », « Elle » ou
+ * tout mot en majuscule en début de phrase hors distribution ne comptent jamais.
+ */
+export function prenomsCites(narration: string, connus?: string[]): string[] {
   const mots = String(narration || "").split(/[^A-Za-zÀ-ÿ'-]+/).filter(Boolean);
   const cites: string[] = [];
   mots.forEach((mot, i) => {
@@ -91,7 +97,12 @@ export function prenomsCites(narration: string): string[] {
     if (i === 0 && DEBUTS.has(simple(nu))) return;
     cites.push(nu);
   });
-  return [...new Set(cites)];
+  const out = [...new Set(cites)];
+  if (connus && connus.length) {
+    const ok = new Set(connus.map((x) => simple(x)));
+    return out.filter((x) => ok.has(simple(x)));
+  }
+  return out;
 }
 
 /** Les prénoms de la phrase qui ne sont pas dans la distribution. */
@@ -299,7 +310,7 @@ export function distributionDuTexte(scenes: Array<{ narration?: string; text?: s
   // 1. les prénoms cités, comptés.
   const compte = new Map<string, { nom: string; n: number }>();
   for (const phrase of texte.split(/[.!?\n]+/)) {
-    for (const nom of prenomsCites(phrase)) {
+    for (const nom of prenomsCites(phrase, connusTexte)) {
       const cle = simple(nom);
       const hit = compte.get(cle);
       if (hit) hit.n += 1;
@@ -308,13 +319,15 @@ export function distributionDuTexte(scenes: Array<{ narration?: string; text?: s
   }
   const classes = [...compte.values()].sort((a, b) => b.n - a.n);
   if (classes.length < 2) return null;
+  // H3 : seuls les prénoms de la distribution du script comptent ensuite.
+  const connusTexte = classes.map((c) => c.nom);
 
   // 2. le trait : les mots justes après le prénom, sinon autour.
   const TRAITS = /(revenant|mort|costume|veste|cuir|foulard|echarpe|pull|robe|manteau|tablier|casquette|bleu|gris|rouge|noir|jaune|vert|chemise)/;
   const traitDe = (nom: string): string => {
     let trait = "";
     for (const phrase of texte.split(/[.!?\n]+/)) {
-      if (!prenomsCites(phrase).some((p) => simple(p) === simple(nom))) continue;
+      if (!prenomsCites(phrase, connusTexte).some((p) => simple(p) === simple(nom))) continue;
       const mots = phrase.split(/[\s,;:!?]+/).filter(Boolean);
       const at = mots.findIndex((m) => simple(m) === simple(nom));
       if (at < 0) continue;

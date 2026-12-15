@@ -1,3 +1,4 @@
+import { prenomsCites } from "../distribution";
 /**
  * La distribution fixe : trois noms, trois rôles, aucun prénom inventé en
  * route, et le héros qui tient le film. Fournisseur factice : aucun réseau.
@@ -120,4 +121,12 @@ describe("la distribution dans les scènes", () => {
     const script = await genere(() => JSON.stringify({ narration: "Marc pousse la corde devant Léo, sans un regard pour le soleil.", text: "CORDE" }));
     expect((script as any).distribution?.heros?.nom).toBe("Marc");
   });
+
+describe("H3 : prenomsCites limité à la distribution", () => {
+  test("Sa, Aucun, Il, Elle et un mot en tête de phrase hors distribution ne comptent jamais", () => {
+    expect(prenomsCites("Sa part sans bruit. Aucun ne bouge. Il monte. Elle rit. Soudain tout change.", ["Sami", "Lila"])).toEqual([]);
+    expect(prenomsCites("Sa part sans bruit. Aucun ne bouge. Marc attend. Il écoute. Elle monte.", ["Marc"])).toEqual(["Marc"]);
+    expect(prenomsCites("Marc attend. Lila monte. Un chien court.", ["Marc", "Lila"])).toEqual(["Marc", "Lila"]);
+  });
+});
 });

@@ -57,6 +57,7 @@ function relectureOk(n = 6): string {
     regle: { ok: true, preuves: Array.from({ length: Math.min(6, n) }, (_, k) => Math.min(n, k + 1)), motif: "" },
     but: { ok: true, preuves: [1, Math.max(1, n - 1), n], motif: "" },
     chute: { ok: true, preuves: [n], motif: "" },
+    noms: { ok: true, preuves: [1, 2], motif: "" },
   });
 }
 
@@ -176,6 +177,7 @@ describe("B — un plan, un lot de scènes", () => {
               regle: { ok: false, preuves: [2, 3], motif: "l'ascenseur monte sans vérité" },
               but: { ok: true, preuves: [1, 5], motif: "" },
               chute: { ok: true, preuves: [6], motif: "" },
+              noms: { ok: true, preuves: [1, 2], motif: "" },
             })
           : relectureOk(6);
       }

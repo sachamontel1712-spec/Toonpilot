@@ -30,6 +30,7 @@ export function promptRelecture(scenes: { narration: string }[], topic: string, 
     "2. but : le héros garde-t-il le même but du début à la fin (aucun but qui change en route) ?",
     "3. chute : la chute (scène 18) répond-elle à l'accroche, en reprenant l'idée du sujet ?",
     "4. noms : chaque scène cite-t-elle AU PLUS DEUX prénoms (jamais trois) ? Pour un oui, cite deux scènes où c'est respecté ; pour un non, cite les numéros des scènes qui citent trois prénoms.",
+    "Les QUATRE réponses (regle, but, chute, noms) sont obligatoires, noms compris.",
     "",
     'Réponds UNIQUEMENT par : {"regle":{"ok":true,"preuves":[2,5,8,11,14,17],"motif":""},"but":{"ok":true,"preuves":[1,9,18],"motif":""},"chute":{"ok":true,"preuves":[18],"motif":""},"noms":{"ok":true,"preuves":[3,7],"motif":""}}',
   ].join("\n");
@@ -70,10 +71,11 @@ export function lireRelecture(raw: string, n: number): Relecture | null {
     if (!ok && !preuves.length) return null;
     questions.push({ id, ok, preuves, motif });
   }
-  // Question 4, facultative à la lecture : au plus 2 prénoms par scène. Une
-  // réponse à trois questions (ancien relecteur) reste lisible.
+  // Question 4 OBLIGATOIRE : au plus 2 prénoms par scène. Une réponse à trois
+  // questions n'est plus une relecture complète (le verdict noms se perdait).
   const qn = parsed?.noms;
-  if (qn && typeof qn.ok === "boolean") {
+  if (!qn || typeof qn.ok !== "boolean") return null;
+  {
     const preuves = [...new Set((Array.isArray(qn.preuves) ? qn.preuves : []).map((v: any) => numero(v, n)).filter((v: number | null) => v !== null))] as number[];
     const motif = String(qn.motif || "").replace(/\s+/g, " ").trim().slice(0, 160);
     // Un oui sans aucun numéro de scène ne vaut pas un oui.
