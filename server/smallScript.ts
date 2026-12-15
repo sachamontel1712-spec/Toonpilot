@@ -580,7 +580,9 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       if (rel) {
         relecture = rel;
         const cibles = rel.ok ? [] : scenesARelancer(rel, n).slice(0, Math.max(0, Math.min(3, reste() - 2)));
-        for (const idx of cibles) {
+        for (const num of cibles) {
+          // scenesARelancer rend des numéros de scène (1 = la première).
+          const idx = Math.max(0, Math.min(n - 1, num - 1));
           const sc = scenes[idx];
           const cell = planScene[idx];
           try {

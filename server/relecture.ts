@@ -1,15 +1,16 @@
 /**
  * Le relecteur de sens, version stricte.
  *
- * Trois questions, une réponse oui/non et des numéros de scène comme preuve :
+ * Quatre questions, une réponse oui/non et des numéros de scène comme preuve :
  *   1. la règle du sujet est-elle montrée dans au moins 6 scènes ?
  *   2. le héros garde-t-il le même but du début à la fin ?
  *   3. la chute répond-elle à l'accroche ?
+ *   4. chaque scène cite-t-elle au plus 2 prénoms ?
  * Une réponse « non » n'est pas un avis : c'est une preuve à vérifier. Le code
  * refuse une réponse sans preuve, et une règle violée déclenche une relance.
  */
 
-export type Question = { id: "regle" | "but" | "chute"; ok: boolean; preuves: number[]; motif: string };
+export type Question = { id: "regle" | "but" | "chute" | "noms"; ok: boolean; preuves: number[]; motif: string };
 export type Relecture = { ok: boolean; questions: Question[]; appels: number };
 
 const IDS = ["regle", "but", "chute"] as const;
@@ -23,13 +24,14 @@ export function promptRelecture(scenes: { narration: string }[], topic: string, 
     "SCÈNES :",
     ...scenes.map((s, i) => `${i + 1}. ${String(s.narration || "").trim()}`),
     "",
-    "Réponds à ces trois questions par oui ou non, avec au moins deux numéros de scène en preuve pour chaque oui,",
+    "Réponds à ces quatre questions par oui ou non, avec au moins deux numéros de scène en preuve pour chaque oui,",
     "et au moins un numéro pour chaque non.",
     "1. regle : la règle du sujet est-elle MONTREE dans au moins 6 scènes (pas seulement nommée) ?",
     "2. but : le héros garde-t-il le même but du début à la fin (aucun but qui change en route) ?",
     "3. chute : la chute (scène 18) répond-elle à l'accroche, en reprenant l'idée du sujet ?",
+    "4. noms : chaque scène cite-t-elle AU PLUS DEUX prénoms (jamais trois) ? Pour un oui, cite deux scènes où c'est respecté ; pour un non, cite les numéros des scènes qui citent trois prénoms.",
     "",
-    'Réponds UNIQUEMENT par : {"regle":{"ok":true,"preuves":[2,5,8,11,14,17],"motif":""},"but":{"ok":true,"preuves":[1,9,18],"motif":""},"chute":{"ok":true,"preuves":[18],"motif":""}}',
+    'Réponds UNIQUEMENT par : {"regle":{"ok":true,"preuves":[2,5,8,11,14,17],"motif":""},"but":{"ok":true,"preuves":[1,9,18],"motif":""},"chute":{"ok":true,"preuves":[18],"motif":""},"noms":{"ok":true,"preuves":[3,7],"motif":""}}',
   ].join("\n");
 }
 
@@ -68,6 +70,17 @@ export function lireRelecture(raw: string, n: number): Relecture | null {
     if (!ok && !preuves.length) return null;
     questions.push({ id, ok, preuves, motif });
   }
+  // Question 4, facultative à la lecture : au plus 2 prénoms par scène. Une
+  // réponse à trois questions (ancien relecteur) reste lisible.
+  const qn = parsed?.noms;
+  if (qn && typeof qn.ok === "boolean") {
+    const preuves = [...new Set((Array.isArray(qn.preuves) ? qn.preuves : []).map((v: any) => numero(v, n)).filter((v: number | null) => v !== null))] as number[];
+    const motif = String(qn.motif || "").replace(/\s+/g, " ").trim().slice(0, 160);
+    // Un oui sans aucun numéro de scène ne vaut pas un oui.
+    const okNoms = qn.ok && preuves.length >= 1;
+    if (!okNoms && !preuves.length) return null;
+    questions.push({ id: "noms", ok: okNoms, preuves, motif });
+  }
   const ok = questions.every((q) => q.ok);
   // La règle doit citer six scènes quand elle est vraie.
   if (questions[0].ok && questions[0].preuves.length < 6) return null;
@@ -92,6 +105,7 @@ export function promptRelance(scenes: { narration: string }[], indices: number[]
   return [
     "Tu réécris UNE scène pour corriger un défaut de sens. Garde la distribution et le décor.",
     `DÉFAUTS : ${motifs.join(" | ")}`,
+    ...(rel.questions.some((q) => q.id === "noms" && !q.ok) ? ["Garde 2 personnages : les autres restent hors scène ou sans nom."] : []),
     `SCÈNE ${indices[0] + 1} ACTUELLE : ${String(scenes[indices[0]]?.narration || "").trim()}`,
     indices[0] === scenes.length - 1
       ? "C'est la chute : reprends un mot du sujet, réponds à l'accroche, 12 mots maximum."
