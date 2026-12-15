@@ -1,0 +1,36 @@
+TABLE a1_court_v9 (rendu du 15/12, code H3/H5 ; même vidéo v_mxm6s6s15vsp que v8, même réglages)
+Source : livrables/mesures_rendu_a1_court_v9.csv (2757 images, 2711 sous-titres mesurés).
+Rendu : 91,9 s (durée mesurée par le décodeur), MP4 93 Mo, 1080x1920.
+
+1. CADRE (dans le cadre, mesure honnête silhouette + occlusion)
+   v8 : Léo moy 1,000 min 1,000 | Sara moy 1,000 min 1,000 | Marc moy 1,000 min 1,000
+   v9 : Léo moy 1,000 min 1,000 | Sara moy 1,000 min 1,000 | Marc moy 1,000 min 1,000
+   (inchangé, déjà à 1,000 en v8)
+
+2. GABARIT À DEUX NOMMÉS (H3)
+   images avec gabarit_deux = 1 : 902 (sur 2757)
+   positions NDC relevées : -0,25 / +0,62 et +0,25 / -0,62 (3 décimales : -0,251/+0,617 etc.)
+   écart minimal monde entre les deux : 2,38 unités
+   figurants écartés : 0 image (aucun figurant de foule dans ces plans : la foule n'est visible qu'en extérieur large)
+   regard : rotation.y calculée vers l'autre (atan2) pour les deux nommés ; non mesurée dans le CSV (vue sur planche t=6,0)
+
+3. RECUL BORNÉ (H5)
+   hauteur du groupe des nommés (Box3 projetée, % de la hauteur du cadre) : moyenne 38,2 %, min 29,0 %
+   images avec recul > 0 : 2161 — hauteur min parmi elles : 31,4 %
+   images où le recul a été arrêté par la borne : 745 — hauteur min parmi elles : 31,1 % — recul max avec borne : 23
+   recul max global : 24 (128 images, toutes au-dessus de 30 % de hauteur)
+   hauteur < 30 % : 16 images, toutes avec recul = 0 (cadre choisi ainsi, vers t = 5,0-5,1 s, 29,0-29,9 %)
+   t = 41,0 s (chambre) : recul 22, borné = 1, hauteur 33,0 % (v8 : recul 24 sans borne)
+
+4. BOÎTE DU SOUS-TITRE (H5) — mesurée dans render.js (window.__motAffiche × window.__mesuresSub)
+   2711 images de sous-titre : boîte centrée x 145..935 (largeur max 790 px sur 1080 pour le mot le plus long),
+   y 1311..1449 sur 1920 → milieu 68,3-75,5 % de la hauteur (médiane 71,9 %), hauteur de boîte ≈ 130 px (6,8 % H)
+   recouvre une boîte de tête (têteBox du vérificateur) : 0 image sur 2711
+   recouvre le point d'une main (main du vérificateur) : 0 image sur 2711
+
+5. PLANCHES EXTRAITES DU MP4 v9 (décodé, aucune scène redessinée)
+   livrables/planches/a1v9_t60.png (6,0 s) : rue de nuit ; Léo (rouge) à droite à +0,25, le revenant bleu (Sara) à gauche à -0,62 ; côte à côte, aucun corps devant l'autre ; sous-titre « cuir » centré vers 73 % de hauteur.
+   livrables/planches/a1v9_t205.png (20,5 s) : DÉFAUT OUVERT : un gros pilier gris au centre du cadre masque Léo (on ne voit qu'un bout de sa tête et son bras à gauche du pilier) ; le revenant bleu est à droite. Le pilier n'est pas masqué.
+   livrables/planches/a1v9_t410.png (41,0 s) : chambre ; Léo et Marc côte à côte (0,252 / -0,241), le revenant bleu sur le côté (0,629) ; le groupe occupe environ un tiers de la hauteur ; sous-titre « mains » centré vers 73 %.
+
+6. AUTRES COLONNES v9 (mêmes que v8 : centre_pct, masques, tête deg) : inchangées dans le CSV v9.

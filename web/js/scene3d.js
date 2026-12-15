@@ -6696,9 +6696,29 @@ export function createStage3D(W, H, style, video, timeline) {
           camera.updateMatrixWorld(true);
         }
       }
+      // H5 : le recul est borné. Le groupe des nommés visibles garde au moins
+      // 30 % de la hauteur du cadre (0,60 en NDC, 2 = toute la hauteur) : on
+      // arrête de reculer avant de passer sous 0,70 NDC.
+      const hauteurGroupe = () => {
+        let bas = 1e9, haut = -1e9;
+        const v = new THREE.Vector3();
+        scene.updateMatrixWorld(true);
+        for (const r of nommesRoots) {
+          const bb = new THREE.Box3().setFromObject(r);
+          if (bb.isEmpty()) continue;
+          for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) {
+            v.set(x, y, z).project(camera);
+            if (!Number.isFinite(v.y) || v.z > 1) continue;
+            bas = Math.min(bas, v.y); haut = Math.max(haut, v.y);
+          }
+        }
+        return bas < 1e8 ? haut - bas : null;
+      };
       let recule = 0;
-      api._garde = { noms: nommesRoots.map((r) => (r === hero.root ? "heros" : r === partner.root ? "secondaire" : "central")), debordeAvant: deborde(), debordeApres: false };
+      api._garde = { noms: nommesRoots.map((r) => (r === hero.root ? "heros" : r === partner.root ? "secondaire" : "central")), debordeAvant: deborde(), debordeApres: false, hauteurAvant: hauteurGroupe() };
       for (let k = 0; k < 24 && nommesRoots.length && deborde(); k++) {
+        const hg = hauteurGroupe();
+        if (hg !== null && hg < 0.7) { api._garde.reculBorne = true; break; }
         const dir = new THREE.Vector3().subVectors(camera.position, target);
         if (dir.lengthSq() < 0.0001) break;
         camera.position.addScaledVector(dir.normalize(), 0.35);
@@ -6762,6 +6782,82 @@ export function createStage3D(W, H, style, video, timeline) {
       scene.updateMatrixWorld(true);
     }
 
+    // ---- gabarit à deux nommés (H3) : deux nommés à l'écran se tiennent côte
+    // à côte à ±0,25 de la largeur du cadre (x NDC), tournés l'un vers
+    // l'autre ; si l'un des deux est le revenant, il se tient sur le côté
+    // (±0,62). Un figurant qui passerait devant un nommé est écarté de l'axe
+    // pour cette image (sa position est recalculée à l'image suivante).
+    if (!api.override && !api.poster && distribution && nbPresents === 2 && !api._gabarit) {
+      const n2 = [];
+      if (hero.root.visible) n2.push({ root: hero.root, cle: "heros" });
+      if (partner.root.visible) n2.push({ root: partner.root, cle: "secondaire" });
+      if (ghost && ghost.root.visible) n2.push({ root: ghost.root, cle: "revenant" });
+      for (const [, g] of guestCast) if (g.root.visible) n2.push({ root: g.root, cle: "invite" });
+      if (n2.length === 2) {
+        camera.updateMatrixWorld(true);
+        const ndcX = (x, z, y = 1.1) => { const q = new THREE.Vector3(x, y, z).project(camera); return Number.isFinite(q.x) && q.z < 1 ? q.x : null; };
+        const versX = (x0, z, cible) => { const a = ndcX(x0, z), b = ndcX(x0 + 1, z); if (a === null || b === null || Math.abs(b - a) < 1e-6) return x0; return x0 + (cible - a) / (b - a); };
+        const gauche = n2[0].root.position.x <= n2[1].root.position.x ? n2[0] : n2[1];
+        const droite = gauche === n2[0] ? n2[1] : n2[0];
+        const LARGEUR_PERSO = 0.9, ECART_MIN = 0.8 * LARGEUR_PERSO;
+        const rev = gauche.cle === "revenant" ? gauche : droite.cle === "revenant" ? droite : null;
+        const regarde = (s, o) => { const dx = o.position.x - s.position.x, dz = o.position.z - s.position.z; s.rotation.y = Math.abs(dx) < 1e-4 && Math.abs(dz) < 1e-4 ? 0 : Math.atan2(dx, dz); };
+        if (rev) {
+          const autre = rev === gauche ? droite : gauche;
+          const coteRev = rev === gauche ? -1 : 1;
+          autre.root.position.x = versX(autre.root.position.x, autre.root.position.z, -coteRev * 0.25);
+          rev.root.position.x = versX(rev.root.position.x, rev.root.position.z, coteRev * 0.62);
+          if (Math.abs(rev.root.position.x - autre.root.position.x) < ECART_MIN) rev.root.position.x = autre.root.position.x + coteRev * ECART_MIN;
+          regarde(autre.root, rev.root);
+          regarde(rev.root, autre.root);
+        } else {
+          gauche.root.position.x = versX(gauche.root.position.x, gauche.root.position.z, -0.25);
+          droite.root.position.x = versX(droite.root.position.x, droite.root.position.z, 0.25);
+          if (Math.abs(droite.root.position.x - gauche.root.position.x) < ECART_MIN) droite.root.position.x = gauche.root.position.x + ECART_MIN;
+          regarde(gauche.root, droite.root);
+          regarde(droite.root, gauche.root);
+        }
+        // Un figurant non nommé ne passe jamais devant un nommé : entre la
+        // caméra et un nommé, avec des x à l'écran qui se recoupent → écarté.
+        let figEcartes = 0;
+        if (crowdGroup.visible) {
+          const nomsP = [];
+          for (const n of [gauche, droite]) {
+            const p = new THREE.Vector3(n.root.position.x, 1.1, n.root.position.z);
+            const d = camera.position.distanceTo(p);
+            const q = p.clone().project(camera);
+            if (Number.isFinite(q.x) && q.z < 1) nomsP.push({ x: q.x, d });
+          }
+          for (const p of crowd) {
+            const q = new THREE.Vector3(p.c.root.position.x, 1.0, p.c.root.position.z);
+            const d = camera.position.distanceTo(q);
+            const s = q.clone().project(camera);
+            if (!Number.isFinite(s.x) || s.z > 1 || Math.abs(s.x) > 1.1) continue;
+            for (const np of nomsP) {
+              if (d < np.d - 0.3 && Math.abs(s.x - np.x) < 0.3) {
+                p.c.root.position.x += (s.x >= np.x ? 1 : -1) * 4.2;
+                figEcartes++;
+                break;
+              }
+            }
+          }
+        }
+        const nH = ndcX(hero.root.position.x, hero.root.position.z);
+        const nP = partner.root.visible ? ndcX(partner.root.position.x, partner.root.position.z) : null;
+        const nG = ghost && ghost.root.visible ? ndcX(ghost.root.position.x, ghost.root.position.z) : null;
+        api._gabarit = {
+          actif: true,
+          deux: true,
+          heros: nH === null ? null : +nH.toFixed(3),
+          secondaire: nP === null ? null : +nP.toFixed(3),
+          revenant: nG === null ? null : +nG.toFixed(3),
+          ecartMin: +(Math.abs(droite.root.position.x - gauche.root.position.x)).toFixed(3),
+          figurantsEcartes: figEcartes,
+        };
+        scene.updateMatrixWorld(true);
+      }
+    }
+
     // ---- centre vertical du groupe (H3) : le groupe des nommés visibles reste
     // centré entre 35 % et 65 % de la hauteur du cadre. Hors de cette bande,
     // la caméra vise plus haut ou plus bas pour le ramener.
@@ -6817,6 +6913,8 @@ export function createStage3D(W, H, style, video, timeline) {
       // Le gabarit et la visée ont déplacé le cadre : aucun nommé ne doit
       // sortir de 92 % de l'image.
       for (let k = 0; k < 24 && nommesRoots.length && deborde(); k++) {
+        const hg = hauteurGroupe();
+        if (hg !== null && hg < 0.7) { api._garde.reculBorne = true; break; }
         const dir = new THREE.Vector3().subVectors(camera.position, target);
         if (dir.lengthSq() < 0.0001) break;
         camera.position.addScaledVector(dir.normalize(), 0.35);
@@ -6827,6 +6925,7 @@ export function createStage3D(W, H, style, video, timeline) {
       api._recule = recule;
       api._garde.recul = recule;
       api._garde.debordeApres = deborde();
+      api._garde.hauteurGroupe = hauteurGroupe();
     }
 
     // ---- coupe de théâtre : un mur, une cloison ou un meuble entre la caméra
