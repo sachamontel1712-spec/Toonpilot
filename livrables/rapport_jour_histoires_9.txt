@@ -1,0 +1,52 @@
+RAPPORT DU JOUR — HISTOIRES 9 (suite du 15/12, Sacha présent)
+Branche niches-proto, un commit par point, rien fusionné. Hash local = origin : voir la réponse (dernier commit).
+
+ETAT PAR POINT
+H1 IMPORT ET RENDU DU SCRIPT ÉCRIT À LA MAIN — BLOQUÉ À L'IMPORT (pas de rendu) — commit 703992a
+   livrables/test_ab/A5_main.txt : copie à l'octet près du fichier de Claude (cmp identique, 3469 octets), aucune modification.
+   Import par la route POST /api/videos/import (texte dans « text », style roblox) : REFUS 400, « Script refusé : les contrôles ne passent pas. »
+   Règle qui refuse, scène par scène : « pas de temps de structure (a à f) » pour LES 18 SCÈNES (le format numéroté « 1. … [TITRE] lieu/heure geste » ne porte pas de temps de structure) + « Le temps a (retour) / b / c / d / e / f n'a aucune scène. » (6 problèmes).
+   Le texte n'a PAS été changé pour contourner. L'import déclaré : 18 scènes, 409 mots, durée estimée 90 s (dans 86-94 s).
+   Conséquence : ni voix, ni rendu a5_main.mp4, ni CSV, ni planches pour ce script. Rien d'autre n'a été tenté.
+   Remarque pour Claude : le parseur d'import lit déjà ce format (18 scènes, lieux/heures/gestes corrects) ; il manque seulement l'attribution des six temps a-f.
+
+H2 FUITE ENTRE SCRIPTS (« cicatrice », « front ») — FAIT — commit 2df78e7
+   SOURCE TROUVÉE : le plan (1 appel) demande « prénom + un détail visible » ; le modèle a inventé « Sami, cicatrice au front » (pas dans le sujet). Le code lisait la distribution brute, mais surtout le VOCABULAIRE des scènes (liste « Mots déjà connus (n'en invente aucun) ») était construit avec words(heros) et words(revenant) du plan BRUT : « cicatrice, front » y entraient, et chaque prompt de scène les répétait. Aucun cache ni banque de traits par ailleurs.
+   CORRECTION : (1) distribution.ts : traitsDuSujet(dist, sujet) ne garde que les mots du trait écrits dans le sujet + l'objectif ; (2) smallScript.ts et ensembleScript.ts : vocabulaire construit sur les seuls noms de la distribution nettoyée ; (3) prompt du plan : trait « PRIS DU SUJET (sinon le prénom seul) » et « rien d'inventé ».
+   VÉRIFICATION (fournisseur factice, server/__tests__/histoireRegles.test.ts) : « un trait que le sujet ne dit pas est retiré (cicatrice au front) » (trait vide, ni cicatrice ni front dans prompts+script), « un trait que le sujet dit reste » (gâteau), « deux scripts de sujets différents : aucun nom ni trait du premier dans le second » (Sami/Lila/Luc/cicatrice/front absents du second ; Nora/Paul/Inès). 3 tests passent.
+
+H3 GÉNÉRATEUR SIMPLIFIÉ — FAIT — commit 2df78e7
+   BLOQUANT (relance de la scène) : plus de 2 prénoms (ou prénom hors distribution) ; fait du plan non montré ; longueur hors 15-28 mots (la chute : 28 max ; sa limite de 12 mots reste en avertissement).
+   AVERTISSEMENT (noté dans scène.problems, sans relance) : liste noire/remplissage, « immobile », répétitions (groupe, groupe nominal, phrase), phrases courtes/longues, élément hors plan, geste non lu, role, nomme le héros, chute.
+   Plancher 20 mots et appel d'étoffement supprimés. Prompt de scène : EXEMPLE_A5_MAIN (18 phrases, marqué « EXEMPLE D'UN AUTRE SUJET (ne rien en reprendre : ni noms, ni objets, ni décors) »).
+   VÉRIFICATION : bloquant relancé (sous 15 mots, plus de 28 mots, 3 prénoms, fait non montré), avertissement non relancé (liste noire, immobile, geste non lu : 1 seul prompt de scène), exemple présent dans le prompt et aucun nom de l'exemple (Léo, Marc, Zoé, gâteau) dans le script produit. Tests dans histoireRegles.test.ts, ensemble.test.ts, duree.test.ts mis à jour.
+
+H4 UN PASSAGE RÉEL « bonjour avant midi » — FAIT (pas de rendu, comme demandé) — commit 90d6e83
+   « Tester le fournisseur » : ok (gemini-3.1-flash-lite, 5838 ms). Tâche reprenable tmxoi4lxm3zp : 27 appels (plafond 34), 5 régénérations, 1 ajustement de durée, 1 relecture, 0 reprise, espacement 4,5 s. 18 scènes sur 18.
+   Script + tableau : livrables/test_ab/A6.txt.
+   Rélecteur ENREGISTRÉ dans la tâche (tacheScript.ts + index.ts modifiés pour le conserver) : regle oui (preuves 1,3,4,6,10,14) ; but oui (1,16,18) ; chute oui (18) ; noms : question NON POSÉE par le relecteur actuel (3 questions : règle, but, chute) → non vérifiable.
+   Chiffres : 424 mots → 100,7 s (HORS fenêtre 86-94 s, trop long) ; scènes à plus de 2 prénoms : 2 (17 Max/Léo/Zoé, 18 Léo/Max/Zoé) ; 15 scènes sur 18 avec au moins un avertissement ; « le silence » encore dans plusieurs scènes (avertissement).
+   Défaut relevé : prenomsCites compte à tort « Sa » (début de phrase, scène 7) et « Aucun » (scène 8) comme prénoms (faux positifs).
+
+H5 DÉFAUTS OUVERTS — PARTIEL — commit 16e2f6f (mesures : CSV v10, table_a1_scenes_v10.txt)
+   Hauteur du groupe ≥ 30 % : FAIT. v10 : min 30,0 %, moyenne 38,2 %, 0 image sous 30 % (v9 : 16 images à 29,0-29,9 %). L'avance caméra ajoutée n'a servi sur aucune image (la borne de recul suffisait à pousser le minimum à 30,0 %).
+   Regard face à face des scènes à 2 nommés : MESURÉ. 902 images en gabarit_deux ; angle visage → autre : 0,0° min / 0,0° médiane / 0,0° max des deux côtés (0 image > 5°).
+   Pilier gris du couloir : NON CORRIGÉ. Planche livrables/planches/a1v10_t205.png : il masque toujours Léo à 20,5 s. La coupe de théâtre élargie (tout meuble/mur visible entre la caméra et un nommé recouvrant ≥ 25 % de sa largeur projetée) ne le retient pas : il n'est pas dans les groupes de décors parcourus (sets) ou ne remplit pas la condition. À reprendre (identifier la maille du pilier dans la scène).
+   3 planches/table : table_a1_scenes_v10.txt (hauteur, regard, sous-titre, cadre) + a1v10_t205.png décrite ; v9 : a1v9_t60/t205/t410.
+
+H6 TESTS, BUILDS, RAPPORT
+   bun test ./server/__tests__ : 595 pass, 0 fail (51 fichiers) — avant : 588 pass, 0 fail (+7 tests H2/H3).
+   Builds : serveur (bun build server/index.ts --target=bun) ok ; app (web/js/app.js) ok ; scene3d.js ok ; render.js ok.
+   Rapport : ce fichier.
+
+DÉFAUTS OUVERTS
+   1. A5_main refusé à l'import : pas de temps de structure a-f sur les 18 scènes (le texte est intact, c'est le parseur/contrôle qui l'exige). Décision de Claude attendue.
+   2. Pilier gris du couloir à 20 s : masque encore Léo.
+   3. Le fournisseur réel rend 424 mots (100,7 s) : hors fenêtre 86-94 s ; 2 scènes à 3 prénoms ; beaucoup d'avertissements restants (non bloquants par choix H3).
+   4. prenomsCites : « Sa », « Aucun » en début de phrase comptés comme prénoms (faux positifs).
+   5. Relecteur : la question « noms » (au plus 2 prénoms par scène) n'est pas posée par le relecteur actuel.
+
+NON VÉRIFIÉ / NON FAIT
+   - H1 : aucun rendu a5_main.mp4 (import refusé) ; ni durée mesurée, ni CSV, ni planches pour ce script.
+   - A6 : durée mesurée au fichier non applicable (aucun rendu demandé) ; verdict noms non posé.
+   - Causes du pilier : non identifiées avec certitude (pas de sonde sur la maille).
