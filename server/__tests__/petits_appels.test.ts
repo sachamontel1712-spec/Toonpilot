@@ -30,6 +30,12 @@ const GESTES: Record<string, string> = {
   marcher: "traverse",
 };
 const OBJETS = ["vélo", "roue", "caisse", "corde", "seau", "panier", "carton", "pneu", "chiffon", "bidon", "crochet", "maillet", "thermos", "carnet", "coussin", "tabouret", "bocal", "paquet"];
+/** Débuts de deuxième phrase tous différents (règle : pas plus de deux fois). */
+const VERBES2 = ["clignote", "grince", "tremble", "résonne", "craque", "vibre", "tinte", "sonne", "glisse", "bascule", "penche", "brille", "scintille", "tourne", "recule", "avance", "s'ouvre", "se ferme"];
+/** Adjectifs tous différents en fin de deuxième phrase (aucun groupe répété). */
+const ADJ2 = ["sèches", "vertes", "rondes", "plates", "carrées", "trouées", "peintes", "usées", "neuves", "anciennes", "froides", "chaudes", "larges", "fines", "nombreuses", "serrées", "lisses", "rugueuses"];
+/** Nombres en toutes lettres : un chiffre disparaît au contrôle des 4 mots. */
+const NUM2 = ["un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit"];
 
 /** Le plan que rendrait un petit modèle : 18 scènes, décors et verbes réels. */
 function planJson(n = 18): string {
@@ -66,7 +72,7 @@ const bonneScene = (i: number, n = 18) =>
     ? // La chute : 12 mots au plus, un mot du sujet, aucun nom nouveau.
       JSON.stringify({ narration: "Sami roule sur le vélo du quartier. Les morts restent chez eux.", text: "VÉLO RENDU" })
     : JSON.stringify({
-        narration: `Sami ${GESTES[ACTIONS[i % ACTIONS.length]]} le ${OBJETS[i % OBJETS.length]} ${i + 1}. Marcel regarde ${decorPhrase(SET_IDS_SERVER[i % SET_IDS_SERVER.length])} pendant ${i + 3} minutes.`,
+        narration: `Sami ${GESTES[ACTIONS[i % ACTIONS.length]]} le ${OBJETS[i % OBJETS.length]} ${NUM2[(i + 1) % NUM2.length]} devant ${decorPhrase(SET_IDS_SERVER[i % SET_IDS_SERVER.length])} aujourd'hui. Le numéro ${NUM2[(i + 1) % NUM2.length]} ${VERBES2[i % VERBES2.length]} près du mur ${NUM2[(i + 1) % NUM2.length]} pendant ${NUM2[(i + 4) % NUM2.length]} minutes ${ADJ2[i % ADJ2.length]}.`,
         text: "VÉLO ROUGE",
       });
 

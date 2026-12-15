@@ -37,6 +37,10 @@ export type SceneContext = {
 export const MIN_WORDS = 8;
 export const MAX_WORDS = 45;
 
+/** Plancher de mots par scène (hors chute, plafonnée à 12) : une scène plus
+ *  courte n'a pas de fait, et le film tombe sous la cible de durée. */
+export const MIN_SCENE_MOTS = 20;
+
 /**
  * Une scène se découpe en 2 ou 3 phrases courtes, une image par phrase. Une
  * phrase de plus de 14 mots se perd à l'oral.
@@ -78,6 +82,21 @@ export const REMPLISSAGE = [
   "obstinément",
   "inexorable",
   "inexorables",
+  "nerveusement",
+  "fatal",
+  "fatals",
+  "fatale",
+  "fatales",
+];
+
+/** Formules de remplissage : elles sonnent comme une histoire et ne montrent
+ *  ni action ni conséquence. Refusées avec les adjectifs de remplissage. */
+export const PHRASES_INTERDITES = [
+  "sans succes",
+  "sans aucun espoir",
+  "la tension monte",
+  "devient insupportable",
+  "le silence",
 ];
 
 /** Les phrases d'une scène, séparées sur la ponctuation forte. */
@@ -324,6 +343,11 @@ export function validateScene(
     const remplis = REMPLISSAGE.filter((a) => new RegExp(`(^|[^a-z])${a}([^a-z]|$)`, "i").test(narration));
     if (remplis.length) {
       problems.push(`Adjectif de remplissage : ${remplis.slice(0, 3).join(", ")}. Montre le fait au lieu de le qualifier.`);
+    }
+    const nPlein = ` ${norm(narration)} `;
+    const formules = PHRASES_INTERDITES.filter((f) => nPlein.includes(` ${f}`));
+    if (formules.length) {
+      problems.push(`Formule de remplissage : « ${formules[0]} ». Ajoute une action ou une conséquence concrète.`);
     }
   }
 

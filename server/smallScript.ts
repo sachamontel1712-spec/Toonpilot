@@ -16,7 +16,7 @@ import type { Style } from "./styles";
 import type { Script, ScriptScene, SerieOpt } from "./llm";
 import { BudgetExceeded, type Budget } from "./budget";
 
-import { validateScene } from "./sceneValidate";
+import { MIN_SCENE_MOTS, validateScene } from "./sceneValidate";
 import { SET_IDS_SERVER, decorPhrase, decorsPrompt, resolveDecor } from "./decors";
 import {
   distributionPrompt,
@@ -156,6 +156,47 @@ function words(s: any): string[] {
   return norm(s).split(" ").filter((w) => w.length > 3);
 }
 
+/** Découpe un texte en phrases normalisées (ponctuation forte). */
+function phrasesNorm(texte: string): string[] {
+  return String(texte || "")
+    .split(/[.!?…]+/)
+    .map((p) => norm(p))
+    .filter(Boolean);
+}
+
+/** Une même phrase, ou un même début de trois mots, ne revient pas plus de
+ *  deux fois dans tout le film. Rend la clé fautive, sinon "". */
+export function repetitionDePhrase(narration: string, texteAvant: string): string {
+  const avant = phrasesNorm(texteAvant);
+  const neuves = phrasesNorm(narration);
+  for (const ph of neuves) {
+    const total = avant.filter((x) => x === ph).length + neuves.filter((x) => x === ph).length;
+    if (total > 2) return ph.split(" ").slice(0, 8).join(" ");
+  }
+  const debut = (p: string) => p.split(" ").slice(0, 3).join(" ");
+  const avantD = avant.map(debut).filter((d) => d.split(" ").length === 3);
+  const neufsD = neuves.map(debut).filter((d) => d.split(" ").length === 3);
+  for (const d of new Set(neufsD)) {
+    const total = avantD.filter((x) => x === d).length + neufsD.filter((x) => x === d).length;
+    if (total > 2) return d;
+  }
+  return "";
+}
+
+/** Le mot « immobile » ne sert qu'une fois dans tout le film. */
+export function motImmobileDejaDit(narration: string, texteAvant: string): boolean {
+  const re = /\bimmobiles?\b/;
+  return re.test(norm(narration)) && re.test(norm(texteAvant));
+}
+
+/** La scène montre-t-elle le fait du plan ? Au moins un mot porteur commun. */
+export function montreLeFait(narration: string, fait: string): boolean {
+  const f = words(fait);
+  if (!f.length) return true;
+  const vus = new Set(words(narration));
+  return f.some((w) => vus.has(w));
+}
+
 export async function smallScript(args: SmallArgs): Promise<Script> {
   const { topic, style, sceneCount, targetSeconds, budget } = args;
   // Chaque appel prend son délai DANS le budget commun : un appel lent ne doit
@@ -256,8 +297,8 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   ];
   // reprise : les scènes déjà écrites restent, on ne les réécrit pas
   const scenes: ScriptScene[] = [...((args.deja as ScriptScene[]) || [])];
-  // Le budget de mots vise 430 à 465 mots, à 5,03 mots par seconde (mesure
-  // réelle de la voix fr-homme) : 90 s visées donnent 453 mots.
+  // Le budget de mots vise 362 à 396 mots, à 4,21 mots par seconde : 90 s
+  // visées donnent 379 mots, soit 21 mots par scène.
   const cibleMots = Math.max(MIN_MOTS, Math.min(MAX_MOTS, motsPourSecondes(targetSeconds)));
   const parScene = Math.max(18, Math.min(26, Math.round(cibleMots / n)));
   // Tout le texte déjà écrit : sert à refuser un groupe de mots répété.
@@ -284,7 +325,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
         : "",
       english
         ? `Answer ONLY with JSON: {"narration":"one sentence, 22 to 26 words, concrete, showing the gesture","text":"1 to 3 words for the screen"}`
-        : `Réponds UNIQUEMENT par un JSON : {"narration":"2 ou 3 phrases courtes de 5 à 9 mots, une image par phrase, ${parScene - 1} à ${parScene + 2} mots au total, 14 mots au maximum par phrase","text":"1 à 4 mots pour l'écran"}`,
+        : `Réponds UNIQUEMENT par un JSON : {"narration":"2 ou 3 phrases courtes de 5 à 9 mots, une image par phrase, ${Math.max(MIN_SCENE_MOTS, parScene - 1)} à ${parScene + 2} mots au total (compte-les), 14 mots au maximum par phrase","text":"1 à 4 mots pour l'écran"}`,
       `Interdit : les adjectifs de remplissage (cruel, funeste, fatidique, sombre, glacial).`,
       `ÉTIQUETTE IMPOSÉE : l'écran affiche le fait du plan, pas une invention.`,
       `Mots déjà connus (n'en invente aucun) : ${vocabulaire.slice(0, 40).join(", ")}`,
@@ -352,6 +393,14 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       }
       const nom = groupeNominalTropRepete(narration, texteAvant);
       if (nom) recit.push(`Groupe nominal déjà dit plus de trois fois : « ${nom} ». Dis-le autrement.`);
+      const rep = repetitionDePhrase(narration, texteAvant);
+      if (rep) recit.push(`La même phrase ou le même début de trois mots revient plus de deux fois : « ${rep} ». Change la phrase.`);
+      if (motImmobileDejaDit(narration, texteAvant)) {
+        recit.push("Le mot « immobile » a déjà servi dans le film : dis-le autrement.");
+      }
+      if (cell.fait && !montreLeFait(narration, cell.fait)) {
+        recit.push(`La scène ne montre pas le fait du plan : « ${cell.fait} ». Montre-le par une action.`);
+      }
       // Le geste du plan doit se lire dans la phrase : « glisse la lettre »
       // n'est pas pousser, « s'éloigne » non plus.
       if (!gesteConforme(narration, cell.action)) {
@@ -426,18 +475,80 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     args.onScene?.(sc, i, n);
   }
 
+  let ajustees = 0;
+
+  // ---- PLANCHER DE MOTS : sous 20 mots, la scène est étoffée par un appel
+  // dédié, jamais par une phrase-type. L'appel ajoute une ACTION ou une
+  // CONSÉQUENCE visible, pas une émotion générique. La chute (dernière scène)
+  // est plafonnée à 12 mots : le plancher ne s'y applique pas.
+  {
+    const courtes = scenes
+      .map((s, i) => ({ i, mots: String(s.narration || "").split(/\s+/).filter(Boolean).length }))
+      .filter((c) => c.mots < MIN_SCENE_MOTS && c.i !== n - 1)
+      .sort((a, b) => a.mots - b.mots);
+    for (const c of courtes) {
+      // Le plafond d'appels passe avant l'étoffement : huit appels restent
+      // réservés à la chute et à la relecture.
+      if (reste() <= 8) break;
+      const sc = scenes[c.i];
+      const cell = planScene[c.i];
+      const prompt = [
+        "Tu étoffes UNE scène d'un film vertical, sans changer son fait.",
+        `SUJET : ${topic}`,
+        `SCÈNE ${c.i + 1} sur ${n} (elle fait ${c.mots} mots) : ${sc.narration}`,
+        `Même lieu (${decorPhrase(cell.lieu)}), même heure, mêmes personnages. Écris 22 à 26 mots en 2 ou 3 phrases de 5 à 9 mots.`,
+        "Ajoute une ACTION concrète ou une CONSÉQUENCE visible (pas une émotion générique).",
+        "Interdit : sans succès, sans aucun espoir, la tension monte, devient insupportable, le silence, nerveusement, fatal, immobile, et toute phrase déjà dite dans le film.",
+        cell.fait ? `Le fait du plan doit se lire : ${cell.fait}` : "",
+        distribution ? `DISTRIBUTION FIXE :\n${distributionPrompt(distribution)}` : "",
+        `Réponds UNIQUEMENT par un JSON : {"narration":"22 à 26 mots"}`,
+      ]
+        .filter(Boolean)
+        .join("\n");
+      try {
+        ajustees += 1;
+        const raw = await ask(prompt, 30_000);
+        const cand = firstJson(raw);
+        const narration = String(cand?.narration || "").replace(/\s+/g, " ").trim();
+        if (!narration) continue;
+        const avant = c.i > 0 ? scenes[c.i - 1] : null;
+        const check = validateScene(
+          { narration, temps: sc.temps, lieu: sc.lieu, heure: sc.heure, action: sc.action, objet: sc.objet },
+          avant ? { narration: avant.narration, objet: avant.objet } : null,
+          { lieux: SET_IDS_SERVER, actions, vocabulaire },
+        );
+        const mots = String(narration || "").split(/\s+/).filter(Boolean).length;
+        if (
+          check.ok &&
+          mots >= MIN_SCENE_MOTS &&
+          mots <= 32 &&
+          montreLeFait(narration, cell.fait || "") &&
+          !repetitionDePhrase(narration, texteAvant) &&
+          !motImmobileDejaDit(narration, texteAvant)
+        ) {
+          sc.narration = narration;
+          sc.text = etiquetteDepuisFait(cell.fait || narration);
+          delete sc.problems;
+          sc.fragile = false;
+          texteAvant += " " + narration;
+        }
+      } catch {
+        // Une scène qui reste courte est signalée dans le rapport.
+      }
+    }
+  }
+
   // ---- DURÉE : on ne relance jamais tout le film. Si l'estimation sort de
-  // 86-92 s (430-465 mots à 5,03 mots/s), seules les trois scènes les plus
+  // 86-94 s (362-396 mots à 4,21 mots/s), seules les trois scènes les plus
   // longues (ou les plus courtes) sont réécrites, en un seul passage.
   const compter = (t: string) => String(t || "").split(/\s+/).filter(Boolean).length;
   const motsTotal = () => scenes.reduce((a, s) => a + compter(s.narration), 0);
   const secondes = () => secondesDeMots(motsTotal());
-  let ajustees = 0;
   {
     const estimation = secondes();
-    const tropLong = estimation > 92;
+    const tropLong = estimation > 94;
     const cibles =
-      estimation >= 86 && estimation <= 92
+      estimation >= 86 && estimation <= 94
         ? []
         : [...scenes.keys()]
             .map((i) => ({ i, mots: compter(scenes[i].narration) }))
@@ -476,56 +587,6 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
         }
       } catch {
         // Une réécriture muette ne casse rien : la scène reste telle quelle.
-      }
-    }
-  }
-
-  // ---- PLANCHER DE MOTS : sous 22 mots, la scène est étoffée par un appel
-  // dédié, jamais par une phrase-type. Toutes les scènes courtes y passent.
-  {
-    const courtes = scenes
-      .map((s, i) => ({ i, mots: compter(s.narration) }))
-      // La chute est plafonnée à 12 mots : le plancher de 22 ne s'y applique pas.
-      .filter((c) => c.mots < 22 && c.i !== n - 1)
-      .sort((a, b) => a.mots - b.mots);
-    for (const c of courtes) {
-      // Le plafond d'appels passe avant l'étoffement : mieux vaut une scène
-      // courte qu'un script qui repart en boucle.
-      if (reste() <= 8) break;
-      const sc = scenes[c.i];
-      const cell = planScene[c.i];
-      const prompt = [
-        "Tu étoffes UNE scène d'un film vertical, sans changer son fait.",
-        `SUJET : ${topic}`,
-        `SCÈNE ${c.i + 1} sur ${n} : ${sc.narration}`,
-        `Même lieu (${decorPhrase(cell.lieu)}), même heure, mêmes personnages. Écris 22 à 26 mots en 2 ou 3 phrases de 5 à 9 mots.`,
-        distribution ? `DISTRIBUTION FIXE :\n${distributionPrompt(distribution)}` : "",
-        `Réponds UNIQUEMENT par un JSON : {"narration":"22 à 26 mots"}`,
-      ]
-        .filter(Boolean)
-        .join("\n");
-      try {
-        ajustees += 1;
-        const raw = await ask(prompt, 30_000);
-        const cand = firstJson(raw);
-        const narration = String(cand?.narration || "").replace(/\s+/g, " ").trim();
-        if (!narration) continue;
-        const avant = c.i > 0 ? scenes[c.i - 1] : null;
-        const check = validateScene(
-          { narration, temps: sc.temps, lieu: sc.lieu, heure: sc.heure, action: sc.action, objet: sc.objet },
-          avant ? { narration: avant.narration, objet: avant.objet } : null,
-          { lieux: SET_IDS_SERVER, actions, vocabulaire },
-        );
-        const mots = compter(narration);
-        if (check.ok && mots >= 20 && mots <= 28) {
-          sc.narration = narration;
-          sc.text = etiquetteDepuisFait(cell.fait || narration);
-          delete sc.problems;
-          sc.fragile = false;
-          texteAvant += " " + narration;
-        }
-      } catch {
-        // Une scène qui reste courte est signalée dans le rapport.
       }
     }
   }
@@ -611,6 +672,23 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     }
   }
 
+  // Plancher de 20 mots : une scène restée plus courte a été étoffée par un
+  // appel dédié ; si elle est toujours courte, elle porte son défaut.
+  {
+    const compterMots = (t: string) => String(t || "").split(/\s+/).filter(Boolean).length;
+    for (let i = 0; i < scenes.length; i++) {
+      if (i === n - 1) continue;
+      const mots = compterMots(scenes[i].narration);
+      if (mots < MIN_SCENE_MOTS) {
+        scenes[i].problems = [
+          ...(scenes[i].problems || []),
+          `La scène fait ${mots} mots : le plancher est de ${MIN_SCENE_MOTS}.`,
+        ];
+        scenes[i].fragile = true;
+      }
+    }
+  }
+
   // Le héros doit tenir le film : au moins 7 scènes sur 10 le nomment.
   const part = distribution ? partHeros(scenes.map((s) => s.narration), distribution) : 0;
   if (distribution && part < 0.7) {
@@ -639,7 +717,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     source: "ai",
     provider: "small",
     targetSeconds,
-    // 5,03 mots par seconde : la vitesse mesurée de la voix fr-homme.
+    // 4,21 mots par seconde : la vitesse mesurée de la voix fr-homme.
     estimatedSeconds: secondesDeMots(motsTotal()),
     algoScore: 0,
     agents: [],
