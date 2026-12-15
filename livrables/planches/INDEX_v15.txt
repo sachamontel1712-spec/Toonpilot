@@ -1,0 +1,65 @@
+INDEX DES PLANCHES v15 — a5_main (46) et a1_court (12)
+Format : JPEG qualité 85 (canvas 540×960, poids ≤ 250 ko), nom a5v15_t<secondes>.jpg / a1v15_t<secondes>.jpg.
+Une ligne par planche : fichier | décor | caméra dans la pièce | porteur de l'objet (visible) | qui fait le geste | objet incongru oui/non
+
+== a5_main v_mxoirdy3dnw9 (46 planches) ==
+a5v15_t0.5.jpg | décor palier/couloir | caméra dans la pièce oui | porteur Léo porte gâteau (visible 1,000) | geste marcher par Léo | objet incongru non
+a5v15_t1.5.jpg | décor palier/couloir | caméra dans la pièce oui | porteur Léo porte gâteau (visible 1,000) | geste marcher par Léo | objet incongru non
+a5v15_t4.4.jpg | décor palier/couloir | caméra dans la pièce oui | porteur Léo porte gâteau (visible 1,000) | geste montrer par Léo | objet incongru non
+a5v15_t7.5.jpg | décor palier/couloir | caméra dans la pièce oui | porteur Léo porte gâteau (visible 1,000) | geste montrer par Léo | objet incongru non
+a5v15_t8.7.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 1,000) | geste poser par Léo | objet incongru non
+a5v15_t10.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,613) | geste poser par Léo | objet incongru non
+a5v15_t13.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 1,000) | geste parler par Léo | objet incongru non
+a5v15_t16.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 1,000) | geste parler par Léo | objet incongru non
+a5v15_t18.7.jpg | décor palier/couloir | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,995) | geste appeler par Léo | objet incongru non
+a5v15_t19.5.jpg | décor palier/couloir | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,996) | geste appeler par Léo | objet incongru non
+a5v15_t22.5.jpg | décor palier/couloir | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,969) | geste appeler par Léo | objet incongru non
+a5v15_t24.2.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 1,000) | geste parler par Léo | objet incongru non
+a5v15_t25.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,992) | geste parler par Léo | objet incongru non
+a5v15_t28.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,987) | geste parler par Léo | objet incongru non
+a5v15_t29.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,920) | geste regarder par Léo | objet incongru non
+a5v15_t31.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,967) | geste regarder par Léo | objet incongru non
+a5v15_t34.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,986) | geste frapper par Léo | objet incongru non
+a5v15_t34.8.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,988) | geste frapper par Léo | objet incongru non
+a5v15_t37.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,908) | geste frapper par Léo | objet incongru non
+a5v15_t40.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,903) | geste regarder par Zoé | objet incongru non
+a5v15_t40.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,976) | geste regarder par Zoé | objet incongru non
+a5v15_t43.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 1,000) | geste regarder par Zoé | objet incongru non
+a5v15_t45.1.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,998) | geste parler par Zoé | objet incongru non
+a5v15_t46.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,982) | geste parler par Zoé | objet incongru non
+a5v15_t49.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 1,000) | geste parler par Zoé | objet incongru non
+a5v15_t50.4.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 1,000) | geste parler par Léo | objet incongru non
+a5v15_t52.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,999) | geste parler par Léo | objet incongru non
+a5v15_t55.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,999) | geste donner par Zoé | objet incongru non
+a5v15_t56.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,992) | geste donner par Zoé | objet incongru non
+a5v15_t58.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,994) | geste donner par Zoé | objet incongru non
+a5v15_t60.4.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,841) | geste regarder par Léo | objet incongru non
+a5v15_t61.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,897) | geste regarder par Léo | objet incongru non
+a5v15_t64.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,730) | geste regarder par Léo | objet incongru non
+a5v15_t66.2.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,963) | geste pousser par Léo | objet incongru non
+a5v15_t67.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,973) | geste pousser par Léo | objet incongru non
+a5v15_t70.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,888) | geste pousser par Léo | objet incongru non
+a5v15_t71.9.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 1,000) | geste parler par Léo | objet incongru non
+a5v15_t73.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,996) | geste parler par Léo | objet incongru non
+a5v15_t76.5.jpg | décor cabine ascenseur | caméra dans la pièce oui | porteur Léo porte gâteau (visible 0,999) | geste parler par Léo | objet incongru non
+a5v15_t77.6.jpg | décor palier/couloir | caméra dans la pièce oui | porteur Zoé porte gâteau (visible 0,847) | geste marcher par Léo | objet incongru non
+a5v15_t79.5.jpg | décor palier/couloir | caméra dans la pièce oui | porteur Zoé porte gâteau (visible 0,879) | geste marcher par Léo | objet incongru non
+a5v15_t82.4.jpg | décor palier/couloir | caméra dans la pièce oui | porteur Zoé porte gâteau (visible 1,000) | geste poser par Zoé | objet incongru non
+a5v15_t82.5.jpg | décor palier/couloir | caméra dans la pièce oui | porteur Zoé porte gâteau (visible 1,000) | geste poser par Zoé | objet incongru non
+a5v15_t85.5.jpg | décor palier/couloir | caméra dans la pièce oui | porteur Zoé porte gâteau (visible 1,000) | geste poser par Zoé | objet incongru non
+a5v15_t86.9.jpg | décor palier/couloir | caméra dans la pièce oui | porteur Zoé porte gâteau (visible 1,000) | geste regarder par Léo | objet incongru non
+a5v15_t88.5.jpg | décor palier/couloir | caméra dans la pièce oui | porteur Zoé porte gâteau (visible 1,000) | geste regarder par Léo | objet incongru non
+
+== a1_court v_mxm6s6s15vsp (12 planches) ==
+a1v15_t3.8.jpg | décor rue | caméra dans la pièce oui | porteur aucun | geste poser par Marc | objet incongru non
+a1v15_t11.5.jpg | décor rue | caméra dans la pièce oui | porteur aucun | geste frapper par Marc | objet incongru non
+a1v15_t19.2.jpg | décor couloir | caméra dans la pièce oui | porteur Marc porte lettre (visible 1,000) | geste tendre par Marc | objet incongru non
+a1v15_t26.9.jpg | décor couloir | caméra dans la pièce oui | porteur Léo porte lettre (visible 1,000) | geste donner par Léo | objet incongru non
+a1v15_t34.3.jpg | décor chambre | caméra dans la pièce oui | porteur Léo porte lettre (visible 0,721) | geste pousser par Léo | objet incongru non
+a1v15_t42.jpg | décor chambre | caméra dans la pièce oui | porteur Sara porte téléphone (visible 0,999) | geste appeler par Sara | objet incongru non
+a1v15_t49.7.jpg | décor cuisine | caméra dans la pièce oui | porteur Léo porte lettre (visible 0,984) | geste poser par Léo | objet incongru non
+a1v15_t57.6.jpg | décor cuisine | caméra dans la pièce oui | porteur Marc porte appareil photo (visible 0,917) | geste montrer par Marc | objet incongru non
+a1v15_t65.3.jpg | décor rue | caméra dans la pièce oui | porteur Marc porte appareil photo (visible 0,984) | geste pousser par Léo | objet incongru non
+a1v15_t73.jpg | décor rue | caméra dans la pièce oui | porteur Marc porte appareil photo (visible 0,851) | geste regarder par Léo | objet incongru non
+a1v15_t80.7.jpg | décor rue | caméra dans la pièce oui | porteur Léo porte lettre (visible 1,000) | geste poser par Léo | objet incongru non
+a1v15_t88.4.jpg | décor rue | caméra dans la pièce oui | porteur Léo porte lettre (visible 0,989) | geste frapper par Marc | objet incongru non
