@@ -1,0 +1,128 @@
+RAPPORT DU MATIN — 15/12/2026 — HISTOIRES (7)
+
+Branche niches-proto. Base de départ : 964242b.
+Tests : avant 565 pass / 0 fail (49 fichiers) → après 570 pass / 0 fail (50 fichiers, +5 : relectureNoms.test.ts).
+Builds : serveur (bun build server/index.ts --target=bun) ok, app (bun build web/js/app.js) ok, scene3d/render (bun build) ok.
+Pas de build séparé du lanceur : lancer.cmd, lancer-lien.cmd, lancer-telephone.cmd sont des scripts, inchangés.
+
+TABLEAU POINT PAR POINT
+
+H1 — reprise de la tâche A5 (jalon) — FAIT — commit 4fc8d50 (code) + 964242b (A5.txt)
+  Test fournisseur : 1 appel, ok (gemini-3.1-flash-lite, 760 ms), aucune clé affichée.
+  Reprise de tmxnwp2v738f à la scène 10 (18/18), espacement 4,5 s, plafond 34 − 25 = 9 appels par passe.
+  Résultat : statut terminé, 22 appels au total (1 test + 17 reprise + 4 relectures), 8 regénérations,
+  4 relectures (1 + 3 relances), relances de tâche = 2. Aucune boucle, quota non atteint.
+  livrables/test_ab/A5.txt : 18 scènes, 275 mots, 65,3 s estimées à 4,21 mots/s (HORS CIBLE 86-94 s),
+  6 scènes à plus de 2 prénoms (4, 6, 8, 13, 14, 18), 10 scènes fragiles.
+  Relecteur (relu après la fin, 1 appel, marqué tel quel) : regle oui [2,5,7,10,11,12,13,16,18],
+  but NON [1,5,18] (motif : but change), chute oui [1,18] → verdict global non.
+
+H2 — relecteur « 2 noms » et gabarit de placement — PARTIEL — commits 1dc0572 (relecteur) et le commit image
+  Relecteur : 4e question « au plus 2 prénoms par scène » dans server/relecture.ts ; verdict faux + relance
+  ciblée avec la consigne « Garde 2 personnages » ; correction du décalage d'index des relances
+  (server/smallScript.ts : la scène citée 2 relançait la scène 3). Tests fournisseur factice :
+  server/__tests__/relectureNoms.test.ts, 5 tests, 5 pass (prompt, verdict faux + relance scène 2,
+  oui sans preuve → null, ancienne réponse 3 questions encore lisible, scène à 3 prénoms remplacée par DEUX).
+  Gabarit (web/js/scene3d.js, dans le garde-fou de cadrage, après le recul caméra) :
+  quand 3 nommés sont présents, héros et secondaire à ±0,25 NDC (x), revenant à ±0,62 NDC du même côté
+  que sa position d'origine, écart minimal 0,72 u (0,8 × 0,9 largeur de personnage).
+  Mesure CSV v8 (2757 images) : gabarit actif sur 1682 images ; écart minimal entre corps 1,01 à 2,69 u
+  (donc ≥ 0,72 partout) ; positions NDC héros −0,25 / secondaire +0,25 / revenant ±0,62.
+  Tableau A1 scène par scène : livrables/table_a1_scenes_v8.txt (18 scènes : prénoms cités, gabarit,
+  part dans le cadre, centre, objets masqués).
+  LIMITE : le gabarit ne s'applique QU'AUX scènes à 3 nommés. Scènes à 2 nommés (2, 3, 4, 5, 13, 14, 18) :
+  aucun gabarit, écart entre corps non garanti. Vu sur l'image à 6,0 s (scène 2) : Sara (non citée dans la
+  scène) passe devant Léo qui n'est plus visible qu'à 35 % (3-4 % au pire au début de la scène 2).
+  C'est un défaut ouvert.
+  Autre limite : le gabarit épingle la position projetée des trois corps à chaque image ; en plan large
+  (kind wide), le déplacement latéral des personnages (marche d'un bord à l'autre) disparaît.
+
+H3 — sol intérieur et cadrage vertical — FAIT (mesures), reste le sous-titre non chiffré — commit image
+  Sols : 23 lignes de sol passées de 18×18 (ou 9×9) à 80×80 décalé z+20 (40×40 z+10 pour un décor) ;
+  le sol de buildRoom (chambre), oublié par la première passe, est passé à 80×80 z+20 dans la même série
+  (vérifié : plus de ciel sous le plancher à 41 s). Sol et tapis ne sont jamais masqués par la coupe.
+  Centrage vertical : la caméra vise plus haut/bas jusqu'à ce que le centre du groupe (boîtes projetées)
+  soit à ±0,26 NDC. CSV v8 : centre du groupe entre 36,0 % et 64,0 % de la hauteur sur les 2757 images
+  (0 image hors de la bande 35-65 %). Avant (v7), le centre n'était pas mesuré.
+  Images extraites du MP4 v8 (livrables/planches/a1v8_t…png) :
+  - rue t=8 (scène 2) : trottoir gris visible jusqu'en bas, pas de trou ; pas de bureau dans ce film.
+  - couloir t=20 (scène 4) : sol brun + tapis rouge jusqu'au bas ; un pilier gris de décor coupe l'image
+    entre Léo et Marc (défaut visuel non mesuré).
+  - chambre t=41 (scène 8) : sol marron + tapis vert jusqu'au bas, plus de bleu ciel au sol ; groupe
+    vers 45-50 % de la hauteur ; sous-titre « mains » vers 70 %, ne couvre ni visage ni main.
+  - cuisine t=49 (scène 10) : carrelage clair jusqu'au bas ; groupe vers 50 % ; sous-titre « secondes »
+    vers 70 %, ne couvre rien.
+  - rue t=88 (scène 18) : trottoir jusqu'en bas ; sous-titre « voisin » vers 72 %.
+  Sous-titre : « reste dans le tiers bas sans couvrir visage ni main » vu sur les images ci-dessus ;
+  AUCUNE mesure chiffrée de la boîte du sous-titre ni de sa collision avec têtes/mains n'a été produite.
+  Mesure « dans le cadre » (CSV) avant/après : v7 minimum 0 (des images avec un nommé hors cadre),
+  v8 minimum 1,000 sur 7023 mesures de personnages → aucun nommé hors cadre dans v8.
+  Attention : la « part » (occlusion) est NON CERTIFIÉE (estimation par pixels).
+
+H4 — le revenant jamais masqué par un objet — PARTIEL — commit image
+  Seuil : pour le revenant (central) 15 % de la boîte projetée, 30 % pour les autres ; sol et tapis exclus.
+  Noms : helper ajoute() dans dressSet + noms explicites (lampe, plante, commode, table, chaise,
+  lampadaire, banc, poubelle, canapé, étagère, comptoir, frigo, porte, fenêtre, tapis, sol) ; à défaut
+  nom lisible par taille (bâtiment, poteau, meuble, décor). Plus aucun « BoxGeometry » dans le CSV v8.
+  Liste masquée par scène (CSV v8, noms) : street/poser décor ; marcher décor ; frapper décor ;
+  hallway/tendre porte, table ; hallway/donner bâtiment, porte ; bedroom/pousser canapé, table, meuble ;
+  bedroom/regarder table, canapé, meuble ; bedroom/appeler canapé, table ; kitchen/poser table, décor ;
+  kitchen/parler décor, table ; kitchen/montrer table, décor ; street/regarder décor ;
+  street/pousser décor ; street/frapper décor (détail par scène : table_a1_scenes_v8.txt).
+  Image 41,0 s du MP4 v8 (a1v8_t410.png) : la table/commode qui couvrait la tête et le torse de Marc en v7
+  n'est plus devant lui ; Marc (bleu translucide) est à droite, tête et torse visibles derrière l'épaule
+  de Léo, part 0,807 (NON CERTIFIÉ). La table basse est à gauche derrière Sara/Léo. Le masque « table »
+  apparaît sur quelques images de cette scène (quand elle couvre Marc ≥ 15 %).
+  Mesure non certifiée (CSV) : Marc moyenne 0,817 (v7) → 0,845 (v8), images sous 0,8 : 995 → 599.
+  LIMITE : dans les scènes à 3 nommés, les corps se cachent parfois entre eux (Marc 63 % en cuisine,
+  Sara devant Léo en début de scène 2) ; le seuil de 15 % ne protège que contre les objets de décor.
+
+H5 — première vidéo A5 de bout en bout — NON FAIT (conditions non remplies, aucun rendu lancé)
+  Script complet 18/18 : oui. ≤ 2 prénoms par scène : NON (6 scènes à 3 prénoms). 86-94 s estimées : NON
+  (275 mots = 65,3 s). Relecteur oui/oui/oui : NON (but = non, scènes 1, 5, 18).
+
+H6 — rendu a1_court_v8 — FAIT — commit mesures
+  Rendu local (même vidéo v_mxm6s6s15vsp, style roblox), sans retouche du script.
+  Fichier : 1080×1920, 93 015 891 octets, durée MP4 mesurée 92,16 s (rendu 91,909 s), 1 piste audio
+  (audio décodé par le navigateur, 1 piste), 2757 images.
+  CSV : livrables/mesures_rendu_a1_court_v8.csv (2757 lignes, colonnes ajoutées centre_pct, gabarit, ecartMin).
+  Planches extraites du MP4 (un tiers chacune) :
+  - t=20 s (a1v8_t200.png) : couloir, Léo (noir/blanc) et Marc (bleu translucide) séparés par un pilier
+    gris de décor ; Sara non citée absente ; sous-titre « l'horreur » vers 68 %.
+  - t=41 s (a1v8_t410.png) : chambre, 3 personnages côte à côte (Sara rouge, Léo noir/blanc, Marc bleu
+    translucide), sol marron + tapis vert, sous-titre « mains » vers 70 %.
+  - t=67 s (a1v8_t670.png) : rue, 3 personnages (Marc bleu, Sara rouge, Léo noir/blanc) devant les
+    façades, trottoir, sous-titre « Léo » vers 70 %.
+  Comparaison v7 → v8 (même parseur corrigé des deux côtés) :
+  - dans le cadre : minimum 0 → 1,000 (plus aucun nommé hors cadre).
+  - part (non certifiée) moyenne : Léo 0,900 → 0,912 ; Sara 0,932 → 0,954 ; Marc 0,817 → 0,845.
+    Images sous 0,8 : Léo 222 → 185 ; Sara 84 → 16 ; Marc 995 → 599.
+  - objets masqués : v7 « BoxGeometry » 3101 fois → v8 noms lisibles (décor 1478, table 263, porte 153,
+    canapé 370, meuble 35, bâtiment 1).
+  - centre du groupe : non mesuré en v7 ; 36,0–64,0 % en v8.
+  - sol : v7 bleu ciel (fond) en chambre/couloir ; v8 vrai sol partout (vu sur les images).
+  Incertitudes : CSV v8 écrit avec une cellule vide en trop par personnage absent et un centre vertical
+  inversé ; les deux ont été corrigés dans le fichier (1075 lignes réécrites, 0 incohérente) et dans
+  scratch/mesure_rendu_v8.ts ; le CSV v7 avait le même défaut de cellule vide (non réécrit).
+  173 lignes v8 (personnages absents en fin de film) n'ont pas été relues par le parseur de comparaison.
+
+H7 — tests et rapport — FAIT
+  bun test server/__tests__ : 570 pass, 0 fail, 2741 expect(), 50 fichiers, 68 s.
+  Builds : serveur ok, app ok, js ok (voir en-tête). Rapport : ce fichier + réponse.
+
+DÉFAUTS OUVERTS
+1. A5 : 65,3 s au lieu de 86-94 s, 6 scènes à 3 prénoms, relecteur but=non. H5 impossible en l'état.
+2. Scènes à 2 nommés : pas de gabarit ; un non-cité peut passer devant (vu à 6,0 s).
+3. Gabarit : supprime le déplacement latéral en plan large ; recul caméra jusqu'à 24 pas en chambre
+   (personnages plus petits dans certaines scènes, ex. chambre 40-41 s).
+4. Couloir : pilier gris de décor au milieu du cadre (t=20 s).
+5. Le nombre de prénoms par scène n'est pas enregistré par la tâche A5 : la relecture « noms » de A5 a dû
+   être refaite après coup (1 appel).
+6. Sous-titre : position vue sur images seulement, non mesurée.
+7. « part » = occlusion estimée par pixels, non certifiée.
+
+CE QUE JE N'AI PAS PU VÉRIFIER
+- Le son du MP4 v8 (piste présente et décodée, contenu non écouté).
+- La mesure chiffrée de la boîte du sous-titre.
+- Le rendu A5 (H5 non déclenché).
+- Le CSV v7 d'origine laissé tel quel ; comparaison faite avec le parseur tolérant aux cellules en trop.
