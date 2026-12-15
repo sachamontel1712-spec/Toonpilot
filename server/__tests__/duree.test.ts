@@ -68,7 +68,7 @@ describe("le budget de mots", () => {
     expect(script.stats.secondes).toBeGreaterThan(0);
   });
 
-  test("la consigne de longueur suit le budget de 430-465 mots", async () => {
+  test("la consigne de longueur est 15 à 28 mots par scène (générateur simplifié)", async () => {
     let consigne = "";
     const ask = async (prompt: string) => {
       if (prompt.includes("DÉCORS (choisis")) return planJson(18);
@@ -86,15 +86,9 @@ describe("le budget de mots", () => {
       actions: ACTIONS,
       seed: 5,
     });
-    // 90 s à 4,21 mots/s = 379 mots pour 18 scènes, soit environ 21 par scène.
-    const m = consigne.match(/"narration":"[^"]*?(\d+) à (\d+) mots au total/);
-    expect(m).not.toBeNull();
-    const [bas, haut] = [Number(m![1]), Number(m![2])];
-    expect(bas * 18).toBeGreaterThanOrEqual(MIN_MOTS - 40);
-    expect(haut * 18).toBeLessThanOrEqual(MAX_MOTS + 40);
-    expect(bas).toBeGreaterThanOrEqual(18);
-    expect(haut).toBeLessThanOrEqual(24);
-    expect(consigne).toMatch(new RegExp(`${bas} à ${haut} mots`));
+    expect(consigne).toContain("15 à 28 mots au total");
+    expect(consigne).not.toMatch(/plancher/i);
+    expect(consigne).toContain("EXEMPLE D'UN AUTRE SUJET");
   });
 });
 

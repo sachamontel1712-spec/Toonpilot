@@ -22,6 +22,7 @@ import {
   nommeHeros,
   nomsInconnus,
   roleChange,
+  traitsDuSujet,
   type Distribution,
 } from "./distribution";
 import { lireRelecture, promptRelecture, promptRelance, scenesARelancer, type Relecture } from "./relecture";
@@ -76,7 +77,7 @@ export async function ensembleScript(args: SmallArgs): Promise<Script> {
   const planPrompt = [
     "Tu prépares un film vertical court.",
     `SUJET : ${topic}`,
-    'Réponds UNIQUEMENT par un JSON compact : {"objectif":"ce que le héros doit finir, 8 mots maximum","objetCle":"un objet tiré du SUJET, un mot","heros":"prénom + un détail visible","secondaire":"prénom + un détail visible","central":"le revenant ou l\'objet central : prénom ou nom + un détail","scenes":[{"temps":"a|b|c|d|e|f","lieu":"<un identifiant de la liste>","heure":"aube|jour|soir|nuit","action":"<un verbe de la liste>","obstacle":"l\'obstacle de CETTE scène, tiré du sujet, 10 mots maximum","fait":"le fait de la scène, 8 mots maximum","cause":"ce qui l\'a provoqué, 8 mots maximum","qui":"heros|revenant|tous"}]}',
+    'Réponds UNIQUEMENT par un JSON compact : {"objectif":"ce que le héros doit finir, 8 mots maximum","objetCle":"un objet tiré du SUJET, un mot","heros":"prénom + un détail visible PRIS DU SUJET (sinon le prénom seul)","secondaire":"prénom + un détail visible PRIS DU SUJET (sinon le prénom seul)","central":"le revenant ou l\'objet central : prénom ou nom + un détail PRIS DU SUJET (sinon le nom seul)","scenes":[{"temps":"a|b|c|d|e|f","lieu":"<un identifiant de la liste>","heure":"aube|jour|soir|nuit","action":"<un verbe de la liste>","obstacle":"l\'obstacle de CETTE scène, tiré du sujet, 10 mots maximum","fait":"le fait de la scène, 8 mots maximum","cause":"ce qui l\'a provoqué, 8 mots maximum","qui":"heros|revenant|tous"}]}',
     `DÉCORS (choisis un identifiant, rien d'autre) : ${decorsPrompt()}`,
     `VERBES VISIBLES : ${actions.join(", ")}`,
     `- Six temps, dans l'ordre : a le retour, b ses 24 h, c le problème causé, d la tentative, e le départ, f la chute. Exactement ${n} entrées, f en dernier.`,
@@ -89,9 +90,11 @@ export async function ensembleScript(args: SmallArgs): Promise<Script> {
   const objetCle = norm(parsed?.objetCle || "").split(" ")[0] || "";
   const heros = String(parsed?.heros || "").trim().slice(0, 60);
   const revenant = String(parsed?.central || "").trim().slice(0, 60);
-  const distribution: Distribution | null =
+  const distBrute: Distribution | null =
     lireDistribution({ heros: parsed?.heros, secondaire: parsed?.secondaire, central: parsed?.central }) ||
     lireDistribution({ heros: heros || "Le héros", secondaire: parsed?.secondaire || "l'ami", central: revenant || objetCle || "l'objet" });
+  // Un trait que le SUJET ne dit pas est retiré (même règle que smallScript).
+  const distribution: Distribution | null = distBrute ? traitsDuSujet(distBrute, `${topic} ${objectif}`) : null;
 
   const modelScenes: any[] = Array.isArray(parsed?.scenes) ? parsed.scenes : [];
   const lignes: Ligne[] = [];
@@ -116,8 +119,10 @@ export async function ensembleScript(args: SmallArgs): Promise<Script> {
     ...new Set([
       ...words(topic),
       ...words(objectif),
-      ...words(revenant),
-      ...words(heros),
+      // Les noms de la distribution NETTOYÉS seulement : le plan brut (« Sami,
+      // cicatrice au front ») mettait le trait inventé dans le vocabulaire de
+      // chaque scène, et le modèle le répétait.
+      ...words(distribution ? `${distribution.heros.nom} ${distribution.secondaire.nom} ${distribution.central.nom}` : `${heros} ${revenant}`),
       ...words(objetCle),
       ...lignes.flatMap((l) => [...words(l.fait), ...words(l.obstacle), ...words(l.cause)]),
     ]),

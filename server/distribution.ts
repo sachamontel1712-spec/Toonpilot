@@ -346,3 +346,25 @@ export function distributionDuTexte(scenes: Array<{ narration?: string; text?: s
     central: perso(central, "central", revenant ? "revenant" : ""),
   };
 }
+
+/**
+ * Un trait de la distribution ne reste que si le SUJET le dit. Le plan
+ * inventait « Marc, cicatrice au front » pour un sujet sur un ascenseur, puis
+ * chaque prompt de scène le répétait (A5_v2 : « cicatrice » dans 4 scènes).
+ * Ici : tout mot du trait absent du sujet (et de l'objectif) tombe, et le trait
+ * vide disparaît des prompts.
+ */
+export function traitsDuSujet(dist: Distribution, sujet: string): Distribution {
+  const su = simple(sujet);
+  const garde = (p: Personnage): Personnage => {
+    const mots = String(p.trait || "")
+      .split(/\s+/)
+      .filter((m) => {
+        const s = simple(m).replace(/[^a-z]/g, "");
+        if (s.length < 3) return false;
+        return new RegExp(`(^|[^a-z])${s}`).test(su);
+      });
+    return { ...p, trait: mots.join(" ").slice(0, 80) };
+  };
+  return { heros: garde(dist.heros), secondaire: garde(dist.secondaire), central: garde(dist.central) };
+}

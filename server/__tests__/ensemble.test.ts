@@ -87,22 +87,24 @@ describe("A — aucun gabarit", () => {
     ).rejects.toThrow(/SCENE_SANS_PHRASE/);
   });
 
-  test("une scène sous 22 mots est étoffée par un appel dédié", async () => {
-    let etoffes = 0;
+  test("une scène sous 15 mots est relancée (règle bloquante), sans appel d'étoffement", async () => {
+    const prompts: string[] = [];
     const ask = async (prompt: string) => {
+      prompts.push(prompt);
       if (prompt.includes("DÉCORS (choisis")) return planJson(6);
       if (prompt.startsWith("Tu es le relecteur")) return relectureOk(6);
-      if (prompt.startsWith("Tu étoffes")) {
-        etoffes += 1;
-        return JSON.stringify({ narration: "Sami dit la vérité devant la cabine. Luc écoute chaque aveu avec attention. Le câble tremble un peu sous leurs mains." });
-      }
+      if (prompt.startsWith("Tu étoffes")) throw new Error("appel d'étoffement inattendu");
+      if (prompt.startsWith("Tu réécris UNE scène, sans changer son fait")) return JSON.stringify({ narration: BONNE(Number((prompt.match(/SCÈNE (\d+) sur/) || [])[1] || 1) - 1).narration });
       const i = Number((prompt.match(/SCÈNE : (\d+) sur/) || [])[1] || 1);
       if (i === 2) return JSON.stringify({ narration: "Sami monte. Luc attend." });
       return BONNE(i - 1);
     };
     const script: any = await smallScript({ topic: SUJET, lang: "fr", style, sceneCount: 6, targetSeconds: 90, budget: createBudget(300_000), ask, actions: ACTIONS, seed: 9 });
-    expect(etoffes).toBeGreaterThan(0);
-    expect(script.scenes[1].narration.split(/\s+/).filter(Boolean).length).toBeGreaterThanOrEqual(20);
+    expect(prompts.some((p) => p.startsWith("Tu étoffes"))).toBe(false);
+    const retry = prompts.filter((p) => p.includes("SCÈNE : 2 sur"));
+    expect(retry.length).toBe(2);
+    expect(retry[1]).toContain("il en faut de 15 à 28");
+    expect((script.scenes[1].problems || []).join(" ")).toMatch(/il en faut de 15 à 28/);
   });
 });
 
