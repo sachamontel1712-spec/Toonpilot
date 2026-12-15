@@ -1,0 +1,37 @@
+RAPPORT DU JOUR HISTOIRES 15 — livraison des planches v15 pour audit
+===================================================================
+Date : 15/12/2026. Base auditée : f2ea442c390dfd073137b811e33567fd56334da2.
+
+LIVRAISON
+---------
+Commit planches + index : eccc2c933cf3cf9fbf252ebde9f02e99094b7b35
+  (niches-proto ; ce rapport est ajouté au commit suivant, poussé aussi).
+Nombre de planches livrées : 58
+  - 46 planches a5_main v15 : livrables/planches/a5v15_t<secondes>.jpg
+  - 12 planches a1_court v15 : livrables/planches/a1v15_t<secondes>.jpg
+Index : livrables/planches/INDEX_v15.txt (58 lignes de planches + en-tête).
+Poids total : 2 824 731 octets (≈ 2,69 Mo), maximum 67 224 octets par image
+  (a1v15_t3.8.jpg), toutes ≤ 250 ko.
+
+FORMAT
+------
+JPEG qualité 85, 540 × 960 pixels (images extraites des MP4 v15 finaux).
+Le PNG 540 × 960 pèse ~400 ko par image (> 250 ko) : le JPEG qualité 85 est
+donc utilisé, comme permis, avec l'extension .jpg. Aucun MP4 livré.
+
+INDEX
+-----
+Une ligne par planche avec : fichier | décor (cabine ascenseur ou
+palier/couloir pour a5 ; rue, couloir, chambre, cuisine pour a1) | caméra
+dans la pièce oui/non | porteur de l'objet (gâteau, lettre, appareil photo,
+téléphone) et part visible | qui fait le geste (nom du personnage) | objet
+incongru oui/non.
+Contrôles sur les 58 lignes : caméra dans la pièce = oui partout ; objet
+incongru = non partout ; un seul personnage fait le geste par ligne.
+
+PÉRIMÈTRE
+---------
+Aucun nouveau rendu, aucun appel fournisseur, aucune clé affichée.
+Les deux points réservés à l'audit n'ont pas été corrigés dans cette série :
+cabine d'environ 2,7 × 3,4 m au lieu de 1,5 × 1,5 m ; appareil photo trop
+gros devant Sara à t57,6 sur a1_court.
