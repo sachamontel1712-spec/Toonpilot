@@ -1580,7 +1580,8 @@ function buildRoom(pal, variant = 0) {
   const rugHex = ROOM_RUGS[variant % ROOM_RUGS.length];
   const sofaHex = ROOM_SOFAS[variant % ROOM_SOFAS.length];
 
-  const floor = box(18, 0.3, 18, floorM, 0, -0.15, 0);
+  const floor = box(80, 0.3, 80, floorM, 0, -0.15, 20);
+  floor.name = "sol";
   room.add(floor);
 
   room.add(box(18, 9, 0.4, wallBack, 0, 4.5, -6.2));
@@ -1593,7 +1594,9 @@ function buildRoom(pal, variant = 0) {
 
   // porte au fond (posée devant le mur, sinon elle disparaît dedans)
   room.add(box(2.1, 4.4, 0.2, MAT(0x2a2130), 3.4, 2.2, -5.94));
+  room.children[room.children.length - 1].name = "porte";
   room.add(box(1.8, 4.1, 0.14, MAT(0x3d2b22), 3.4, 2.05, -5.88));
+  room.children[room.children.length - 1].name = "porte";
   const seam = new THREE.Mesh(
     new THREE.PlaneGeometry(0.1, 4.0),
     new THREE.MeshBasicMaterial({ color: 0xffcf8a })
@@ -1603,22 +1606,29 @@ function buildRoom(pal, variant = 0) {
 
   // fenêtre ouverte sur le ciel de jour
   room.add(box(3.2, 2.6, 0.08, MAT(0xf2f0e6), -4.2, 4.6, -5.96));
+  room.children[room.children.length - 1].name = "fenêtre";
   room.add(box(3.0, 2.4, 0.16, MAT(0x8fc9ec), -4.2, 4.6, -5.9));
+  room.children[room.children.length - 1].name = "fenêtre";
   const sunPatch = new THREE.Mesh(new THREE.CircleGeometry(0.34, 24), new THREE.MeshBasicMaterial({ color: 0xfff8dc }));
   sunPatch.position.set(-3.6, 5.1, -5.82);
   room.add(sunPatch);
 
   // tapis
   const rug = box(7.6, 0.04, 5.2, MAT(rugHex), 0, 0.02, 0.6);
+  rug.name = "tapis";
   room.add(rug);
 
   // table + cadre
   room.add(box(2.6, 0.16, 1.4, MAT(0x7d532e), -4.0, 1.0, 0.8));
-  for (const [x, z] of [[-5.1, 0.3], [-2.9, 0.3], [-5.1, 1.3], [-2.9, 1.3]])
+  room.children[room.children.length - 1].name = "table";
+  for (const [x, z] of [[-5.1, 0.3], [-2.9, 0.3], [-5.1, 1.3], [-2.9, 1.3]]) {
     room.add(box(0.16, 1.0, 0.16, MAT(0x4a2c1a), x, 0.5, z));
+    room.children[room.children.length - 1].name = "table";
+  }
 
   // étagère à livres contre le mur de gauche
   room.add(box(0.4, 3.4, 2.6, MAT(0x4a2c1a), -5.9, 1.7, -1.6));
+  room.children[room.children.length - 1].name = "étagère";
   for (let i = 0; i < 3; i++) {
     room.add(box(0.34, 0.06, 2.5, MAT(0x6b4526), -5.86, 0.7 + i * 1.0, -1.6));
     for (let b = 0; b < 6; b++) {
@@ -1629,9 +1639,13 @@ function buildRoom(pal, variant = 0) {
 
   // canapé
   room.add(box(2.8, 0.5, 1.2, MAT(sofaHex), 3.9, 0.45, 1.6));
+  room.children[room.children.length - 1].name = "canapé";
   room.add(box(2.8, 1.0, 0.35, MAT(shade(sofaHex, -0.16)), 3.9, 0.95, 2.1));
+  room.children[room.children.length - 1].name = "canapé";
   room.add(box(0.35, 0.9, 1.2, MAT(shade(sofaHex, -0.16)), 2.55, 0.65, 1.6));
+  room.children[room.children.length - 1].name = "canapé";
   room.add(box(0.35, 0.9, 1.2, MAT(shade(sofaHex, -0.16)), 5.25, 0.65, 1.6));
+  room.children[room.children.length - 1].name = "canapé";
   // coussins : la pièce a une couleur, pas juste un canapé bleu
   room.add(box(0.5, 0.5, 0.16, MAT(0xe8b04a), 3.4, 0.78, 1.02));
   room.add(box(0.5, 0.5, 0.16, MAT(0xd9603a), 4.4, 0.78, 1.02));
@@ -1680,7 +1694,7 @@ function buildHallway(pal) {
   const dark = MAT(0x241d2c);
   const trim = MAT(shade(pal.bg2, -0.32));
 
-  g.add(box(18, 0.3, 18, floorM, 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, floorM, 0, -0.15, 20));
   g.add(box(6.4, 9, 0.4, back, 0, 4.5, -6.4));
   g.add(box(0.4, 9, 11, wall, -3.2, 4.5, -1.0));
   g.add(box(0.4, 9, 11, wall, 3.2, 4.5, -1.0));
@@ -1690,12 +1704,15 @@ function buildHallway(pal) {
   g.add(box(6.4, 0.3, 11, MAT(0xf1e9d8), 0, 8.6, -1.0));
   g.add(box(6.2, 0.1, 0.1, MAT(0xe2d9c6), 0, 8.42, -6.2));
   g.add(box(3.0, 0.05, 9.6, MAT(0x5a2a34), 0, 0.02, -0.6));
+  g.children[g.children.length - 1].name = "tapis";
 
   for (let i = 0; i < 3; i++) {
     const z = -4.3 + i * 2.9;
     for (const s of [-1, 1]) {
       g.add(box(0.2, 3.6, 1.9, MAT(0x3d2b22), s * 3.0, 1.8, z));
+      g.children[g.children.length - 1].name = "porte";
       g.add(box(0.14, 0.14, 0.14, MAT(0xd9c07a), s * 2.84, 1.7, z + 0.7));
+      g.children[g.children.length - 1].name = "porte";
     }
   }
   for (let i = 0; i < 3; i++) {
@@ -1703,7 +1720,9 @@ function buildHallway(pal) {
     // luminaire collé au plafond (il flottait 30 cm sous le plafond)
     const glow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffe2b0 }));
     glow.position.set(0, 8.2, z);
+    glow.name = "lampe";
     g.add(glow, box(0.5, 0.14, 0.5, trim, 0, 8.44, z));
+    g.children[g.children.length - 1].name = "lampe";
   }
 
   g.add(box(2.2, 4.2, 0.2, dark, 0, 2.1, -6.14));
@@ -1740,7 +1759,7 @@ function buildKitchen(pal) {
   const tile = MAT(0xe4ded0);
   const wood = MAT(0x7d532e);
 
-  g.add(box(18, 0.3, 18, tile, 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, tile, 0, -0.15, 20));
   for (let i = 0; i < 9; i++) g.add(box(18, 0.02, 0.05, MAT(0xa9a294), 0, 0.03, -6 + i * 1.6));
   g.add(box(18, 9, 0.4, back, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
@@ -1748,16 +1767,24 @@ function buildKitchen(pal) {
 
   for (const s of [-1, 1]) {
     g.add(box(2.6, 3.2, 1.2, MAT(0xe6e0d2), s * 3.7, 1.6, -5.3));
+    g.children[g.children.length - 1].name = "comptoir";
     g.add(box(2.8, 0.18, 1.3, wood, s * 3.7, 3.3, -5.3));
+    g.children[g.children.length - 1].name = "comptoir";
     g.add(box(2.0, 0.9, 0.08, MAT(0xcfc8b8), s * 3.7, 5.3, -5.14));
+    g.children[g.children.length - 1].name = "comptoir";
   }
   g.add(box(1.9, 4.2, 1.6, MAT(0xe9e6de), 4.2, 2.1, -4.4));
+  g.children[g.children.length - 1].name = "frigo";
   g.add(box(0.1, 1.2, 0.1, MAT(0x8a8a8a), 4.78, 2.4, -3.66));
+  g.children[g.children.length - 1].name = "frigo";
 
   // table poussée sur le côté : elle était devant le personnage et lui coupait le corps
   g.add(box(2.8, 0.16, 1.6, wood, -3.0, 1.0, 1.2));
-  for (const [x, z] of [[-4.2, 0.6], [-1.8, 0.6], [-4.2, 1.8], [-1.8, 1.8]])
+  g.children[g.children.length - 1].name = "table";
+  for (const [x, z] of [[-4.2, 0.6], [-1.8, 0.6], [-4.2, 1.8], [-1.8, 1.8]]) {
     g.add(box(0.14, 1.0, 0.14, MAT(0x4a2c1a), x, 0.5, z));
+    g.children[g.children.length - 1].name = "table";
+  }
   for (const [x, z] of [[-3.8, 1.3], [-2.6, 1.0], [-1.9, 1.5]])
     g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.12, 14), MAT(0xd8dde8)).translateX(x).translateY(1.12).translateZ(z));
 
@@ -2233,7 +2260,7 @@ function buildClassroom(pal) {
   const back = MAT(shade(pal.bg2, 0.5));
   const wood = MAT(0x8a5a34);
 
-  g.add(box(18, 0.3, 18, MAT(0x6b4527), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0x6b4527), 0, -0.15, 20));
   g.add(box(18, 9, 0.4, back, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
   g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
@@ -2292,7 +2319,7 @@ function buildBathroom(pal) {
   const tile = MAT(0xe8f1f4);
   const porcelain = MAT(0xffffff);
 
-  g.add(box(18, 0.3, 18, tile, 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, tile, 0, -0.15, 20));
   g.add(box(18, 9, 0.4, MAT(0xb9ccd4), 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
   g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
@@ -2387,7 +2414,7 @@ function buildElevator(pal) {
   const wall = MAT(shade(pal.bg2, 0.5));
   const steel = MAT(0x9aa4b2);
   const steelDark = MAT(0x6b7482);
-  g.add(box(9, 0.3, 9, MAT(0x2b2f38), 0, -0.15, 0));
+  g.add(box(40, 0.3, 40, MAT(0x2b2f38), 0, -0.15, 10));
   g.add(box(9, 9, 0.4, wall, 0, 4.5, -3.4));
   g.add(box(0.4, 9, 8, steel, -4.0, 4.5, -0.2));
   g.add(box(0.4, 9, 8, steel, 4.0, 4.5, -0.2));
@@ -2420,7 +2447,7 @@ function buildBakery(pal) {
   const wall = MAT(shade(pal.bg2, 0.62));
   const wood = MAT(0x8a5a2e);
   const bread = MAT(0xc98a3c);
-  g.add(box(18, 0.3, 18, MAT(0xd8c6a8), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0xd8c6a8), 0, -0.15, 20));
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
   g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
@@ -2460,7 +2487,7 @@ function buildShop(pal) {
   const metal = MAT(0xc9ced6);
   const col = [0xe04a3a, 0x3f8fd6, 0xf0b429, 0x3fb06a, 0x8a5bd6, 0xe85a9a, 0xf07a2a, 0x2fc9c0];
   // sol et murs un peu plus soutenus : le magasin ne vire plus au blanc
-  g.add(box(18, 0.3, 18, MAT(0xc2c9d3), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0xc2c9d3), 0, -0.15, 20));
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
   g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
@@ -2496,7 +2523,7 @@ function buildRestaurant(pal) {
   const wall = MAT(shade(pal.bg2, 0.58));
   const wood = MAT(0x7d4a28);
   const dark = MAT(0x3a2a22);
-  g.add(box(18, 0.3, 18, MAT(0x6b4527), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0x6b4527), 0, -0.15, 20));
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
   g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
@@ -2542,7 +2569,7 @@ function buildHospital(pal) {
   const wall = MAT(shade(pal.bg2, 0.72));
   const white = MAT(0xf4f7fa);
   const metal = MAT(0xaeb6c0);
-  g.add(box(18, 0.3, 18, MAT(0xdfe6ec), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0xdfe6ec), 0, -0.15, 20));
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
   g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
@@ -2573,7 +2600,7 @@ function buildOffice(pal) {
   const wall = MAT(shade(pal.bg2, 0.66));
   const wood = MAT(0x9a7a56);
   const dark = MAT(0x2a2e36);
-  g.add(box(18, 0.3, 18, MAT(0x3f4650), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0x3f4650), 0, -0.15, 20));
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
   g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
@@ -2692,7 +2719,7 @@ function buildLibrary(pal) {
   const wall = MAT(shade(pal.bg2, 0.6));
   const wood = MAT(0x6b4526);
   const books = [0xb8564a, 0x4a7ab8, 0xc9a44a, 0x6aa88a, 0x8a5bd6, 0xe07a3a];
-  g.add(box(18, 0.3, 18, MAT(0x8a5a34), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0x8a5a34), 0, -0.15, 20));
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
   g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
@@ -2724,7 +2751,7 @@ function buildGym(pal) {
   const wall = MAT(shade(pal.bg2, 0.48));
   const metal = MAT(0x5a6270);
   const dark = MAT(0x2b2f38);
-  g.add(box(18, 0.3, 18, MAT(0x3a3f48), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0x3a3f48), 0, -0.15, 20));
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
   g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
@@ -2803,7 +2830,7 @@ function buildCinema(pal) {
 function buildPool(pal) {
   const g = new THREE.Group();
   const wall = MAT(0xbfe9f2);
-  g.add(box(18, 0.3, 18, MAT(0xe9f6f8), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0xe9f6f8), 0, -0.15, 20));
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
   g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
@@ -2887,7 +2914,7 @@ function buildMuseum(pal) {
 function buildTownhall(pal) {
   const g = new THREE.Group();
   const wall = MAT(0xe6ddc9);
-  g.add(box(18, 0.3, 18, MAT(0xd9d2c0), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0xd9d2c0), 0, -0.15, 20));
   for (let i = 0; i < 6; i++) g.add(box(18, 0.02, 0.05, MAT(0xb8b0a0), 0, 0.02, -5 + i * 2));
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
@@ -2935,7 +2962,7 @@ function buildLanding(pal) {
   const g = new THREE.Group();
   const wall = MAT(0xe4e0d4);
   const stair = MAT(0x9a8a72);
-  g.add(box(18, 0.3, 18, MAT(0x6b6156), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0x6b6156), 0, -0.15, 20));
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
   g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
@@ -2983,7 +3010,7 @@ function buildAttic(pal) {
   const g = new THREE.Group();
   const wood = MAT(0x8a6a44);
   const beam = MAT(0x6b4a2c);
-  g.add(box(18, 0.3, 18, MAT(0xa98455), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0xa98455), 0, -0.15, 20));
   for (let i = 0; i < 9; i++) g.add(box(18, 0.02, 0.05, MAT(0x8a6a44), 0, 0.02, -6 + i * 1.5));
   g.add(box(18, 9, 0.4, wood, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wood, -6.2, 4.5, -1.7));
@@ -3026,7 +3053,7 @@ function buildAttic(pal) {
 function buildLaundry(pal) {
   const g = new THREE.Group();
   const wall = MAT(0xdfe9ea);
-  g.add(box(18, 0.3, 18, MAT(0xe9eef0), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0xe9eef0), 0, -0.15, 20));
   for (let i = 0; i < 9; i++) g.add(box(18, 0.02, 0.05, MAT(0xbfd0d4), 0, 0.02, -6 + i * 1.5));
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
@@ -3117,7 +3144,7 @@ function buildPostOffice(pal) {
   const g = new THREE.Group();
   const wall = MAT(0xe8e2d4);
   const yellow = MAT(0xf2c531);
-  g.add(box(18, 0.3, 18, MAT(0xd9d2c2), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0xd9d2c2), 0, -0.15, 20));
   for (let i = 0; i < 9; i++) g.add(box(18, 0.02, 0.05, MAT(0xbfb8a8), 0, 0.02, -6 + i * 1.5));
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
@@ -3207,7 +3234,7 @@ function buildMarket(pal) {
 /** Toit : garde-corps, cheminées, antennes, château d'eau et vue sur la ville. */
 function buildRooftop(pal) {
   const g = new THREE.Group();
-  g.add(box(18, 0.3, 18, MAT(0x9a9a92), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0x9a9a92), 0, -0.15, 20));
   for (let i = 0; i < 6; i++) g.add(box(18, 0.02, 0.06, MAT(0x7a7a74), 0, 0.02, -5 + i * 2));
   // garde-corps sur trois côtés
   for (const [x, z, w, d] of [[0, -5.6, 16, 0.2], [-5.6, 0, 0.2, 12], [5.6, 0, 0.2, 12]]) {
@@ -3253,7 +3280,7 @@ function buildRooftop(pal) {
 function buildBasement(pal) {
   const g = new THREE.Group();
   const wall = MAT(0x8a8d88);
-  g.add(box(18, 0.3, 18, MAT(0x6a6d68), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0x6a6d68), 0, -0.15, 20));
   for (let i = 0; i < 8; i++) g.add(box(18, 0.02, 0.06, MAT(0x55585a), 0, 0.02, -6 + i * 1.7));
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
@@ -3293,7 +3320,7 @@ function buildWorkshop(pal) {
   const g = new THREE.Group();
   const wall = MAT(0xcfc6b4);
   const wood = MAT(0x8a5a34);
-  g.add(box(18, 0.3, 18, MAT(0xa98455), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0xa98455), 0, -0.15, 20));
   for (let i = 0; i < 9; i++) g.add(box(18, 0.02, 0.05, MAT(0x8a6a44), 0, 0.02, -6 + i * 1.5));
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
@@ -3377,7 +3404,7 @@ function buildPharmacy(pal) {
   const g = new THREE.Group();
   const white = MAT(0xf2f0ea);
   const green = MAT(0x1fa05a);
-  g.add(box(18, 0.3, 18, MAT(0xdfe0da), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0xdfe0da), 0, -0.15, 20));
   for (let i = 0; i < 9; i++) g.add(box(18, 0.02, 0.05, MAT(0xcfd0cc), 0, 0.02, -6 + i * 1.5));
   g.add(box(18, 9, 0.4, white, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, white, -6.2, 4.5, -1.7));
@@ -3423,7 +3450,7 @@ function buildStairs(pal) {
   const wall = MAT(0xdcd2c0);
   const stepMat = MAT(0xb9a68c);
   const rail = MAT(0x6a5a48);
-  g.add(box(18, 0.3, 18, MAT(0xa89a86), 0, -0.15, 0));
+  g.add(box(80, 0.3, 80, MAT(0xa89a86), 0, -0.15, 20));
   g.add(box(18, 9, 0.4, wall, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
   g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
@@ -4529,6 +4556,8 @@ export function createStage3D(W, H, style, video, timeline) {
     const metal = MAT(0x3c4250);
     const leaf = MAT(0x2f9e3f);
     const pot = MAT(0xc4633a);
+    // Chaque meuble porte son nom : la liste des objets masqués le lire.
+    const ajoute = (nom, ...meshes) => { for (const m of meshes) { if (m && !m.name) m.name = nom; g.add(m); } };
     const outdoor = id === "street" || id === "shopfront" || id === "park" || id === "forest";
 
     if (outdoor) {
@@ -4538,19 +4567,16 @@ export function createStage3D(W, H, style, video, timeline) {
       // Lampadaires franchement sur les côtés : à 2,6 du centre, ils passaient
       // dans l'épaule du héros sur les plans larges.
       for (const [x, z] of [[-4.2, -1.8], [4.1, -2.1]]) {
-        g.add(box(0.14, 4.2, 0.14, metal, x, 2.1, z));
-        g.add(box(0.5, 0.14, 0.5, metal, x, 4.24, z));
+        ajoute("lampadaire", box(0.14, 4.2, 0.14, metal, x, 2.1, z), box(0.5, 0.14, 0.5, metal, x, 4.24, z));
         const globe = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), new THREE.MeshBasicMaterial({ color: 0xfff2c4 }));
         globe.position.set(x, 4.4, z);
-        g.add(globe);
+        ajoute("lampadaire", globe);
       }
       // banc (plus bas et plus loin : il ne barrait plus le cadre)
-      g.add(box(1.25, 0.1, 0.42, wood, -2.7, 0.52, -3.6));
-      g.add(box(1.25, 0.42, 0.08, wood, -2.7, 0.8, -3.78));
-      for (const dx of [-0.48, 0.48]) g.add(box(0.1, 0.5, 0.36, metal, -2.7 + dx, 0.25, -3.6));
+      ajoute("banc", box(1.25, 0.1, 0.42, wood, -2.7, 0.52, -3.6), box(1.25, 0.42, 0.08, wood, -2.7, 0.8, -3.78));
+      for (const dx of [-0.48, 0.48]) ajoute("banc", box(0.1, 0.5, 0.36, metal, -2.7 + dx, 0.25, -3.6));
       // poubelle
-      g.add(box(0.38, 0.66, 0.38, MAT(0x2f6b4a), 4.2, 0.33, -2.2));
-      g.add(box(0.44, 0.07, 0.44, MAT(0x24513a), 4.2, 0.7, -2.2));
+      ajoute("poubelle", box(0.38, 0.66, 0.38, MAT(0x2f6b4a), 4.2, 0.33, -2.2), box(0.44, 0.07, 0.44, MAT(0x24513a), 4.2, 0.7, -2.2));
       // bacs à plantes + buissons en retrait
       for (const [x, z, s] of [[-3.7, -2.5, 1], [3.6, -2.4, 0.85], [-4.4, -3.9, 1.2]]) {
         g.add(box(0.6 * s, 0.4 * s, 0.6 * s, pot, x, 0.2 * s, z));
@@ -4576,40 +4602,39 @@ export function createStage3D(W, H, style, video, timeline) {
     } else {
       // intérieur : lampadaire, plante, commode, cadres près du sujet
       const lampBase = new THREE.Vector3(-2.0, 0, -1.15);
-      g.add(box(0.5, 0.1, 0.5, metal, lampBase.x, 0.05, lampBase.z));
-      g.add(box(0.1, 2.1, 0.1, metal, lampBase.x, 1.1, lampBase.z));
+      ajoute("lampe", box(0.5, 0.1, 0.5, metal, lampBase.x, 0.05, lampBase.z), box(0.1, 2.1, 0.1, metal, lampBase.x, 1.1, lampBase.z));
       const shade = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.56, 16, 1, true), MAT(0xf2c6a0, { side: THREE.DoubleSide }));
       shade.position.set(lampBase.x, 2.2, lampBase.z);
       shade.castShadow = true;
-      g.add(shade);
+      ajoute("lampe", shade);
       // plante haute
-      g.add(box(0.7, 0.56, 0.7, pot, 2.05, 0.28, -1.25));
+      ajoute("plante", box(0.7, 0.56, 0.7, pot, 2.05, 0.28, -1.25));
       for (let k = 0; k < 6; k++) {
         const lf = box(0.14, 1.5, 0.14, leaf, 2.05 + (k - 2.5) * 0.12, 1.15, -1.25);
         lf.rotation.z = (k - 2.5) * 0.2;
-        g.add(lf);
+        ajoute("plante", lf);
       }
       // commode basse derrière le personnage
-      g.add(box(1.8, 0.9, 0.5, MAT(0x8a5a34), -0.1, 0.45, -1.5));
-      for (let k = 0; k < 3; k++) g.add(box(0.5, 0.06, 0.06, MAT(0xd9c07a), 0, 0.7 - k * 0.24, -1.24));
+      ajoute("commode", box(1.8, 0.9, 0.5, MAT(0x8a5a34), -0.1, 0.45, -1.5));
+      for (let k = 0; k < 3; k++) ajoute("commode", box(0.5, 0.06, 0.06, MAT(0xd9c07a), 0, 0.7 - k * 0.24, -1.24));
       // Table et chaises sur le côté : un intérieur habité même en plan large.
       // Tout est posé au sol (pieds jusqu'à 0), rien ne flotte, et rien ne
       // passe devant le héros qui reste au centre.
       const tx = 2.55;
       const tz = 0.55;
-      g.add(box(1.3, 0.1, 0.9, wood, tx, 0.86, tz));
+      ajoute("table", box(1.3, 0.1, 0.9, wood, tx, 0.86, tz));
       for (const [dx, dz] of [[-0.52, -0.32], [0.52, -0.32], [-0.52, 0.32], [0.52, 0.32]]) {
-        g.add(box(0.09, 0.82, 0.09, MAT(0x6b4425), tx + dx, 0.41, tz + dz));
+        ajoute("table", box(0.09, 0.82, 0.09, MAT(0x6b4425), tx + dx, 0.41, tz + dz));
       }
       for (const cx of [tx - 0.95, tx + 0.95]) {
-        g.add(box(0.64, 0.09, 0.64, MAT(0xb07a48), cx, 0.47, tz));
-        g.add(box(0.64, 0.66, 0.09, MAT(0xb07a48), cx, 0.83, tz - 0.3));
+        ajoute("chaise", box(0.64, 0.09, 0.64, MAT(0xb07a48), cx, 0.47, tz));
+        ajoute("chaise", box(0.64, 0.66, 0.09, MAT(0xb07a48), cx, 0.83, tz - 0.3));
         for (const [dx, dz] of [[-0.26, -0.26], [0.26, -0.26], [-0.26, 0.26], [0.26, 0.26]]) {
-          g.add(box(0.07, 0.45, 0.07, MAT(0x6b4425), cx + dx, 0.23, tz + dz));
+          ajoute("chaise", box(0.07, 0.45, 0.07, MAT(0x6b4425), cx + dx, 0.23, tz + dz));
         }
       }
       // une petite lampe sur la table : la pièce ne s'arrête pas au mur
-      g.add(box(0.18, 0.3, 0.18, MAT(0xf2c6a0), tx - 0.3, 1.06, tz + 0.1));
+      ajoute("lampe", box(0.18, 0.3, 0.18, MAT(0xf2c6a0), tx - 0.3, 1.06, tz + 0.1));
     }
 
     g.traverse((o) => {
@@ -4632,6 +4657,23 @@ export function createStage3D(W, H, style, video, timeline) {
       const build = SET_BUILDERS[id] || buildRoom;
       const group = build(pal, seedBase, city);
       dressSet(group, id, seedBase);
+      // Noms lisibles : le plancher s'appelle « sol » (la règle de masquage ne
+      // cache jamais le sol), et aucun objet ne s'appelle « BoxGeometry ».
+      {
+        const bb = new THREE.Box3();
+        const sz = new THREE.Vector3();
+        group.traverse((o) => {
+          if (!o.isMesh || o.name) return;
+          bb.setFromObject(o);
+          bb.getSize(sz);
+          if (sz.x >= 7 && sz.z >= 7 && sz.y <= 0.5) o.name = "sol";
+          else if (sz.y <= 0.35 && Math.max(sz.x, sz.z) >= 1.8 && Math.min(sz.x, sz.z) >= 1.2) o.name = "sol";
+          else if (sz.y >= 1.8 && Math.max(sz.x, sz.z) >= 1.8) o.name = "bâtiment";
+          else if (sz.y >= 1.2 && Math.max(sz.x, sz.z) <= 0.45) o.name = "poteau";
+          else if (sz.y >= 0.6) o.name = "meuble";
+          else o.name = "décor";
+        });
+      }
       group.visible = true;
       setHolder.add(group);
       sets.set(id, group);
@@ -5242,6 +5284,9 @@ export function createStage3D(W, H, style, video, timeline) {
         for (const o of list) {
           if (!o || o.visible === false) continue;
           if (familyOf(o) !== "décor") continue;
+          // Le sol et le tapis restent toujours visibles : les cacher ouvrait un
+          // trou bleu sous les personnages (v7, 41,0 s).
+          if (o.name === "sol" || o.name === "tapis") continue;
           if (dansArbre(o, c.root)) continue;
           const bx = new THREE.Box3().setFromObject(o);
           if (bx.isEmpty()) continue;
@@ -5251,7 +5296,9 @@ export function createStage3D(W, H, style, video, timeline) {
           const ix = Math.max(0, Math.min(c.b.x1, b.x1) - Math.max(c.b.x0, b.x0));
           const iy = Math.max(0, Math.min(c.b.y1, b.y1) - Math.max(c.b.y0, b.y0));
           const aire = (c.b.x1 - c.b.x0) * (c.b.y1 - c.b.y0);
-          if (aire > 0 && (ix * iy) / aire > 0.3) {
+          // Seuil : 30 % pour les autres, 15 % pour le revenant.
+          const seuil = ghost && c.root === ghost.root ? 0.15 : 0.3;
+          if (aire > 0 && (ix * iy) / aire > seuil) {
             o.visible = false;
             maskedNow.push(o);
             if (masques.length < 12) masques.push(String(o.name || o.parent?.name || o.geometry?.type || "meuble"));
@@ -6605,6 +6652,8 @@ export function createStage3D(W, H, style, video, timeline) {
       occ = resolveOcclusion(heroWX, heroWZ, target, ghost && ghost.root.visible ? ghost : null);
     }
 
+    api._gabarit = null;
+    api._centre = null;
     // ---- cadrage garanti : un nommé ne reste jamais hors champ ni coupé.
     // On recule la caméra par petits pas jusqu'à ce que les boîtes de tous les
     // nommés visibles tiennent dans 92 % du cadre.
@@ -6662,6 +6711,122 @@ export function createStage3D(W, H, style, video, timeline) {
       api._recule = recule;
       api._garde.debordeApres = deborde();
       api._garde.recul = recule;
+
+    // ---- gabarit de placement à trois (H2) : quand trois nommés sont à
+    // l'écran (héros, secondaire, revenant), les deux premiers se tiennent
+    // devant côte à côte à ±0,25 de la largeur du cadre (x NDC), le revenant
+    // est décalé sur le côté, et deux corps restent à 0,8 largeur de
+    // personnage au moins. Se mesure en NDC (x de -1 à +1) et en unités du décor.
+    api._gabarit = null;
+    if (!api.override && !api.poster && distribution && nbPresents === 3 && hero.root.visible && partner.root.visible && ghost && ghost.root.visible) {
+      const LARGEUR_PERSO = 0.9;
+      const ECART_MIN = 0.8 * LARGEUR_PERSO;
+      camera.updateMatrixWorld(true);
+      const ndcDe = (x, z, y = 1.1) => {
+        const q = new THREE.Vector3(x, y, z).project(camera);
+        return Number.isFinite(q.x) && q.z < 1 ? q.x : null;
+      };
+      const versNdc = (x0, z, cible) => {
+        const a = ndcDe(x0, z);
+        const b = ndcDe(x0 + 1, z);
+        if (a === null || b === null || Math.abs(b - a) < 1e-6) return x0;
+        return x0 + (cible - a) / (b - a);
+      };
+      let hx = hero.root.position.x;
+      let px = partner.root.position.x;
+      const hz = hero.root.position.z, pz = partner.root.position.z;
+      const hGauche = hx <= px;
+      hx = versNdc(hx, hz, hGauche ? -0.25 : 0.25);
+      px = versNdc(px, pz, hGauche ? 0.25 : -0.25);
+      if (Math.abs(px - hx) < ECART_MIN) px = hx + (px >= hx ? 1 : -1) * ECART_MIN;
+      hero.root.position.x = hx;
+      partner.root.position.x = px;
+      const milieu = (hx + px) / 2;
+      const gz = ghost.root.position.z;
+      const cote = ghost.root.position.x >= milieu ? 1 : -1;
+      let gx = versNdc(ghost.root.position.x, gz, cote * 0.62);
+      const plusProche = Math.abs(gx - hx) <= Math.abs(gx - px) ? hx : px;
+      if (Math.abs(gx - plusProche) < ECART_MIN) gx = plusProche + cote * ECART_MIN;
+      ghost.root.position.x = gx;
+      ghost.root.rotation.y = Math.atan2(milieu - gx, hz - gz);
+      const nH = ndcDe(hx, hz), nP = ndcDe(px, pz), nG = ndcDe(gx, gz);
+      const ecart = Math.min(Math.abs(px - hx), Math.abs(gx - hx), Math.abs(gx - px));
+      api._gabarit = {
+        actif: true,
+        heros: nH === null ? null : +nH.toFixed(3),
+        secondaire: nP === null ? null : +nP.toFixed(3),
+        revenant: nG === null ? null : +nG.toFixed(3),
+        ecartMin: +ecart.toFixed(3),
+        ecartMinLargeurs: +(ecart / LARGEUR_PERSO).toFixed(2),
+      };
+      scene.updateMatrixWorld(true);
+    }
+
+    // ---- centre vertical du groupe (H3) : le groupe des nommés visibles reste
+    // centré entre 35 % et 65 % de la hauteur du cadre. Hors de cette bande,
+    // la caméra vise plus haut ou plus bas pour le ramener.
+    api._centre = null;
+    if (!api.override && !api.poster) {
+      const roots = [];
+      if (hero.root.visible) roots.push(hero.root);
+      if (partner.root.visible) roots.push(partner.root);
+      if (ghost && ghost.root.visible) roots.push(ghost.root);
+      if (roots.length) {
+        const bande = (c) => {
+          const v = new THREE.Vector3();
+          let bas = 1e9, haut = -1e9;
+          scene.updateMatrixWorld(true);
+          for (const r of roots) {
+            const bb = new THREE.Box3().setFromObject(r);
+            if (bb.isEmpty()) continue;
+            for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) {
+              v.set(x, y, z).project(c);
+              if (!Number.isFinite(v.y) || v.z > 1) continue;
+              bas = Math.min(bas, v.y); haut = Math.max(haut, v.y);
+            }
+          }
+          return bas < 1e8 ? (bas + haut) / 2 : null;
+        };
+        const c0 = bande(camera);
+        if (c0 !== null) {
+          if (Math.abs(c0) > 0.28) {
+            for (let k = 0; k < 8; k++) {
+              const avant = target.y;
+              const cA = bande(camera);
+              if (cA === null || Math.abs(cA) <= 0.26) break;
+              target.y = avant + 1;
+              camera.lookAt(target);
+              camera.updateMatrixWorld(true);
+              const c1 = bande(camera);
+              target.y = avant;
+              if (c1 === null || Math.abs(c1 - cA) < 1e-4) break;
+              const pas = Math.max(-8, Math.min(8, -cA / (c1 - cA)));
+              target.y = avant + pas;
+              camera.lookAt(target);
+              camera.updateMatrixWorld(true);
+            }
+            api._centre = bande(camera);
+          } else {
+            api._centre = c0;
+          }
+        }
+      }
+    }
+
+
+      // Le gabarit et la visée ont déplacé le cadre : aucun nommé ne doit
+      // sortir de 92 % de l'image.
+      for (let k = 0; k < 24 && nommesRoots.length && deborde(); k++) {
+        const dir = new THREE.Vector3().subVectors(camera.position, target);
+        if (dir.lengthSq() < 0.0001) break;
+        camera.position.addScaledVector(dir.normalize(), 0.35);
+        camera.lookAt(target);
+        camera.updateMatrixWorld(true);
+        recule++;
+      }
+      api._recule = recule;
+      api._garde.recul = recule;
+      api._garde.debordeApres = deborde();
     }
 
     // ---- coupe de théâtre : un mur, une cloison ou un meuble entre la caméra
@@ -6907,7 +7072,7 @@ export function createStage3D(W, H, style, video, timeline) {
       api.verif = { t: +t.toFixed(2), scene: idx, persos };
     } catch {}
 
-    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, masques: api._masques || [], occlLeft: occ.left, occBlocked: occ.blocked, garde: api._garde || null, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)], ghostAt: ghost?.root.visible ? [ghost.root.position.x, ghost.root.position.z].map((v) => +v.toFixed(1)) : null };
+    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, masques: api._masques || [], gabarit: api._gabarit || null, centre: api._centre ?? null, occlLeft: occ.left, occBlocked: occ.blocked, garde: api._garde || null, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)], ghostAt: ghost?.root.visible ? [ghost.root.position.x, ghost.root.position.z].map((v) => +v.toFixed(1)) : null };
   }
 
   function dispose() {
