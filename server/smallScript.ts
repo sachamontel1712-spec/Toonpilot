@@ -550,7 +550,11 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     for (const cible of cibles) {
       if (reste() <= 9) break;
       const sc = scenes[cible.i];
-      const vise = tropLong ? Math.max(15, cible.mots - 5) : Math.min(28, cible.mots + 5);
+      // H4 : coupe (ou rallonge) assez pour ramener le total dans 362-396 mots,
+      // réparti sur les scènes ciblées (3 au plus → 3 appels au plus ici).
+      const ecart = tropLong ? motsTotal() - MAX_MOTS : MIN_MOTS - motsTotal();
+      const pas = Math.max(5, Math.ceil(Math.max(0, ecart) / 3));
+      const vise = tropLong ? Math.max(15, cible.mots - pas) : Math.min(28, cible.mots + pas);
       const prompt = [
         "Tu réécris UNE scène, sans changer son fait ni son lieu.",
         `SUJET : ${topic}`,
@@ -582,6 +586,17 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
         // Une réécriture muette ne casse rien : la scène reste telle quelle.
       }
     }
+  }
+
+  // H4 : si le total reste hors fenêtre après ce passage ciblé, l'avertissement
+  // reste noté sur la dernière scène (on ne relance pas en boucle).
+  if (scenes.length && (secondes() > 94 || secondes() < 86)) {
+    const last0 = scenes[scenes.length - 1];
+    last0.problems = [
+      ...(last0.problems || []),
+      `Durée estimée ${secondes().toFixed(1)} s (${motsTotal()} mots) : la fenêtre est 86-94 s (362-396 mots).`,
+    ];
+    last0.fragile = true;
   }
 
   // ---- CHUTE : deux relances n'ont pas suffi. Un dernier appel dédié sur la

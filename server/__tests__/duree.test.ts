@@ -138,4 +138,56 @@ describe("le bouton « Tester le fournisseur »", () => {
     expect(r.ok).toBe(false);
     expect(r.erreur).toContain("adresse");
   });
+
+describe("H4 : fenêtre de durée 362-396 mots", () => {
+  const MOTS = "sami pousse le colis rouge vers luc qui note chaque parole sur son carnet bleu puis regarde la porte et attend encore un peu".split(" ");
+  function phrase(n: number): string {
+    const coupe = (a: number, b: number) => {
+      const w = Array.from({ length: b - a }, (_, k) => MOTS[(a + k) % MOTS.length]);
+      let t = w.join(" ");
+      return t.charAt(0).toUpperCase() + t.slice(1) + ".";
+    };
+    const parts = n <= 14 ? [coupe(0, n)] : n <= 23 ? [coupe(0, 9), coupe(9, n)] : [coupe(0, 9), coupe(9, 23), coupe(23, n)];
+    return parts.join(" ");
+  }
+  test("H4 : 424 mots → les 3 scènes les plus longues sont réécrites, total ≤ 396, 3 appels ciblés", async () => {
+    let reecrit = 0;
+    const cibles: number[] = [];
+    const ask = async (prompt: string) => {
+      if (prompt.includes("DÉCORS (choisis")) return planJson(18);
+      if (prompt.startsWith("Tu réécris UNE scène")) {
+        reecrit += 1;
+        const m = prompt.match(/SCÈNE (\d+) sur/);
+        if (m) cibles.push(Number(m[1]));
+        const variantes = [
+          "Sami pousse le colis numero un devant Luc. Luc note tout cela dans son carnet bleu.",
+          "Lila monte l escalier rouge avec Sami. Le colis glisse sur les marches grises et tombe.",
+          "Luc ouvre la porte bleue du couloir. Sami pose le colis sur le sol et sourit.",
+        ];
+        return JSON.stringify({ narration: variantes[((m ? Number(m[1]) : 1) - 1) % 3] });
+      }
+      const m = prompt.match(/SCÈNE : (\d+) sur/);
+      const k = m ? Number(m[1]) : 1;
+      return JSON.stringify({ narration: phrase(k <= 2 ? 28 : 23) });
+    };
+    const script: any = await smallScript({
+      topic: "Dans cette ville, le colis se gagne au tir à la corde",
+      lang: "fr",
+      style,
+      sceneCount: 18,
+      targetSeconds: 90,
+      budget: createBudget(400_000),
+      ask,
+      actions: ACTIONS,
+      seed: 5,
+      maxAppels: 60,
+    });
+    const mots = script.scenes.reduce((a: number, s: any) => a + String(s.narration).split(/\s+/).filter(Boolean).length, 0);
+    expect(reecrit).toBe(3);
+    expect(reecrit).toBeLessThanOrEqual(4);
+    expect(cibles.sort((a, b) => a - b)).toEqual([1, 2, 3]);
+    expect(mots).toBeLessThanOrEqual(396);
+    expect(script.scenes[0].narration).toContain("Sami pousse le colis");
+  });
+});
 });
