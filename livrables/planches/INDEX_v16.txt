@@ -1,0 +1,50 @@
+INDEX DES PLANCHES v16 — a5_main (31 planches, toutes les 3 s) et a1_court (12 planches)
+Format : JPEG qualité 85 (540×960, ≤ 250 ko), nom a5v16_t<secondes>.jpg / a1v16_t<secondes>.jpg, dessinées par le code du rendu (scène 3D + habillage 2D, même timeline que le MP4) aux instants t ; la lecture du MP4 dans Chrome headless a échoué (« video illisible »).
+Colonnes : fichier | décor | repère d'ascenseur visible (nombre) | personnages entiers oui/non + part dans le cadre (mesure d'identification 1,6×) | porteur du gâteau (ou autre objet porté) | qui fait le geste
+
+== a5_main v_mxoirdy3dnw9 (31 planches) ==
+a5v16_t0.jpg | décor palier/couloir | repère hors cabine | personnages entiers oui [Léo 1,000] | porteur Léo porte gâteau | geste marcher par Léo
+a5v16_t3.jpg | décor palier/couloir | repère hors cabine | personnages entiers oui [Léo 1,000] | porteur Léo porte gâteau | geste marcher par Léo
+a5v16_t6.jpg | décor palier/couloir | repère hors cabine | personnages entiers oui [Léo 1,000] | porteur Léo porte gâteau | geste montrer par Léo
+a5v16_t9.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000] | porteur Léo porte gâteau | geste poser par Léo
+a5v16_t12.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000] | porteur Léo porte gâteau | geste poser par Léo
+a5v16_t15.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000] | porteur Léo porte gâteau | geste parler par Léo
+a5v16_t18.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000] | porteur Léo porte gâteau | geste parler par Léo
+a5v16_t21.jpg | décor palier/couloir | repère hors cabine | personnages entiers oui [Léo 1,000] | porteur Léo porte gâteau | geste appeler par Léo
+a5v16_t24.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000] | porteur Léo porte gâteau | geste parler par Léo
+a5v16_t27.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000] | porteur Léo porte gâteau | geste parler par Léo
+a5v16_t30.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000, Zoé 1,000] | porteur Léo porte gâteau | geste regarder par Léo
+a5v16_t33.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000, Zoé 1,000] | porteur Léo porte gâteau | geste regarder par Léo
+a5v16_t36.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000] | porteur Léo porte gâteau | geste frapper par Léo
+a5v16_t39.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000] | porteur Léo porte gâteau | geste frapper par Léo
+a5v16_t42.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000, Zoé 1,000] | porteur Léo porte gâteau | geste regarder par Zoé
+a5v16_t45.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000, Zoé 1,000] | porteur Léo porte gâteau | geste parler par Zoé
+a5v16_t48.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000, Zoé 1,000] | porteur Léo porte gâteau | geste parler par Zoé
+a5v16_t51.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000, Zoé 1,000] | porteur Léo porte gâteau | geste parler par Léo
+a5v16_t54.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000, Zoé 1,000] | porteur Léo porte gâteau | geste parler par Léo
+a5v16_t57.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000, Zoé 1,000] | porteur Léo porte gâteau | geste donner par Zoé
+a5v16_t60.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000] | porteur Léo porte gâteau | geste regarder par Léo
+a5v16_t63.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000] | porteur Léo porte gâteau | geste regarder par Léo
+a5v16_t66.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000, Zoé 1,000] | porteur Léo porte gâteau | geste pousser par Léo
+a5v16_t69.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000, Zoé 1,000] | porteur Léo porte gâteau | geste pousser par Léo
+a5v16_t72.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000, Zoé 1,000] | porteur Léo porte gâteau | geste parler par Léo
+a5v16_t75.jpg | décor cabine ascenseur | repère 4 repère(s) | personnages entiers oui [Léo 1,000, Zoé 1,000] | porteur Léo porte gâteau | geste parler par Léo
+a5v16_t78.jpg | décor palier/couloir | repère hors cabine | personnages entiers non (Léo, Zoé) [Léo 0,957, Zoé 0,893] | porteur Zoé porte gâteau | geste marcher par Léo
+a5v16_t81.jpg | décor palier/couloir | repère hors cabine | personnages entiers non (Léo, Zoé) [Léo 0,825, Zoé 0,858] | porteur Zoé porte gâteau | geste marcher par Léo
+a5v16_t84.jpg | décor palier/couloir | repère hors cabine | personnages entiers oui [Léo 1,000, Zoé 1,000] | porteur Zoé porte gâteau | geste poser par Zoé
+a5v16_t87.jpg | décor palier/couloir | repère hors cabine | personnages entiers oui [Léo 1,000, Zoé 0,984] | porteur Zoé porte gâteau | geste regarder par Léo
+a5v16_t90.jpg | décor palier/couloir | repère hors cabine | personnages entiers non (Zoé) [Léo 0,997, Zoé 0,932] | porteur Zoé porte gâteau | geste aucun
+
+== a1_court v_mxm6s6s15vsp (12 planches) ==
+a1v16_t3.8.jpg | décor rue | repère hors cabine | personnages entiers oui [Léo 1,000, Sara 1,000, Marc 1,000] | porteur aucun | geste poser par Marc
+a1v16_t11.5.jpg | décor rue | repère hors cabine | personnages entiers oui [Léo 1,000, Marc 1,000] | porteur aucun | geste frapper par Marc
+a1v16_t19.2.jpg | décor couloir | repère hors cabine | personnages entiers non (Marc) [Léo 1,000, Marc 0,859] | porteur Marc porte lettre | geste tendre par Marc
+a1v16_t26.9.jpg | décor couloir | repère hors cabine | personnages entiers non (Marc) [Léo 1,000, Sara 1,000, Marc 0,716] | porteur Léo porte lettre | geste donner par Léo
+a1v16_t34.3.jpg | décor chambre | repère hors cabine | personnages entiers non (Marc) [Léo 1,000, Sara 1,000, Marc 0,637] | porteur Léo porte lettre | geste pousser par Léo
+a1v16_t42.jpg | décor chambre | repère hors cabine | personnages entiers oui [Léo 1,000, Sara 1,000, Marc 1,000] | porteur Sara porte téléphone | geste appeler par Sara
+a1v16_t49.7.jpg | décor cuisine | repère hors cabine | personnages entiers oui [Léo 1,000, Sara 1,000, Marc 1,000] | porteur Léo porte lettre | geste poser par Léo
+a1v16_t57.6.jpg | décor cuisine | repère hors cabine | personnages entiers oui [Léo 1,000, Sara 1,000, Marc 1,000] | porteur Marc porte appareil photo | geste montrer par Marc
+a1v16_t65.3.jpg | décor rue | repère hors cabine | personnages entiers oui [Léo 1,000, Marc 1,000] | porteur Marc porte appareil photo | geste pousser par Léo
+a1v16_t73.jpg | décor rue | repère hors cabine | personnages entiers oui [Léo 1,000, Sara 1,000, Marc 1,000] | porteur Marc porte appareil photo | geste regarder par Léo
+a1v16_t80.7.jpg | décor rue | repère hors cabine | personnages entiers oui [Léo 1,000, Sara 1,000, Marc 1,000] | porteur Léo porte lettre | geste poser par Léo
+a1v16_t88.4.jpg | décor rue | repère hors cabine | personnages entiers oui [Sara 1,000, Marc 1,000] | porteur Léo porte lettre | geste frapper par Marc
