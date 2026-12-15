@@ -1,0 +1,83 @@
+RAPPORT DU JOUR HISTOIRES 17 — ElevenLabs (A) fait, B et C NON FAITS
+=====================================================================
+Date : 16/12/2026. Base : b7806a1a29e9212e5b93220b457436dd57387b31.
+Interrompu par la limite de travail après A. Rien n'est perdu.
+
+COMMITS
+-------
+d4e37fd91f96aa43af6d2659c4a850d20fe9e6ac : A (cache de voix, tts, rendu,
+tests factices, preuve livrables/voix_eleven_v17.json).
+Ce rapport : commit suivant, poussé aussi. Push simple niches-proto.
+
+A) ESSAI ELEVENLABS — FAIT
+--------------------------
+Requêtes HTTP réelles : 2 au total.
+  - 1 GET /v1/voices (liste des voix ; gratuit, aucun crédit, aucune synthèse).
+  - 1 POST /v1/text-to-speech/JBFqnCBsd6RMkjVDRZzb/with-timestamps : UN SEUL
+    appel de synthèse, 3 925 ms, aucun retry.
+Caractères envoyés : 2 228 (exactement le texte de A5_v3, 18 scènes, 389 mots,
+≤ 3 000). Texte inchangé.
+Voix : George - Warm, Captivating Storyteller (id JBFqnCBsd6RMkjVDRZzb),
+catégorie premade, genre male, usage narrative_story, langue déclarée « en »
+(accent britannique). Modèle : eleven_flash_v2_5 (réglage existant du projet),
+paramètres de voix par défaut (aucun voice_settings envoyé).
+  ATTENTION : la liste du compte (22 voix) ne contient AUCUNE voix française,
+  toutes ont labels.language = « en ». George a été choisi comme le mieux
+  adapté à un narrateur d'histoire courte parmi ces 22 voix, mais il parle
+  français avec un accent anglais. Décision à Sacha.
+Horodatages : l'API renvoie un alignement par CARACTÈRE (alignment.characters
+  + character_start/end_times_seconds) ; 389 mots horodatés en sont dérivés
+  (regroupement aux espaces) et 18 scènes découpées (4 mots, etc.).
+Cache (hors Git, data/ est ignoré) : data/media/voixcache_4c5fb4f3467f4244d59ba6af.mp3
+  (2 349 809 octets) + voixcache_4c5fb4f3467f4244d59ba6af.json (mots + scènes).
+  Clé de cache : texte + voix + modèle. Le rendu (web/js/render.js) relit ce
+  cache : audio entier découpé par scène + vrais instants des mots pour les
+  sous-titres ; aucun appel fournisseur. Aucun MP3/MP4 dans Git.
+Vérifications avec fournisseur factice (7 tests histoires17.test.ts, verts) :
+  - fournisseur interchangeable : eleven-npcz + clé → « eleven », sans clé →
+    « edge » (repli), fr-homme → « edge » (fonction fournisseurVoix) ;
+  - cache : écriture/lecture dans un dossier temporaire (audio + mots + scènes),
+    clé absente → null ;
+  - 1 seule requête /with-timestamps, clé en en-tête, corps {text, model_id}
+    sans voice_settings ;
+  - réponse sans alignment → refus ; erreur 401 → message sans la clé.
+DURÉE DE LA VOIX EN CACHE : 146,86 s (mesure des trames MP3, 2 349 809 octets
+  à 128 kbit/s = 146,9 s ; 389 mots = 2,65 mots/s, débit lent de George).
+  C'est HORS 86–94 s et HORS 90–92 s.
+  À +8 % (vitesse 1,08) : ≈ 136,0 s. Pour atteindre 90–92 s il faudrait
+  ≈ +61 % de vitesse (voix accélérée, refusé) ou un NOUVEL appel avec une voix
+  plus rapide ou un réglage speed > 92 — interdit par la règle « aucun nouvel
+  appel, quoi qu'il arrive ». Je n'ai fait aucun autre appel.
+  => Le rendu C « A5_v3 voix ElevenLabs 90–92 s » est IMPOSSIBLE avec ce cache.
+  Aucun fichier C:\Sauvegardes\Montaj_rendus\a5_v3_elevenlabs.mp4 n'a été créé.
+  a5_v3.mp4 (Edge) reste intact.
+
+B) CORRECTIONS D'IMAGE — NON COMMENCÉES (0 sur 4)
+-------------------------------------------------
+B1 bande violette au bord : cause non établie (l'auditeur dit extérieur
+   visible ; la mesure « rose » de la série 16 disait 0 pixel hors décor, ce
+   qui est donc faux ou contourné). Mesure magenta pct_hors_decor_pixels,
+   correction murs/sol, test automatique : NON FAITS.
+B2 gâteau par terre en scènes 3–4 (t11, t14) : NON CORRIGÉ ; pas de tableau
+   18 scènes porteur → au sol.
+B3 optique de la cabine pour tous les décors (couloir/palier a5, cuisine et
+   rue a1 ; fov ≤ 40°, inclinaison ≤ 12°, hauteur de poitrine, plan moyen à
+   deux ; mur côté caméra absent pour le couloir ; caméra qui suit le groupe
+   en mouvement ; dans_cadre_id ≥ 0,98 sur toutes les images ; test moitié
+   hors champ < 0,6 / pieds coupés < 0,9) : NON FAIT. Les valeurs restent
+   celles de la série 16 (a5_main : 295 lignes sur 821 hors cabine < 0,98,
+   min 0,818 ; a1_court : 737 lignes sur 2 757 < 0,98 ; couloir fov 64°).
+B4 planches v17 extraites du MP4, ouvertes toutes, INDEX_v17.txt : NON FAIT.
+
+C) RENDU FINAL — NON FAIT
+-------------------------
+A5_v3 voix ElevenLabs : bloqué par la durée (voir A, 146,86 s).
+a1_court v17 : non rendu. Planches a5v17/a1v17 : non produites.
+
+TESTS
+-----
+bun test complet après A : 634 pass, 1 fail, 34 161 expect(), 56 fichiers.
+  Le seul échec est budget.test.ts « 150 s par défaut » (remainingMs 149999 au
+  lieu de 150000 : horloge réelle, 1 ms écoulée) ; relancé seul : 9 pass,
+  0 fail. Les 7 tests histoires17 passent.
+  Le test automatique du plafond et ceux de la série 16 restent verts.
