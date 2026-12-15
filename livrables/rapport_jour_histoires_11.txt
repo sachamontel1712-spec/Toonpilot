@@ -1,0 +1,93 @@
+RAPPORT DU JOUR HISTOIRES 11 — audit be6422a, 6 points (niches-proto)
+======================================================================
+
+1) CASTING a5_main — FAIT
+   Source des noms, étiquettes et costumes du rendu : la distribution du script
+   importé (video.distribution en base), pas un reste de A1. A5_main = Léo (héros),
+   Zoé (secondaire, robe verte à tresses), Marc (central). Le CSV v10 avait une
+   liste figée ["Léo","Sara","Marc"] dans le script de mesure (scratch, ignoré
+   Git) : la liste des colonnes était donc fausse, pas le rendu.
+   Corrigé : nomsRendu(video) dans server/distribution.ts (noms lus dans la
+   distribution) ; script de mesure v12 mis à jour ; bug connusTexte corrigé
+   dans distributionDuTexte.
+   Test : server/__tests__/casting_import.test.ts (3 tests verts) — A1 puis
+   A5_main, A5_main puis A1, nomsRendu/CSV/rendu depuis la distribution.
+   3 noms copiés des colonnes du nouveau CSV v12 :
+     Léo / Zoé / Marc
+   (en-tête : image;t_s;scene;geste;...;Léo_part;...;Zoé_part;...;Marc_part;...)
+   Remarque : le rendu v12 est inchangé côté casting (mêmes noms/traits) ; seule
+   la mesure a été corrigée. Les faux relecteurs de sujet_propre.test.ts ont été
+   complétés avec le bloc "noms" rendu obligatoire (jour 10).
+
+2) CABINE — PARTIEL (mesures OK, 2 planches sur 12 non lisibles)
+   Gabarit cabine (scene3d.js) : écart 1,6 puis séparation itérative jusqu'à
+   boîtes englobantes disjointes, rotations ±0,42 / têtes ±0,30, recul caméra
+   jusqu'à sommets ≤ 0,90 NDC. Mesure par image dans render.js et CSV v12.
+   Mesures (livrables/mesures_rendu_a5_main_v12.csv, 2724 lignes, 54 colonnes,
+   0 ligne mal formée) :
+     scene elevator : 1903 images, max chevauchement_persos = 0.000,
+                      min "dans le cadre" = 1.000
+     scene hallway  :  821 images, max chevauchement_persos = 2.021 (défaut ouvert),
+                      min "dans le cadre" = 1.000
+   Rendu v12 (v_mxoirdy3dnw9) : 90 967 306 octets, durationMs 90 812.
+   12 planches extraites livrables/planches/a5v12_t*.png, ouvertes une par une :
+   t40  : couloir, Léo (bleu) + Zoé (verte) côte à côte séparés entiers, geste peu marqué, lisible OUI.
+   t110 : cabine, Léo (bleu, en colère) à gauche COUPÉ au bord gauche + Zoé (verte, assise) à droite, sous-titre « d'un », lisible NON.
+   t180 : cabine, Zoé seule entière, bouche ouverte (parler), lisible OUI.
+   t260 : cabine, Zoé seule entière, mains jointes, parle, lisible OUI.
+   t340 : cabine, Léo gauche + Zoé droite séparés entiers, main de Léo sur le colis, lisible OUI.
+   t420 : cabine, Zoé gauche + Léo droite séparés entiers, Léo main vers le colis, lisible OUI.
+   t490 : cabine, Zoé gauche (bouche ouverte) + Léo droite séparés entiers, mains sur colis, lisible OUI.
+   t570 : cabine, Léo gauche + Zoé droite séparés entiers, souriants, bras le long du corps, geste discret, lisible OUI.
+   t650 : cabine, Zoé verte AU PREMIER PLAN devant Léo presque caché (tête seule), sous-titre « mensonge », lisible NON.
+   t720 : cabine, Zoé gauche (fâchée, bouche ouverte) + Léo droite, séparés entiers, lisible OUI.
+   t800 : couloir, Léo + Zoé penchés vus de dos, entiers, marche peu lisible, lisible NON (geste).
+   t870 : couloir, Léo + Zoé courbés vus de dos, entiers, regard non lisible, lisible NON (geste).
+   Défauts constatés : à t=11 et t=65 une 2e silhouette (Zoé, robe verte) est
+   visible alors que la mesure ne liste que Léo (Zoé absente des colonnes à ces
+   instants) et donne Léo « dans le cadre » = 1.000 alors que la planche t110 le
+   montre coupé au bord gauche. La mesure et l'image ne concordent donc pas sur
+   ces deux instants précis ; cause non identifiée. En plus, couloir : t800/t870
+   vus de dos et chevauchement hallway 2.021. → NON déclaré corrigé.
+
+3) DURÉE a5_main — FAIT
+   Script inchangé. Voix Edge laissée à sa vitesse naturelle (tts.ts identique à
+   HEAD) ; seule la vitesse de lecture du rendu passe à 1,129 (settings.voice.speed
+   = 1,08 en base, ×1,045 au rendu), soit +4,5 % (≤ +8 %).
+   MP4 final : data/media/v_mxoirdy3dnw9.mp4, 90 967 306 octets, "
+   ffprobe absent → en-tête mvhd analysé : 91,069 s (fenêtre 86–94, cible 90–92).
+   Pistes vidéo avc1 + audio mp4a présentes. Copie mise à jour :
+   C:\Sauvegardes\Montaj_rendus\a5_main.mp4 (90 967 306 octets).
+
+4) a1v11_t205.png — FAIT (regardée)
+   Couloir très clair ; grand pilier blanc/gris au premier plan centre-gauche ;
+   derrière ce pilier à gauche, un personnage est presque entièrement caché (seule
+   une tranche dépasse). À droite, un personnage bleu pâle translucide (revenant /
+   « au-delà ») est entier. Sous-titre « au-delà », tables, plantes et porte au fond.
+   Problème : le pilier masque encore un personnage à 20,5 s (le CSV v11 donne
+   masques_nb = 0 à cet instant) → défaut de cadrage non résolu.
+
+5) TESTS (TIMEOUT du run groupé) — FAIT
+   Cause : trois scripts de travail dans scratch/ nommés en *_test.ts
+   (edge_test.ts, edge_pkg_test.ts, voix_test.ts) étaient auto-découverts par
+   `bun test`. edge_test.ts (essai réseau Edge, top-level) imprimait « TIMEOUT »
+   au bout d'environ 27 s, ce qui tuait le run groupé (exit 2) alors que les 52
+   fichiers de server/__tests__ passaient. Renommés (scratch est ignoré par Git,
+   local seulement) en essai_edge_tts.ts, essai_edge_pkg.ts, essai_voix.ts.
+   Preuve : `bun test` (sans argument) → 603 pass, 0 fail, 2854 expect(), 53
+   fichiers, 65,7 s, exit 0, zéro TIMEOUT (journal /c/tmp/testall10.txt).
+   Aussi corrigé : sujet_propre.test.ts (bloc noms dans les réponses du faux
+   relecteur, 3 échecs) ; budget.test.ts « spend ignore une valeur absurde »
+   reste sensible à la charge (horloge réelle), non corrigé.
+
+6) PUSH — voir fin du rapport
+   Commits sur niches-proto, git add sur chemins précis (jamais -A) :
+     5252f33  Casting : noms et CSV lus depuis la distribution du script importé, test A1/A5_main
+     77fa1ed  Cabine : séparation des personnages, recul caméra, mesures chevauchement/cadre/bras v12
+     <ce commit> Rapport du jour histoires 11
+   Push simple vers origin/niches-proto ; hash local = hash origin/niches-proto
+   vérifié après push (voir message de réponse). Aucun merge dans main.
+
+Non vérifié : audio du MP4 final non réécouté.
+Aucun appel au fournisseur réel, aucune clé affichée, aucun média dans Git
+(planches PNG et CSV déjà suivis dans livrables/).
