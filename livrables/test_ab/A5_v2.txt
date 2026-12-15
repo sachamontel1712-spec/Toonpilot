@@ -1,0 +1,111 @@
+TEST A5_v2 — sujet : « Dans cet immeuble, l ascenseur ne monte que si on dit la verite. »
+Pipeline A (petits appels : un plan, puis une scene a la fois), code H1 (plancher 20 mots, liste noire, repetitions, fait du plan), tache de fond tmxoh46tz1h0.
+
+ETAT : TERMINEE (18 scenes sur 18). UN SEUL passage, aucune reprise, aucune seconde tentative.
+Fournisseur : test « Tester le fournisseur » = ok (gemini-3.1-flash-lite, 820 ms) avant de lancer la tache.
+
+TABLEAU
+  appels au fournisseur : 32 (plafond 34) — 16 regenerations de scene, 0 ajustement de duree, 4 appels de relecture
+  relances de la tache : 0 (aucune reprise)
+  espacement entre appels : 4,5 s (regle du serveur)
+  mots : 291 — secondes estimees a 4,21 mots/s : 69.1 s (cible 362-396 mots soit 86-94 s) : HORS CIBLE (trop court)
+  scenes a plus de 2 prenoms : 4 sur 18 (7 [Zoé, Marc, Léo] ; 13 [Léo, Zoé, Marc] ; 16 [Léo, Marc, Zoé] ; 17 [Léo, Marc, Zoé]) — doit etre 0 : NON
+  relecteur (regle, but, chute, noms) : 4 appels de relecture effectues pendant la passe, mais le verdict n'est PAS enregistre dans la tache (seules les scenes le sont) : NON VERIFIABLE ici ; a relire a la main (ci-dessous).
+  scenes marquees fragiles par le pipeline : 18 sur 18
+  formules de la liste noire encore presentes : le silence (scène 2) ; le silence (scène 4) ; le silence (scène 9)
+  « immobile » : 7 occurrences
+
+VERDICT H2 : les conditions ne sont PAS reunies (86-94 s non atteint : 69,1 s ; 4 scenes a 3 prenoms [7, 13, 16, 17] ; 18 scenes fragiles ; relecteur non verifiable).
+H4 (rendu a5_v1.mp4) n'est PAS fait, conformement a la consigne. Aucune seconde tentative aujourd'hui.
+
+SCENES
+SCENE 1 — decor hallway — heure soir — geste marcher
+  narration : Marc apparaît devant l'ascenseur fermé. Léo marche sur le palier. Le mécanisme refuse de bouger.
+  (15 mots ; prenoms cites : Marc, Léo ; FRAGILE)
+  defauts non corriges : La scène fait 15 mots : le plancher est de 20.
+
+SCENE 2 — decor hallway — heure soir — geste regarder
+  narration : Léo observe la cicatrice front de Marc. Il questionne Marc sur son retour. Le silence pèse sur le palier.
+  (19 mots ; prenoms cites : Léo, Marc ; FRAGILE)
+  defauts non corriges : Formule de remplissage : « le silence ». Ajoute une action ou une conséquence concrète. ; Le geste du plan (parler) ne se lit pas : la phrase montre regarder. Écris le geste parler. ; Élément absent du sujet et du plan : cicatrice. Reste dans l'histoire du plan. ; La scène fait 19 mots : le plancher est de 20.
+
+SCENE 3 — decor hallway — heure soir — geste montrer
+  narration : Marc montre le bouton sans vie. Léo regarde ce mécanisme immobile. Le palier reste silencieux devant eux.
+  (17 mots ; prenoms cites : Marc, Léo ; FRAGILE)
+  defauts non corriges : La scène fait 17 mots : le plancher est de 20.
+
+SCENE 4 — decor hallway — heure nuit — geste poser
+  narration : Zoé pose son carnet rouge sur le mécanisme. L'ascenseur attend la vérité pour monter. Le silence pèse sur le palier.
+  (20 mots ; prenoms cites : Zoé ; FRAGILE)
+  defauts non corriges : Formule de remplissage : « le silence ». Ajoute une action ou une conséquence concrète. ; La scène est jouée par le héros (Léo) : nomme-le. ; Nomme le héros Léo.
+
+SCENE 5 — decor hallway — heure nuit — geste marcher
+  narration : Marc devant l'ascenseur avoue son premier secret. La cicatrice au front tremble sous l'effort. L'appareil monte enfin vers le sommet.
+  (20 mots ; prenoms cites : Marc ; FRAGILE)
+  defauts non corriges : La scène est jouée par le héros (Léo) : nomme-le. ; Nomme le héros Léo. ; Le geste du plan (parler) ne se lit pas : la phrase montre marcher. Écris le geste parler. ; Élément absent du sujet et du plan : cicatrice, front. Reste dans l'histoire du plan.
+
+SCENE 6 — decor hallway — heure nuit — geste regarder
+  narration : Léo observe les portes bloquées. Marc reste immobile. Le mécanisme exige une autre vérité.
+  (14 mots ; prenoms cites : Léo, Marc ; FRAGILE)
+  defauts non corriges : Une phrase fait 3 mots : il en faut 5 au moins. ; Le mot « immobile » a déjà servi dans le film : dis-le autrement. ; Élément absent du sujet et du plan : autre. Reste dans l'histoire du plan. ; La scène fait 14 mots : le plancher est de 20.
+
+SCENE 7 — decor hallway — heure aube — geste frapper
+  narration : Zoé frappe contre la porte métallique. Marc fixe Léo. Le mécanisme exige une vérité.
+  (14 mots ; prenoms cites : Zoé, Marc, Léo ; FRAGILE)
+  defauts non corriges : Une phrase fait 3 mots : il en faut 5 au moins. ; Garde 2 personnages : les autres restent hors scène ou sans nom. ; La scène fait 14 mots : le plancher est de 20.
+
+SCENE 8 — decor hallway — heure aube — geste appeler
+  narration : Léo frappe les parois métalliques. Personne ne répond au héros. L'ascenseur reste immobile au palier.
+  (15 mots ; prenoms cites : Léo ; FRAGILE)
+  defauts non corriges : Le mot « immobile » a déjà servi dans le film : dis-le autrement. ; La scène ne montre pas le fait du plan : « Léo appelle à l'aide en vain ». Montre-le par une action. ; Élément absent du sujet et du plan : parois, heros. Reste dans l'histoire du plan. ; La scène fait 15 mots : le plancher est de 20.
+
+SCENE 9 — decor hallway — heure aube — geste poser
+  narration : Marc devant l'ascenseur pose sa main. La cicatrice front marque le silence. Léo avoue enfin son crime caché.
+  (18 mots ; prenoms cites : Marc, Léo ; FRAGILE)
+  defauts non corriges : Formule de remplissage : « le silence ». Ajoute une action ou une conséquence concrète. ; Le geste du plan (parler) ne se lit pas : la phrase montre poser. Écris le geste parler. ; Élément absent du sujet et du plan : cicatrice. Reste dans l'histoire du plan. ; La scène fait 18 mots : le plancher est de 20.
+
+SCENE 10 — decor elevator — heure jour — geste marcher
+  narration : Marc exige la vérité pour gravir l'étage. Léo avoue sa trahison, l'ascenseur monte enfin.
+  (14 mots ; prenoms cites : Marc, Léo ; FRAGILE)
+  defauts non corriges : Une phrase fait 4 mots : il en faut 5 au moins. ; Garde 2 personnages : les autres restent hors scène ou sans nom. ; La scène ne montre pas le fait du plan : « Ils entrent dans la cabine étroite ». Montre-le par une action. ; Le geste du plan (pousser) ne se lit pas : la phrase montre marcher. Écris le geste pousser. ; La scène fait 14 mots : le plancher est de 20.
+
+SCENE 11 — decor elevator — heure jour — geste marcher
+  narration : Zoé ouvre son carnet rouge tremblante. Elle avoue sa trahison devant Marc. L'ascenseur monte vers le sommet immobile.
+  (18 mots ; prenoms cites : Zoé, Marc ; FRAGILE)
+  defauts non corriges : La scène est jouée par le héros (Léo) : nomme-le. ; Nomme le héros Léo. ; Le mot « immobile » a déjà servi dans le film : dis-le autrement. ; Le geste du plan (parler) ne se lit pas : la phrase montre marcher. Écris le geste parler. ; La scène fait 18 mots : le plancher est de 20.
+
+SCENE 12 — decor elevator — heure jour — geste regarder
+  narration : Léo regarde Marc avec méfiance. Marc touche sa cicatrice front. Léo avoue son crime.
+  (14 mots ; prenoms cites : Léo, Marc ; FRAGILE)
+  defauts non corriges : Une phrase fait 4 mots : il en faut 5 au moins. ; La scène fait 14 mots : le plancher est de 20.
+
+SCENE 13 — decor elevator — heure jour — geste marcher
+  narration : L'ascenseur monte. Léo, Zoé, Marc restent immobiles. La cabine s'élève enfin vers le sommet.
+  (14 mots ; prenoms cites : Léo, Zoé, Marc ; FRAGILE)
+  defauts non corriges : Une phrase fait 2 mots : il en faut 5 au moins. ; Garde 2 personnages : les autres restent hors scène ou sans nom. ; Le mot « immobile » a déjà servi dans le film : dis-le autrement. ; Le geste du plan (rouler) ne se lit pas : la phrase montre marcher. Écris le geste rouler. ; La scène fait 14 mots : le plancher est de 20.
+
+SCENE 14 — decor elevator — heure jour — geste parler
+  narration : Marc murmure son ultime regret. L'ascenseur reste immobile. Le mécanisme exige la vérité.
+  (13 mots ; prenoms cites : Marc ; FRAGILE)
+  defauts non corriges : Une phrase fait 3 mots : il en faut 5 au moins. ; La scène est jouée par le héros (Léo) : nomme-le. ; Nomme le héros Léo. ; Groupe nominal déjà dit plus de trois fois : « mecanisme exige ». Dis-le autrement. ; La même phrase ou le même début de trois mots revient plus de deux fois : « le mecanisme exige ». Change la phrase. ; Le mot « immobile » a déjà servi dans le film : dis-le autrement. ; La scène fait 13 mots : le plancher est de 20.
+
+SCENE 15 — decor elevator — heure jour — geste poser
+  narration : Léo pose sa main sur l'interrupteur. Marc observe. Le mécanisme refuse le mensonge final, l'ascenseur reste immobile devant le crime.
+  (20 mots ; prenoms cites : Léo, Marc ; FRAGILE)
+  defauts non corriges : Une phrase fait 2 mots : il en faut 5 au moins. ; Groupe nominal déjà dit plus de trois fois : « reste immobile ». Dis-le autrement. ; Le mot « immobile » a déjà servi dans le film : dis-le autrement.
+
+SCENE 16 — decor elevator — heure soir — geste poser
+  narration : Léo avoue son crime devant Marc. L'ascenseur chute dans le vide. Zoé lâche son carnet rouge.
+  (16 mots ; prenoms cites : Léo, Marc, Zoé ; FRAGILE)
+  defauts non corriges : Garde 2 personnages : les autres restent hors scène ou sans nom. ; La même phrase ou le même début de trois mots revient plus de deux fois : « leo avoue son ». Change la phrase. ; Le geste du plan (marcher) ne se lit pas : la phrase montre poser. Écris le geste marcher. ; La scène fait 16 mots : le plancher est de 20.
+
+SCENE 17 — decor elevator — heure soir — geste parler
+  narration : Léo hurle ses mensonges devant Marc. Zoé crie sa faute. L'ascenseur chute vers le bas.
+  (15 mots ; prenoms cites : Léo, Marc, Zoé ; FRAGILE)
+  defauts non corriges : Une phrase fait 4 mots : il en faut 5 au moins. ; Garde 2 personnages : les autres restent hors scène ou sans nom. ; La scène ne montre pas le fait du plan : « Ils hurlent leurs vérités inutiles ». Montre-le par une action. ; La scène fait 15 mots : le plancher est de 20.
+
+SCENE 18 — decor elevator — heure soir — geste poser
+  narration : Léo pose sa main sur Marc. La vérité précipite le mécanisme. L'ascenseur chute dans l'immeuble.
+  (15 mots ; prenoms cites : Léo, Marc ; FRAGILE)
+  defauts non corriges : Une phrase fait 4 mots : il en faut 5 au moins. ; La chute fait 12 mots au maximum.
+
