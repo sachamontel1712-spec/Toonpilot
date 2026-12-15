@@ -163,7 +163,11 @@ export function tightenSilence(buffer, maxSilence = 0.12) {
 const PUNCT_ONLY = /^[,.;:!?…«»()\-–—'’"%]+$/;
 const PUNCT_CLOSING = /^[,.;:!?…»)\-–—%]+$/;
 
-function wordSchedule(narration, dur) {
+function wordSchedule(narration, dur, motsReels) {
+  // mots horodatés par le fournisseur (cache de voix) : on les suit tels quels.
+  if (Array.isArray(motsReels) && motsReels.length) {
+    return motsReels.map((m) => ({ w: m.w, start: m.start, end: m.end }));
+  }
   const raw = (narration || "").split(/\s+/).filter(Boolean);
   // 1. on recolle les signes isolés sur le mot voisin
   const ws = [];
@@ -1562,7 +1566,7 @@ function drawCaptions(ctx, W, H, scene, local, alpha) {
   // Contrôle : le rectangle du mot affiché, en pixels, pour mesurer le
   // chevauchement avec les visages (window.__verifier donne les têtes).
   if (typeof window !== "undefined") window.__motAffiche = null;
-  const sched = wordSchedule(scene.narration, scene.dur);
+  const sched = wordSchedule(scene.narration, scene.dur, scene.motsVoix);
   if (!sched.length) return;
   // le mot en cours (le dernier commencé) : un seul à l'écran
   let at = -1;
@@ -1680,7 +1684,7 @@ function drawScene(ctx, W, H, style, scene, idx, total, local, alpha, cam, tGlob
   ctx.globalAlpha = alpha;
 
   const groundY = H * (look === "block" ? 0.84 : 0.86);
-  const sched = wordSchedule(scene.narration, scene.dur);
+  const sched = wordSchedule(scene.narration, scene.dur, scene.motsVoix);
   const mouth = mouthAt(sched, local);
   // temps à l'échelle du plan (le jeu d'acteur) et de la scène (la parole)
   const planLocal = plan ? plan.local : local;
@@ -2463,9 +2467,35 @@ export async function renderVideo({ video, style, settings, onProgress, onThumb 
 
   onProgress?.(0.05, "Chargement de la voix…");
   const buffers = [];
-  for (const s of video.scenes) {
-    if (s.audio) buffers.push(tightenSilence(trimSilence(await toBuffer("/media/" + s.audio, audioCtx))));
-    else buffers.push(null);
+  const rateVoix = Number(settings.voice?.speed || 1) || 1;
+  if (video.voiceCache && video.voiceCache.audio) {
+    // Voix en cache (un seul appel fournisseur, hors Git) : un audio entier et
+    // les horodatages par mot. On découpe l'audio par scène et on garde les
+    // vrais instants des mots (divisés par la vitesse de lecture).
+    const vc = video.voiceCache;
+    const entier = await toBuffer("/media/" + vc.audio, audioCtx);
+    const sr = entier.sampleRate;
+    (video.scenes || []).forEach((sc, i) => {
+      const m = (vc.scenes || [])[i];
+      if (!m || !(m.fin > m.debut)) { buffers.push(null); sc.motsVoix = null; return; }
+      const a0 = Math.max(0, Math.floor(m.debut * sr));
+      const b0 = Math.min(entier.length, Math.ceil(m.fin * sr));
+      const len = Math.max(1, b0 - a0);
+      const buf = new AudioBuffer({ length: len, numberOfChannels: entier.numberOfChannels, sampleRate: sr });
+      for (let c = 0; c < entier.numberOfChannels; c++) buf.copyToChannel(entier.getChannelData(c).subarray(a0, a0 + len), c);
+      buffers.push(buf);
+      sc.motsVoix = (m.mots || []).map((w) => ({
+        w: w.mot,
+        start: Math.max(0, (w.debut - m.debut) / rateVoix),
+        end: Math.max(0, (w.fin - m.debut) / rateVoix),
+      }));
+    });
+  } else {
+    for (const s of video.scenes) {
+      if (s.motsVoix) delete s.motsVoix;
+      if (s.audio) buffers.push(tightenSilence(trimSilence(await toBuffer("/media/" + s.audio, audioCtx))));
+      else buffers.push(null);
+    }
   }
 
   let music = null;

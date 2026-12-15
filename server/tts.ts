@@ -299,6 +299,71 @@ export async function synthElevenLabs(
   return new Uint8Array(await res.arrayBuffer());
 }
 
+/**
+ * Synthèse ElevenLabs AVEC horodatages (POST /with-timestamps).
+ * Réponse JSON : audio_base64 + alignment (caractères horodatés), d'où l'on
+ * tire les horodatages par mot. Paramètres de voix : ceux par défaut du compte.
+ * fetchImpl est injectable pour les tests (fournisseur factice).
+ */
+export async function synthElevenLabsTimestamps(
+  text: string,
+  apiKey: string,
+  voiceId: string,
+  model = ELEVEN_DEFAULT_MODEL,
+  fetchImpl: typeof fetch = fetch
+): Promise<{ audio: Uint8Array; alignment: any }> {
+  if (!apiKey) throw new Error("Clé ElevenLabs manquante (Réglages → Voix)");
+  const res = await fetchImpl(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}/with-timestamps`, {
+    method: "POST",
+    headers: { "xi-api-key": apiKey, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ text, model_id: model || ELEVEN_DEFAULT_MODEL }),
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new ElevenError(res.status, `ElevenLabs ${res.status} ${String(detail).split(apiKey).join("***").slice(0, 200)}`);
+  }
+  let j: any = null;
+  try {
+    j = await res.json();
+  } catch {
+    j = null;
+  }
+  if (!j || !j.audio_base64) throw new ElevenError(422, "ElevenLabs : réponse sans audio");
+  if (!j.alignment || !Array.isArray(j.alignment.characters) || !j.alignment.characters.length) {
+    throw new ElevenError(422, "ElevenLabs : réponse sans horodatages par caractère (pas de mots horodatés)");
+  }
+  return { audio: new Uint8Array(Buffer.from(String(j.audio_base64), "base64")), alignment: j.alignment };
+}
+
+/** Liste des voix du compte (GET /v1/voices, gratuit, ne consomme aucun crédit). */
+export async function listeVoixEleven(
+  apiKey: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<{ voice_id: string; name: string; category?: string; labels?: Record<string, any>; description?: string }[]> {
+  if (!apiKey) throw new Error("Clé ElevenLabs manquante (Réglages → Voix)");
+  const res = await fetchImpl("https://api.elevenlabs.io/v1/voices", { headers: { "xi-api-key": apiKey } });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new ElevenError(res.status, `ElevenLabs ${res.status} ${String(detail).split(apiKey).join("***").slice(0, 160)}`);
+  }
+  const j: any = await res.json();
+  const v = Array.isArray(j?.voices) ? j.voices : [];
+  return v.map((x: any) => ({
+    voice_id: String(x.voice_id || ""),
+    name: String(x.name || ""),
+    category: x.category,
+    labels: x.labels || {},
+    description: x.description,
+  }));
+}
+
+/** Fournisseur réellement employé pour une voix : ElevenLabs si la voix le demande et qu'une clé existe, sinon la voix gratuite (Edge). */
+export function fournisseurVoix(settings: { voice?: any }, voiceOverride?: string): "eleven" | "edge" | "google" {
+  const asked = getVoice(voiceOverride || settings.voice?.voiceId || "fr-homme");
+  if (asked.provider === "eleven") return settings.voice?.elevenKey ? "eleven" : "edge";
+  return asked.provider;
+}
+
 /** Compteur du compte ElevenLabs (crédits du mois), pour l'écran Voix. */
 export async function elevenUsage(apiKey: string): Promise<{
   used: number;
