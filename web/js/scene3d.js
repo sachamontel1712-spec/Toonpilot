@@ -1118,7 +1118,29 @@ function makeProp(emoji, pal) {
   // réparé). Deux roues noires posées au sol, un cadre ROUGE vif, un guidon,
   // une selle. Sans ce modèle, la scène qui dit « le vélo rouge » ne montrait
   // qu'un personnage dans une rue.
-  if (e.includes("🚲")) {
+  if (e.includes("🎂")) {
+    // Gâteau d'anniversaire en blocs : boîte rose, étage crème, étage rose,
+    // bougies crème et cerises. Hauteur ~0,74 unité, soit ~25 % de la taille
+    // d'un personnage : lisible dans la main.
+    const rose = MAT(0xf48fb1);
+    const roseFonce = MAT(0xe26a94);
+    const creme = MAT(0xfff3d6);
+    const cerise = MAT(0xd9304a, { emissive: 0x400008 });
+    g.add(box(0.80, 0.30, 0.62, rose, 0, 0.15, 0));
+    g.add(box(0.74, 0.09, 0.56, creme, 0, 0.345, 0));
+    g.add(box(0.66, 0.20, 0.50, roseFonce, 0, 0.49, 0));
+    g.add(box(0.70, 0.08, 0.54, creme, 0, 0.63, 0));
+    for (const [cx, cz] of [[-0.2, -0.14], [0.2, -0.14], [-0.2, 0.14], [0.2, 0.14]]) {
+      const c = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), cerise);
+      c.position.set(cx, 0.70, cz);
+      g.add(c);
+    }
+    for (const cx of [-0.12, 0.12]) {
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.16, 8), creme);
+      b.position.set(cx, 0.76, 0);
+      g.add(b);
+    }
+  } else if (e.includes("🚲")) {
     const red = MAT(0xd42a2a, { emissive: 0x300000 });
     const tyre = MAT(0x14121a);
     const chrome = MAT(0xb9c0cc);
@@ -5032,7 +5054,7 @@ export function createStage3D(W, H, style, video, timeline) {
   // une expression régulière sur des émojis compare des demi-octets UTF-16 et
   // acceptait n'importe quel émoji, d'où un cube gris pour l'imprimante ou
   // l'hôpital, qui n'ont pas de modèle.
-  const PROP_SET = new Set(["🚲", "⛔", "🚪", "🗝", "🔑", "🪑", "🛋", "🏠", "🏚", "🪞", "🪟", "🕯", "🔦", "🌙", "🚦", "📕", "✏", "📮", "🪧", "📷", "✉", "📱", "🎒", "💰", "🎁", "💻", "⚽", "🔪", "🍾", "☂", "🧦", "🪁", "🖍", "🏷", "🎩", "🧳", "🧾", "🖨", "🥄", "🏥", "🥾", "🧹", "🍲", "💡", "🎟", "🥽", "🖼", "📜", "🔧", "🥖", "👟", "🔥"]);
+  const PROP_SET = new Set(["🎂", "🚲", "⛔", "🚪", "🗝", "🔑", "🪑", "🛋", "🏠", "🏚", "🪞", "🪟", "🕯", "🔦", "🌙", "🚦", "📕", "✏", "📮", "🪧", "📷", "✉", "📱", "🎒", "💰", "🎁", "💻", "⚽", "🔪", "🍾", "☂", "🧦", "🪁", "🖍", "🏷", "🎩", "🧳", "🧾", "🖨", "🥄", "🏥", "🥾", "🧹", "🍲", "💡", "🎟", "🥽", "🖼", "📜", "🔧", "🥖", "👟", "🔥"]);
   const hasPropModel = (emoji) => [...String(emoji || "").replace(/\uFE0F/g, "")].some((c) => PROP_SET.has(c));
   function setProp(emoji, visible, count = 1) {
     if (currentProp) {
@@ -5161,7 +5183,7 @@ export function createStage3D(W, H, style, video, timeline) {
     });
     const sparks = [];
     for (let i = 0; i < 28; i++) {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex, transparent: true, depthWrite: false, depthTest: false }));
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex, transparent: true, depthWrite: false, depthTest: true }));
       s.scale.set(0.34, 0.34, 1);
       s.visible = false;
       fxGroup.add(s);
@@ -5297,7 +5319,8 @@ export function createStage3D(W, H, style, video, timeline) {
           const iy = Math.max(0, Math.min(c.b.y1, b.y1) - Math.max(c.b.y0, b.y0));
           const aire = (c.b.x1 - c.b.x0) * (c.b.y1 - c.b.y0);
           // Seuil : 30 % pour les autres, 15 % pour le revenant.
-          const seuil = ghost && c.root === ghost.root ? 0.15 : 0.3;
+          const nomme = c.root === hero.root || c.root === partner.root || (ghost && c.root === ghost.root);
+          const seuil = ghost && c.root === ghost.root ? 0.15 : nomme ? 0.20 : 0.30;
           if (aire > 0 && (ix * iy) / aire > seuil) {
             o.visible = false;
             maskedNow.push(o);
@@ -6467,7 +6490,7 @@ export function createStage3D(W, H, style, video, timeline) {
     const bikeRide = isBike && act === "rouler";
     // Un objet tenu dans la main se pose à hauteur de main, près du héros ; un
     // objet encombrant (valise, maison) reste au sol, à côté de lui.
-    const HAND_PROP = /[🗝🔑✏🖍🏷🧦📱☂]/;
+    const HAND_PROP = /[🗝🔑✏🖍🏷🧦📱☂🎂]/;
     const copies = propCount(cur);
     if (!endZone && planShotCur.kind === "insert") {
       setProp(propEmoji, true, copies);
@@ -6495,7 +6518,19 @@ export function createStage3D(W, H, style, video, timeline) {
       // La place de l'objet suit le GESTE : un vélo poussé est devant les
       // mains, un vélo monté passe sous le cavalier. Sinon l'objet restait à
       // côté et le personnage semblait le regarder sans le toucher.
-      if (bikeRide) {
+      const estGateau = propEmoji.includes("🎂");
+      if (estGateau) api._porteurGateau = null;
+      if (estGateau) {
+        // Porteur : Léo (héros) jusqu'à ce que Zoé le reçoive / le pose.
+        const txtG = `${cur?.narration || ""} ${cur?.text || ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const pourZoe = /\bzoe\b/.test(txtG) && /(?:pose|donne|tend|recoit|offre|apporte|remet)\s+(?:le\s+|son\s+)?gateau|gateau[^.]{0,40}(?:a|pour)\s+zoe/.test(txtG) && partner.root.visible;
+        const porteurG = pourZoe ? partner.root : hero.root;
+        const scG = porteurG.scale.y || 1;
+        api._porteurGateau = pourZoe ? "secondaire" : "heros";
+        propHolder.position.set(porteurG.position.x, 1.10 * scG, porteurG.position.z + 0.92 * scG);
+        propHolder.scale.setScalar(1);
+        propHolder.rotation.y = porteurG.rotation.y || 0;
+      } else if (bikeRide) {
         // Vélo DE PROFIL : le modèle est construit le long de X, donc
         // rotation 0 montre les deux roues depuis la caméra. À π/2 on ne
         // voyait qu'une roue et la selle de dos.
@@ -6555,6 +6590,7 @@ export function createStage3D(W, H, style, video, timeline) {
       propHolder.scale.setScalar(1.35);
     } else {
       setProp(null, false);
+      api._porteurGateau = null;
       propHolder.rotation.y = 0;
     }
     // la lumière dorée suit l'objet visible ; sans objet elle s'éteint sans
@@ -6655,7 +6691,8 @@ export function createStage3D(W, H, style, video, timeline) {
       s.position.set(
         heroX + place.x + Math.cos(ang) * r,
         1.15 + Math.sin(ang * 1.7) * 0.45 + ph * 0.75,
-        heroZ + place.z + Math.sin(ang) * 0.8
+        // derrière les personnages (la caméra est du côté +z)
+        heroZ + place.z - 0.70 + Math.sin(ang) * 0.40
       );
       s.material.opacity = Math.sin(ph * Math.PI) * 0.95;
       s.scale.setScalar(0.34 * (0.7 + ph * 0.8));
@@ -7193,6 +7230,23 @@ export function createStage3D(W, H, style, video, timeline) {
     renderer.render(scene, camera);
     // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
 
+    // Le gâteau tenu suit la main du porteur après le placement final
+    // (séparation, recadrage) : il reste dans ses mains, devant lui.
+    if (currentProp && api._porteurGateau) {
+      const porteurF = api._porteurGateau === "secondaire" && partner.root.visible ? partner.root : hero.root;
+      const scF = porteurF.scale.y || 1;
+      const yawF = porteurF.rotation.y || 0;
+      propHolder.position.set(
+        porteurF.position.x + Math.sin(yawF) * 0.92 * scF,
+        1.10 * scF,
+        porteurF.position.z + Math.cos(yawF) * 0.92 * scF
+      );
+      propHolder.rotation.y = yawF;
+      propHolder.scale.setScalar(1);
+      if (currentProp.rotation) currentProp.rotation.y = 0;
+      propGlow.position.set(propHolder.position.x, propHolder.position.y + 0.9, propHolder.position.z + 0.3);
+    }
+
     // ---- contrôle automatique de l'image (window.__verifier) : qui est à
     // l'écran, son matériau (opacité, teinte) et la part de sa boîte englobante
     // qui reste dans le cadre. Aucun œil humain n'est nécessaire.
@@ -7367,7 +7421,15 @@ export function createStage3D(W, H, style, video, timeline) {
       ajoute(partner.root, partner.root.name, "secondaire", partner);
       ajoute(ghost && ghost.root, ghost ? ghost.root.name : "", "central", ghost);
       for (const [id, c] of guestCast) ajoute(c.root, id, "invite", c);
-      api.verif = { t: +t.toFixed(2), scene: idx, persos };
+      let objet = null;
+      if (currentProp && currentProp.visible !== false) {
+        const silO = aireSilhouette(currentProp);
+        const surfO = surface(currentProp);
+        const dedO = silO && silO.all > 0 ? silO.ratio : 0;
+        const occO = surfO && surfO.seul > 0 ? Math.min(1, surfO.vu / surfO.seul) : 1;
+        objet = { nom: propEmoji || "", dedans: +dedO.toFixed(3), occlusion: +occO.toFixed(3), part: +(dedO * occO).toFixed(3) };
+      }
+      api.verif = { t: +t.toFixed(2), scene: idx, persos, objet };
     } catch {}
 
     // Chevauchement des boîtes englobantes des nommés visibles (0 = aucun).

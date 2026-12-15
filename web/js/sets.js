@@ -945,6 +945,7 @@ const OBJECT_RULES = [
   { emoji: "\u{1F45F}", words: ["chaussure", "chaussures", "basket", "baskets", "soulier", "souliers", "semelle", "semelles", "lacet", "lacets", "botte", "bottes"] },
   { emoji: "\u{1F525}", words: ["four", "fours", "fourneau", "grille-pain"] },
   { emoji: "\u{1F3F7}", words: ["\u00e9tiquette", "\u00e9tiquettes", "etiquette", "etiquettes", "label"] },
+  { emoji: "\u{1F382}", words: ["g\u00e2teau", "gateau", "g\u00e2teaux", "gateaux", "cake"] },
   { emoji: "\u{1F381}", words: ["cadeau", "cadeaux", "gift"] },
   { emoji: "\u{1F4BB}", words: ["ordinateur", "laptop", "computer"] },
   { emoji: "\u26BD", words: ["ballon", "football", "ball"] },
