@@ -1,0 +1,102 @@
+TEST A6 — sujet : « Dans cette ville, il est interdit de dire bonjour avant midi. »
+Pipeline A simplifié (H3 : bloquants 2 prénoms / fait montré / 15-28 mots ; le reste en avertissement ; exemple A5_main dans le prompt), tâche de fond tmxoi4lxm3zp.
+
+ETAT : TERMINEE (18 scènes sur 18). UN SEUL passage, aucune reprise, aucun rendu (H4 ne demande pas de rendu).
+« Tester le fournisseur » : ok (gemini-3.1-flash-lite, 5838 ms), aucune clé affichée.
+
+TABLEAU
+  appels : 27 (plafond 34) — 5 régénérations de scène, 1 ajustement de durée, 1 relecture, 0 reprise
+  relances de la tâche : 0
+  espacement entre appels : 4,5 s
+  mots : 424 — secondes estimées à 4,21 mots/s : 100.7 s (cible 362-396 mots / 86-94 s) : HORS FENÊTRE (trop long)
+  scènes à plus de 2 prénoms (vrais) : 17 [Max, Léo, Zoé] ; 18 [Léo, Max, Zoé] — 2 scènes. NB : prenomsCites compte à tort « Sa » (début de phrase, scène 7) et « Aucun » (scène 8) comme prénoms ; ce sont 2 faux positifs, pas des prénoms.
+  scènes fragiles (au moins un défaut noté) : 15 sur 18
+  relecteur ENREGISTRÉ dans la tâche : regle oui preuves [1, 3, 4, 6, 10, 14] ; but oui preuves [1, 16, 18] ; chute oui preuves [18] ; noms : question NON POSÉE par le relecteur actuel (3 questions seulement) → non vérifiable.
+
+POUR CHAQUE SCÈNE
+SCENE 1 — street/aube — geste marcher — 22 mots — prénoms : Léo
+  narration : Léo arpente la rue silencieuse dans l'aube. Il observe les passants muets. Le poids de la règle interdit tout bonjour avant midi.
+  écran : « LÉO ARPENTE »
+SCENE 2 — bakery/aube — geste regarder — 27 mots — prénoms : Max
+  narration : Max attend devant la boulangerie fermée. Il fixe intensément la vitrine, les poings serrés dans ses poches. L'aube est glacée, le silence pèse sur la rue vide.
+  écran : « MAX ATTEND DEVANT »
+  AVERTISSEMENTS : Adjectif de remplissage : glacée, intensément. Montre le fait au lieu de le qualifier. ; Formule de remplissage : « le silence ». Ajoute une action ou une conséquence concrète. ; La scène est jouée par le héros (Léo) : nomme-le. ; Nomme le héros Léo. ; Élément absent du sujet et du plan : poings. Reste dans l'histoire du plan.
+SCENE 3 — shop/aube — geste poser — 20 mots — prénoms : Léo/Zoé
+  narration : Léo observe Zoé à travers la vitre. Elle pose une horloge marquant l'interdiction. L'heure de midi n'est pas encore arrivée.
+  écran : « ZOÉ AFFICHE L'HEURE »
+  AVERTISSEMENTS : Élément absent du sujet et du plan : vitre. Reste dans l'histoire du plan.
+SCENE 4 — park/jour — geste marcher — 24 mots — prénoms : Léo
+  narration : Léo arpente le parc désert. Des passants croisent son regard sans un mot. La peur de saluer avant midi pèse sur leurs épaules tendues.
+  écran : « LÉO CROISE »
+  AVERTISSEMENTS : Fin de phrase de remplissage : « sans un mot ». Termine par un fait, un objet ou un chiffre.
+SCENE 5 — library/jour — geste montrer — 23 mots — prénoms : Léo/Max
+  narration : Léo entre dans la bibliothèque silencieuse. Max pointe l'horloge du doigt pour souligner le poids de la règle. Le temps presse avant midi.
+  écran : « MAX POINTE L'HORLOGE »
+SCENE 6 — office/jour — geste regarder — 26 mots — prénoms : Zoé/Léo
+  narration : Zoé vérifie son planning quotidien sous le regard fixe de Léo. Elle ignore son salut matinal par peur des sanctions. La tension monte dans l'office silencieux.
+  écran : « ZOÉ VÉRIFIE »
+  AVERTISSEMENTS : Nom de décor anglais dans la phrase : « office ». Écris le lieu en français. ; Formule de remplissage : « la tension monte ». Ajoute une action ou une conséquence concrète. ; Le geste du plan (parler) ne se lit pas : la phrase montre regarder ou marcher. Écris le geste parler.
+SCENE 7 — hallway/jour — geste frapper — 26 mots — prénoms : Léo/Max/Sa
+  narration : Léo fixe la porte de Max avec insistance. Il hésite à frapper avant midi. Sa main tremble face à l'interdiction, le silence pèse sur le couloir.
+  écran : « LÉO HÉSITE DEVANT »
+  AVERTISSEMENTS : Prénom absent de la distribution : Sa. Seuls comptent Léo, Zoé et Max. ; Formule de remplissage : « le silence ». Ajoute une action ou une conséquence concrète.
+SCENE 8 — market/jour — geste donner — 29 mots — prénoms : Max/Léo/Aucun
+  narration : Max tend une pomme rouge vers Léo sous les néons crus du marché. Aucun mot ne rompt le silence pesant. Léo saisit le fruit, les yeux rivés au sol.
+  écran : « MAX OFFRE »
+  AVERTISSEMENTS : Prénom absent de la distribution : Aucun. Seuls comptent Léo, Zoé et Max. ; La scène ne montre pas le fait du plan : « Max offre un fruit sans mot. ». Montre-le par le fait, pas par une idée. ; La scène fait 29 mots : il en faut de 15 à 28. ; Formule de remplissage : « le silence ». Ajoute une action ou une conséquence concrète. ; Élément absent du sujet et du plan : pomme, neons. Reste dans l'histoire du plan.
+SCENE 9 — elevator/jour — geste donner — 21 mots — prénoms : Léo/Zoé
+  narration : Léo entre dans la cabine métallique étroite. Le silence pèse sur ses épaules tendues. Zoé appuie sur le bouton pour monter.
+  écran : « ZOÉ APPUIE »
+  AVERTISSEMENTS : Formule de remplissage : « le silence ». Ajoute une action ou une conséquence concrète. ; Le geste du plan (pousser) ne se lit pas : la phrase montre donner ou marcher. Écris le geste pousser. ; Élément absent du sujet et du plan : cabine. Reste dans l'histoire du plan.
+SCENE 10 — street/jour — geste parler — 24 mots — prénoms : Léo/Max
+  narration : Léo croise Max dans la rue. Il murmure un salut nerveux en guettant les caméras. La peur fige ses traits sous le soleil matinal.
+  écran : « LÉO TENTE »
+  AVERTISSEMENTS : Pas de lien avec la scène d'avant : reprends un objet, un geste ou un mot de la scène précédente. ; Le geste du plan (appeler) ne se lit pas : la phrase montre parler. Écris le geste appeler. ; Élément absent du sujet et du plan : cameras, soleil. Reste dans l'histoire du plan.
+SCENE 11 — bakery/jour — geste donner — 25 mots — prénoms : Max/Léo
+  narration : Max débloque l'horloge figée de la boulangerie. Il force les aiguilles vers midi sous le regard inquiet de Léo. Le temps reprend son cours normal.
+  écran : « MAX AJUSTE »
+  AVERTISSEMENTS : Le geste du plan (reparer) ne se lit pas : la phrase montre donner. Écris le geste reparer.
+SCENE 12 — shopfront/jour — geste courir — 20 mots — prénoms : Léo/Zoé
+  narration : Léo court le long des vitrines. Zoé murmure un salut interdit. Elle s'enfuit alors que les sirènes retentissent derrière elle.
+  écran : « ZOÉ S'ENFUIT APRÈS »
+  AVERTISSEMENTS : Élément absent du sujet et du plan : long, vitrines, sirenes. Reste dans l'histoire du plan.
+SCENE 13 — stairs/soir — geste marcher — 21 mots — prénoms : Léo/Zoé
+  narration : Léo redescend les marches. Il pense au salut de Zoé. Le poids des regrets pèse sur chaque pas vers le bas.
+  écran : « LÉO REDESCEND »
+  AVERTISSEMENTS : Une phrase fait 4 mots : il en faut 5 au moins.
+SCENE 14 — basement/soir — geste poser — 26 mots — prénoms : Max
+  narration : Max creuse le sol humide de la cave. Il pose l'horloge mécanique au fond du trou. La terre recouvre enfin le temps qui limite nos paroles.
+  écran : « MAX CACHE L'HORLOGE »
+  AVERTISSEMENTS : Pas de lien avec la scène d'avant : reprends un objet, un geste ou un mot de la scène précédente. ; La scène est jouée par le héros (Léo) : nomme-le. ; Nomme le héros Léo. ; Élément absent du sujet et du plan : fond, trou. Reste dans l'histoire du plan.
+SCENE 15 — garage/soir — geste marcher — 26 mots — prénoms : Léo/Zoé
+  narration : Léo démarre sa vieille moto dans le garage. Zoé s'éloigne au loin sur la route de la ville, quittant les murs sous l'emprise du silence éternel.
+  écran : « ZOÉ S'ÉLOIGNE »
+  AVERTISSEMENTS : Pas de lien avec la scène d'avant : reprends un objet, un geste ou un mot de la scène précédente. ; Une phrase fait 18 mots : 14 au maximum. Coupe-la en deux. ; Le geste du plan (rouler) ne se lit pas : la phrase montre marcher. Écris le geste rouler. ; Élément absent du sujet et du plan : loin, route. Reste dans l'histoire du plan.
+SCENE 16 — street/nuit — geste pousser — 26 mots — prénoms : Léo/Max
+  narration : Léo croise Max dans la rue déserte sous la lune. Il brise le silence et lance un bonjour sonore. Le poids de la loi vacille enfin.
+  écran : « LÉO DIT ENFIN »
+  AVERTISSEMENTS : La scène ne montre pas le fait du plan : « Léo dit enfin bonjour, bravant la loi. ». Montre-le par le fait, pas par une idée. ; Formule de remplissage : « le silence ». Ajoute une action ou une conséquence concrète. ; Le geste du plan (parler) ne se lit pas : la phrase montre pousser. Écris le geste parler. ; Élément absent du sujet et du plan : lune. Reste dans l'histoire du plan.
+SCENE 17 — street/nuit — geste parler — 26 mots — prénoms : Max/Léo/Zoé
+  narration : Max crie bonjour à chaque habitant croisé. Léo et Zoé le suivent, le silence explose dans la rue. La ville s'éveille enfin par cette parole libérée.
+  écran : « MAX SALUE TOUT »
+  AVERTISSEMENTS : Garde 2 personnages : les autres restent hors scène ou sans nom. ; La scène ne montre pas le fait du plan : « Max salue tout le monde librement. ». Montre-le par le fait, pas par une idée. ; Formule de remplissage : « le silence ». Ajoute une action ou une conséquence concrète. ; Élément absent du sujet et du plan : suivent. Reste dans l'histoire du plan.
+SCENE 18 — street/nuit — geste regarder — 12 mots — prénoms : Léo/Max/Zoé
+  narration : Léo sourit à Max. Zoé murmure bonjour avant midi, brisant la ville.
+  écran : « ZOÉ DIT BONJOUR »
+
+AVERTISSEMENTS RESTANTS
+  scène 2 : Adjectif de remplissage : glacée, intensément. Montre le fait au lieu de le qualifier. ; Formule de remplissage : « le silence ». Ajoute une action ou une conséquence concrète. ; La scène est jouée par le héros (Léo) : nomme-le. ; Nomme le héros Léo. ; Élément absent du sujet et du plan : poings. Reste dans l'histoire du plan.
+  scène 3 : Élément absent du sujet et du plan : vitre. Reste dans l'histoire du plan.
+  scène 4 : Fin de phrase de remplissage : « sans un mot ». Termine par un fait, un objet ou un chiffre.
+  scène 6 : Nom de décor anglais dans la phrase : « office ». Écris le lieu en français. ; Formule de remplissage : « la tension monte ». Ajoute une action ou une conséquence concrète. ; Le geste du plan (parler) ne se lit pas : la phrase montre regarder ou marcher. Écris le geste parler.
+  scène 7 : Prénom absent de la distribution : Sa. Seuls comptent Léo, Zoé et Max. ; Formule de remplissage : « le silence ». Ajoute une action ou une conséquence concrète.
+  scène 8 : Prénom absent de la distribution : Aucun. Seuls comptent Léo, Zoé et Max. ; La scène ne montre pas le fait du plan : « Max offre un fruit sans mot. ». Montre-le par le fait, pas par une idée. ; La scène fait 29 mots : il en faut de 15 à 28. ; Formule de remplissage : « le silence ». Ajoute une action ou une conséquence concrète. ; Élément absent du sujet et du plan : pomme, neons. Reste dans l'histoire du plan.
+  scène 9 : Formule de remplissage : « le silence ». Ajoute une action ou une conséquence concrète. ; Le geste du plan (pousser) ne se lit pas : la phrase montre donner ou marcher. Écris le geste pousser. ; Élément absent du sujet et du plan : cabine. Reste dans l'histoire du plan.
+  scène 10 : Pas de lien avec la scène d'avant : reprends un objet, un geste ou un mot de la scène précédente. ; Le geste du plan (appeler) ne se lit pas : la phrase montre parler. Écris le geste appeler. ; Élément absent du sujet et du plan : cameras, soleil. Reste dans l'histoire du plan.
+  scène 11 : Le geste du plan (reparer) ne se lit pas : la phrase montre donner. Écris le geste reparer.
+  scène 12 : Élément absent du sujet et du plan : long, vitrines, sirenes. Reste dans l'histoire du plan.
+  scène 13 : Une phrase fait 4 mots : il en faut 5 au moins.
+  scène 14 : Pas de lien avec la scène d'avant : reprends un objet, un geste ou un mot de la scène précédente. ; La scène est jouée par le héros (Léo) : nomme-le. ; Nomme le héros Léo. ; Élément absent du sujet et du plan : fond, trou. Reste dans l'histoire du plan.
+  scène 15 : Pas de lien avec la scène d'avant : reprends un objet, un geste ou un mot de la scène précédente. ; Une phrase fait 18 mots : 14 au maximum. Coupe-la en deux. ; Le geste du plan (rouler) ne se lit pas : la phrase montre marcher. Écris le geste rouler. ; Élément absent du sujet et du plan : loin, route. Reste dans l'histoire du plan.
+  scène 16 : La scène ne montre pas le fait du plan : « Léo dit enfin bonjour, bravant la loi. ». Montre-le par le fait, pas par une idée. ; Formule de remplissage : « le silence ». Ajoute une action ou une conséquence concrète. ; Le geste du plan (parler) ne se lit pas : la phrase montre pousser. Écris le geste parler. ; Élément absent du sujet et du plan : lune. Reste dans l'histoire du plan.
+  scène 17 : Garde 2 personnages : les autres restent hors scène ou sans nom. ; La scène ne montre pas le fait du plan : « Max salue tout le monde librement. ». Montre-le par le fait, pas par une idée. ; Formule de remplissage : « le silence ». Ajoute une action ou une conséquence concrète. ; Élément absent du sujet et du plan : suivent. Reste dans l'histoire du plan.

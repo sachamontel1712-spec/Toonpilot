@@ -111,7 +111,7 @@ function tachesScript(): Taches {
         "info",
         `Tache ${tache.id} : ${st.calls ?? "?"} appels, ${st.regenerated ?? 0} regenerations, ${st.ajustees ?? 0} ajustements, ${st.relectures ?? 0} relectures (plafond de cette passe : ${Math.max(1, 34 - tache.appels)}).`,
       );
-      return { scenes: (script as any)?.scenes || [] };
+      return { scenes: (script as any)?.scenes || [], relecture: (script as any)?.relecture, stats: st };
     },
     () => Date.now(),
     6 * 60 * 1000,
@@ -476,7 +476,7 @@ async function api(req: Request, url: URL): Promise<Response> {
         return json({ tache: { id: t.id, statut: t.statut, sceneCount: t.sceneCount, manquante: t.manquante, scenes: t.scenes.length } });
       }
       if (p === "/api/script/tache" && method === "GET")
-        return json({ taches: taches.toutes().map((t) => ({ id: t.id, topic: t.topic, statut: t.statut, sceneCount: t.sceneCount, scenes: t.scenes.length, manquante: t.manquante, erreur: t.erreur, motif: t.motif, repriseA: t.repriseA, relances: t.relances })) });
+        return json({ taches: taches.toutes().map((t) => ({ id: t.id, topic: t.topic, statut: t.statut, sceneCount: t.sceneCount, scenes: t.scenes.length, manquante: t.manquante, erreur: t.erreur, motif: t.motif, repriseA: t.repriseA, relances: t.relances, relecture: (t as any).relecture || null })) });
       const m = /^\/api\/script\/tache\/([^/]+)\/(reprendre|arreter)$/.exec(p);
       if (m && method === "POST") {
         const t = m[2] === "reprendre" ? await taches.reprendre(m[1]) : taches.arreter(m[1]);

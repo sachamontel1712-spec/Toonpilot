@@ -34,6 +34,9 @@ export type Tache = {
   repriseA?: number;
   /** Pourquoi la tâche attend, en une phrase. */
   motif?: string;
+  /** Verdict du relecteur de sens (règle, but, chute, noms) + stats de la passe. */
+  relecture?: any;
+  stats?: any;
 };
 
 /**
@@ -102,7 +105,7 @@ export type Ecrire = (t: {
   deja: SceneEcrite[];
   /** Appelé après chaque scène valide : la tâche est enregistrée tout de suite. */
   surScene: (scene: SceneEcrite, index: number) => void;
-}) => Promise<{ scenes: SceneEcrite[] }>;
+}) => Promise<{ scenes: SceneEcrite[]; relecture?: any; stats?: any }>;
 
 export class TacheEnCours extends Error {
   constructor(public id: string) {
@@ -218,7 +221,7 @@ export class Taches {
     this.sauver();
     try {
       const debut = this.maintenant();
-      await this.ecrire({
+      const fini = await this.ecrire({
         tache: t,
         deja: t.scenes,
         surScene: (scene, index) => {
@@ -228,6 +231,10 @@ export class Taches {
           this.sauver();
         },
       });
+      // Le verdict du relecteur et les compteurs sont ENREGISTRÉS dans la tâche :
+      // avant, ils restaient dans la réponse de la passe et se perdaient.
+      if (fini?.relecture) t.relecture = fini.relecture;
+      if (fini?.stats) t.stats = fini.stats;
       if (this.maintenant() - debut > t.budgetMs) {
         throw Object.assign(new Error(`budget de ${Math.round(t.budgetMs / 60000)} min dépassé`), { code: "BUDGET_EXCEEDED" });
       }
