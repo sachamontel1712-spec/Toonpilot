@@ -1,0 +1,73 @@
+RAPPORT DU JOUR HISTOIRES 18 — ÉTAPE 0 ET TEST BUDGET FAITS ; CORRECTIONS B ET RENDU NON FAITS
+=============================================================================================
+Date : 16/12/2026. Base : aada51e8888d588747a029051cf49eaaa49619f6.
+Interrompu par la limite de travail. Aucun appel ElevenLabs (ni réel, ni factice
+autre que la lecture du cache dans les tests histoires17 déjà commités).
+
+0) COPIE DU CACHE AUDIO POUR ÉCOUTE — FAITE
+-------------------------------------------
+C:\Sauvegardes\Montaj_rendus\voix_elevenlabs_a5_v3.mp3
+Taille : 2 349 809 octets (identique à data/media/voixcache_4c5fb4f3467f4244d59ba6af.mp3).
+Durée : 146,86 s (débit MP3 128 kbit/s : 2 349 809 o / 16 000 o/s = 146,86 s ;
+même valeur que mp3Seconds mesuré à la synthèse). Hors Git.
+a5_v3.mp4 (Edge) reste intact ; aucun autre fichier de C:\Sauvegardes touché.
+
+1) CORRECTIONS D'IMAGE — NON FAITES (0 sur 4)
+---------------------------------------------
+a. Bande violette sur les bords : cause NON établie, pas de correction, pas
+   de mesure magenta, pas de test. Piste non vérifiée : la mesure « rose » de
+   la série 16 (fond 0xff00ff) rend 0 alors que du violet est visible sur les
+   planches ; il faut trouver ce que le violet est (décor de fond ou dehors)
+   et pourquoi la mesure ne le voit pas.
+b. Gâteau porté scènes 3–4 : NON CORRIGÉ. Pas de tableau 18 scènes →
+   porteur → au sol. (CSV v16 : porteur_scene = Léo aux scènes 3–4, mais
+   objet_porte_visible non vérifié ; gâteau encore au sol à t11/t14 selon
+   l'audit.)
+c. Optique de la cabine pour tous les décors (couloir, cuisine, rue), fov
+   ≤ 40°, inclinaison ≤ 12°, hauteur de poitrine, plan moyen, mur côté caméra
+   du couloir, caméra qui suit le groupe, dans_cadre_id ≥ 0,98 partout, test
+   automatique (moitié hors champ < 0,6 ; pieds coupés < 0,9) : NON FAIT.
+   Les chiffres de la série 16 restent vrais (a5_main : 295/821 lignes hors
+   cabine < 0,98, min 0,818 ; a1_court : 737/2 757 < 0,98 ; couloir fov 64°).
+d. Planches v18 extraites du MP4, ouvertes toutes, INDEX_v18.txt : NON FAIT.
+   (Rappel : extraction par <video> en Chrome headless a échoué en série 15,
+   ffmpeg absent du poste ; les planches v16 ont été dessinées par le code du
+   rendu, pas extraites du MP4.)
+
+2) RENDU DE TEST VOIX — NON FAIT
+--------------------------------
+Pas de a5_v3_elevenlabs.mp4. Pas de planches a5v18_t<s>.jpg ni a1v18.
+Non vérifié si le rendu prolonge l'image quand la voix d'une scène dure plus
+longtemps que l'animation (à traiter : audios de 146,86 s contre 18 scènes
+dont les animations durent ≈ 90 s ; il faudra prolonger l'image de scène, pas
+couper l'audio). Sous-titres un mot à la fois : le code du rendu lit déjà les
+mots horodatés du cache (scène.motsVoix), non testé en rendu réel.
+
+3) TESTS — FAIT (hors suite complète)
+-------------------------------------
+budget.test.ts « 150 s par défaut » et « spend ignore une valeur absurde »
+utilisaient l'horloge réelle (149999 au lieu de 150000) : corrigé en injectant
+l'horloge figée du fichier (createBudget(undefined, c.now) et
+createBudget(150_000, co.now)), sans désactiver ni affaiblir le test.
+Suite complète : NON RELANCÉE après cette correction (à lancer au prochain
+tour). Dernier état connu (après A) : 634 pass, 1 fail (ce test budget),
+34 161 expect(), 56 fichiers.
+
+4) NOTE POUR LA SUITE — RYTHME PAR VOIX (aucun code modifié)
+-----------------------------------------------------------
+Edge (voix fr-homme, série 16) : 389 mots en ≈ 92 s → ≈ 4,21 mots/s
+  (à vitesse 1,0).
+ElevenLabs George (eleven_flash_v2_5, paramètres par défaut) : 389 mots en
+  146,86 s → ≈ 2,65 mots/s.
+Conséquence pour le générateur : pour viser 90–92 s avec ElevenLabs George,
+  le texte doit faire ≈ 238–244 mots (≈ 240 mots ; ≈ 1 400–1 500 caractères)
+  au lieu des ≈ 389 mots convenant à Edge. Le générateur, le compteur de
+  caractères et les consignes de longueur devront un jour dépendre de la voix
+  choisie. Rien n'est modifié maintenant.
+
+POINTS OUVERTS
+--------------
+- 1a, 1b, 1c, 1d non faits ; 2 non fait ; suite bun test complète non
+  relancée après la correction de budget.test.ts.
+- Voix George : liste du compte sans voix française ; accent anglais à écouter
+  (fichier copié en 0).

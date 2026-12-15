@@ -14,7 +14,9 @@ function clock(start = 1_000_000) {
 
 describe("budget d'une création", () => {
   test("150 s par défaut", () => {
-    const b = createBudget();
+    // horloge figée : sans elle, 1 ms réelle écoulée donne 149999 (test flottant)
+    const c = clock();
+    const b = createBudget(undefined, c.now);
     expect(b.totalMs).toBe(DEFAULT_BUDGET_MS);
     expect(b.remainingMs).toBe(150_000);
     expect(b.expired).toBe(false);
@@ -68,7 +70,8 @@ describe("budget d'une création", () => {
   });
 
   test("spend ignore une valeur absurde", () => {
-    const b = createBudget(150_000);
+    const co = clock();
+    const b = createBudget(150_000, co.now);
     b.spend(-5);
     b.spend(Number.NaN);
     expect(b.spentMs).toBe(0);
