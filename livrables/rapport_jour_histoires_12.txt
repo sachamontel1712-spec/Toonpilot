@@ -1,0 +1,83 @@
+RAPPORT DU JOUR HISTOIRES 12 — audit fa4e3a3, 3 points (niches-proto)
+======================================================================
+
+1) MESURE « dans le cadre » — CAUSE TROUVÉE ET CORRIGÉE
+   Cause en une phrase : dans scene3d.js, `partner.root.visible = showPartner`
+   recevait `undefined` (expression `api.poster && …`) quand le secondaire
+   n'était pas dans la scène ; three.js dessine un objet dont `visible` n'est pas
+   `false`, mais la mesure testait `!!root.visible` → Zoé était DESSINÉE (à sa
+   position périmée, devant/derrière Léo, coupée au bord à t110) et COMPTÉE
+   INVISIBLE (absente des colonnes, occlusion et cadre faux). Le personnage
+   coupé à t110 n'était donc pas Léo mais Zoé, non mesurée ; Léo (robe verte,
+   tresses — aspect tiré de son prénom car trait vide) était entier (1.000).
+   Corrigé :
+   - `partner.root.visible = !!showPartner` et `cast.root.visible = !!(showGuest && id === role)` ;
+   - mesure : `visible = root.visible !== false` (tout ce qui est dessiné est mesuré) ;
+   - calcul « dans le cadre » sorti dans une fonction pure `cadreDe(points, W, H)`
+     (web/js/casting.js : enveloppe convexe + découpe au cadre), utilisée par le
+     rendu (aucune mesure parallèle) et testée ;
+   - test ajouté dans server/__tests__/casting.test.ts :
+     « un personnage à moitié hors champ donne moins de 0,6 » (points -400..400
+     sur 1080 → 0,500), + entier = 1, + hors champ = 0. Suite : 606 pass, 0 fail.
+   Nouvelle valeur CSV v13 :
+     t=11.000 : Léo dans_cadre = 1.000, occlusion 0.929, bras 68°, visible 1 ;
+                Zoé absente (invisible, `vis=false`) ; chevauchement vide (1 seul nommé).
+     t=65.000 : Léo dans_cadre = 1.000, occlusion 0.951, bras 16°, visible 1 ;
+                Zoé absente ; sous-titre « mensonge ».
+   Honnêteté : t110 ne donne PAS < 1 parce qu'après correction il n'y a plus
+   qu'un seul personnage nommé à l'écran (scène 3 : Léo seul), entier ; l'ancienne
+   valeur 1.000 était vraie pour Léo mais fausse par omission (Zoé dessinée hors
+   mesure). La preuve que la mesure détecte un personnage coupé est le test
+   ci-dessus (0,500 < 0,6) ; sur tout le CSV v13 le minimum « dans le cadre »
+   est 1.000 sur les 1903 + 821 images, ce qui est cohérent avec les 12 planches
+   regardées (tous les nommés entiers).
+
+2) CADRAGE t110 (et cabine) — FAIT
+   12 planches extraites du MP4 v13 (v_mxoirdy3dnw9, 90 747 686 octets, mvhd
+   91,069 s, pistes vidéo + audio) : livrables/planches/a5v13_t*.png, ouvertes
+   une par une :
+   t40  : couloir, Léo (robe verte, seule) debout près de la table/porte, entière, parle, lisible OUI.
+   t110 : cabine, Léo (robe verte) assise sur tabouret, ENTIÈRE, seule, sous-titre « d'un », lisible OUI (plus aucune silhouette coupée).
+   t180 : cabine, Léo seule entière debout, bouche ouverte, sous-titre « pas », lisible OUI.
+   t260 : cabine, Léo seule entière, bouche ouverte, sous-titre « L'ascenseur », lisible OUI.
+   t340 : cabine, Léo (verte) à gauche + Zoé (bleu) à droite, côte à côte séparés entiers, Léo tient le gâteau brun, sous-titre « bien », lisible OUI.
+   t420 : cabine, Léo gauche + Zoé droite, séparés entiers, main de Zoé vers le gâteau brun entre eux, sous-titre « regarde », lisible OUI.
+   t490 : cabine, Léo gauche (bouche ouverte) + Zoé droite, séparés entiers, sous-titre « hésite », lisible OUI.
+   t570 : cabine, Zoé gauche + Léo droite, séparés entiers, souriants, sous-titre « Elle », lisible OUI.
+   t650 : cabine, Léo seule, assise, ENTIÈRE, souriante, sous-titre « mensonge », plus de 2e silhouette, lisible OUI.
+   t720 : cabine, Léo gauche (fâchée, bouche ouverte) + Zoé droite (fronce les sourcils), séparés entiers, sous-titre « Je », lisible OUI.
+   t800 : couloir, Léo gauche + Zoé droite, côte à côte sur le tapis rouge, DE FACE (3/4), entiers, séparés, sous-titre « sur », lisible OUI.
+   t870 : couloir, Zoé gauche + Léo droite, DE FACE, entiers, séparés, souriants, sous-titre « Zoé », lisible OUI.
+   Mesures CSV v13 (54 colonnes, 2724 lignes, 0 ligne mal formée) :
+     min « dans le cadre » = 1.000 (toutes lignes, elevator et hallway) ;
+     cabine elevator : 1903 images, max chevauchement_persos = 0.
+   Durée conservée : 91,069 s (mvhd ; 90–92 s). Copie C:\Sauvegardes\Montaj_rendus\a5_main.mp4 mise à jour (90 747 686 octets).
+
+3) COULOIR (t800/t870) — FAIT
+   Même traitement que la cabine, appliqué aux deux nommés dans TOUS les lieux
+   (scene3d.js) : écart 1,5 unité, faces caméra 3/4 (rotations ±0,30, têtes
+   ±0,10), séparation itérative jusqu'à boîtes englobantes disjointes, puis
+   recul caméra jusqu'à sommets ≤ 0,88 NDC ET part dans le cadre ≥ 0,97
+   (mesurée par cadreDe). Idem pour trois nommés (séparation + recadrage).
+   Preuve CSV v13 : couloir (hallway) 821 images, max chevauchement_persos =
+   0.000 (< 0,05) ; min « dans le cadre » = 1.000 ; t800 et t870 décrits
+   ci-dessus (de face, entiers, gestes/bras visibles, lisibles OUI : bras 8°/23°
+   à t800, 16°/16° à t870, bras_visible = 1 pour les deux).
+
+PILIER de a1v11_t205 : vérifié sur le CSV v11 (ligne t=20.500) : la mesure
+   d'occlusion par pixels donne Léo part 0.737 / occlusion 0.737 (le pilier
+   cache donc bien ~26 % de Léo) ; `masques_nb` = 0 vient de la liste des
+   décors masqués qui n'écarte un décor que s'il couvre plus de 30 % de la
+   boîte du corps (ou 40 % de la tête). Le pilier reste sous ce seuil, il n'est
+   donc pas masqué (défaut visuel ouvert, non corrigé ici).
+
+AUDIO : je n'ai aucun moyen d'écouter un son dans cet environnement (pas de
+   sortie audio ni de transcription) ; seul contrôle possible fait : le MP4
+   contient bien une piste audio mp4a (handler « soun »), mixée par le même
+   rendu. Je n'ai donc pas écouté a5_main.mp4.
+
+TESTS : `bun test` sans argument → 606 pass, 0 fail, 2858 expect(), 53 fichiers, 63,8 s, exit 0.
+
+PUSH : commits sur niches-proto, chemins précis, push simple, hash local =
+origin/niches-proto vérifié après push (voir réponse). Aucun merge dans main.
+Aucun appel au fournisseur réel, aucune clé affichée, aucun média hors livrables/ suivi.
