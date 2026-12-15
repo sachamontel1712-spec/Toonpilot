@@ -1,0 +1,36 @@
+RAPPORT DU JOUR HISTOIRES 10 (suite 15/12/2026)
+Branche niches-proto, rien fusionné, push normal.
+
+TABLEAU POINT PAR POINT
+H1 | FAIT | commit 1d1044d | tests : 3 nouveaux tests d'import verts (scriptsans temps accepté, temps faux refusé, A5_main.txt) ; répartition 2-5-3-5-2-1 vérifiée.
+  importScript.ts : tempsParPosition(n) (poids 2,5,3,5,2,1, ≥1 par temps, ≥6 scènes), finit() déduit les temps seulement si AUCUN temps n'est écrit, flag tempsDeduits sur ImportedScript et ImportCheck ; index.ts : réponse d'import { tempsDeduits, note: "temps déduits par la position" } et log.
+  Import réel de livrables/test_ab/A5_main.txt SANS modifier le texte : 200, 18 scènes, 409 mots, 90 s estimées, temps aabbbbbcccdddddeef, tempsDeduits:true.
+  Rendu a5_main : vidéo v_mxoirdy3dnw9, voix Edge fr-FR-HenriNeural, 18 scènes, MP4 94 509 500 octets (94,5 Mo), 2 845 images, 2 798 sous-titres, durée mesurée 94,841 s (durationMs 94841) -> 0,8 s AU-DESSUS de la fenêtre 86-94 s (le script importé fait 409 mots, non retouché comme demandé). Copie C:\Sauvegardes\Montaj_rendus\a5_main.mp4 (hors Git). CSV livrables/mesures_rendu_a5_main.csv (2 845 lignes).
+  Ce que montrent les planches extraites du MP4 (livrables/planches/a5m_t*.png, 12 images 1080x1920) :
+  - t=3 s (couloir) : Léo (bleu) et Sara (vert) côte à côte, personnages entiers.
+  - t=40 s (cabine d'ascenseur sombre) : un seul personnage (Sara), un bras levé -> geste lisible, personnage entier.
+  - t=72 s (cabine) : les deux personnages se superposent/s'entrelacent, têtes penchées, corps entiers mais gestes illisibles.
+  - t=90 s (couloir, dernière scène) : les deux personnages se tournent le dos, entiers.
+  - Dans la cabine, en dehors du bras levé de t=40 s, les gestes (frapper, pousser, poser, donner) sont peu lisibles : les personnages bougent peu et se recouvrent souvent.
+  - Hauteur du groupe dans le cadre : 30,0 à 57,8 %, aucune image sous 30 %.
+H2 | FAIT (code + rendu v11) | commit scene3d.js | blockersNow teste aussi la boîte de la TÊTE (zone haute centrée du corps) : masqué si recouvrement > 40 % de la tête (15 % pour le revenant).
+  a1_court v11 (vidéo v_mxm6s6s15vsp, 2 757 images, 91,909 s, CSV livrables/mesures_rendu_a1_court_v11.csv) : planche t=20,5 s extraite du NOUVEAU rendu (livrables/planches/a1v11_t205.png). À 20,5 s : 0 accessoire masqué, aucun accessoire ne couvre la tête de Léo (le pilier n'est pas au-dessus du seuil tête/corps). Léo 0,837 (part dans le cadre). Planche extraite mais NON visionnée par moi-même : à vérifier visuellement (a1v11_t205.png).
+  Accessoires masqués par scène (noms, CSV v11) : street: décor|porte|plante|bâtiment|table|lampe ; hallway: porte|table|bâtiment ; bedroom: canapé|table|porte|meuble|bâtiment ; kitchen: table|bâtiment|porte|décor|lampe. (La colonne "scene" du CSV liste les décors.)
+H3 | FAIT | commit 6ac6cf2 | distribution.ts : MOTS_COMMUNS étendu (sa, son, ses, aucun, aucune, il, elle, etc.), prenomsCites(narration, connus?) filtre sur la distribution ; distributionDuTexte passe la distribution du script (connusTexte). relecture.ts : 4e question noms OBLIGATOIRE (lireRelecture renvoie null si absente), prompt dit "Les QUATRE réponses sont obligatoires, noms compris" ; la réponse est enregistrée dans la tâche comme les 3 autres (tacheScript.ts inchangé). Tests : distribution.test + relectureNoms.test verts (ou mis à jour : une réponse à 3 questions n'est plus une relecture complète).
+H4 | FAIT | commit 8f5730d | smallScript.ts bloc DURÉE : coupe/rallonge = max(5, ceil(écart/3)) au lieu de ±5 ; si le total reste hors 86-94 s, avertissement noté sur la dernière scène (sc.fragile, problème "Durée estimée ..."). Test factice : 18 scènes 424 mots -> 3 appels « Tu réécris UNE scène », scènes 1,2,3 ciblées, total 393 ≤ 396, 3 ≤ 4 appels. Aucun passage réel (quota entamé).
+H5 | FAIT | commit H2/H5 scene3d.js | Diagnostic : la mesure « 0,0° » était FAUSSE (elle lisait root.rotation.y, fixé par regarde() vers l'autre : tautologique). Corrigé : la mesure ajoute head.rotation.y (regard de tête posé par poseCharacter) -> colonnes regard_tete_1/regard_tete_2 du CSV v11.
+  Résultats v11 (902 images du gabarit à 2 nommés) : angle du corps 0,0° partout (tautologique) ; angle de la TÊTE vers l'autre : héros min 5,4° méd 10,9° max 26,9° ; autre min 2,5° méd 11,3° max 26,4°. Les têtes tournent donc bien (elles ne sont pas à 0).
+  3 images extraites du MP4 v11, scène 2 nommés (hallway) : t=17 s (regard tête 20,1° / 8,6°), t=20,5 s (18,9° / 8,1°), t=24 s (10,6° / 17,6°). Planches livrables/planches/a1v11_t170.png, _t205.png, _t240.png. Aucune rotation douce à appliquer (les têtes visent déjà l'interlocuteur, 2,5 à 26,9°).
+H6 | FAIT | bun test : 420 pass puis TIMEOUT sur parcours.test.ts lors des passes globales (processus Chrome/fichiers en cours) ; parcours.test.ts relancé seul : 1 pass 0 fail (5,4 s). Avant : 595 pass 0 fail. Builds serveur (index.ts) et app (app.js) et scene3d.js : ok.
+
+DÉFAUTS OUVERTS
+- a5_main.mp4 dure 94,84 s mesurés, soit 0,8 s au-delà de 94 s (script de 409 mots imposé sans retouche).
+- Tests globaux : instabilité TIMEOUT de parcours.test.ts dans la passe groupée (passe seul).
+- Dans la cabine, les gestes restent peu lisibles (personnages souvent superposés).
+
+CE QUE JE N'AI PAS PU VÉRIFIER
+- L'audio du MP4 (piste Edge) : non réécoutée ; les 18 mp3 ont été générés (POST voice 200, count 18).
+- Chaque scène du film a5_main une par une (12 images extraites seulement).
+
+HASH
+voir réponse : hash local = origin/niches-proto.
