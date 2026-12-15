@@ -1,0 +1,121 @@
+RAPPORT DU JOUR HISTOIRES 16 — cabine, prénoms, A5_v3, a1_court
+=================================================================
+Date : 15/12/2026 (nuit). Base : 83b4aa23addba387df5994885d233911c0f4dace.
+
+COMMITS
+-------
+1. efb6bfa2c1cfe9bb45a345f01b79be0ad0669be4 : code (sets.js, scene3d.js,
+   render.js, relecture.ts, smallScript.ts), tests (histoires16 nouveau,
+   histoires14 borne caméra mise à jour), CSV v16 (a5_main, a5_v3, a1_court),
+   livrables/test_ab/A5_v3.txt.
+2. 7a780dc7dc31f06eb80735ece81324d6aba7e160 : 31 planches a5v16 + 12 planches
+   a1v16 (JPEG qualité 85, 540×960, 2 101 472 octets au total, max 66 935
+   octets ≤ 250 ko) + INDEX_v16.txt (43 lignes de planches).
+3. Ce rapport (commit suivant, poussé aussi). Push simple niches-proto.
+
+MESURES ET PREUVES (CSV)
+------------------------
+a5_main v_mxoirdy3dnw9 (re-rendu) : 90,812 s ; 2 724 lignes ; CSV
+  livrables/mesures_rendu_a5_main_v16.csv.
+  - Images de cabine (t 8,2–18,2 et 23,7–77,1 ; 1 903 lignes) :
+    dans_cadre_id (rendu d'identification 1,6×) min = 0,999 ; 0 ligne < 0,98.
+    repere_ascenseur_visible min = 4 (afficheur, panneau de boutons, rampe,
+    battants) sur toutes ces lignes.
+    fov_camera max = 40,00° ; inclinaison_camera_deg max = 0,00.
+  - camera_dans_piece = oui sur toutes les lignes ; pct_hors_decor max = 0 ;
+    prop_dans_mur max = 0.
+  - Hors cabine (palier/couloir, 821 lignes) : 295 lignes avec une part
+    < 0,98 (min 0,818 à t 81,667, Léo). C'est le cadrage historique du
+    couloir, non retouché (hors point 1) ; VALEUR OUVERTE.
+a5_v3 v_mxp766g7zlli : 91,128 s ; 2 734 lignes ; CSV
+  livrables/mesures_rendu_a5_v3_v16.csv.
+  - Cabine (1 931 lignes) : dans_cadre_id min = 0,997 ; repère min = 4 ;
+    fov max = 40 ; inclinaison max = 0. 0 ligne < 0,98 dans tout le film.
+  - camera_dans_piece = oui partout ; rose 0 ; prop_dans_mur 0.
+a1_court v_mxm6s6s15vsp : 91,909 s ; 2 757 lignes ; CSV
+  livrables/mesures_rendu_a1_court_v16.csv.
+  - camera_dans_piece = oui partout ; rose 0 ; prop_dans_mur 0.
+  - 737 lignes / 2 757 avec un personnage < 0,98 par la nouvelle mesure
+    (personnages secondaires ou spectre en déplacement, ex. Marc 0,904 à
+    t 15,3). VALEUR OUVERTE (voir plus bas).
+
+CE QUI EST FAIT
+---------------
+1) Cabine : quatrième mur absent (mur avant supprimé), caméra dans l'ouverture
+   (z ≈ 6,08, y 1,0 = hauteur de poitrine), axe horizontal, fov 40°.
+   Cabine reconstruite étroite (1,9 m de large, 3,2 m de haut) avec parois
+   métal, plafonnier visible, portes à deux battants (1,6 × 2,55), afficheur
+   ▲ avec l'étage visible en haut du cadre, panneau de boutons sur la paroi
+   droite près de la porte, main courante, miroir. Personnages à l'échelle
+   0,48, écartés de ±0,48 (plan moyen, deux personnages côte à côte).
+   Lumière des bougies (propGlow) : 2,4 → 0,22.
+   Nouvelle mesure : rendu d'identification (personnage en rouge uni sur fond
+   noir, fenêtre 1,6 × largeur et hauteur, même caméra, même centre) ;
+   dans_cadre_id = pixels dans le cadre final / pixels dans la grande fenêtre.
+   Colonnes CSV : dans_cadre_id (remplace l'ancienne valeur dans la colonne
+   <Nom>_dans_cadre), repere_ascenseur_visible, fov_camera,
+   inclinaison_camera_deg.
+   Test automatique demandé (moitié hors champ < 0,6 ; pieds coupés < 0,9) :
+   NON ÉCRIT comme test unitaire ; la mesure est vérifiée par les CSV
+   ci-dessus. VALEUR OUVERTE.
+2) Prénoms : plafondPrenoms (relecture.ts) : 1 mention par personnage toutes
+   les 2 scènes (plafonds 8 / 5 / 3 sur 18 scènes), règle NON bloquante :
+   avertissement + réécriture ciblée des 3 scènes les plus chargées (appel ask
+   validé par validateScene, retour arrière si le compte ne baisse pas),
+   l'avertissement est posé en dernier sur la dernière scène (la relance de
+   la chute réécrit les problèmes de cette scène).
+   Déduction sujet/genre inchangée : sur A5_v3, scènes 9, 12, 17 → Zoé
+   (secondaire), scène 1 → Léo (héros) ; genres Léo:m, Zoé:f, Marc:m.
+   A5_v3 : 18 scènes, 389 mots, Léo 6 / Zoé 5 / Marc 2 mentions.
+   Tests histoires16.test.ts (5) : A5_v3 (scènes, mots, genres), plafond sur
+   A5_v3, dépassement = avertissement sans blocage, sortie du générateur fake
+   provider (réécritures ≤ 3 + avertissement ou compte conforme), sujets des
+   gestes avec les pronoms.
+   smallScript fait maintenant des appels ask supplémentaires quand le
+   plafond est dépassé : le reste de la suite (628 tests) est vert.
+3) A5_v3 : importé sous v_mxp766g7zlli (script livrables/test_ab/A5_v3.txt),
+   voix absente après import (0 mp3) → synthèse de la voix gratuite du projet
+   (voix fr-homme, Edge TTS, 18 mp3, sans passer par fitToTarget) le 15/12 à
+   23:40. Premier rendu v16 : 86,846 s. Trop court : voix rejouée à la vitesse
+   1,075 au lieu de 1,129 (-4,8 %, dans la limite de +8 %, texte inchangé) →
+   91,128 s. CSV et MP4 refaits à cette vitesse. Copie du MP4 final :
+   C:\Sauvegardes\Montaj_rendus\a5_v3.mp4 (68 314 091 octets).
+   a5_main.mp4 (92 021 014 octets, v15) n'a pas été touché.
+   a1_court : 91,909 s ; 12 planches a1v16 livrées (t 3,8 ; 11,5 ; 19,2 ;
+   26,9 ; 34,3 ; 42 ; 49,7 ; 57,6 ; 65,3 ; 73 ; 80,7 ; 88,4), 3 regardées
+   (t 3,8 ; 42 ; 57,6) : corps entiers, décor présent, un seul geste.
+   Appareil photo 📷 à t 57,6 : boîtier réduit en hauteur (0,68 → 0,56),
+   devant Léo (pas devant Sara sur cette image), visages dégagés.
+4) Tests : bun test complet : 628 pass, 0 fail, 34 119 expect() calls, 55
+   fichiers, 56,58 s.
+
+CE QUI RESTE OUVERT
+-------------------
+a) BANDE VIOLETTE AU BORD DE CERTAINES PLANCHES DE CABINE : constatée sur les
+   planches ouvertes t 24 (droite, large), t 30 (gauche), t 33 (gauche et
+   droite), t 42 (coin haut gauche). Fond violet de la nuit ou paroi latérale
+   non éclairée près de l'ouverture : la cause exacte n'a pas été établie.
+   Non corrigé. Les planches non ouvertes n'ont pas été contrôlées pour ce
+   défaut.
+b) Planches v16 NON extraites du MP4 : la lecture du MP4 dans Chrome headless
+   a échoué (« video illisible », 4 essais, même codec avc1 que la v15 qui
+   s'extrayait pourtant). Les planches sont donc dessinées par le code du
+   rendu (scène 3D + habillage 2D, même timeline ; 90,812 s = durée du MP4)
+   aux instants t. L'index le dit.
+c) Optique 1a appliquée à la cabine seulement. Les autres décors gardent leur
+   optique : a1_court à t 57,6 = cuisine, fov 57°, inclinaison 14,4° (> 40°
+   et > 12°) ; couloir a5_main fov 64°, inclinaison jusqu'à 44,6° en gros
+   plan. La règle « fov ≤ 40°, inclinaison ≤ 12°, hauteur de poitrine »
+   n'est PAS appliquée hors cabine.
+d) a1_court : 737 lignes / 2 757 avec un personnage < 0,98 par la nouvelle
+   mesure (personnages en mouvement, spectre bleu de Marc). Non traité.
+e) a5_main hors cabine : 295 lignes / 821 < 0,98 (min 0,818). Non traité.
+f) Test automatique de la mesure « dans le cadre » (moitié hors champ < 0,6,
+   pieds coupés < 0,9) : non écrit.
+g) A5_v3 : la voix a été synthétisée à 1,129 puis rejouée à 1,075 (débit
+   audible ≈ 1,21× la voix naturelle, un peu plus rapide que a5_main).
+   Aucun appel de fournisseur d'écriture (LLM) n'a été fait.
+h) Planches : a5_main, 11 images regardées sur 31 (planches v16 t 0, 3, 12,
+   18, 24, 30, 33, 42, 60 ; diagnostics 3D t 31,5 et 65) ; a1_court, 3
+   planches sur 12 (t 3,8 ; 42 ; 57,6). Les autres planches ne sont PAS
+   vérifiées visuellement une par une.
