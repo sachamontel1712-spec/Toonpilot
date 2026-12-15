@@ -1,46 +1,87 @@
 TEST A5 — sujet : « Dans cet immeuble, l ascenseur ne monte que si on dit la verite. »
 Pipeline A (petits appels : un plan, puis une scene a la fois). Tache de fond tmxnwp2v738f.
-ETAT : INCOMPLET. La tache s est arretee a la scene 10 sur un quota fournisseur (reponse 429).
-Les 9 scenes ecrites sont conservees telles quelles ; la reprise repartira de la scene 10.
-Appels de cette execution : 10 (1 plan + 9 scenes ecrites). Relances : 1. Reponses du relecteur : non atteintes.
+ETAT : TERMINEE (18 scenes sur 18).
+
+Reprise du 15/12 a 09:09 (heure de Paris) par le bouton « Reprendre » :
+  - depart a la scene 10 (les 9 scenes deja ecrites sont gardees telles quelles) ;
+  - 22 appels au fournisseur pendant la passe de reprise (1 plan, 9 scenes, 8 regenerations, 4 appels de relecture : 1 lecture + 3 relances),
+    espacement de 4,5 s entre appels, plafond de la passe 25 appels (34 - 9 scenes deja ecrites ; le journal serveur affiche 16 car il est recalcule a la fin, 34 - 18) ;
+  - premier passage (nuit) : 10 appels au moins (1 plan + 9 scenes), 1 relance ;
+  - tache : relances = 2 (1 nuit + 1 clic), appels de scenes comptes par la tache = 18 ;
+  - une seule reprise, aucune boucle. Duree de la passe : environ 1 min 50 s (budget 6 min non atteint).
+
+MOTS : 275 — DUREE estimee a 4,21 mots/s : 65.3 s (cible 86-94 s, soit 362-396 mots). HORS CIBLE (trop court).
+Prenoms de la distribution : Luc, Marc, Léa.
+Scenes a plus de 2 prenoms : 6 sur 18 (scenes 4 [Luc, Marc, Léa] ; 6 [Luc, Marc, Léa] ; 8 [Luc, Marc, Léa] ; 13 [Luc, Marc, Léa] ; 14 [Luc, Marc, Léa] ; 18 [Luc, Marc, Léa]).
+Scenes fragiles : 10 sur 18.
+
+RELECTEUR DE SENS (3 questions : regle, but, chute) — relu APRES la fin de la tache, 1 appel,
+car le verdict de la passe n'etait pas enregistre :
+regle : oui — scènes 2, 5, 7, 10, 11, 12, 13, 16, 18
+but : non — scènes 1, 5, 18 — Le but initial de Marc est de faire bouger l'ascenseur, mais il évolue vers la nécessité de survivre au jugement et de s'échapper du piège final.
+chute : oui — scènes 1, 18
 
 SCENE 1 — decor hallway — heure soir — geste marcher — ecran « LUC REVIENT HANTER »
   narration : Luc revient hanter le couloir. Marc attend devant la cabine bloquee.
   (11 mots ; prenoms cites : Luc, Marc)
-
 SCENE 2 — decor hallway — heure soir — geste donner — ecran « MARC ATTEND »
   narration : Marc appuie sur le bouton. L'ascenseur reste immobile. Marc attend la cabine sans succès.
   (14 mots ; prenoms cites : Marc)
-
+  FRAGILE : Une phrase fait 3 mots : il en faut 5 au moins. ; Le geste du plan (appeler) ne se lit pas : la phrase montre donner. Écris le geste appeler. ; Élément absent du sujet et du plan : bouton. Reste dans l'histoire du plan.
 SCENE 3 — decor hallway — heure soir — geste parler — ecran « LÉA EXPLIQUE »
   narration : Léa explique la règle mystérieuse. Marc attend devant la porte.
-  (10 mots ; prenoms cites : Léa, Marc)
-
+  (10 mots ; prenoms cites : Marc, Léa)
 SCENE 4 — decor elevator — heure nuit — geste marcher — ecran « TRIO ENTRE »
   narration : Le trio entre dans la cabine. Luc, Marc et Léa patientent. L'ascenseur reste immobile sans succès.
   (16 mots ; prenoms cites : Luc, Marc, Léa)
-
+  FRAGILE : Le geste du plan (poser) ne se lit pas : la phrase montre marcher. Écris le geste poser.
 SCENE 5 — decor elevator — heure nuit — geste parler — ecran « MARC AVOUE »
-  narration : Marc avoue son mensonge passé. La cabine démarre enfin.
-  (9 mots ; prenoms cites : Marc)
-
+  narration : Marc baisse sa casquette rouge, tremblant. J’ai volé ton manteau gris, avoue-t-il enfin. Léa serre sa sacoche, tandis que l’ascenseur monte vers le sommet.
+  (24 mots ; prenoms cites : Marc, Léa)
 SCENE 6 — decor elevator — heure nuit — geste marcher — ecran « LÉA CONFESSE »
   narration : Léa avoue ses erreurs cachées. Elle tremble dans la cabine. Marc observe Luc immobile.
-  (14 mots ; prenoms cites : Léa, Elle, Marc, Luc)
-
+  (14 mots ; prenoms cites : Luc, Marc, Léa)
+  FRAGILE : Une phrase fait 4 mots : il en faut 5 au moins.
 SCENE 7 — decor elevator — heure nuit — geste regarder — ecran « LUC RÉVÈLE »
   narration : Luc regarde Marc sans aucun espoir. Il avoue enfin son erreur fatale. L'ascenseur bloque net dans la nuit.
   (18 mots ; prenoms cites : Luc, Marc)
-
 SCENE 8 — decor elevator — heure nuit — geste regarder — ecran « TENSION MONTE »
   narration : L'ascenseur reste immobile entre deux étages. Marc et Léa fixent Luc nerveusement. La tension monte dans l'habitacle.
-  (17 mots ; prenoms cites : Marc, Léa, Luc)
-
+  (17 mots ; prenoms cites : Luc, Marc, Léa)
+  FRAGILE : Le geste du plan (parler) ne se lit pas : la phrase montre regarder ou marcher. Écris le geste parler.
 SCENE 9 — decor elevator — heure nuit — geste montrer — ecran « SILENCE DEVIENT INSUPPORTABLE »
   narration : Luc montre le panneau. Le silence devient insupportable ici. Marc attend sans succes.
   (13 mots ; prenoms cites : Luc, Marc)
-
-MOTS ECRITS : 122 — secondes estimees a 4,21 mots/s : 29.0
-Prenoms vus : Luc (6), Marc (9), Léa (4), Elle (1)
-Scenes a plus de 2 prenoms : 3 (sur 9) — le script est donc aussi un cas de test pour la regle « deux noms au maximum ».
-Aucun rendu de ce script.
+  FRAGILE : appel sans réponse : Aucun fournisseur disponible : le fournisseur actif (compatible OpenAI) et le se
+SCENE 10 — decor elevator — heure aube — geste marcher — ecran « LUC RÉVÈLE »
+  narration : Luc avoue son mensonge passé. Le manteau gris tremble. L'ascenseur monte enfin.
+  (12 mots ; prenoms cites : Luc)
+  FRAGILE : Une phrase fait 4 mots : il en faut 5 au moins. ; La scène est jouée par le héros (Marc) : nomme-le. ; Nomme le héros Marc. ; Le geste du plan (parler) ne se lit pas : la phrase montre marcher. Écris le geste parler. ; Élément absent du sujet et du plan : manteau. Reste dans l'histoire du plan.
+SCENE 11 — decor elevator — heure aube — geste marcher — ecran « SOL DE MÉTAL »
+  narration : Le sol de métal oscille violemment. Marc et Luc tentent de marcher droit. L'ascenseur monte vers la vérité.
+  (18 mots ; prenoms cites : Luc, Marc)
+SCENE 12 — decor elevator — heure aube — geste donner — ecran « LÉA AVOUE ENFIN »
+  narration : Léa donne sa sacoche à Marc. Elle avoue enfin sa trahison. L'ascenseur monte vers la vérité.
+  (16 mots ; prenoms cites : Marc, Léa)
+SCENE 13 — decor elevator — heure jour — geste regarder — ecran « CABINE S'ÉLÈVE LENTEMENT »
+  narration : Marc et Léa regardent Luc. La cabine monte vers la vérité. Ils attendent le jugement.
+  (15 mots ; prenoms cites : Luc, Marc, Léa)
+  FRAGILE : Une phrase fait 4 mots : il en faut 5 au moins. ; Garde 2 personnages : les autres restent hors scène ou sans nom. ; Élément absent du sujet et du plan : jugement. Reste dans l'histoire du plan.
+SCENE 14 — decor elevator — heure jour — geste marcher — ecran « ILS QUITTENT L'ÉTAGE »
+  narration : Luc, Marc et Léa sortent enfin. Ils quittent l'étage maudit ensemble. La vérité libère les trois prisonniers.
+  (17 mots ; prenoms cites : Luc, Marc, Léa)
+  FRAGILE : Garde 2 personnages : les autres restent hors scène ou sans nom. ; Le geste du plan (poser) ne se lit pas : la phrase montre marcher. Écris le geste poser. ; Élément absent du sujet et du plan : trois. Reste dans l'histoire du plan.
+SCENE 15 — decor elevator — heure jour — geste marcher — ecran « MARC SORT »
+  narration : Marc fonce vers la sortie libératrice. Soudain, une barrière invisible le stoppe net. Il rebondit contre ce mur infranchissable.
+  (19 mots ; prenoms cites : Marc)
+SCENE 16 — decor elevator — heure jour — geste regarder — ecran « LUC RESTE COINCÉ »
+  narration : Luc reste bloqué dans la cabine. Il regarde Marc derrière la vitre. L'ascenseur refuse de bouger sans vérité.
+  (18 mots ; prenoms cites : Luc, Marc)
+  FRAGILE : Élément absent du sujet et du plan : vitre. Reste dans l'histoire du plan.
+SCENE 17 — decor elevator — heure jour — geste frapper — ecran « VÉRITÉ EST »
+  narration : Marc frappe la porte. Luc exige aveu. La vérité est leur seule issue.
+  (13 mots ; prenoms cites : Luc, Marc)
+  FRAGILE : Une phrase fait 4 mots : il en faut 5 au moins. ; Le geste du plan (pousser) ne se lit pas : la phrase montre frapper. Écris le geste pousser.
+SCENE 18 — decor elevator — heure jour — geste marcher — ecran « L'ASCENSEUR NE MONTE »
+  narration : Marc avoue tout à Luc. L'ascenseur monte, Léa sourit enfin.
+  (10 mots ; prenoms cites : Luc, Marc, Léa)
