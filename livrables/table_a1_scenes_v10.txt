@@ -1,0 +1,20 @@
+TABLE a1_court_v10 (rendu du 15/12, code H5 : coupe de théâtre élargie, avance caméra si groupe < 30 %, regard mesuré)
+Source : livrables/mesures_rendu_a1_court_v10.csv (2757 images, mêmes réglages que v8/v9, même vidéo v_mxm6s6s15vsp).
+Rendu : 91,9 s, MP4 93 Mo, 1080x1920. Aucune erreur JS.
+
+1. HAUTEUR DU GROUPE (groupe des nommés, % de la hauteur du cadre)
+   v8 : non mesurée. v9 : min 29,0 %, 16 images < 30 % (t ≈ 5,0-5,1 s, recul = 0).
+   v10 : min 30,0 %, moyenne 38,2 %, 0 image < 30 %. (L'avance caméra n'a servi sur aucune image : la borne de recul suffisait déjà à ce que le minimum soit 30,0 %.)
+   Recul borné : identique à v9 (745 images arrêtées par la borne, hauteur min 31,1 % quand recul > 0).
+
+2. PILIER GRIS DU COULOIR À 20 s : NON CORRIGÉ
+   Planche livrables/planches/a1v10_t205.png : le pilier gris occupe toujours le centre du cadre et masque Léo (bord de tête et bras visibles à gauche du pilier) ; le revenant bleu est à droite ; sous-titre « au-delà » centré vers 73 %.
+   La coupe de théâtre élargie (tout meuble/mur visible entre la caméra et un nommé, recouvrant ≥ 25 % de sa largeur projetée) n'a pas retenu ce pilier : il n'est pas dans les groupes de décors parcourus (sets) ou ne remplit pas la condition. Défaut ouvert.
+
+3. REGARD FACE À FACE DES SCÈNES À 2 NOMMÉS : MESURÉ
+   902 images en gabarit_deux : angle entre la direction du visage (rotation.y) et la direction de l'autre = 0,0° min / 0,0° médiane / 0,0° max, des deux côtés (0 image > 5°).
+   Positions NDC : -0,25 / +0,62 et +0,25 / -0,62 ; écart minimal monde 2,38 ; figurants écartés : 0.
+
+4. SOUS-TITRE (mesure v9, inchangée) : boîte centrée x 145..935, y 1311..1449 sur 1920 (68,3-75,5 % H, médiane 71,9 %), hauteur ≈ 130 px ; recouvre une tête 0/2711, une main 0/2711.
+
+5. « DANS LE CADRE » : Léo, Sara, Marc = 1,000 (min et moyenne) en v8, v9 et v10.

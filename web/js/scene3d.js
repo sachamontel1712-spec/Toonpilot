@@ -6842,6 +6842,16 @@ export function createStage3D(W, H, style, video, timeline) {
             }
           }
         }
+        // Regard de l'un vers l'autre : angle (degrés) entre la direction du
+        // visage (rotation.y) et la direction du corps de l'autre. 0 = pile
+        // face à face ; 90 = de profil.
+        const angleRegard = (s, o) => {
+          const dx = o.position.x - s.position.x, dz = o.position.z - s.position.z;
+          const n = Math.hypot(dx, dz) || 1;
+          const dot = (Math.sin(s.rotation.y) * dx + Math.cos(s.rotation.y) * dz) / n;
+          return +(Math.acos(Math.max(-1, Math.min(1, dot))) * 180 / Math.PI).toFixed(1);
+        };
+        const regard = [angleRegard(gauche.root, droite.root), angleRegard(droite.root, gauche.root)];
         const nH = ndcX(hero.root.position.x, hero.root.position.z);
         const nP = partner.root.visible ? ndcX(partner.root.position.x, partner.root.position.z) : null;
         const nG = ghost && ghost.root.visible ? ndcX(ghost.root.position.x, ghost.root.position.z) : null;
@@ -6853,6 +6863,7 @@ export function createStage3D(W, H, style, video, timeline) {
           revenant: nG === null ? null : +nG.toFixed(3),
           ecartMin: +(Math.abs(droite.root.position.x - gauche.root.position.x)).toFixed(3),
           figurantsEcartes: figEcartes,
+          regard,
         };
         scene.updateMatrixWorld(true);
       }
@@ -6925,6 +6936,20 @@ export function createStage3D(W, H, style, video, timeline) {
       api._recule = recule;
       api._garde.recul = recule;
       api._garde.debordeApres = deborde();
+      // H5 : un groupe plus petit que 30 % de la hauteur (0,60 NDC) sans
+      // débordement est rapproché de la caméra (0,25 par pas, 6 pas au plus).
+      for (let k = 0; k < 6 && nommesRoots.length; k++) {
+        const hg = hauteurGroupe();
+        if (hg === null || hg >= 0.6) break;
+        const garde = camera.position.clone();
+        const dir = new THREE.Vector3().subVectors(target, camera.position);
+        if (dir.length() < 2.4) break;
+        camera.position.addScaledVector(dir.normalize(), 0.25);
+        camera.lookAt(target);
+        camera.updateMatrixWorld(true);
+        if (deborde()) { camera.position.copy(garde); camera.lookAt(target); camera.updateMatrixWorld(true); break; }
+        api._garde.avance = (api._garde.avance || 0) + 1;
+      }
       api._garde.hauteurGroupe = hauteurGroupe();
     }
 
@@ -6956,6 +6981,51 @@ export function createStage3D(W, H, style, video, timeline) {
           }
         }
       }
+      // H5 : en plus des rayons, un mur ou un meuble visible placé ENTRE la
+      // caméra et un nommé, dont la boîte projetée recouvre au moins un quart
+      // de la largeur du nommé, est masqué pour cette image. Le pilier gris du
+      // couloir (20 s) n'était traversé par aucun rayon et restait devant Léo.
+      try {
+        const boiteProj = (bb) => {
+          let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+          const v = new THREE.Vector3();
+          for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) {
+            v.set(x, y, z).project(camera);
+            if (!Number.isFinite(v.x) || !Number.isFinite(v.y) || v.z > 1) continue;
+            x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x);
+            y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+          }
+          return x1 > x0 && y1 > y0 ? { x0, y0, x1, y1 } : null;
+        };
+        for (const r of nommes) {
+          if (!r.visible) continue;
+          const bbR = new THREE.Box3().setFromObject(r);
+          if (bbR.isEmpty()) continue;
+          const bR = boiteProj(bbR);
+          if (!bR) continue;
+          const dR = camera.position.distanceTo(bbR.getCenter(new THREE.Vector3()));
+          for (const grp of sets.values()) {
+            grp.traverse((o) => {
+              if (!o.isMesh || o.visible === false || murs.has(o)) return;
+              if (o.name === "sol" || o.name === "tapis") return;
+              if (dansArbre(o, r)) return;
+              const mm = o.material;
+              if (mm && mm.transparent && (mm.opacity ?? 1) < 0.35) return;
+              const bb = new THREE.Box3().setFromObject(o);
+              if (bb.isEmpty()) return;
+              const d = camera.position.distanceTo(bb.getCenter(new THREE.Vector3()));
+              if (d >= dR - 0.15) return;
+              const b = boiteProj(bb);
+              if (!b) return;
+              const iw = Math.min(bR.x1, b.x1) - Math.max(bR.x0, b.x0);
+              if (iw / (bR.x1 - bR.x0) < 0.25) return;
+              const ih = Math.min(bR.y1, b.y1) - Math.max(bR.y0, b.y0);
+              if (ih <= 0) return;
+              murs.add(o);
+            });
+          }
+        }
+      } catch {}
       for (const o of murs) { o.visible = false; maskedNow.push(o); }
       api._coupe = murs.size;
     }
