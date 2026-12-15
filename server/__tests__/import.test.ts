@@ -114,4 +114,64 @@ describe("import d'un script — texte structuré", () => {
     const checks = checkImportedScript(parseImportedScript('{"scenes": [ c est casse'));
     expect(checks.ok).toBe(false);
   });
+
+describe("temps déduits par la position (H1)", () => {
+  /** Script numéroté sans aucun temps, 18 scènes, ~21 mots par scène. */
+  function scriptSansTemps(n = 18): string {
+    const remplissage = "sami pousse le colis rouge et raconte son aveu devant lila qui note tout cela sur son carnet bleu usé";
+    const mots = remplissage.split(" ");
+    const lignes: string[] = ["SUJET : test"];
+    for (let i = 0; i < n; i++) {
+      const texte = Array.from({ length: 21 }, (_, k) => mots[(k + i) % mots.length]).join(" ");
+      lignes.push(`${i + 1}. ${texte.charAt(0).toUpperCase() + texte.slice(1)}. [TITRE ${i + 1}] street/soir marcher`);
+    }
+    return lignes.join("\n");
+  }
+
+  test("un script sans temps est accepté et les temps sont déduits par la position (2-5-3-5-2-1)", () => {
+    const brut = scriptSansTemps(18);
+    const s = parseImportedScript(brut);
+    expect(s.scenes.length).toBe(18);
+    expect((s as any).tempsDeduits).toBe(true);
+    const c = checkImportedScript(s, 1);
+    expect(c.ok).toBe(true);
+    expect(c.tempsDeduits).toBe(true);
+    const compte: Record<string, number> = {};
+    for (const sc of s.scenes) compte[sc.temps || "?"] = (compte[sc.temps || "?"] || 0) + 1;
+    expect(compte).toEqual({ a: 2, b: 5, c: 3, d: 5, e: 2, f: 1 });
+    // les bornes : 1-2 = a, 3-7 = b, 8-10 = c, 11-15 = d, 16-17 = e, 18 = f
+    expect(s.scenes.map((x) => x.temps).join("")).toBe("aabbbbbcccdddddeef");
+    // le texte n'est pas touché
+    expect(s.scenes[0].narration).toContain(s.scenes[0].narration.split(" ")[0]);
+    expect(brut).not.toContain("temps");
+  });
+
+  test("des temps écrits restent prioritaires : des temps faux sont refusés comme avant", () => {
+    const blocs: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      blocs.push(`SCENE ${i + 1}\ntemps: ${["a", "b", "c", "d", "e", "f"][5 - i]}\nnarration: Sami pousse le colis rouge et raconte son aveu devant Lila qui note tout cela sur son carnet bleu usé.`);
+    }
+    const s = parseImportedScript(blocs.join("\n\n"));
+    expect((s as any).tempsDeduits).toBeFalsy();
+    expect(s.scenes.map((x) => x.temps).join("")).toBe("fedcba");
+    const c = checkImportedScript(s, 1);
+    expect(c.ok).toBe(false);
+    expect(c.problems.join(" ")).toMatch(/temps reculent/);
+  });
+
+  test("A5_main.txt (écrit à la main, sans temps) est accepté avec les temps déduits", () => {
+    const txt = readFileSync("C:/Montaj/livrables/test_ab/A5_main.txt", "utf8");
+    const s = parseImportedScript(txt);
+    // vitesse de la voix des réglages (1,08) : 409 mots → 90 s
+    const c = checkImportedScript(s, 1.08);
+    expect(s.scenes.length).toBe(18);
+    expect(c.ok).toBe(true);
+    expect(c.durationS).toBe(90);
+    expect(c.tempsDeduits).toBe(true);
+    expect(c.temps).toBe("aabbbbbcccdddddeef");
+    const compte: Record<string, number> = {};
+    for (const sc of s.scenes) compte[sc.temps || "?"] = (compte[sc.temps || "?"] || 0) + 1;
+    expect(compte).toEqual({ a: 2, b: 5, c: 3, d: 5, e: 2, f: 1 });
+  });
+});
 });

@@ -658,7 +658,14 @@ async function api(req: Request, url: URL): Promise<Response> {
     }
     const script = parseImportedScript(source);
     const checks = checkImportedScript(script, getDB().settings.voice.speed);
-    const reponseChecks = { temps: checks.temps, durationS: checks.durationS, scenes: script.scenes.length, words: checks.words };
+    const reponseChecks = {
+      temps: checks.temps,
+      durationS: checks.durationS,
+      scenes: script.scenes.length,
+      words: checks.words,
+      tempsDeduits: checks.tempsDeduits || false,
+      note: checks.tempsDeduits ? "temps déduits par la position" : "",
+    };
     if (!checks.ok) {
       return json({ error: "Script refusé : les contrôles ne passent pas.", problems: checks.problems, checks: reponseChecks }, 400);
     }
@@ -680,7 +687,7 @@ async function api(req: Request, url: URL): Promise<Response> {
     (video as any).importe = true;
     db.videos.unshift(video);
     save();
-    log("info", `Script importé : « ${video.title} », ${video.scenes.length} scènes, ${checks.durationS} s estimées (temps ${checks.temps}).`);
+    log("info", `Script importé : « ${video.title} », ${video.scenes.length} scènes, ${checks.durationS} s estimées (temps ${checks.temps}${checks.tempsDeduits ? ", temps déduits par la position" : ""}).`);
     return json({ ok: true, video, checks: reponseChecks, problems: [] });
   }
 

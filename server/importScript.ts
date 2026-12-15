@@ -37,6 +37,8 @@ export type ImportedScript = {
   hashtags?: string[];
   styleId?: string;
   voiceId?: string;
+  /** Vrai quand aucun temps n'était écrit et que le parseur les a déduits par la position. */
+  tempsDeduits?: boolean;
   plan: ImportedPlan;
   scenes: ImportedScene[];
 };
@@ -256,14 +258,42 @@ function parseTexte(texte: string): ImportedScript {
 }
 
 /** Complète ce qui se déduit des scènes, sans toucher au texte. */
+/**
+ * Les six temps déduits par la POSITION quand le script n'en porte aucun.
+ * 18 scènes → a:1-2, b:3-7, c:8-10, d:11-15, e:16-17, f:18 (2-5-3-5-2-1).
+ * Autre taille : proportionnel aux mêmes poids, au moins 1 scène par temps.
+ */
+export function tempsParPosition(n: number): string[] {
+  const ids = ["a", "b", "c", "d", "e", "f"];
+  const poids = [2, 5, 3, 5, 2, 1];
+  if (n < ids.length) return [];
+  const brut = poids.map((p) => Math.max(1, Math.round((n * p) / 18)));
+  let diff = n - brut.reduce((a, b) => a + b, 0);
+  for (const k of [1, 3, 0, 2, 4, 5]) while (diff < 0 && brut[k] > 1) { brut[k]--; diff++; }
+  for (const k of [1, 3, 0, 2, 4, 5]) while (diff > 0) { brut[k]++; diff--; }
+  const out: string[] = [];
+  ids.forEach((id, k) => { for (let j = 0; j < brut[k]; j++) out.push(id); });
+  return out;
+}
+
 function finit(s: ImportedScript): ImportedScript {
   const scenes = s.scenes;
+  let tempsDeduits = !!s.tempsDeduits;
+  // Aucun temps écrit nulle part : on les déduit par la position (le texte
+  // n'est jamais touché). Des temps écrits restent prioritaires.
+  if (scenes.length && !scenes.some((x) => !!x.temps)) {
+    const ids = tempsParPosition(scenes.length);
+    if (ids.length === scenes.length) {
+      scenes.forEach((x, i) => { x.temps = ids[i]; });
+      tempsDeduits = true;
+    }
+  }
   if (scenes.length) {
     // La dernière scène est la chute : sans ce drapeau, le rendu n'a pas de
     // plan de fin. On le pose ici au lieu de laisser le moteur deviner.
     if (scenes[scenes.length - 1].fin === undefined) scenes[scenes.length - 1].fin = true;
   }
-  return { ...s, plan: planDepuis(s.plan, scenes) };
+  return { ...s, tempsDeduits: tempsDeduits || undefined, plan: planDepuis(s.plan, scenes) };
 }
 
 /** Le plan se relit dans les scènes : six temps, combien de scènes chacun. */
@@ -357,6 +387,7 @@ export type ImportCheck = {
   temps: string;
   durationS: number;
   words: number;
+  tempsDeduits?: boolean;
   problems: string[];
 };
 
@@ -406,5 +437,5 @@ export function checkImportedScript(script: ImportedScript, vitesse = 1): Import
     );
   }
 
-  return { ok: problems.length === 0, temps: ordre, durationS, words, problems };
+  return { ok: problems.length === 0, temps: ordre, durationS, words, tempsDeduits: script.tempsDeduits || undefined, problems };
 }
