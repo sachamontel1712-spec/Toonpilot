@@ -62,6 +62,7 @@ function modele(relecteurOk = true) {
         regle: { ok, preuves: [2, 3, 4, 5, 6, 1], motif: ok ? "" : "l'ascenseur monte sans vérité" },
         but: { ok: true, preuves: [1, 4, 6], motif: "" },
         chute: { ok: true, preuves: [6], motif: "" },
+        noms: { ok: true, preuves: [1, 2], motif: "" },
       });
     }
     if (prompt.startsWith("Tu réécris UNE scène pour corriger")) {
@@ -208,6 +209,7 @@ describe("le relecteur de sens", () => {
       regle: { ok: true, preuves: [1, 2, 3, 4, 5, 6], motif: "" },
       but: { ok: true, preuves: [1, 9, 18], motif: "" },
       chute: { ok: false, preuves: [17], motif: "la chute ne répond pas" },
+      noms: { ok: true, preuves: [1, 2], motif: "" },
     });
     const rel = lireRelecture(raw, 18)!;
     expect(rel.ok).toBe(false);

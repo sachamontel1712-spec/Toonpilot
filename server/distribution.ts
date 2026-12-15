@@ -68,6 +68,17 @@ export function noms(dist: Distribution): string[] {
   return [dist.heros.nom, dist.secondaire.nom, dist.central.nom];
 }
 
+/**
+ * Les trois noms affichés et mesurés au rendu : uniquement la distribution
+ * de CETTE vidéo (script importé ou généré), jamais une autre. Sert aux
+ * colonnes du CSV de mesures et aux étiquettes.
+ */
+export function nomsRendu(video: { distribution?: Distribution | null } | null | undefined): string[] {
+  const d = video?.distribution;
+  if (!d) return [];
+  return [d.heros?.nom, d.secondaire?.nom, d.central?.nom].filter((x): x is string => !!x && !!String(x).trim());
+}
+
 /** Les prénoms cités dans une phrase. */
 const MOTS_COMMUNS = new Set(
   (
@@ -310,7 +321,7 @@ export function distributionDuTexte(scenes: Array<{ narration?: string; text?: s
   // 1. les prénoms cités, comptés.
   const compte = new Map<string, { nom: string; n: number }>();
   for (const phrase of texte.split(/[.!?\n]+/)) {
-    for (const nom of prenomsCites(phrase, connusTexte)) {
+    for (const nom of prenomsCites(phrase)) {
       const cle = simple(nom);
       const hit = compte.get(cle);
       if (hit) hit.n += 1;
