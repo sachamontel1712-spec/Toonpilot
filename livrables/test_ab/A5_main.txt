@@ -1,0 +1,24 @@
+SUJET : Dans cet immeuble, l'ascenseur ne monte que si on dit la vérité.
+PIPELINE : main (script écrit à la main par Claude)
+
+1. Dans cet immeuble, l'ascenseur ne monte que si on dit la vérité. Léo arrive, un gâteau dans les bras.  [UN ASCENSEUR HONNÊTE] hallway/soir marcher
+2. Léo montre le gâteau à Marc, le gardien. Il dit : « Je l'ai fait moi-même ! » Marc sourit, pas du tout convaincu.  [LÉO MENT] hallway/soir montrer
+3. Léo pose le gâteau et appuie sur le six. La cabine ne bouge pas d'un centimètre. Le petit bouton rouge reste éteint.  [ÇA NE BOUGE PAS] elevator/soir poser
+4. Léo tente un petit mensonge : « Je n'ai peur de rien ! » Les lumières clignotent et la cabine tremble. L'ascenseur ne se laisse pas duper.  [LE MENSONGE ÉCHOUE] elevator/soir parler
+5. Léo appelle Marc à l'aide depuis le palier. Marc répond sans quitter sa loge : « Dis-lui la vérité ! » Léo soupire, le gâteau toujours en main.  [MARC CONSEILLE] hallway/soir appeler
+6. Léo avoue enfin : « Je n'ai pas fait ce gâteau. » L'ascenseur frémit et monte jusqu'au deuxième étage. Léo sourit, un peu soulagé.  [PREMIÈRE VÉRITÉ] elevator/nuit parler
+7. Léo regarde les chiffres lumineux monter. Il repense à Zoé, sa voisine du sixième. Le deuxième étage lui paraît bien trop bas.  [VERS LE SIXIÈME] elevator/nuit regarder
+8. Au troisième, la cabine s'arrête net. Léo frappe contre la porte, tout énervé. Rien ne répond, la règle attend encore une vérité.  [BLOQUÉ AU TROISIÈME] elevator/nuit frapper
+9. La porte s'ouvre sur Zoé, des livres plein les bras. Elle regarde le gâteau et sourit. Léo cache son embarras derrière un sourire.  [ZOÉ ARRIVE] elevator/nuit regarder
+10. Zoé demande : « C'est toi qui l'as fait, ce gâteau ? » Léo ouvre la bouche, mais la cabine tremble déjà. Il hésite entre mensonge et vérité.  [LA QUESTION DE ZOÉ] elevator/nuit parler
+11. Léo avoue qu'il a peur du chien du gardien. L'ascenseur monte au quatrième étage dans un grincement. Zoé éclate de rire, surprise et ravie.  [DEUXIÈME VÉRITÉ] elevator/nuit parler
+12. Zoé donne un livre à Léo en souriant. Elle avoue qu'elle triche toujours au Scrabble. Le cinquième étage s'allume aussitôt.  [LA VÉRITÉ DE ZOÉ] elevator/nuit donner
+13. Léo regarde le chiffre cinq briller au-dessus de la porte. Plus qu'un étage, mais la cabine s'arrête encore. Le dernier mensonge pèse le plus lourd.  [PLUS QU'UN ÉTAGE] elevator/nuit regarder
+14. Léo pousse le bouton six de toutes ses forces. Rien ne se passe, la cabine attend une dernière vérité. Zoé retient son souffle derrière lui.  [LA DERNIÈRE VÉRITÉ] elevator/nuit pousser
+15. Léo murmure : « Je voulais t'inviter, Zoé, le gâteau n'était qu'une excuse. » La cabine s'illumine tout entière. Zoé reste un instant sans voix.  [LA VRAIE VÉRITÉ] elevator/nuit parler
+16. L'ascenseur monte enfin jusqu'au sixième étage. Léo et Zoé marchent sur le palier. Elle tient le gâteau comme un trésor.  [SIXIÈME ÉTAGE] hallway/aube marcher
+17. Zoé pose le gâteau devant sa porte. Elle avoue qu'elle le savait depuis longtemps. Léo rougit jusqu'au bout des oreilles.  [ZOÉ LE SAVAIT] hallway/aube poser
+18. Léo regarde Zoé : la vérité fait monter plus que l'ascenseur.  [LA VÉRITÉ FAIT MONTER] hallway/aube regarder
+
+OBJECTIF : Atteindre le sixième étage pour offrir un gâteau à Zoé
+MOTS : 387 — DURÉE estimée : 92 s (4,21 mots/s)
