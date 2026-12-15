@@ -1,0 +1,94 @@
+A1 court — tableau scène par scène (CSV de rendu a1_court_v8, 2757 images, 18 segments)
+
+Scène 1 · street/poser · 0.0–4.9 s · prénoms cités : Léo, Sara, Marc (3/2)
+  gabarit : héros -0.247 / secondaire 0.25 / revenant -0.62 NDC, écart min 1.30 u
+  part dans le cadre (pire image) : Léo 90 % / Sara 87 % / Marc 78 % · dans le cadre : Léo 100 % / Sara 100 % / Marc 100 %
+  centre du groupe : 49.5 % à 53.0 % de la hauteur
+  objets masqués : 0.7 par image — décor (99)
+Scène 2 · street/marcher · 5.0–10.6 s · prénoms cités : Léo, Marc (2/2)
+  gabarit : non (moins de 3 nommés)
+  part dans le cadre (pire image) : Léo 4 % / Sara — / Marc 28 % · dans le cadre : Léo 100 % / Marc 100 %
+  centre du groupe : 38.1 % à 50.7 % de la hauteur
+  objets masqués : 0.9 par image — décor (152)
+Scène 3 · street/frapper · 10.6–15.3 s · prénoms cités : Léo, Marc (2/2)
+  gabarit : non (moins de 3 nommés)
+  part dans le cadre (pire image) : Léo 3 % / Sara — / Marc 20 % · dans le cadre : Léo 100 % / Marc 100 %
+  centre du groupe : 41.2 % à 50.2 % de la hauteur
+  objets masqués : 0.9 par image — décor (123)
+Scène 4 · hallway/tendre · 15.3–25.9 s · prénoms cités : Léo, Marc (2/2)
+  gabarit : non (moins de 3 nommés)
+  part dans le cadre (pire image) : Léo 79 % / Sara — / Marc 0 % · dans le cadre : Léo 100 % / Marc 100 %
+  centre du groupe : 50.1 % à 50.4 % de la hauteur
+  objets masqués : 0.6 par image — porte (152), table (49)
+Scène 5 · hallway/donner · 25.9–31.3 s · prénoms cités : Léo, Marc (2/2)
+  gabarit : héros -0.25 / secondaire 0.25 / revenant -0.62 NDC, écart min 1.29 u
+  part dans le cadre (pire image) : Léo 78 % / Sara 87 % / Marc 32 % · dans le cadre : Léo 100 % / Sara 100 % / Marc 100 %
+  centre du groupe : 49.8 % à 62.0 % de la hauteur
+  objets masqués : 0.0 par image — bâtiment (1), porte (1)
+Scène 6 · bedroom/pousser · 31.3–36.9 s · prénoms cités : Léo, Sara, Marc (3/2)
+  gabarit : héros -0.267 / secondaire 0.224 / revenant -0.619 NDC, écart min 1.30 u
+  part dans le cadre (pire image) : Léo 81 % / Sara 74 % / Marc 63 % · dans le cadre : Léo 100 % / Sara 100 % / Marc 100 %
+  centre du groupe : 49.8 % à 61.7 % de la hauteur
+  objets masqués : 1.8 par image — canapé (235), table (43), meuble (34)
+Scène 7 · bedroom/regarder · 37.0–41.5 s · prénoms cités : Léo, Sara, Marc (3/2)
+  gabarit : héros 0.253 / secondaire -0.242 / revenant 0.627 NDC, écart min 1.19 u
+  part dans le cadre (pire image) : Léo 75 % / Sara 79 % / Marc 78 % · dans le cadre : Léo 100 % / Sara 100 % / Marc 100 %
+  centre du groupe : 49.7 % à 52.7 % de la hauteur
+  objets masqués : 0.6 par image — canapé (51), table (28), meuble (1)
+Scène 8 · bedroom/appeler · 41.5–46.1 s · prénoms cités : Léo, Sara, Marc (3/2)
+  gabarit : héros 0.249 / secondaire -0.25 / revenant 0.618 NDC, écart min 1.25 u
+  part dans le cadre (pire image) : Léo 76 % / Sara 80 % / Marc 73 % · dans le cadre : Léo 100 % / Sara 100 % / Marc 100 %
+  centre du groupe : 49.8 % à 62.2 % de la hauteur
+  objets masqués : 0.7 par image — canapé (84), table (9)
+Scène 9 · kitchen/poser · 46.2–51.0 s · prénoms cités : Léo, Sara, Marc (3/2)
+  gabarit : héros -0.249 / secondaire 0.253 / revenant 0.627 NDC, écart min 1.26 u
+  part dans le cadre (pire image) : Léo 74 % / Sara 81 % / Marc 63 % · dans le cadre : Léo 100 % / Sara 100 % / Marc 100 %
+  centre du groupe : 48.9 % à 50.6 % de la hauteur
+  objets masqués : 0.7 par image — décor (69), table (34)
+Scène 10 · kitchen/parler · 51.1–55.7 s · prénoms cités : Léo, Sara, Marc (3/2)
+  gabarit : héros 0.253 / secondaire -0.25 / revenant -0.609 NDC, écart min 1.15 u
+  part dans le cadre (pire image) : Léo 82 % / Sara 88 % / Marc 76 % · dans le cadre : Léo 100 % / Sara 100 % / Marc 100 %
+  centre du groupe : 49.7 % à 64.0 % de la hauteur
+  objets masqués : 0.4 par image — table (27), décor (23)
+Scène 11 · kitchen/montrer · 55.8–61.1 s · prénoms cités : Léo, Sara, Marc (3/2)
+  gabarit : héros 0.253 / secondaire -0.241 / revenant 0.625 NDC, écart min 1.29 u
+  part dans le cadre (pire image) : Léo 81 % / Sara 83 % / Marc 77 % · dans le cadre : Léo 100 % / Sara 100 % / Marc 100 %
+  centre du groupe : 49.8 % à 62.2 % de la hauteur
+  objets masqués : 1.3 par image — décor (142), table (73)
+Scène 12 · street/marcher · 61.1–65.3 s · prénoms cités : Léo, Sara, Marc (3/2)
+  gabarit : non (moins de 3 nommés)
+  part dans le cadre (pire image) : Léo — / Sara — / Marc 26 % · dans le cadre : Marc 100 %
+  centre du groupe : 43.8 % à 47.4 % de la hauteur
+  objets masqués : 0.4 par image — décor (47)
+Scène 13 · street/pousser · 65.3–69.8 s · prénoms cités : Marc (1/2)
+  gabarit : non (moins de 3 nommés)
+  part dans le cadre (pire image) : Léo 9 % / Sara — / Marc 23 % · dans le cadre : Léo 100 % / Marc 100 %
+  centre du groupe : 36.0 % à 50.5 % de la hauteur
+  objets masqués : 1.0 par image — décor (130)
+Scène 14 · street/regarder · 69.8–75.4 s · prénoms cités : Léo, Marc (2/2)
+  gabarit : héros -0.252 / secondaire 0.247 / revenant -0.62 NDC, écart min 1.26 u
+  part dans le cadre (pire image) : Léo 90 % / Sara 88 % / Marc 81 % · dans le cadre : Léo 100 % / Sara 100 % / Marc 100 %
+  centre du groupe : 50.9 % à 53.5 % de la hauteur
+  objets masqués : 1.1 par image — décor (191)
+Scène 15 · street/poser · 75.4–80.7 s · prénoms cités : Léo, Sara, Marc (3/2)
+  gabarit : héros -0.253 / secondaire 0.25 / revenant -0.62 NDC, écart min 1.30 u
+  part dans le cadre (pire image) : Léo 88 % / Sara 76 % / Marc 64 % · dans le cadre : Léo 100 % / Sara 100 % / Marc 100 %
+  centre du groupe : 50.0 % à 56.4 % de la hauteur
+  objets masqués : 0.8 par image — décor (124)
+Scène 16 · street/marcher · 80.8–85.7 s · prénoms cités : Léo, Sara, Marc (3/2)
+  gabarit : héros -0.236 / secondaire 0.254 / revenant -0.62 NDC, écart min 1.01 u
+  part dans le cadre (pire image) : Léo 80 % / Sara 90 % / Marc 80 % · dans le cadre : Léo 100 % / Sara 100 % / Marc 100 %
+  centre du groupe : 49.3 % à 64.0 % de la hauteur
+  objets masqués : 1.4 par image — décor (213)
+Scène 17 · street/frapper · 85.8–90.3 s · prénoms cités : Léo, Sara, Marc (3/2)
+  gabarit : non (moins de 3 nommés)
+  part dans le cadre (pire image) : Léo — / Sara 99 % / Marc 96 % · dans le cadre : Sara 100 % / Marc 100 %
+  centre du groupe : 38.4 % à 50.2 % de la hauteur
+  objets masqués : 1.5 par image — décor (212)
+Scène 18 · street/ · 90.3–91.9 s · prénoms cités : Sara, Marc (2/2)
+  gabarit : non (moins de 3 nommés)
+  part dans le cadre (pire image) : Léo 96 % / Sara — / Marc — · dans le cadre : Léo 100 %
+  centre du groupe : 51.9 % à 52.0 % de la hauteur
+  objets masqués : 0.0 par image — aucun
+
+Scènes avec gabarit actif : 11 sur 18

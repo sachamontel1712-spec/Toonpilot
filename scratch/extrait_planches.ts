@@ -4,7 +4,7 @@ import { writeFileSync } from "node:fs";
 const VID = process.argv[2];
 const TS = String(process.argv[3] || "5.9,13.7,41").split(",").filter(Boolean).map(Number);
 const OUT = String(process.argv[4] || "livrables/planches/a1v6");
-const CDP = "http://127.0.0.1:9224";
+const CDP = "http://127.0.0.1:" + (process.env.CDP_PORT || "9224");
 const BASE = "http://127.0.0.1:4472";
 
 const list: any = await (await fetch(`${CDP}/json/list`)).json();
