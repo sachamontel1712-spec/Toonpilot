@@ -12,7 +12,9 @@ import { verbeJoue } from "./verbe";
 
 export type Role = "heros" | "secondaire" | "central";
 
-export type Personnage = { nom: string; trait: string; role: Role };
+export type Genre = "m" | "f" | "neutre";
+
+export type Personnage = { nom: string; trait: string; role: Role; genre?: Genre };
 
 export type Distribution = {
   heros: Personnage;
@@ -46,14 +48,105 @@ function premierMot(texte: string): string {
   return mot.replace(/[^A-Za-zÀ-ÿ'-]/g, "");
 }
 
+/* Prénoms usuels des histoires : genre par défaut, avant les pronoms du
+   script et avant le choix explicite de Sacha. */
+export const GENRE_PRENOMS: Record<string, Genre> = {
+  leo: "m", marc: "m", paul: "m", luc: "m", hugo: "m", nathan: "m", louis: "m", adam: "m", noah: "m",
+  tom: "m", sami: "m", malo: "m", rene: "m", henri: "m", max: "m", theo: "m", gabriel: "m", raphael: "m",
+  zoe: "f", sara: "f", lila: "f", emma: "f", lea: "f", lina: "f", chloe: "f", clara: "f", alice: "f",
+  juliette: "f", manon: "f", ines: "f", rose: "f", louise: "f", jeanne: "f", nina: "f", anna: "f", mia: "f",
+  maman: "f", papa: "m", mere: "f", pere: "m", grandmere: "f", grandpere: "m",
+};
+
+function genreExplicite(value: any): Genre | "" {
+  const g = String(value || "").trim().toLowerCase();
+  if (g === "m" || g === "masculin" || g === "homme") return "m";
+  if (g === "f" || g === "feminin" || g === "féminin" || g === "femme") return "f";
+  if (g === "neutre" || g === "n") return "neutre";
+  return "";
+}
+
+/** Pronoms et accords d'un morceau de phrase : "m", "f" ou "". */
+function genreDansPhrase(phrase: string): Genre | "" {
+  const t = " " + simple(phrase).replace(/[^a-z' ]/g, " ") + " ";
+  const f = /\b(elle|elles|une|ravie|surprise|soulagee|fatiguee|convaincue|enervee|emue|prete|assise|desolee|contente|heureuse|silencieuse|petite|grande|belle)\b/.test(t);
+  const m = /\b(il|ils|un|ravi|surpris|soulage|fatigue|convaincu|enerve|emu|pret|assis|desole|content|heureux|silencieux|petit|grand|beau)\b/.test(t);
+  if (f && !m) return "f";
+  if (m && !f) return "m";
+  return "";
+}
+
+function citeNom(phrase: string, nom: string): boolean {
+  const n = simple(nom).split(" ")[0];
+  if (!n) return false;
+  return new RegExp("(^|[^a-z])" + n.replace(/[^a-z]/g, "") + "([^a-z]|$)").test(simple(phrase));
+}
+
+/**
+ * Genre d'un personnage : choix explicite, puis trait écrit, puis pronoms et
+ * accords du script autour du prénom, puis liste de prénoms, sinon "neutre".
+ */
+export function genreDePersonnage(
+  nom: string,
+  trait = "",
+  texte = "",
+  autresNoms: string[] = [],
+  explicite: any = "",
+): Genre {
+  const dit = genreExplicite(explicite);
+  if (dit) return dit;
+  const tr = simple(trait);
+  if (/\b(femme|fille|elle|mere|soeur|dame|mamie|vieille|robe|jupe)\b/.test(tr)) return "f";
+  if (/\b(homme|garcon|papa|frere|monsieur|costume|barbe)\b/.test(tr)) return "m";
+  const phrases = String(texte || "").split(/(?<=[.!?…])\s+|\n+/).filter((p) => p.trim());
+  const cle = simple(nom).split(" ")[0];
+  for (let i = 0; i < phrases.length; i++) {
+    const ph = phrases[i];
+    if (!citeNom(ph, nom)) continue;
+    const bas = simple(ph);
+    const at = cle ? bas.indexOf(cle) : -1;
+    const autres = autresNoms.filter((x) => simple(x).split(" ")[0] !== cle && citeNom(ph, x));
+    let segment = at >= 0 ? bas.slice(at) : bas;
+    if (autres.length) {
+      let fin = segment.length;
+      for (const a of autres) {
+        const c2 = simple(a).split(" ")[0];
+        const ni = segment.indexOf(c2, 1);
+        if (ni > 0 && ni < fin) fin = ni;
+      }
+      segment = segment.slice(0, fin);
+    }
+    const g1 = genreDansPhrase(segment);
+    if (g1) return g1;
+    if (i + 1 < phrases.length && /^(il|elle|ils|elles)\b/i.test(phrases[i + 1].trim())) {
+      const g2 = genreDansPhrase(phrases[i + 1]);
+      if (g2) return g2;
+    }
+  }
+  if (cle && GENRE_PRENOMS[cle]) return GENRE_PRENOMS[cle];
+  return "neutre";
+}
+
 /** Lit la distribution du plan. Rend null si un rôle manque. */
 export function lireDistribution(raw: any): Distribution | null {
   const perso = (value: any, role: Role): Personnage | null => {
-    const texte = String(value || "").trim();
-    const nom = premierMot(texte);
+    let nom = "", trait = "", genre: any = "";
+    if (value && typeof value === "object") {
+      nom = premierMot(String(value.nom || ""));
+      trait = String(value.trait || "").trim();
+      genre = value.genre || "";
+      if (!genre) genre = genreExplicite(trait);
+    } else {
+      const texte = String(value || "").trim();
+      nom = premierMot(texte);
+      if (!nom) return null;
+      trait = texte.slice(texte.indexOf(nom) + nom.length).replace(/^[\s,;:-]+/, "").trim();
+    }
     if (!nom) return null;
-    const trait = texte.slice(texte.indexOf(nom) + nom.length).replace(/^[\s,;:-]+/, "").trim();
-    return { nom, trait, role };
+    const p: Personnage = { nom, trait, role };
+    const g = genreExplicite(genre);
+    if (g) p.genre = g;
+    return p;
   };
   const heros = perso(raw?.heros ?? raw?.hero, "heros");
   const secondaire = perso(raw?.secondaire ?? raw?.secondary, "secondaire");
@@ -297,10 +390,11 @@ export function chuteProblemes(narration: string, sujet: string, lieuxPlan: stri
 
 /** La phrase de la distribution pour les prompts. */
 export function distributionPrompt(dist: Distribution): string {
+  const g = (p: Personnage) => (p.genre === "m" ? " (homme)" : p.genre === "f" ? " (femme)" : p.genre === "neutre" ? " (genre à préciser)" : "");
   return [
-    `- Héros (il agit, il subit) : ${dist.heros.nom}${dist.heros.trait ? `, ${dist.heros.trait}` : ""}`,
-    `- Secondaire : ${dist.secondaire.nom}${dist.secondaire.trait ? `, ${dist.secondaire.trait}` : ""}`,
-    `- Élément central (revenant ou objet de l'histoire) : ${dist.central.nom}${dist.central.trait ? `, ${dist.central.trait}` : ""}`,
+    `- Héros (il agit, il subit) : ${dist.heros.nom}${g(dist.heros)}${dist.heros.trait ? `, ${dist.heros.trait}` : ""}`,
+    `- Secondaire : ${dist.secondaire.nom}${g(dist.secondaire)}${dist.secondaire.trait ? `, ${dist.secondaire.trait}` : ""}`,
+    `- Élément central (revenant ou objet de l'histoire) : ${dist.central.nom}${g(dist.central)}${dist.central.trait ? `, ${dist.central.trait}` : ""}`,
   ].join("\n");
 }
 
@@ -362,7 +456,9 @@ export function distributionDuTexte(scenes: Array<{ narration?: string; text?: s
 
   const perso = (c: typeof heros, role: Role, extra = ""): Personnage => {
     const trait = [extra, traitDe(c.nom)].filter(Boolean).join(", ");
-    return { nom: c.nom, trait: trait.slice(0, 80), role };
+    const brut = trait.slice(0, 80);
+    const genre = genreDePersonnage(c.nom, brut, texte, connusTexte);
+    return { nom: c.nom, trait: brut, role, genre };
   };
   return {
     heros: perso(heros, "heros"),

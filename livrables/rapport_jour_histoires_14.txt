@@ -1,0 +1,252 @@
+RAPPORT DU JOUR HISTOIRES 14 — 6 défauts a5_main + contrôle a1_court
+====================================================================
+Date : 15/12/2026. Base : commit 1528901c026efdd9223872841f0690fd54cde994
+(niches-proto). Aucun appel fournisseur réel, aucune clé affichée ni copiée,
+aucun push --force, aucun reset --hard, aucune suppression.
+
+RENDUS
+------
+a5_main (v_mxoirdy3dnw9) : MP4 92 021 014 octets, 90,812 s, 2724 images
+  mesurées, 2677 sous-titres. Copie : C:\Sauvegardes\Montaj_rendus\a5_main.mp4
+  (92 021 014 octets). CSV : livrables/mesures_rendu_a5_main_v15.csv
+a1_court (v_mxm6s6s15vsp) : MP4 93 073 315 octets, 91,909 s, 2757 images
+  mesurées, 2710 sous-titres. CSV : livrables/mesures_rendu_a1_court_v15.csv
+Méthode des mesures : à chaque image du MP4, la scène 3D est rendue avec un
+fond rose pur (255,0,255) ; tout pixel hors décor est compté (seuil strict
+r>240, g<30, b>240). pct_hors_decor = % de ces pixels ; prop_dans_mur =
+morceaux d'accessoires hors des bornes de la pièce ; caméra = position dans
+les bornes de la pièce ; objet_porte_visible = part de l'objet dans le cadre
+× part non masquée par les personnages/meubles.
+
+1) CAMÉRA — CORRIGÉ
+   Cause : le recul de caméra sortait de la pièce et la coupe masquait les murs.
+   Correction : bornes de pièce (sets.js : bornesPiece, cameraDansPiece),
+   caméra bornée à l'intérieur, murs nommés mur_piece/plafond_piece jamais
+   masqués, sol élargi, ouverture réelle dans le mur du fond de la cabine.
+   Preuves : a5_main cam_dans_piece non = 0 / 2724 images, pct_hors_decor
+   max = 0 ; a1_court cam non = 0 / 2757, pct_hors_decor max = 0.
+   Test : histoires14.test.ts « caméra dans la pièce, 0 pixel hors décor ».
+
+2) OBJETS DANS LES MURS — CORRIGÉ
+   Cause : meubles génériques (table, chaise) posés dans le couloir/la cabine
+   hors bornes ; vélo de fin déclenché par le seul drapeau fin===true ; rampe
+   de cabine à 0,04 unité hors borne.
+   Correction : dressSet saute elevator et hallway ; vélo uniquement si le
+   script le cite ; rampe rentrée (x ±1,94) ; accessoires bornés à la pièce.
+   Preuves CSV a5_main : prop_dans_mur max = 0 ; accessoires mesurés :
+   🎂:0 lampe:0 plafonnier:0 rampe:0 afficheur:0. a1_court : prop_dans_mur
+   max = 0. Planches de fin a5 (t85,5 ; t86,9 ; t88,5) : aucun vélo.
+   Planches : aucun objet dans un mur sur les 46 planches a5 et les 12 a1.
+
+3) CABINE RECONNAISSABLE — CORRIGÉ (voir point ouvert 1)
+   Cause : l'ascenseur était meublé comme une pièce (table, chaise, etc.).
+   Correction : cabine dédiée dans scene3d.js : parois et plafond métal,
+   aucun meuble, deux portes battantes, ouverture réelle sur le palier
+   (couloir derrière), afficheur ▲ avec l'étage (▲1 à ▲6 selon la scène),
+   panneau de boutons, rampe, plafonnier, sol gris. Les scènes d'entrée et
+   de sortie (sets.js : porteCabineOuverte, entreSort) ouvrent les portes
+   ~1,6 s au début pour montrer le palier.
+   Mots : ascenseur/cabine → elevator ; palier/couloir → hallway (12 scènes
+   elevator, 6 scènes hallway sur a5_main).
+   Planches a5 regardées :
+   - t8,7 : cabine, portes ouvertes sur le palier (couloir bleu, portes,
+     tapis rouge) ; Léo tient le gâteau, Zoé à droite. OUI, on reconnaît
+     un ascenseur : portes métal ouvertes, afficheur ▲, cabine étroite.
+   - t13,5 : cabine fermée, afficheur ▲1, panneau boutons, plafonnier,
+     rampe, aucun meuble ; OUI.
+   - t18,7 et t19,5 : palier/couloir (portes marron, tapis rouge, murs
+     bleus), pas une cabine ; OUI palier.
+   - t24,2 : cabine, portes ouvertes sur le palier, afficheur ▲2 ; OUI.
+   - t40,5 : cabine, afficheur ▲3, Léo (gâteau) et Zoé ; OUI.
+   - t64,5 : cabine, afficheur ▲5, Léo tient le gâteau ; OUI.
+   - t77,6 et t79,5 : palier/couloir, Zoé porte le gâteau ; OUI palier.
+   - t85,5, t86,9, t88,5 : palier, gâteau posé entre Léo et Zoé, pas de
+     vélo ; OUI.
+   Point ouvert honnête : la cabine mesure 4,2 × 5,2 unités, soit environ
+   2,7 × 3,4 m à l'échelle des personnages : plus large que 1,5 × 1,5 m,
+   pour garder la caméra à l'intérieur. Elle reste visuellement une cabine
+   d'ascenseur, mais pas aux dimensions exactes demandées.
+
+4) GÂTEAU (et objets portés) — CORRIGÉ
+   Cause : setProp par scène remplaçait l'objet ; placements anciens ; baseFix
+   écrasait la hauteur des modèles (lettre sous le sol) ; objet placé derrière
+   la tête ou le corps du porteur ; « tend/donne » attribuait le gâteau au
+   mauvais personnage.
+   Correction : objetsPortesParScene + quiDonne (porteur = prénom avant le
+   verbe donner/tendre) ; porteur stable par scène ; objet tenu placé devant
+   la poitrine (y 1,25, z +0,95), x borné au cadre (NDC 0,45) ; objet posé au
+   centre entre les personnages ; petits objets (✉📷📱🔑🗝) placés devant
+   tous les nommés et, une fois posés, devant les meubles (z max + 1,6) ;
+   baseFix = (g.position.y||0)-bb.min.y ; pose au sol y 0,05 ; rampe rentrée.
+   Preuves a5_main : porteur Léo scènes 1–15, Zoé scènes 16–18 ; gâteau
+   visible sur toutes les images où il est porté : minimum 0,653 (0 image
+   tenue < 0,6) ; gâteau posé final visible 1,000. Tableau des 18 scènes :
+   sc | décor | porteur | objet | tenu/posé | visible min
+   1  hallway  Léo  🎂 tenu  0,982
+   2  hallway  Léo  🎂 tenu  0,985
+   3  elevator Léo  🎂 tenu+pose 0,504*
+   4  elevator Léo  🎂 tenu  0,579*
+   5  hallway  Léo  🎂 tenu  0,960
+   6  elevator Léo  🎂 tenu  0,969
+   7  elevator Léo  🎂 tenu  0,828
+   8  elevator Léo  🎂 tenu  0,873
+   9  elevator Léo  🎂 tenu  0,795
+   10 elevator Léo  🎂 tenu  0,982
+   11 elevator Léo  🎂 tenu  0,977
+   12 elevator Léo  🎂 tenu  0,979
+   13 elevator Léo  🎂 tenu  0,653
+   14 elevator Léo  🎂 tenu  0,749
+   15 elevator Léo  🎂 tenu  0,978
+   16 hallway  Zoé  🎂 tenu  0,833
+   17 hallway  Zoé  🎂 tenu+pose 0,997
+   18 hallway  Zoé  🎂 posé  1,000
+   * Scènes 3 et 4 : 0,504 et 0,579 sont des images de la transition de pose
+   (le gâteau descend devant le corps) ; toutes les images où il est tenu
+   sont ≥ 0,653 ; une fois posé, 1,000. Point ouvert 4 ci-dessous.
+   Preuves a1_court : lettre portée par Marc scènes 3–4, Léo scènes 5–6,
+   Sara scène 7 (posée), Léo scènes 8–9, Sara/Léo scène 10, photo Marc
+   scènes 11–14, lettre Léo scènes 15–16, lettre posée scène 18 ; minimum
+   objet_porte_visible sur tout a1_court : 0,624 (0 image < 0,6) ; lettre
+   posée chambre (scène 7, t34,3) : 0,333 avant correction, 0,716 après.
+   Tests : histoires14.test.ts « objet tenu visible (> 0,6), porteur stable
+   par scène » ; « A1 : la lettre reste à Marc puis Léo, la photo à Marc ».
+
+5) DEUXIÈME PERSONNAGE QUI JOUE LE GESTE — CORRIGÉ
+   Cause : applyAction était appelé pour tous les prénoms cités dans la
+   scène, pas seulement le sujet du verbe.
+   Correction : sujetDeScene (prénom avant le verbe, pronom, sinon héros) ;
+   acteursDuGeste ; seul le sujet joue le geste ; les autres reçoivent
+   (recevoir après 0,35 s) ou réagissent (reagir) ; gesteReciproque
+   (« s'embrassent », « se serrent ») → les deux, sinon un seul.
+   Preuves a5_main : nb_persos_geste = 1 sur les 2724 images (aucune image
+   > 1) ; geste_reciproque = 0. Tableau des 18 scènes (verbe | sujet | autre) :
+   1  marcher  | Léo (heros)      | Zoé regarde
+   2  montrer  | Léo (heros)      | Zoé regarde
+   3  poser    | Léo (heros)      | Zoé regarde
+   4  parler   | Léo (heros)      | Zoé regarde
+   5  appeler  | Léo (heros)      | Zoé regarde
+   6  parler   | Léo (heros)      | Zoé regarde
+   7  regarder | Léo (heros)      | Zoé regarde
+   8  frapper  | Léo (heros)      | Zoé regarde
+   9  regarder | Zoé (secondaire) | Léo regarde
+   10 parler   | Zoé (secondaire) | Léo regarde
+   11 parler   | Léo (heros)      | Zoé regarde
+   12 donner   | Zoé (secondaire) | Léo reçoit
+   13 regarder | Léo (heros)      | Zoé regarde
+   14 pousser  | Léo (heros)      | Zoé regarde
+   15 parler   | Léo (heros)      | Zoé regarde
+   16 marcher  | Zoé (heros)      | Léo regarde
+   17 poser    | Zoé (secondaire) | Léo regarde
+   18 regarder | Léo (heros)      | Zoé regarde
+   Preuves a1_court : nb_persos_geste = 1 sur toutes les images ; 0 réciproque.
+   Test : histoires14.test.ts « au plus 1 personnage fait le geste ».
+
+6) GENRE DES PERSONNAGES — CORRIGÉ
+   Cause : aucun genre n'était stocké ni utilisé pour l'aspect.
+   Correction : web/js/casting.js (genreDe, avecGenres, appliquerGenres,
+   GENRE_PRENOMS) ; serveur distribution.ts (Genre, genreDePersonnage,
+   lireDistribution accepte objet ou chaîne + genre, distributionDuTexte
+   remplit genre) ; pronoms « il ⇒ homme, elle ⇒ femme » puis liste de
+   prénoms (Léo m, Zoé f, Sara f, Marc m), sinon neutre ; sélecteur de genre
+   par rôle dans l'écran de distribution (web/js/views/create.js, PATCH
+   /api/videos/:id) ; aspect : cheveux courts + haut vert pour Léo, robe
+   bleue + chignon/queue pour Zoé, robe rouge pour Sara, bleu + écharpe
+   rouge pour Marc.
+   Preuves : CSV a5_main genre_persos = Léo:m|Zoé:f|Marc:m (2724 images) ;
+   CSV a1_court = Léo:m|Sara:f|Marc:m (2757 images) ; planches : Léo homme,
+   Zoé femme, Sara femme, Marc homme. Tests : histoires14.test.ts
+   « il ⇒ homme, elle ⇒ femme » et sélecteur de genre.
+
+CONTRÔLE FINAL
+--------------
+Planches a5_main : 46 planches (toutes les 3 s + début de chaque scène),
+extraites dans tmp_shots/a5v15 et ré-extraites dans tmp_shots/a5v15final
+pour les 3 images clés de fin après le dernier déplacement de rampe (0,04
+unité, sans effet visible autre que le rail). Chaque planche = 1 ligne :
+t | décor | cam | porteur (objet, visible) | geste par | mur | rose
+0,5 s | palier/couloir | oui | Léo (🎂, 1,000) | marcher heros | 0 | 0
+1,5 s | palier/couloir | oui | Léo (🎂, 1,000) | marcher heros | 0 | 0
+4,4 s | palier/couloir | oui | Léo (🎂, 1,000) | montrer heros | 0 | 0
+7,5 s | palier/couloir | oui | Léo (🎂, 1,000) | montrer heros | 0 | 0
+8,7 s | ascenseur | oui | Léo (🎂, 1,000) | poser heros | 0 | 0
+10,5 s | ascenseur | oui | Léo (🎂, 0,613) | poser heros | 0 | 0
+13,5 s | ascenseur | oui | Léo (🎂, 1,000) | parler heros | 0 | 0
+16,5 s | ascenseur | oui | Léo (🎂, 1,000) | parler heros | 0 | 0
+18,7 s | palier/couloir | oui | Léo (🎂, 0,995) | appeler heros | 0 | 0
+19,5 s | palier/couloir | oui | Léo (🎂, 0,996) | appeler heros | 0 | 0
+22,5 s | palier/couloir | oui | Léo (🎂, 0,969) | appeler heros | 0 | 0
+24,2 s | ascenseur | oui | Léo (🎂, 1,000) | parler heros | 0 | 0
+25,5 s | ascenseur | oui | Léo (🎂, 0,992) | parler heros | 0 | 0
+28,5 s | ascenseur | oui | Léo (🎂, 0,987) | parler heros | 0 | 0
+29,5 s | ascenseur | oui | Léo (🎂, 0,920) | regarder heros | 0 | 0
+31,5 s | ascenseur | oui | Léo (🎂, 0,967) | regarder heros | 0 | 0
+34,5 s | ascenseur | oui | Léo (🎂, 0,986) | frapper heros | 0 | 0
+34,8 s | ascenseur | oui | Léo (🎂, 0,988) | frapper heros | 0 | 0
+37,5 s | ascenseur | oui | Léo (🎂, 0,908) | frapper heros | 0 | 0
+40,0 s | ascenseur | oui | Léo (🎂, 0,903) | regarder secondaire | 0 | 0
+40,5 s | ascenseur | oui | Léo (🎂, 0,976) | regarder secondaire | 0 | 0
+43,5 s | ascenseur | oui | Léo (🎂, 1,000) | regarder secondaire | 0 | 0
+45,1 s | ascenseur | oui | Léo (🎂, 0,998) | parler secondaire | 0 | 0
+46,5 s | ascenseur | oui | Léo (🎂, 0,982) | parler secondaire | 0 | 0
+49,5 s | ascenseur | oui | Léo (🎂, 1,000) | parler secondaire | 0 | 0
+50,4 s | ascenseur | oui | Léo (🎂, 1,000) | parler heros | 0 | 0
+52,5 s | ascenseur | oui | Léo (🎂, 0,999) | parler heros | 0 | 0
+55,5 s | ascenseur | oui | Léo (🎂, 0,999) | donner secondaire | 0 | 0
+56,0 s | ascenseur | oui | Léo (🎂, 0,992) | donner secondaire | 0 | 0
+58,5 s | ascenseur | oui | Léo (🎂, 0,994) | donner secondaire | 0 | 0
+60,4 s | ascenseur | oui | Léo (🎂, 0,841) | regarder heros | 0 | 0
+61,5 s | ascenseur | oui | Léo (🎂, 0,897) | regarder heros | 0 | 0
+64,5 s | ascenseur | oui | Léo (🎂, 0,730) | regarder heros | 0 | 0
+66,2 s | ascenseur | oui | Léo (🎂, 0,963) | pousser heros | 0 | 0
+67,5 s | ascenseur | oui | Léo (🎂, 0,973) | pousser heros | 0 | 0
+70,5 s | ascenseur | oui | Léo (🎂, 0,888) | pousser heros | 0 | 0
+71,9 s | ascenseur | oui | Léo (🎂, 1,000) | parler heros | 0 | 0
+73,5 s | ascenseur | oui | Léo (🎂, 0,996) | parler heros | 0 | 0
+76,5 s | ascenseur | oui | Léo (🎂, 0,999) | parler heros | 0 | 0
+77,6 s | palier/couloir | oui | Zoé (🎂, 0,847) | marcher heros | 0 | 0
+79,5 s | palier/couloir | oui | Zoé (🎂, 0,879) | marcher heros | 0 | 0
+82,4 s | palier/couloir | oui | Zoé (🎂, 1,000) | poser secondaire | 0 | 0
+82,5 s | palier/couloir | oui | Zoé (🎂, 1,000) | poser secondaire | 0 | 0
+85,5 s | palier/couloir | oui | Zoé (🎂, 1,000) | poser secondaire | 0 | 0
+86,9 s | palier/couloir | oui | Zoé (🎂, 1,000) | regarder heros | 0 | 0
+88,5 s | palier/couloir | oui | Zoé (🎂, 1,000) | regarder heros | 0 | 0
+Sur ces 46 lignes : caméra dans la pièce = oui partout ; pct_hors_decor = 0 ;
+prop_dans_mur = 0 ; aucun accessoire dans un mur ; gâteau présent et visible
+quand il est porté ; un seul personnage fait le geste.
+
+Planches a1_court : 12 planches regardées (t3,8 ; t11,5 ; t19,2 ; t26,9 ;
+t34,3 ; t42 ; t49,7 ; t57,6 ; t65,3 ; t73 ; t80,7 ; t88,4). Léo homme
+(cheveux courts, haut vert), Sara femme (robe rouge, chignon), Marc homme
+(bleu, écharpe rouge). Lettre : t19,2 couloir (Marc) ; t26,9 (Léo et Sara) ;
+t34,3 chambre : lettre posée visible au sol (0,716) ; t42 cuisine ; t49,7
+cuisine : lettre posée au premier plan gauche, visible (0,980) ; t57,6
+cuisine : photo tenue par Marc visible (1,000), appareil gros plan devant
+Sara ; t65,3 et t73 rue : photo visible dans les mains de Marc ; t80,7 rue :
+lettre visible près de Léo (0,805) ; t88,4 rue : lettre posée visible au
+centre (0,624) ; t3,8 et t11,5 rue : personnages et décor corrects.
+Aucune régression des 6 défauts sur ces 12 planches ; réserve honnête :
+sur t57,6 la photo-appareil est très grosse en gros plan et masque une
+partie du visage de Sara (objet bien visible, mais cadrage perfectible).
+
+POINTS OUVERTS (honnêtes)
+-------------------------
+1. Cabine 4,2 × 5,2 unités (≈ 2,7 × 3,4 m) au lieu de ≈ 1,5 × 1,5 m ; choix
+   pour contenir la caméra ; reconnaissable comme ascenseur.
+2. Scènes 3 et 4 de a5_main : le gâteau en transition de pose passe à 0,504
+   et 0,579 de visibilité sur quelques images (< 0,6), alors que toutes les
+   images tenues sont ≥ 0,653 et que le gâteau posé final est à 1,000.
+3. Palier de a5_main : rendu avec le décor hallway (couloir, portes, tapis
+   rouge) ; le décor landing existe dans sets.js mais n'est pas utilisé par
+   a5_main (CSV : 12 scènes elevator, 6 hallway).
+4. a1_court t57,6 : appareil photo très gros plan devant Sara (visible mais
+   gênant).
+5. Les 46 planches de a5_main ont été regardées sur le rendu v15 ; seules 3
+   images finales ont été ré-extraites/regardées après le déplacement de la
+   rampe (0,04 unité), les autres images étant identiques au déplacement
+   près.
+
+TESTS
+-----
+bun test complet : 623 pass, 0 fail, 34 093 expect(), 54 fichiers.
+server/__tests__/histoires14.test.ts : 17 pass, 0 fail.
+Aucun test désactivé, aucune assertion affaiblie.

@@ -9,8 +9,8 @@
  */
 
 import * as THREE from "../vendor/three.module.js";
-import { sceneSet, sceneAction, sceneGuest, sceneProp, isIndoorSet, objectForSet, altSetsFor, namedSet, decorPourScene } from "./sets.js";
-import { aspectDe, cadreDe, castDeScene, estRevenant, figurantsDe } from "./casting.js";
+import { sceneSet, sceneAction, sceneGuest, sceneProp, isIndoorSet, objectForSet, altSetsFor, namedSet, decorPourScene, bornesPiece, cameraDansPiece, etagesParScene, porteCabineOuverte } from "./sets.js";
+import { aspectDe, cadreDe, castDeScene, estRevenant, figurantsDe, appliquerGenres, objetsPortesParScene, sujetDeScene, destinataireDeScene, gesteReciproque } from "./casting.js";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
@@ -862,6 +862,25 @@ function applyAction(c, act, t, q = 0) {
     c.armR.rotation.z = -0.25 * hop;
     c.body.rotation.x = -0.08 + hop * 0.12;
     c.head.rotation.x = -0.06;
+  } else if (act === "reagir") {
+    // reaction : leger hochement de tete, epaules detendues, un bras qui s'ouvre
+    const r = Math.sin(t * 2.1);
+    c.head.rotation.x += r * 0.06;
+    c.head.rotation.y += Math.sin(t * 1.3) * 0.08;
+    c.body.rotation.x = Math.sin(t * 1.7) * 0.02;
+    c.armR.rotation.x = -0.25 + r * 0.08;
+    c.armR.rotation.z = -0.12;
+    c.armL.rotation.x = -0.2 - r * 0.05;
+    c.armL.rotation.z = 0.1;
+  } else if (act === "recevoir") {
+    // recevoir : les deux mains tendues devant, paumes ouvertes
+    const r = Math.sin(t * 2.4) * 0.06;
+    c.armL.rotation.x = -1.12 + r;
+    c.armR.rotation.x = -1.12 - r;
+    c.armL.rotation.z = 0.16;
+    c.armR.rotation.z = -0.16;
+    c.body.rotation.x = 0.05;
+    c.head.rotation.x = 0.04;
   } else if (act === "carry") {
     // porter : les deux bras devant, l'objet soulevé, le buste en arrière
     c.armL.rotation.x = -1.35;
@@ -984,11 +1003,11 @@ function applyAction(c, act, t, q = 0) {
   } else if (act === "poser") {
     // Poser : on se penche, on dépose, puis on se redresse et on recule d'un pas.
     const kq = clamp(q);
-    const bend = kq < 0.55 ? lerp(0.15, 0.8, kq / 0.55) : lerp(0.8, 0.05, (kq - 0.55) / 0.45);
+    const bend = kq < 0.55 ? lerp(0.1, 0.46, kq / 0.55) : lerp(0.46, 0.04, (kq - 0.55) / 0.45);
     c.body.rotation.x = bend;
-    c.root.position.y = -0.22 * (bend / 0.8);
-    c.armL.rotation.x = -0.35 - 0.75 * (bend / 0.8);
-    c.armR.rotation.x = -0.35 - 0.72 * (bend / 0.8);
+    c.root.position.y = -0.1 * (bend / 0.46);
+    c.armL.rotation.x = -0.35 - 0.7 * (bend / 0.46);
+    c.armR.rotation.x = -0.35 - 0.68 * (bend / 0.46);
     c.armL.rotation.z = 0.1;
     c.armR.rotation.z = -0.1;
     // La tête contre-tourne : c'est le buste qui se penche. Sans cela, la
@@ -2430,37 +2449,127 @@ function buildForest(pal) {
   return g;
 }
 
-/** Ascenseur : cabine étroite, portes coulissantes, boutons lumineux. */
+/** Ascenseur : vraie cabine métal étroite, portes à deux battants, afficheur. */
 function buildElevator(pal) {
   const g = new THREE.Group();
-  const wall = MAT(shade(pal.bg2, 0.5));
-  const steel = MAT(0x9aa4b2);
-  const steelDark = MAT(0x6b7482);
-  g.add(box(40, 0.3, 40, MAT(0x2b2f38), 0, -0.15, 10));
-  g.add(box(9, 9, 0.4, wall, 0, 4.5, -3.4));
-  g.add(box(0.4, 9, 8, steel, -4.0, 4.5, -0.2));
-  g.add(box(0.4, 9, 8, steel, 4.0, 4.5, -0.2));
-  g.add(box(9, 0.3, 8, MAT(shade(pal.bg2, 0.32)), 0, 8.4, -0.2));
-  // portes coulissantes au fond
-  g.add(box(1.12, 3.6, 0.08, steelDark, -0.58, 1.8, -3.16));
-  g.add(box(1.12, 3.6, 0.08, steelDark, 0.58, 1.8, -3.16));
-  g.add(box(0.05, 3.6, 0.06, MAT(0x2b2f38), 0, 1.8, -3.1));
-  // panneau de boutons
-  g.add(box(0.52, 1.7, 0.1, MAT(0x3a3f4a), 3.55, 3.4, -3.12));
-  for (let i = 0; i < 6; i++) {
-    const b = new THREE.Mesh(new THREE.CircleGeometry(0.08, 12), new THREE.MeshBasicMaterial({ color: i === 2 ? 0xffd23f : 0xd8dde8 }));
-    b.position.set(3.55, 4.05 - i * 0.24, -3.06);
-    g.add(b);
+  const steel = MAT(0x8f99a8);
+  const steelDark = MAT(0x5f6875);
+  const steelLight = MAT(0xb8c2cf);
+  const floorM = MAT(0x3a404a);
+  // cabine : 4,2 de large, 5,6 de profondeur, 5,2 de haut
+  const sol = box(4.9, 0.3, 5.9, floorM, 0, -0.15, 0.68);
+  sol.name = "sol";
+  g.add(sol);
+  const plafCab = box(4.5, 0.25, 5.9, MAT(0xcfd6df), 0, 5.25, 0.68);
+  plafCab.name = "plafond_piece";
+  g.add(plafCab);
+  const lum = box(1.7, 0.12, 1.3, new THREE.MeshBasicMaterial({ color: 0xfff4c8 }), 0, 5.08, 0.55);
+  lum.name = "plafonnier";
+  g.add(lum);
+  // murs latéraux métal, joints de panneaux, main courante
+  for (const s of [-1, 1]) {
+    const cote = box(0.25, 5.2, 5.9, steel, s * 2.24, 2.6, 0.68);
+    cote.name = "mur_piece";
+    g.add(cote);
+    for (let i = 0; i < 4; i++) g.add(box(0.27, 5.15, 0.05, steelDark, s * 2.23, 2.6, -1.7 + i * 1.55));
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 4.4, 12), MAT(0xd7dde6));
+    rail.rotation.x = Math.PI / 2;
+    rail.position.set(s * 1.94, 1.55, 0.25);
+    rail.name = "rampe";
+    g.add(rail);
+    for (const rz of [-1.7, 0.25, 2.2]) g.add(box(0.18, 0.08, 0.08, steelDark, s * 2.08, 1.55, rz));
+    g.add(box(0.26, 0.35, 5.8, steelDark, s * 2.23, 0.175, 0.68));
   }
-  // main courante, miroir, plafonnier
-  g.add(box(0.12, 0.12, 6.4, steel, -3.72, 3.3, -0.3));
-  g.add(box(0.12, 0.12, 6.4, steel, 3.72, 3.3, -0.3));
-  g.add(box(2.2, 4.4, 0.08, MAT(0xb8c4d2), 0, 3.6, -3.2));
-  g.add(box(1.2, 0.1, 0.9, MAT(0xfff4c8), 0, 8.22, -0.6));
-  const l = new THREE.PointLight(0xfff2cc, 48, 13, 2);
-  l.position.set(0, 7.5, 0.2);
+  // miroir sur la paroi gauche
+  g.add(box(0.07, 1.85, 1.65, steelDark, -2.09, 2.85, -0.2));
+  g.add(box(0.06, 1.7, 1.5, MAT(0xdfeaf5), -2.08, 2.85, -0.2));
+  // mur du fond + palier lumineux derrière les portes
+  // mur du fond en trois morceaux autour de l'ouverture de la porte (2,3 x 3,5)
+  const fondG = box(1.15, 5.2, 0.3, steel, -1.725, 2.6, -2.25);
+  const fondD = box(1.15, 5.2, 0.3, steel, 1.725, 2.6, -2.25);
+  const fondH = box(2.3, 1.7, 0.3, steel, 0, 4.35, -2.25);
+  fondG.name = "mur_piece"; fondD.name = "mur_piece"; fondH.name = "mur_piece";
+  g.add(fondG, fondD, fondH);
+  const avantCab = box(4.6, 5.2, 0.3, steel, 0, 2.6, 3.58);
+  avantCab.name = "mur_piece";
+  g.add(avantCab);
+  const palier = new THREE.Group();
+  palier.name = "palierFond";
+  palier.add(box(2.6, 3.7, 0.15, MAT(0xf2e3c2), 0, 1.75, -2.75));
+  palier.add(box(0.95, 2.8, 0.1, MAT(0x7a5238), 0.62, 1.4, -2.66));
+  palier.add(box(0.12, 0.12, 0.08, MAT(0xd9c07a), 0.3, 1.4, -2.6));
+  palier.add(box(2.3, 0.05, 0.6, MAT(0x6a2f3a), 0, 0.04, -2.55));
+  const palLight = new THREE.PointLight(0xfff0c0, 26, 7, 2);
+  palLight.position.set(0, 3.1, -2.48);
+  palier.add(palLight);
+  g.add(palier);
+  // porte à deux battants (groupes nommés pour l'ouverture par scène)
+  for (const s of [-1, 1]) {
+    const side = new THREE.Group();
+    side.name = s < 0 ? "porteGauche" : "porteDroite";
+    const panel = box(1.12, 3.5, 0.1, steelLight, 0, 1.75, 0);
+    panel.name = "battant";
+    side.add(panel);
+    side.add(box(0.05, 3.5, 0.12, steelDark, s * 0.55, 1.75, 0.01));
+    side.add(box(1.12, 0.18, 0.12, steelDark, 0, 0.2, 0.01));
+    side.position.set(s * 0.57, 0, -2.1);
+    side.userData.xFerme = s * 0.57;
+    side.userData.xOuvert = s * 1.62;
+    g.add(side);
+  }
+  // encadrement de la porte
+  g.add(box(0.22, 3.9, 0.32, steelDark, -1.32, 1.95, -2.12));
+  g.add(box(0.22, 3.9, 0.32, steelDark, 1.32, 1.95, -2.12));
+  g.add(box(2.86, 0.24, 0.32, steelDark, 0, 3.86, -2.12));
+  // afficheur d'étage lumineux au-dessus de la porte
+  const cAff = document.createElement("canvas");
+  cAff.width = 256; cAff.height = 96;
+  const tAff = new THREE.CanvasTexture(cAff);
+  tAff.colorSpace = THREE.SRGBColorSpace;
+  const aff = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.5), new THREE.MeshBasicMaterial({ map: tAff }));
+  aff.position.set(0, 4.38, -2.08);
+  aff.name = "afficheur";
+  g.add(aff);
+  g.userData.afficheur = { canvas: cAff, texture: tAff, etage: -1 };
+  // panneau de boutons sur la paroi droite, près de la porte
+  const board = new THREE.Group();
+  board.name = "panneauBoutons";
+  board.add(box(0.58, 1.5, 0.08, MAT(0x2f3540), 2.14, 1.95, -1.35));
+  for (let i = 0; i < 7; i++) {
+    const b = new THREE.Mesh(new THREE.CircleGeometry(0.085, 14), new THREE.MeshBasicMaterial({ color: i === 2 ? 0xd93a2f : 0xe8edf5 }));
+    b.rotation.y = -Math.PI / 2;
+    b.position.set(2.09, 2.48 - i * 0.17, -1.35);
+    board.add(b);
+  }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.02, 8, 20), new THREE.MeshBasicMaterial({ color: 0xffd23f }));
+  ring.rotation.y = -Math.PI / 2;
+  ring.position.set(2.085, 1.63, -1.35);
+  board.add(ring);
+  g.add(board);
+  const l = new THREE.PointLight(0xfff2cc, 42, 10, 2);
+  l.position.set(0, 4.4, 0.4);
   g.add(l);
   return g;
+}
+
+/** Ferme une pièce : murs latéraux prolongés, mur avant et plafond. La caméra
+ *  et les personnages restent dedans, on ne voit jamais l'extérieur du décor. */
+function fermerPiece(group, id) {
+  const b = bornesPiece(id);
+  if (!b.ferme || group.userData.ferme) return;
+  group.userData.ferme = true;
+  if (b.enclos === "elevator") return;
+  if (b.enclos === "hallway") {
+    const wallM = MAT(0xd8d2c4);
+    for (const s of [-1, 1]) { const m = box(0.4, 9, 1.0, wallM, s * 3.2, 4.5, 4.95); m.name = "mur_piece"; group.add(m); }
+    { const m = box(6.8, 9, 0.4, wallM, 0, 4.5, 5.35); m.name = "mur_piece"; group.add(m); }
+    { const m = box(6.8, 0.3, 1.0, MAT(0xf1e9d8), 0, 8.6, 4.95); m.name = "plafond_piece"; group.add(m); }
+    return;
+  }
+  const wallM = MAT(0xe6e2d8);
+  for (const s of [-1, 1]) { const m = box(0.4, 9, 9.8, wallM, s * 6.2, 4.5, 7.35); m.name = "mur_piece"; group.add(m); }
+  { const m = box(12.8, 9, 0.4, wallM, 0, 4.5, 12.1); m.name = "mur_piece"; group.add(m); }
+  { const m = box(12.8, 0.3, 18.6, MAT(0xf3efe4), 0, 9.1, 3.1); m.name = "plafond_piece"; group.add(m); }
 }
 
 /** Boulangerie : comptoir vitré, pains, four et ardoise. */
@@ -4573,6 +4682,8 @@ export function createStage3D(W, H, style, video, timeline) {
   function dressSet(group, id, seed) {
     if (group.userData.dressed) return;
     group.userData.dressed = true;
+    // la cabine d'ascenseur n'a aucun meuble : ni lampe, ni commode, ni table
+    if (id === "elevator" || id === "hallway") return;
     const g = new THREE.Group();
     const wood = MAT(0x8a5a34);
     const metal = MAT(0x3c4250);
@@ -4678,6 +4789,7 @@ export function createStage3D(W, H, style, video, timeline) {
       // ressemblent plus (maisons, murs, meubles différents).
       const build = SET_BUILDERS[id] || buildRoom;
       const group = build(pal, seedBase, city);
+      fermerPiece(group, id);
       dressSet(group, id, seedBase);
       // Noms lisibles : le plancher s'appelle « sol » (la règle de masquage ne
       // cache jamais le sol), et aucun objet ne s'appelle « BoxGeometry ».
@@ -4728,8 +4840,16 @@ export function createStage3D(W, H, style, video, timeline) {
   // ---- distribution : les trois personnages du script, avec leur aspect.
   // Sans elle (vieilles vidéos), le rendu garde son héros par défaut.
   const distribution = video?.distribution || null;
+  if (distribution) appliquerGenres(distribution, (timeline && timeline.scenes) || video.scenes || []);
   const lookHeros = distribution ? aspectDe(distribution.heros) : null;
   const lookSecondaire = distribution ? aspectDe(distribution.secondaire) : null;
+  // objets portés persistants et étages de l'ascenseur, scène par scène
+  const scenesTimeline = (timeline && timeline.scenes) || video.scenes || [];
+  const portesParScene = distribution ? objetsPortesParScene(scenesTimeline, distribution) : [];
+  // Le decor de chaque scene, pour savoir quand on ENTRE ou SORT de la cabine :
+  // c'est la que les deux battants s'ouvrent sur le palier.
+  const setsParScene = scenesTimeline.map((s, i) => sceneSet(s, video, i));
+  const etagesScene = etagesParScene(scenesTimeline);
   const hero = makeCharacter(pal, seedBase, lookHeros
     ? { sex: lookHeros.sex, age: lookHeros.age, shirt: lookHeros.shirt, pants: lookHeros.pants, hair: lookHeros.hair, cut: lookHeros.cut, skin: lookHeros.skin, coat: lookHeros.coat, vest: lookHeros.vest, scarf: lookHeros.scarf }
     : { sex: heroSex, age: heroAge, shirt: "#ff6a12", pants: "#1e2b4a" });
@@ -5039,6 +5159,27 @@ export function createStage3D(W, H, style, video, timeline) {
   const propHolder = new THREE.Group();
   propHolder.name = "propHolder";
   scene.add(propHolder);
+  // second objet tenu dans l'autre main quand le script en nomme un autre
+  const propHolder2 = new THREE.Group();
+  propHolder2.name = "propHolder2";
+  scene.add(propHolder2);
+  let currentProp2 = null;
+  const props2 = new Map();
+  function setProp2(emoji) {
+    if (currentProp2) { propHolder2.remove(currentProp2); currentProp2 = null; }
+    if (!emoji || !hasPropModel(emoji)) return;
+    let g2 = props2.get(emoji);
+    if (!g2) {
+      g2 = makeProp(emoji, pal);
+      g2.name = "prop2 " + emoji;
+      const bb = new THREE.Box3().setFromObject(g2);
+      g2.userData.baseFix = Number.isFinite(bb.min.y) ? (g2.position.y || 0) - bb.min.y : 0;
+      props2.set(emoji, g2);
+    }
+    g2.position.y = g2.userData.baseFix || 0;
+    currentProp2 = g2;
+    propHolder2.add(g2);
+  }
   let currentProp = null;
   // deux derniers cadres vus : sert à refuser trois plans identiques d'affilée
   const shotHist = [];
@@ -5084,7 +5225,7 @@ export function createStage3D(W, H, style, video, timeline) {
     // autour de y = 0,8 et flottaient à hauteur de taille une fois posés.
     if (g.userData.baseFix === undefined) {
       const bb = new THREE.Box3().setFromObject(g);
-      g.userData.baseFix = Number.isFinite(bb.min.y) ? -bb.min.y : 0;
+      g.userData.baseFix = Number.isFinite(bb.min.y) ? (g.position.y || 0) - bb.min.y : 0;
     }
     g.position.y = g.userData.baseFix;
     currentProp = g;
@@ -5308,7 +5449,7 @@ export function createStage3D(W, H, style, video, timeline) {
           if (familyOf(o) !== "décor") continue;
           // Le sol et le tapis restent toujours visibles : les cacher ouvrait un
           // trou bleu sous les personnages (v7, 41,0 s).
-          if (o.name === "sol" || o.name === "tapis") continue;
+          if (o.name === "sol" || o.name === "tapis" || o.name === "mur_piece" || o.name === "plafond_piece") continue;
           if (dansArbre(o, c.root)) continue;
           const bx = new THREE.Box3().setFromObject(o);
           if (bx.isEmpty()) continue;
@@ -5344,7 +5485,7 @@ export function createStage3D(W, H, style, video, timeline) {
           for (const grp of sets.values()) {
             grp.traverse((o) => {
               if (!o.isMesh || o.visible === false || maskedNow.includes(o)) return;
-              if (o.name === "sol" || o.name === "tapis") return;
+              if (o.name === "sol" || o.name === "tapis" || o.name === "mur_piece" || o.name === "plafond_piece") return;
               if (dansArbre(o, c.root)) return;
               const mm = o.material;
               if (mm && mm.transparent && (mm.opacity ?? 1) < 0.35) return;
@@ -5633,6 +5774,41 @@ export function createStage3D(W, H, style, video, timeline) {
     // l'image ne montrait plus ce que la scène racontait.
     const setId = api.forceSet || sceneSets[idx] || sceneSet(cur, video, idx);
     applySet(setId);
+    // ---- ascenseur : afficheur d'étage lumineux et portes qui s'ouvrent sur le palier
+    {
+      const setG = sets.get(setId);
+      if (setG && setG.userData.afficheur) {
+        const etage = etagesScene[idx] || 1;
+        const A = setG.userData.afficheur;
+        if (A.etage !== etage) {
+          A.etage = etage;
+          const x2 = A.canvas.getContext("2d");
+          x2.fillStyle = "#10151c"; x2.fillRect(0, 0, 256, 96);
+          x2.strokeStyle = "#ffd23f"; x2.lineWidth = 4; x2.strokeRect(5, 5, 246, 86);
+          x2.fillStyle = "#ffd23f";
+          x2.font = "900 62px Arial, sans-serif";
+          x2.textAlign = "center"; x2.textBaseline = "middle";
+          x2.fillText("▲ " + etage, 128, 52);
+          A.texture.needsUpdate = true;
+        }
+      }
+      const pg = setG && setG.getObjectByName ? setG.getObjectByName("porteGauche") : null;
+      const pd = setG && setG.getObjectByName ? setG.getObjectByName("porteDroite") : null;
+      if (pg && pd) {
+        const localScene = Math.max(0, t - (cur?.start || 0));
+        const entreSort = setId === "elevator" && (
+          (setsParScene[idx - 1] && setsParScene[idx - 1] !== "elevator") ||
+          (setsParScene[idx + 1] && setsParScene[idx + 1] !== "elevator")
+        );
+        // Portes ouvertes au debut de la scene d'entree/sortie, puis refermees :
+        // on voit le palier, et la cabine repart portes fermees.
+        const kTransition = entreSort ? clamp(1 - (localScene - 1.15) / 0.45) : 0;
+        const k = clamp((localScene - 0.15) / 0.55) * (porteCabineOuverte(cur) ? 1 : kTransition);
+        for (const s2 of [pg, pd]) {
+          s2.position.x = lerp(s2.userData.xFerme, s2.userData.xOuvert, k);
+        }
+      }
+    }
     // ---- rideau de fer : la grille du décor d'atelier descend quand le texte
     // parle d'une porte fermée, puis se lève. Le groupe est nommé « rideau ».
     {
@@ -5733,6 +5909,13 @@ export function createStage3D(W, H, style, video, timeline) {
       else act = FALLBACK_ACTS[Math.abs(idx) % FALLBACK_ACTS.length];
     }
     if (act === "reach" && !endZone && Math.abs(idx) % 4 !== 0) act = FALLBACK_ACTS[(idx + 2) % FALLBACK_ACTS.length];
+    // Sujet du verbe lu dans le script : seul ce personnage fait le geste,
+    // l'autre reagit (regard, hochement, sourire) ou recoit avec 0,3 s de retard.
+    const sujetGeste = distribution && cur ? sujetDeScene(cur, distribution) : "heros";
+    const reciproque = !!cur && gesteReciproque(cur);
+    const destinataireGeste = cur && distribution ? destinataireDeScene(cur, distribution) : "";
+    const acteursGeste = !cur ? [] : reciproque ? ["heros", "secondaire"] : [sujetGeste === "tous" ? "heros" : sujetGeste];
+    api._geste = { act: act || "", sujet: sujetGeste, acteurs: acteursGeste, reciproque };
     const dir = api.poster ? 1 : (planShotCur.index + idx) % 2 ? 1 : -1;
     // position du personnage secondaire dans les plans qui le montrent.
     // À 0,78 il entrait dans le corps du héros (personnage de 1,3 de large) et
@@ -5840,11 +6023,12 @@ export function createStage3D(W, H, style, video, timeline) {
     if (!api.override) {
       if (placeId === "interior") {
         const tight = planShotCur.kind === "face" || planShotCur.kind === "close";
-        // recul suffisant pour que le comptoir et les tables entrent dans le
-        // cadre : à 5,6 le plan moyen ne montrait qu'un mur et le sol.
-        camPos = new THREE.Vector3(place.x + 0.25, 2.85, place.z + (tight ? lerp(9.6, 8.8, ease(q)) : lerp(9.8, 9.0, ease(q))));
-        target = new THREE.Vector3(place.x, tight ? 2.28 : 2.0, place.z);
-        fov = tight ? 34 : 57;
+        const b = bornesPiece(setId);
+        // la caméra reste DANS la pièce : chaque décor a sa place de caméra
+        const camZ = tight ? Math.max(b.camZ - 0.35, (b.z0 || -5) + 0.9) : b.camZ || 9.4;
+        camPos = new THREE.Vector3(place.x + (setId === "elevator" ? 0 : 0.25), tight ? Math.min(b.camY || 2.85, 2.9) : b.camY || 2.85, place.z + camZ);
+        target = new THREE.Vector3(place.x, tight ? 2.3 : setId === "elevator" ? 1.92 : 2.0, place.z);
+        fov = tight ? b.fovSerre || 34 : b.fov || 57;
       } else if (placeId !== "aerial") {
         camPos.x += place.x;
         camPos.z += place.z;
@@ -5994,13 +6178,21 @@ export function createStage3D(W, H, style, video, timeline) {
 
     hero.root.position.x = heroX + place.x;
     hero.root.position.z = heroZ + place.z;
+    // un personnage ne rentre jamais dans un mur : on le garde dans la pièce
+    {
+      const bp = bornesPiece(setId);
+      if (bp.ferme) {
+        hero.root.position.x = Math.max(bp.x0 + 0.78, Math.min(bp.x1 - 0.78, hero.root.position.x));
+        hero.root.position.z = Math.max(bp.z0 + 0.55, Math.min(bp.z1 - 0.75, hero.root.position.z));
+      }
+    }
     // positions monde : les garde-fous de cadrage raisonnent dans le lieu
-    const heroWX = heroX + place.x;
-    const heroWZ = heroZ + place.z;
+    const heroWX = hero.root.position.x;
+    const heroWZ = hero.root.position.z;
 
     // suivi en marche : la caméra se replace à côté de lui à chaque image,
     // même distance, même hauteur. Le décor défile, le sujet reste stable.
-    if (planShotCur.kind === "track" && !api.override) {
+    if (planShotCur.kind === "track" && !api.override && placeId !== "interior") {
       camPos.set(heroWX + 2.8 * dir, 1.95, heroWZ + 6.8);
       target.set(heroWX, 1.72, heroWZ - 0.3);
       camera.position.copy(camPos);
@@ -6010,7 +6202,7 @@ export function createStage3D(W, H, style, video, timeline) {
     // moyen : il traverse l'image au lieu de poser devant l'objectif. Le cadre
     // reste trois-quarts (caméra décalée de 1,7 unité).
     const movingAct = act === "run" || act === "walk" || act === "jump" || act === "carry" || act === "throw" || act === "dance" || act === "pousser" || act === "rouler" || act === "marcher" || act === "emmener";
-    if (movingAct && planShotCur.kind === "medium" && !api.override) {
+    if (movingAct && planShotCur.kind === "medium" && !api.override && placeId !== "interior") {
       camPos.set(heroWX + 1.7 * dir, 2.15, heroWZ + 8.4);
       target.set(heroWX - 0.2 * dir, 1.72, heroWZ - 0.1);
       camera.position.copy(camPos);
@@ -6044,6 +6236,10 @@ export function createStage3D(W, H, style, video, timeline) {
       if (Math.abs(partnerX - heroX) < 1.5) partnerX = heroX + (partnerX >= heroX ? 1.5 : -1.5);
       partnerWalk = isTwo ? clamp((1.05 * (6 * pq * (1 - pq))) / planDur / 1.15) : 0;
       partner.root.position.set(partnerX + place.x, 0, 0.12 + place.z);
+      {
+        const bp = bornesPiece(setId);
+        if (bp.ferme) partner.root.position.x = Math.max(bp.x0 + 0.78, Math.min(bp.x1 - 0.78, partner.root.position.x));
+      }
       partner.root.rotation.y = 0.55 * dir;
       // deux corps ne se touchent jamais à l'écran
       separateOnScreen(hero, partner, 0.5);
@@ -6115,7 +6311,14 @@ export function createStage3D(W, H, style, video, timeline) {
     // l'image ne montrait aucun geste, même avec 71,6° dans les données.
     // Le geste se joue sur le héros : c'est le corps au centre de l'image.
     // Le revenant le rejoue de son côté quand il est là (bloc du fantôme).
-    applyAction(hero, act, t, sceneQ);
+    const herosFaitGeste = !!act && (!distribution || acteursGeste.includes("heros"));
+    if (herosFaitGeste) applyAction(hero, act, t, sceneQ);
+    else if (act && distribution) {
+      if (destinataireGeste === "heros" && /^(donner|tendre|montrer)$/.test(String(act))) {
+        if (local > 0.35) applyAction(hero, "recevoir", t - 0.35, sceneQ);
+        else applyAction(hero, "reagir", t, sceneQ);
+      } else applyAction(hero, "reagir", t, sceneQ);
+    }
     // Sur un vélo, on regarde DEVANT soi : le modèle du vélo est posé le long
     // de l'axe X, le cavalier doit donc se tourner de 90° dans le sens de la
     // marche. Sans cela il restait assis de face, comme sur une chaise.
@@ -6255,7 +6458,10 @@ export function createStage3D(W, H, style, video, timeline) {
         // sur le vélo, ou tendent une main. Sans cela il restait planté à
         // côté de l'action, comme une statue.
         // « rouler » est réservé au cavalier : lui reste debout et regarde.
-        if (act) applyAction(g, act === "rouler" ? "regarder" : act, t + 0.5, sceneQ);
+        if (act && distribution) {
+          if (reciproque || acteursGeste.includes("central")) applyAction(g, act === "rouler" ? "regarder" : act, t + 0.15, sceneQ);
+          else applyAction(g, "reagir", t + 1.3, sceneQ);
+        } else if (act) applyAction(g, act === "rouler" ? "regarder" : act, t + 0.5, sceneQ);
       } else if (ghost) {
         ghost.root.visible = false;
       }
@@ -6265,7 +6471,6 @@ export function createStage3D(W, H, style, video, timeline) {
     // personnages debout côte à côte ne racontaient pas la fin.
     const finVelo =
       lastScene?.objet === "velo" ||
-      lastScene?.fin === true ||
       /\bvelo|bicyclette/.test(
         `${lastScene?.narration || ""} ${lastScene?.text || ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       );
@@ -6462,9 +6667,17 @@ export function createStage3D(W, H, style, video, timeline) {
         mood: sceneMood(cur, idx + 1),
         still: true,
       });
-      // Plan à deux : l'action se voit sur les DEUX corps. Le partenaire
-      // répond au geste du héros au lieu de rester planté à côté.
-      if (act) applyAction(partner, act === "rouler" ? "regarder" : act, t + 0.9, sceneQ);
+      // Plan à deux : seul le sujet du verbe fait le geste. L'autre reagit ;
+      // s'il est le destinataire ("donne a Zoe"), il tend les mains avec 0,35 s
+      // de decalage.
+      if (act) {
+        if (!distribution) applyAction(partner, act === "rouler" ? "regarder" : act, t + 0.9, sceneQ);
+        else if (reciproque || acteursGeste.includes("secondaire")) applyAction(partner, act === "rouler" ? "regarder" : act, t + 0.15, sceneQ);
+        else if (destinataireGeste === "secondaire" && /^(donner|tendre|montrer)$/.test(String(act))) {
+          if (local > 0.35) applyAction(partner, "recevoir", t - 0.35, sceneQ);
+          else applyAction(partner, "reagir", t, sceneQ);
+        } else applyAction(partner, "reagir", t, sceneQ);
+      }
     }
 
     // ---- accessoire : l'objet nommé par la scène passe avant l'emoji générique
@@ -6482,7 +6695,17 @@ export function createStage3D(W, H, style, video, timeline) {
     // scène « le gardien lève la barrière » doit montrer une vraie barrière.
     const barrierCue = act === "barriere";
     const namedPropNow = endZone ? "" : bikeCue ? "🚲" : barrierCue ? "⛔" : sceneProp(cur) || (keyPropEmoji && Math.abs(idx) % 2 === 0 ? keyPropEmoji : "");
-    const propEmoji = namedPropNow || (!endZone && cur?.emoji ? objectForSet(setId) : "");
+    // objet porté persistant : une fois pris, il reste en main jusqu'à ce que le
+    // script dise qu'il est posé, donné ou perdu. Aucun plan ne le remplace.
+    const porte = portesParScene.length
+      ? portesParScene[Math.min(idx, portesParScene.length - 1)] || null
+      : null;
+    api._objetPorte = porte
+      ? { nom: porte.emoji, role: porte.porteur, porteur: (distribution && distribution[porte.porteur]?.nom) || porte.porteur, pose: !!porte.pose }
+      : null;
+    api._porteurObjet = null;
+    const prop2Emoji = porte && namedPropNow && namedPropNow !== porte.emoji && hasPropModel(namedPropNow) && !endZone ? namedPropNow : "";
+    const propEmoji = porte ? porte.emoji : namedPropNow || (!endZone && cur?.emoji ? objectForSet(setId) : "");
     const isBike = propEmoji.includes("🚲");
     const isBarrier = propEmoji.includes("⛔");
     // Le geste décide de la place du vélo : poussé devant, ou sous le cavalier.
@@ -6499,6 +6722,13 @@ export function createStage3D(W, H, style, video, timeline) {
       // à côté du héros, derrière son épaule : l'objet se lit, sans le masquer
       propHolder.position.set(1.35 + place.x, 0, -0.65 + place.z);
       propHolder.scale.setScalar(1.1);
+      if (porte && currentProp) {
+        const rP = porte.porteur === "secondaire" && partner.root.visible ? partner.root : hero.root;
+        const scP = rP.scale.y || 1;
+        api._porteurObjet = { root: rP, role: porte.porteur, pose: !!porte.pose };
+        propHolder.position.set(rP.position.x, porte.pose ? 0.05 : 1.46 * scP, rP.position.z + (porte.pose ? 0.95 : 1.02) * scP);
+        propHolder.scale.setScalar(1.05);
+      }
     } else if (!endZone && ["medium", "wide", "two", "track", "guest", "close", "face", "top", "crowd"].includes(planShotCur.kind)) {
       setProp(propEmoji, true, copies);
       // l'objet nommé est TOUJOURS près du héros (ou dans sa main), jamais
@@ -6520,7 +6750,27 @@ export function createStage3D(W, H, style, video, timeline) {
       // côté et le personnage semblait le regarder sans le toucher.
       const estGateau = propEmoji.includes("🎂");
       if (estGateau) api._porteurGateau = null;
-      if (estGateau) {
+      const porteurPersistant = (() => {
+        if (!porte) return false;
+        const rP = porte.porteur === "secondaire" && partner.root.visible ? partner.root
+          : porte.porteur === "central" && ghost && ghost.root.visible ? ghost.root : hero.root;
+        const scP = rP.scale.y || 1;
+        const yawP = rP.rotation.y || 0;
+        api._porteurObjet = { root: rP, role: porte.porteur, pose: !!porte.pose };
+        if (porte.pose) {
+          propHolder.position.set(rP.position.x + (porte.porteur === "secondaire" ? -0.62 : 0.62) * scP, 0.05, rP.position.z + 0.92 * scP);
+          propHolder.rotation.y = 0;
+          propHolder.scale.setScalar(1.0);
+        } else {
+          propHolder.position.set(rP.position.x + Math.sin(yawP) * 1.02 * scP, 1.46 * scP, rP.position.z + Math.cos(yawP) * 1.02 * scP);
+          propHolder.rotation.y = yawP;
+          propHolder.scale.setScalar(1.05);
+        }
+        return true;
+      })();
+      if (porteurPersistant) {
+        // l'objet porté est dans les mains du porteur (ou posé devant lui)
+      } else if (estGateau) {
         // Porteur : Léo (héros) jusqu'à ce que Zoé le reçoive / le pose.
         const txtG = `${cur?.narration || ""} ${cur?.text || ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         const pourZoe = /\bzoe\b/.test(txtG) && /(?:pose|donne|tend|recoit|offre|apporte|remet)\s+(?:le\s+|son\s+)?gateau|gateau[^.]{0,40}(?:a|pour)\s+zoe/.test(txtG) && partner.root.visible;
@@ -6568,7 +6818,17 @@ export function createStage3D(W, H, style, video, timeline) {
         );
         propHolder.rotation.y = 0;
       }
-    } else if (endZone && (lastScene?.objet === "velo" || bikeCue || lastScene?.fin === true)) {
+    } else if (endZone && porte) {
+      // dernier plan : l'objet porté reste là où le script l'a laissé (posé près du porteur)
+      setProp(porte.emoji, true, 1);
+      if (currentProp) currentProp.position.y = currentProp.userData.baseFix || 0;
+      const rP = porte.porteur === "secondaire" && partner.root.visible ? partner.root : hero.root;
+      const scP = rP.scale.y || 1;
+      api._porteurObjet = { root: rP, role: porte.porteur, pose: true };
+      propHolder.position.set(rP.position.x + (porte.porteur === "secondaire" ? -0.62 : 0.62) * scP, 0.05, rP.position.z + 0.92 * scP);
+      propHolder.rotation.y = 0;
+      propHolder.scale.setScalar(1.0);
+    } else if (endZone && (lastScene?.objet === "velo" || bikeCue)) {
       // Dernière image : le vélo de l'histoire reste dans le cadre, posé au
       // sol, à côté du héros. La chute disait « Lila roule sur le vélo rouge »
       // et l'image montrait deux personnages debout, sans vélo.
@@ -6592,6 +6852,20 @@ export function createStage3D(W, H, style, video, timeline) {
       setProp(null, false);
       api._porteurGateau = null;
       propHolder.rotation.y = 0;
+    }
+    setProp2(prop2Emoji);
+    if (currentProp2) {
+      if (currentProp2.rotation) currentProp2.rotation.y = 0;
+      const r2 = porte && porte.porteur === "secondaire" && partner.root.visible ? partner.root : hero.root;
+      const sc2 = r2.scale.y || 1;
+      const yaw2 = r2.rotation.y || 0;
+      propHolder2.position.set(
+        r2.position.x + Math.cos(yaw2) * -0.78 * sc2 + (porte && porte.porteur === "secondaire" ? -0.2 : 0.2),
+        1.18 * sc2,
+        r2.position.z + 0.86 * sc2
+      );
+      propHolder2.rotation.y = yaw2;
+      propHolder2.scale.setScalar(0.82);
     }
     // la lumière dorée suit l'objet visible ; sans objet elle s'éteint sans
     // quitter la scène (voir propGlow)
@@ -6943,8 +7217,8 @@ export function createStage3D(W, H, style, video, timeline) {
         {
           // Cabine ET couloir : deux nommés côte à côte, faces caméra (3/4),
           // corps disjoints, tous deux entiers dans le cadre.
-          const enCabine = !!(cur && cur.lieu === "elevator");
-          const ecartCab = enCabine ? 1.6 : 1.5;
+          const enCabine = !!(cur && cur.lieu === "elevator") || currentSet === "elevator";
+          const ecartCab = enCabine ? 1.5 : 1.5;
           const cx = (gauche.root.position.x + droite.root.position.x) / 2;
           gauche.root.position.x = cx - ecartCab / 2;
           droite.root.position.x = cx + ecartCab / 2;
@@ -7150,6 +7424,21 @@ export function createStage3D(W, H, style, video, timeline) {
       api._garde.hauteurGroupe = hauteurGroupe();
     }
 
+    // ---- la caméra reste bornée à l'intérieur de la pièce (jamais dans un mur)
+    {
+      const b = bornesPiece(setId);
+      if (b.ferme) {
+        const m = b.marge || 0.3;
+        let borne = false;
+        if (camera.position.x < b.x0 + m) { camera.position.x = b.x0 + m; borne = true; }
+        if (camera.position.x > b.x1 - m) { camera.position.x = b.x1 - m; borne = true; }
+        if (camera.position.z < b.z0 + m) { camera.position.z = b.z0 + m; borne = true; }
+        if (camera.position.z > b.z1 - m) { camera.position.z = b.z1 - m; borne = true; }
+        if (camera.position.y < b.y0 + 0.5) { camera.position.y = b.y0 + 0.5; borne = true; }
+        if (camera.position.y > b.y1 - 0.25) { camera.position.y = b.y1 - 0.25; borne = true; }
+        if (borne) { camera.lookAt(target); camera.updateMatrixWorld(true); }
+      }
+    }
     // ---- coupe de théâtre : un mur, une cloison ou un meuble entre la caméra
     // et un nommé est masqué POUR CETTE IMAGE. C'est le procédé du théâtre :
     // on enlève ce qui cache l'acteur au lieu de reculer hors de la pièce.
@@ -7204,7 +7493,7 @@ export function createStage3D(W, H, style, video, timeline) {
           for (const grp of sets.values()) {
             grp.traverse((o) => {
               if (!o.isMesh || o.visible === false || murs.has(o)) return;
-              if (o.name === "sol" || o.name === "tapis") return;
+              if (o.name === "sol" || o.name === "tapis" || o.name === "mur_piece" || o.name === "plafond_piece") return;
               if (dansArbre(o, r)) return;
               const mm = o.material;
               if (mm && mm.transparent && (mm.opacity ?? 1) < 0.35) return;
@@ -7227,25 +7516,97 @@ export function createStage3D(W, H, style, video, timeline) {
       api._coupe = murs.size;
     }
 
-    renderer.render(scene, camera);
-    // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
-
-    // Le gâteau tenu suit la main du porteur après le placement final
-    // (séparation, recadrage) : il reste dans ses mains, devant lui.
-    if (currentProp && api._porteurGateau) {
-      const porteurF = api._porteurGateau === "secondaire" && partner.root.visible ? partner.root : hero.root;
-      const scF = porteurF.scale.y || 1;
-      const yawF = porteurF.rotation.y || 0;
-      propHolder.position.set(
-        porteurF.position.x + Math.sin(yawF) * 0.92 * scF,
-        1.10 * scF,
-        porteurF.position.z + Math.cos(yawF) * 0.92 * scF
-      );
-      propHolder.rotation.y = yawF;
-      propHolder.scale.setScalar(1);
+    // L'objet porté suit la main du porteur APRÈS le placement final (séparation,
+    // recadrage), avant le rendu : l'image et la mesure montrent la même chose.
+    if (currentProp && api._porteurObjet) {
+      const rF = api._porteurObjet.root;
+      const scF = rF.scale.y || 1;
+      const yawF = rF.rotation.y || 0;
+      if (api._porteurObjet.pose) {
+        // Pose : l'objet va ENTRE les deux personnages (centre du cadre), pas
+        // vers le bord ou le porteur se trouve. Un cote fixe le coupait a
+        // l'image en fin de film.
+        let oxPose = rF.position.x + (rF.position.x >= 0 ? -0.62 : 0.62) * scF;
+        try {
+          const autres = [hero.root, partner.root, ghost && ghost.root].filter((o) => o && o !== rF && o.visible);
+          let proche = null, dist = Infinity;
+          for (const o of autres) {
+            const d = Math.hypot(o.position.x - rF.position.x, o.position.z - rF.position.z);
+            if (d < dist) { dist = d; proche = o; }
+          }
+          if (proche && dist < 3.2) oxPose = (rF.position.x + proche.position.x) / 2;
+        } catch {}
+        // Un petit objet pose (lettre, photo) se met devant tous les nommes :
+        // dans une chambre ou une cuisine, un meuble ne le cache plus.
+        const petitPose = /[✉📷📱🔑🗝]/.test(String(propEmoji || ""));
+        let ozPose = rF.position.z + 0.92 * scF;
+        if (petitPose) {
+          let zMaxPose = rF.position.z;
+          for (const o of [hero.root, partner.root, ghost && ghost.root]) {
+            if (o && o.visible && o.position.z > zMaxPose) zMaxPose = o.position.z;
+          }
+          ozPose = zMaxPose + 1.6 * scF;
+        }
+        propHolder.position.set(oxPose, 0.05, ozPose);
+        propHolder.rotation.y = 0;
+        propHolder.scale.setScalar(1.0);
+      } else {
+        // Tenu : devant la poitrine, toujours du cote camera (jamais derriere
+        // la tete du porteur), puis ramene dans le cadre s'il touche un bord.
+        const ox = rF.position.x + Math.sin(yawF) * 0.35 * scF;
+        const oy = 1.25 * scF;
+        // Les petits objets (lettre, photo, telephone) passent un peu plus
+        // devant le corps : un autre personnage ne les cache plus.
+        const petitObjet = /[✉📷📱🔑🗝]/.test(String(propEmoji || ""));
+        let oz = rF.position.z + 0.95 * scF;
+        if (petitObjet) {
+          // Un petit objet tenu par un personnage au fond doit passer DEVANT
+          // tous les nommes, sinon un corps le cache completement (A1, photo).
+          let zMax = rF.position.z;
+          for (const o of [hero.root, partner.root, ghost && ghost.root]) {
+            if (o && o.visible && o.position.z > zMax) zMax = o.position.z;
+          }
+          oz = zMax + 0.9 * scF;
+        }
+        propHolder.position.set(ox, oy, oz);
+        try {
+          camera.updateMatrixWorld();
+          const vObj = new THREE.Vector3(ox, oy + 0.25 * scF, oz);
+          const fwd = new THREE.Vector3();
+          camera.getWorldDirection(fwd);
+          const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+          const rel = vObj.clone().sub(camera.position);
+          const depth = rel.dot(fwd);
+          if (depth > 0.2) {
+            const halfW = Math.tan(((camera.fov || 60) * Math.PI) / 360) * depth * camera.aspect;
+            const ndc = rel.dot(right) / halfW;
+            if (Math.abs(ndc) > 0.45) {
+              const shift = (Math.abs(ndc) - 0.45) * halfW * Math.sign(ndc);
+              propHolder.position.addScaledVector(right, -shift);
+            }
+          }
+        } catch {}
+        propHolder.rotation.y = yawF;
+        propHolder.scale.setScalar(1.05);
+      }
       if (currentProp.rotation) currentProp.rotation.y = 0;
+    }
+    // Un accessoire ne traverse jamais un mur : on le ramène dans la pièce.
+    if (currentProp) {
+      const bP = bornesPiece(setId);
+      if (bP.ferme) {
+        const bbP = new THREE.Box3().setFromObject(propHolder);
+        if (!bbP.isEmpty()) {
+          const dxP = Math.max(0, bP.x0 + 0.05 - bbP.min.x) - Math.max(0, bbP.max.x - (bP.x1 - 0.05));
+          const dzP = Math.max(0, bP.z0 + 0.05 - bbP.min.z) - Math.max(0, bbP.max.z - (bP.z1 - 0.05));
+          propHolder.position.x += dxP;
+          propHolder.position.z += dzP;
+        }
+      }
       propGlow.position.set(propHolder.position.x, propHolder.position.y + 0.9, propHolder.position.z + 0.3);
     }
+    renderer.render(scene, camera);
+    // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
 
     // ---- contrôle automatique de l'image (window.__verifier) : qui est à
     // l'écran, son matériau (opacité, teinte) et la part de sa boîte englobante
@@ -7269,6 +7630,25 @@ export function createStage3D(W, H, style, video, timeline) {
           api._masque.setSize(WM, HM, false);
           api._masque.setClearColor(0x000000, 1);
         } catch { api._masque = null; }
+      }
+      // ---- camera dans la piece + pixels hors decor (rendu de test sur fond rose)
+      const bornesMes = bornesPiece(currentSet);
+      let camera_dans_piece = true;
+      let pct_hors_decor = 0;
+      if (bornesMes.ferme) {
+        camera_dans_piece = cameraDansPiece(currentSet, [camera.position.x, camera.position.y, camera.position.z]);
+        if (api._masque) {
+          const fond0 = scene.background;
+          scene.background = new THREE.Color(0xff00ff);
+          api._masque.render(scene, camera);
+          const glm = api._masque.getContext();
+          const bufm = new Uint8Array(WM * HM * 4);
+          glm.readPixels(0, 0, WM, HM, glm.RGBA, glm.UNSIGNED_BYTE, bufm);
+          let rose = 0;
+          for (let im = 0; im < bufm.length; im += 4) if (bufm[im] > 240 && bufm[im + 1] < 30 && bufm[im + 2] > 240) rose++;
+          pct_hors_decor = +((rose / (WM * HM)) * 100).toFixed(3);
+          scene.background = fond0;
+        }
       }
       const blancM = new THREE.MeshBasicMaterial({ color: 0xffffff });
       // Les autres corps et le décor écrivent NOIR : avec colorWrite à faux,
@@ -7427,9 +7807,63 @@ export function createStage3D(W, H, style, video, timeline) {
         const surfO = surface(currentProp);
         const dedO = silO && silO.all > 0 ? silO.ratio : 0;
         const occO = surfO && surfO.seul > 0 ? Math.min(1, surfO.vu / surfO.seul) : 1;
-        objet = { nom: propEmoji || "", dedans: +dedO.toFixed(3), occlusion: +occO.toFixed(3), part: +(dedO * occO).toFixed(3) };
+        const op = api._objetPorte || null;
+        objet = {
+          nom: propEmoji || "",
+          dedans: +dedO.toFixed(3),
+          occlusion: +occO.toFixed(3),
+          part: +(dedO * occO).toFixed(3),
+          porte: !!op,
+          nom_porte: op ? op.nom : "",
+          porteur: op ? op.porteur : "",
+          pose: !!(op && op.pose),
+        };
       }
-      api.verif = { t: +t.toFixed(2), scene: idx, persos, objet };
+      // accessoires du lieu : aucun ne doit depasser des murs
+      let prop_dans_mur = 0;
+      const accessoires = [];
+      if (bornesMes.ferme && currentProp) {
+        const bbP = new THREE.Box3().setFromObject(propHolder);
+        if (!bbP.isEmpty()) {
+          prop_dans_mur = +Math.max(0, bornesMes.x0 - bbP.min.x, bbP.max.x - bornesMes.x1, bornesMes.z0 - bbP.min.z, bbP.max.z - bornesMes.z1).toFixed(3);
+        }
+        accessoires.push({ nom: propEmoji || "objet", dans_mur: prop_dans_mur });
+      }
+      if (bornesMes.ferme) {
+        const grpMes = sets.get(currentSet);
+        const nomsAmb = new Set(["lampe", "plante", "commode", "table", "chaise", "banc", "poubelle", "lampadaire", "rampe", "panneauBoutons", "afficheur", "plafonnier"]);
+        const vusAmb = new Set();
+        if (grpMes) {
+          grpMes.traverse((o) => {
+            if (!o.isMesh || !nomsAmb.has(o.name) || vusAmb.has(o.name)) return;
+            vusAmb.add(o.name);
+            const bb = new THREE.Box3().setFromObject(o);
+            if (bb.isEmpty()) return;
+            const dep = Math.max(0, bornesMes.x0 - bb.min.x, bb.max.x - bornesMes.x1, bornesMes.z0 - bb.min.z, bb.max.z - bornesMes.z1);
+            accessoires.push({ nom: o.name, dans_mur: +dep.toFixed(3) });
+          });
+        }
+      }
+      api._accessoires = accessoires;
+      api.verif = {
+        t: +t.toFixed(2),
+        scene: idx,
+        persos,
+        objet,
+        camera_dans_piece,
+        pct_hors_decor,
+        prop_dans_mur,
+        accessoires,
+        geste: api._geste || null,
+        genres: distribution
+          ? {
+              heros: distribution.heros?.genre || "",
+              secondaire: distribution.secondaire?.genre || "",
+              central: distribution.central?.genre || "",
+              noms: [distribution.heros?.nom || "", distribution.secondaire?.nom || "", distribution.central?.nom || ""],
+            }
+          : null,
+      };
     } catch {}
 
     // Chevauchement des boîtes englobantes des nommés visibles (0 = aucun).
@@ -7454,7 +7888,7 @@ export function createStage3D(W, H, style, video, timeline) {
         if (paires) api._chevauche = +maxO.toFixed(3);
       } catch {}
     }
-    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, masques: api._masques || [], gabarit: api._gabarit || null, chevauche: api._chevauche ?? null, centre: api._centre ?? null, occlLeft: occ.left, occBlocked: occ.blocked, garde: api._garde || null, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)], ghostAt: ghost?.root.visible ? [ghost.root.position.x, ghost.root.position.z].map((v) => +v.toFixed(1)) : null };
+    api.last = { setId, idx, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", geste: api._geste || null, accessoires: api._accessoires || [], prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, masques: api._masques || [], gabarit: api._gabarit || null, chevauche: api._chevauche ?? null, centre: api._centre ?? null, occlLeft: occ.left, occBlocked: occ.blocked, garde: api._garde || null, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)], ghostAt: ghost?.root.visible ? [ghost.root.position.x, ghost.root.position.z].map((v) => +v.toFixed(1)) : null };
   }
 
   function dispose() {

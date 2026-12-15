@@ -1,3 +1,4 @@
+import { sceneProp } from "./sets.js";
 /**
  * Le pont entre la distribution écrite et les personnages à l'écran.
  *
@@ -75,6 +76,16 @@ function teinteDe(trait) {
   return "";
 }
 
+/* Prénoms usuels des histoires : genre par défaut, avant le choix explicite
+   de la distribution. Complété par les pronoms et accords du script. */
+export const GENRE_PRENOMS = {
+  leo: "m", marc: "m", paul: "m", luc: "m", hugo: "m", nathan: "m", louis: "m", adam: "m", noah: "m",
+  tom: "m", sami: "m", malo: "m", rene: "m", henri: "m", max: "m", theo: "m", gabriel: "m", raphael: "m",
+  zoe: "f", sara: "f", lila: "f", emma: "f", lea: "f", lina: "f", chloe: "f", clara: "f", alice: "f",
+  juliette: "f", manon: "f", ines: "f", rose: "f", louise: "f", jeanne: "f", nina: "f", anna: "f", mia: "f",
+  maman: "f", papa: "m", mere: "f", pere: "m", grandmere: "f", grandpere: "m",
+};
+
 /**
  * L'aspect d'un personnage de la distribution.
  * Le trait écrit gagne ; ce qu'il ne dit pas vient du prénom (stable).
@@ -91,13 +102,14 @@ export function aspectDe(personnage) {
       : /vieux|vieil|age|personne agee|grand-pere|grand-mere/.test(trait)
         ? 70
         : 30 + (h % 16);
-  const sexe = /femme|fille|elle|mere|soeur|dame|mamie|vieille/.test(trait)
-    ? "f"
-    : /homme|garcon|il|papa|frere|monsieur|vieil homme/.test(trait)
-      ? "m"
-      : h % 2
-        ? "f"
-        : "m";
+  const genreDit = personnage?.genre === "m" || personnage?.genre === "f" ? personnage.genre : "";
+  const sexe = genreDit
+    || (/femme|fille|elle|mere|soeur|dame|mamie|vieille|robe|jupe/.test(trait)
+      ? "f"
+      : /homme|garcon|il|papa|frere|monsieur|vieil homme|costume/.test(trait)
+        ? "m"
+        : GENRE_PRENOMS[net(nom).split(" ")[0]]
+          || (h % 2 ? "f" : "m"));
 
   // Vêtement nommé : costume, veste, manteau, pull, chemise, robe.
   const costume = /costume|complet|smoking/.test(trait);
@@ -273,4 +285,342 @@ export function figurantsDe({ interieur = false, heure = "jour", presents: n = 1
   if (heure === "nuit") return n === 0 ? 1 : 0;
   if (heure === "soir" || heure === "aube") return 1;
   return n === 0 ? 2 : 1;
+}
+/* ------------------------------------------------------------------------
+   Genre, sujet du verbe, objets portés : lus dans le script.
+   ------------------------------------------------------------------------ */
+
+function phrasesDe(texte) {
+  return String(texte || "").split(/(?<=[.!?…])\s+|\n+/).filter((p) => p.trim());
+}
+
+/** Pronoms et accords d'une phrase : "f", "m" ou "". */
+function genreDansPhrase(phrase) {
+  const t = " " + net(phrase) + " ";
+  const f = /\b(elle|elles|une|ravie|surprise|soulagee|fatiguee|convaincue|enervee|emue|prete|assise|desolee|contente|heureuse|silencieuse|petite|grande|belle)\b/.test(t);
+  const m = /\b(il|ils|un|ravi|surpris|soulage|fatigue|convaincu|enerve|emu|pret|assis|desole|content|heureux|silencieux|petit|grand|beau)\b/.test(t);
+  if (f && !m) return "f";
+  if (m && !f) return "m";
+  return "";
+}
+
+/**
+ * Genre d'un personnage : le champ explicite de la distribution d'abord
+ * ("m", "f", "neutre"), puis les pronoms et accords du script là où le prénom
+ * est cité, puis la liste de prénoms. "neutre" si rien ne tranche.
+ */
+export function genreDe(personnage, texte = "", autresNoms = []) {
+  const g = String(personnage?.genre || "").trim().toLowerCase();
+  if (g === "m" || g === "masculin" || g === "homme") return "m";
+  if (g === "f" || g === "feminin" || g === "féminin" || g === "femme") return "f";
+  if (g === "neutre" || g === "n") return "neutre";
+  const nom = String(personnage?.nom || "").trim();
+  const trait = net(personnage?.trait || "");
+  if (/femme|fille|elle|mere|soeur|dame|mamie|vieille/.test(trait)) return "f";
+  if (/homme|garcon|papa|frere|monsieur|vieil homme/.test(trait)) return "m";
+  const cle = net(nom).split(" ")[0];
+  const ph = phrasesDe(texte);
+  const cleNom = net(nom).split(" ")[0];
+  for (let i = 0; i < ph.length; i++) {
+    if (!nom || !nomCite(ph[i], nom)) continue;
+    const basPh = net(ph[i]);
+    const at = basPh.indexOf(cleNom);
+    const autre = (autresNoms || []).some((n) => {
+      const c2 = net(n).split(" ")[0];
+      return c2 && c2 !== cleNom && nomCite(ph[i], n);
+    });
+    if (autre) {
+      // plusieurs prénoms dans la phrase : on lit le segment du prénom jusqu'au suivant
+      let fin = basPh.length;
+      for (const n of autresNoms || []) {
+        const c2 = net(n).split(" ")[0];
+        if (!c2 || c2 === cleNom) continue;
+        const ni = basPh.indexOf(c2, at + 1);
+        if (ni > at && ni < fin) fin = ni;
+      }
+      const g1 = genreDansPhrase(at >= 0 ? basPh.slice(at, fin) : basPh);
+      if (g1) return g1;
+      continue;
+    }
+    const apres = at >= 0 ? basPh.slice(at) : basPh;
+    const g1 = genreDansPhrase(apres);
+    if (g1) return g1;
+    if (i + 1 < ph.length && /^(il|elle|ils|elles)\b/i.test(ph[i + 1].trim())) {
+      const g2 = genreDansPhrase(ph[i + 1]);
+      if (g2) return g2;
+    }
+  }
+  if (cle && GENRE_PRENOMS[cle]) return GENRE_PRENOMS[cle];
+  const h = empreinte(nom);
+  return h % 2 ? "f" : "m";
+}
+
+/** Remplit le genre de chaque personnage (mutation douce, sans écraser un choix explicite). */
+export function appliquerGenres(distribution, scenes) {
+  if (!distribution) return distribution;
+  const texte = (scenes || []).map((s) => (s?.narration || "") + " " + (s?.text || "")).join(" ");
+  const nomsTous = ["heros", "secondaire", "central"].map((r) => distribution[r]?.nom).filter(Boolean);
+  for (const role of ["heros", "secondaire", "central"]) {
+    const p = distribution[role];
+    if (!p) continue;
+    if (!p.genre) p.genre = genreDe(p, texte, nomsTous);
+  }
+  return distribution;
+}
+
+/** Copie de la distribution avec genres remplis. */
+export function avecGenres(distribution, scenes) {
+  if (!distribution) return null;
+  const texte = (scenes || []).map((s) => (s?.narration || "") + " " + (s?.text || "")).join(" ");
+  const out = {};
+  const nomsTous = ["heros", "secondaire", "central"].map((r) => distribution[r]?.nom).filter(Boolean);
+  for (const role of ["heros", "secondaire", "central"]) {
+    const p = distribution[role];
+    out[role] = p ? { ...p, genre: p.genre || genreDe(p, texte, nomsTous) } : p;
+  }
+  return out;
+}
+
+/** Échappe un texte pour l'utiliser dans une expression régulière. */
+function escRe(t) {
+  return String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Verbes déjà conjugués qui trahissent le sujet (pour retrouver la personne qui agit). */
+const RACINES_ACT = {
+  reparer: ["repar", "demonte", "remonte", "visse", "bricole", "inspecte", "penche"],
+  pousser: ["pousse", "appuie"],
+  frapper: ["frapp", "toque", "cogne", "sonne"],
+  rouler: ["roule", "pedale", "enfourch"],
+  courir: ["court", "cour", "sprint", "galope"],
+  barriere: ["barriere", "leve", "baisse"],
+  poser: ["pose", "depose", "glisse"],
+  donner: ["donne", "tend", "remet", "rend", "offre", "passe"],
+  tendre: ["tend"],
+  appeler: ["appel", "telephone", "sonne", "saisit"],
+  parler: ["parle", "dit", "demande", "avoue", "murmure", "repond", "crie", "raconte", "explique", "tente", "hesite"],
+  montrer: ["montre", "designe", "pointe"],
+  emmener: ["emmene", "entraine", "tire"],
+  regarder: ["regarde", "observe", "fixe", "cherche"],
+  marcher: ["marche", "arrive", "avance", "traverse", "monte", "descend", "rejoint", "revient", "s'eloigne", "s'approche"],
+};
+
+/** Le geste est-il réciproque (les deux personnages le font vraiment ensemble) ? */
+export function gesteReciproque(scene) {
+  const t = net(scene?.narration || scene?.text || "");
+  return /s[' ]?embrassent|s[' ]?embrasse|se serrent la main|se donnent la main|se sourient|s[' ]?aiment|s[' ]?enlacent/.test(t);
+}
+
+/**
+ * Qui fait le geste de la scène ? "heros" | "secondaire" | "central" | "tous".
+ * On lit le sujet du verbe dans le script : le prénom juste avant le verbe du
+ * geste, sinon un pronom (elle → le personnage féminin, il → le héros), sinon
+ * le premier prénom cité, sinon le héros. Réciproque : "tous".
+ */
+export function sujetDeScene(scene, distribution) {
+  if (!distribution) return "heros";
+  if (gesteReciproque(scene)) return "tous";
+  const texte = String(scene?.narration || scene?.text || "");
+  const bas = net(texte);
+  const nomDuRole = (role) => distribution[role]?.nom || "";
+  const femelle = ["secondaire", "heros", "central"].find((r) => {
+    const p = distribution[r];
+    return p && genreDe(p, texte) === "f";
+  });
+  const male = ["heros", "central", "secondaire"].find((r) => {
+    const p = distribution[r];
+    return p && genreDe(p, texte) === "m";
+  });
+  const act = String(scene?.action || "").toLowerCase().trim();
+  const racines = RACINES_ACT[act] || [];
+  let at = -1;
+  for (const r of racines) {
+    const pos = bas.indexOf(r);
+    if (pos >= 0 && (at < 0 || pos < at)) at = pos;
+  }
+  if (at >= 0) {
+    const avant = bas.slice(0, at);
+    const debutPhrase = Math.max(avant.lastIndexOf("."), avant.lastIndexOf("!"), avant.lastIndexOf("?")) + 1;
+    const phraseAvant = bas.slice(debutPhrase, at);
+    let best = "", bestAt = -1;
+    for (const role of ["heros", "secondaire", "central"]) {
+      const n = net(nomDuRole(role));
+      if (!n) continue;
+      const re = new RegExp("(^|[^a-z])" + escRe(n) + "([^a-z]|$)", "g");
+      let m;
+      while ((m = re.exec(phraseAvant))) {
+        const p = m.index + m[1].length;
+        if (p > bestAt) { bestAt = p; best = role; }
+      }
+    }
+    if (best) return best;
+    if (/\belle\b|\belles\b/.test(phraseAvant) && femelle) return femelle;
+    if (/\bil\b|\bils\b/.test(phraseAvant) && male) return male;
+    const finPhrase = bas.slice(at).search(/[.!?]/);
+    const phraseApres = finPhrase < 0 ? bas.slice(at) : bas.slice(at, at + finPhrase);
+    let premRole = "", premAt = 1e9;
+    for (const role of ["heros", "secondaire", "central"]) {
+      const n = net(nomDuRole(role));
+      if (!n) continue;
+      const p = phraseApres.indexOf(n);
+      if (p >= 0 && p < premAt) { premAt = p; premRole = role; }
+    }
+    if (premRole) return premRole;
+  }
+  let firstRole = "", firstAt = 1e9;
+  for (const role of ["heros", "secondaire", "central"]) {
+    const n = net(nomDuRole(role));
+    if (!n) continue;
+    const p = bas.indexOf(n);
+    if (p >= 0 && p < firstAt) { firstAt = p; firstRole = role; }
+  }
+  if (firstRole) return firstRole;
+  for (const role of ["heros", "secondaire", "central"]) {
+    if (nomCite(texte, nomDuRole(role))) return role;
+  }
+  if (/\belle\b|\belles\b/.test(bas) && femelle) return femelle;
+  if (/\bil\b|\bils\b/.test(bas) && male) return male;
+  return "heros";
+}
+
+/** Rôles qui font le geste de la scène : le sujet seul (les deux si réciproque). */
+export function acteursDuGeste(scene, distribution) {
+  const sujet = sujetDeScene(scene, distribution);
+  if (sujet === "tous") return ["heros", "secondaire"];
+  return [sujet];
+}
+
+/** Le destinataire du geste (rôle), ou "" : « donne à Zoé », « tend vers Sara ». */
+export function destinataireDeScene(scene, distribution) {
+  if (!distribution) return "";
+  const bas = net(scene?.narration || scene?.text || "");
+  for (const role of ["heros", "secondaire", "central"]) {
+    const n = net(distribution[role]?.nom || "");
+    if (!n) continue;
+    const re = new RegExp("(a|pour|vers|devant|sur)\\s+" + escRe(n) + "([^a-z]|$)");
+    if (re.test(bas)) return role;
+  }
+  return "";
+}
+
+/* Objets qui se tiennent à la main et restent en main d'une scène à l'autre. */
+export const OBJETS_A_MAIN = ["\u{1F382}", "\u2709\uFE0F", "\u{1F4F7}", "\u{1F4F1}", "\u{1F511}", "\u{1F392}"];
+
+/**
+ * Objet porté persistant, scène par scène.
+ * Une fois pris, l'objet reste dans la main du porteur jusqu'à ce que le
+ * script dise qu'il le pose, le donne ou le perd.
+ * Renvoie pour chaque scène { emoji, porteur, pose, nomPorteur } ou null.
+ */
+export function objetsPortesParScene(scenes, distribution) {
+  const out = [];
+  const etats = new Map();
+  const list = Array.isArray(scenes) ? scenes : [];
+  const roleDeNom = (mot) => {
+    const m = net(mot);
+    for (const role of ["heros", "secondaire", "central"]) {
+      if (net(distribution?.[role]?.nom || "") === m) return role;
+    }
+    return "";
+  };
+  let dernierEmoji = "";
+  for (let i = 0; i < list.length; i++) {
+    const sc = list[i];
+    const emoji = sceneProp(sc);
+    if (emoji && OBJETS_A_MAIN.includes(emoji)) {
+      dernierEmoji = emoji;
+      const bas = net((sc?.narration || "") + " " + (sc?.text || ""));
+      const sujet = sujetDeScene(sc, distribution);
+      const st = etats.get(emoji) || { porteur: "", pose: false };
+      const nomAvant = (racine) => {
+        const at = bas.indexOf(racine);
+        if (at < 0) return "";
+        const avant = bas.slice(Math.max(0, at - 36), at).split(/[.!?]/).pop() || "";
+        let best = "", bestAt = -1;
+        for (const role of ["heros", "secondaire", "central"]) {
+          const n = net(distribution?.[role]?.nom || "");
+          if (!n) continue;
+          const m = avant.match(new RegExp("(^|[^a-z])" + escRe(n) + "([^a-z]|$)", "g"));
+          if (!m) continue;
+          const pos = avant.lastIndexOf(n);
+          if (pos > bestAt) { bestAt = pos; best = role; }
+        }
+        return best;
+      };
+      const tient = /\b(tient|garde|dans les bras|en main|dans sa main|dans les mains)\b/.test(bas);
+      const pose = /\b(pose|depose|glisse|abandonne|laisse tomber)\b/.test(bas);
+      // qui tient : le pronom ou le prénom juste avant le verbe « tient »
+      const quiTient = () => {
+        const at = bas.indexOf("tient");
+        if (at < 0) return "";
+        const avant = bas.slice(Math.max(0, at - 44), at);
+        if (/\belle\b/.test(avant)) {
+          const f = ["secondaire", "heros", "central"].find((r) => {
+            const p = distribution?.[r];
+            return p && genreDe(p, bas) === "f";
+          });
+          if (f) return f;
+        }
+        if (/\bil\b/.test(avant)) {
+          const m2 = ["heros", "central", "secondaire"].find((r) => {
+            const p = distribution?.[r];
+            return p && genreDe(p, bas) === "m";
+          });
+          if (m2) return m2;
+        }
+        let best = "", bestAt = -1;
+        for (const role of ["heros", "secondaire", "central"]) {
+          const n = net(distribution?.[role]?.nom || "");
+          if (!n) continue;
+          const p = avant.lastIndexOf(n);
+          if (p > bestAt) { bestAt = p; best = role; }
+        }
+        return best;
+      };
+      const donne = /\b(donne|tend|remet|offre|passe)\b/.test(bas);
+      const saisit = nomAvant("saisissant") || nomAvant("saisit") || nomAvant("prend") || nomAvant("agite") || nomAvant("ramasse");
+      let dest = "";
+      const md = bas.match(/(?:^|[^a-z])(?:a|pour|vers)\s+([a-z]+)/);
+      if (md) dest = roleDeNom(md[1]);
+      if (pose) {
+        st.pose = true;
+        if (sujet !== "tous" && sujet) st.porteur = sujet;
+        else if (!st.porteur) st.porteur = "heros";
+      } else if (donne) {
+        // « Marc tend la lettre » : le porteur est le prenom juste avant le
+        // verbe, meme si l'action declaree est vague (« parler »).
+        const quiDonne = nomAvant("tend") || nomAvant("donne") || nomAvant("remet") || nomAvant("offre") || nomAvant("passe");
+        st.porteur = dest || st.porteur || quiDonne || (sujet === "tous" ? "heros" : sujet);
+        st.pose = false;
+      } else if (tient) {
+        const qt = quiTient();
+        st.porteur = qt || (sujet === "tous" ? st.porteur || "heros" : sujet);
+        st.pose = false;
+      } else if (saisit) {
+        st.porteur = saisit;
+        st.pose = false;
+      } else if (!st.porteur) {
+        st.porteur = sujet === "tous" ? "heros" : sujet;
+        st.pose = false;
+      }
+      etats.set(emoji, st);
+    }
+    let principal = null;
+    // l'objet nommé par la scène passe devant un objet laissé de côté
+    const stDernier = dernierEmoji ? etats.get(dernierEmoji) : null;
+    if (stDernier) {
+      principal = { emoji: dernierEmoji, porteur: stDernier.porteur || "heros", pose: !!stDernier.pose };
+    } else {
+      for (const [em, st] of etats) {
+        if (!st.pose) principal = { emoji: em, porteur: st.porteur || "heros", pose: false };
+      }
+      if (!principal) {
+        for (const [em, st] of etats) {
+          if (st.pose) principal = { emoji: em, porteur: st.porteur || "heros", pose: true };
+        }
+      }
+    }
+    out.push(principal ? { ...principal, nomPorteur: distribution?.[principal.porteur]?.nom || principal.porteur } : null);
+  }
+  return out;
 }

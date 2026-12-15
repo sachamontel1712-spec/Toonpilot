@@ -469,7 +469,8 @@ const PLACE_NOUNS = [
   ["gare", "station"], ["quai", "station"], ["école", "classroom"], ["ecole", "classroom"],
   ["bibliothèque", "library"], ["bibliotheque", "library"], ["cinéma", "cinema"], ["cinema", "cinema"],
   ["musée", "museum"], ["musee", "museum"], ["piscine", "pool"], ["hôpital", "hospital"], ["hopital", "hospital"],
-  ["pharmacie", "pharmacy"], ["ascenseur", "elevator"], ["escalier", "stairs"], ["palier", "landing"],
+  ["pharmacie", "pharmacy"], ["ascenseur", "elevator"], ["cabine", "elevator"], ["étage", "elevator"], ["etage", "elevator"],
+  ["escalier", "stairs"], ["palier", "landing"], ["porte", "hallway"],
   ["grenier", "attic"], ["bureau", "office"], ["atelier", "workshop"], ["garage", "garage"],
   ["laverie", "laundry"], ["sous-sol", "basement"], ["toit", "rooftop"], ["terrasse", "rooftop"],
 ];
@@ -1249,3 +1250,75 @@ export const LIEUX_POUR_LE_PLAN = [
   { id: "park", fr: "le parc" },
   { id: "station", fr: "la gare" },
 ];
+/* ======================================================================
+   Bornes des pièces fermées et repères de l'ascenseur
+   ====================================================================== */
+
+const PIECE_ELEVATOR = {
+  ferme: true, enclos: "elevator",
+  x0: -2.05, x1: 2.05, z0: -2.08, z1: 3.42, y0: 0.1, y1: 5.15,
+  camZ: 3.18, camY: 2.35, fov: 82, fovSerre: 56, marge: 0.18,
+};
+const PIECE_HALLWAY = {
+  ferme: true, enclos: "hallway",
+  x0: -2.95, x1: 2.95, z0: -6.15, z1: 5.05, y0: 0.1, y1: 8.35,
+  camZ: 4.15, camY: 2.8, fov: 64, fovSerre: 38, marge: 0.3,
+};
+const PIECE_STANDARD = {
+  ferme: true, enclos: "standard",
+  x0: -5.95, x1: 5.95, z0: -5.95, z1: 11.85, y0: 0.1, y1: 8.95,
+  camZ: 9.4, camY: 2.85, fov: 57, fovSerre: 34, marge: 0.35,
+};
+
+/** Boîte intérieure d'un décor : la caméra ne doit jamais en sortir. */
+export function bornesPiece(id) {
+  const key = String(id || "");
+  if (key === "elevator") return PIECE_ELEVATOR;
+  if (key === "hallway") return PIECE_HALLWAY;
+  if (isIndoorSet(key) && key !== "bus") return PIECE_STANDARD;
+  return { ferme: false, enclos: "none" };
+}
+
+/** La caméra (x, y, z) est-elle dans la pièce, marge gardée ? */
+export function cameraDansPiece(id, pos, marge) {
+  const b = bornesPiece(id);
+  if (!b.ferme) return true;
+  const m = marge == null ? b.marge : marge;
+  const [x, y, z] = pos || [];
+  return (
+    Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z) &&
+    x >= b.x0 + m && x <= b.x1 - m &&
+    y >= b.y0 && y <= b.y1 - 0.1 &&
+    z >= b.z0 + m && z <= b.z1 - m
+  );
+}
+
+/** Étage affiché, scène par scène (l'afficheur garde l'étage jusqu'au suivant). */
+export function etagesParScene(scenes) {
+  let etage = 1;
+  const MOTS = { premier: 1, deuxieme: 2, troisieme: 3, quatrieme: 4, cinquieme: 5, sixieme: 6 };
+  return (Array.isArray(scenes) ? scenes : []).map((sc) => {
+    const t = String(sc?.narration || sc?.text || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    const m = t.match(/(premier|deuxieme|troisieme|quatrieme|cinquieme|sixieme)\s+etage/) ||
+      t.match(/\bau\s+(premier|deuxieme|troisieme|quatrieme|cinquieme|sixieme)\b/);
+    if (m) etage = MOTS[m[1]] || etage;
+    return etage;
+  });
+}
+
+/** Les portes de la cabine s'ouvrent-elles dans cette scène ? */
+export function porteCabineOuverte(scene) {
+  const t = String(scene?.narration || scene?.text || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  return /porte[^.]{0,12}s'?ouvre|s'ouvre sur|ouvre la porte/.test(t);
+}
+
+/** Le lieu désigné par les mots du script (ascenseur, cabine, étage, porte). */
+export function lieuDesMots(texte) {
+  return namedSet({ narration: String(texte || "") });
+}

@@ -1,6 +1,7 @@
 import { api } from "../api.js";
 import { renderAndUpload } from "../pipeline.js";
 import { sceneDurations, paintStyleShots } from "../render.js";
+import { avecGenres } from "../casting.js";
 import { fmt, fmtDur, statusBadge, esc, toast, modal, paletteCss } from "../ui.js";
 
 const draft = {
@@ -95,6 +96,7 @@ async function paint() {
     <div class="grid" style="grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start">
       <div class="stack">
         ${!draft.script ? panelTopic(st) : panelScript(st)}
+        ${!draft.script ? "" : panelDistribution()}
         ${hasVideo ? panelRender(st) : ""}
         ${panelAgents()}
       </div>
@@ -246,6 +248,52 @@ function seriePayload() {
     partie: Math.max(1, Number(s.partie) || 1),
     total: Math.max(1, Number(s.total) || 3),
   };
+}
+
+/** Distribution courante, genres déduits du script puis du choix explicite. */
+function distributionCourante() {
+  const sc = draft.script;
+  const d = draft.video?.distribution || sc?.distribution;
+  if (!d || !d.heros || !d.secondaire || !d.central) return null;
+  const copie = {
+    heros: { ...d.heros },
+    secondaire: { ...d.secondaire },
+    central: { ...d.central },
+  };
+  return avecGenres(copie, sc?.scenes || draft.video?.scenes || []);
+}
+
+/** Distribution : nom, rôle et sélecteur de genre modifiable par Sacha. */
+function panelDistribution() {
+  const d = distributionCourante();
+  if (!d) return "";
+  const rôles = [
+    ["heros", "Héros"],
+    ["secondaire", "Secondaire"],
+    ["central", "Élément central"],
+  ];
+  const opt = (cur, v, label) => `<option value="${v}" ${cur === v ? "selected" : ""}>${label}</option>`;
+  return `
+    <div class="card" id="distribution">
+      <div class="card-head"><div><div class="card-title">Distribution</div>
+      <div class="card-sub">Genre déduit des pronoms et accords du script (il/elle, accords) ou de la liste de prénoms. Tu peux le changer ici : cheveux, vêtements et voix suivent.</div></div></div>
+      <table class="table">
+        ${rôles
+          .map(([role, label]) => {
+            const p = d[role];
+            return `<tr>
+              <td class="dim">${label}</td>
+              <td style="font-weight:700">${esc(p.nom)}${p.trait ? ` <span class="small dim">· ${esc(p.trait)}</span>` : ""}</td>
+              <td style="text-align:right;width:150px">
+                <select class="select" data-genre-role="${role}" aria-label="Genre de ${esc(p.nom)}">
+                  ${opt(p.genre, "m", "Homme")}${opt(p.genre, "f", "Femme")}${opt(p.genre, "neutre", "Neutre")}
+                </select>
+              </td>
+            </tr>`;
+          })
+          .join("")}
+      </table>
+    </div>`;
 }
 
 function panelScript(st) {
@@ -547,6 +595,26 @@ function bind(root, st, s) {
     if (ft) ft.oninput = (e) => (draft.script.title = e.target.value);
     const fc = root.querySelector("#f-caption");
     if (fc) fc.oninput = (e) => (draft.script.caption = e.target.value);
+    root.querySelectorAll("[data-genre-role]").forEach((sel) => {
+      sel.onchange = async () => {
+        const d = distributionCourante();
+        if (!d) return;
+        const role = sel.dataset.genreRole;
+        if (!role || !d[role]) return;
+        d[role].genre = sel.value;
+        if (draft.script) draft.script.distribution = d;
+        if (draft.video) {
+          try {
+            const { video } = await api("/api/videos/" + draft.video.id, { method: "PATCH", body: { distribution: d } });
+            draft.video = video;
+            toast("Genre enregistré : " + d[role].nom + " — " + (sel.value === "m" ? "homme" : sel.value === "f" ? "femme" : "neutre") + ".", "ok");
+          } catch (e) {
+            toast("Genre : " + e.message, "err");
+          }
+        }
+        paint();
+      };
+    });
     const fg = root.querySelector("#f-tags");
     if (fg) fg.oninput = (e) => (draft.script.hashtags = e.target.value.split(/\s+/).filter(Boolean));
 
@@ -594,6 +662,7 @@ function bind(root, st, s) {
               voiceId: voiceNow(),
               source: draft.script.source,
               serie: seriePayload(),
+              distribution: distributionCourante() || undefined,
             },
           });
           draft.video = video;
@@ -613,7 +682,7 @@ function bind(root, st, s) {
         try {
           const { video } = await api("/api/videos/" + draft.video.id, {
             method: "PATCH",
-            body: { ...draft.script, scenes: draft.script.scenes },
+            body: { ...draft.script, scenes: draft.script.scenes, distribution: distributionCourante() || undefined },
           });
           draft.video = video;
           toast("Script synchronisé. Régénère la voix.", "ok");
