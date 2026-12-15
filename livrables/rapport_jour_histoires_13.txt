@@ -1,0 +1,68 @@
+RAPPORT DU JOUR HISTOIRES 13 — audit 65189cc (niches-proto)
+===========================================================
+
+1) OBJET « GÂTEAU » — FAIT (avec un reste : 11 images à 0)
+   Avant : le gâteau n'était PAS rendu. C'était seulement un mot du décor
+   « boulangerie » (sets.js) ; aucune règle d'objet (OBJECT_RULES), aucun modèle
+   3D (PROP_SET), donc sceneProp renvoyait "" et la scène montrait l'objet du
+   lieu (ou rien). Sur t340, l'objet du plan est en fait le sac 🎒 (petit cube
+   marron) ; t340 ne cite pas le gâteau, donc pas de gâteau à t340.
+   Ajouté :
+   - règle d'objet {🎂} pour gâteau/gateau/cake dans sets.js ;
+   - modèle 3D dans makeProp (scene3d.js) : boîte rose, étage crème, étage rose
+     foncé, nappage crème, 4 cerises, 2 bougies ; hauteur ~0,74 unité, soit
+     ~25 % de la hauteur d'un personnage (≥ 12 % demandé) ;
+   - porteur : Léo (héros) tient le gâteau devant lui dans ses mains ; Zoé
+     (secondaire) seulement quand la scène dit qu'elle le pose / donne / reçoit
+     (ex. scène 17 « Zoé pose le gâteau »). Position recollée après séparation et
+     recadrage (0,92 unité devant, à hauteur de mains) ;
+   - mesure : nouvelle colonne objet_nom;objet_visible;objet_dedans;objet_occlusion
+     (part de l'objet dans le cadre × non masqué, pixels réels) dans
+     render.js/scene3d.js et CSV v14.
+   Rendu a5_main v14 : 90 890 013 octets, mvhd 91,069 s (durée conservée),
+   chevauchement cabine 0, couloir 0, min « dans le cadre » 1.000.
+   CSV v14 : 58 colonnes, 2724 lignes, 0 ligne mal formée.
+   Planches re-extraites du MP4 v14 (livrables/planches/a5v14_t*.png), regardées :
+   - t340 : cabine, Léo (verte) gauche avec petit cube marron (sac 🎒), Zoé (bleu)
+     droite, souriants, sous-titre « bien ». Gâteau visible : NON (cette scène
+     cite le sac, pas le gâteau ; objet_nom=🎒, objet_visible 0,934). Lisible OUI.
+   - t420 : cabine, Léo (verte) gauche TIENT LE GÂTEAU rose+crème (bougies,
+     cerises) DEVANT ELLE DANS SES MAINS, Zoé (bleu) droite, sous-titre
+     « regarde ». Gâteau visible : OUI, dans les mains de Léo. objet_visible
+     0,838. Lisible OUI.
+   - t800 : couloir, Léo (verte) gauche tient le gâteau rose devant elle, Zoé
+     (bleu) droite, sur le tapis rouge, sous-titre « sur ». Gâteau visible :
+     OUI, dans les mains de Léo. objet_visible 0,783. Lisible OUI.
+   Min objet_visible sur les 1482 images dont l'objet du plan est le gâteau :
+   0,000, sur 11 images seulement (t = 10,667–11,067 et 84,167–84,233, geste
+   poser / fin) : le gâteau est alors entièrement masqué par le corps du porteur
+   (occlusion 0, dedans 1). Toutes les autres images du gâteau : ≥ 0,449.
+   Défaut ouvert : ces 11 images à 0 (pas complètement corrigé).
+
+2) PARTICULES t800 — FAIT
+   Les éclats dorés (SpriteMaterial) étaient en depthTest:false et placés
+   jusqu'à z +0,8 devant le héros : ils passaient devant les visages. Corrigé :
+   depthTest:true et profondeur derrière les personnages (z −0,70 ± 0,40).
+   Planche t800 v14 : Léo et Zoé de face, gâteau dans les mains de Léo ; aucune
+   paillette devant les visages (au plus une lueur discrète derrière/à côté).
+   Lisible OUI.
+
+3) PILIER a1v11_t205 — PARTIEL
+   Seuil de masquage du corps abaissé à 20 % pour les personnages nommés
+   (seuil = 0,20 pour heros/secondaire/central, 0,15 pour le revenant, 0,30
+   pour les invités). Effet mesuré sur a1_court v14 (rendu refait, CSV
+   livrables/mesures_rendu_a1_court_v14.csv) : 1527 lignes avec masques_nb > 0,
+   max 8 (avant 0 partout sur ce passage). MAIS à t=20,500 : masques_nb = 0,
+   occlusion pixels de Léo 0,768 (le pilier cache ~23 % des pixels de Léo, mais
+   moins de 20 % de la boîte du corps : la liste ne l'écarte pas).
+   Planche livrables/planches/a1v14_t205.png regardée : couloir clair, colonne
+   brune étroite au premier plan devant Léo (pull rayé) qui reste visible à
+   ~77 %, bras levés ; à droite le revenant bleu translucide entier, sous-titre
+   « au-delà ». Le pilier n'est donc toujours pas masqué à cet instant.
+   Défaut ouvert : critère de boîte, pas de pixels ; non « corrigé ».
+
+TESTS : `bun test` sans argument → 606 pass, 0 fail, 53 fichiers, 65,3 s, exit 0 (et avant :
+31 pass, 0 fail ; sceneProp("gâteau") = 🎂). Mention honnête.
+AUDIO : toujours pas de moyen d'écouter dans cet environnement.
+Commits chemins précis sur niches-proto, push simple, hash local = origin
+(vérifié après push). Aucun merge dans main. Aucun appel fournisseur réel.
