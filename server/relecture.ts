@@ -115,3 +115,45 @@ export function promptRelance(scenes: { narration: string }[], indices: number[]
     `Réponds UNIQUEMENT par un JSON : {"narration":"2 ou 3 phrases de 5 à 9 mots"}`,
   ].join("\n");
 }
+/** Plafond non bloquant des prénoms : 1 mention par personnage toutes les 2 scènes. */
+export function plafondPrenoms(
+  scenes: { narration: string }[],
+  distribution: any,
+): { ok: boolean; counts: Record<string, number>; caps: Record<string, number>; scenesTropChargees: number[]; avertissements: string[] } {
+  const n = scenes.length || 1;
+  const caps: Record<string, number> = {
+    heros: Math.max(1, Math.round((8 * n) / 18)),
+    secondaire: Math.max(1, Math.round((5 * n) / 18)),
+    central: Math.max(1, Math.round((3 * n) / 18)),
+  };
+  const counts: Record<string, number> = { heros: 0, secondaire: 0, central: 0 };
+  const parScene: { i: number; total: number }[] = [];
+  const estLettre = (ch: string) => /[a-zà-öø-ÿ]/.test(ch);
+  scenes.forEach((sc, i) => {
+    let total = 0;
+    const bas = String(sc.narration || "").toLowerCase();
+    for (const role of ["heros", "secondaire", "central"]) {
+      const nom = String(distribution?.[role]?.nom || "").trim().toLowerCase();
+      if (!nom) continue;
+      let c = 0, pos = 0;
+      while ((pos = bas.indexOf(nom, pos)) >= 0) {
+        const av = pos > 0 ? bas[pos - 1] : " ";
+        const ap = pos + nom.length < bas.length ? bas[pos + nom.length] : " ";
+        if (!estLettre(av) && !estLettre(ap)) c++;
+        pos += nom.length;
+      }
+      counts[role] += c;
+      total += c;
+    }
+    if (total) parScene.push({ i, total });
+  });
+  const scenesTropChargees = parScene.sort((a, b) => b.total - a.total).map((x) => x.i).slice(0, 4);
+  const avertissements: string[] = [];
+  for (const role of ["heros", "secondaire", "central"]) {
+    if (counts[role] > caps[role]) {
+      const nom = String(distribution?.[role]?.nom || role);
+      avertissements.push("Prénom trop répété : " + nom + " " + counts[role] + " fois (plafond " + caps[role] + " sur " + n + " scènes).");
+    }
+  }
+  return { ok: avertissements.length === 0, counts, caps, scenesTropChargees, avertissements };
+}

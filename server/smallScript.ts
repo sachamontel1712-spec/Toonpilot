@@ -33,7 +33,7 @@ import {
   traitsDuSujet,
   type Distribution,
 } from "./distribution";
-import { lireRelecture, promptRelecture, promptRelance, scenesARelancer, type Relecture } from "./relecture";
+import { lireRelecture, plafondPrenoms, promptRelecture, promptRelance, scenesARelancer, type Relecture } from "./relecture";
 import { gesteConforme, verbesJoues } from "./verbe";
 import { MAX_MOTS, MIN_MOTS, motsPourSecondes, secondesDeMots } from "./agents";
 
@@ -599,6 +599,51 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     last0.fragile = true;
   }
 
+  // ---- PRÉNOMS : règle NON BLOQUANTE (1 mention par personnage toutes les
+  // 2 scènes). Avertissement + réécriture ciblée des 3 scènes les plus chargées.
+  if (distribution && scenes.length) {
+    const pl0 = plafondPrenoms(scenes, distribution);
+    if (!pl0.ok) {
+      for (const idx of pl0.scenesTropChargees.slice(0, 3)) {
+        if (reste() <= 3) break;
+        const sc = scenes[idx];
+        try {
+          const rawP = await ask(
+            [
+              "Réécris UNE scène sans changer son fait ni son lieu.",
+              "SUJET : " + topic,
+              "SCÈNE " + (idx + 1) + " : " + sc.narration,
+              "NOM DU HÉROS : " + distribution.heros.nom + " ; SECOND : " + distribution.secondaire.nom + " ; TROISIÈME : " + distribution.central.nom,
+              "Cite chaque prénom au plus une fois dans tout le film. Remplace les prénoms par il, elle, le gardien, la voisine ou un rôle. Garde 15 à 28 mots.",
+              "Réponds UNIQUEMENT par un JSON : {\"narration\":\"...\"}",
+            ].join("\n"),
+            30_000,
+          );
+          const candP = firstJson(rawP);
+          const narP = String(candP?.narration || "").replace(/\s+/g, " ").trim();
+          if (!narP) continue;
+          const avantP = idx > 0 ? scenes[idx - 1] : null;
+          const ckP = validateScene(
+            { narration: narP, temps: sc.temps, lieu: sc.lieu, heure: sc.heure, action: sc.action, objet: sc.objet },
+            avantP ? { narration: avantP.narration, objet: avantP.objet } : null,
+            { lieux: SET_IDS_SERVER, actions, vocabulaire },
+          );
+          if (ckP.ok) {
+            const old = sc.narration;
+            sc.narration = narP;
+            sc.text = etiquetteDepuisFait(sc.fait || narP);
+            const pl1 = plafondPrenoms(scenes, distribution);
+            if (!pl1.ok && JSON.stringify(pl1.counts) >= JSON.stringify(pl0.counts)) {
+              sc.narration = old;
+              sc.text = etiquetteDepuisFait(sc.fait || old);
+            }
+            ajustees += 1;
+          }
+        } catch {}
+      }
+    }
+  }
+
   // ---- CHUTE : deux relances n'ont pas suffi. Un dernier appel dédié sur la
   // seule scène 18, en 12 mots maximum ; s'il échoue, la scène reste fragile.
   const last = scenes[n - 1];
@@ -688,6 +733,17 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       `Le héros n'est nommé que dans ${Math.round(part * 100)} % des scènes : il en faut 70 %.`,
     ];
     scenes[scenes.length - 1].fragile = true;
+  }
+
+  // Plafond des prénoms : règle NON bloquante. L'avertissement est posé en
+  // dernier, car la relance de la chute remplace les problèmes de la scène 18.
+  if (distribution && scenes.length) {
+    const plF = plafondPrenoms(scenes, distribution);
+    if (!plF.ok) {
+      const lastP = scenes[scenes.length - 1];
+      lastP.problems = [...(lastP.problems || []), ...plF.avertissements];
+      lastP.fragile = true;
+    }
   }
 
   const title = topic.replace(/\s+/g, " ").trim().slice(0, 90);

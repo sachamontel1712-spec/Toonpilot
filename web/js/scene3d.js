@@ -419,7 +419,7 @@ function makeCharacter(pal, variant = 0, over = {}) {
   if (!look.dress) legL.add(box(0.53, 0.1, 0.53, MAT(shade(look.pants, -0.28)), 0, -LEG + 0.13, 0));
   // chaussure : semelle claire + empeigne + lacets
   legL.add(box(0.56, 0.09, 0.74, sole, 0, -LEG + 0.015, 0.1));
-  legL.add(box(0.52, 0.16, 0.68, shoe, 0, -LEG + 0.12, 0.1));
+  legL.add(box(0.52, 0.16, 0.56, shoe, 0, -LEG + 0.12, 0.1));
   legL.add(box(0.3, 0.03, 0.3, white, 0, -LEG + 0.2, 0.22));
   const legR = legL.clone();
   legR.position.x = 0.33;
@@ -485,7 +485,7 @@ function makeCharacter(pal, variant = 0, over = {}) {
   if (look.apron) {
     // tablier de métier noué à la taille
     const apM = MAT(look.apron);
-    body.add(box(0.7, 0.68, 0.05, apM, 0, TORSO_H * 0.28, TORSO_D / 2 + 0.03));
+    body.add(box(0.7, 0.56, 0.05, apM, 0, TORSO_H * 0.28, TORSO_D / 2 + 0.03));
     body.add(box(0.72, 0.12, 0.06, MAT(shade(look.apron, -0.18)), 0, TORSO_H * 0.62, TORSO_D / 2 + 0.03));
     for (const s of [-1, 1]) body.add(box(0.08, 0.3, 0.05, apM, s * 0.3, TORSO_H * 0.72, TORSO_D / 2 + 0.02));
   }
@@ -1007,7 +1007,7 @@ function applyAction(c, act, t, q = 0) {
     c.body.rotation.x = bend;
     c.root.position.y = -0.1 * (bend / 0.46);
     c.armL.rotation.x = -0.35 - 0.7 * (bend / 0.46);
-    c.armR.rotation.x = -0.35 - 0.68 * (bend / 0.46);
+    c.armR.rotation.x = -0.35 - 0.56 * (bend / 0.46);
     c.armL.rotation.z = 0.1;
     c.armR.rotation.z = -0.1;
     // La tête contre-tourne : c'est le buste qui se penche. Sans cela, la
@@ -1302,7 +1302,7 @@ function makeProp(emoji, pal) {
     g.add(box(0.16, 0.15, 0.15, MAT(0xd6635a), -0.56, 0, 0));
     g.position.y = 1.0;
   } else if (e.includes("📷")) {
-    g.add(box(1.1, 0.68, 0.6, MAT(0x2a2130), 0, 0.4, 0));
+    g.add(box(1.1, 0.56, 0.6, MAT(0x2a2130), 0, 0.4, 0));
     g.add(box(1.32, 0.16, 0.5, MAT(0x3d3040), 0, 0.75, 0));
     const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.36, 18), dark);
     lens.rotation.x = Math.PI / 2;
@@ -1340,7 +1340,7 @@ function makeProp(emoji, pal) {
     g.add(box(0.32, 0.32, 0.05, MAT(0xd63a32), 0.44, -0.2, 0.07));
     g.position.y = 1.0;
   } else if (e.includes("📱")) {
-    g.add(box(0.68, 1.28, 0.1, MAT(0x1a1622), 0, 0, 0));
+    g.add(box(0.56, 1.28, 0.1, MAT(0x1a1622), 0, 0, 0));
     g.add(box(0.58, 1.12, 0.04, MAT(0x8fc9ec, { emissive: 0x123040 }), 0, 0.02, 0.07));
     g.add(box(0.18, 0.05, 0.03, MAT(0x8a8a92), 0, 0.6, 0.07));
     g.position.y = 1.15;
@@ -1413,7 +1413,7 @@ function makeProp(emoji, pal) {
     g.add(handle);
     const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), MAT(0xd0d6de));
     bowl.scale.set(1, 0.45, 0.8);
-    bowl.position.x = 0.68;
+    bowl.position.x = 0.56;
     g.add(bowl);
     g.position.y = 1.05;
   } else if (e.includes("🏥")) {
@@ -1438,7 +1438,7 @@ function makeProp(emoji, pal) {
     g.add(box(0.85, 0.18, 0.34, MAT(0xb8893c), 0, 0.06, 0));
   } else if (e.includes("🍲")) {
     // casserole : métal clair, couvercle et deux anses
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.68, 0.6, 18), MAT(0xc9d2dc));
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.56, 0.6, 18), MAT(0xc9d2dc));
     pot.position.y = 0.4;
     g.add(pot);
     const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.1, 18), MAT(0xaeb8c4));
@@ -1914,7 +1914,7 @@ function vehicleMesh(kind, color) {
     pair(-2.4, 0.5);
   } else {
     // berline (et taxi : même caisse + enseigne)
-    g.add(box(2.2, 0.78, 4.3, paint, 0, 0.68, 0));
+    g.add(box(2.2, 0.78, 4.3, paint, 0, 0.56, 0));
     g.add(box(2.0, 0.72, 2.2, paint, 0, 1.28, -0.1));
     g.add(box(1.9, 0.5, 0.12, glass, 0, 1.32, 1.02));
     g.add(box(1.9, 0.5, 0.12, glass, 0, 1.32, -1.2));
@@ -2126,7 +2126,7 @@ function buildStreet(pal, variant = 0, theme = {}) {
   if (theme.snow) {
     for (const [x, z] of [[-10.6, -10.4], [9.4, -10.6]]) {
       g.add(box(0.9, 0.8, 0.9, MAT(0xf7fbff), x, 0.4, z));
-      g.add(box(0.68, 0.62, 0.68, MAT(0xf7fbff), x, 1.1, z));
+      g.add(box(0.56, 0.62, 0.56, MAT(0xf7fbff), x, 1.1, z));
       g.add(box(0.5, 0.5, 0.5, MAT(0xf7fbff), x, 1.65, z));
       g.add(box(0.09, 0.09, 0.09, MAT(0x1a1a1a), x - 0.11, 1.74, z + 0.26));
       g.add(box(0.09, 0.09, 0.09, MAT(0x1a1a1a), x + 0.11, 1.74, z + 0.26));
@@ -2452,103 +2452,108 @@ function buildForest(pal) {
 /** Ascenseur : vraie cabine métal étroite, portes à deux battants, afficheur. */
 function buildElevator(pal) {
   const g = new THREE.Group();
-  const steel = MAT(0x8f99a8);
-  const steelDark = MAT(0x5f6875);
-  const steelLight = MAT(0xb8c2cf);
-  const floorM = MAT(0x3a404a);
-  // cabine : 4,2 de large, 5,6 de profondeur, 5,2 de haut
-  const sol = box(4.9, 0.3, 5.9, floorM, 0, -0.15, 0.68);
+  const steel = MAT(0xb9c4d2);
+  const steelDark = MAT(0x7e8a99);
+  const steelLight = MAT(0xdde4ec);
+  const floorM = MAT(0x565e6b);
+  // cabine étroite : 1,9 de large, 8,65 de long (ouverture du 4e mur au fond), 3,2 de haut
+  const sol = box(4.9, 0.3, 8.65, floorM, 0, -0.15, 2.05);
   sol.name = "sol";
   g.add(sol);
-  const plafCab = box(4.5, 0.25, 5.9, MAT(0xcfd6df), 0, 5.25, 0.68);
+  const plafCab = box(2.3, 0.25, 8.65, MAT(0xe4eaf1), 0, 3.32, 2.05);
   plafCab.name = "plafond_piece";
   g.add(plafCab);
-  const lum = box(1.7, 0.12, 1.3, new THREE.MeshBasicMaterial({ color: 0xfff4c8 }), 0, 5.08, 0.55);
+  const lum = box(1.2, 0.08, 1.2, new THREE.MeshBasicMaterial({ color: 0xfff4c8 }), 0, 3.15, -0.3);
   lum.name = "plafonnier";
   g.add(lum);
   // murs latéraux métal, joints de panneaux, main courante
   for (const s of [-1, 1]) {
-    const cote = box(0.25, 5.2, 5.9, steel, s * 2.24, 2.6, 0.68);
+    const cote = box(0.25, 5.2, 8.65, steel, s * 1.07, 2.6, 2.05);
     cote.name = "mur_piece";
     g.add(cote);
-    for (let i = 0; i < 4; i++) g.add(box(0.27, 5.15, 0.05, steelDark, s * 2.23, 2.6, -1.7 + i * 1.55));
-    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 4.4, 12), MAT(0xd7dde6));
+    for (let i = 0; i < 6; i++) g.add(box(0.27, 3.25, 0.05, steelDark, s * 1.06, 1.65, -1.7 + i * 1.55));
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 4.4, 12), MAT(0xd7dde6));
     rail.rotation.x = Math.PI / 2;
-    rail.position.set(s * 1.94, 1.55, 0.25);
+    rail.position.set(s * 0.89, 1.0, 0.25);
     rail.name = "rampe";
     g.add(rail);
-    for (const rz of [-1.7, 0.25, 2.2]) g.add(box(0.18, 0.08, 0.08, steelDark, s * 2.08, 1.55, rz));
-    g.add(box(0.26, 0.35, 5.8, steelDark, s * 2.23, 0.175, 0.68));
+    for (const rz of [-1.7, 0.25, 2.2]) g.add(box(0.16, 0.06, 0.06, steelDark, s * 0.93, 1.0, rz));
+    g.add(box(0.26, 0.3, 5.8, steelDark, s * 1.05, 0.15, 0.56));
   }
   // miroir sur la paroi gauche
-  g.add(box(0.07, 1.85, 1.65, steelDark, -2.09, 2.85, -0.2));
-  g.add(box(0.06, 1.7, 1.5, MAT(0xdfeaf5), -2.08, 2.85, -0.2));
-  // mur du fond + palier lumineux derrière les portes
-  // mur du fond en trois morceaux autour de l'ouverture de la porte (2,3 x 3,5)
-  const fondG = box(1.15, 5.2, 0.3, steel, -1.725, 2.6, -2.25);
-  const fondD = box(1.15, 5.2, 0.3, steel, 1.725, 2.6, -2.25);
-  const fondH = box(2.3, 1.7, 0.3, steel, 0, 4.35, -2.25);
+  g.add(box(0.05, 1.1, 1.3, steelDark, -0.93, 2.05, -0.2));
+  g.add(box(0.04, 1.0, 1.2, MAT(0xdfeaf5), -0.92, 2.05, -0.2));
+  // mur du fond en trois morceaux autour de l'ouverture de la porte (1,6 x 2,55)
+  const fondG = box(0.5, 5.2, 0.25, steel, -1.05, 2.6, -2.2);
+  const fondD = box(0.5, 5.2, 0.25, steel, 1.05, 2.6, -2.2);
+  const fondH = box(1.9, 1.0, 0.25, steel, 0, 3.05, -2.2);
   fondG.name = "mur_piece"; fondD.name = "mur_piece"; fondH.name = "mur_piece";
   g.add(fondG, fondD, fondH);
-  const avantCab = box(4.6, 5.2, 0.3, steel, 0, 2.6, 3.58);
-  avantCab.name = "mur_piece";
-  g.add(avantCab);
+  // Quatrième mur absent : la caméra est dans l'ouverture, comme au théâtre.
   const palier = new THREE.Group();
   palier.name = "palierFond";
   palier.add(box(2.6, 3.7, 0.15, MAT(0xf2e3c2), 0, 1.75, -2.75));
-  palier.add(box(0.95, 2.8, 0.1, MAT(0x7a5238), 0.62, 1.4, -2.66));
-  palier.add(box(0.12, 0.12, 0.08, MAT(0xd9c07a), 0.3, 1.4, -2.6));
+  palier.add(box(0.8, 2.3, 0.1, MAT(0x7a5238), 0.3, 1.15, -2.66));
+  palier.add(box(0.1, 0.1, 0.08, MAT(0xd9c07a), 0.66, 1.15, -2.6));
   palier.add(box(2.3, 0.05, 0.6, MAT(0x6a2f3a), 0, 0.04, -2.55));
-  const palLight = new THREE.PointLight(0xfff0c0, 26, 7, 2);
-  palLight.position.set(0, 3.1, -2.48);
+  const palLight = new THREE.PointLight(0xfff0c0, 20, 7, 2);
+  palLight.position.set(0, 2.6, -2.48);
   palier.add(palLight);
   g.add(palier);
   // porte à deux battants (groupes nommés pour l'ouverture par scène)
   for (const s of [-1, 1]) {
     const side = new THREE.Group();
     side.name = s < 0 ? "porteGauche" : "porteDroite";
-    const panel = box(1.12, 3.5, 0.1, steelLight, 0, 1.75, 0);
+    const panel = box(0.78, 2.55, 0.1, steelLight, 0, 1.275, 0);
     panel.name = "battant";
     side.add(panel);
-    side.add(box(0.05, 3.5, 0.12, steelDark, s * 0.55, 1.75, 0.01));
-    side.add(box(1.12, 0.18, 0.12, steelDark, 0, 0.2, 0.01));
-    side.position.set(s * 0.57, 0, -2.1);
-    side.userData.xFerme = s * 0.57;
-    side.userData.xOuvert = s * 1.62;
+    side.add(box(0.05, 2.55, 0.12, steelDark, s * 0.37, 1.275, 0.01));
+    side.add(box(0.78, 0.14, 0.12, steelDark, 0, 0.16, 0.01));
+    side.position.set(s * 0.4, 0, -2.1);
+    side.userData.xFerme = s * 0.4;
+    side.userData.xOuvert = s * 1.25;
     g.add(side);
   }
   // encadrement de la porte
-  g.add(box(0.22, 3.9, 0.32, steelDark, -1.32, 1.95, -2.12));
-  g.add(box(0.22, 3.9, 0.32, steelDark, 1.32, 1.95, -2.12));
-  g.add(box(2.86, 0.24, 0.32, steelDark, 0, 3.86, -2.12));
+  g.add(box(0.1, 2.85, 0.24, steelDark, -0.86, 1.425, -2.08));
+  g.add(box(0.1, 2.85, 0.24, steelDark, 0.86, 1.425, -2.08));
+  g.add(box(1.82, 0.16, 0.24, steelDark, 0, 2.72, -2.08));
   // afficheur d'étage lumineux au-dessus de la porte
   const cAff = document.createElement("canvas");
   cAff.width = 256; cAff.height = 96;
   const tAff = new THREE.CanvasTexture(cAff);
   tAff.colorSpace = THREE.SRGBColorSpace;
-  const aff = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.5), new THREE.MeshBasicMaterial({ map: tAff }));
-  aff.position.set(0, 4.38, -2.08);
+  const aff = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.36), new THREE.MeshBasicMaterial({ map: tAff }));
+  aff.position.set(0, 3.0, -2.06);
   aff.name = "afficheur";
   g.add(aff);
   g.userData.afficheur = { canvas: cAff, texture: tAff, etage: -1 };
   // panneau de boutons sur la paroi droite, près de la porte
   const board = new THREE.Group();
   board.name = "panneauBoutons";
-  board.add(box(0.58, 1.5, 0.08, MAT(0x2f3540), 2.14, 1.95, -1.35));
-  for (let i = 0; i < 7; i++) {
-    const b = new THREE.Mesh(new THREE.CircleGeometry(0.085, 14), new THREE.MeshBasicMaterial({ color: i === 2 ? 0xd93a2f : 0xe8edf5 }));
+  board.add(box(0.08, 1.0, 0.34, MAT(0x2f3540), 0.9, 1.35, -1.5));
+  for (let i = 0; i < 8; i++) {
+    const b = new THREE.Mesh(new THREE.CircleGeometry(0.05, 14), new THREE.MeshBasicMaterial({ color: i === 2 ? 0xd93a2f : 0xe8edf5 }));
     b.rotation.y = -Math.PI / 2;
-    b.position.set(2.09, 2.48 - i * 0.17, -1.35);
+    b.position.set(0.855, 1.75 - i * 0.115, -1.5);
     board.add(b);
   }
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.02, 8, 20), new THREE.MeshBasicMaterial({ color: 0xffd23f }));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.015, 8, 20), new THREE.MeshBasicMaterial({ color: 0xffd23f }));
   ring.rotation.y = -Math.PI / 2;
-  ring.position.set(2.085, 1.63, -1.35);
+  ring.position.set(0.85, 0.97, -1.5);
   board.add(ring);
   g.add(board);
-  const l = new THREE.PointLight(0xfff2cc, 42, 10, 2);
-  l.position.set(0, 4.4, 0.4);
+  const l = new THREE.PointLight(0xfff8ec, 45, 18, 2);
+  l.position.set(0, 2.8, 1.6);
   g.add(l);
+  const l2 = new THREE.PointLight(0xffffff, 22, 14, 2);
+  l2.position.set(0, 1.5, -0.8);
+  g.add(l2);
+  // lumière proche de l'ouverture : les parois vers la caméra restaient dans
+  // l'ombre violette de la nuit et faisaient une bande sombre au bord du cadre.
+  const l3 = new THREE.PointLight(0xfff8ec, 34, 16, 2);
+  l3.position.set(0, 1.9, 4.4);
+  g.add(l3);
   return g;
 }
 
@@ -3807,7 +3812,7 @@ function buildWorld(pal, variant = 0, theme = {}) {
           g.add(box(0.1, 1.2, 0.08, MAT(0xf4f1e8), wx - 0.53, wy, z + 2.9));
           g.add(box(0.1, 1.2, 0.08, MAT(0xf4f1e8), wx + 0.53, wy, z + 2.9));
           // rebord et volets
-          g.add(box(1.28, 0.14, 0.24, MAT(0x7a5a3a), wx, wy - 0.68, z + 2.92));
+          g.add(box(1.28, 0.14, 0.24, MAT(0x7a5a3a), wx, wy - 0.56, z + 2.92));
         }
       }
       // porte, auvent rayé, perron
@@ -5933,7 +5938,7 @@ export function createStage3D(W, H, style, video, timeline) {
       // trois-quarts. La caméra glisse pendant le plan au lieu de rester figée.
       camPos = new THREE.Vector3(lerp(3.3, 3.7, ease(q)) * dir, 2.7, lerp(9.6, 8.9, ease(q)));
       target = new THREE.Vector3(-0.45 * dir, 2.2, 0.2);
-      fov = 38;
+      fov = 40;
     } else if (planShotCur.kind === "two") {
       // cadre PORTRAIT : à 6,4 le héros poussé à 2 unités sortait par le bord
       // et la scène ne montrait plus qu'un mur.
@@ -6024,11 +6029,19 @@ export function createStage3D(W, H, style, video, timeline) {
       if (placeId === "interior") {
         const tight = planShotCur.kind === "face" || planShotCur.kind === "close";
         const b = bornesPiece(setId);
-        // la caméra reste DANS la pièce : chaque décor a sa place de caméra
-        const camZ = tight ? Math.max(b.camZ - 0.35, (b.z0 || -5) + 0.9) : b.camZ || 9.4;
-        camPos = new THREE.Vector3(place.x + (setId === "elevator" ? 0 : 0.25), tight ? Math.min(b.camY || 2.85, 2.9) : b.camY || 2.85, place.z + camZ);
-        target = new THREE.Vector3(place.x, tight ? 2.3 : setId === "elevator" ? 1.92 : 2.0, place.z);
-        fov = tight ? b.fovSerre || 34 : b.fov || 57;
+        if (setId === "elevator") {
+          // Optique de la cabine : fov 38, axe horizontal, caméra à hauteur
+          // de poitrine dans l'ouverture du quatrième mur.
+          camPos = new THREE.Vector3(place.x, 1.55, Math.min(place.z + 6.08, 6.24));
+          target = new THREE.Vector3(place.x, 1.55, place.z);
+          fov = 40;
+        } else {
+          // la caméra reste DANS la pièce : chaque décor a sa place de caméra
+          const camZ = tight ? Math.max(b.camZ - 0.35, (b.z0 || -5) + 0.9) : b.camZ || 9.4;
+          camPos = new THREE.Vector3(place.x + 0.25, tight ? Math.min(b.camY || 2.85, 2.9) : b.camY || 2.85, place.z + camZ);
+          target = new THREE.Vector3(place.x, tight ? 2.3 : 2.0, place.z);
+          fov = tight ? b.fovSerre || 34 : b.fov || 57;
+        }
       } else if (placeId !== "aerial") {
         camPos.x += place.x;
         camPos.z += place.z;
@@ -6045,6 +6058,11 @@ export function createStage3D(W, H, style, video, timeline) {
     if (planShotCur.cam === "panLeft" && planShotCur.kind !== "close" && !isWorldCam) camPos.x = place.x + lerp(0.9, -0.9, ease(q));
     if (planShotCur.cam === "panRight" && planShotCur.kind !== "close" && !isWorldCam) camPos.x = place.x + lerp(-0.9, 0.9, ease(q));
     if (planShotCur.cam === "pullOut" && planShotCur.kind !== "close" && !isWorldCam) camPos.z = place.z + lerp(5.6, 7.2, ease(q));
+    if (setId === "elevator" && !api.override) {
+      camPos.set(place.x, 1.55, Math.min(place.z + 5.72, 6.2));
+      target.set(place.x, 1.55, place.z);
+      fov = 40;
+    }
 
     // Plus de secousse ni de saut latéral au changement de plan : la caméra
     // glisse d'un cadre à l'autre sans à-coup (les références restent stables).
@@ -6871,7 +6889,7 @@ export function createStage3D(W, H, style, video, timeline) {
     // quitter la scène (voir propGlow)
     if (currentProp) {
       propGlow.position.set(propHolder.position.x, propHolder.position.y + 0.9, propHolder.position.z + 0.3);
-      propGlow.intensity = 2.4;
+      propGlow.intensity = 0.22;
     } else {
       propGlow.intensity = 0;
     }
@@ -7605,6 +7623,67 @@ export function createStage3D(W, H, style, video, timeline) {
       }
       propGlow.position.set(propHolder.position.x, propHolder.position.y + 0.9, propHolder.position.z + 0.3);
     }
+    // Cabine de théâtre : la caméra reste dans l'ouverture du quatrième mur,
+    // axe horizontal, fov 38, hauteur de poitrine. Les personnages sont remis
+    // dans la largeur du plan moyen APRÈS le garde-fou de cadrage, et l'objet
+    // porté suit son porteur.
+    if (setId === "elevator" && !api.override) {
+      const oldHX = hero.root.position.x, oldHZ = hero.root.position.z;
+      let newHX = place.x, newPX = place.x;
+      if (partner.root.visible) {
+        const hGauche = hero.root.position.x <= partner.root.position.x;
+        newHX = place.x + (hGauche ? -0.48 : 0.48);
+        newPX = place.x + (hGauche ? 0.48 : -0.48);
+      } else {
+        newHX = place.x;
+      }
+      const oldPX = partner.root.position.x;
+      const dxH = newHX - oldHX, dzH = 0.15 + place.z - oldHZ;
+      const dxP = newPX - oldPX;
+      hero.root.position.x = newHX;
+      hero.root.position.z = 0.15 + place.z;
+      hero.root.updateMatrixWorld(true);
+      // l'objet tenu est un groupe séparé : il suit le personnage le plus proche
+      if (propHolder) {
+        const procheHero = Math.abs(propHolder.position.x - oldHX) <= Math.abs(propHolder.position.x - oldPX) || !partner.root.visible;
+        propHolder.position.x += procheHero ? dxH : dxP;
+        propHolder.position.z += procheHero ? dzH : 0;
+        propHolder.updateMatrixWorld(true);
+      }
+      if (propHolder2) {
+        const procheHero = Math.abs(propHolder2.position.x - oldHX) <= Math.abs(propHolder2.position.x - oldPX) || !partner.root.visible;
+        propHolder2.position.x += procheHero ? dxH : dxP;
+        propHolder2.position.z += procheHero ? dzH : 0;
+        propHolder2.updateMatrixWorld(true);
+      }
+      if (partner.root.visible) {
+        partner.root.position.x = newPX;
+        partner.root.position.z = 0.15 + place.z;
+        partner.root.updateMatrixWorld(true);
+      }
+      hero.root.scale.setScalar(0.48);
+      if (partner.root.visible) partner.root.scale.setScalar(0.48);
+      if (ghost && ghost.root) ghost.root.scale.setScalar(0.48);
+      propHolder.scale.setScalar(0.48);
+      if (propHolder2) propHolder2.scale.setScalar(0.48);
+      if (propHolder.position.y > 0.5) propHolder.position.y *= 0.48;
+      if (propHolder2 && propHolder2.position.y > 0.5) propHolder2.position.y *= 0.48;
+      propGlow.position.set(propHolder.position.x, propHolder.position.y + 0.6, propHolder.position.z + 0.2);
+      hero.root.updateMatrixWorld(true);
+      partner.root.updateMatrixWorld(true);
+      propHolder.updateMatrixWorld(true);
+      camera.position.set(place.x, 1.0, Math.min(place.z + 6.08, 6.26));
+      camera.fov = 40;
+      camera.updateProjectionMatrix();
+      camera.lookAt(place.x, 1.0, place.z);
+      camera.updateMatrixWorld(true);
+    } else if (!api.override) {
+      hero.root.scale.setScalar(1);
+      if (partner.root) partner.root.scale.setScalar(1);
+      if (ghost && ghost.root) ghost.root.scale.setScalar(1);
+      if (propHolder) propHolder.scale.setScalar(1);
+      if (propHolder2) propHolder2.scale.setScalar(1);
+    }
     renderer.render(scene, camera);
     // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
 
@@ -7630,6 +7709,17 @@ export function createStage3D(W, H, style, video, timeline) {
           api._masque.setSize(WM, HM, false);
           api._masque.setClearColor(0x000000, 1);
         } catch { api._masque = null; }
+      }
+      const WB = Math.round(WM * 1.6), HB = Math.round(HM * 1.6);
+      if (!api._masqueBig) {
+        try {
+          const cb = document.createElement("canvas");
+          cb.width = WB; cb.height = HB;
+          api._masqueBig = new THREE.WebGLRenderer({ canvas: cb, antialias: false, preserveDrawingBuffer: true });
+          api._masqueBig.setPixelRatio(1);
+          api._masqueBig.setSize(WB, HB, false);
+          api._masqueBig.setClearColor(0x000000, 1);
+        } catch { api._masqueBig = null; }
       }
       // ---- camera dans la piece + pixels hors decor (rendu de test sur fond rose)
       const bornesMes = bornesPiece(currentSet);
@@ -7671,6 +7761,41 @@ export function createStage3D(W, H, style, video, timeline) {
       const toutMesh = [];
       scene.traverse((o) => { if (o.isMesh) toutMesh.push(o); });
       const membres = (root) => { const s = new Set(); root.traverse((o) => { if (o.isMesh) s.add(o); }); return s; };
+      // Rendu d'identification dans une fenêtre 1,6 x plus grande (même caméra,
+      // même centre, focale en pixels identique) : on compte les pixels de la
+      // cible dans la fenêtre finale (centre 1/1,6) divisés par tous ses pixels.
+      const pixelsCadreId = (root) => {
+        if (!api._masqueBig) return null;
+        const cible = membres(root);
+        const sauve = toutMesh.map((m) => m.material);
+        const rougeId = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+        const noirId = new THREE.MeshBasicMaterial({ color: 0x000000 });
+        for (const m of toutMesh) m.material = cible.has(m) ? rougeId : noirId;
+        const fond = scene.background;
+        scene.background = null;
+        const fov0 = camera.fov, asp0 = camera.aspect;
+        const fovBig = (2 * Math.atan(Math.tan(((fov0 * Math.PI) / 180) / 2) * 1.6) * 180) / Math.PI;
+        camera.fov = fovBig; camera.aspect = WB / HB; camera.updateProjectionMatrix();
+        api._masqueBig.render(scene, camera);
+        const gl = api._masqueBig.getContext();
+        const buf = new Uint8Array(WB * HB * 4);
+        gl.readPixels(0, 0, WB, HB, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+        const ax0 = Math.round(WB * 0.1875), ax1 = Math.round(WB * 0.8125), ay0 = Math.round(HB * 0.1875), ay1 = Math.round(HB * 0.8125);
+        let tot = 0, dedans = 0;
+        for (let y = 0; y < HB; y++) {
+          for (let x = 0; x < WB; x++) {
+            const k = (y * WB + x) * 4;
+            if (buf[k] > 128 && buf[k + 1] < 80 && buf[k + 2] < 80) {
+              tot++;
+              if (x >= ax0 && x < ax1 && y >= ay0 && y < ay1) dedans++;
+            }
+          }
+        }
+        scene.background = fond;
+        toutMesh.forEach((m, i) => { m.material = sauve[i]; });
+        camera.fov = fov0; camera.aspect = asp0; camera.updateProjectionMatrix();
+        return tot > 0 ? +(dedans / tot).toFixed(3) : 0;
+      };
       const pixelsBlancs = () => {
         const r = api._masque;
         if (!r) return 0;
@@ -7773,7 +7898,9 @@ export function createStage3D(W, H, style, video, timeline) {
           const ab = new THREE.Box3().setFromObject(perso.armR);
           if (!ab.isEmpty()) brasPx = enPixels(ab);
         }
+        const dansCadreId = visible && role !== "invite" ? pixelsCadreId(root) : null;
         persos.push({
+          dans_cadre_id: dansCadreId,
           // Trace : quel maillage est mesuré et avec quel matériau.
           maille: root.name,
           px: pxBox || enPixels(box),
@@ -7845,6 +7972,32 @@ export function createStage3D(W, H, style, video, timeline) {
         }
       }
       api._accessoires = accessoires;
+      // Repères d'ascenseur visibles : afficheur, panneau de boutons, rampe,
+      // battants de porte (au moins 1 sur chaque image de cabine).
+      let repere_ascenseur_visible = 0;
+      let fov_camera = +camera.fov.toFixed(2);
+      let inclinaison_camera_deg = 0;
+      {
+        const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+        inclinaison_camera_deg = +(Math.max(0, -Math.asin(Math.max(-1, Math.min(1, fwd.y))) * 180 / Math.PI)).toFixed(2);
+        if (currentSet === "elevator") {
+          const grpR = sets.get(currentSet);
+          const vusR = new Set();
+          const vc = new THREE.Vector3();
+          if (grpR) grpR.traverse((o) => {
+            if (!o.isMesh || !o.visible) return;
+            const nm = o.name;
+            if (!["afficheur", "panneauBoutons", "rampe", "battant", "porteGauche", "porteDroite"].includes(nm)) return;
+            const bb = new THREE.Box3().setFromObject(o);
+            if (bb.isEmpty()) return;
+            bb.getCenter(vc).project(camera);
+            if (vc.z > -1 && vc.z < 1 && Math.abs(vc.x) <= 1.05 && Math.abs(vc.y) <= 1.05) {
+              vusR.add(nm === "battant" ? (o.parent?.name || "battant") : nm);
+            }
+          });
+          repere_ascenseur_visible = vusR.size;
+        }
+      }
       api.verif = {
         t: +t.toFixed(2),
         scene: idx,
@@ -7854,6 +8007,9 @@ export function createStage3D(W, H, style, video, timeline) {
         pct_hors_decor,
         prop_dans_mur,
         accessoires,
+        repere_ascenseur_visible,
+        fov_camera,
+        inclinaison_camera_deg,
         geste: api._geste || null,
         genres: distribution
           ? {

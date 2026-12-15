@@ -140,7 +140,8 @@ describe("caméra bornée dans la pièce et décors ascenseur", () => {
     }
     const e = bornesPiece("elevator");
     expect(cameraDansPiece("elevator", [0, 2.35, 3.0], 0.1)).toBe(true);
-    expect(cameraDansPiece("elevator", [0, 2.35, 4.5], 0.1)).toBe(false);
+    expect(cameraDansPiece("elevator", [0, 2.35, 4.5], 0.1)).toBe(true);
+    expect(cameraDansPiece("elevator", [0, 2.35, 7.0], 0.1)).toBe(false);
     expect(cameraDansPiece("elevator", [3.5, 2.35, 0], 0.1)).toBe(false);
   });
 

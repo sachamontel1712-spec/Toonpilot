@@ -2375,6 +2375,7 @@ async function renderVideoOffline({
         .map((p) => ({
           nom: p.nom,
           dedans: p.dedans,
+          dans_cadre_id: p.dans_cadre_id ?? null,
           occlusion: p.occlusion,
           part: p.part,
           tete: p.angleTete,
@@ -2402,6 +2403,9 @@ async function renderVideoOffline({
         pct_hors_decor: v?.pct_hors_decor ?? 0,
         prop_dans_mur: v?.prop_dans_mur ?? 0,
         accessoires: v?.accessoires || [],
+        repere_ascenseur_visible: v?.repere_ascenseur_visible ?? null,
+        fov_camera: v?.fov_camera ?? null,
+        inclinaison_camera_deg: v?.inclinaison_camera_deg ?? null,
         geste: v?.geste || stage.last?.geste || null,
         genres: v?.genres || null,
       });

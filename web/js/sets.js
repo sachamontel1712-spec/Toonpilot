@@ -1255,9 +1255,12 @@ export const LIEUX_POUR_LE_PLAN = [
    ====================================================================== */
 
 const PIECE_ELEVATOR = {
+  // Cabine de théâtre : le mur de devant est absent. La caméra se place dans
+  // l'ouverture (z ~5,72), dans les bornes de la pièce prolongées jusqu'à
+  // 6,35 ; elle voit les trois autres murs, la porte et l'afficheur.
   ferme: true, enclos: "elevator",
-  x0: -2.05, x1: 2.05, z0: -2.08, z1: 3.42, y0: 0.1, y1: 5.15,
-  camZ: 3.18, camY: 2.35, fov: 82, fovSerre: 56, marge: 0.18,
+  x0: -2.05, x1: 2.05, z0: -2.08, z1: 6.35, y0: 0.1, y1: 5.15,
+  camZ: 5.72, camY: 1.55, fov: 38, fovSerre: 38, marge: 0.1,
 };
 const PIECE_HALLWAY = {
   ferme: true, enclos: "hallway",
