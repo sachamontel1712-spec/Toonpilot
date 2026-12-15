@@ -1620,6 +1620,11 @@ function drawCaptions(ctx, W, H, scene, local, alpha) {
       y0: Math.round(y - size * sc * 0.62),
       y1: Math.round(y + size * sc * 0.62),
     };
+    // Mesure H5 : la boîte du sous-titre et l'instant auquel elle s'affiche.
+    if (window.__mesuresSub && window.__motT != null) {
+      const a = window.__motAffiche;
+      window.__mesuresSub.push({ t: window.__motT, mot: a.mot, x0: a.x0, x1: a.x1, y0: a.y0, y1: a.y1, W, H });
+    }
   }
 }
 
@@ -1767,6 +1772,7 @@ function drawScene(ctx, W, H, style, scene, idx, total, local, alpha, cam, tGlob
 
   ctx.restore();
 
+  if (typeof window !== "undefined") window.__motT = tGlobal;
   if (settings.tweaks?.captions !== false && scene.narration) drawCaptions(ctx, W, H, scene, local, alpha);
   drawSpeedLines(ctx, W, H, scene, local, alpha);
 }
@@ -1896,6 +1902,7 @@ export function drawOverlay(ctx, W, H, style, video, timeline, settings, t) {
   } else if (cur) {
     const local = t - cur.start;
     const alpha = local > cur.dur ? 1 - ease((local - cur.dur) / Math.max(0.001, GAP)) : 1;
+    if (typeof window !== "undefined") window.__motT = t;
     if (settings.tweaks?.captions !== false && cur.narration) drawCaptions(ctx, W, H, cur, local, alpha);
     drawSpeedLines(ctx, W, H, cur, local, alpha);
   }
@@ -2376,7 +2383,7 @@ async function renderVideoOffline({
           main: p.main || null,
         }));
       if (!window.__mesures) window.__mesures = [];
-      window.__mesures.push({ t, scene: stage.last?.setId || "", act: stage.last?.act || "", masques: stage.last?.masques || [], gabarit: stage.last?.gabarit || null, centre: stage.last?.centre ?? null, persos });
+      window.__mesures.push({ t, scene: stage.last?.setId || "", act: stage.last?.act || "", masques: stage.last?.masques || [], gabarit: stage.last?.gabarit || null, centre: stage.last?.centre ?? null, garde: stage.last?.garde || null, persos });
     } catch (e) {
       if (!window.__mesureErreur) window.__mesureErreur = String(e?.message || e);
     }
