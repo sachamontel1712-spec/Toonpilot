@@ -219,6 +219,51 @@ export function presents(cast) {
 }
 
 /**
+ * Part d'une silhouette (points en pixels, 0..W / 0..H) qui reste dans le
+ * cadre : enveloppe convexe des points, découpée au rectangle 0..W × 0..H.
+ * Renvoie { ratio (0..1), all, in, hull }. Un personnage à moitié hors champ
+ * donne environ 0,5.
+ */
+export function cadreDe(points, W, H) {
+  const pts = (points || []).filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]));
+  if (pts.length < 3 || !(W > 0) || !(H > 0)) return { ratio: 0, all: 0, in: 0, hull: [] };
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const croix = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const bas = [];
+  for (const q of pts) { while (bas.length >= 2 && croix(bas[bas.length - 2], bas[bas.length - 1], q) <= 0) bas.pop(); bas.push(q); }
+  const haut = [];
+  for (let i = pts.length - 1; i >= 0; i--) { const q = pts[i]; while (haut.length >= 2 && croix(haut[haut.length - 2], haut[haut.length - 1], q) <= 0) haut.pop(); haut.push(q); }
+  const hull = bas.slice(0, -1).concat(haut.slice(0, -1));
+  const aireP = (poly) => {
+    let s = 0;
+    for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; s += a[0] * b[1] - b[0] * a[1]; }
+    return Math.abs(s) / 2;
+  };
+  const dedansCote = (pt, cote) => (cote === 0 ? pt[0] >= 0 : cote === 1 ? pt[0] <= W : cote === 2 ? pt[1] >= 0 : pt[1] <= H);
+  const coupe = (poly) => {
+    let out = poly;
+    for (let cote = 0; cote < 4; cote++) {
+      const inp = out;
+      out = [];
+      for (let i = 0; i < inp.length; i++) {
+        const a = inp[i], b = inp[(i + 1) % inp.length];
+        const da = dedansCote(a, cote), db = dedansCote(b, cote);
+        if (da) out.push(a);
+        if (da !== db) {
+          const lim = cote < 2 ? (cote === 0 ? 0 : W) : (cote === 2 ? 0 : H);
+          const t = cote < 2 ? (lim - a[0]) / (b[0] - a[0]) : (lim - a[1]) / (b[1] - a[1]);
+          out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+        }
+      }
+      if (!out.length) return 0;
+    }
+    return aireP(out);
+  };
+  const all = aireP(hull), inside = coupe(hull);
+  return { ratio: all > 0 ? Math.min(1, inside / all) : 0, all, in: inside, hull };
+}
+
+/**
  * Combien de figurants : deux au plus, aucun en intérieur, plus rares la nuit,
  * et jamais quand deux personnages du script occupent déjà le cadre.
  */

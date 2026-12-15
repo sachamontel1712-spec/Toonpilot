@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   aspectDe,
+  cadreDe,
   castDeScene,
   estRevenant,
   figurantsDe,
@@ -119,6 +120,25 @@ describe("les figurants", () => {
 
   test("aucun quand deux personnages du script occupent déjà le cadre", () => {
     expect(figurantsDe({ interieur: false, heure: "jour", presents: 2 })).toBe(0);
+  });
+});
+
+describe("la part dans le cadre", () => {
+  test("un personnage entier dans le cadre donne 1", () => {
+    const pts = [[300, 300], [800, 300], [800, 1500], [300, 1500]];
+    expect(cadreDe(pts, 1080, 1920).ratio).toBeCloseTo(1, 5);
+  });
+
+  test("un personnage à moitié hors champ donne moins de 0,6", () => {
+    const pts = [[-400, 300], [400, 300], [400, 1500], [-400, 1500]];
+    const r = cadreDe(pts, 1080, 1920).ratio;
+    expect(r).toBeLessThan(0.6);
+    expect(r).toBeGreaterThan(0.3);
+  });
+
+  test("un personnage entièrement hors champ donne 0", () => {
+    const pts = [[-800, 300], [-400, 300], [-400, 1500], [-800, 1500]];
+    expect(cadreDe(pts, 1080, 1920).ratio).toBe(0);
   });
 });
 

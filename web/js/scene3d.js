@@ -10,7 +10,7 @@
 
 import * as THREE from "../vendor/three.module.js";
 import { sceneSet, sceneAction, sceneGuest, sceneProp, isIndoorSet, objectForSet, altSetsFor, namedSet, decorPourScene } from "./sets.js";
-import { aspectDe, castDeScene, estRevenant, figurantsDe } from "./casting.js";
+import { aspectDe, cadreDe, castDeScene, estRevenant, figurantsDe } from "./casting.js";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
@@ -6010,7 +6010,7 @@ export function createStage3D(W, H, style, video, timeline) {
     const showPartner = (sceneCast
       ? !!sceneCast.secondaire || (api.poster && !sceneCast.secondaire && nbPresents < 2)
       : api.poster || isTwo) && !guestInShot && !(isTwo && role);
-    partner.root.visible = showPartner;
+    partner.root.visible = !!showPartner;
     let partnerWalk = 0;
     let partnerX = 0;
     if (showPartner) {
@@ -6118,7 +6118,7 @@ export function createStage3D(W, H, style, video, timeline) {
     if (role) {
       const g = guestFor(role);
       const showGuest = planShotCur.kind === "guest" || planShotCur.kind === "wide" || planShotCur.kind === "medium" || isTwo;
-      for (const [id, cast] of guestCast) cast.root.visible = showGuest && id === role;
+      for (const [id, cast] of guestCast) cast.root.visible = !!(showGuest && id === role);
       if (showGuest) {
         // le second personnage se tourne VRAIMENT vers le héros, avance d'un
         // pas et répond : deux personnages qui se font face, pas deux statues.
@@ -6818,6 +6818,53 @@ export function createStage3D(W, H, style, video, timeline) {
       scene.updateMatrixWorld(true);
     }
 
+    // ---- trois nommés : séparation des corps (AABB disjointes) et recadrage mesuré
+    if (!api.override && !api.poster && distribution && nbPresents === 3 && hero.root.visible && partner.root.visible && ghost && ghost.root.visible) {
+      const r3 = [hero.root, partner.root, ghost.root].sort((a, b) => a.position.x - b.position.x);
+      for (let k = 0; k < 10; k++) {
+        let changed = false;
+        for (let i = 0; i < r3.length - 1; i++) {
+          const A = new THREE.Box3().setFromObject(r3[i]), B = new THREE.Box3().setFromObject(r3[i + 1]);
+          const ox = Math.min(A.max.x, B.max.x) - Math.max(A.min.x, B.min.x);
+          const oy = Math.min(A.max.y, B.max.y) - Math.max(A.min.y, B.min.y);
+          const oz = Math.min(A.max.z, B.max.z) - Math.max(A.min.z, B.min.z);
+          if (!(ox > 0 && oy > 0 && oz > 0)) continue;
+          const cx = (r3[i].position.x + r3[i + 1].position.x) / 2;
+          const need = Math.abs(r3[i + 1].position.x - r3[i].position.x) + ox + 0.08;
+          r3[i].position.x = cx - need / 2;
+          r3[i + 1].position.x = cx + need / 2;
+          changed = true;
+        }
+        if (!changed) break;
+      }
+      const pv3 = new THREE.Vector3();
+      const deborde3 = () => {
+        for (const r of r3) {
+          const pts = [];
+          r.updateMatrixWorld(true);
+          r.traverse((o) => {
+            const pos = o.isMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+            if (!pos) return;
+            for (let i = 0; i < pos.count; i++) {
+              pv3.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).project(camera);
+              pts.push([(pv3.x * 0.5 + 0.5) * W, (0.5 - pv3.y * 0.5) * H, pv3.z, pv3.x, pv3.y]);
+            }
+          });
+          for (const q of pts) if (q[2] > 1 || Math.abs(q[3]) > 0.88 || Math.abs(q[4]) > 0.88) return true;
+          if (cadreDe(pts.map((q) => [q[0], q[1]]), W, H).ratio < 0.97) return true;
+        }
+        return false;
+      };
+      for (let k = 0; k < 30 && deborde3(); k++) {
+        const dir = new THREE.Vector3().subVectors(camera.position, target);
+        if (dir.lengthSq() < 0.0001) break;
+        camera.position.addScaledVector(dir.normalize(), 0.25);
+        camera.lookAt(target);
+        camera.updateMatrixWorld(true);
+      }
+      scene.updateMatrixWorld(true);
+    }
+
     // ---- gabarit à deux nommés (H3) : deux nommés à l'écran se tiennent côte
     // à côte à ±0,25 de la largeur du cadre (x NDC), tournés l'un vers
     // l'autre ; si l'un des deux est le revenant, il se tient sur le côté
@@ -6856,53 +6903,61 @@ export function createStage3D(W, H, style, video, timeline) {
         // ---- CABINE (ascenseur) : les deux nommés côte à côte, écartés de
         // 1,6 unité (≈ 1,8 largeur de corps), tournés à ~24° l'un vers l'autre
         // et face caméra : les bras restent lisibles, les corps ne se traversent plus.
-        if (cur && cur.lieu === "elevator") {
-          const ecartCab = 1.6;
+        {
+          // Cabine ET couloir : deux nommés côte à côte, faces caméra (3/4),
+          // corps disjoints, tous deux entiers dans le cadre.
+          const enCabine = !!(cur && cur.lieu === "elevator");
+          const ecartCab = enCabine ? 1.6 : 1.5;
           const cx = (gauche.root.position.x + droite.root.position.x) / 2;
           gauche.root.position.x = cx - ecartCab / 2;
           droite.root.position.x = cx + ecartCab / 2;
-          gauche.root.rotation.y = 0.42;
-          droite.root.rotation.y = -0.42;
+          gauche.root.rotation.y = enCabine ? 0.42 : 0.30;
+          droite.root.rotation.y = enCabine ? -0.42 : -0.30;
           const teteCab = (root) => root === hero.root ? hero.head : root === partner.root ? partner.head : ghost && root === ghost.root ? ghost.head : null;
           const tG = teteCab(gauche.root), tD = teteCab(droite.root);
-          if (tG) tG.rotation.y = 0.30;
-          if (tD) tD.rotation.y = -0.30;
+          if (tG) tG.rotation.y = enCabine ? 0.30 : 0.10;
+          if (tD) tD.rotation.y = enCabine ? -0.30 : -0.10;
           // Sépare jusqu'à ce que les boîtes englobantes des deux nommés ne se
           // touchent plus (intersection = 0).
-          for (let k = 0; k < 6; k++) {
+          for (let k = 0; k < 8; k++) {
             const A = new THREE.Box3().setFromObject(gauche.root), B = new THREE.Box3().setFromObject(droite.root);
             const ox = Math.min(A.max.x, B.max.x) - Math.max(A.min.x, B.min.x);
             const oy = Math.min(A.max.y, B.max.y) - Math.max(A.min.y, B.min.y);
             const oz = Math.min(A.max.z, B.max.z) - Math.max(A.min.z, B.min.z);
             if (!(ox > 0 && oy > 0 && oz > 0)) break;
             const cx2 = (gauche.root.position.x + droite.root.position.x) / 2;
-            const need = Math.abs(droite.root.position.x - gauche.root.position.x) + ox + 0.06;
+            const need = Math.abs(droite.root.position.x - gauche.root.position.x) + ox + 0.08;
             gauche.root.position.x = cx2 - need / 2;
             droite.root.position.x = cx2 + need / 2;
           }
           // Recadrage : la caméra recule jusqu'à ce que les deux nommés tiennent
-          // entiers dans le cadre (sommets à ±0,90 NDC au plus).
+          // entiers dans le cadre (sommets à ±0,88 NDC et part dans le cadre ≥ 0,97).
           const pv = new THREE.Vector3();
+          const ptsDe = (r) => {
+            const pts = [];
+            r.updateMatrixWorld(true);
+            r.traverse((o) => {
+              const pos = o.isMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+              if (!pos) return;
+              for (let i = 0; i < pos.count; i++) {
+                pv.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).project(camera);
+                pts.push([(pv.x * 0.5 + 0.5) * W, (0.5 - pv.y * 0.5) * H, pv.z, pv.x, pv.y]);
+              }
+            });
+            return pts;
+          };
           const debordeCab = () => {
             for (const r of [gauche.root, droite.root]) {
-              r.updateMatrixWorld(true);
-              let hors = false;
-              r.traverse((o) => {
-                const pos = o.isMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.position;
-                if (!pos || hors) return;
-                for (let i = 0; i < pos.count; i++) {
-                  pv.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).project(camera);
-                  if (pv.z > 1 || Math.abs(pv.x) > 0.90 || Math.abs(pv.y) > 0.90) { hors = true; break; }
-                }
-              });
-              if (hors) return true;
+              const pts = ptsDe(r);
+              for (const q of pts) if (q[2] > 1 || Math.abs(q[3]) > 0.88 || Math.abs(q[4]) > 0.88) return true;
+              if (cadreDe(pts.map((q) => [q[0], q[1]]), W, H).ratio < 0.97) return true;
             }
             return false;
           };
-          for (let k = 0; k < 20 && debordeCab(); k++) {
+          for (let k = 0; k < 30 && debordeCab(); k++) {
             const dir = new THREE.Vector3().subVectors(camera.position, target);
             if (dir.lengthSq() < 0.0001) break;
-            camera.position.addScaledVector(dir.normalize(), 0.3);
+            camera.position.addScaledVector(dir.normalize(), 0.25);
             camera.lookAt(target);
             camera.updateMatrixWorld(true);
           }
@@ -7226,39 +7281,7 @@ export function createStage3D(W, H, style, video, timeline) {
           }
         });
         if (pts.length < 3) return null;
-        pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-        const croix = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-        const bas = [];
-        for (const q of pts) { while (bas.length >= 2 && croix(bas[bas.length - 2], bas[bas.length - 1], q) <= 0) bas.pop(); bas.push(q); }
-        const haut = [];
-        for (let i = pts.length - 1; i >= 0; i--) { const q = pts[i]; while (haut.length >= 2 && croix(haut[haut.length - 2], haut[haut.length - 1], q) <= 0) haut.pop(); haut.push(q); }
-        const hull = bas.slice(0, -1).concat(haut.slice(0, -1));
-        const aireP = (poly) => {
-          let s = 0;
-          for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; s += a[0] * b[1] - b[0] * a[1]; }
-          return Math.abs(s) / 2;
-        };
-        const dedansCote = (pt, cote) => (cote === 0 ? pt[0] >= 0 : cote === 1 ? pt[0] <= W : cote === 2 ? pt[1] >= 0 : pt[1] <= H);
-        const coupe = (poly) => {
-          let out = poly;
-          for (let cote = 0; cote < 4; cote++) {
-            const inp = out;
-            out = [];
-            for (let i = 0; i < inp.length; i++) {
-              const a = inp[i], b = inp[(i + 1) % inp.length];
-              const da = dedansCote(a, cote), db = dedansCote(b, cote);
-              if (da) out.push(a);
-              if (da !== db) {
-                const lim = cote < 2 ? (cote === 0 ? 0 : W) : (cote === 2 ? 0 : H);
-                const t = cote < 2 ? (lim - a[0]) / (b[0] - a[0]) : (lim - a[1]) / (b[1] - a[1]);
-                out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
-              }
-            }
-            if (!out.length) return 0;
-          }
-          return aireP(out);
-        };
-        return { all: aireP(hull), in: coupe(hull), hull };
+        return cadreDe(pts, W, H);
       };
       const ajoute = (root, nom, role, perso) => {
         if (!root) return;
@@ -7277,10 +7300,10 @@ export function createStage3D(W, H, style, video, timeline) {
           return { x0: Math.round(Math.min(...xs)), y0: Math.round(Math.min(...ys)), x1: Math.round(Math.max(...xs)), y1: Math.round(Math.max(...ys)) };
         };
         // Silhouette réelle + occlusion réelle.
-        const visible = !!root.visible;
+        const visible = root.visible !== false;
         const sil = visible ? aireSilhouette(root) : null;
         const surf = visible ? surface(root) : null;
-        const cadrage = sil && sil.all > 0 ? Math.min(1, sil.in / sil.all) : 0;
+        const cadrage = sil && sil.all > 0 ? sil.ratio : 0;
         const occultation = surf && surf.seul > 0 ? Math.min(1, surf.vu / surf.seul) : (visible ? 1 : 0);
         const part = cadrage * occultation;
         const pxBox = sil && sil.hull.length
