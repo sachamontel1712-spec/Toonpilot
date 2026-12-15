@@ -2518,6 +2518,8 @@ export async function generateScript(opts: {
         // reprise d'une tâche de fond : les scènes déjà écrites sont gardées
         deja: (opts as any).deja,
         onScene: (opts as any).onScene,
+        espacementMs: (opts as any).espacementMs,
+        maxAppels: (opts as any).maxAppels,
       });
       draft.targetSeconds = targetSeconds;
       return finish(draft, null, null, false);

@@ -103,7 +103,14 @@ function tachesScript(): Taches {
         sceneCount: tache.sceneCount,
         deja,
         onScene: (scene: any, i: number) => surScene(scene, i),
+        espacementMs: 4500,
+        maxAppels: Math.max(1, 34 - tache.appels),
       } as any);
+      const st = (script as any)?.stats || {};
+      log(
+        "info",
+        `Tache ${tache.id} : ${st.calls ?? "?"} appels, ${st.regenerated ?? 0} regenerations, ${st.ajustees ?? 0} ajustements, ${st.relectures ?? 0} relectures (plafond de cette passe : ${Math.max(1, 34 - tache.appels)}).`,
+      );
       return { scenes: (script as any)?.scenes || [] };
     },
     () => Date.now(),

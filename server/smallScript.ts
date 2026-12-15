@@ -97,6 +97,10 @@ export type SmallArgs = {
   actions: string[];
   /** Graine du tirage d'obstacles (tests). */
   seed?: number;
+  /** Délai minimal entre deux appels au fournisseur, en ms (0 = aucun). */
+  espacementMs?: number;
+  /** Plafond d'appels de cette passe (34 par défaut). */
+  maxAppels?: number;
   /** Scènes déjà écrites par une passe précédente : on reprend après elles. */
   deja?: any[];
   /** Appelé après chaque scène valide (la tâche l'enregistre tout de suite). */
@@ -134,7 +138,7 @@ export function nomsNommes(texte: string, distribution: any): string[] {
   for (const role of ["heros", "secondaire", "central"]) {
     const nom = String(distribution?.[role]?.nom || "").trim();
     if (!nom) continue;
-    if (new RegExp("(^|[^\\p{L}])" + nom.replace(/[.*+?^${}()|[\]\\]/g, "\\function norm(s: any): string {") + "([^\\p{L}]|$)", "iu").test(t)) vus.push(nom);
+    if (new RegExp("(^|[^\\p{L}])" + nom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^\\p{L}]|$)", "iu").test(t)) vus.push(nom);
   }
   return vus;
 }
@@ -157,20 +161,34 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   // Chaque appel prend son délai DANS le budget commun : un appel lent ne doit
   // jamais laisser croire qu'il reste du temps pour les scènes suivantes.
   let calls = 0;
+  const espacementMs = Math.max(0, Number(args.espacementMs) || 0);
+  const plafond = Math.max(1, Number(args.maxAppels) || MAX_APPELS);
+  let dernierAppel = 0;
   const ask = async (prompt: string, capMs = 30_000): Promise<string> => {
     if (!budget.canSpend()) throw new BudgetExceeded(budget.totalMs);
+    if (calls >= plafond) {
+      const err = new Error(`plafond de ${plafond} appels atteint pour cette passe`);
+      (err as any).code = "MAX_APPELS";
+      throw err;
+    }
     const timeoutMs = budget.slice(capMs);
     if (timeoutMs < 3_000) throw new BudgetExceeded(budget.totalMs);
     calls += 1;
     const t0 = Date.now();
     try {
-      return await args.ask(prompt, timeoutMs);
+      // Espacement : un appel ne part jamais moins de espacementMs après le précédent.
+      if (espacementMs > 0 && dernierAppel > 0) {
+        const attente = dernierAppel + espacementMs - Date.now();
+        if (attente > 0) await new Promise((r) => setTimeout(r, attente));
+      }
+      dernierAppel = Date.now();
+      return await args.ask(prompt, Math.max(2_000, timeoutMs - (Date.now() - t0)));
     } finally {
       budget.spend(Date.now() - t0);
     }
   };
   /** Les appels encore permis : sert à couper les corrections facultatives. */
-  const reste = () => MAX_APPELS - calls;
+  const reste = () => plafond - calls;
   const actions = args.actions?.length ? args.actions : ["marcher"];
   const english = String(args.lang || "").toLowerCase().startsWith("en");
   const n = Math.max(6, Math.min(18, sceneCount));
@@ -285,7 +303,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       } catch (e: any) {
         // Le budget épuisé n'est pas une scène ratée : toute la création
         // s'arrête et repartira en attente.
-        if (e?.code === "BUDGET_EXCEEDED") throw e;
+        if (e?.code === "BUDGET_EXCEEDED" || e?.code === "MAX_APPELS") throw e;
         // Un appel muet ne condamne pas la scène suivante : on garde le
         // meilleur essai et on marque la scène comme fragile.
         bestProblems = [`appel sans réponse : ${String(e?.message || e).slice(0, 80)}`];
