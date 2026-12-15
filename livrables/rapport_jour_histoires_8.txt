@@ -1,0 +1,57 @@
+RAPPORT DU JOUR — HISTOIRES 8 (15/12, Sacha présent)
+Branche niches-proto, un commit par point, rien fusionné.
+
+ETAT PAR POINT
+H0 PUSH — FAIT (fait en début de journée)
+   push normal d433fb3..a49a01d niches-proto -> niches-proto ; HEAD = origin = a49a01dfdd645619f170777f3a4caeb21ce6500a
+   livrables/test_ab/A5.txt : 18 lignes SCENE (script complet) ; livrables/planches/a1v8_* : 7 PNG présents.
+
+H1 RÉCIT (sans fournisseur) — FAIT — commit 5eef80f
+   (a) plancher 20 mots (hors chute) appliqué par le pipeline : bloc d'étoffement dédié (avant durée et relecture) qui demande 22-26 mots + une ACTION ou une CONSÉQUENCE ; scène restée < 20 marquée fragile.
+   (b) liste noire étendue : sans succès, sans aucun espoir, la tension monte, devient insupportable, le silence, nerveusement, fatal ; « immobile » refusé plus d'une fois dans le film.
+   (c) même phrase ou même début de 3 mots + verbe refusé au-delà de 2 fois.
+   (d) Il/Elle/On jamais comptés comme prénoms (déjà le cas, 4 tests ajoutés).
+   (e) chaque scène doit montrer le fait du plan, sinon relance ciblée avec le fait.
+   Vérification : server/__tests__/histoireRegles.test.ts = 18 tests (règles : cas refusé + cas accepté ; pipeline factice : étoffement 20 mots avec action/conséquence, formule refusée puis réécrite, immobile déjà dit refusé, fait du plan relancé). 18 pass.
+   Remarque : le fournisseur réel (gemini-3.1-flash-lite) n'obéit pas à ces règles (voir H2) ; le plancher a été marqué 18/18 fragile.
+
+H2 A5_v2, UN SEUL PASSAGE — FAIT, CONDITIONS NON RÉUNIES — commit 6ee9007
+   « Tester le fournisseur » : ok, gemini-3.1-flash-lite, 820 ms (aucune clé affichée ; 1re tentative refusée par le contrôle d'origine, sans appel fournisseur).
+   Tâche de fond tmxoh46tz1h0 : 32 appels (plafond 34), 16 régénérations, 0 ajustement de durée, 4 appels de relecture, 0 reprise, espacement 4,5 s. 18 scènes sur 18.
+   Script : livrables/test_ab/A5_v2.txt (complet, 18 scènes, défauts listés).
+   Tableau : appels 32 | relances 0 | mots 291 | secondes estimées 69,1 s (cible 362-396 mots / 86-94 s) : HORS CIBLE | scènes à plus de 2 prénoms : 4 (7 Zoé/Marc/Léo, 13, 16, 17) | scènes fragiles 18/18 | formules interdites encore là : le silence (2, 4, 9) ; immobile 7 scènes | relecteur : 4 appels effectués mais verdict NON enregistré dans la tâche → non vérifiable.
+   MANQUE : durée (69,1 s au lieu de 86-94), 0 scène à 3 prénoms non atteint (4), relecteur oui/oui/oui non prouvable. Pas de seconde tentative aujourd'hui.
+   Cause probable : le fournisseur rend des scènes de 13-20 mots ; 16 relances sur 18 scènes ont épuisé des appels sans jamais passer sous la liste noire ; l'étoffement n'a jamais tourné (0 ajustement, budget consommé).
+
+H3 GABARIT À DEUX NOMMÉS — FAIT (code) + MESURÉ ; règle figurant sans occasion — commit e645ca2
+   Code (web/js/scene3d.js) : deux nommés visibles → côte à côte à ±0,25 de la largeur (x NDC), regard tourné l'un vers l'autre (rotation.y vers l'autre) ; si l'un est le revenant, il est sur le côté à ±0,62 ; un figurant de foule entre la caméra et un nommé, avec x qui se recoupent, est écarté de l'axe pour l'image.
+   Mesure (même vidéo a1_court, CSV v9, 2757 images) : 902 images en gabarit_deux ; positions relevées -0,25/+0,62 et +0,25/-0,62 ; écart minimal monde 2,38 ; figurants écartés : 0 (aucune foule dans ces plans).
+   « dans le cadre » : v8 Léo/Sara/Marc moy 1,000 min 1,000 ; v9 idem 1,000/1,000/1,000.
+   Planche t=6,0 s (a1v9_t60.png) : Léo à droite (+0,25), le revenant bleu à gauche (-0,62), côte à côte, personne devant Léo (le cas de 6,0 s Sara devant Léo n'existe plus).
+   Non vérifié : le regard vers l'autre n'est pas dans le CSV (contrôlé à l'œil sur une seule planche).
+
+H4 PREMIER RENDU a5_v1.mp4 — NON FAIT (condition non remplie)
+   H2 ne donne pas : 86-94 s (69,1 s), 0 scène à > 2 noms (4 scènes), relecteur oui/oui/oui (verdict non conservé). Aucun rendu, aucun MP4 produit.
+
+H5 DÉFAUTS OUVERTS — PARTIEL — commits e645ca2 (recul) et 6894cfb (sous-titre)
+   Recul borné : FAIT. Hauteur du groupe ≥ 30 % de la hauteur du cadre exigée avant chaque pas de recul. v9 : 745 images arrêtées par la borne (recul max borné 23), hauteur min quand recul > 0 : 31,4 % ; t=41 s : recul 22, hauteur 33,0 % (v8 : recul 24 sans borne). Reste 16 images sous 30 % (29,0-29,9 %, t≈5,0-5,1 s) mais avec recul = 0 (cadre choisi ainsi, pas un recul).
+   Pilier gris du couloir à 20 s : NON CORRIGÉ. Planche a1v9_t205.png : le pilier gris occupe le centre du cadre et masque Léo (on ne voit que le bord de sa tête et son bras) ; le masque de la porte est bien posé (colonne masques = porte) mais le pilier, lui, reste. Cause probable : ce pilier n'est pas retenu par la coupe de théâtre (le rayon passe à côté ou famille non « décor »).
+   Boîte du sous-titre : MESURÉE (et non plus estimée). render.js note à chaque image window.__motAffiche + l'instant ; CSV v9 : 2711 images, boîte centrée x 145..935 (largeur max 790 px sur 1080), y 1311..1449 sur 1920 soit milieu 68,3-75,5 % H (médiane 71,9 %), hauteur ≈ 130 px (6,8 % H). Recouvrement : têtes 0/2711, mains 0/2711.
+   3 planches extraites du MP4 v9 (décodé) : a1v9_t60.png, a1v9_t205.png, a1v9_t410.png — décrites dans livrables/table_a1_scenes_v9.txt.
+
+H6 TESTS, BUILDS, RAPPORT
+   bun test ./server/__tests__ : 588 pass, 0 fail (51 fichiers) — avant : 570 pass, 0 fail ; +18 tests (histoireRegles.test.ts).
+   Builds : serveur (bun build server/index.ts --target=bun) ok ; app (web/js/app.js) ok ; scene3d.js ok ; render.js ok.
+   Rapport : ce fichier. Dernier commit et preuve sur origin : voir réponse.
+
+DÉFAUTS OUVERTS
+   1. Le fournisseur réel ne respecte pas la liste noire ni le plancher : A5_v2 = 69,1 s, 18/18 fragiles, 4 scènes à 3 prénoms. Le verdict du relecteur n'est pas enregistré dans la tâche (perdu).
+   2. Pilier gris du couloir à 20 s : masque encore Léo.
+   3. 16 images à 29,0-29,9 % de hauteur (sans recul) restent sous 30 %.
+   4. Règle « figurant devant un nommé » codée mais sans occasion dans ce rendu (foule absente des plans à 2 nommés).
+
+NON VÉRIFIÉ / NON FAIT
+   - H4 : pas de MP4 a5_v1 (conditions H2 non réunies).
+   - Regard face à face : non mesuré au CSV (une planche seulement).
+   - Relecteur de A5_v2 : verdict non conservé.
+   - Processus laissés : serveur 4472 et Chrome headless de mesure arrêtés par PID en fin de journée.
