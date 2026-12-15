@@ -5305,6 +5305,42 @@ export function createStage3D(W, H, style, video, timeline) {
           }
         }
       }
+      // H2 : la boîte de la TÊTE (partie haute du corps, au centre) en plus de
+      // celle du corps : un pilier étroit qui couvre la tête échappait au seuil
+      // de 30 % du corps. Ici, masqué s'il couvre plus de 40 % de la tête
+      // (15 % pour le revenant).
+      try {
+        for (const c of corps) {
+          if (!c.b) continue;
+          const wB = c.b.x1 - c.b.x0, hB = c.b.y1 - c.b.y0;
+          const cx = (c.b.x0 + c.b.x1) / 2;
+          const bT = { x0: cx - 0.22 * wB, x1: cx + 0.22 * wB, y0: c.b.y1 - 0.24 * hB, y1: c.b.y1 };
+          const aireT = (bT.x1 - bT.x0) * (bT.y1 - bT.y0);
+          const seuilT = ghost && c.root === ghost.root ? 0.15 : 0.4;
+          if (!(aireT > 0)) continue;
+          for (const grp of sets.values()) {
+            grp.traverse((o) => {
+              if (!o.isMesh || o.visible === false || maskedNow.includes(o)) return;
+              if (o.name === "sol" || o.name === "tapis") return;
+              if (dansArbre(o, c.root)) return;
+              const mm = o.material;
+              if (mm && mm.transparent && (mm.opacity ?? 1) < 0.35) return;
+              const bx = new THREE.Box3().setFromObject(o);
+              if (bx.isEmpty()) return;
+              if (camera.position.distanceTo(bx.getCenter(new THREE.Vector3())) >= c.d - 0.15) return;
+              const b = boite(bx.min, bx.max);
+              if (!b) return;
+              const ix = Math.max(0, Math.min(bT.x1, b.x1) - Math.max(bT.x0, b.x0));
+              const iy = Math.max(0, Math.min(bT.y1, b.y1) - Math.max(bT.y0, b.y0));
+              if ((ix * iy) / aireT > seuilT) {
+                o.visible = false;
+                maskedNow.push(o);
+                if (masques.length < 12) masques.push(String(o.name || o.parent?.name || o.geometry?.type || "meuble"));
+              }
+            });
+          }
+        }
+      } catch {}
     } catch {}
     api._masques = masques;
 
@@ -6845,13 +6881,18 @@ export function createStage3D(W, H, style, video, timeline) {
         // Regard de l'un vers l'autre : angle (degrés) entre la direction du
         // visage (rotation.y) et la direction du corps de l'autre. 0 = pile
         // face à face ; 90 = de profil.
-        const angleRegard = (s, o) => {
+        // Tête de chaque personnage (le corps porte rotation.y, la tête porte
+        // rotation.y relative : poseCharacter règle le regard de la tête).
+        const teteDe = (root) => root === hero.root ? hero.head : root === partner.root ? partner.head : ghost && root === ghost.root ? ghost.head : null;
+        const angleRegard = (s, o, avecTete) => {
           const dx = o.position.x - s.position.x, dz = o.position.z - s.position.z;
           const n = Math.hypot(dx, dz) || 1;
-          const dot = (Math.sin(s.rotation.y) * dx + Math.cos(s.rotation.y) * dz) / n;
+          const yaw = s.rotation.y + (avecTete ? ((teteDe(s)?.rotation?.y) || 0) : 0);
+          const dot = (Math.sin(yaw) * dx + Math.cos(yaw) * dz) / n;
           return +(Math.acos(Math.max(-1, Math.min(1, dot))) * 180 / Math.PI).toFixed(1);
         };
-        const regard = [angleRegard(gauche.root, droite.root), angleRegard(droite.root, gauche.root)];
+        const regard = [angleRegard(gauche.root, droite.root, false), angleRegard(droite.root, gauche.root, false)];
+        const regardTete = [angleRegard(gauche.root, droite.root, true), angleRegard(droite.root, gauche.root, true)];
         const nH = ndcX(hero.root.position.x, hero.root.position.z);
         const nP = partner.root.visible ? ndcX(partner.root.position.x, partner.root.position.z) : null;
         const nG = ghost && ghost.root.visible ? ndcX(ghost.root.position.x, ghost.root.position.z) : null;
@@ -6864,6 +6905,7 @@ export function createStage3D(W, H, style, video, timeline) {
           ecartMin: +(Math.abs(droite.root.position.x - gauche.root.position.x)).toFixed(3),
           figurantsEcartes: figEcartes,
           regard,
+          regardTete,
         };
         scene.updateMatrixWorld(true);
       }
