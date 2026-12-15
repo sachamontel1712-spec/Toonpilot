@@ -2381,9 +2381,12 @@ async function renderVideoOffline({
           boite: p.px || null,
           teteBox: p.tete || null,
           main: p.main || null,
+          aabb: p.aabb || null,
+          bras: p.bras ?? 0,
+          brasPx: p.brasPx || null,
         }));
       if (!window.__mesures) window.__mesures = [];
-      window.__mesures.push({ t, scene: stage.last?.setId || "", act: stage.last?.act || "", masques: stage.last?.masques || [], gabarit: stage.last?.gabarit || null, centre: stage.last?.centre ?? null, garde: stage.last?.garde || null, persos });
+      window.__mesures.push({ t, scene: stage.last?.setId || "", act: stage.last?.act || "", masques: stage.last?.masques || [], gabarit: stage.last?.gabarit || null, chevauche: stage.last?.chevauche ?? null, centre: stage.last?.centre ?? null, garde: stage.last?.garde || null, persos });
     } catch (e) {
       if (!window.__mesureErreur) window.__mesureErreur = String(e?.message || e);
     }

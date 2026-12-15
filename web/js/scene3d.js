@@ -6853,6 +6853,60 @@ export function createStage3D(W, H, style, video, timeline) {
           regarde(gauche.root, droite.root);
           regarde(droite.root, gauche.root);
         }
+        // ---- CABINE (ascenseur) : les deux nommés côte à côte, écartés de
+        // 1,6 unité (≈ 1,8 largeur de corps), tournés à ~24° l'un vers l'autre
+        // et face caméra : les bras restent lisibles, les corps ne se traversent plus.
+        if (cur && cur.lieu === "elevator") {
+          const ecartCab = 1.6;
+          const cx = (gauche.root.position.x + droite.root.position.x) / 2;
+          gauche.root.position.x = cx - ecartCab / 2;
+          droite.root.position.x = cx + ecartCab / 2;
+          gauche.root.rotation.y = 0.42;
+          droite.root.rotation.y = -0.42;
+          const teteCab = (root) => root === hero.root ? hero.head : root === partner.root ? partner.head : ghost && root === ghost.root ? ghost.head : null;
+          const tG = teteCab(gauche.root), tD = teteCab(droite.root);
+          if (tG) tG.rotation.y = 0.30;
+          if (tD) tD.rotation.y = -0.30;
+          // Sépare jusqu'à ce que les boîtes englobantes des deux nommés ne se
+          // touchent plus (intersection = 0).
+          for (let k = 0; k < 6; k++) {
+            const A = new THREE.Box3().setFromObject(gauche.root), B = new THREE.Box3().setFromObject(droite.root);
+            const ox = Math.min(A.max.x, B.max.x) - Math.max(A.min.x, B.min.x);
+            const oy = Math.min(A.max.y, B.max.y) - Math.max(A.min.y, B.min.y);
+            const oz = Math.min(A.max.z, B.max.z) - Math.max(A.min.z, B.min.z);
+            if (!(ox > 0 && oy > 0 && oz > 0)) break;
+            const cx2 = (gauche.root.position.x + droite.root.position.x) / 2;
+            const need = Math.abs(droite.root.position.x - gauche.root.position.x) + ox + 0.06;
+            gauche.root.position.x = cx2 - need / 2;
+            droite.root.position.x = cx2 + need / 2;
+          }
+          // Recadrage : la caméra recule jusqu'à ce que les deux nommés tiennent
+          // entiers dans le cadre (sommets à ±0,90 NDC au plus).
+          const pv = new THREE.Vector3();
+          const debordeCab = () => {
+            for (const r of [gauche.root, droite.root]) {
+              r.updateMatrixWorld(true);
+              let hors = false;
+              r.traverse((o) => {
+                const pos = o.isMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+                if (!pos || hors) return;
+                for (let i = 0; i < pos.count; i++) {
+                  pv.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).project(camera);
+                  if (pv.z > 1 || Math.abs(pv.x) > 0.90 || Math.abs(pv.y) > 0.90) { hors = true; break; }
+                }
+              });
+              if (hors) return true;
+            }
+            return false;
+          };
+          for (let k = 0; k < 20 && debordeCab(); k++) {
+            const dir = new THREE.Vector3().subVectors(camera.position, target);
+            if (dir.lengthSq() < 0.0001) break;
+            camera.position.addScaledVector(dir.normalize(), 0.3);
+            camera.lookAt(target);
+            camera.updateMatrixWorld(true);
+          }
+        }
         // Un figurant non nommé ne passe jamais devant un nommé : entre la
         // caméra et un nommé, avec des x à l'écran qui se recoupent → écarté.
         let figEcartes = 0;
@@ -6893,12 +6947,21 @@ export function createStage3D(W, H, style, video, timeline) {
         };
         const regard = [angleRegard(gauche.root, droite.root, false), angleRegard(droite.root, gauche.root, false)];
         const regardTete = [angleRegard(gauche.root, droite.root, true), angleRegard(droite.root, gauche.root, true)];
+        // H2/cabine : intersection des boîtes englobantes des deux nommés
+        // (0 = aucune interpénétration ; sinon profondeur de pénétration).
+        const bbG = new THREE.Box3().setFromObject(gauche.root);
+        const bbD = new THREE.Box3().setFromObject(droite.root);
+        const ovx = Math.min(bbG.max.x, bbD.max.x) - Math.max(bbG.min.x, bbD.min.x);
+        const ovy = Math.min(bbG.max.y, bbD.max.y) - Math.max(bbG.min.y, bbD.min.y);
+        const ovz = Math.min(bbG.max.z, bbD.max.z) - Math.max(bbG.min.z, bbD.min.z);
+        const chevauche = ovx > 0 && ovy > 0 && ovz > 0 ? +Math.min(ovx, ovy, ovz).toFixed(3) : 0;
         const nH = ndcX(hero.root.position.x, hero.root.position.z);
         const nP = partner.root.visible ? ndcX(partner.root.position.x, partner.root.position.z) : null;
         const nG = ghost && ghost.root.visible ? ndcX(ghost.root.position.x, ghost.root.position.z) : null;
         api._gabarit = {
           actif: true,
           deux: true,
+          chevauche,
           heros: nH === null ? null : +nH.toFixed(3),
           secondaire: nP === null ? null : +nP.toFixed(3),
           revenant: nG === null ? null : +nG.toFixed(3),
@@ -7273,6 +7336,7 @@ export function createStage3D(W, H, style, video, timeline) {
           pixels: surf,
           contour: sil ? sil.hull.map((q) => [Math.round(q[0]), Math.round(q[1])]) : null,
           opacite: mat ? +(mat.opacity ?? 1).toFixed(2) : 1,
+          aabb: box.isEmpty() ? null : [+box.min.x.toFixed(2), +box.max.x.toFixed(2), +box.min.y.toFixed(2), +box.max.y.toFixed(2), +box.min.z.toFixed(2), +box.max.z.toFixed(2)],
           teinte: hsl ? Math.round(hsl.h * 360) : null,
         });
       };
@@ -7283,7 +7347,29 @@ export function createStage3D(W, H, style, video, timeline) {
       api.verif = { t: +t.toFixed(2), scene: idx, persos };
     } catch {}
 
-    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, masques: api._masques || [], gabarit: api._gabarit || null, centre: api._centre ?? null, occlLeft: occ.left, occBlocked: occ.blocked, garde: api._garde || null, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)], ghostAt: ghost?.root.visible ? [ghost.root.position.x, ghost.root.position.z].map((v) => +v.toFixed(1)) : null };
+    // Chevauchement des boîtes englobantes des nommés visibles (0 = aucun).
+    api._chevauche = null;
+    if (distribution) {
+      try {
+        const rn = [];
+        if (hero.root.visible) rn.push(hero.root);
+        if (partner.root.visible) rn.push(partner.root);
+        if (ghost && ghost.root.visible) rn.push(ghost.root);
+        let maxO = 0, paires = 0;
+        for (let a = 0; a < rn.length; a++) for (let b = a + 1; b < rn.length; b++) {
+          const A = new THREE.Box3().setFromObject(rn[a]), B = new THREE.Box3().setFromObject(rn[b]);
+          if (A.isEmpty() || B.isEmpty()) continue;
+          paires++;
+          const ox = Math.min(A.max.x, B.max.x) - Math.max(A.min.x, B.min.x);
+          const oy = Math.min(A.max.y, B.max.y) - Math.max(A.min.y, B.min.y);
+          const oz = Math.min(A.max.z, B.max.z) - Math.max(A.min.z, B.min.z);
+          const pen = ox > 0 && oy > 0 && oz > 0 ? Math.min(ox, oy, oz) : 0;
+          if (pen > maxO) maxO = pen;
+        }
+        if (paires) api._chevauche = +maxO.toFixed(3);
+      } catch {}
+    }
+    api.last = { setId, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, masques: api._masques || [], gabarit: api._gabarit || null, chevauche: api._chevauche ?? null, centre: api._centre ?? null, occlLeft: occ.left, occBlocked: occ.blocked, garde: api._garde || null, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)], ghostAt: ghost?.root.visible ? [ghost.root.position.x, ghost.root.position.z].map((v) => +v.toFixed(1)) : null };
   }
 
   function dispose() {
