@@ -7574,7 +7574,7 @@ export function createStage3D(W, H, style, video, timeline) {
     // L'objet porté suit la main du porteur APRÈS le placement final (séparation,
     // recadrage), avant le rendu : l'image et la mesure montrent la même chose.
     if (currentProp && api._porteurObjet) {
-      const rF = api._porteurObjet.root;
+      const rF = api._porteurObjet.root === partner.root && !partner.root.visible ? hero.root : api._porteurObjet.root;
       const scF = rF.scale.y || 1;
       api._propScF = scF;
       const yawF = rF.rotation.y || 0;
@@ -7669,7 +7669,7 @@ export function createStage3D(W, H, style, video, timeline) {
     // porté suit son porteur.
     // Série 19 : l'objet porté ou posé reste solidaire du héros après les
     // recadrages qui déplacent le héros (gabarit, suivi latéral).
-    if (propHolder && typeof api._propDx === "number" && ((api._porteurObjet && api._porteurObjet.root === hero.root) || api._porteurGateau === "heros")) {
+    if (propHolder && typeof api._propDx === "number" && ((api._porteurObjet && (api._porteurObjet.root === hero.root || (api._porteurObjet.root === partner.root && !partner.root.visible))) || api._porteurGateau === "heros")) {
       propHolder.position.x = hero.root.position.x + api._propDx;
     }
     if (setId === "elevator" && !api.override) {
