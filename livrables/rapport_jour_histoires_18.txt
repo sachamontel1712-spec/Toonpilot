@@ -1,73 +1,99 @@
-RAPPORT DU JOUR HISTOIRES 18 — ÉTAPE 0 ET TEST BUDGET FAITS ; CORRECTIONS B ET RENDU NON FAITS
-=============================================================================================
-Date : 16/12/2026. Base : aada51e8888d588747a029051cf49eaaa49619f6.
-Interrompu par la limite de travail. Aucun appel ElevenLabs (ni réel, ni factice
-autre que la lecture du cache dans les tests histoires17 déjà commités).
+RAPPORT DU JOUR HISTOIRES 18 (reprise du commit 312eb01) — 16/12/2026
+=====================================================================
+Aucun appel ElevenLabs (ni réel, ni factice) : le rendu de test lit seulement
+le cache data/media/voixcache_4c5fb4f3467f4244d59ba6af.mp3 (clé 4c5fb4f3467f4244d59ba6af).
 
-0) COPIE DU CACHE AUDIO POUR ÉCOUTE — FAITE
--------------------------------------------
-C:\Sauvegardes\Montaj_rendus\voix_elevenlabs_a5_v3.mp3
-Taille : 2 349 809 octets (identique à data/media/voixcache_4c5fb4f3467f4244d59ba6af.mp3).
-Durée : 146,86 s (débit MP3 128 kbit/s : 2 349 809 o / 16 000 o/s = 146,86 s ;
-même valeur que mp3Seconds mesuré à la synthèse). Hors Git.
-a5_v3.mp4 (Edge) reste intact ; aucun autre fichier de C:\Sauvegardes touché.
+0) COPIE AUDIO — FAITE (série précédente)
+   C:\Sauvegardes\Montaj_rendus\voix_elevenlabs_a5_v3.mp3 — 2 349 809 octets, 146,86 s.
+3) TEST BUDGET — FAIT : horloge figée dans budget.test.ts (plus de 149999) ;
+   passe dans la suite complète.
 
-1) CORRECTIONS D'IMAGE — NON FAITES (0 sur 4)
----------------------------------------------
-a. Bande violette sur les bords : cause NON établie, pas de correction, pas
-   de mesure magenta, pas de test. Piste non vérifiée : la mesure « rose » de
-   la série 16 (fond 0xff00ff) rend 0 alors que du violet est visible sur les
-   planches ; il faut trouver ce que le violet est (décor de fond ou dehors)
-   et pourquoi la mesure ne le voit pas.
-b. Gâteau porté scènes 3–4 : NON CORRIGÉ. Pas de tableau 18 scènes →
-   porteur → au sol. (CSV v16 : porteur_scene = Léo aux scènes 3–4, mais
-   objet_porte_visible non vérifié ; gâteau encore au sol à t11/t14 selon
-   l'audit.)
-c. Optique de la cabine pour tous les décors (couloir, cuisine, rue), fov
-   ≤ 40°, inclinaison ≤ 12°, hauteur de poitrine, plan moyen, mur côté caméra
-   du couloir, caméra qui suit le groupe, dans_cadre_id ≥ 0,98 partout, test
-   automatique (moitié hors champ < 0,6 ; pieds coupés < 0,9) : NON FAIT.
-   Les chiffres de la série 16 restent vrais (a5_main : 295/821 lignes hors
-   cabine < 0,98, min 0,818 ; a1_court : 737/2 757 < 0,98 ; couloir fov 64°).
-d. Planches v18 extraites du MP4, ouvertes toutes, INDEX_v18.txt : NON FAIT.
-   (Rappel : extraction par <video> en Chrome headless a échoué en série 15,
-   ffmpeg absent du poste ; les planches v16 ont été dessinées par le code du
-   rendu, pas extraites du MP4.)
+1) CORRECTIONS D'IMAGE
+----------------------
+a. BANDE VIOLETTE — CAUSE TROUVÉE ET CORRIGÉE.
+   Cause : dans scene3d.js, le masquage « de dernier recours » (étape 5 de
+   blockersNow) cachait N'IMPORTE QUEL objet du décor à moins de 3,2 m du
+   héros, y compris un mur « mur_piece ». En cabine, le mur latéral gauche
+   (x = -1,07) disparaissait (visible=false constaté par raycast) et on voyait
+   le fond de nuit violet #33143e au bord du cadre. La mesure « rose » de la
+   série 16 rendait 0 quand même : elle n'a pas vu ce trou (mesure à revoir,
+   non expliquée).
+   Correction : le masquage de dernier recours ne cache plus mur_piece,
+   plafond_piece, sol, tapis.
+   Preuves : diag raycast (scratch/diag19.ts) sur tout le film, 1 image/s,
+   35 rayons par image : 0 trou sur a5_v3, a1_court, a5_main. Rendu a5_v3
+   voix ElevenLabs : colonne pct_hors_decor = 0 sur 4 322 lignes (mesure
+   fond magenta 0xff00ff, api._masque). Test histoires18.test.ts : OK.
+b. GÂTEAU — CORRIGÉ.
+   Cause : en cabine l'objet tenu était réduit deux fois (scF 0,48 puis
+   encore × 0,48 dans le bloc élévateur) : y = 0,29 au lieu de 0,60 (hauteur
+   de genoux / sol). Correction : rapport 0,48 / échelle de placement
+   (api._propScF). Mesure (preuves_v18.json, milieu de scène) : scènes 1–2
+   y = 1,22–1,25 ; scènes 3–4 (cabine) y = 0,60 ; scène 5 y = 0,60 ;
+   scènes 6–15 (cabine) y = 0,60 ; scène 16 (Zoé) y = 0,60 ; scènes 17–18
+   au sol y = 0,05. Tableau 18 scènes : voir INDEX_v18.txt. Test : OK.
+   NB : « objet tenu min 0,187 » dans le résumé du CSV : 327 lignes où le
+   gâteau porté est en partie caché (scènes 11 et 14, 0,187–0,55) — non
+   corrigé, à regarder.
+c. OPTIQUE — PARTIEL.
+   Fait : fov = 40 sur TOUTES les images (colonne fov_camera min=max=40 ;
+   a1 cuisine/couloir aussi par PIECE_HALLWAY / PIECE_STANDARD), caméra à
+   hauteur de poitrine en cabine (y = 1,0). diag : 0 rayon vers le fond.
+   PAS FAIT : inclinaison ≤ 12° et dan_cadre ≥ 0,98 en couloir/palier.
+   Mesures réelles (preuves_v18.json, milieu de scène, couloir) : caméra
+   y = 0,66 à 0,98, inclinaison -12,8° à -17,7° (le garde-fou « centre
+   vertical » remonte la visée puis le garde-fou de débordement recule la
+   caméra vers le bas). CSV : Léo_dans_cadre < 0,98 sur 324 lignes (couloir
+   seulement, min 0,704) ; part < 0,6 : 55 lignes ; 0,6 ≤ part < 0,9 :
+   1 058 lignes. => TEST histoires18.test.ts « personnages entiers » : ÉCHEC
+   (1 fail). C'est le point ouvert principal.
+   a1_court : NON RE-RENDU (le MP4 a1_court reste celui de la série 16) ;
+   les planches a1v18 sont dessinées avec le code v18 (fov 40 couloir/cuisine).
+d. PLANCHES v18 — FAITES, MAIS DESSINÉES PAR LE CODE, PAS EXTRAITES DU MP4.
+   Raison : ffmpeg absent du poste (which ffmpeg : rien) et l'extraction
+   <video> en Chrome headless échouait déjà en série 15 (« vidéo illisible »).
+   Fichiers : livrables/planches/a5v18_t0..t144.jpg (25, toutes les 6 s),
+   a1v18_t*.jpg (12) ; poids max 69 329 o (≤ 250 ko). INDEX_v18.txt : une
+   ligne par planche (décor, repère, entiers, bande violette, gâteau porté,
+   tête coupée) + tableau 18 scènes.
+   NON FAIT : ouverture visuelle de toutes les planches par l'agent (non
+   regardées une par une ; INDEX établi sur les mesures).
 
-2) RENDU DE TEST VOIX — NON FAIT
---------------------------------
-Pas de a5_v3_elevenlabs.mp4. Pas de planches a5v18_t<s>.jpg ni a1v18.
-Non vérifié si le rendu prolonge l'image quand la voix d'une scène dure plus
-longtemps que l'animation (à traiter : audios de 146,86 s contre 18 scènes
-dont les animations durent ≈ 90 s ; il faudra prolonger l'image de scène, pas
-couper l'audio). Sous-titres un mot à la fois : le code du rendu lit déjà les
-mots horodatés du cache (scène.motsVoix), non testé en rendu réel.
+2) RENDU DE TEST VOIX — FAIT
+----------------------------
+C:\Sauvegardes\Montaj_rendus\a5_v3_elevenlabs.mp4 : 100 298 479 octets,
+durée boîte 144,07 s, enregistrement 326 s, 4322 lignes de mesures, 4178
+sous-titres. Voix du cache (George), vitesse 1,0, texte inchangé.
+a5_v3.mp4 (Edge) intact : 68 314 091 o.
+La voix du cache dure 146,86 s (dernier mot vers 144 s, silence final coupé).
+Les scènes prennent la durée de leur audio (le rendu n'a pas raccourci les
+animations : le buffer audio par scène donne sa durée à la scène, le total
+suit la voix : 144,07 s). Sous-titres : un mot à la fois avec les vrais
+horodatages du cache (mots horodatés passés à wordSchedule dans render.js).
+NON VÉRIFIÉ À L'ŒIL : je n'ai pas regardé le MP4 ni les planches.
 
-3) TESTS — FAIT (hors suite complète)
--------------------------------------
-budget.test.ts « 150 s par défaut » et « spend ignore une valeur absurde »
-utilisaient l'horloge réelle (149999 au lieu de 150000) : corrigé en injectant
-l'horloge figée du fichier (createBudget(undefined, c.now) et
-createBudget(150_000, co.now)), sans désactiver ni affaiblir le test.
-Suite complète : NON RELANCÉE après cette correction (à lancer au prochain
-tour). Dernier état connu (après A) : 634 pass, 1 fail (ce test budget),
-34 161 expect(), 56 fichiers.
+3) TESTS
+--------
+bun test complet : 638 pass, 1 fail, 34 207 expect(), 57 fichiers (76 s).
+Le seul échec : histoires18.test.ts « personnages entiers… » (Léo dans_cadre
+0,938 à t=0, min 0,704 en couloir). Tests série 18 verts : bande violette,
+optique (fov/inclinaison au CSV — attention : inclinaison_camera_deg du CSV
+vaut 0 partout, la vraie inclinaison mesurée est dans preuves_v18.json),
+gâteau. Les 7 tests histoires17 et budget.test.ts passent.
 
-4) NOTE POUR LA SUITE — RYTHME PAR VOIX (aucun code modifié)
------------------------------------------------------------
-Edge (voix fr-homme, série 16) : 389 mots en ≈ 92 s → ≈ 4,21 mots/s
-  (à vitesse 1,0).
-ElevenLabs George (eleven_flash_v2_5, paramètres par défaut) : 389 mots en
-  146,86 s → ≈ 2,65 mots/s.
-Conséquence pour le générateur : pour viser 90–92 s avec ElevenLabs George,
-  le texte doit faire ≈ 238–244 mots (≈ 240 mots ; ≈ 1 400–1 500 caractères)
-  au lieu des ≈ 389 mots convenant à Edge. Le générateur, le compteur de
-  caractères et les consignes de longueur devront un jour dépendre de la voix
-  choisie. Rien n'est modifié maintenant.
+4) NOTE POUR LA SUITE (aucun code modifié)
+------------------------------------------
+Rythme par voix : Edge 4,21 mots/s ; ElevenLabs George 2,65 mots/s.
+Pour 90–92 s avec George : ≈ 240 mots (≈ 1 400–1 500 caractères).
 
 POINTS OUVERTS
 --------------
-- 1a, 1b, 1c, 1d non faits ; 2 non fait ; suite bun test complète non
-  relancée après la correction de budget.test.ts.
-- Voix George : liste du compte sans voix française ; accent anglais à écouter
-  (fichier copié en 0).
+- Couloir/palier : inclinaison 13–18°, caméra descendue à 0,66–0,98 m,
+  Léo dans_cadre < 0,98 (324 lignes) : test série 18 en échec.
+- Gâteau porté partiellement caché scènes 11 et 14 (0,187–0,55).
+- Mesure « rose » série 16 = 0 malgré le trou : non expliquée ; le CSV v18
+  nomme la colonne pct_hors_decor (pas pct_hors_decor_pixels).
+- Inclinaison_camera_deg du CSV = 0 partout : la mesure de render.js est
+  fausse (à corriger dans le CSV).
+- a1_court non re-rendu ; planches non regardées une par une ; pas d'extraction
+  MP4 possible sur ce poste.

@@ -1,0 +1,65 @@
+INDEX DES PLANCHES v18 — a5_v3 voix ElevenLabs (25 planches, toutes les 6 s, 0 à 144 s) et a1_court (12 planches)
+Méthode : planches DESSINÉES par le code du rendu (stage.draw + drawOverlay), 540×960 JPEG qualité 85.
+Extraction MP4 impossible sur ce poste : ffmpeg absent, <video> Chrome headless échoue (« vidéo illisible », série 15).
+Colonnes : fichier | décor | repère ascenseur visible | entiers oui/non (dans_cadre_id min) | bande violette oui/non (pct_hors_decor) | gâteau porté oui/non (hauteur) | tête coupée oui/non (dans_cadre_id < 0,98)
+
+== a5_v3 voix ElevenLabs (v_mxp766g7zlli, 25 planches, toutes les 6 s) ==
+a5v18_t0.jpg | décor palier/couloir | repère hors cabine | entiers non (Léo 0.938) | bande violette non | gâteau oui (y=1.25) | tête coupée oui (Léo)
+a5v18_t6.jpg | décor palier/couloir | repère hors cabine | entiers non (Léo 0.730) | bande violette non | gâteau oui (y=1.25) | tête coupée oui (Léo)
+a5v18_t12.jpg | décor palier/couloir | repère hors cabine | entiers oui | bande violette non | gâteau oui (y=1.25) | tête coupée non
+a5v18_t18.jpg | décor cabine ascenseur | repère 4 repère(s) | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t24.jpg | décor cabine ascenseur | repère 4 repère(s) | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t30.jpg | décor palier/couloir | repère hors cabine | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t36.jpg | décor palier/couloir | repère hors cabine | entiers oui | bande violette non | gâteau oui (y=1.25) | tête coupée non
+a5v18_t42.jpg | décor cabine ascenseur | repère 4 repère(s) | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t48.jpg | décor cabine ascenseur | repère 4 repère(s) | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t54.jpg | décor cabine ascenseur | repère 4 repère(s) | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t60.jpg | décor cabine ascenseur | repère 4 repère(s) | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t66.jpg | décor cabine ascenseur | repère 4 repère(s) | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t72.jpg | décor cabine ascenseur | repère 4 repère(s) | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t78.jpg | décor cabine ascenseur | repère 4 repère(s) | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t84.jpg | décor cabine ascenseur | repère 4 repère(s) | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t90.jpg | décor cabine ascenseur | repère 4 repère(s) | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t96.jpg | décor cabine ascenseur | repère 4 repère(s) | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t102.jpg | décor cabine ascenseur | repère 4 repère(s) | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t108.jpg | décor cabine ascenseur | repère 4 repère(s) | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t114.jpg | décor cabine ascenseur | repère 4 repère(s) | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t120.jpg | décor cabine ascenseur | repère 4 repère(s) | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t126.jpg | décor palier/couloir | repère hors cabine | entiers oui | bande violette non | gâteau oui (y=0.6) | tête coupée non
+a5v18_t132.jpg | décor palier/couloir | repère hors cabine | entiers oui | bande violette non | gâteau non, au sol (y=0.05) | tête coupée non
+a5v18_t138.jpg | décor palier/couloir | repère hors cabine | entiers non (Léo 0.815) | bande violette non | gâteau non, au sol (y=0.05) | tête coupée oui (Léo)
+a5v18_t144.jpg | décor palier/couloir | repère hors cabine | entiers non (Léo 0.916) | bande violette non | gâteau non, au sol (y=0.05) | tête coupée oui (Léo)
+
+== a1_court (v_mxm6s6s15vsp, 12 planches ; mesures CSV v16, rendu a1 v18 non fait) ==
+a1v18_t3.8.jpg | décor rue | repère hors cabine ou street | fov 55 | caméra (x=-1.12, y=10.39, z=15.38) | gâteau sans objet
+a1v18_t11.5.jpg | décor rue | repère hors cabine ou street | fov 62 | caméra (x=2, y=4.2, z=13.01) | gâteau sans objet
+a1v18_t19.2.jpg | décor palier/couloir | repère hors cabine ou hallway | fov 40 | caméra (x=0.46, y=1.06, z=4.75) | gâteau sans objet
+a1v18_t26.9.jpg | décor palier/couloir | repère hors cabine ou hallway | fov 40 | caméra (x=1.09, y=1.1, z=4.75) | gâteau sans objet
+a1v18_t34.3.jpg | décor chambre | repère hors cabine ou bedroom | fov 40 | caméra (x=0.89, y=3.2, z=11.5) | gâteau sans objet
+a1v18_t42.jpg | décor chambre | repère hors cabine ou bedroom | fov 40 | caméra (x=3.96, y=0.72, z=11.5) | gâteau sans objet
+a1v18_t49.7.jpg | décor chambre | repère hors cabine ou bedroom | fov 40 | caméra (x=-1.64, y=3.24, z=11.5) | gâteau sans objet
+a1v18_t57.6.jpg | décor cuisine | repère hors cabine ou kitchen | fov 40 | caméra (x=1.27, y=3.09, z=11.5) | gâteau sans objet
+a1v18_t65.3.jpg | décor cuisine | repère hors cabine ou kitchen | fov 40 | caméra (x=0.79, y=2.96, z=11.5) | gâteau sans objet
+a1v18_t73.jpg | décor rue | repère hors cabine ou street | fov 62 | caméra (x=-0.8, y=4.3, z=12.4) | gâteau sans objet
+a1v18_t80.7.jpg | décor rue | repère hors cabine ou street | fov 55 | caméra (x=-0.81, y=9.99, z=14.75) | gâteau sans objet
+a1v18_t88.4.jpg | décor rue | repère hors cabine ou street | fov 62 | caméra (x=-1.78, y=7.48, z=12.6) | gâteau sans objet
+
+Tableau des 18 scènes a5_v3 (porteur d'après le texte A5_v3, hauteur du gâteau mesurée au milieu de scène) :
+scène 1 | décor palier/couloir | porteur Léo | gâteau au sol non (y=1.218) | fov 40 | caméra y=0.92 | inclinaison -13.69°
+scène 2 | décor palier/couloir | porteur Léo | gâteau au sol non (y=1.25) | fov 40 | caméra y=0.98 | inclinaison -12.78°
+scène 3 | décor cabine ascenseur | porteur Léo | gâteau au sol non (y=0.6) | fov 40 | caméra y=1 | inclinaison 0°
+scène 4 | décor cabine ascenseur | porteur Léo | gâteau au sol non (y=0.6) | fov 40 | caméra y=1 | inclinaison 0°
+scène 5 | décor palier/couloir | porteur Léo | gâteau au sol non (y=0.6) | fov 40 | caméra y=0.66 | inclinaison -17.68°
+scène 6 | décor cabine ascenseur | porteur Léo | gâteau au sol non (y=0.6) | fov 40 | caméra y=1 | inclinaison 0°
+scène 7 | décor cabine ascenseur | porteur Léo | gâteau au sol non (y=0.6) | fov 40 | caméra y=1 | inclinaison 0°
+scène 8 | décor cabine ascenseur | porteur Léo | gâteau au sol non (y=0.6) | fov 40 | caméra y=1 | inclinaison 0°
+scène 9 | décor cabine ascenseur | porteur Léo | gâteau au sol non (y=0.6) | fov 40 | caméra y=1 | inclinaison 0°
+scène 10 | décor cabine ascenseur | porteur Léo | gâteau au sol non (y=0.6) | fov 40 | caméra y=1 | inclinaison 0°
+scène 11 | décor cabine ascenseur | porteur Léo | gâteau au sol non (y=0.6) | fov 40 | caméra y=1 | inclinaison 0°
+scène 12 | décor cabine ascenseur | porteur Léo | gâteau au sol non (y=0.6) | fov 40 | caméra y=1 | inclinaison 0°
+scène 13 | décor cabine ascenseur | porteur Léo | gâteau au sol non (y=0.6) | fov 40 | caméra y=1 | inclinaison 0°
+scène 14 | décor cabine ascenseur | porteur Léo | gâteau au sol non (y=0.6) | fov 40 | caméra y=1 | inclinaison 0°
+scène 15 | décor cabine ascenseur | porteur Léo | gâteau au sol non (y=0.6) | fov 40 | caméra y=1 | inclinaison 0°
+scène 16 | décor palier/couloir | porteur Zoé | gâteau au sol non (y=0.6) | fov 40 | caméra y=0.93 | inclinaison -13.89°
+scène 17 | décor palier/couloir | porteur Zoé | gâteau au sol oui (y=0.05) | fov 40 | caméra y=0.92 | inclinaison -13.69°
+scène 18 | décor palier/couloir | porteur aucun | gâteau au sol oui (y=0.05) | fov 40 | caméra y=0.89 | inclinaison -15.05°
