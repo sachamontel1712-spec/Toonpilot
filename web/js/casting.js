@@ -221,6 +221,22 @@ export function castDeScene(scene, distribution) {
     out.secondaire = out.secondaire || distribution.secondaire;
     out.central = out.central || distribution.central;
   }
+  // Série 20 : les pronoms désignent aussi les personnages. « Elle tient le
+  // gâteau » montre Zoé même si la phrase ne répète pas son prénom ; « Il la
+  // regarde » montre Léo et Zoé.
+  {
+    const bas = net(texte);
+    const nomsTous = [distribution.heros, distribution.secondaire, distribution.central].map((p) => p?.nom || "").filter(Boolean);
+    const genres = (p) => (p ? genreDe(p, texte, nomsTous) : "");
+    const roleF = ["secondaire", "heros", "central"].find((r) => distribution[r] && genres(distribution[r]) === "f");
+    const roleM = ["heros", "central", "secondaire"].find((r) => distribution[r] && genres(distribution[r]) === "m");
+    const ajouteRole = (r) => { if (r && !out[r] && distribution[r]) out[r] = distribution[r]; };
+    if (/\belle(s)?\b/.test(bas)) ajouteRole(roleF);
+    if (/\bils\b/.test(bas)) { ajouteRole("heros"); ajouteRole("secondaire"); }
+    else if (/\bil\b/.test(bas)) ajouteRole(roleM);
+    if (/\b(?:il|elle|ils|elles)\s+la\b/.test(bas)) ajouteRole(roleF);
+    if (/\b(?:il|elle|ils|elles)\s+(?:le|lui)\b/.test(bas)) ajouteRole(roleM);
+  }
   const aucun = !out.heros && !out.secondaire && !out.central;
   return { ...out, aucun, revenant: !!out.central && estRevenant(out.central) };
 }

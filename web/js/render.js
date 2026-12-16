@@ -2410,6 +2410,12 @@ async function renderVideoOffline({
         repere_ascenseur_visible: v?.repere_ascenseur_visible ?? null,
         fov_camera: v?.fov_camera ?? null,
         inclinaison_camera_deg: v?.inclinaison_camera_deg ?? null,
+        transition: v?.transition || "",
+        portes_ouvertes: v?.portes_ouvertes ?? null,
+        heros_z: v?.heros_z ?? null,
+        heros_x: v?.heros_x ?? null,
+        sec_z: v?.sec_z ?? null,
+        sec_x: v?.sec_x ?? null,
         geste: v?.geste || stage.last?.geste || null,
         genres: v?.genres || null,
       });
@@ -2425,7 +2431,7 @@ async function renderVideoOffline({
       drawOverlay(ctx, W, H, style, video, timeline, settings, t);
       // Série 19 : planches = images réellement encodées, prises dans le rendu.
       {
-        const cap = typeof window !== "undefined" ? window.__planchesV19 : null;
+        const cap = typeof window !== "undefined" ? (window.__planchesV20 || window.__planchesV19) : null;
         if (cap && cap.next < cap.temps.length && t >= cap.temps[cap.next] - 1e-6) {
           try {
             const cc = document.createElement("canvas");

@@ -1003,11 +1003,13 @@ function applyAction(c, act, t, q = 0) {
   } else if (act === "poser") {
     // Poser : on se penche, on dépose, puis on se redresse et on recule d'un pas.
     const kq = clamp(q);
-    const bend = kq < 0.55 ? lerp(0.1, 0.46, kq / 0.55) : lerp(0.46, 0.04, (kq - 0.55) / 0.45);
+    // Série 20 : penché limité à 19° (0,34) — à 26° la tête de Zoé passait
+    // devant Léo en plan à deux (part de Léo 0,875).
+    const bend = kq < 0.55 ? lerp(0.1, 0.34, kq / 0.55) : lerp(0.34, 0.04, (kq - 0.55) / 0.45);
     c.body.rotation.x = bend;
     c.root.position.y = 0;
-    c.armL.rotation.x = -0.35 - 0.7 * (bend / 0.46);
-    c.armR.rotation.x = -0.35 - 0.56 * (bend / 0.46);
+    c.armL.rotation.x = -0.35 - 0.7 * (bend / 0.34);
+    c.armR.rotation.x = -0.35 - 0.56 * (bend / 0.34);
     c.armL.rotation.z = 0.1;
     c.armR.rotation.z = -0.1;
     // La tête contre-tourne : c'est le buste qui se penche. Sans cela, la
@@ -1736,7 +1738,55 @@ function buildHallway(pal) {
   const trim = MAT(shade(pal.bg2, -0.32));
 
   g.add(box(80, 0.3, 80, floorM, 0, -0.19, 20));
-  g.add(box(6.4, 9, 0.4, back, 0, 4.5, -6.4));
+  // Série 20 : le mur du fond s'ouvre sur l'ascenseur (porte à deux battants
+  // et cabine fermée derrière) : on voit Léo et Zoé sortir de la cabine.
+  for (const s of [-1, 1]) {
+    const m = box(2.2, 9, 0.4, back, s * 2.1, 4.5, -6.4);
+    m.name = "mur_piece";
+    g.add(m);
+  }
+  {
+    const m = box(2.0, 4.9, 0.4, back, 0, 6.55, -6.4);
+    m.name = "mur_piece";
+    g.add(m);
+  }
+  // cabine / palier derrière la porte : boîte fermée, sol, plafond, lumière
+  {
+    const st = MAT(0x9aa6b5), stD = MAT(0x6d7887), stL = MAT(0xc3ccd8);
+    g.add(box(2.6, 0.3, 2.7, MAT(0x565e6b), 0, -0.175, -7.55));
+    g.add(box(2.6, 0.24, 2.7, MAT(0xe4eaf1), 0, 4.68, -7.55));
+    g.add(box(2.7, 5.0, 0.2, st, 0, 2.4, -8.85));
+    for (const s of [-1, 1]) g.add(box(0.2, 4.9, 2.7, st, s * 1.25, 2.35, -7.55));
+    const hl = new THREE.PointLight(0xfff0d0, 26, 9, 2);
+    hl.position.set(0, 3.6, -7.2);
+    g.add(hl);
+    // cadre métallique + battants (groupes nommés pour l'ouverture par scène)
+    for (const s of [-1, 1]) g.add(box(0.14, 4.3, 0.3, stD, s * 1.07, 2.15, -6.16));
+    g.add(box(2.34, 0.3, 0.3, stD, 0, 4.2, -6.16));
+    for (const s of [-1, 1]) {
+      const side = new THREE.Group();
+      side.name = s < 0 ? "porteHallG" : "porteHallD";
+      side.add(box(1.02, 4.1, 0.12, stL, 0, 2.05, 0));
+      side.add(box(0.06, 4.1, 0.14, stD, s * 0.05, 2.05, 0.01));
+      side.position.set(s * 0.51, 0, -6.16);
+      side.userData.xFerme = s * 0.51;
+      side.userData.xOuvert = s * 1.58;
+      g.add(side);
+    }
+    // afficheur d'étage au-dessus de la porte
+    const cAffH = document.createElement("canvas");
+    cAffH.width = 256; cAffH.height = 96;
+    const tAffH = new THREE.CanvasTexture(cAffH);
+    tAffH.colorSpace = THREE.SRGBColorSpace;
+    const affH = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.43), new THREE.MeshBasicMaterial({ map: tAffH }));
+    affH.position.set(0, 4.85, -6.18);
+    affH.name = "afficheur";
+    g.add(affH);
+    g.userData.afficheur = { canvas: cAffH, texture: tAffH, etage: -1 };
+    // bouton d'appel à côté de la porte
+    g.add(box(0.16, 0.34, 0.08, MAT(0x2f3540), 1.32, 2.0, -6.18));
+    g.add(box(0.08, 0.08, 0.09, MAT(0xd9c07a), 1.32, 2.06, -6.14));
+  }
   g.add(box(0.4, 9, 16.2, wall, -3.2, 4.5, 1.6));
   g.add(box(0.4, 9, 16.2, wall, 3.2, 4.5, 1.6));
   // plafond CLAIR : il était calculé en assombrissant la couleur du décor, ce
@@ -1766,9 +1816,7 @@ function buildHallway(pal) {
     g.children[g.children.length - 1].name = "lampe";
   }
 
-  g.add(box(2.2, 4.2, 0.2, dark, 0, 2.1, -6.14));
-  g.add(box(1.9, 4.0, 0.12, MAT(0x4a3527), 0.1, 2.0, -6.08));
-  g.add(box(0.16, 0.16, 0.16, MAT(0xd9c07a), 0.7, 2.0, -5.98));
+
 
   // cadres le long des murs + plante + petite console : le couloir n'est plus nu
   for (let i = 0; i < 3; i++) {
@@ -2490,15 +2538,32 @@ function buildElevator(pal) {
   fondG.name = "mur_piece"; fondD.name = "mur_piece"; fondH.name = "mur_piece";
   g.add(fondG, fondD, fondH);
   // Quatrième mur absent : la caméra est dans l'ouverture, comme au théâtre.
+  // Série 20 : derrière les portes, un vrai palier fermé (couloir clair) où
+  // Léo ou Zoé attend et entre. Avant, un simple panneau plat de 2,6 m était
+  // collé à la porte : la « porte qui s'ouvre sur le palier » ne montrait
+  // jamais personne entrer.
   const palier = new THREE.Group();
   palier.name = "palierFond";
-  palier.add(box(2.6, 3.7, 0.15, MAT(0xf2e3c2), 0, 1.75, -2.75));
-  palier.add(box(0.8, 2.3, 0.1, MAT(0x7a5238), 0.3, 1.15, -2.66));
-  palier.add(box(0.1, 0.1, 0.08, MAT(0xd9c07a), 0.66, 1.15, -2.6));
-  palier.add(box(2.3, 0.05, 0.6, MAT(0x6a2f3a), 0, 0.04, -2.55));
-  const palLight = new THREE.PointLight(0xfff0c0, 20, 7, 2);
-  palLight.position.set(0, 2.6, -2.48);
+  const palWall = MAT(shade(pal.bg2, 0.62));
+  const palBack = MAT(shade(pal.bg2, 0.52));
+  const palFloor = MAT(0x5a3a24);
+  const palCeil = MAT(0xf1e9d8);
+  palier.add(box(5.6, 0.3, 6.9, palFloor, 0, -0.21, -5.63));
+  palier.add(box(5.6, 0.25, 6.9, palCeil, 0, 5.45, -5.63));
+  palier.add(box(5.6, 5.6, 0.25, palBack, 0, 2.75, -8.95));
+  palier.add(box(0.25, 5.6, 6.9, palWall, -2.8, 2.75, -5.63));
+  palier.add(box(0.25, 5.6, 6.9, palWall, 2.8, 2.75, -5.63));
+  // décor du palier : porte brune au fond, cadre bleu, tapis, plafonnier
+  palier.add(box(1.7, 4.0, 0.14, MAT(0x3d2b22), 0.55, 2.0, -8.78));
+  palier.add(box(1.5, 3.8, 0.1, MAT(0x4a3527), 0.55, 1.9, -8.72));
+  palier.add(box(0.14, 0.14, 0.14, MAT(0xd9c07a), 1.2, 1.9, -8.64));
+  palier.add(box(1.4, 0.05, 1.9, MAT(0x5a2a34), 0, -0.045, -4.4));
+  palier.add(box(0.06, 1.0, 1.3, MAT(0x2a2130), -1.9, 3.0, -6.2));
+  palier.add(box(0.05, 0.8, 1.1, MAT(0x3f8fd6), -1.94, 3.0, -6.2));
+  const palLight = new THREE.PointLight(0xfff0c0, 55, 18, 2);
+  palLight.position.set(0, 3.9, -4.8);
   palier.add(palLight);
+  palier.add(box(1.4, 0.06, 1.4, new THREE.MeshBasicMaterial({ color: 0xfff4c8 }), 0, 5.28, -4.8));
   g.add(palier);
   // porte à deux battants (groupes nommés pour l'ouverture par scène)
   for (const s of [-1, 1]) {
@@ -2546,8 +2611,10 @@ function buildElevator(pal) {
   const l = new THREE.PointLight(0xfff8ec, 45, 18, 2);
   l.position.set(0, 2.8, 1.6);
   g.add(l);
-  const l2 = new THREE.PointLight(0xffffff, 22, 14, 2);
-  l2.position.set(0, 1.5, -0.8);
+  // Série 20 : lumière d'appoint remontée au plafond et baissée (à 1,5 m de
+  // haut, elle blanchissait le visage du personnage qui entrait dans la cabine).
+  const l2 = new THREE.PointLight(0xffffff, 9, 14, 2);
+  l2.position.set(0, 2.9, -0.8);
   g.add(l2);
   // lumière proche de l'ouverture : les parois vers la caméra restaient dans
   // l'ombre violette de la nuit et faisaient une bande sombre au bord du cadre.
@@ -5205,6 +5272,7 @@ export function createStage3D(W, H, style, video, timeline) {
   function setProp(emoji, visible, count = 1) {
     if (currentProp) {
       propHolder.remove(currentProp);
+      if (currentProp.parent) currentProp.parent.remove(currentProp);
       currentProp = null;
     }
     if (!visible || !emoji || !hasPropModel(emoji)) return;
@@ -5233,6 +5301,7 @@ export function createStage3D(W, H, style, video, timeline) {
       g.userData.baseFix = Number.isFinite(bb.min.y) ? (g.position.y || 0) - bb.min.y : 0;
     }
     g.position.y = g.userData.baseFix;
+    g.visible = true;
     currentProp = g;
     propHolder.add(g);
     // « sept clés » : le texte compte, l'image aussi. Les copies se placent en
@@ -5783,6 +5852,15 @@ export function createStage3D(W, H, style, video, timeline) {
     // l'image ne montrait plus ce que la scène racontait.
     const setId = api.forceSet || sceneSets[idx] || sceneSet(cur, video, idx);
     applySet(setId);
+    // Série 20 : transitions visibles entrée/sortie d'ascenseur.
+    const interieur = isIndoorSet(setId);
+    const ascenseur = setId === "elevator";
+    const couloir = setId === "hallway";
+    const setAvant = idx > 0 ? sceneSets[idx - 1] || "" : "";
+    const entreeAsc = ascenseur && !!setAvant && setAvant !== "elevator" && !endZone;
+    const sortieCouloir = couloir && !!setAvant && setAvant === "elevator" && !endZone;
+    const porteSurZoe = ascenseur && !entreeAsc && !!sceneCast?.secondaire && porteCabineOuverte(cur) && !endZone;
+    api._trans = { type: "", k: 0 };
     // ---- ascenseur : afficheur d'étage lumineux et portes qui s'ouvrent sur le palier
     {
       const setG = sets.get(setId);
@@ -5801,21 +5879,38 @@ export function createStage3D(W, H, style, video, timeline) {
           A.texture.needsUpdate = true;
         }
       }
-      const pg = setG && setG.getObjectByName ? setG.getObjectByName("porteGauche") : null;
-      const pd = setG && setG.getObjectByName ? setG.getObjectByName("porteDroite") : null;
+      const pg = setG && setG.getObjectByName ? setG.getObjectByName(ascenseur ? "porteGauche" : couloir ? "porteHallG" : "") : null;
+      const pd = setG && setG.getObjectByName ? setG.getObjectByName(ascenseur ? "porteDroite" : couloir ? "porteHallD" : "") : null;
       if (pg && pd) {
         const localScene = Math.max(0, t - (cur?.start || 0));
-        const entreSort = setId === "elevator" && (
-          (setsParScene[idx - 1] && setsParScene[idx - 1] !== "elevator") ||
-          (setsParScene[idx + 1] && setsParScene[idx + 1] !== "elevator")
-        );
-        // Portes ouvertes au debut de la scene d'entree/sortie, puis refermees :
-        // on voit le palier, et la cabine repart portes fermees.
-        const kTransition = entreSort ? clamp(1 - (localScene - 1.15) / 0.45) : 0;
-        const k = clamp((localScene - 0.15) / 0.55) * (porteCabineOuverte(cur) ? 1 : kTransition);
-        for (const s2 of [pg, pd]) {
-          s2.position.x = lerp(s2.userData.xFerme, s2.userData.xOuvert, k);
+        const durScene = cur?.dur || 3;
+        let k = 0;
+        if (ascenseur) {
+          if (entreeAsc || porteSurZoe) {
+            // 0,05–0,42 : ouverture ; 0,42–2,15 : le personnage entre ; 2,25–2,60 : fermeture
+            if (localScene <= 0.05) k = 0;
+            else if (localScene < 0.42) k = (localScene - 0.05) / 0.37;
+            else if (localScene < 2.25) k = 1;
+            else if (localScene < 2.60) k = 1 - (localScene - 2.25) / 0.35;
+            else k = 0;
+          } else if (porteCabineOuverte(cur)) k = 1;
+          else k = 0;
+        } else if (couloir) {
+          if (sortieCouloir) {
+            // Sortie visible : ouverture, Léo (et Zoé) sortent de la cabine, fermeture.
+            const deux = !!sceneCast?.secondaire;
+            const tFerm = Math.min(durScene - 0.22, deux ? 2.92 : 2.45);
+            if (localScene <= 0.05) k = 0;
+            else if (localScene < 0.34) k = (localScene - 0.05) / 0.29;
+            else if (localScene < tFerm) k = 1;
+            else if (localScene < tFerm + 0.34) k = 1 - (localScene - tFerm) / 0.34;
+            else k = 0;
+          } else k = 0;
         }
+        for (const s2 of [pg, pd]) {
+          s2.position.x = lerp(s2.userData.xFerme, s2.userData.xOuvert, clamp(k));
+        }
+        api._trans = { type: ascenseur ? (entreeAsc ? "entree" : porteSurZoe ? "entreeZoe" : "") : couloir ? (sortieCouloir ? "sortie" : "") : "", k: +clamp(k).toFixed(3) };
       }
     }
     // ---- rideau de fer : la grille du décor d'atelier descend quand le texte
@@ -5852,7 +5947,12 @@ export function createStage3D(W, H, style, video, timeline) {
       scene.fog.far = 180;
     }
     const shot = planShot(cur, idx, seedBase, timeline.scenes.length);
-    const plans = plansOfScene(cur, seedBase, timeline.scenes.length, idx);
+    let plans = plansOfScene(cur, seedBase, timeline.scenes.length, idx);
+    // Série 20 : en intérieur (couloir, cabine), un seul cadre fixe par scène :
+    // la caméra et les corps ne sautent plus d'un plan à l'autre.
+    if (interieur && !api.override && !api.poster && !endZone) {
+      plans = { count: 1, dur: Math.max(0.6, cur?.dur || 3), at: () => 0 };
+    }
     const pi = endZone ? 0 : plans.at(local);
     const planLocal = endZone ? local : Math.max(0, local - pi * plans.dur);
     // le personnage secondaire nommé dans la scène a droit à son propre plan
@@ -5895,6 +5995,12 @@ export function createStage3D(W, H, style, video, timeline) {
       && ["close", "face", "insert"].includes(planShotCur.kind)) {
       planShotCur.kind = "medium";
       planKindOverride = "medium";
+    }
+    // Série 20 : en intérieur, cadrage unique et stable. Deux personnages
+    // présents = plan à deux centré ; sinon plan moyen face caméra.
+    if (interieur && !api.override && !api.poster && !endZone) {
+      planShotCur.kind = distribution && nbPresents >= 2 ? "wide" : "medium";
+      planShotCur.cam = "drift";
     }
     // ce que la scène raconte : courir, se cacher, s'asseoir, pleurer…
     // L'action vient du texte. Un objet nommé sans verbe se tend vers la caméra :
@@ -6158,9 +6264,16 @@ export function createStage3D(W, H, style, video, timeline) {
       z0 = -0.8;
       z1 = 0.35;
     }
+    // Série 20 : en intérieur, le personnage reste à sa place de scène (pas de
+    // va-et-vient ni de glissement latéral) ; seules les transitions
+    // d'ascenseur le déplacent, plus bas.
+    if (interieur && !api.override && !api.poster && !endZone) {
+      x0 = x1 = 0;
+      z0 = z1 = 0.05;
+    }
     // Une scène quasi immobile (moins d'une unité de trajet) n'existe plus :
     // on ouvre le trajet à 1,2 unité et l'action prend le relais.
-    if (!endZone && !api.poster && planShotCur.kind !== "insert" && planShotCur.kind !== "guest") {
+    if (!endZone && !api.poster && !interieur && planShotCur.kind !== "insert" && planShotCur.kind !== "guest") {
       const span = Math.abs(x1 - x0);
       if (span < 1.2) x1 = x0 + (span < 0.01 ? 1.2 : Math.sign(x1 - x0) * 1.2);
     }
@@ -6259,7 +6372,7 @@ export function createStage3D(W, H, style, video, timeline) {
     let partnerX = 0;
     if (showPartner) {
       // l'autre personnage reste toujours du côté opposé : jamais l'un dans l'autre
-      partnerX = heroX + (isTwo ? lerp(-2.2, -1.15, smooth) * dir : -1.75 * dir);
+      partnerX = heroX + (interieur ? -2.0 * dir : isTwo ? lerp(-2.2, -1.15, smooth) * dir : -1.75 * dir);
       // garde-fou : deux personnages ne partagent jamais la même place (une jupe
       // fait 1,4 de large, pas 1,0)
       if (Math.abs(partnerX - heroX) < 1.5) partnerX = heroX + (partnerX >= heroX ? 1.5 : -1.5);
@@ -6270,20 +6383,25 @@ export function createStage3D(W, H, style, video, timeline) {
         if (bp.ferme) partner.root.position.x = Math.max(bp.x0 + 0.78, Math.min(bp.x1 - 0.78, partner.root.position.x));
       }
       partner.root.rotation.y = 0.55 * dir;
-      // deux corps ne se touchent jamais à l'écran
-      separateOnScreen(hero, partner, 0.5);
-      // Même règle pour le second nommé : un mur ne doit pas le cacher.
-      if (partner.root.visible && !vueLibre(partner.root.position.x, partner.root.position.z, 2.1, partner.root)) {
-        const repli = partner.root.position.clone();
-        let pose = false;
-        for (const d of [0.9, 1.5, 2.2]) {
-          for (const sg of [1, -1]) {
-            const nx = heroX + place.x + sg * d;
-            if (vueLibre(nx, repli.z, 2.1, partner.root)) { partner.root.position.x = nx; pose = true; break; }
+      // Série 20 : en intérieur, les places sont fixes et symétriques (gabarit
+      // à deux plus bas) ; ni poussée d'écran ni repli qui changeaient de côté
+      // d'une image à l'autre.
+      if (!interieur) {
+        // deux corps ne se touchent jamais à l'écran
+        separateOnScreen(hero, partner, 0.5);
+        // Même règle pour le second nommé : un mur ne doit pas le cacher.
+        if (partner.root.visible && !vueLibre(partner.root.position.x, partner.root.position.z, 2.1, partner.root)) {
+          const repli = partner.root.position.clone();
+          let pose = false;
+          for (const d of [0.9, 1.5, 2.2]) {
+            for (const sg of [1, -1]) {
+              const nx = heroX + place.x + sg * d;
+              if (vueLibre(nx, repli.z, 2.1, partner.root)) { partner.root.position.x = nx; pose = true; break; }
+            }
+            if (pose) break;
           }
-          if (pose) break;
+          if (!pose) partner.root.position.copy(repli);
         }
-        if (!pose) partner.root.position.copy(repli);
       }
     }
 
@@ -6297,16 +6415,19 @@ export function createStage3D(W, H, style, video, timeline) {
     // trois-quarts léger (≤ 35°) : le visage reste lisible sous les cheveux
     const yaw = endZone
       ? -0.35 + Math.sin(t * 0.6) * 0.06
-      : facingCam
-        ? 0.05 * dir
-        : clamp(Math.atan2(lookX - heroX, 2.9) * 1.15 + dir * 0.12, -0.62, 0.62);
+      : interieur
+        ? (showPartner ? clamp(Math.atan2((partnerX - heroX) || 1, 2.4) * 0.5, -0.3, 0.3) : 0)
+        : facingCam
+          ? 0.05 * dir
+          : clamp(Math.atan2(lookX - heroX, 2.9) * 1.15 + dir * 0.12, -0.62, 0.62);
     // en plan « marche vers nous », il vient de face : pas de trois-quarts
-    const bodyYaw = facingCam ? 0.03 * dir : endZone ? -0.15 : clamp(yaw * 0.42, -0.3, 0.3);
+    const bodyYaw = interieur ? 0 : facingCam ? 0.03 * dir : endZone ? -0.15 : clamp(yaw * 0.42, -0.3, 0.3);
     // Aucun plan ne laisse le héros immobile face caméra plus de 1,2 s : passé
     // ce délai il pivote en trois-quarts et repart, comme dans les références.
-    const restless = !endZone && facingCam && planLocal > 1.2;
+    // Série 20 : en intérieur, il reste face à l'action (pas de demi-tour gratuit).
+    const restless = !endZone && !interieur && facingCam && planLocal > 1.2;
     const turnK = restless ? clamp((planLocal - 1.2) / 0.35) : 0;
-    hero.root.rotation.y = bodyYaw + turnK * (planShotCur.kind === "close" ? 0.22 : 0.62) * dir;
+    hero.root.rotation.y = interieur ? bodyYaw : bodyYaw + turnK * (planShotCur.kind === "close" ? 0.22 : 0.62) * dir;
 
     // ---- animation des personnages
     const sched = cur ? wordSchedule(cur.narration, cur.dur) : [];
@@ -6323,13 +6444,13 @@ export function createStage3D(W, H, style, video, timeline) {
       t,
       // le corps ne s'arrête jamais : une action de scène fait marcher, courir
       // ou sauter ; sinon il garde une foulée vivante
-      walk: clamp(walkAmt + (restless ? 0.5 : 0) + (act ? 0.18 : 0)),
+      walk: interieur ? 0 : clamp(walkAmt + (restless ? 0.5 : 0) + (act ? 0.18 : 0)),
       phase: stridePhase + (restless ? t * 2.4 : 0),
       talk,
       // les mains ne bougent que sur les mots : plus de gesticulation gratuite
       gesture: endZone ? 0.2 + Math.sin(t * 1.6) * 0.05 : talk * 0.5 + (restless ? 0.18 : 0),
       gestureL: endZone ? 0.14 : talk * 0.22,
-      lean: walkAmt * 0.08 + (speaking ? Math.sin(t * 0.9) * 0.018 : 0) + (restless ? 0.05 : 0),
+      lean: interieur ? 0 : walkAmt * 0.08 + (speaking ? Math.sin(t * 0.9) * 0.018 : 0) + (restless ? 0.05 : 0),
       gaze: yaw - bodyYaw - turnK * 0.5 * dir,
       jump,
       mood: endZone ? "happy" : sceneMood(cur, idx),
@@ -6688,7 +6809,7 @@ export function createStage3D(W, H, style, video, timeline) {
       // il écoute : il ne parle pas, donc il ne bouge pas
       poseCharacter(partner, {
         t,
-        walk: partnerWalk,
+        walk: interieur ? 0 : partnerWalk,
         phase: -stridePhase + 1.6,
         talk: 0,
         gesture: 0,
@@ -6735,6 +6856,7 @@ export function createStage3D(W, H, style, video, timeline) {
       ? { nom: porte.emoji, role: porte.porteur, porteur: (distribution && distribution[porte.porteur]?.nom) || porte.porteur, pose: !!porte.pose }
       : null;
     api._porteurObjet = null;
+    api._gateauTenu = null;
     api._propDx = undefined;
     const prop2Emoji = porte && namedPropNow && namedPropNow !== porte.emoji && hasPropModel(namedPropNow) && !endZone ? namedPropNow : "";
     const propEmoji = porte ? porte.emoji : namedPropNow || (!endZone && cur?.emoji ? objectForSet(setId) : "");
@@ -6789,7 +6911,15 @@ export function createStage3D(W, H, style, video, timeline) {
         const scP = rP.scale.y || 1;
         const yawP = rP.rotation.y || 0;
         api._porteurObjet = { root: rP, role: porte.porteur, pose: !!porte.pose };
-        if (porte.pose) {
+        if (porte.emoji.includes("🎂") && !porte.pose) {
+          // Série 20 : le gâteau est tenu dans les mains du porteur, entre ses
+          // deux mains, devant lui. Il est attaché à sa racine plus bas.
+          api._porteurGateau = porte.porteur;
+          api._gateauTenu = rP;
+          propHolder.position.set(rP.position.x, 1.0 * scP, rP.position.z + 0.7 * scP);
+          propHolder.rotation.y = 0;
+          propHolder.scale.setScalar(1);
+        } else if (porte.pose) {
           const cotePose = rP.position.x >= 0 ? -1 : 1;
           propHolder.position.set(rP.position.x + cotePose * 0.85 * scP, 0.05, rP.position.z + 0.92 * scP);
           api._propDx = propHolder.position.x - rP.position.x;
@@ -7036,7 +7166,10 @@ export function createStage3D(W, H, style, video, timeline) {
         camera.lookAt(target);
         camera.updateMatrixWorld(true);
       }
-      occ = resolveOcclusion(heroWX, heroWZ, target, ghost && ghost.root.visible ? ghost : null);
+      // Série 20 : en intérieur (couloir, cabine), aucun meuble ni mur n'est
+      // masqué par image : c'était la cause des éléments qui disparaissaient
+      // puis revenaient d'une image à l'autre.
+      occ = interieur ? { fixed: [], left: [] } : resolveOcclusion(heroWX, heroWZ, target, ghost && ghost.root.visible ? ghost : null);
     }
 
     api._gabarit = null;
@@ -7258,19 +7391,29 @@ export function createStage3D(W, H, style, video, timeline) {
           // Cabine ET couloir : deux nommés côte à côte, faces caméra (3/4),
           // corps disjoints, tous deux entiers dans le cadre.
           const enCabine = !!(cur && cur.lieu === "elevator") || currentSet === "elevator";
-          const ecartCab = enCabine ? 1.5 : 1.5;
+          const ecartCab = enCabine ? 1.5 : 1.76;
           const cx = (gauche.root.position.x + droite.root.position.x) / 2;
           gauche.root.position.x = cx - ecartCab / 2;
           droite.root.position.x = cx + ecartCab / 2;
-          gauche.root.rotation.y = enCabine ? 0.42 : 0.30;
-          droite.root.rotation.y = enCabine ? -0.42 : -0.30;
+          // Série 20 : deux personnages en intérieur se parlent face à face
+          // (buste tourné de ~36° l'un vers l'autre, visage lisible en trois
+          // quarts, gâteau tenu bien visible devant le porteur).
+          gauche.root.rotation.y = 0.62;
+          droite.root.rotation.y = -0.62;
           const teteCab = (root) => root === hero.root ? hero.head : root === partner.root ? partner.head : ghost && root === ghost.root ? ghost.head : null;
           const tG = teteCab(gauche.root), tD = teteCab(droite.root);
-          if (tG) tG.rotation.y = enCabine ? 0.30 : 0.10;
-          if (tD) tD.rotation.y = enCabine ? -0.30 : -0.10;
+          if (tG) tG.rotation.y = -0.30;
+          if (tD) tD.rotation.y = 0.30;
+          // Série 20 : en intérieur, places fixes et symétriques dans la pièce
+          // (pas de poussée par boîtes englobantes ni de recul de caméra qui
+          // dérivaient d'une image à l'autre).
+          if (interieur) {
+            gauche.root.position.x = place.x - ecartCab / 2;
+            droite.root.position.x = place.x + ecartCab / 2;
+          }
           // Sépare jusqu'à ce que les boîtes englobantes des deux nommés ne se
           // touchent plus (intersection = 0).
-          for (let k = 0; k < 8; k++) {
+          for (let k = 0; k < (interieur ? 0 : 8); k++) {
             const A = new THREE.Box3().setFromObject(gauche.root), B = new THREE.Box3().setFromObject(droite.root);
             const ox = Math.min(A.max.x, B.max.x) - Math.max(A.min.x, B.min.x);
             const oy = Math.min(A.max.y, B.max.y) - Math.max(A.min.y, B.min.y);
@@ -7305,7 +7448,7 @@ export function createStage3D(W, H, style, video, timeline) {
             }
             return false;
           };
-          for (let k = 0; k < 30 && debordeCab(); k++) {
+          for (let k = 0; k < (interieur ? 0 : 30) && debordeCab(); k++) {
             const dir = new THREE.Vector3().subVectors(camera.position, target);
             if (dir.lengthSq() < 0.0001) break;
             camera.position.addScaledVector(dir.normalize(), 0.25);
@@ -7449,7 +7592,9 @@ export function createStage3D(W, H, style, video, timeline) {
       api._garde.debordeApres = deborde();
       // H5 : un groupe plus petit que 30 % de la hauteur (0,60 NDC) sans
       // débordement est rapproché de la caméra (0,25 par pas, 6 pas au plus).
-      for (let k = 0; k < 6 && nommesRoots.length; k++) {
+      // Série 20 : pas en intérieur — le rapprochement automatique zoomait
+      // sur Zoé penchée (poser) et faisait grossir les deux personnages d'un coup.
+      for (let k = 0; k < (interieur ? 0 : 6) && nommesRoots.length; k++) {
         const hg = hauteurGroupe();
         if (hg === null || hg >= 0.6) break;
         const garde = camera.position.clone();
@@ -7493,7 +7638,9 @@ export function createStage3D(W, H, style, video, timeline) {
     // ---- coupe de théâtre : un mur, une cloison ou un meuble entre la caméra
     // et un nommé est masqué POUR CETTE IMAGE. C'est le procédé du théâtre :
     // on enlève ce qui cache l'acteur au lieu de reculer hors de la pièce.
-    {
+    // Série 20 : désactivée en intérieur (couloir, cabine) — elle masquait les
+    // montants de porte et le mur du fond une image sur deux.
+    if (!interieur) {
       const nommes = [];
       if (hero.root.visible) nommes.push(hero.root);
       if (partner.root.visible) nommes.push(partner.root);
@@ -7590,7 +7737,12 @@ export function createStage3D(W, H, style, video, timeline) {
             const d = Math.hypot(o.position.x - rF.position.x, o.position.z - rF.position.z);
             if (d < dist) { dist = d; proche = o; }
           }
-          if (proche && dist < 3.2) oxPose = (rF.position.x + proche.position.x) / 2;
+          if (proche && dist < 3.2) {
+            oxPose = (rF.position.x + proche.position.x) / 2;
+            // En intérieur, le gâteau posé glisse un peu vers celui qui le pose :
+            // centré pile, il masquait le bras de l'autre personnage (part 0,875).
+            if (interieur) oxPose += (rF.position.x - proche.position.x) * 0.2;
+          }
         } catch {}
         // Un petit objet pose (lettre, photo) se met devant tous les nommes :
         // dans une chambre ou une cuisine, un meuble ne le cache plus.
@@ -7736,6 +7888,161 @@ export function createStage3D(W, H, style, video, timeline) {
       if (ghost && ghost.root) ghost.root.scale.setScalar(1);
       if (propHolder) propHolder.scale.setScalar(1);
       if (propHolder2) propHolder2.scale.setScalar(1);
+    }
+    // ---- Série 20 : gâteau dans les mains, transitions visibles, poses posées.
+    {
+      const porteC = portesParScene.length ? portesParScene[Math.min(idx, portesParScene.length - 1)] || null : null;
+      // Gâteau tenu : attaché au porteur, entre ses deux mains, devant lui.
+      if (currentProp && api._gateauTenu && porteC && porteC.emoji.includes("🎂") && !porteC.pose) {
+        const rG = api._gateauTenu;
+        if (currentProp.parent !== rG) rG.add(currentProp);
+        currentProp.position.set(0, 1.05, 0.64);
+        currentProp.rotation.set(0, 0, 0);
+        currentProp.scale.setScalar(0.82);
+        currentProp.visible = rG.visible;
+        const cG = rG === partner.root ? partner : hero;
+        const leve = (act === "montrer" || act === "donner") ? 0.14 * Math.min(1, sceneQ * 2) : 0;
+        const resp = Math.sin(t * 1.8) * 0.015;
+        cG.armL.rotation.x = -1.05 - leve + resp;
+        cG.armR.rotation.x = -1.05 - leve - resp;
+        cG.armL.rotation.z = 0.22;
+        cG.armR.rotation.z = -0.22;
+        if (propGlow) propGlow.intensity = 0;
+      }
+      // En intérieur : posture posée, pas de foulée sur place ni de buste plié.
+      if (interieur && !api.override && !api.poster) {
+        for (const c of [hero, partner]) {
+          if (!c.root.visible) continue;
+          c.legL.rotation.x = 0;
+          c.legR.rotation.x = 0;
+          c.root.position.y = 0;
+          // Tête et buste droits : « appeler » penchait la tête de 9° sans
+          // raison lisible (le bras est pris par le gâteau) et faisait comme
+          // un personnage qui vacille en sortant de l'ascenseur.
+          c.head.rotation.z = 0;
+          c.body.rotation.y = 0;
+          c.body.rotation.z = 0;
+          // Couloir : la place de scène ne bouge pas, même après avoir posé
+          // (le « recul d'un pas » de « poser » est annulé ici).
+          if (couloir) c.root.position.z = (c === hero ? 0.05 : 0.12) + place.z;
+          if (act !== "poser") {
+            if (c.body.rotation.x > 0.12) c.body.rotation.x = 0.12;
+            if (c.body.rotation.x < -0.12) c.body.rotation.x = -0.12;
+          }
+        }
+      }
+      // Transitions visibles : entrée dans la cabine (portes qui s'ouvrent, le
+      // personnage entre, portes qui se ferment) et sortie dans le couloir.
+      if (!api.override && !api.poster && !endZone && (entreeAsc || porteSurZoe || sortieCouloir)) {
+        const localS = Math.max(0, t - (cur?.start || 0));
+        const markHX = hero.root.position.x, markHZ = hero.root.position.z;
+        const markPX = partner.root.position.x, markPZ = partner.root.position.z;
+        const markHR = hero.root.rotation.y, markPR = partner.root.rotation.y;
+        const pv = place.z;
+        const px0 = place.x;
+        const marcher = (c, zA, zB, xA, xB, u, rotFin, zDrift) => {
+          const k = clamp(u);
+          const zz = lerp(zA, zB, k);
+          let xx = xA;
+          if (k > 0 && zz > zDrift) xx = lerp(xA, xB, clamp((zz - zDrift) / Math.max(0.2, zB - zDrift)));
+          c.root.position.x = xx;
+          c.root.position.z = zz;
+          const ph = (zz - zA) * 11;
+          c.legL.rotation.x = Math.sin(ph) * 0.62;
+          c.legR.rotation.x = -Math.sin(ph) * 0.62;
+          c.root.position.y = Math.abs(Math.sin(ph)) * 0.03;
+          c.body.rotation.x = 0.06;
+          c.body.rotation.z = 0;
+          c.body.rotation.y = 0;
+          c.head.rotation.z = 0;
+          c.head.rotation.x = 0;
+          c.root.rotation.y = lerp(0, rotFin, clamp((k - 0.75) / 0.25));
+        };
+        if (ascenseur && entreeAsc) {
+          if (localS < 0.42) {
+            hero.root.visible = false;
+            hero.root.position.z = pv - 4.4;
+            hero.root.position.x = px0;
+          } else if (localS < 2.15) {
+            hero.root.visible = true;
+            marcher(hero, pv - 4.4, markHZ, px0, markHX, (localS - 0.42) / 1.73, markHR, pv - 1.4);
+          } else {
+            hero.root.visible = true;
+            hero.root.position.z = markHZ;
+            hero.root.position.x = markHX;
+          }
+        } else if (ascenseur && porteSurZoe) {
+          if (localS < 0.42) {
+            partner.root.visible = false;
+            partner.root.position.z = pv - 4.4;
+            partner.root.position.x = px0;
+          } else if (localS < 2.15) {
+            partner.root.visible = true;
+            marcher(partner, pv - 4.4, markPZ, px0, markPX, (localS - 0.42) / 1.73, markPR, pv - 1.4);
+          } else {
+            partner.root.visible = true;
+            partner.root.position.z = markPZ;
+            partner.root.position.x = markPX;
+          }
+        } else if (couloir && sortieCouloir) {
+          const deux = !!sceneCast?.secondaire && partner.root.visible;
+          const zA = pv - 6.75;
+          if (!deux) {
+            if (localS < 0.34) {
+              hero.root.visible = false;
+              hero.root.position.z = zA;
+              hero.root.position.x = 0;
+            } else if (localS < 2.34) {
+              hero.root.visible = true;
+              marcher(hero, zA, markHZ, 0, markHX, (localS - 0.34) / 2.0, markHR, pv - 6.0);
+            } else {
+              hero.root.visible = true;
+              hero.root.position.z = markHZ;
+              hero.root.position.x = markHX;
+            }
+          } else {
+            // Zoé sort d'abord (0,34–2,14 s), Léo suit (1,50–3,30 s) avec un
+            // temps de décalage : chacun est vu entier dans l'embrasure.
+            if (localS < 0.34) {
+              partner.root.visible = false;
+              partner.root.position.z = zA;
+              partner.root.position.x = 0;
+              hero.root.visible = false;
+              hero.root.position.z = zA;
+              hero.root.position.x = 0;
+            } else {
+              // Zoé
+              if (localS < 2.14) {
+                partner.root.visible = true;
+                marcher(partner, zA, markPZ, 0, markPX, (localS - 0.34) / 1.8, markPR, pv - 6.0);
+              } else {
+                partner.root.visible = true;
+                partner.root.position.z = markPZ;
+                partner.root.position.x = markPX;
+                partner.root.rotation.y = markPR;
+                partner.legL.rotation.x = 0;
+                partner.legR.rotation.x = 0;
+                partner.root.position.y = 0;
+                partner.body.rotation.x = 0;
+              }
+              // Léo
+              if (localS < 1.5) {
+                hero.root.visible = false;
+                hero.root.position.z = zA;
+                hero.root.position.x = 0;
+              } else if (localS < 3.3) {
+                hero.root.visible = true;
+                marcher(hero, zA, markHZ, 0, markHX, (localS - 1.5) / 1.8, markHR, pv - 6.0);
+              } else {
+                hero.root.visible = true;
+                hero.root.position.z = markHZ;
+                hero.root.position.x = markHX;
+              }
+            }
+          }
+        }
+        if (currentProp && api._gateauTenu) currentProp.visible = api._gateauTenu.visible;
+      }
     }
     renderer.render(scene, camera);
     // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
@@ -7988,6 +8295,21 @@ export function createStage3D(W, H, style, video, timeline) {
         const dedO = silO && silO.all > 0 ? silO.ratio : 0;
         const occO = surfO && surfO.seul > 0 ? Math.min(1, surfO.vu / surfO.seul) : 1;
         const op = api._objetPorte || null;
+        // Gâteau tenu : est-il vraiment entre les deux mains du porteur ?
+        let dansMains = "";
+        if (op && !op.pose && api._porteurObjet && currentProp.parent === api._porteurObjet.root) {
+          try {
+            const cC = api._porteurObjet.root === partner.root ? partner : hero;
+            scene.updateMatrixWorld(true);
+            const wC = new THREE.Vector3();
+            currentProp.getWorldPosition(wC);
+            const pL = new THREE.Vector3(0, -0.85, 0).applyMatrix4(cC.armL.matrixWorld);
+            const pR = new THREE.Vector3(0, -0.85, 0).applyMatrix4(cC.armR.matrixWorld);
+            const inv = new THREE.Matrix4().copy(cC.root.matrixWorld).invert();
+            const cL = pL.clone().applyMatrix4(inv), cR = pR.clone().applyMatrix4(inv), cG = wC.clone().applyMatrix4(inv);
+            dansMains = (cL.x < cG.x && cG.x < cR.x && cG.z > 0.3 && Math.abs(cG.x) < 0.1 && cG.y > 0.8 && cG.y < 2.0 && Math.abs(pL.distanceTo(wC) - pR.distanceTo(wC)) < 0.2 * (cC.root.scale.y || 1)) ? 1 : 0;
+          } catch { dansMains = 0; }
+        }
         objet = {
           nom: propEmoji || "",
           dedans: +dedO.toFixed(3),
@@ -7997,6 +8319,8 @@ export function createStage3D(W, H, style, video, timeline) {
           nom_porte: op ? op.nom : "",
           porteur: op ? op.porteur : "",
           pose: !!(op && op.pose),
+          dans_mains: dansMains,
+          parent: currentProp.parent === hero.root ? "heros" : currentProp.parent === partner.root ? "secondaire" : "propHolder",
         };
       }
       // accessoires du lieu : aucun ne doit depasser des murs
@@ -8063,6 +8387,12 @@ export function createStage3D(W, H, style, video, timeline) {
         repere_ascenseur_visible,
         fov_camera,
         inclinaison_camera_deg,
+        transition: api._trans?.type || "",
+        portes_ouvertes: api._trans?.k ?? "",
+        heros_z: +hero.root.position.z.toFixed(3),
+        heros_x: +hero.root.position.x.toFixed(3),
+        sec_z: +partner.root.position.z.toFixed(3),
+        sec_x: +partner.root.position.x.toFixed(3),
         geste: api._geste || null,
         genres: distribution
           ? {
