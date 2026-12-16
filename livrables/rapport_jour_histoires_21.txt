@@ -1,0 +1,84 @@
+RAPPORT JOUR — HISTOIRES SÉRIE 21
+Date : 16 décembre 2026
+Objet : gros titres, un personnage par plan, action claire, réserves a1_court / transitions / gâteau scène 16.
+Aucun nouvel appel ElevenLabs : rendu ElevenLabs fait uniquement avec le cache existant. Texte A5_v3 inchangé. Aucun MP3/MP4 dans Git.
+
+1) GROS TITRES (scène entre crochets)
+- Chaque scène a un champ « titre » (18 pour A5_v3, 18 pour a1_court), affiché en haut, en gras majuscules, sur 2 lignes max, avec contour et plaque semi-opaque foncée.
+- Entrée en fondu + léger zoom (0,28 s), désactivable. Réglages dans l'écran de création : activer/désactiver les titres, désactiver l'animation, taille du titre.
+- Marges : x de 6,0 % à 94,0 % de la largeur, haut à 6,2 % de la hauteur. Taille max de 2 lignes.
+- Mesures A5_v3 Edge (2547 images en titre plein) et ElevenLabs (4135 images) :
+  * titre_chevauche_visage = 0 ; titre_chevauche_sous_titre = 0 ; titre_coupe = 0.
+  * contraste minimum mesuré sous la plaque : 8,43 (seuil demandé 4,5).
+  * police : 5,56 à 7,18 % de la hauteur par ligne ; bloc total : 10,1 à 17,5 % de la hauteur ; bas du bloc au maximum à 23,7 % de la hauteur.
+- Mesures a1_court : 18 titres, chevauche_visage = 0, chevauche_sous_titre = 0, coupe = 0, contraste min 9,80, police 4,77 à 8,82 % H par ligne, bas max 23,7 % (rue : bas max 20 % grâce à la limite spécifique Série 21).
+- Écart à la consigne : la consigne dit « ≈ 12 % de la hauteur » ; la police réelle par ligne est 5,6 à 7,2 % H sur A5_v3 (4,8 à 8,8 % sur a1_court). Le bloc complet fait 10 à 17,5 % H. Monter la police à 12 % H par ligne avec 2 lignes ferait un bloc > 30 % H, qui recouvrirait les têtes et les sous-titres. Point à valider par Sacha.
+
+2) UN PERSONNAGE PAR PLAN
+Règle appliquée : dès qu'une scène a deux personnages nommés, les plans alternent un personnage seul (sujet du verbe) et la réaction de l'autre. Plan à deux seulement pour : entrée de Zoé (scène 9), échange d'objet (scène 12), chute (scène 18). Coupes sèches ; chaque plan dure au moins 1,5 s (minimum Edge : 1,53 s scène 12 ; minimum ElevenLabs : 2,03 s scène 9).
+Tableau des 18 scènes (temps avant carton de fin ; solo = temps où un seul personnage nommé est visible) :
+
+N° | Titre de scène | Edge plans | Edge % solo | ELV plans | ELV % solo | Plan le plus court Edge/ELV (s) | Suite des plans (Edge)
+1 | UN ASCENSEUR HONNÊTE | 1 | 100% | 1 | 100% | 4.10 | Léo
+2 | UN BEAU MENSONGE | 1 | 100% | 1 | 100% | 4.17 | Léo
+3 | ÇA NE BOUGE PAS | 1 | 100% | 1 | 100% | 5.03 | Léo
+4 | LE MENSONGE ÉCHOUE | 1 | 100% | 1 | 100% | 4.40 | Léo
+5 | UN CONSEIL | 1 | 100% | 1 | 100% | 5.10 | Léo
+6 | PREMIÈRE VÉRITÉ | 1 | 100% | 1 | 100% | 5.27 | Léo
+7 | VERS LE SIXIÈME | 2 | 100% | 4 | 100% | 2.17 | Léo / Zoé
+8 | BLOQUÉ AU TROISIÈME | 1 | 100% | 1 | 100% | 5.43 | Léo
+9 | ZOÉ ARRIVE | 3 | 67% | 4 | 75% | 1.77 | Léo+Zoé / Zoé / Léo
+10 | LA QUESTION | 2 | 100% | 4 | 100% | 2.07 | Zoé / Léo
+11 | DEUXIÈME VÉRITÉ | 3 | 100% | 4 | 100% | 1.93 | Léo / Zoé / Léo
+12 | LA VÉRITÉ DE ZOÉ | 3 | 66% | 3 | 67% | 1.53 | Léo+Zoé / Léo / Zoé
+13 | PLUS QU'UN ÉTAGE | 1 | 100% | 1 | 100% | 5.93 | Léo
+14 | LA DERNIÈRE VÉRITÉ | 3 | 100% | 4 | 100% | 2.00 | Léo / Zoé / Léo
+15 | LA VRAIE VÉRITÉ | 3 | 100% | 4 | 100% | 1.93 | Zoé / Léo / Zoé
+16 | SIXIÈME ÉTAGE | 2 | 100% | 3 | 100% | 2.27 | Zoé / Léo
+17 | ZOÉ LE SAVAIT | 2 | 100% | 3 | 100% | 2.27 | Zoé / Léo
+18 | LA VÉRITÉ FAIT MONTER | 1 | 0% | 1 | 0% | 2.70 | Léo+Zoé (chute : deux-plans autorisé)
+
+- Cible ≥ 60 % de temps en plan à un personnage : atteinte sur toutes les scènes à deux personnages (66–75 % hors chute), 100 % sur les scènes à un seul nommé. La scène 18 est la chute, deux-plans voulu : 0 % solo.
+- Aucun élément ne disparaît dans un plan hors entrée/sortie par la porte : la visibilité d'un personnage ne change que pendant l'ouverture/fermeture des portes (plan d'entrée ou de sortie), et le gâteau reste visible avec son porteur ou posé.
+- Position : les caméras solo sont fixes, centrées sur une place fixe ; aucun personnage ne se déplace dans un plan solo sauf l'entrée ou la sortie par la porte. Pendant l'ouverture des portes, le personnage est caché tant que les portes ne sont pas assez ouvertes, puis visible portes ouvertes (pas de silhouette masquée par Zoé ou par un battant).
+
+3) ACTION CLAIRE ET PLACES
+- Chaque plan solo a un geste lisible lié au verbe de la scène (lire, parler, donner, pousser, marcher, poser, etc.) : le geste est mesuré sur chaque plan (variation du bras, de la tête ou de l'objet tenu) et le test vérifie qu'aucun plan solo n'est figé.
+- Pas de déplacement sauf entrée/sortie par la porte : les positions mesurées restent constantes dans les plans (amplitude 0 hors transition).
+
+4) RÉSERVES
+a) a1_court re-rendu avec les mêmes règles
+- Rendu Edge : 99,134 s (audio d'origine), 12 planches a1v21_*.jpg, CSV mesures_rendu_a1_court_v21.csv (2974 lignes).
+- 18 titres : chevauche_visage = 0, chevauche_sous_titre = 0, coupe = 0, contraste min 9,80.
+- Marc est présent dans le gabarit à trois des scènes 5 à 12 (Léo + Sara + Marc sur 100 % des images de ces scènes ; gabarit mesuré = 3), avec positions fixes.
+- Scènes intérieures 4 à 12 : caméra fixe (fov 40 constant, variation d'inclinaison nulle dans chaque scène, positions fixes). Scènes de rue 1–3 et 13–18 : LES PLANS RESTENT MULTI-ANGLES (fov 46 à 62°, inclinaison 3,7 à 37,8°) : la consigne « plans fixes » n'est donc PAS respectée sur les scènes de rue. Reste ouvert.
+- Entiers : silhouette dans le cadre ≥ 0,982 (minimum). La part d'occlusion descend à 0,765 (scène 12, lettre tenue devant Léo/Sara) et passe sous 0,90 sur 13 scènes : ce n'est pas un cadrage coupé, c'est la lettre et les bras qui cachent une partie du corps. La lettre elle-même est masquée jusqu'à part 0,377. Reste ouvert / à valider.
+b) Transitions (ancien défaut : 69 images avec part < 0,90, Léo masqué par Zoé)
+- Atteint : part ≥ 0,90 sur TOUTES les images hors carton de fin. Minimum global : Edge 0,945, ElevenLabs 0,944 ; minimum sur les images de transition : Edge 0,974, ElevenLabs 0,976.
+- Portes mesurées 0 → 1 → 0 (ou 0 → 1 pour l'entrée), marche continue, 0 masque de personnage masqué par l'autre (Léo masqué par Zoé : corrigé par les plans solo et le placement de Zoé à l'accueil).
+c) Gâteau scène 16 (ancien minimum 0,614, bras de Zoé)
+- Amélioré mais PAS corrigé à ≥ 0,90 : minimum scène 16 = 0,757 Edge / 0,753 ElevenLabs (contre 0,614 en v20). Cause : le bras/la main de Zoé masquent encore 20 à 25 % du gâteau pendant la marche. Le gâteau a été avancé et haussé (prise 0,1,12,0,74) et la caméra recule si besoin, ce qui a fait passer le minimum de 0,614 à 0,753/0,757, mais le bras de Zoé reste devant.
+- Gâteau posé au sol scène 17 : minimum 0,909 (Edge et ElevenLabs). Scène 18 : 1,000 avant le carton de fin.
+- Autres scènes : minimums par scène entre 0,892 (scène 7) et 1,000 ; scène 9 : 0,921–0,927 ; scène 12 : 0,910 ; scène 14 : 0,904 ; scène 15 : 0,920–0,921. Reste ouvert assumé et documenté pour la scène 16.
+
+5) PREUVES
+- Rendus MP4 (sauvegardés hors Git dans C:/Sauvegardes/Montaj_rendus/) :
+  * a5_v3_v21_edge.mp4 : 91,128 s, 63 201 884 octets.
+  * a5_v3_v21_elevenlabs.mp4 : 144,066 s, 90 867 026 octets (cache ElevenLabs uniquement, rendu final refait et sauvegardé à part).
+  * a1_court_v21.mp4 : 99,134 s, 89 302 311 octets.
+- CSV : livrables/mesures_rendu_a5_v3_v21.csv (2734 lignes), livrables/mesures_rendu_a5_v3_elevenlabs_v21.csv (4322 lignes), livrables/mesures_rendu_a1_court_v21.csv (2974 lignes).
+- Planches : 92 a5v21_*.jpg (toutes les 3 s : t=1,5 à 88,5 = 30 images, plus 2 images par coupe : avant/après = 62 images) et 12 a1v21_*.jpg, soit 104 planches réellement encodées, toutes ouvertes.
+- INDEX_v21.txt : 104 lignes, une par planche, colonnes fichier ; plan (un/deux/aucun) ; titre lisible ; entiers oui/non ; gâteau ; tête coupée oui/non ; élément qui disparaît oui/non.
+  * tête coupée = non partout (contrôlé par silhouette dans le cadre ≥ 0,982 et à l'œil ; le drapeau brut Box3 « tête » du CSV dépasse de quelques pixels en scène 18 sans pixels coupés, il n'est pas utilisé dans l'INDEX).
+  * entiers = oui partout (décor seul pendant l'ouverture des portes compté « oui (décor seul, aucun personnage) »).
+  * élément qui disparaît = non partout (seules les entrées/sorties par la porte changent la visibilité, portes ouvertes).
+  * titre lisible = oui partout SAUF a5v21_t49.5.jpg : titre « DEUXIÈME VÉRITÉ » en fondu d'entrée (alpha 0,07), donc non lisible sur cette image précise. Reste ouvert mineur de preuve (le titre est plein dès 49,8 s).
+- Tests : `bun test` complet vert : 683 pass, 0 fail, 98 893 expect(), 60 fichiers (65,82 s). Dont 20 tests histoires21 (titres, plans, actions, transitions, gâteau, optique, durées, a1_court, planches/INDEX).
+- Commits : chemins précis uniquement (code titres/plans + livrables v21 + tests + rapport), push simple, HEAD local = origin.
+
+6) RESTE OUVERT / À TRANCHER
+1. Taille des titres : police 5,6–7,2 % H par ligne (bloc 10–17,5 % H) au lieu de « ≈ 12 % » par ligne ; monter à 12 % par ligne demande d'accepter un bloc > 30 % H ou une seule ligne plus petite. À valider.
+2. a1_court : les scènes de rue gardent plusieurs plans/angles (non fixes) ; seules les scènes intérieures 4–12 sont fixes. Parts d'occlusion < 0,90 sur 13 scènes (min 0,765) à cause de la lettre tenue devant, pas du cadrage ; lettre masquée jusqu'à 0,377.
+3. Gâteau scène 16 : minimum 0,753/0,757 (< 0,90), bras/main de Zoé ; amélioré vs 0,614 mais pas résolu, documenté.
+4. Planche a5v21_t49.5.jpg : titre en fondu (alpha 0,07) → « titre lisible = non » dans INDEX_v21.
+5. Questions pour Sacha : durée cible des histoires (60 s / 90 s / plus), durée des shorts de sa chaîne exemple, quota ElevenLabs restant (aucun nouvel appel fait pour cette série).

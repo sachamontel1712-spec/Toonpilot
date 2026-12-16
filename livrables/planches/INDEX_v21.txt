@@ -1,0 +1,106 @@
+INDEX_v21 — planches série 21 (images réellement encodées pendant le rendu, canevas 1080x1920, planches 540x960)
+Colonnes : fichier ; plan (un/deux/trois personnages visibles) ; titre lisible ; entiers (oui/non) ; gâteau ; tête coupée (oui/non) ; élément qui disparaît (oui/non)
+a5v21_t1.5.jpg ; un (Léo) ; oui — UN ASCENSEUR HONNÊTE ; oui ; dans les mains de Léo (part 1.000) ; non ; non
+a5v21_t4.07.jpg ; un (Léo) ; oui — UN ASCENSEUR HONNÊTE ; oui ; dans les mains de Léo (part 1.000) ; non ; non
+a5v21_t4.4.jpg ; un (Léo) ; oui — UN BEAU MENSONGE ; oui ; dans les mains de Léo (part 1.000) ; non ; non
+a5v21_t4.5.jpg ; un (Léo) ; oui — UN BEAU MENSONGE ; oui ; dans les mains de Léo (part 1.000) ; non ; non
+a5v21_t7.5.jpg ; un (Léo) ; oui — UN BEAU MENSONGE ; oui ; dans les mains de Léo (part 1.000) ; non ; non
+a5v21_t8.23.jpg ; un (Léo) ; oui — UN BEAU MENSONGE ; oui ; dans les mains de Léo (part 1.000) ; non ; non
+a5v21_t8.57.jpg ; aucun (décor seul) ; oui — ÇA NE BOUGE PAS ; oui (décor seul, aucun personnage) ; hors champ (porteur pas encore entré par la porte) ; non ; non (aucun → Léo : entrée par la porte)
+a5v21_t10.5.jpg ; un (Léo) ; oui — ÇA NE BOUGE PAS ; oui ; dans les mains de Léo (part 1.000) ; non ; non (aucun → Léo : entrée par la porte)
+a5v21_t13.27.jpg ; un (Léo) ; oui — ÇA NE BOUGE PAS ; oui ; dans les mains de Léo (part 1.000) ; non ; non (aucun → Léo : entrée par la porte)
+a5v21_t13.5.jpg ; un (Léo) ; oui — LE MENSONGE ÉCHOUE ; oui ; dans les mains de Léo (part 1.000) ; non ; non
+a5v21_t13.6.jpg ; un (Léo) ; oui — LE MENSONGE ÉCHOUE ; oui ; dans les mains de Léo (part 1.000) ; non ; non
+a5v21_t16.5.jpg ; un (Léo) ; oui — LE MENSONGE ÉCHOUE ; oui ; dans les mains de Léo (part 1.000) ; non ; non
+a5v21_t17.67.jpg ; un (Léo) ; oui — LE MENSONGE ÉCHOUE ; oui ; dans les mains de Léo (part 1.000) ; non ; non
+a5v21_t18.jpg ; aucun (décor seul) ; oui — UN CONSEIL ; oui (décor seul, aucun personnage) ; hors champ (porteur pas encore entré par la porte) ; non ; non (aucun → Léo : personnage sort par la porte)
+a5v21_t19.5.jpg ; un (Léo) ; oui — UN CONSEIL ; oui ; dans les mains de Léo (part 1.000) ; non ; non (aucun → Léo : personnage sort par la porte)
+a5v21_t22.5.jpg ; un (Léo) ; oui — UN CONSEIL ; oui ; dans les mains de Léo (part 1.000) ; non ; non (aucun → Léo : personnage sort par la porte)
+a5v21_t22.77.jpg ; un (Léo) ; oui — UN CONSEIL ; oui ; dans les mains de Léo (part 1.000) ; non ; non (aucun → Léo : personnage sort par la porte)
+a5v21_t23.1.jpg ; aucun (décor seul) ; oui — PREMIÈRE VÉRITÉ ; oui (décor seul, aucun personnage) ; hors champ (porteur pas encore entré par la porte) ; non ; non (aucun → Léo : entrée par la porte)
+a5v21_t25.5.jpg ; un (Léo) ; oui — PREMIÈRE VÉRITÉ ; oui ; dans les mains de Léo (part 0.976) ; non ; non (aucun → Léo : entrée par la porte)
+a5v21_t28.03.jpg ; un (Léo) ; oui — PREMIÈRE VÉRITÉ ; oui ; dans les mains de Léo (part 0.976) ; non ; non (aucun → Léo : entrée par la porte)
+a5v21_t28.37.jpg ; un (Léo) ; oui — VERS LE SIXIÈME ; oui ; dans les mains de Léo (part 0.901) ; non ; non
+a5v21_t28.5.jpg ; un (Léo) ; oui — VERS LE SIXIÈME ; oui ; dans les mains de Léo (part 0.902) ; non ; non
+a5v21_t30.7.jpg ; un (Léo) ; oui — VERS LE SIXIÈME ; oui ; dans les mains de Léo (part 0.892) ; non ; non
+a5v21_t31.03.jpg ; un (Zoé) ; oui — VERS LE SIXIÈME ; oui ; aucun ; non ; non
+a5v21_t31.5.jpg ; un (Zoé) ; oui — VERS LE SIXIÈME ; oui ; aucun ; non ; non
+a5v21_t33.37.jpg ; un (Zoé) ; oui — VERS LE SIXIÈME ; oui ; aucun ; non ; non
+a5v21_t33.7.jpg ; un (Léo) ; oui — BLOQUÉ AU TROISIÈME ; oui ; dans les mains de Léo (part 0.976) ; non ; non
+a5v21_t34.5.jpg ; un (Léo) ; oui — BLOQUÉ AU TROISIÈME ; oui ; dans les mains de Léo (part 0.976) ; non ; non
+a5v21_t37.5.jpg ; un (Léo) ; oui — BLOQUÉ AU TROISIÈME ; oui ; dans les mains de Léo (part 0.976) ; non ; non
+a5v21_t38.8.jpg ; un (Léo) ; oui — BLOQUÉ AU TROISIÈME ; oui ; dans les mains de Léo (part 0.976) ; non ; non
+a5v21_t39.13.jpg ; un (Léo) ; oui — ZOÉ ARRIVE ; oui ; dans les mains de Léo (part 0.937) ; non ; non (Léo → Léo+Zoé : Zoé entre par la porte)
+a5v21_t40.5.jpg ; deux (Léo + Zoé) ; oui — ZOÉ ARRIVE ; oui ; dans les mains de Léo (part 0.934) ; non ; non (Léo → Léo+Zoé : Zoé entre par la porte)
+a5v21_t40.57.jpg ; deux (Léo + Zoé) ; oui — ZOÉ ARRIVE ; oui ; dans les mains de Léo (part 0.933) ; non ; non (Léo → Léo+Zoé : Zoé entre par la porte)
+a5v21_t40.9.jpg ; un (Zoé) ; oui — ZOÉ ARRIVE ; oui ; aucun ; non ; non
+a5v21_t42.33.jpg ; un (Zoé) ; oui — ZOÉ ARRIVE ; oui ; aucun ; non ; non
+a5v21_t42.67.jpg ; un (Léo) ; oui — ZOÉ ARRIVE ; oui ; dans les mains de Léo (part 0.931) ; non ; non
+a5v21_t43.5.jpg ; un (Léo) ; oui — ZOÉ ARRIVE ; oui ; dans les mains de Léo (part 0.935) ; non ; non
+a5v21_t44.1.jpg ; un (Léo) ; oui — ZOÉ ARRIVE ; oui ; dans les mains de Léo (part 0.929) ; non ; non
+a5v21_t44.43.jpg ; un (Zoé) ; oui — LA QUESTION ; oui ; aucun ; non ; non
+a5v21_t46.5.jpg ; un (Zoé) ; oui — LA QUESTION ; oui ; aucun ; non ; non
+a5v21_t46.8.jpg ; un (Zoé) ; oui — LA QUESTION ; oui ; aucun ; non ; non
+a5v21_t47.13.jpg ; un (Léo) ; oui — LA QUESTION ; oui ; dans les mains de Léo (part 0.944) ; non ; non
+a5v21_t49.47.jpg ; un (Léo) ; oui — LA QUESTION ; oui ; dans les mains de Léo (part 0.932) ; non ; non
+a5v21_t49.5.jpg ; un (Léo) ; non (fondu d'entrée, alpha 0.07) — DEUXIÈME VÉRITÉ ; oui ; dans les mains de Léo (part 0.919) ; non ; non
+a5v21_t49.8.jpg ; un (Léo) ; oui — DEUXIÈME VÉRITÉ ; oui ; dans les mains de Léo (part 0.919) ; non ; non
+a5v21_t51.4.jpg ; un (Léo) ; oui — DEUXIÈME VÉRITÉ ; oui ; dans les mains de Léo (part 0.915) ; non ; non
+a5v21_t51.73.jpg ; un (Zoé) ; oui — DEUXIÈME VÉRITÉ ; oui ; aucun ; non ; non
+a5v21_t52.5.jpg ; un (Zoé) ; oui — DEUXIÈME VÉRITÉ ; oui ; aucun ; non ; non
+a5v21_t53.33.jpg ; un (Zoé) ; oui — DEUXIÈME VÉRITÉ ; oui ; aucun ; non ; non
+a5v21_t53.67.jpg ; un (Léo) ; oui — DEUXIÈME VÉRITÉ ; oui ; dans les mains de Léo (part 0.918) ; non ; non
+a5v21_t55.27.jpg ; un (Léo) ; oui — DEUXIÈME VÉRITÉ ; oui ; dans les mains de Léo (part 0.916) ; non ; non
+a5v21_t55.5.jpg ; deux (Léo + Zoé) ; oui — LA VÉRITÉ DE ZOÉ ; oui ; dans les mains de Léo (part 0.941) ; non ; non
+a5v21_t55.6.jpg ; deux (Léo + Zoé) ; oui — LA VÉRITÉ DE ZOÉ ; oui ; dans les mains de Léo (part 0.940) ; non ; non
+a5v21_t56.83.jpg ; deux (Léo + Zoé) ; oui — LA VÉRITÉ DE ZOÉ ; oui ; dans les mains de Léo (part 0.923) ; non ; non
+a5v21_t57.17.jpg ; un (Léo) ; oui — LA VÉRITÉ DE ZOÉ ; oui ; dans les mains de Léo (part 0.913) ; non ; non
+a5v21_t58.37.jpg ; un (Léo) ; oui — LA VÉRITÉ DE ZOÉ ; oui ; dans les mains de Léo (part 0.911) ; non ; non
+a5v21_t58.5.jpg ; un (Zoé) ; oui — LA VÉRITÉ DE ZOÉ ; oui ; aucun ; non ; non
+a5v21_t58.7.jpg ; un (Zoé) ; oui — LA VÉRITÉ DE ZOÉ ; oui ; aucun ; non ; non
+a5v21_t59.9.jpg ; un (Zoé) ; oui — LA VÉRITÉ DE ZOÉ ; oui ; aucun ; non ; non
+a5v21_t60.23.jpg ; un (Léo) ; oui — PLUS QU'UN ÉTAGE ; oui ; dans les mains de Léo (part 0.976) ; non ; non
+a5v21_t61.5.jpg ; un (Léo) ; oui — PLUS QU'UN ÉTAGE ; oui ; dans les mains de Léo (part 0.976) ; non ; non
+a5v21_t64.5.jpg ; un (Léo) ; oui — PLUS QU'UN ÉTAGE ; oui ; dans les mains de Léo (part 0.976) ; non ; non
+a5v21_t65.83.jpg ; un (Léo) ; oui — PLUS QU'UN ÉTAGE ; oui ; dans les mains de Léo (part 0.976) ; non ; non
+a5v21_t66.17.jpg ; un (Léo) ; oui — LA DERNIÈRE VÉRITÉ ; oui ; dans les mains de Léo (part 0.924) ; non ; non
+a5v21_t67.5.jpg ; un (Léo) ; oui — LA DERNIÈRE VÉRITÉ ; oui ; dans les mains de Léo (part 0.906) ; non ; non
+a5v21_t67.83.jpg ; un (Léo) ; oui — LA DERNIÈRE VÉRITÉ ; oui ; dans les mains de Léo (part 0.907) ; non ; non
+a5v21_t68.17.jpg ; un (Zoé) ; oui — LA DERNIÈRE VÉRITÉ ; oui ; aucun ; non ; non
+a5v21_t69.83.jpg ; un (Zoé) ; oui — LA DERNIÈRE VÉRITÉ ; oui ; aucun ; non ; non
+a5v21_t70.17.jpg ; un (Léo) ; oui — LA DERNIÈRE VÉRITÉ ; oui ; dans les mains de Léo (part 0.907) ; non ; non
+a5v21_t70.5.jpg ; un (Léo) ; oui — LA DERNIÈRE VÉRITÉ ; oui ; dans les mains de Léo (part 0.905) ; non ; non
+a5v21_t71.83.jpg ; un (Léo) ; oui — LA DERNIÈRE VÉRITÉ ; oui ; dans les mains de Léo (part 0.912) ; non ; non
+a5v21_t72.17.jpg ; un (Zoé) ; oui — LA VRAIE VÉRITÉ ; oui ; aucun ; non ; non
+a5v21_t73.5.jpg ; un (Zoé) ; oui — LA VRAIE VÉRITÉ ; oui ; aucun ; non ; non
+a5v21_t73.8.jpg ; un (Zoé) ; oui — LA VRAIE VÉRITÉ ; oui ; aucun ; non ; non
+a5v21_t74.13.jpg ; un (Léo) ; oui — LA VRAIE VÉRITÉ ; oui ; dans les mains de Léo (part 0.926) ; non ; non
+a5v21_t75.73.jpg ; un (Léo) ; oui — LA VRAIE VÉRITÉ ; oui ; dans les mains de Léo (part 0.926) ; non ; non
+a5v21_t76.07.jpg ; un (Zoé) ; oui — LA VRAIE VÉRITÉ ; oui ; aucun ; non ; non
+a5v21_t76.5.jpg ; un (Zoé) ; oui — LA VRAIE VÉRITÉ ; oui ; aucun ; non ; non
+a5v21_t77.7.jpg ; un (Zoé) ; oui — LA VRAIE VÉRITÉ ; oui ; aucun ; non ; non
+a5v21_t78.03.jpg ; aucun (décor seul) ; oui — SIXIÈME ÉTAGE ; oui (décor seul, aucun personnage) ; hors champ (porteur pas encore entré par la porte) ; non ; non (aucun → Zoé : personnage sort par la porte)
+a5v21_t79.5.jpg ; un (Zoé) ; oui — SIXIÈME ÉTAGE ; oui ; dans les mains de Zoé (part 0.851) ; non ; non (aucun → Zoé : personnage sort par la porte)
+a5v21_t79.97.jpg ; un (Zoé) ; oui — SIXIÈME ÉTAGE ; oui ; dans les mains de Zoé (part 0.833) ; non ; non (aucun → Zoé : personnage sort par la porte)
+a5v21_t80.3.jpg ; un (Léo) ; oui — SIXIÈME ÉTAGE ; oui ; aucun ; non ; non
+a5v21_t82.27.jpg ; un (Léo) ; oui — SIXIÈME ÉTAGE ; oui ; aucun ; non ; non
+a5v21_t82.5.jpg ; un (Zoé) ; oui — ZOÉ LE SAVAIT ; oui ; posé au sol (part 1.000) ; non ; non
+a5v21_t82.6.jpg ; un (Zoé) ; oui — ZOÉ LE SAVAIT ; oui ; posé au sol (part 1.000) ; non ; non
+a5v21_t84.53.jpg ; un (Zoé) ; oui — ZOÉ LE SAVAIT ; oui ; posé au sol (part 1.000) ; non ; non
+a5v21_t84.87.jpg ; un (Léo) ; oui — ZOÉ LE SAVAIT ; oui ; posé au sol (part 0.909) ; non ; non
+a5v21_t85.5.jpg ; un (Léo) ; oui — ZOÉ LE SAVAIT ; oui ; posé au sol (part 0.909) ; non ; non
+a5v21_t86.8.jpg ; un (Léo) ; oui — ZOÉ LE SAVAIT ; oui ; posé au sol (part 0.909) ; non ; non
+a5v21_t87.13.jpg ; deux (Léo + Zoé) ; oui — LA VÉRITÉ FAIT MONTER ; oui ; posé au sol (part 1.000) ; non ; non
+a5v21_t88.5.jpg ; deux (Léo + Zoé) ; oui — LA VÉRITÉ FAIT MONTER ; oui ; posé au sol (part 1.000) ; non ; non
+a1v21_t2.5.jpg ; 3 (Léo + Sara + Marc) ; oui — MARC APPARAÎT SOUDAINEMENT ; oui ; aucun ; non ; non
+a1v21_t8.5.jpg ; deux (Léo + Marc) ; oui — IL MARCHE SEUL ; oui ; aucun ; non ; non
+a1v21_t20.5.jpg ; deux (Léo + Marc) ; oui — MARC EXPLIQUE ; oui ; aucun ; non ; non
+a1v21_t25.5.jpg ; 3 (Léo + Sara + Marc) ; oui — MARC MONTRE ; oui ; aucun ; non ; non
+a1v21_t30.8.jpg ; 3 (Léo + Sara + Marc) ; oui — LÉO PREND ; oui ; aucun ; non ; non
+a1v21_t36.8.jpg ; 3 (Léo + Sara + Marc) ; oui — SARA DÉCOUVRE ; oui ; aucun ; non ; non
+a1v21_t42.jpg ; 3 (Léo + Sara + Marc) ; oui — SARA RECONNAÎT L'ÉCRITURE ; oui ; aucun ; non ; non
+a1v21_t47.5.jpg ; 3 (Léo + Sara + Marc) ; oui — SARA APPELLE LÉO ; oui ; aucun ; non ; non
+a1v21_t52.5.jpg ; 3 (Léo + Sara + Marc) ; oui — LÉO POSE ; oui ; aucun ; non ; non
+a1v21_t63.5.jpg ; 3 (Léo + Sara + Marc) ; oui — MARC MONTRE ; oui ; aucun ; non ; non
+a1v21_t90.jpg ; 3 (Léo + Sara + Marc) ; oui — QUARTIER ATTEND ; oui ; aucun ; non ; non
+a1v21_t95.jpg ; deux (Sara + Marc) ; oui — CHAQUE MOIS PENDANT ; oui ; aucun ; non ; non
