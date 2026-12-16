@@ -4329,6 +4329,63 @@ const PLAN_SECONDS = 2.1;
 const PLAN_TARGETS = [1.25, 1.7, 2.3, 3.3];
 const PLAN_KINDS = ["medium", "close", "wide", "track", "two", "insert"];
 
+/* Série 21 : plans d'une scène à deux personnages nommés en intérieur.
+   Un personnage par plan (le sujet du verbe puis l'autre en réaction), coupes
+   sèches, plans ≥ 1,5 s. Le deux-plans ne sert qu'à l'accueil (entrée), à
+   l'échange de l'objet et à la chute (dernière scène). */
+function plansDeuxInterieur(cur, idx, total, sceneCast, opts) {
+  // Durée réelle de la scène à l'écran (jusqu'au début de la suivante) :
+  // chaque plan garde au moins 1,5 s, sans plan final raccourci par le gap.
+  const dur = Math.max(0.8, opts?.dur || cur?.dur || 3);
+  const act = String(cur?.action || "").toLowerCase().trim();
+  const echange = /^(donner|tendre|montrer|offrir|passer|recevoir|remettre)$/.test(act);
+  const chute = idx === total - 1;
+  let n = Math.max(1, Math.round(dur / 2.2));
+  while (n > 1 && dur / n < 1.5) n--;
+  while (dur / (n + 1) >= 1.5 && dur / n > 3.6) n++;
+  if (chute && !opts?.sortieCouloir) {
+    return { count: 1, dur, list: [{ kind: "wide", focus: "" }] };
+  }
+  const sujet = sujetDeScene(cur, { heros: sceneCast.heros, secondaire: sceneCast.secondaire });
+  const focusSujet = sujet === "secondaire" ? "secondaire" : "heros";
+  const autre = focusSujet === "heros" ? "secondaire" : "heros";
+  const list = [];
+  if (opts?.porteSurZoe) {
+    // accueil : le deux-plans montre l'arrivée, puis on alterne sur chacun.
+    // Trois plans minimum (accueil, Zoé, Léo) : le temps en plan à un
+    // personnage tient la cible de 60 %.
+    if (dur / Math.max(3, n) >= 1.5) n = Math.max(3, n);
+    list.push({ kind: "wide", focus: "" });
+    let f = focusSujet;
+    for (let i = 1; i < Math.max(2, n); i++) { list.push({ kind: "medium", focus: f }); f = f === "heros" ? "secondaire" : "heros"; }
+  } else if (opts?.sortieCouloir) {
+    // sortie : jamais l'un derrière l'autre → Zoé seule d'abord, puis Léo seul.
+    if (n <= 2) list.push({ kind: "medium", focus: "secondaire" }, { kind: "medium", focus: "heros" });
+    else {
+      let f = "secondaire";
+      for (let i = 0; i < n; i++) { list.push({ kind: "medium", focus: f }); f = f === "heros" ? "secondaire" : "heros"; }
+    }
+  } else if (echange) {
+    // échange de l'objet : deux-plans pour l'échange, puis le receveur, puis
+    // le donneur. Trois plans quand la durée le permet (≥ 1,5 s par plan) pour
+    // que le temps en plan à un personnage tienne la cible de 60 %.
+    let m = n;
+    if (dur / Math.max(3, m) >= 1.5) m = Math.max(3, m);
+    if (m === 1) list.push({ kind: "wide", focus: "" });
+    else {
+      list.push({ kind: "wide", focus: "" });
+      let f = autre;
+      for (let i = 1; i < m; i++) { list.push({ kind: "medium", focus: f }); f = f === "heros" ? "secondaire" : "heros"; }
+    }
+  } else if (n === 1) {
+    list.push({ kind: "medium", focus: focusSujet });
+  } else {
+    let f = focusSujet;
+    for (let i = 0; i < n; i++) { list.push({ kind: "medium", focus: f }); f = f === "heros" ? "secondaire" : "heros"; }
+  }
+  return { count: list.length, dur: dur / list.length, list };
+}
+
 function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId = "", placeId = "street") {
   const mood = scene.mood || "neutral";
   // Le monde unique ne change plus de décor : c'est la caméra qui change.
@@ -5948,9 +6005,20 @@ export function createStage3D(W, H, style, video, timeline) {
     }
     const shot = planShot(cur, idx, seedBase, timeline.scenes.length);
     let plans = plansOfScene(cur, seedBase, timeline.scenes.length, idx);
-    // Série 20 : en intérieur (couloir, cabine), un seul cadre fixe par scène :
-    // la caméra et les corps ne sautent plus d'un plan à l'autre.
-    if (interieur && !api.override && !api.poster && !endZone) {
+    // Série 21 : scène à deux personnages nommés en intérieur → plans à UN
+    // personnage alternés (le sujet du verbe, puis l'autre en réaction), avec
+    // un deux-plans seulement pour l'entrée, l'échange d'objet et la chute.
+    let plansV21 = null;
+    if (interieur && !api.override && !api.poster && !endZone && distribution && sceneCast?.heros && sceneCast?.secondaire && nbPresents === 2) {
+      const finScene = timeline.scenes[idx + 1]?.start ?? ((cur?.start || 0) + (cur?.dur || 3));
+      const spanScene = Math.max(0.8, finScene - (cur?.start || 0));
+      plansV21 = plansDeuxInterieur(cur, idx, timeline.scenes.length, sceneCast, { porteSurZoe, sortieCouloir, entreeAsc, dur: spanScene });
+      plans = {
+        count: plansV21.count,
+        dur: plansV21.dur,
+        at: (l) => Math.min(plansV21.count - 1, Math.max(0, Math.floor(l / plansV21.dur))),
+      };
+    } else if (interieur && !api.override && !api.poster && !endZone) {
       plans = { count: 1, dur: Math.max(0.6, cur?.dur || 3), at: () => 0 };
     }
     const pi = endZone ? 0 : plans.at(local);
@@ -5998,9 +6066,17 @@ export function createStage3D(W, H, style, video, timeline) {
     }
     // Série 20 : en intérieur, cadrage unique et stable. Deux personnages
     // présents = plan à deux centré ; sinon plan moyen face caméra.
+    const planFocV21 = plansV21 ? plansV21.list[Math.min(pi, plansV21.list.length - 1)] : null;
     if (interieur && !api.override && !api.poster && !endZone) {
       planShotCur.kind = distribution && nbPresents >= 2 ? "wide" : "medium";
       planShotCur.cam = "drift";
+    }
+    if (planFocV21) {
+      planShotCur.kind = planFocV21.kind;
+      planShotCur.focus = planFocV21.focus;
+      planShotCur.cam = "drift";
+      planKindKey = `${idx}:${pi}`;
+      planKindOverride = planFocV21.kind;
     }
     // ce que la scène raconte : courir, se cacher, s'asseoir, pleurer…
     // L'action vient du texte. Un objet nommé sans verbe se tend vers la caméra :
@@ -6031,7 +6107,7 @@ export function createStage3D(W, H, style, video, timeline) {
     const destinataireGeste = cur && distribution ? destinataireDeScene(cur, distribution) : "";
     const acteursGeste = !cur ? [] : reciproque ? ["heros", "secondaire"] : [sujetGeste === "tous" ? "heros" : sujetGeste];
     api._geste = { act: act || "", sujet: sujetGeste, acteurs: acteursGeste, reciproque };
-    const dir = api.poster ? 1 : (planShotCur.index + idx) % 2 ? 1 : -1;
+    const dir = api.poster ? 1 : plansV21 ? (idx % 2 ? 1 : -1) : (planShotCur.index + idx) % 2 ? 1 : -1;
     // position du personnage secondaire dans les plans qui le montrent.
     // À 0,78 il entrait dans le corps du héros (personnage de 1,3 de large) et
     // lui cachait le visage : il se tient à une épaule et demie.
@@ -6151,6 +6227,25 @@ export function createStage3D(W, H, style, video, timeline) {
           camPos = new THREE.Vector3(place.x + 0.25, b.camY || 1.35, place.z + camZ);
           target = new THREE.Vector3(place.x, tight ? 2.5 : 1.83, place.z);
           fov = tight ? b.fovSerre || 40 : b.fov || 40;
+        }
+        if (plansV21) {
+          const focI = planFocV21 ? planFocV21.focus : "";
+          if (setId === "elevator") {
+            camPos.set(place.x, 1.0, Math.min(place.z + 6.08, 6.24));
+            target.set(place.x, 1.0, place.z);
+            fov = 40;
+          } else if (!focI) {
+            // deux-plans (accueil / échange / chute) : visée un peu haute pour
+            // dégager le gros titre en haut, les deux personnages restent entiers.
+            camPos.set(place.x, 2.18, place.z + (b.camZ || 9.2));
+            target.set(place.x, 2.60, place.z);
+            fov = 40;
+          } else {
+            // solo : cadré sur le sujet après placement (voir plus bas)
+            camPos.set(place.x, 2.2, place.z + (b.camZ || 9.2));
+            target.set(place.x, 2.35, place.z);
+            fov = 40;
+          }
         }
       } else if (placeId !== "aerial") {
         camPos.x += place.x;
@@ -6346,7 +6441,7 @@ export function createStage3D(W, H, style, video, timeline) {
 
     // la caméra accompagne le personnage : il ne sort jamais du cadre
     if (!api.override && planShotCur.kind !== "close" && planShotCur.kind !== "guest" && planShotCur.kind !== "city" && planShotCur.kind !== "track" && !isWorldCam) {
-      if (placeId === "interior") {
+      if (placeId === "interior" && !plansV21) {
         // Série 19 : en intérieur la caméra suit le personnage (même décalage
         // latéral imprimé à la visée et à la caméra) : il reste centré, entier.
         const hxSuivi = hero.root.visible ? hero.root.position.x : target.x;
@@ -6363,10 +6458,12 @@ export function createStage3D(W, H, style, video, timeline) {
     // générique : deux apparences distinctes, côte à côte, jamais trois corps.
     // Deux nommés ou plus : plan large. Trois : le troisième recule d'un pas
     // (profondeur), les deux premiers restent côte à côte.
-    if (distribution && nbPresents >= 2) planShotCur.kind = "wide";
-    const showPartner = (sceneCast
-      ? !!sceneCast.secondaire || (api.poster && !sceneCast.secondaire && nbPresents < 2)
-      : api.poster || isTwo) && !guestInShot && !(isTwo && role);
+    if (!plansV21 && distribution && nbPresents >= 2) planShotCur.kind = "wide";
+    const showPartner = plansV21
+      ? planFocV21.focus !== "heros"
+      : (sceneCast
+          ? !!sceneCast.secondaire || (api.poster && !sceneCast.secondaire && nbPresents < 2)
+          : api.poster || isTwo) && !guestInShot && !(isTwo && role);
     partner.root.visible = !!showPartner;
     let partnerWalk = 0;
     let partnerX = 0;
@@ -6403,6 +6500,23 @@ export function createStage3D(W, H, style, video, timeline) {
           if (!pose) partner.root.position.copy(repli);
         }
       }
+    }
+
+    // Série 21 : places fixes et continuité entre les plans (même côté que le
+    // deux-plans de la série 20 : Léo à gauche si idx pair, à droite sinon).
+    if (plansV21 && planFocV21) {
+      const enCabV21 = setId === "elevator";
+      const ecartV21 = enCabV21 ? 1.5 : 1.76;
+      const hGaucheV21 = dir < 0;
+      hero.root.position.x = place.x + (hGaucheV21 ? -1 : 1) * (ecartV21 / 2);
+      hero.root.position.z = (enCabV21 ? 0.15 : 0.05) + place.z;
+      partner.root.position.x = place.x + (hGaucheV21 ? 1 : -1) * (ecartV21 / 2);
+      partner.root.position.z = (enCabV21 ? 0.15 : 0.12) + place.z;
+      hero.root.rotation.y = hGaucheV21 ? 0.62 : -0.62;
+      partner.root.rotation.y = hGaucheV21 ? -0.62 : 0.62;
+      // un personnage par plan : l'autre sort du champ dès le début du plan
+      if (planFocV21.focus === "heros") partner.root.visible = false;
+      else if (planFocV21.focus === "secondaire") hero.root.visible = false;
     }
 
     // ---- regard : vers l'autre, vers l'accessoire, ou de côté — jamais dans l'objectif
@@ -6739,7 +6853,9 @@ export function createStage3D(W, H, style, video, timeline) {
     // du film peut rester, et seulement s'il est nommé (ou à l'image de fin).
     const texteScene = String(cur?.narration || "");
     const herosPronom = /(^|[^a-zà-ÿ])(il|ils)([^a-zà-ÿ]|$)/.test(texteScene.toLowerCase());
-    hero.root.visible = distribution ? !!(sceneCast?.heros || endZone || insertPlan || herosPronom) : true;
+    hero.root.visible = plansV21
+      ? planFocV21.focus !== "secondaire"
+      : distribution ? !!(sceneCast?.heros || endZone || insertPlan || herosPronom) : true;
     if (insertPlan) partner.root.visible = false;
 
     // ---- garde-fou de cadrage : le personnage reste TOUJOURS entier dans l'image
@@ -6832,6 +6948,34 @@ export function createStage3D(W, H, style, video, timeline) {
       }
     }
 
+    // Série 21 : plan à UN personnage sur Zoé (secondaire). Elle reçoit sa pose
+    // complète et le geste du verbe, comme le héros dans son propre plan :
+    // lecture claire de l'action, sans déplacement (coupes sèches).
+    if (plansV21 && planFocV21 && planFocV21.focus === "secondaire") {
+      const partGauche = partner.root.position.x <= hero.root.position.x;
+      const gazeP = partGauche ? -0.26 : 0.26;
+      poseCharacter(partner, {
+        t,
+        walk: 0,
+        phase: -stridePhase + 1.6,
+        talk: quoted ? talk : 0,
+        gesture: quoted ? talk * 0.5 : 0.12,
+        gestureL: quoted ? talk * 0.22 : 0.05,
+        lean: 0,
+        gaze: gazeP,
+        mood: sceneMood(cur, idx + 1),
+        still: false,
+      });
+      if (act) {
+        const actionP = act === "rouler" ? "regarder" : act;
+        if (!distribution || acteursGeste.includes("secondaire")) applyAction(partner, actionP, t, sceneQ);
+        else if (destinataireGeste === "secondaire" && /^(donner|tendre|montrer|recevoir)$/.test(String(act))) {
+          if (local > 0.35) applyAction(partner, "recevoir", t - 0.35, sceneQ);
+          else applyAction(partner, "reagir", t, sceneQ);
+        } else applyAction(partner, "reagir", t, sceneQ);
+      }
+    }
+
     // ---- accessoire : l'objet nommé par la scène passe avant l'emoji générique
     // un objet nommé ; sans objet nommé, l'objet du lieu suffit (ticket de
     // cinéma, clé du palier…) : un emoji seul ne fait plus un cube gris
@@ -6877,7 +7021,7 @@ export function createStage3D(W, H, style, video, timeline) {
       propHolder.position.set(1.35 + place.x, 0, -0.65 + place.z);
       propHolder.scale.setScalar(1.1);
       if (porte && currentProp) {
-        const rP = porte.porteur === "secondaire" && partner.root.visible ? partner.root : hero.root;
+        const rP = porte.porteur === "secondaire" && (partner.root.visible || !!plansV21) ? partner.root : hero.root;
         const scP = rP.scale.y || 1;
         api._porteurObjet = { root: rP, role: porte.porteur, pose: !!porte.pose };
         propHolder.position.set(rP.position.x, porte.pose ? 0.05 : 1.46 * scP, rP.position.z + (porte.pose ? 0.95 : 1.02) * scP);
@@ -6906,7 +7050,7 @@ export function createStage3D(W, H, style, video, timeline) {
       if (estGateau) api._porteurGateau = null;
       const porteurPersistant = (() => {
         if (!porte) return false;
-        const rP = porte.porteur === "secondaire" && partner.root.visible ? partner.root
+        const rP = porte.porteur === "secondaire" && (partner.root.visible || !!plansV21) ? partner.root
           : porte.porteur === "central" && ghost && ghost.root.visible ? ghost.root : hero.root;
         const scP = rP.scale.y || 1;
         const yawP = rP.rotation.y || 0;
@@ -6990,7 +7134,7 @@ export function createStage3D(W, H, style, video, timeline) {
       // dernier plan : l'objet porté reste là où le script l'a laissé (posé près du porteur)
       setProp(porte.emoji, true, 1);
       if (currentProp) currentProp.position.y = currentProp.userData.baseFix || 0;
-      const rP = porte.porteur === "secondaire" && partner.root.visible ? partner.root : hero.root;
+      const rP = porte.porteur === "secondaire" && (partner.root.visible || !!plansV21) ? partner.root : hero.root;
       const scP = rP.scale.y || 1;
       api._porteurObjet = { root: rP, role: porte.porteur, pose: true };
       const cotePose2 = rP.position.x >= 0 ? -1 : 1;
@@ -7026,7 +7170,7 @@ export function createStage3D(W, H, style, video, timeline) {
     setProp2(prop2Emoji);
     if (currentProp2) {
       if (currentProp2.rotation) currentProp2.rotation.y = 0;
-      const r2 = porte && porte.porteur === "secondaire" && partner.root.visible ? partner.root : hero.root;
+      const r2 = porte && porte.porteur === "secondaire" && (partner.root.visible || !!plansV21) ? partner.root : hero.root;
       const sc2 = r2.scale.y || 1;
       const yaw2 = r2.rotation.y || 0;
       propHolder2.position.set(
@@ -7204,7 +7348,7 @@ export function createStage3D(W, H, style, video, timeline) {
       // Si personne n'est derrière la caméra mais que le groupe ne tient pas,
       // on vise son centre au lieu du seul héros : c'est la visée, pas la
       // distance, qui laissait un nommé au bord.
-      if (nommesRoots.length > 1 && deborde()) {
+      if (!interieur && nommesRoots.length > 1 && deborde()) {
         const centre = new THREE.Vector3();
         const w = new THREE.Vector3();
         for (const r of nommesRoots) { r.getWorldPosition(w); centre.add(w); }
@@ -7236,7 +7380,7 @@ export function createStage3D(W, H, style, video, timeline) {
       };
       let recule = 0;
       api._garde = { noms: nommesRoots.map((r) => (r === hero.root ? "heros" : r === partner.root ? "secondaire" : "central")), debordeAvant: deborde(), debordeApres: false, hauteurAvant: hauteurGroupe() };
-      for (let k = 0; k < 24 && nommesRoots.length && deborde(); k++) {
+      for (let k = 0; k < (interieur ? 0 : 24) && nommesRoots.length && deborde(); k++) {
         const hg = hauteurGroupe();
         if (hg !== null && hg < 0.7) { api._garde.reculBorne = true; break; }
         const dir = new THREE.Vector3().subVectors(camera.position, target);
@@ -7260,12 +7404,40 @@ export function createStage3D(W, H, style, video, timeline) {
     api._gabarit = null;
     if (!api.override && !api.poster && distribution && nbPresents === 3 && hero.root.visible && partner.root.visible && ghost && ghost.root.visible) {
       const LARGEUR_PERSO = 0.9;
-      const ECART_MIN = 0.8 * LARGEUR_PERSO;
       camera.updateMatrixWorld(true);
       const ndcDe = (x, z, y = 1.1) => {
         const q = new THREE.Vector3(x, y, z).project(camera);
         return Number.isFinite(q.x) && q.z < 1 ? q.x : null;
       };
+      if (interieur) {
+        // Série 21 : en intérieur (couloir de A1_court), les trois nommés se
+        // tiennent côte à côte, un peu au fond, à l'échelle 0,8 : Marc est
+        // présent au centre, personne n'est coupé par les bords. Places fixes.
+        const sc3 = 0.8;
+        for (const r of [hero.root, partner.root, ghost.root]) r.scale.setScalar(sc3);
+        const zap = place.z;
+        hero.root.position.set(place.x - 1.4, 0, zap - 2.55);
+        partner.root.position.set(place.x + 1.4, 0, zap - 2.55);
+        ghost.root.position.set(place.x, 0, zap - 2.85);
+        hero.root.rotation.y = 0.30;
+        partner.root.rotation.y = -0.30;
+        ghost.root.rotation.y = 0;
+        scene.updateMatrixWorld(true);
+        const nH = ndcDe(hero.root.position.x, hero.root.position.z);
+        const nP = ndcDe(partner.root.position.x, partner.root.position.z);
+        const nG = ndcDe(ghost.root.position.x, ghost.root.position.z);
+        api._gabarit = {
+          actif: true,
+          trois: true,
+          interieur: true,
+          heros: nH === null ? null : +nH.toFixed(3),
+          secondaire: nP === null ? null : +nP.toFixed(3),
+          revenant: nG === null ? null : +nG.toFixed(3),
+          ecartMin: +Math.min(Math.abs(partner.root.position.x - hero.root.position.x), Math.abs(ghost.root.position.x - hero.root.position.x), Math.abs(ghost.root.position.x - partner.root.position.x)).toFixed(3),
+          ecartMinLargeurs: 1,
+        };
+      } else {
+      const ECART_MIN = 0.8 * LARGEUR_PERSO;
       const versNdc = (x0, z, cible) => {
         const a = ndcDe(x0, z);
         const b = ndcDe(x0 + 1, z);
@@ -7299,11 +7471,12 @@ export function createStage3D(W, H, style, video, timeline) {
         ecartMin: +ecart.toFixed(3),
         ecartMinLargeurs: +(ecart / LARGEUR_PERSO).toFixed(2),
       };
+      }
       scene.updateMatrixWorld(true);
     }
 
     // ---- trois nommés : séparation des corps (AABB disjointes) et recadrage mesuré
-    if (!api.override && !api.poster && distribution && nbPresents === 3 && hero.root.visible && partner.root.visible && ghost && ghost.root.visible) {
+    if (!api.override && !api.poster && !interieur && distribution && nbPresents === 3 && hero.root.visible && partner.root.visible && ghost && ghost.root.visible) {
       const r3 = [hero.root, partner.root, ghost.root].sort((a, b) => a.position.x - b.position.x);
       for (let k = 0; k < 10; k++) {
         let changed = false;
@@ -7410,6 +7583,13 @@ export function createStage3D(W, H, style, video, timeline) {
           if (interieur) {
             gauche.root.position.x = place.x - ecartCab / 2;
             droite.root.position.x = place.x + ecartCab / 2;
+            // Série 21 : en intérieur hors plansV21 (A1_court : Léo + Marc),
+            // les deux nommés se tiennent un peu au fond pour tenir entiers
+            // sous le gros titre (Marc est grand).
+            if (!plansV21) {
+              gauche.root.position.z = place.z - 2.0;
+              droite.root.position.z = place.z - 2.0;
+            }
           }
           // Sépare jusqu'à ce que les boîtes englobantes des deux nommés ne se
           // touchent plus (intersection = 0).
@@ -7577,7 +7757,7 @@ export function createStage3D(W, H, style, video, timeline) {
 
       // Le gabarit et la visée ont déplacé le cadre : aucun nommé ne doit
       // sortir de 92 % de l'image.
-      for (let k = 0; k < 24 && nommesRoots.length && deborde(); k++) {
+      for (let k = 0; k < (interieur ? 0 : 24) && nommesRoots.length && deborde(); k++) {
         const hg = hauteurGroupe();
         if (hg !== null && hg < 0.7) { api._garde.reculBorne = true; break; }
         const dir = new THREE.Vector3().subVectors(camera.position, target);
@@ -7632,6 +7812,28 @@ export function createStage3D(W, H, style, video, timeline) {
         const maxTy = Math.tan((11 * Math.PI) / 180) * dzC;
         if (Math.abs(target.y - camera.position.y) > maxTy) target.y = camera.position.y + Math.sign(target.y - camera.position.y) * maxTy;
         camera.lookAt(target);
+        camera.updateMatrixWorld(true);
+      }
+    }
+    // Série 21 : en intérieur, la caméra des groupes (deux ou trois nommés
+    // visibles, hors plans à un personnage) reste FIXE et centrée. Les reculs
+    // automatiques la décalaient latéralement et coupaient Marc au bord.
+    if (interieur && !api.override && !api.poster && !endZone && !plansV21) {
+      const visNb = (hero.root.visible ? 1 : 0) + (partner.root.visible ? 1 : 0) + (ghost && ghost.root.visible ? 1 : 0);
+      if (visNb >= 2) {
+        const bG = bornesPiece(setId);
+        if (setId === "elevator") {
+          camera.position.set(place.x, 1.0, Math.min(place.z + 6.08, 6.24));
+          camera.lookAt(place.x, 1.0, place.z);
+        } else {
+          const camZG = Math.min(bG.camZ || 9.2, bG.z1 - (bG.marge ?? 0.3) - place.z);
+          camera.position.set(place.x, 2.18, place.z + camZG);
+          // deux nommés (dont Marc, grand) : visée plus haute pour dégager le
+          // gros titre et garder les pieds dans le cadre ; trois : visée douce.
+          camera.lookAt(place.x, visNb >= 3 ? 2.32 : 3.18, place.z);
+        }
+        camera.fov = 40;
+        camera.updateProjectionMatrix();
         camera.updateMatrixWorld(true);
       }
     }
@@ -7721,7 +7923,7 @@ export function createStage3D(W, H, style, video, timeline) {
     // L'objet porté suit la main du porteur APRÈS le placement final (séparation,
     // recadrage), avant le rendu : l'image et la mesure montrent la même chose.
     if (currentProp && api._porteurObjet) {
-      const rF = api._porteurObjet.root === partner.root && !partner.root.visible ? hero.root : api._porteurObjet.root;
+      const rF = api._porteurObjet.root === partner.root && !partner.root.visible && !plansV21 ? hero.root : api._porteurObjet.root;
       const scF = rF.scale.y || 1;
       api._propScF = scF;
       const yawF = rF.rotation.y || 0;
@@ -7821,7 +8023,7 @@ export function createStage3D(W, H, style, video, timeline) {
     // porté suit son porteur.
     // Série 19 : l'objet porté ou posé reste solidaire du héros après les
     // recadrages qui déplacent le héros (gabarit, suivi latéral).
-    if (propHolder && typeof api._propDx === "number" && ((api._porteurObjet && (api._porteurObjet.root === hero.root || (api._porteurObjet.root === partner.root && !partner.root.visible))) || api._porteurGateau === "heros" || (api._porteurGateau === "secondaire" && !partner.root.visible))) {
+    if (propHolder && typeof api._propDx === "number" && ((api._porteurObjet && (api._porteurObjet.root === hero.root || (api._porteurObjet.root === partner.root && !partner.root.visible && !plansV21))) || api._porteurGateau === "heros" || (api._porteurGateau === "secondaire" && !partner.root.visible && !plansV21))) {
       propHolder.position.x = hero.root.position.x + api._propDx;
       // Écart minimal garanti du gâteau par rapport au centre du héros : même si
       // le placement a eu lieu avant un déplacement du héros (transition de
@@ -7834,7 +8036,13 @@ export function createStage3D(W, H, style, video, timeline) {
     if (setId === "elevator" && !api.override) {
       const oldHX = hero.root.position.x, oldHZ = hero.root.position.z;
       let newHX = place.x, newPX = place.x;
-      if (partner.root.visible) {
+      if (plansV21) {
+        // places fixes des plans à un / deux personnages : mêmes côtés qu'au
+        // deux-plans, le personnage hors champ garde sa place.
+        const hGaucheV = dir < 0;
+        newHX = place.x + (hGaucheV ? -0.48 : 0.48);
+        newPX = place.x + (hGaucheV ? 0.48 : -0.48);
+      } else if (partner.root.visible) {
         const hGauche = hero.root.position.x <= partner.root.position.x;
         newHX = place.x + (hGauche ? -0.48 : 0.48);
         newPX = place.x + (hGauche ? 0.48 : -0.48);
@@ -7860,13 +8068,13 @@ export function createStage3D(W, H, style, video, timeline) {
         propHolder2.position.z += procheHero ? dzH : 0;
         propHolder2.updateMatrixWorld(true);
       }
-      if (partner.root.visible) {
+      if (partner.root.visible || plansV21) {
         partner.root.position.x = newPX;
         partner.root.position.z = 0.15 + place.z;
         partner.root.updateMatrixWorld(true);
       }
       hero.root.scale.setScalar(0.48);
-      if (partner.root.visible) partner.root.scale.setScalar(0.48);
+      if (partner.root.visible || plansV21) partner.root.scale.setScalar(0.48);
       if (ghost && ghost.root) ghost.root.scale.setScalar(0.48);
       propHolder.scale.setScalar(0.48);
       if (propHolder2) propHolder2.scale.setScalar(0.48);
@@ -7883,11 +8091,43 @@ export function createStage3D(W, H, style, video, timeline) {
       camera.lookAt(place.x, 1.0, place.z);
       camera.updateMatrixWorld(true);
     } else if (!api.override) {
-      hero.root.scale.setScalar(1);
-      if (partner.root) partner.root.scale.setScalar(1);
-      if (ghost && ghost.root) ghost.root.scale.setScalar(1);
-      if (propHolder) propHolder.scale.setScalar(1);
-      if (propHolder2) propHolder2.scale.setScalar(1);
+      // Série 21 : gabarit à trois en intérieur (A1_court) à l'échelle 0,8.
+      const echelle3 = interieur && distribution && nbPresents === 3 && hero.root.visible && partner.root.visible && ghost && ghost.root.visible ? 0.8 : 1;
+      hero.root.scale.setScalar(echelle3);
+      if (partner.root) partner.root.scale.setScalar(echelle3);
+      if (ghost && ghost.root) ghost.root.scale.setScalar(echelle3);
+      if (propHolder) propHolder.scale.setScalar(echelle3);
+      if (propHolder2) propHolder2.scale.setScalar(echelle3);
+    }
+    // Série 21 : plan à UN personnage en intérieur → caméra FIXE centrée sur le
+    // sujet, personnage entier (tête vers 29 % de la hauteur, gros titre
+    // au-dessus), pas de mouvement de caméra.
+    if (plansV21 && planFocV21 && planFocV21.focus && !api.override) {
+      const sujetRoot = planFocV21.focus === "secondaire" ? partner.root : hero.root;
+      scene.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(sujetRoot);
+      if (!bb.isEmpty()) {
+        const bP = bornesPiece(setId);
+        const fovS = 40;
+        const tanS = Math.tan((fovS * Math.PI) / 360);
+        const hS = Math.max(1.2, bb.max.y - bb.min.y);
+        const camYS = setId === "elevator" ? 1.25 : 2.38;
+        // Tête sous 32 % de la hauteur (le gros titre s'arrête à 27 %), pieds
+        // au-dessus de 89 % : personnage entier, centré, aucun chevauchement.
+        let dS = Math.max(
+          (bb.max.y - camYS) / (0.36 * tanS),
+          (camYS - bb.min.y) / (0.78 * tanS),
+          hS / (1.20 * tanS),
+        );
+        const marge = bP.marge ?? 0.3;
+        const zMax = bP.z1 - marge - sujetRoot.position.z;
+        if (dS > zMax) dS = Math.max(2.5, zMax);
+        camera.position.set(sujetRoot.position.x, camYS, sujetRoot.position.z + dS);
+        camera.fov = fovS;
+        camera.updateProjectionMatrix();
+        camera.lookAt(sujetRoot.position.x, camYS, sujetRoot.position.z);
+        camera.updateMatrixWorld(true);
+      }
     }
     // ---- Série 20 : gâteau dans les mains, transitions visibles, poses posées.
     {
@@ -7896,7 +8136,9 @@ export function createStage3D(W, H, style, video, timeline) {
       if (currentProp && api._gateauTenu && porteC && porteC.emoji.includes("🎂") && !porteC.pose) {
         const rG = api._gateauTenu;
         if (currentProp.parent !== rG) rG.add(currentProp);
-        currentProp.position.set(0, 1.05, 0.64);
+        // Série 21 : un peu plus haut et en avant des bras pendant la marche
+        // (le bras de Zoé masquait jusqu'à 27 % du gâteau, scène 16).
+        currentProp.position.set(0, 1.12, 0.74);
         currentProp.rotation.set(0, 0, 0);
         currentProp.scale.setScalar(0.82);
         currentProp.visible = rG.visible;
@@ -7924,7 +8166,7 @@ export function createStage3D(W, H, style, video, timeline) {
           c.body.rotation.z = 0;
           // Couloir : la place de scène ne bouge pas, même après avoir posé
           // (le « recul d'un pas » de « poser » est annulé ici).
-          if (couloir) c.root.position.z = (c === hero ? 0.05 : 0.12) + place.z;
+          if (couloir && !(distribution && nbPresents === 3 && ghost && ghost.root.visible)) c.root.position.z = (c === hero ? 0.05 : 0.12) + place.z;
           if (act !== "poser") {
             if (c.body.rotation.x > 0.12) c.body.rotation.x = 0.12;
             if (c.body.rotation.x < -0.12) c.body.rotation.x = -0.12;
@@ -7972,20 +8214,23 @@ export function createStage3D(W, H, style, video, timeline) {
             hero.root.position.x = markHX;
           }
         } else if (ascenseur && porteSurZoe) {
+          const xEntreeZ = plansV21 ? markPX : px0;
           if (localS < 0.42) {
             partner.root.visible = false;
             partner.root.position.z = pv - 4.4;
-            partner.root.position.x = px0;
+            partner.root.position.x = xEntreeZ;
           } else if (localS < 2.15) {
             partner.root.visible = true;
-            marcher(partner, pv - 4.4, markPZ, px0, markPX, (localS - 0.42) / 1.73, markPR, pv - 1.4);
+            // Série 21 : Zoé entre directement de son côté (à droite de Léo),
+            // elle ne passe plus devant lui : part ≥ 0,90 dès son entrée.
+            marcher(partner, pv - 4.4, markPZ, xEntreeZ, markPX, (localS - 0.42) / 1.73, markPR, pv - 1.4);
           } else {
             partner.root.visible = true;
             partner.root.position.z = markPZ;
             partner.root.position.x = markPX;
           }
         } else if (couloir && sortieCouloir) {
-          const deux = !!sceneCast?.secondaire && partner.root.visible;
+          const deux = !!sceneCast?.secondaire;
           const zA = pv - 6.75;
           if (!deux) {
             if (localS < 0.34) {
@@ -8043,6 +8288,88 @@ export function createStage3D(W, H, style, video, timeline) {
         }
         if (currentProp && api._gateauTenu) currentProp.visible = api._gateauTenu.visible;
       }
+    }
+    // Série 21 : caméra fixe du plan à un personnage, calculée APRÈS la pose
+    // et la posture (le recul de « poser » est annulé) ; cadrée sur la place
+    // fixe du sujet, personnage entier, tête sous le gros titre.
+    if (plansV21 && planFocV21 && planFocV21.focus && !api.override) {
+      const focS = planFocV21.focus;
+      const sujetRoot = focS === "secondaire" ? partner.root : hero.root;
+      const enCabS = setId === "elevator";
+      const demiEcartS = enCabS ? 0.48 : 0.88;
+      const hGaucheS = dir < 0;
+      const homeX = place.x + (focS === "heros" ? (hGaucheS ? -1 : 1) : (hGaucheS ? 1 : -1)) * demiEcartS;
+      const homeZ = (enCabS ? 0.15 : focS === "heros" ? 0.05 : 0.12) + place.z;
+      scene.updateMatrixWorld(true);
+      const bbS = new THREE.Box3().setFromObject(sujetRoot);
+      if (!bbS.isEmpty()) {
+        const bP = bornesPiece(setId);
+        const fovS = 40;
+        const tanS = Math.tan((fovS * Math.PI) / 360);
+        const hS = Math.max(1.2, bbS.max.y - bbS.min.y);
+        const camYS = enCabS ? 1.25 : 2.38;
+        let dS = Math.max(
+          (bbS.max.y - camYS) / (0.36 * tanS),
+          (camYS - bbS.min.y) / (0.78 * tanS),
+          hS / (1.20 * tanS),
+        );
+        const mar = bP.marge ?? 0.3;
+        const zMaxS = bP.z1 - mar - homeZ;
+        if (dS > zMaxS) dS = Math.max(2.5, zMaxS);
+        camera.position.set(homeX, camYS, homeZ + dS);
+        camera.fov = fovS;
+        camera.updateProjectionMatrix();
+        camera.lookAt(homeX, camYS, homeZ);
+        camera.updateMatrixWorld(true);
+        // Série 21 : un objet posé au sol (gâteau de la scène 16) reste entier
+        // dans le cadre du plan solo ; le sujet reste centré, on recule un peu.
+        if (currentProp && currentProp.visible !== false) {
+          const racineCache = focS === "heros" ? partner.root : hero.root;
+          let attacheAuCache = false;
+          for (let o = currentProp; o; o = o.parent) if (o === racineCache) { attacheAuCache = true; break; }
+          if (!attacheAuCache) {
+            for (let k = 0; k < 12 && dS < zMaxS; k++) {
+              const bO = new THREE.Box3().setFromObject(currentProp);
+              if (bO.isEmpty()) break;
+              let hors = false;
+              const vO = new THREE.Vector3();
+              for (let c = 0; c < 8 && !hors; c++) {
+                vO.set(c & 1 ? bO.max.x : bO.min.x, c & 2 ? bO.max.y : bO.min.y, c & 4 ? bO.max.z : bO.min.z).project(camera);
+                if (Math.abs(vO.x) > 0.86 || vO.y < -0.94) hors = true;
+              }
+              if (!hors) break;
+              dS = Math.min(zMaxS, dS + 0.15);
+              camera.position.set(homeX, camYS, homeZ + dS);
+              camera.lookAt(homeX, camYS, homeZ);
+              camera.updateMatrixWorld(true);
+            }
+          }
+        }
+      }
+    }
+    // Série 21 : un personnage par plan. Le personnage hors champ n'est pas
+    // « disparu » : sa place reste la même, il revient au plan suivant en
+    // alternance (coupes sèches). Les deux-plans gardent les deux visibles.
+    if (plansV21 && planFocV21) {
+      const hGaucheF = dir < 0;
+      hero.root.rotation.y = hGaucheF ? 0.62 : -0.62;
+      partner.root.rotation.y = hGaucheF ? -0.62 : 0.62;
+      // Pendant l'ouverture des portes, le personnage qui arrive n'est pas
+      // encore visible : il n'apparaît (entier) que portes ouvertes pour la
+      // transition (sinon sa part mesurée tombe sous 0,90 masquée par la porte).
+      const localSV = Math.max(0, t - (cur?.start || 0));
+      const cachePorte = (porteSurZoe && localSV < 0.42) || (sortieCouloir && localSV < 0.34);
+      if (planFocV21.focus === "heros") {
+        hero.root.visible = true;
+        partner.root.visible = false;
+      } else if (planFocV21.focus === "secondaire") {
+        hero.root.visible = false;
+        partner.root.visible = !cachePorte;
+      } else {
+        hero.root.visible = true;
+        partner.root.visible = !cachePorte;
+      }
+      if (currentProp && api._gateauTenu) currentProp.visible = api._gateauTenu.visible;
     }
     renderer.render(scene, camera);
     // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
@@ -8290,6 +8617,8 @@ export function createStage3D(W, H, style, video, timeline) {
       for (const [id, c] of guestCast) ajoute(c.root, id, "invite", c);
       let objet = null;
       if (currentProp && currentProp.visible !== false) {
+        let visO = true;
+        for (let oO = currentProp; oO; oO = oO.parent) if (oO.visible === false) { visO = false; break; }
         const silO = aireSilhouette(currentProp);
         const surfO = surface(currentProp);
         const dedO = silO && silO.all > 0 ? silO.ratio : 0;
@@ -8312,6 +8641,7 @@ export function createStage3D(W, H, style, video, timeline) {
         }
         objet = {
           nom: propEmoji || "",
+          visible: visO,
           dedans: +dedO.toFixed(3),
           occlusion: +occO.toFixed(3),
           part: +(dedO * occO).toFixed(3),
@@ -8427,7 +8757,7 @@ export function createStage3D(W, H, style, video, timeline) {
         if (paires) api._chevauche = +maxO.toFixed(3);
       } catch {}
     }
-    api.last = { setId, idx, place: placeId, kind: planShotCur.kind, cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", geste: api._geste || null, accessoires: api._accessoires || [], prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, masques: api._masques || [], gabarit: api._gabarit || null, chevauche: api._chevauche ?? null, centre: api._centre ?? null, occlLeft: occ.left, occBlocked: occ.blocked, garde: api._garde || null, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)], ghostAt: ghost?.root.visible ? [ghost.root.position.x, ghost.root.position.z].map((v) => +v.toFixed(1)) : null };
+    api.last = { setId, idx, place: placeId, kind: planShotCur.kind, focus: planFocV21 ? planFocV21.focus : "", cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", geste: api._geste || null, accessoires: api._accessoires || [], prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, masques: api._masques || [], gabarit: api._gabarit || null, chevauche: api._chevauche ?? null, centre: api._centre ?? null, occlLeft: occ.left, occBlocked: occ.blocked, garde: api._garde || null, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)], ghostAt: ghost?.root.visible ? [ghost.root.position.x, ghost.root.position.z].map((v) => +v.toFixed(1)) : null };
   }
 
   function dispose() {
