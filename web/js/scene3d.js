@@ -7513,6 +7513,10 @@ export function createStage3D(W, H, style, video, timeline) {
             const mm = h.object.material;
             if (mm && mm.transparent && (mm.opacity ?? 1) < 0.35) continue;
             if (dansArbre(h.object, r)) break;
+            // Série 19 : un mur, un plafond, un sol ne sont jamais masqués : les
+            // cacher ouvrait la bande violette du fond de nuit au bord du cadre.
+            const nmH = String(h.object.name || "");
+            if (nmH === "mur_piece" || nmH === "plafond_piece" || nmH === "sol" || nmH === "tapis") continue;
             murs.add(h.object);
             break;
           }
