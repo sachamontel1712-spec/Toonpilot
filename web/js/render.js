@@ -1562,6 +1562,150 @@ const CAPTION_INK = "#d4f23a";
  * ont disparu : un mot par battement se lit d'un coup d'œil, même en scrollant.
  * La ponctuation collée au mot est retirée (l'apostrophe interne reste).
  */
+/* Série 21 : gros titre de scène entre crochets, en haut de l'image.
+   Plaque sombre semi-opaque + texte blanc gras majuscules contour, deux lignes
+   max, marges 6 %, animation d'entrée fondu + léger zoom (0,28 s) désactivable.
+   Le sous-titre d'un mot reste en bas, inchangé. */
+function titreDeScene(scene) {
+  if (!scene) return "";
+  const t = scene.titre != null && String(scene.titre).trim() ? String(scene.titre) : String(scene.text || "");
+  return t.trim().replace(/\s+/g, " ");
+}
+
+function lumRel(r, g, b) {
+  const f = (c) => {
+    const v = Math.max(0, Math.min(255, c)) / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+export function drawSceneTitre(ctx, W, H, style, scene, local, alpha, settings, setId) {
+  if (typeof window !== "undefined") window.__titreAffiche = null;
+  const tw = settings?.tweaks || {};
+  if (tw.titres === false) return;
+  const texte = titreDeScene(scene).toUpperCase();
+  if (!texte) return;
+  const scale = Math.max(0.7, Math.min(1.35, Number(tw.titreTaille ?? 1) || 1));
+  const margeX = W * 0.06;
+  const maxW = W - 2 * margeX;
+  const base = H * 0.12 * scale;
+  const top = H * 0.062;
+  // Le bloc du titre reste au-dessus de 24,5 % de la hauteur (marges 6 %) :
+  // les têtes des personnages (deux-plans et plans à un) commencent plus bas.
+  // Série 21 : dans la rue (caméra plus haute, plans inclinés), le bloc
+  // s'arrête à 20 % pour ne jamais toucher une tête (A1_court scène 17).
+  const maxH = H * (String(setId || "") === "street" ? 0.2 : 0.245) - top;
+  const motsT = texte.split(/\s+/).filter(Boolean);
+  let size = base;
+  let lines = [texte];
+  for (let i = 0; i < 90; i++) {
+    ctx.font = `900 ${size}px ${DISPLAY}`;
+    let cand;
+    const wEntier = ctx.measureText(texte).width;
+    if (motsT.length <= 1 || wEntier <= maxW) cand = [texte];
+    else {
+      let best = null;
+      for (let k = 1; k < motsT.length; k++) {
+        const a = motsT.slice(0, k).join(" ");
+        const b = motsT.slice(k).join(" ");
+        const wa = ctx.measureText(a).width;
+        const wb = ctx.measureText(b).width;
+        const sc = Math.max(wa, wb);
+        if (!best || sc < best.sc) best = { a, b, sc };
+      }
+      cand = best ? [best.a, best.b] : [texte];
+    }
+    const widestC = Math.max(...cand.map((l) => ctx.measureText(l).width), 0);
+    const hC = cand.length * size * 1.04 + 0.36 * size;
+    lines = cand;
+    if (widestC <= maxW && hC <= maxH) break;
+    size *= 0.95;
+  }
+  ctx.font = `900 ${size}px ${DISPLAY}`;
+  const widest = Math.max(...lines.map((l) => ctx.measureText(l).width), 0);
+  const lh = size * 1.04;
+  const padX = size * 0.30;
+  const padY = size * 0.18;
+  const bw = Math.min(maxW, widest + 2 * padX);
+  const bh = lines.length * lh + 2 * padY;
+  const cx = W / 2;
+  const cy = top + bh / 2;
+  const animOn = tw.titreAnimation !== false;
+  const animDur = 0.28;
+  const k = animOn ? Math.max(0, Math.min(1, local / animDur)) : 1;
+  const easeK = 1 - Math.pow(1 - k, 3);
+  const zoom = animOn ? 0.93 + 0.07 * easeK : 1;
+  const a = Math.max(0, Math.min(1, alpha * (animOn ? easeK : 1)));
+  // contraste : on échantillonne le fond sous la plaque avant de la peindre.
+  let contraste = 21;
+  try {
+    const sx = Math.max(0, Math.floor(cx - bw / 2));
+    const sy = Math.max(0, Math.floor(top));
+    const sw = Math.max(1, Math.min(W - sx, Math.ceil(bw)));
+    const sh = Math.max(1, Math.min(H - sy, Math.ceil(bh)));
+    const img = ctx.getImageData(sx, sy, sw, sh).data;
+    const stepX = Math.max(1, Math.floor(sw / 9));
+    const stepY = Math.max(1, Math.floor(sh / 5));
+    const op = 0.72;
+    let worst = 0;
+    for (let y = 0; y < sh; y += stepY) {
+      for (let x = 0; x < sw; x += stepX) {
+        const i = (y * sw + x) * 4;
+        const L = lumRel(img[i] * (1 - op) + 8 * op, img[i + 1] * (1 - op) + 10 * op, img[i + 2] * (1 - op) + 16 * op);
+        if (L > worst) worst = L;
+      }
+    }
+    contraste = 1.05 / (worst + 0.05);
+  } catch {
+    contraste = 21;
+  }
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.translate(cx, cy);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-cx, -cy);
+  rr(ctx, cx - bw / 2, top, bw, bh, size * 0.22);
+  ctx.fillStyle = "rgba(8,10,16,0.72)";
+  ctx.fill();
+  ctx.lineWidth = Math.max(2, size * 0.03);
+  ctx.strokeStyle = "rgba(255,255,255,0.16)";
+  ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  ctx.miterLimit = 2;
+  ctx.lineWidth = size * 0.16;
+  ctx.strokeStyle = "rgba(0,0,0,0.95)";
+  for (let i = 0; i < lines.length; i++) {
+    const y = top + padY + lh * (i + 0.5);
+    ctx.strokeText(lines[i], cx, y);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(lines[i], cx, y);
+  }
+  ctx.restore();
+  const zx0 = cx - (bw * zoom) / 2;
+  const zx1 = cx + (bw * zoom) / 2;
+  const zy0 = cy - (bh * zoom) / 2;
+  const zy1 = cy + (bh * zoom) / 2;
+  if (typeof window !== "undefined") {
+    window.__titreAffiche = {
+      texte,
+      lignes: lines,
+      taille: size,
+      x0: zx0 / W,
+      x1: zx1 / W,
+      y0: zy0 / H,
+      y1: zy1 / H,
+      px: { x0: zx0, y0: zy0, x1: zx1, y1: zy1 },
+      contraste: +contraste.toFixed(2),
+      zoom: +zoom.toFixed(3),
+      anim: animOn,
+      alpha: +a.toFixed(3),
+    };
+  }
+}
+
 function drawCaptions(ctx, W, H, scene, local, alpha) {
   // Contrôle : le rectangle du mot affiché, en pixels, pour mesurer le
   // chevauchement avec les visages (window.__verifier donne les têtes).
@@ -1778,6 +1922,7 @@ function drawScene(ctx, W, H, style, scene, idx, total, local, alpha, cam, tGlob
 
   if (typeof window !== "undefined") window.__motT = tGlobal;
   if (settings.tweaks?.captions !== false && scene.narration) drawCaptions(ctx, W, H, scene, local, alpha);
+  drawSceneTitre(ctx, W, H, style, scene, local, alpha, settings || {}, sceneSet(scene, video, idx));
   drawSpeedLines(ctx, W, H, scene, local, alpha);
 }
 
@@ -1796,6 +1941,7 @@ export function drawFrame(ctx, W, H, style, video, timeline, settings, t) {
   const endZone = t >= timeline.endStart;
 
   if (endZone) {
+    if (typeof window !== "undefined") window.__titreAffiche = null;
     // la dernière image reste à l'écran, puis la ligne de fin (séries uniquement)
     const last = timeline.scenes[timeline.scenes.length - 1];
     const lastIdx = timeline.scenes.length - 1;
@@ -1807,7 +1953,7 @@ export function drawFrame(ctx, W, H, style, video, timeline, settings, t) {
     }
     drawBackground(ctx, W, H, p, look, seed, lastCam, sceneSet(last, video, lastIdx));
     // on garde l'image mais pas les sous-titres : la ligne de fin doit être seule
-    const endSettings = { ...settings, tweaks: { ...(settings.tweaks || {}), captions: false } };
+    const endSettings = { ...settings, tweaks: { ...(settings.tweaks || {}), captions: false, titres: false } };
     drawScene(ctx, W, H, style, last, lastIdx, timeline.scenes.length, last.dur, 1, lastCam, t, video, endSettings, lastShot);
     drawEndText(ctx, W, H, style, settings, timeline.total - t, video);
     return;
@@ -1902,13 +2048,17 @@ export function drawOverlay(ctx, W, H, style, video, timeline, settings, t) {
   const endZone = t >= timeline.endStart;
 
   if (endZone) {
+    if (typeof window !== "undefined") { window.__titreAffiche = null; window.__motAffiche = null; }
     drawEndText(ctx, W, H, style, settings, timeline.total - t, video);
   } else if (cur) {
     const local = t - cur.start;
     const alpha = local > cur.dur ? 1 - ease((local - cur.dur) / Math.max(0.001, GAP)) : 1;
     if (typeof window !== "undefined") window.__motT = t;
     if (settings.tweaks?.captions !== false && cur.narration) drawCaptions(ctx, W, H, cur, local, alpha);
+    drawSceneTitre(ctx, W, H, style, cur, local, alpha, settings || {}, sceneSet(cur, video, timeline.scenes.indexOf(cur)));
     drawSpeedLines(ctx, W, H, cur, local, alpha);
+  } else if (typeof window !== "undefined") {
+    window.__titreAffiche = null;
   }
 }
 
@@ -2066,8 +2216,8 @@ export function renderCover({ video, style, timeline, width = 1080, height = 192
   }
   if (!drawn) {
     // pas de sous-titres ni de titre de scène : la couverture écrit son propre titre
-    const clean = { ...timeline, scenes: (timeline.scenes || []).map((s) => ({ ...s, text: "" })) };
-    drawFrame(ctx, W, H, style, video, clean, { preview: false, poster: true, tweaks: { captions: false } }, t);
+    const clean = { ...timeline, scenes: (timeline.scenes || []).map((s) => ({ ...s, text: "", titre: "" })) };
+    drawFrame(ctx, W, H, style, video, clean, { preview: false, poster: true, tweaks: { captions: false, titres: false } }, t);
   }
   drawCoverArt(ctx, W, H, style, video);
   return canvas;
@@ -2108,7 +2258,7 @@ function demoFrame(style, variant) {
 /** Dessine une vignette 9:16 d'un style : exactement la même mise en scène que la vidéo. */
 export function drawStylePreview(ctx, W, H, style, variant = 0) {
   const { video, timeline } = demoFrame(style, variant);
-  const settings = { preview: true, tweaks: { captions: false, progress: false }, channelName: "" };
+  const settings = { preview: true, tweaks: { captions: false, titres: false, progress: false }, channelName: "" };
   if ((style.look || "toon") === "roblox") {
     try {
       const shot = renderStyleFrame3D(W, H, style, video, timeline, 2.4);
@@ -2391,10 +2541,47 @@ async function renderVideoOffline({
           brasPx: p.brasPx || null,
         }));
       if (!window.__mesures) window.__mesures = [];
+      // Série 21 : titre de scène mesuré sur l'image réellement dessinée.
+      const ta = typeof window !== "undefined" ? window.__titreAffiche : null;
+      let titreM = null;
+      if (ta) {
+        const tpx = ta.px;
+        const recouvre = (b) =>
+          !!b &&
+          Math.max(0, Math.min(tpx.x1, b.x1) - Math.max(tpx.x0, b.x0)) > 0 &&
+          Math.max(0, Math.min(tpx.y1, b.y1) - Math.max(tpx.y0, b.y0)) > 0;
+        const chevauche = persos.filter((p) => recouvre(p.teteBox)).length;
+        const sub = typeof window !== "undefined" ? window.__motAffiche : null;
+        const subBox = sub ? { x0: sub.x0, y0: sub.y0, x1: sub.x1, y1: sub.y1 } : null;
+        const mx = W * 0.06 - 0.5;
+        const my = H * 0.06 - 0.5;
+        titreM = {
+          texte: ta.texte,
+          lignes: ta.lignes,
+          taille: ta.taille,
+          x0: ta.x0,
+          x1: ta.x1,
+          y0: ta.y0,
+          y1: ta.y1,
+          px: tpx,
+          contraste: ta.contraste,
+          alpha: ta.alpha,
+          zoom: ta.zoom,
+          anim: ta.anim,
+          chevauche_visage: chevauche,
+          chevauche_sous_titre: subBox && recouvre(subBox) ? 1 : 0,
+          coupe: tpx.x0 < mx || tpx.x1 > W - mx || tpx.y0 < my || tpx.y1 > H - my ? 1 : 0,
+        };
+      }
       window.__mesures.push({
         t,
         scene: stage.last?.setId || "",
         scene_idx: stage.last?.idx ?? null,
+        plan_idx: stage.last?.pi ?? null,
+        plan_count: stage.last?.count ?? null,
+        plan_kind: stage.last?.kind || "",
+        plan_focus: stage.last?.focus || "",
+        titre: titreM,
         act: stage.last?.act || "",
         masques: stage.last?.masques || [],
         gabarit: stage.last?.gabarit || null,
@@ -2431,7 +2618,7 @@ async function renderVideoOffline({
       drawOverlay(ctx, W, H, style, video, timeline, settings, t);
       // Série 19 : planches = images réellement encodées, prises dans le rendu.
       {
-        const cap = typeof window !== "undefined" ? (window.__planchesV20 || window.__planchesV19) : null;
+        const cap = typeof window !== "undefined" ? ((window.__planchesV21 && Array.isArray(window.__planchesV21.temps)) ? window.__planchesV21 : (window.__planchesV20 || window.__planchesV19)) : null;
         if (cap && cap.next < cap.temps.length && t >= cap.temps[cap.next] - 1e-6) {
           try {
             const cc = document.createElement("canvas");
@@ -2444,6 +2631,46 @@ async function renderVideoOffline({
         }
       }
       mesure(t);
+      // Série 21 : planches automatiques d'un rendu a5_v3 : toutes les 3 s
+      // (t = 1,5 ; 4,5 ; …) + 2 images par coupe (dernière image de l'ancien
+      // plan, puis 0,3 s après le début du nouveau plan).
+      try {
+        const capA = typeof window !== "undefined" && window.__planchesV21 && !Array.isArray(window.__planchesV21.temps) ? window.__planchesV21 : null;
+        if (capA && stage) {
+          if (!capA.prevCanvas) {
+            capA.prevCanvas = document.createElement("canvas");
+            capA.prevCanvas.width = 540; capA.prevCanvas.height = 960;
+            capA.prevCtx = capA.prevCanvas.getContext("2d");
+            capA.next = 1.5;
+            capA.lastKey = "";
+            capA.afterT = null;
+            capA.seenT = new Set();
+          }
+          const cleP = `${stage.last?.idx ?? ""}|${stage.last?.pi ?? ""}|${stage.last?.focus ?? ""}`;
+          const snapA = (tt) => {
+            const k = +tt.toFixed(2);
+            if (capA.seenT.has(k)) return;
+            capA.seenT.add(k);
+            const cc = document.createElement("canvas");
+            cc.width = 540; cc.height = 960;
+            cc.getContext("2d").drawImage(canvas, 0, 0, 540, 960);
+            capA.items.push({ t: k, data: cc.toDataURL("image/jpeg", 0.85).split(",")[1] });
+          };
+          while (capA.next <= t + 1e-6) { snapA(capA.next); capA.next += 3; }
+          if (capA.lastKey && cleP !== capA.lastKey && capA.afterT == null) {
+            const kk = +Math.max(0, t - 1 / fps).toFixed(2);
+            if (!capA.seenT.has(kk)) {
+              capA.seenT.add(kk);
+              capA.items.push({ t: kk, data: capA.prevCanvas.toDataURL("image/jpeg", 0.85).split(",")[1] });
+            }
+            capA.afterT = +(t + 0.3).toFixed(2);
+          }
+          capA.lastKey = cleP;
+          if (capA.afterT != null && t >= capA.afterT - 1e-6) { snapA(capA.afterT); capA.afterT = null; }
+          capA.prevCtx.clearRect(0, 0, 540, 960);
+          capA.prevCtx.drawImage(canvas, 0, 0, 540, 960);
+        }
+      } catch {}
     } else {
       drawFrame(ctx, W, H, style, video, timeline, settings, t);
     }

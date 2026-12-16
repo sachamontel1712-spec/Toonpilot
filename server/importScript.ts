@@ -19,6 +19,7 @@ export type ImportedScene = {
   qui?: string;
   fin?: boolean;
   narration: string;
+  titre?: string;
   text?: string;
   emoji?: string;
   mood?: string;
@@ -85,6 +86,7 @@ const ALIAS: Record<string, string> = {
   emoji: "emoji",
   text: "text", "texte a l ecran": "text", ecran: "text", "mot cle": "text",
   titre: "title", title: "title",
+  cartouche: "titre", bandeau: "titre", "titre ecran": "titre", "titre de scene": "titre", titrescene: "titre",
   accroche: "hook", hook: "hook",
   legende: "caption", caption: "caption",
   hashtags: "hashtags",
@@ -141,6 +143,7 @@ function sceneDepuis(valeurs: Record<string, string>): ImportedScene | null {
   if (valeurs.heure) s.heure = nettoieTexte(valeurs.heure);
   if (valeurs.objet) s.objet = nettoieTexte(valeurs.objet);
   if (valeurs.qui) s.qui = nettoieTexte(valeurs.qui);
+  if (valeurs.titre) s.titre = nettoieTexte(valeurs.titre);
   if (valeurs.text) s.text = nettoieTexte(valeurs.text).toUpperCase();
   if (valeurs.emoji) s.emoji = nettoieTexte(valeurs.emoji);
   if (valeurs.mood) s.mood = nettoieTexte(valeurs.mood);
@@ -182,6 +185,10 @@ function parseTexte(texte: string): ImportedScript {
       source.push(brute);
       continue;
     }
+    // Série 21 : le titre de scène entre crochets ([UN ASCENSEUR HONNÊTE])
+    // devient le gros titre à l'écran ; il ne touche pas à la narration.
+    const mTitre = m[2].match(/\[([^\]]+)\]/);
+    const titreScene = mTitre ? nettoieTexte(mTitre[1]) : "";
     let corps = m[2].replace(/\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
     let lieu = "", heure = "", action = "";
     // Fin de ligne : « street/nuit poser », parfois suivie d'un symbole (⚠).
@@ -193,6 +200,7 @@ function parseTexte(texte: string): ImportedScript {
       corps = corps.slice(0, queue.index).trim();
     }
     source.push(`SCENE ${m[1]}`, `narration: ${corps}`);
+    if (titreScene) source.push(`cartouche: ${titreScene}`);
     if (lieu) source.push(`lieu: ${lieu}`, `heure: ${heure}`, `action: ${action}`);
     source.push("");
   }
@@ -331,6 +339,8 @@ function parseJson(obj: any): ImportedScript {
       if (s.heure) out.heure = String(s.heure);
       if (s.objet) out.objet = String(s.objet);
       if (s.qui) out.qui = String(s.qui);
+      const titreJson = s.titre ?? s.cartouche ?? s.titleEcran ?? s.bandeau;
+      if (titreJson) out.titre = nettoieTexte(String(titreJson));
       if (s.fin === true) out.fin = true;
       if (s.text) out.text = String(s.text);
       if (s.emoji) out.emoji = String(s.emoji);

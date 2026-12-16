@@ -362,6 +362,10 @@ function panelScript(st) {
 
 function panelRender(st) {
   const v = draft.video;
+  const tw = ctxRef.state.settings.tweaks || {};
+  const titresOn = tw.titres !== false;
+  const animOn = tw.titreAnimation !== false;
+  const tailleTitre = Math.max(0.8, Math.min(1.3, Number(tw.titreTaille ?? 1) || 1));
   return `
     <div class="card">
       <div class="card-head">
@@ -380,6 +384,11 @@ function panelRender(st) {
         ${v.videoFile ? `<a class="btn btn-ghost" href="/media/${v.videoFile}" download>⬇ Télécharger</a>` : ""}
         ${v.videoFile ? `<button class="btn btn-primary" id="publish">🚀 Publier</button>` : ""}
         ${v.serie && v.serie.partie < v.serie.total ? `<button class="btn btn-ghost" id="next-part">＋ Partie ${v.serie.partie + 1}</button>` : ""}
+      </div>
+      <div class="row" style="margin-top:14px;gap:16px;flex-wrap:wrap;align-items:center">
+        <label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="tweak-titres" ${titresOn ? "checked" : ""}/> Gros titres à l'écran</label>
+        <label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="tweak-titre-anim" ${animOn ? "checked" : ""}/> Animation d'entrée</label>
+        <label class="row" style="gap:8px">Taille du titre <input type="range" id="tweak-titre-taille" min="0.8" max="1.3" step="0.05" value="${tailleTitre}"/> <span id="tweak-titre-val">${tailleTitre.toFixed(2)}</span></label>
       </div>
       ${v.error ? `<div class="small bad" style="margin-top:8px">${esc(v.error)}</div>` : ""}
     </div>`;
@@ -443,6 +452,49 @@ function bind(root, st, s) {
   });
   const topic = root.querySelector("#topic");
   if (topic) topic.oninput = (e) => (draft.topic = e.target.value);
+  // Série 21 : réglage des gros titres depuis l'écran de création.
+  const twTitres = root.querySelector("#tweak-titres");
+  if (twTitres)
+    twTitres.onchange = async () => {
+      try {
+        const tw = { ...(ctxRef.state.settings.tweaks || {}), titres: twTitres.checked };
+        await api("/api/settings", { method: "PATCH", body: { tweaks: tw } });
+        await ctxRef.refresh();
+        paint();
+        toast(twTitres.checked ? "Gros titres affichés." : "Gros titres masqués.", "ok");
+      } catch (e) {
+        toast(e.message, "err");
+      }
+    };
+  const twAnim = root.querySelector("#tweak-titre-anim");
+  if (twAnim)
+    twAnim.onchange = async () => {
+      try {
+        const tw = { ...(ctxRef.state.settings.tweaks || {}), titreAnimation: twAnim.checked };
+        await api("/api/settings", { method: "PATCH", body: { tweaks: tw } });
+        await ctxRef.refresh();
+        paint();
+      } catch (e) {
+        toast(e.message, "err");
+      }
+    };
+  const twTaille = root.querySelector("#tweak-titre-taille");
+  if (twTaille) {
+    const val = root.querySelector("#tweak-titre-val");
+    twTaille.oninput = () => {
+      if (val) val.textContent = Number(twTaille.value).toFixed(2);
+    };
+    twTaille.onchange = async () => {
+      try {
+        const tw = { ...(ctxRef.state.settings.tweaks || {}), titreTaille: Number(twTaille.value) };
+        await api("/api/settings", { method: "PATCH", body: { tweaks: tw } });
+        await ctxRef.refresh();
+        paint();
+      } catch (e) {
+        toast(e.message, "err");
+      }
+    };
+  }
   root.querySelectorAll("[data-topic]").forEach((b) => {
     b.onclick = () => {
       draft.topic = b.dataset.topic;
