@@ -7543,6 +7543,7 @@ export function createStage3D(W, H, style, video, timeline) {
     if (currentProp && api._porteurObjet) {
       const rF = api._porteurObjet.root;
       const scF = rF.scale.y || 1;
+      api._propScF = scF;
       const yawF = rF.rotation.y || 0;
       if (api._porteurObjet.pose) {
         // Pose : l'objet va ENTRE les deux personnages (centre du cadre), pas
@@ -7670,8 +7671,9 @@ export function createStage3D(W, H, style, video, timeline) {
       if (ghost && ghost.root) ghost.root.scale.setScalar(0.48);
       propHolder.scale.setScalar(0.48);
       if (propHolder2) propHolder2.scale.setScalar(0.48);
-      if (propHolder.position.y > 0.5) propHolder.position.y *= 0.48;
-      if (propHolder2 && propHolder2.position.y > 0.5) propHolder2.position.y *= 0.48;
+      const ratioY = 0.48 / (api._propScF || 0.48);
+      if (propHolder.position.y > 0.5) propHolder.position.y *= ratioY;
+      if (propHolder2 && propHolder2.position.y > 0.5) propHolder2.position.y *= ratioY;
       propGlow.position.set(propHolder.position.x, propHolder.position.y + 0.6, propHolder.position.z + 0.2);
       hero.root.updateMatrixWorld(true);
       partner.root.updateMatrixWorld(true);
