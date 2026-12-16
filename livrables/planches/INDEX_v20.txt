@@ -1,0 +1,110 @@
+INDEX_v20 — planches série 20 (images réellement encodées pendant le rendu, canevas 1080x1920, planches 540x960)
+Colonnes : fichier ; décor ; personnages visibles (noms) ; entiers (oui/non) ; bande violette (oui/non) ; gâteau porté par qui ; tête coupée (oui/non)
+a5v20_t0.jpg ; couloir (devant l'ascenseur) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t5.jpg ; couloir (devant l'ascenseur) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t8.4.jpg ; ascenseur (cabine, portes qui s'ouvrent sur le palier) ; aucun ; oui (décor seul, aucun personnage) ; non ; aucun (Léo pas encore entré) ; non
+a5v20_t8.6.jpg ; ascenseur (cabine, portes ouvertes sur le palier) ; aucun ; oui (décor seul, aucun personnage) ; non ; aucun (Léo pas encore entré) ; non
+a5v20_t8.9.jpg ; ascenseur (cabine, Léo entre par les portes ouvertes) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t9.4.jpg ; ascenseur (cabine) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t10.jpg ; ascenseur (cabine) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t10.2.jpg ; ascenseur (cabine) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t10.8.jpg ; ascenseur (cabine) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t11.jpg ; ascenseur (cabine) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t11.4.jpg ; ascenseur (cabine) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t15.jpg ; ascenseur (cabine, portes ouvertes sur le palier) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t17.8.jpg ; couloir (devant l'ascenseur, portes qui s'ouvrent) ; aucun ; oui (décor seul, aucun personnage) ; non ; aucun (Léo pas encore sorti) ; non
+a5v20_t18.jpg ; couloir (ascenseur, portes ouvertes) ; aucun ; oui (décor seul, aucun personnage) ; non ; aucun (Léo pas encore sorti) ; non
+a5v20_t18.4.jpg ; couloir (Léo sort de l'ascenseur) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t19.jpg ; couloir (Léo sort de l'ascenseur) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t20.jpg ; couloir (devant l'ascenseur, portes fermées) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t21.jpg ; couloir (devant l'ascenseur, portes fermées) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t21.4.jpg ; couloir (devant l'ascenseur, portes fermées) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t22.9.jpg ; ascenseur (cabine, portes qui commencent à s'ouvrir sur le palier) ; aucun ; oui (décor seul, aucun personnage) ; non ; aucun (Léo pas encore entré) ; non
+a5v20_t23.1.jpg ; ascenseur (cabine, portes qui s'ouvrent sur le palier) ; aucun ; oui (décor seul, aucun personnage) ; non ; aucun (Léo pas encore entré) ; non
+a5v20_t23.4.jpg ; ascenseur (cabine, Léo entre par les portes ouvertes) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t24.jpg ; ascenseur (cabine, Léo entre) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t24.8.jpg ; ascenseur (cabine, Léo entre) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t25.jpg ; ascenseur (cabine, portes en cours de fermeture) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t25.2.jpg ; ascenseur (cabine, portes presque fermées) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t25.6.jpg ; ascenseur (cabine, portes fermées) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t30.jpg ; ascenseur (cabine) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t35.jpg ; ascenseur (cabine) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t38.9.jpg ; ascenseur (cabine, portes qui s'ouvrent sur le palier) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t39.1.jpg ; ascenseur (cabine, portes qui s'ouvrent sur le palier) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t39.4.jpg ; ascenseur (cabine, Zoé entre par les portes ouvertes, Léo au premier plan) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t40.jpg ; ascenseur (cabine, portes ouvertes, Zoé entre derrière Léo) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t40.8.jpg ; ascenseur (cabine, portes ouvertes sur le palier) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t41.2.jpg ; ascenseur (cabine, portes en cours de fermeture) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t41.6.jpg ; ascenseur (cabine, portes fermées) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t45.jpg ; ascenseur (cabine) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t50.jpg ; ascenseur (cabine) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t55.jpg ; ascenseur (cabine) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t60.jpg ; ascenseur (cabine) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t65.jpg ; ascenseur (cabine) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t70.jpg ; ascenseur (cabine) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t75.jpg ; ascenseur (cabine) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+a5v20_t77.8.jpg ; couloir (ascenseur, portes fermées, étincelles) ; aucun ; oui (décor seul, aucun personnage) ; non ; aucun (personne pas encore sorti) ; non
+a5v20_t78.jpg ; couloir (ascenseur, portes ouvertes, étincelles) ; aucun ; oui (décor seul, aucun personnage) ; non ; aucun (personne pas encore sorti) ; non
+a5v20_t78.4.jpg ; couloir (Zoé sort de l'ascenseur, étincelles) ; Zoé ; oui ; non ; Zoé (dans ses mains) ; non
+a5v20_t79.jpg ; couloir (Zoé sort de l'ascenseur, étincelles) ; Zoé ; oui ; non ; Zoé (dans ses mains) ; non
+a5v20_t80.jpg ; couloir (Zoé devant, Léo sort derrière elle) ; Léo, Zoé ; oui ; non ; Zoé (dans ses mains) ; non
+a5v20_t80.6.jpg ; couloir (Zoé devant avec le gâteau, Léo sort derrière elle) ; Léo, Zoé ; oui ; non ; Zoé (dans ses mains) ; non
+a5v20_t81.jpg ; couloir (devant l'ascenseur, portes fermées) ; Léo, Zoé ; oui ; non ; Zoé (dans ses mains) ; non
+a5v20_t81.4.jpg ; couloir (devant l'ascenseur, portes fermées) ; Léo, Zoé ; oui ; non ; Zoé (dans ses mains) ; non
+a5v20_t85.jpg ; couloir (Zoé pose le gâteau au sol entre eux) ; Léo, Zoé ; oui ; non ; Zoé (posé au sol par Zoé) ; non
+a5v20_t90.jpg ; carton de fin (fond sombre, textes de fin) ; aucun ; oui (carton de fin) ; non ; aucun (carton de fin) ; non
+elv20_t0.jpg ; couloir (devant l'ascenseur) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t10.jpg ; couloir (devant l'ascenseur) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t13.2.jpg ; ascenseur (cabine, portes qui commencent à s'ouvrir) ; aucun ; oui (décor seul, aucun personnage) ; non ; aucun (Léo pas encore entré) ; non
+elv20_t13.5.jpg ; ascenseur (cabine, portes ouvertes, Léo entre) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t13.9.jpg ; ascenseur (cabine, Léo entre) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t14.5.jpg ; ascenseur (cabine, Léo entre) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t15.3.jpg ; ascenseur (cabine, Léo entre, portes ouvertes sur le palier) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t15.8.jpg ; ascenseur (cabine, portes en cours de fermeture) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t16.2.jpg ; ascenseur (cabine, portes fermées) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t20.jpg ; ascenseur (cabine, portes fermées) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t28.4.jpg ; couloir (ascenseur, portes qui s'ouvrent) ; aucun ; oui (décor seul, aucun personnage) ; non ; aucun (Léo pas encore sorti) ; non
+elv20_t28.7.jpg ; couloir (Léo sort de l'ascenseur) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t29.2.jpg ; couloir (Léo sort de l'ascenseur) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t30.jpg ; couloir (Léo sort de l'ascenseur) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t31.jpg ; couloir (devant l'ascenseur, portes fermées) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t31.6.jpg ; couloir (devant l'ascenseur, portes fermées) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t37.jpg ; ascenseur (cabine, portes qui s'ouvrent sur le palier) ; aucun ; oui (décor seul, aucun personnage) ; non ; aucun (Léo pas encore entré) ; non
+elv20_t37.3.jpg ; ascenseur (cabine, Léo entre par les portes ouvertes) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t37.8.jpg ; ascenseur (cabine, Léo entre) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t38.5.jpg ; ascenseur (cabine, Léo entre) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t39.2.jpg ; ascenseur (cabine, Léo entre) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t39.6.jpg ; ascenseur (cabine, portes en cours de fermeture) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t40.jpg ; ascenseur (cabine, portes fermées) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t45.jpg ; ascenseur (cabine, portes fermées) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t50.jpg ; ascenseur (cabine) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t55.jpg ; ascenseur (cabine) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t60.jpg ; ascenseur (cabine) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t63.7.jpg ; ascenseur (cabine, portes qui s'ouvrent sur le palier) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t64.jpg ; ascenseur (cabine, Zoé entre par les portes ouvertes, Léo au premier plan) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t64.5.jpg ; ascenseur (cabine, Zoé entre par les portes ouvertes, Léo au premier plan) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t65.2.jpg ; ascenseur (cabine, portes ouvertes sur le palier) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t66.jpg ; ascenseur (cabine, portes en cours de fermeture) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t66.4.jpg ; ascenseur (cabine, portes fermées) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t70.jpg ; ascenseur (cabine, portes fermées) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t75.jpg ; ascenseur (cabine, portes fermées) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t80.jpg ; ascenseur (cabine, portes fermées) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t85.jpg ; ascenseur (cabine, portes fermées) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t90.jpg ; ascenseur (cabine, portes fermées) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t95.jpg ; ascenseur (cabine, portes fermées) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t100.jpg ; ascenseur (cabine, portes fermées) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t105.jpg ; ascenseur (cabine, portes fermées) ; Léo ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t110.jpg ; ascenseur (cabine, portes fermées) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t115.jpg ; ascenseur (cabine, portes fermées) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t120.jpg ; ascenseur (cabine, portes fermées) ; Léo, Zoé ; oui ; non ; Léo (dans ses mains) ; non
+elv20_t124.jpg ; couloir (ascenseur, portes qui s'ouvrent, étincelles) ; aucun ; oui (décor seul, aucun personnage) ; non ; aucun (personne pas encore sorti) ; non
+elv20_t124.3.jpg ; couloir (Zoé sort de l'ascenseur, étincelles) ; Zoé ; oui ; non ; Zoé (dans ses mains) ; non
+elv20_t124.8.jpg ; couloir (Zoé sort de l'ascenseur, étincelles) ; Zoé ; oui ; non ; Zoé (dans ses mains) ; non
+elv20_t125.6.jpg ; couloir (Zoé devant, Léo sort derrière elle) ; Léo, Zoé ; oui ; non ; Zoé (dans ses mains) ; non
+elv20_t126.4.jpg ; couloir (Zoé devant avec le gâteau, Léo sort derrière elle) ; Léo, Zoé ; oui ; non ; Zoé (dans ses mains) ; non
+elv20_t127.jpg ; couloir (devant l'ascenseur, portes fermées) ; Léo, Zoé ; oui ; non ; Zoé (dans ses mains) ; non
+elv20_t127.6.jpg ; couloir (devant l'ascenseur, portes fermées) ; Léo, Zoé ; oui ; non ; Zoé (dans ses mains) ; non
+elv20_t128.2.jpg ; couloir (devant l'ascenseur, portes fermées) ; Léo, Zoé ; oui ; non ; Zoé (dans ses mains) ; non
+elv20_t130.jpg ; couloir (devant l'ascenseur, portes fermées) ; Léo, Zoé ; oui ; non ; Zoé (dans ses mains) ; non
+elv20_t135.jpg ; couloir (Zoé pose le gâteau au sol entre eux) ; Léo, Zoé ; oui ; non ; Zoé (posé au sol par Zoé) ; non
+elv20_t140.jpg ; couloir (gâteau posé au sol entre eux) ; Léo, Zoé ; oui ; non ; Zoé (posé au sol par Zoé) ; non

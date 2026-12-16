@@ -1,0 +1,105 @@
+RAPPORT DU JOUR — HISTOIRES SÉRIE 20 — 16/12/2026
+Code rendu : HEAD = 2bd3399 (local = origin/niches-proto après push) ; livrables commités juste après
+
+1. RENDUS FINAUX (code 2bd3399, aucun appel ElevenLabs : cache seulement)
+
+a5_v3 voix Edge (VITESSE 1,075) — livrables/mesures_rendu_a5_v3_v20.csv
+  2 734 lignes ; durée 91 128 ms (91,1 s) ; 66 034 054 o ; copié C:/Sauvegardes/Montaj_rendus/a5_v3.mp4
+  dans_cadre_id : min 1,000 ; 0 ligne < 0,98
+  part hors transition : min 0,926 (Léo, scène 16, t=84,900 s, penché de Zoé qui pose le gâteau)
+  part en transition (portes ouvertes) : 69 images sous 0,90, min 0,529 (Léo, scène 16, t=79,233 s,
+    derrière Zoé dans l'embrasure de l'ascenseur) ; dans_cadre_id reste 1,000 sur ces images
+  masques_nb : 0 partout (plus aucun élément masqué par image)
+  fov caméra : max 40 ; inclinaison : max 7,93° ; magenta (pct_hors_decor) : 0 partout ; caméra hors pièce : 0
+  gâteau : dans_mains = 1 et parent = porteur sur 2 425 images tenues (Léo sc. 1–15, Zoé sc. 16),
+    posé (parent propHolder) sur 218 images (sc. 17–18) ; 0 image tenue hors des mains
+  gâteau visible : min 0,614 (scène 16, t=81,000 s, bras de Zoé devant le gâteau)
+  places fixes en intérieur : amplitude 0,000 sur x et z (hors transitions) pour toutes les scènes
+
+a5_v3 voix ElevenLabs (cache, VITESSE 1,0) — livrables/mesures_rendu_a5_v3_elevenlabs_v20.csv
+  4 322 lignes ; durée 144 066 ms (144,1 s) ; 96 603 042 o ; copié C:/Sauvegardes/Montaj_rendus/a5_v3_elevenlabs.mp4
+  dans_cadre_id : min 1,000 ; 0 ligne < 0,98
+  part hors transition : min 0,930 (Léo, scène 16, t=135,367 s)
+  part en transition (portes ouvertes) : 69 images sous 0,90, min 0,524 (Léo, scène 16, derrière Zoé)
+  masques_nb : 0 partout
+  fov caméra : max 40 ; inclinaison : max 7,94° ; magenta : 0 partout ; caméra hors pièce : 0
+  gâteau : dans_mains = 1 et parent = porteur sur 3 898 images tenues (Léo sc. 1–15, Zoé sc. 16),
+    posé sur 331 images (sc. 17–18) ; 0 image tenue hors des mains
+  gâteau visible : min 0,614 (scène 16, t=127,100 s)
+  places fixes en intérieur : amplitude 0,000 sur x et z (hors transitions)
+
+Transitions visibles (mêmes valeurs Edge et ElevenLabs, scènes numérotées 1–18) :
+  sc. 3 (idx 2)  entrée cabine   Léo : portes k 0→1→0, z −4,40 → 0,15, saut max 0,088/image
+  sc. 5 (idx 4)  sortie couloir  Léo : portes k 0→1→0, z −6,75 → 0,05, saut max 0,114/image
+  sc. 6 (idx 5)  entrée cabine   Léo : portes k 0→1→0, z −4,40 → 0,15, saut max 0,088/image
+  sc. 9 (idx 8)  entrée cabine   Zoé : portes k 0→1→0, z −4,40 → 0,15, saut max 0,088/image
+  sc. 16 (idx 15) sortie couloir Zoé : z −6,75 → 0,12 (0,34–2,14 s) puis Léo : z −6,75 → 0,05 (1,50–3,30 s),
+    portes k 0→1→0, saut max 0,128/image
+  Chaque transition comporte des images de portes en mouvement (0 < k < 1) et des images de marche
+  (z entre −4 et −0,2) : le personnage est vu entrer/sortir, pas de coupe sèche.
+
+2. CORRECTIONS DE CODE (commit 2bd3399)
+  1) Éléments qui disparaissent/réapparaissent : cause = resolveOcclusion (masques poteau/bâtiment/porte/décor)
+     et coupe de théâtre qui masquaient des éléments selon la caméra. Désactivées en intérieur (couloir,
+     cabine) → masques_nb = 0 sur les deux rendus. Vérifié aussi sur les images encodées (108 planches).
+  2) Gâteau : attaché à la racine du porteur (Léo ou Zoé), position locale (0 ; 1,05 ; 0,64), échelle 0,82,
+     bras des deux côtés (armL/armR rotation.x −1,05, z ±0,22). Il est entre les deux mains, devant le
+     porteur, à chaque image tenue (dans_mains = 1, parent = porteur) ; posé au sol sc. 17–18.
+  3) Transitions : palier fermé derrière les portes de la cabine (porte brune, lumière) et porte d'ascenseur
+     à deux battants dans le couloir (ouverture 2,0 × 4,1, cabine/récess fermé derrière, afficheur).
+     Entrées : portes ouvrent 0,05–0,42 s, personnage visible à 0,42 s et marche jusqu'à 2,15 s, portes
+     ferment 2,25–2,60 s. Sorties couloir : portes ouvrent 0,05–0,34 s, sortie, fermeture 2,45–2,79 s
+     (Léo seul) ou 2,92–3,26 s (Zoé puis Léo).
+  4) Déplacements sans but : en intérieur, un seul plan fixe par scène, x et z constants (0,05 couloir /
+     0,15 cabine), jambes à 0, buste borné, pas de foulée sur place ; deux personnages à ±0,88 (couloir) ou
+     ±0,48 (cabine), tournés à 0,62 rad l'un vers l'autre (face à face en trois quarts) ; « poser » ne
+     recule plus d'un pas en intérieur et penché limité à 19° ; tête et buste droits (le geste « appeler »
+     penchait la tête de 9° sans raison lisible).
+  Autres : pronoms résolus dans castDeScene (Zoé présente sc. 15–17) ; lumière d'appoint de la cabine
+  remontée (elle blanchissait le visage de Léo quand il entrait) ; planches V20 et mesures ajoutées
+  (transition, portes_ouvertes, heros_z/x, sec_z/x, objet_dans_mains, objet_parent).
+
+3. PLANCHES (images encodées pendant le rendu, canevas 1080x1920, planches 540x960)
+  livrables/planches/ : 53 a5v20_*.jpg (pas de 5 s + instants de transition) et 55 elv20_*.jpg
+  INDEX_v20.txt : 1 en-tête + 108 lignes (colonnes : fichier ; décor ; personnages visibles ; entiers ;
+  bande violette ; gâteau porté par qui ; tête coupée)
+  Les 108 planches ont été ouvertes :
+  - décor : couloir (murs bleus, tapis rouge, ascenseur à porte à deux battants) ou cabine (parois métal,
+    main courante, boutons, afficheur ▲ étage) ; aucune bande violette ; aucune tête coupée ; personnages
+    entiers (oui) sur toutes les planches où ils sont présents.
+  - gâteau : dans les mains de Léo (entre ses deux mains, devant lui) sc. 1–15 ; dans les mains de Zoé
+    sc. 16 ; posé au sol entre eux sc. 17–18 (Zoé se penche pour le poser, planches t85 Edge / t135 ELV).
+  - transitions visibles sur les planches : portes qui s'ouvrent (Edge t8.4/8.6, t17.8/18, t22.9/23.1,
+    t38.9/39.1, t77.8/78 ; ELV t13.2, t28.4, t37, t63.7, t124), personnage qui entre ou sort (Edge t8.9/9.4,
+    t18.4/19, t23.4/24, t39.4/40, t78.4/79/80 ; ELV t13.5/13.9, t28.7/29.2, t37.3/37.8, t64/64.5,
+    t124.3/124.8/125.6), portes qui se ferment (Edge t25/25.2, t41.2, t80.6 ; ELV t15.8, t39.6, t66, t126.4).
+  - Edge t90 : carton de fin (fond sombre, textes de fin), aucun personnage.
+  - Zoé porte un chignon (boule brune au-dessus de la tête) visible sur les planches : ce n'est pas un
+    élément flottant.
+  - Étincelles jaunes autour de Zoé en sc. 16 (idx 15) : effet existant déclenché par le texte (« brille »),
+    conservé ; elles ne masquent ni le gâteau ni les personnages.
+  - Planches sans personnage : uniquement les instants d'ouverture des portes avant l'entrée/sortie
+    (listées ci-dessus), le décor est entier.
+
+4. TESTS
+  server/__tests__/histoires20.test.ts (nouveau) : optique (fov ≤ 40, inclinaison ≤ 12°, magenta 0, caméra
+  dans la pièce), masques_nb = 0, dans_cadre_id ≥ 0,98 et part ≥ 0,90 hors passage de porte (≥ 0,50 pendant
+  la marche dans l'embrasure), gâteau dans_mains = 1 et parent = porteur (Léo sc. 1–15, Zoé sc. 16, posé
+  sc. 17–18), gâteau jamais absent quand le porteur est visible, transitions (portes 0→1→0, k en mouvement,
+  z < −3 puis z final, saut ≤ 0,35/image, ≥ 5 images de marche), places fixes (amplitude ≤ 0,002),
+  planches + INDEX_v20 (108 lignes à 7 colonnes)
+  Résultat : 15 pass, 0 fail, 38 expect(), 335 ms
+  bun test complet : 663 pass, 0 fail, 59 fichiers, 37 058 expect(), 87,49 s, code de sortie 0
+
+5. RESTE OUVERT (sans enjoliver)
+  1) part < 0,90 sur 69 images par rendu, uniquement pendant les transitions, quand Léo suit Zoé dans
+     l'embrasure de l'ascenseur (min 0,529 Edge / 0,524 ELV, sc. 16). Il est partiellement masqué par Zoé
+     devant lui, pas par un décor qui disparaît ; dans_cadre_id = 1,000 sur ces images. Non corrigé
+     davantage (il faudrait les faire sortir côte à côte dans une porte de 2 m).
+  2) Gâteau visible min 0,614 (sc. 16) : le gâteau est bien dans les mains de Zoé (dans_mains = 1) mais son
+     propre bras en masque une partie depuis la caméra. Non corrigé davantage.
+  3) a1_court : non re-rendu (hors des remarques de Sacha) ; les mesures v19 restent celles de la série 19.
+  4) Marc (rôle central) toujours absent visuellement (non modifié).
+  5) Images du carton de fin (après 89,533 s Edge / 142,467 s ElevenLabs) : les positions derrière le
+     carton ne sont pas mesurées (le carton couvre tout l'écran) ; les tests excluent ces images.
+  6) Aucun appel ElevenLabs effectué pour cette série (rendu ElevenLabs sur cache audio local uniquement).
