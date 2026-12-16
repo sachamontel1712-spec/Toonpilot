@@ -1265,12 +1265,15 @@ const PIECE_ELEVATOR = {
 const PIECE_HALLWAY = {
   ferme: true, enclos: "hallway",
   x0: -2.95, x1: 2.95, z0: -6.15, z1: 5.05, y0: 0.1, y1: 8.35,
-  camZ: 4.15, camY: 2.8, fov: 64, fovSerre: 38, marge: 0.3,
+  // Série 18 : même optique que la cabine (fov ≤ 40, hauteur de poitrine,
+  // axe quasi horizontal : 6° ici). La caméra est dans le couloir, devant
+  // les murs de fermeture du quatrième mur.
+  camZ: 4.15, camY: 1.55, fov: 40, fovSerre: 40, marge: 0.3,
 };
 const PIECE_STANDARD = {
   ferme: true, enclos: "standard",
   x0: -5.95, x1: 5.95, z0: -5.95, z1: 11.85, y0: 0.1, y1: 8.95,
-  camZ: 9.4, camY: 2.85, fov: 57, fovSerre: 34, marge: 0.35,
+  camZ: 9.4, camY: 1.55, fov: 40, fovSerre: 40, marge: 0.35,
 };
 
 /** Boîte intérieure d'un décor : la caméra ne doit jamais en sortir. */

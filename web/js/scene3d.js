@@ -5730,6 +5730,10 @@ export function createStage3D(W, H, style, video, timeline) {
     const where = new THREE.Vector3();
     for (const b of still) {
       if (b.family !== "décor") continue;
+      // Série 18 (bande violette) : ces objets ferment la pièce. Les masquer
+      // ouvrait un trou sur le fond de nuit violet (#33143e) au bord du cadre.
+      const nmStruct = String(b.obj.name || "");
+      if (nmStruct === "mur_piece" || nmStruct === "plafond_piece" || nmStruct === "sol" || nmStruct === "tapis") continue;
       b.obj.getWorldPosition(where);
       if (where.distanceTo(heroPoint) > 3.2) continue;
       b.obj.visible = false;
