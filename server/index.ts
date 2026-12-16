@@ -135,6 +135,7 @@ const FICHIERS_PREFILL = new Set([
   "palettes.js",
   "moteur.js",
   "regles.js",
+  "photos.js",
   "donnees-demo.js",
   "formulaire.js",
   "reglages.js",

@@ -432,6 +432,21 @@ verifier(
   feuillesOk,
   Object.keys(fabrique.palettes.METIERS).length + " feuilles (" + Object.keys(fabrique.palettes.METIERS).join(", ") + "), cinq pastilles par palette"
 );
+const seoOk = Object.keys(fabrique.palettes.METIERS).every((cle) => {
+  const html = feuilles[cle] || "";
+  return (
+    /data-seo-local="1"/.test(html) &&
+    /Après la livraison/.test(html) &&
+    /Google Business/.test(html) &&
+    /annuaire local/.test(html) &&
+    /Facebook/.test(html)
+  );
+});
+verifier(
+  "encadré SEO local après la livraison",
+  seoOk && /data-seo-local="1"/.test(htmlFeuille),
+  "fiche Google Business, annuaire local, page Facebook avec la ville"
+);
 const debutAbsent = htmlFeuille.indexOf("<h2>Ce qu'il n'a pas</h2>");
 const finAbsent = htmlFeuille.indexOf("<h2>", debutAbsent + 10);
 const blocAbsent = debutAbsent >= 0 ? htmlFeuille.slice(debutAbsent, finAbsent > 0 ? finAbsent : undefined) : "";

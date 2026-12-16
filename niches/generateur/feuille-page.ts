@@ -29,6 +29,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 4p
 .aide{color:var(--muted);font-size:10.5px;margin-top:2px}
 .modele{margin:0 0 6px;padding:5px 8px;border-left:3px solid var(--accent);background:#fdf6ee;font-size:10.5px;font-weight:650}
 .pied{margin-top:18px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+.seo-local{margin:10px 0 0;padding:6px 9px;border:1px solid var(--accent);border-radius:4px;font-size:10.5px;line-height:1.3;break-inside:avoid}
 .corps{columns:1}
 .bloc{break-inside:avoid}
 .vide{font-size:14px;margin:12px 0;padding:10px 12px;border:1px solid var(--accent);border-radius:6px}
@@ -69,6 +70,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 4p
   /* Un bloc trop haut pour la place restante commence en haut de colonne. */
   .bloc{break-before:auto}
   .pied{font-size:8px}
+  .seo-local{margin:4px 0 0;padding:3px 5px;font-size:7.5px;line-height:1.15}
   .modele{font-size:8px;padding:1px 4px;margin-bottom:1px}
   .notes{margin:6px 0 4px;padding:5px 7px}
   .notes h2{font-size:10px;margin-bottom:4px}
@@ -112,6 +114,8 @@ export type Page = {
   vide?: string;
   /** Le pied de page. */
   pied: string;
+  /** L'encadré « Après la livraison » (vrai par défaut). */
+  seo?: boolean;
 };
 
 /** Le document complet : en-tête, quatre blocs, encadré de notes, pied. */
@@ -135,6 +139,9 @@ export function htmlFeuille(p: Page): string {
     p.vide ? '    <div class="corps"><p class="vide" data-feuille-vide="1">' + p.vide + "</p></div>" : "",
     p.vide ? "" : '    <div class="corps">' + p.blocs + "\n    </div>",
     p.complement ? p.complement : "",
+    p.seo === false
+      ? ""
+      : '    <aside class="seo-local" data-seo-local="1"><b>Après la livraison — être trouvé près d\'ici :</b> fiche Google Business (nom, ville, horaires, téléphone, photos), annuaire local, page Facebook avec la ville. Gratuit. À proposer au commerçant : ce sont ses comptes.</aside>',
     NOTES_LIBRES,
     '    <p class="pied">' + p.pied + "</p>",
     "  </div>",

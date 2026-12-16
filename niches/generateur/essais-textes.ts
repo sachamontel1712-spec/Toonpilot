@@ -80,6 +80,13 @@ for (const ex of exemples) {
     const pb = controle(t);
     verifier(ex + " · " + nom + " sans mot interdit", pb.length === 0, pb.join(", ") || t.length + " caractères relus");
   }
+  /* La page données personnelles dit noir sur blanc qu'aucun traceur n'est posé. */
+  const conf = enTexte(site.confidentialite || "");
+  verifier(
+    ex + " · données personnelles : « ce site n'utilise aucun traceur »",
+    /ce site n'utilise aucun traceur/i.test(conf),
+    "phrase présente dans la page données personnelles",
+  );
 }
 
 /* --- Les documents de travail -------------------------------------------- */

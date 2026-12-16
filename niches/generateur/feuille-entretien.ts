@@ -52,6 +52,7 @@ const html = htmlFeuille({
   sous: "Dix questions, quinze minutes, une page. On note, on remercie, on part.",
   blocs,
   pied: "Montaj Niches — feuille d'entretien. Aucun prix annoncé pendant l'entretien.",
+  seo: false,
 });
 
 await Bun.write(SORTIE, html);

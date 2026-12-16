@@ -40,6 +40,7 @@ const MESURE = `(function () {
     notesHaut: rn ? Math.round(rn.top + window.scrollY) : 0,
     notesBas: rn ? Math.round(rn.bottom + window.scrollY) : 0,
     rdv: !!document.querySelector("[data-rdv-suivant]"),
+    seo: !!document.querySelector("[data-seo-local]"),
     vide: !!document.querySelector("[data-feuille-vide]")
   });
 })()`;
@@ -74,6 +75,11 @@ export async function essaiFeuilleImprimee(o: Outils) {
       `A4 ${metier} : six lignes de notes et le prochain rendez-vous`,
       m.notes === 6 && m.rdv === true,
       m.notes + " lignes",
+    );
+    o.ajouter(
+      `A4 ${metier} : encadré SEO local après la livraison`,
+      m.seo === true,
+      m.seo ? "encadré présent" : "encadré absent",
     );
   }
 

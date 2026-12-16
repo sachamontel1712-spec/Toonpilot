@@ -240,9 +240,44 @@ const essais: [string, boolean, string][] = [
     ),
     "boutons, menu, téléphone et lien de marque : 44 px au moins dans le CSS",
   ],
+  [
+    "100dvh : aucun 100vh dans le CSS livré",
+    !/100vh/.test(cssForme) && !/100vh/.test(sansPhotos),
+    "aucun 100vh : la barre d'adresse de Safari ne cache rien",
+  ],
+  [
+    "rayons des cartes : 14 px et 10 px",
+    /--r:14px;--r-s:10px/.test(cssForme) &&
+      /\.fiche\{[^}]*border-radius:var\(--r\)/.test(cssForme) &&
+      /\.carte\{[^}]*border-radius:var\(--r-s\)/.test(cssForme),
+    "fiche 14 px, cartes 10 px, déclarés une fois",
+  ],
 ];
 controles += essais.length;
 for (const [nom, ok, detail] of essais) {
+  if (!ok) echecs++;
+  console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
+}
+
+/* Le contrôle des 20 règles attrape les trois écarts SEO : titre de plus de
+   60 caractères, description de plus de 160, deux h1 sur la page. */
+const ficheNorm = fabrique.site.normaliser(ficheBoulanger);
+const controlerHtml = (html: string) =>
+  fabrique.regles.verifier({ html, css: cssForme, fiche: ficheNorm, mode: "genere" });
+const statutDe = (res: { id: string; statut: string }[], id: string) =>
+  (res.find((r) => r.id === id) || { statut: "absent" }).statut;
+const titreLong = controlerHtml(sansPhotos.replace(/<title>[\s\S]*?<\/title>/, "<title>" + "T".repeat(61) + "</title>"));
+const descLongue = controlerHtml(
+  sansPhotos.replace(/(<meta name="description" content=")[^"]*(")/, '$1' + "a".repeat(161) + '$2')
+);
+const deuxH1 = controlerHtml(sansPhotos.replace("<h1>", "<h1>Doublon</h1><h1>"));
+const essaisRegles: [string, boolean, string][] = [
+  ["règle A1 : titre de 61 caractères refusé", statutDe(titreLong, "A1") === "rate", statutDe(titreLong, "A1")],
+  ["règle A2 : description de 161 caractères refusée", statutDe(descLongue, "A2") === "rate", statutDe(descLongue, "A2")],
+  ["règle A3 : deux h1 refusés", statutDe(deuxH1, "A3") === "rate", statutDe(deuxH1, "A3")],
+];
+controles += essaisRegles.length;
+for (const [nom, ok, detail] of essaisRegles) {
   if (!ok) echecs++;
   console.log(`  ${ok ? "ok  " : "RATÉ"} ${nom} — ${detail}`);
 }

@@ -438,6 +438,51 @@ const registre = await mesurer();
 ajouter("la recherche de commerce ne déborde pas", registre.defilement === LARGEUR, registre.defilement + " px");
 ajouter("ses champs font 16 px", registre.champs.length === 0, lire(registre.champs));
 ajouter("ses boutons font 44 px", registre.boutons.length === 0, lire(registre.boutons));
+/* L'aperçu nomme le commerce, et les boutons répondent tout de suite. */
+const apercu = await js(`(function () {
+  var url = document.getElementById("url");
+  var vf = document.getElementById("vf");
+  var actif = false;
+  for (var i = 0; i < document.styleSheets.length; i++) {
+    var regles = document.styleSheets[i].cssRules || [];
+    for (var j = 0; j < regles.length; j++) {
+      if (regles[j].selectorText && regles[j].selectorText.indexOf(".btn:active") >= 0) actif = true;
+    }
+  }
+  var b = document.getElementById("verif");
+  var s = document.getElementById("status");
+  b.click();
+  b.classList.add("succes");
+  var anim = getComputedStyle(b).animationName;
+  b.classList.remove("succes");
+  return JSON.stringify({
+    url: url ? url.textContent.trim() : "",
+    iframe: vf ? vf.title : "",
+    onglet: document.title,
+    actif: actif,
+    anim: anim,
+    statut: s.className,
+    texte: s.textContent
+  });
+})()`);
+const ap = JSON.parse(String(apercu));
+ajouter(
+  "l'aperçu s'appelle « Aperçu — Le site de … »",
+  /^Aperçu — Le site de Boulangerie des Quatre Coins/.test(String(ap.url)) &&
+    /^Aperçu — Le site de Boulangerie des Quatre Coins/.test(String(ap.iframe)) &&
+    String(ap.onglet).indexOf("Aperçu — Le site de Boulangerie des Quatre Coins") === 0,
+  String(ap.url),
+);
+ajouter(
+  "les boutons ont un état pressé immédiat",
+  ap.actif === true,
+  ap.actif ? ".btn:active trouvé dans la feuille" : ".btn:active absent",
+);
+ajouter(
+  "la classe « succes » déclenche la pulsation sur le bouton",
+  ap.anim === "succes",
+  "animation " + ap.anim + ", statut " + String(ap.texte).slice(0, 48),
+);
 /* La page du registre prend les couleurs de l'app, en clair et en sombre. */
 const clair = await js(`(function () {
   var lien = document.querySelector("a.lien-app");

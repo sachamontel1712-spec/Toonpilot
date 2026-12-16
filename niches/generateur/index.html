@@ -39,7 +39,7 @@
   h1,h2,h3{margin:0;line-height:1.2}
   a{color:inherit}
   button,input,textarea,select{font:inherit;color:inherit}
-  .app{display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr);height:100%}
+  .app{display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr);height:100%;height:100dvh}
 
   /* ---------- colonne formulaire ---------- */
   .form-col{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel);min-height:0}
@@ -79,6 +79,13 @@
   .btn:hover{border-color:var(--muted)}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:#1a1200}
   .btn.primary:hover{filter:brightness(1.07)}
+  /* Retour immédiat (< 400 ms) : le bouton répond au toucher, et une pulsation
+     courte confirme le succès (règles ok, site écrit). */
+  .btn{transition:transform .12s ease}
+  .btn:active,.propal-r button:active,.device button:active{transform:scale(.96);transition-duration:.06s}
+  .btn.succes{animation:succes .34s ease}
+  @keyframes succes{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion:reduce){.btn,.propal-r button,.device button{transition:none}.btn.succes{animation:none}}
   .status{font-size:12px;color:var(--muted);margin-left:auto;align-self:center;max-width:260px;text-align:right;flex:1 1 180px;min-width:0}
   .status.ok{color:var(--ok)} .status.err{color:var(--err)} .status.warn{color:var(--warn)}
 
@@ -114,7 +121,8 @@
   .palette-b span b{position:absolute;left:0;right:0;bottom:-15px;font-size:10px;font-weight:600;text-align:center;color:var(--dim)}
   .palette .note{color:var(--warn);margin-top:18px;line-height:1.4}
   .propal{display:grid;gap:8px;margin-top:10px}
-  .propal-c{border:1px solid var(--line);border-radius:9px;padding:8px;display:grid;gap:6px;background:var(--panel2)}
+  /* Rayon concentrique : 12 px = 4 px de rayon interne + 8 px de marge. */
+  .propal-c{border:1px solid var(--line);border-radius:var(--radius);padding:8px;display:grid;gap:6px;background:var(--panel2)}
   .propal-c.choisi{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
   .propal-t{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:650}
   .propal-t small{font-weight:500;color:var(--muted)}
@@ -164,7 +172,7 @@
     border-radius:10px;background:#fff;transition:max-width .18s ease}
   iframe.mobile{max-width:390px}
   @media (max-width:900px){
-    .app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(320px,45vh);height:auto}
+    .app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(320px,45vh);grid-template-rows:minmax(0,1fr) minmax(320px,45dvh);height:auto}
     body{height:auto}
     form{max-height:none}
     .stage{min-height:320px}
@@ -414,6 +422,16 @@
     var s = $("status");
     s.textContent = msg;
     s.className = "status" + (type ? " " + type : "");
+  }
+
+  var minuteurPulsation = null;
+  function pulsation(el) {
+    if (!el) return;
+    el.classList.remove("succes");
+    void el.offsetWidth;
+    el.classList.add("succes");
+    clearTimeout(minuteurPulsation);
+    minuteurPulsation = setTimeout(function () { el.classList.remove("succes"); }, 380);
   }
 
   /* Poids d'un data URI, sans le décoder : la base 64 fait 4 octets pour 3. */
@@ -939,11 +957,17 @@
 
   function render() {
     var p = plat();
+    var n = MontajVitrine.normaliser(p);
     var site = MontajVitrine.construireSite(p, { inlineCss: true });
     $("vf").srcdoc = site.html;
+    /* Le nom du commerce entre dans le titre de l'aperçu, pas dans le site. */
+    var titreApercu = n.nom ? "Aperçu — Le site de " + n.nom : "Aperçu du site";
+    $("url").textContent = n.nom ? titreApercu + " · rien n'est publié" : "aperçu local — rien n'est publié";
+    $("vf").title = titreApercu;
+    document.title = n.nom ? titreApercu + " — Montaj Niches" : "Montaj · Niches — générateur de site vitrine";
     MontajFormulaire.majProvenances(fiche, $("champs"), confirmerChamp);
     if (blocPublie) afficherManquants(manquantsPublies);
-    majPalette(MontajVitrine.normaliser(p).palette);
+    majPalette(n.palette);
     majPropal();
   }
 
@@ -1034,7 +1058,10 @@
   $("verif").onclick = function () {
     var c = controle();
     if (c.rates.length) dire(c.r.reussi + " réussi · " + c.r.rate + " raté · " + c.r.non_verifie + " non vérifié — " + c.rates[0].id + " : " + c.rates[0].message, "err");
-    else dire(c.r.reussi + " réussi · 0 raté · " + c.r.non_verifie + " non vérifié (vitesse à mesurer).", "ok");
+    else {
+      dire(c.r.reussi + " réussi · 0 raté · " + c.r.non_verifie + " non vérifié (vitesse à mesurer).", "ok");
+      pulsation($("verif"));
+    }
   };
 
   function bloque(p) {
@@ -1097,6 +1124,7 @@
             " écrits dans " + dir.name + " (" + c.r.reussi + " règles ok).",
           "ok"
         );
+        pulsation($("dl"));
         return;
       } catch (e) {
         if (e && e.name === "AbortError") { dire("Téléchargement annulé."); return; }
@@ -1109,6 +1137,7 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     dire("Fichier " + dossier + ".html téléchargé (CSS inclus). Pour les mentions légales, utilisez un navigateur qui choisit un dossier.", "warn");
+    pulsation($("dl"));
   }
 
   $("f").addEventListener("input", function (e) {

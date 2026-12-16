@@ -367,6 +367,36 @@ const absents = attendus
   .filter(([, dansCarte, dansPanneau]) => carteSrc.indexOf('id="' + dansCarte + '"') < 0 || panneauSrc.indexOf('id="' + dansPanneau + '"') < 0)
   .map(([nom]) => nom);
 ajouter("chaque réglage du panneau existe dans la carte", absents.length === 0, absents.join(", "));
+/* Idées des vidéos appliquées au panneau du générateur. */
+ajouter(
+  "l'aperçu porte le nom du commerce dans son titre",
+  panneauSrc.includes("Aperçu — Le site de ") &&
+    panneauSrc.includes('$("url").textContent') &&
+    panneauSrc.includes('$("vf").title'),
+  "barre d'aperçu, cadre et onglet",
+);
+ajouter(
+  "les boutons répondent au toucher et pulsent au succès",
+  /\.btn:active[^{]*\{[^}]*transform:scale/.test(panneauSrc) &&
+    /@keyframes succes/.test(panneauSrc) &&
+    /\.btn\.succes\{animation:succes/.test(panneauSrc) &&
+    panneauSrc.includes("prefers-reduced-motion:reduce") &&
+    panneauSrc.includes(".btn.succes{animation:none}") &&
+    panneauSrc.includes('pulsation($("verif"))') &&
+    (panneauSrc.match(/pulsation\(\$\("dl"\)\)/g) || []).length === 2,
+  ":active à 60 ms, pulsation 340 ms sur vérifier et télécharger, coupée en mouvement réduit",
+);
+ajouter(
+  "le panneau utilise 100dvh, jamais 100vh",
+  panneauSrc.includes("100dvh") && !panneauSrc.includes("100vh"),
+  panneauSrc.includes("height:100%;height:100dvh") ? "repli 100 % puis 100dvh" : "100dvh absent",
+);
+ajouter(
+  "rayon des cartes concentrique dans le panneau",
+  /\.propal-c\{[^}]*border-radius:var\(--radius\)[^}]*padding:8px/.test(panneauSrc) &&
+    /\.propal-b span\{[^}]*border-radius:4px/.test(panneauSrc),
+  "12 px = 8 px de marge + 4 px de pastille",
+);
 ajouter("les réglages pas encore actifs sont marqués", carteSrc.indexOf("Pas encore actif") > 0);
 const manqueSombre = ["reg-fondSombre", "reg-texteSombre"].filter((x) => carteSrc.indexOf('id="' + x + '"') < 0);
 ajouter("les deux couleurs du mode sombre sont réglables", manqueSombre.length === 0, manqueSombre.join(", "));

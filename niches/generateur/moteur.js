@@ -2848,7 +2848,7 @@
       ["Vos droits", "Vous pouvez demander à voir vos données, les faire corriger ou les faire effacer. Écrivez à " + contact + " : le commerce répond et agit."],
       ["Si vous n'êtes pas satisfait", "Vous pouvez adresser une réclamation à la CNIL, sur <a href=\"https://www.cnil.fr/fr/plaintes\" target=\"_blank\" rel=\"noopener noreferrer\">cnil.fr</a>."],
       ["Transfert hors d'Europe", "Le site n'envoie rien à l'étranger : il n'utilise aucun service extérieur. Les messages passent seulement par la messagerie du commerce."],
-      ["Témoins (cookies) et mesure d'audience", "Ce site ne pose aucun témoin, ne charge aucun script extérieur et ne compte pas les visites. Il n'y a donc pas de bandeau de consentement à cliquer."],
+      ["Témoins (cookies) et mesure d'audience", "Ce site n'utilise aucun traceur : il ne pose aucun témoin, ne charge aucun script extérieur et ne compte pas les visites. Il n'y a donc pas de bandeau de consentement à cliquer."],
       ["Formulaire et compte", "Il n'y a ni formulaire ni compte à créer. Vous appelez ou vous écrivez, et rien ne s'inscrit tout seul."],
       [
         "Vente en ligne",
