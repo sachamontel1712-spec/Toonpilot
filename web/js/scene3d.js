@@ -1005,7 +1005,7 @@ function applyAction(c, act, t, q = 0) {
     const kq = clamp(q);
     const bend = kq < 0.55 ? lerp(0.1, 0.46, kq / 0.55) : lerp(0.46, 0.04, (kq - 0.55) / 0.45);
     c.body.rotation.x = bend;
-    c.root.position.y = -0.1 * (bend / 0.46);
+    c.root.position.y = 0;
     c.armL.rotation.x = -0.35 - 0.7 * (bend / 0.46);
     c.armR.rotation.x = -0.35 - 0.56 * (bend / 0.46);
     c.armL.rotation.z = 0.1;
@@ -1099,7 +1099,7 @@ function applyAction(c, act, t, q = 0) {
     c.head.rotation.x = -0.12;
     c.armL.rotation.x = -0.2;
     c.armR.rotation.x = -0.2;
-    c.root.position.y = -0.12;
+    c.root.position.y = 0;
   } else if (act === "marcher") {
     // Marche normale : foulée ample, bras qui balancent.
     const mw = Math.sin(t * 4.4);
@@ -1735,16 +1735,16 @@ function buildHallway(pal) {
   const dark = MAT(0x241d2c);
   const trim = MAT(shade(pal.bg2, -0.32));
 
-  g.add(box(80, 0.3, 80, floorM, 0, -0.15, 20));
+  g.add(box(80, 0.3, 80, floorM, 0, -0.19, 20));
   g.add(box(6.4, 9, 0.4, back, 0, 4.5, -6.4));
-  g.add(box(0.4, 9, 11, wall, -3.2, 4.5, -1.0));
-  g.add(box(0.4, 9, 11, wall, 3.2, 4.5, -1.0));
+  g.add(box(0.4, 9, 16.2, wall, -3.2, 4.5, 1.6));
+  g.add(box(0.4, 9, 16.2, wall, 3.2, 4.5, 1.6));
   // plafond CLAIR : il était calculé en assombrissant la couleur du décor, ce
   // qui donnait un bandeau noir au-dessus du couloir. Un plafond d'appartement
   // reste blanc cassé, comme les murs.
-  g.add(box(6.4, 0.3, 11, MAT(0xf1e9d8), 0, 8.6, -1.0));
+  g.add(box(6.4, 0.3, 16.2, MAT(0xf1e9d8), 0, 8.6, 1.6));
   g.add(box(6.2, 0.1, 0.1, MAT(0xe2d9c6), 0, 8.42, -6.2));
-  g.add(box(3.0, 0.05, 9.6, MAT(0x5a2a34), 0, 0.02, -0.6));
+  g.add(box(3.0, 0.05, 9.6, MAT(0x5a2a34), 0, -0.02, -0.6));
   g.children[g.children.length - 1].name = "tapis";
 
   for (let i = 0; i < 3; i++) {
@@ -1800,8 +1800,8 @@ function buildKitchen(pal) {
   const tile = MAT(0xe4ded0);
   const wood = MAT(0x7d532e);
 
-  g.add(box(80, 0.3, 80, tile, 0, -0.15, 20));
-  for (let i = 0; i < 9; i++) g.add(box(18, 0.02, 0.05, MAT(0xa9a294), 0, 0.03, -6 + i * 1.6));
+  g.add(box(80, 0.3, 80, tile, 0, -0.19, 20));
+  for (let i = 0; i < 9; i++) g.add(box(18, 0.02, 0.05, MAT(0xa9a294), 0, 0.0, -6 + i * 1.6));
   g.add(box(18, 9, 0.4, back, 0, 4.5, -6.2));
   g.add(box(0.4, 9, 9, wall, -6.2, 4.5, -1.7));
   g.add(box(0.4, 9, 9, wall, 6.2, 4.5, -1.7));
@@ -2457,7 +2457,7 @@ function buildElevator(pal) {
   const steelLight = MAT(0xdde4ec);
   const floorM = MAT(0x565e6b);
   // cabine étroite : 1,9 de large, 8,65 de long (ouverture du 4e mur au fond), 3,2 de haut
-  const sol = box(4.9, 0.3, 8.65, floorM, 0, -0.15, 2.05);
+  const sol = box(4.9, 0.3, 8.65, floorM, 0, -0.19, 2.05);
   sol.name = "sol";
   g.add(sol);
   const plafCab = box(2.3, 0.25, 8.65, MAT(0xe4eaf1), 0, 3.32, 2.05);
@@ -2566,9 +2566,9 @@ function fermerPiece(group, id) {
   if (b.enclos === "elevator") return;
   if (b.enclos === "hallway") {
     const wallM = MAT(0xd8d2c4);
-    for (const s of [-1, 1]) { const m = box(0.4, 9, 1.0, wallM, s * 3.2, 4.5, 4.95); m.name = "mur_piece"; group.add(m); }
-    { const m = box(6.8, 9, 0.4, wallM, 0, 4.5, 5.35); m.name = "mur_piece"; group.add(m); }
-    { const m = box(6.8, 0.3, 1.0, MAT(0xf1e9d8), 0, 8.6, 4.95); m.name = "plafond_piece"; group.add(m); }
+    for (const s of [-1, 1]) { const m = box(0.4, 9, 1.0, wallM, s * 3.2, 4.5, 9.6); m.name = "mur_piece"; group.add(m); }
+    { const m = box(6.8, 9, 0.4, wallM, 0, 4.5, 9.9); m.name = "mur_piece"; group.add(m); }
+    { const m = box(6.8, 0.3, 1.0, MAT(0xf1e9d8), 0, 8.6, 9.6); m.name = "plafond_piece"; group.add(m); }
     return;
   }
   const wallM = MAT(0xe6e2d8);
@@ -6043,7 +6043,7 @@ export function createStage3D(W, H, style, video, timeline) {
           // la caméra reste DANS la pièce : chaque décor a sa place de caméra
           const camZ = tight ? Math.max(b.camZ - 0.35, (b.z0 || -5) + 0.9) : b.camZ || 9.4;
           camPos = new THREE.Vector3(place.x + 0.25, b.camY || 1.35, place.z + camZ);
-          target = new THREE.Vector3(place.x, tight ? 1.85 : 1.05, place.z);
+          target = new THREE.Vector3(place.x, tight ? 2.5 : 1.83, place.z);
           fov = tight ? b.fovSerre || 40 : b.fov || 40;
         }
       } else if (placeId !== "aerial") {
@@ -6735,6 +6735,7 @@ export function createStage3D(W, H, style, video, timeline) {
       ? { nom: porte.emoji, role: porte.porteur, porteur: (distribution && distribution[porte.porteur]?.nom) || porte.porteur, pose: !!porte.pose }
       : null;
     api._porteurObjet = null;
+    api._propDx = undefined;
     const prop2Emoji = porte && namedPropNow && namedPropNow !== porte.emoji && hasPropModel(namedPropNow) && !endZone ? namedPropNow : "";
     const propEmoji = porte ? porte.emoji : namedPropNow || (!endZone && cur?.emoji ? objectForSet(setId) : "");
     const isBike = propEmoji.includes("🚲");
@@ -6789,11 +6790,15 @@ export function createStage3D(W, H, style, video, timeline) {
         const yawP = rP.rotation.y || 0;
         api._porteurObjet = { root: rP, role: porte.porteur, pose: !!porte.pose };
         if (porte.pose) {
-          propHolder.position.set(rP.position.x + (porte.porteur === "secondaire" ? -0.62 : 0.62) * scP, 0.05, rP.position.z + 0.92 * scP);
+          const cotePose = rP.position.x >= 0 ? -1 : 1;
+          propHolder.position.set(rP.position.x + cotePose * 0.85 * scP, 0.05, rP.position.z + 0.92 * scP);
+          api._propDx = propHolder.position.x - rP.position.x;
           propHolder.rotation.y = 0;
           propHolder.scale.setScalar(1.0);
         } else {
-          propHolder.position.set(rP.position.x + Math.sin(yawP) * 1.02 * scP, 1.46 * scP, rP.position.z + Math.cos(yawP) * 1.02 * scP);
+          const coteP = rP.position.x >= 0 ? -1 : 1;
+          propHolder.position.set(rP.position.x + coteP * 0.95 * scP, 1.46 * scP, rP.position.z + 0.95 * scP);
+          api._propDx = propHolder.position.x - rP.position.x;
           propHolder.rotation.y = yawP;
           propHolder.scale.setScalar(1.05);
         }
@@ -6808,7 +6813,9 @@ export function createStage3D(W, H, style, video, timeline) {
         const porteurG = pourZoe ? partner.root : hero.root;
         const scG = porteurG.scale.y || 1;
         api._porteurGateau = pourZoe ? "secondaire" : "heros";
-        propHolder.position.set(porteurG.position.x, 1.10 * scG, porteurG.position.z + 0.92 * scG);
+        const coteG = porteurG.position.x >= 0 ? -1 : 1;
+        propHolder.position.set(porteurG.position.x + coteG * 0.95 * scG, 1.10 * scG, porteurG.position.z + 0.92 * scG);
+        api._propDx = propHolder.position.x - porteurG.position.x;
         propHolder.scale.setScalar(1);
         propHolder.rotation.y = porteurG.rotation.y || 0;
       } else if (bikeRide) {
@@ -6856,7 +6863,9 @@ export function createStage3D(W, H, style, video, timeline) {
       const rP = porte.porteur === "secondaire" && partner.root.visible ? partner.root : hero.root;
       const scP = rP.scale.y || 1;
       api._porteurObjet = { root: rP, role: porte.porteur, pose: true };
-      propHolder.position.set(rP.position.x + (porte.porteur === "secondaire" ? -0.62 : 0.62) * scP, 0.05, rP.position.z + 0.92 * scP);
+      const cotePose2 = rP.position.x >= 0 ? -1 : 1;
+        propHolder.position.set(rP.position.x + cotePose2 * 0.85 * scP, 0.05, rP.position.z + 0.92 * scP);
+        api._propDx = propHolder.position.x - rP.position.x;
       propHolder.rotation.y = 0;
       propHolder.scale.setScalar(1.0);
     } else if (endZone && (lastScene?.objet === "velo" || bikeCue)) {
@@ -7473,7 +7482,7 @@ export function createStage3D(W, H, style, video, timeline) {
       // poitrine et l'axe ne dépasse pas 11° (le recentrage vertical et le recul
       // la faisaient viser le plafond et descendre sous les épaules).
       if (!api.override && placeId === "interior" && setId !== "elevator") {
-        camera.position.y = Math.min(1.7, Math.max(1.1, camera.position.y));
+        camera.position.y = Math.min(2.4, Math.max(1.9, camera.position.y));
         const dzC = Math.max(0.5, Math.hypot(target.x - camera.position.x, target.z - camera.position.z));
         const maxTy = Math.tan((11 * Math.PI) / 180) * dzC;
         if (Math.abs(target.y - camera.position.y) > maxTy) target.y = camera.position.y + Math.sign(target.y - camera.position.y) * maxTy;
@@ -7596,8 +7605,9 @@ export function createStage3D(W, H, style, video, timeline) {
       } else {
         // Tenu : devant la poitrine, toujours du cote camera (jamais derriere
         // la tete du porteur), puis ramene dans le cadre s'il touche un bord.
-        const ox = rF.position.x + Math.sin(yawF) * 0.35 * scF;
-        const oy = 1.25 * scF;
+        const cote = rF.position.x >= 0 ? -1 : 1;
+        const ox = rF.position.x + cote * 0.95 * scF;
+        const oy = 1.12 * scF;
         // Les petits objets (lettre, photo, telephone) passent un peu plus
         // devant le corps : un autre personnage ne les cache plus.
         const petitObjet = /[✉📷📱🔑🗝]/.test(String(propEmoji || ""));
@@ -7612,6 +7622,7 @@ export function createStage3D(W, H, style, video, timeline) {
           oz = zMax + 0.9 * scF;
         }
         propHolder.position.set(ox, oy, oz);
+        api._propDx = ox - rF.position.x;
         try {
           camera.updateMatrixWorld();
           const vObj = new THREE.Vector3(ox, oy + 0.25 * scF, oz);
@@ -7623,8 +7634,8 @@ export function createStage3D(W, H, style, video, timeline) {
           if (depth > 0.2) {
             const halfW = Math.tan(((camera.fov || 60) * Math.PI) / 360) * depth * camera.aspect;
             const ndc = rel.dot(right) / halfW;
-            if (Math.abs(ndc) > 0.45) {
-              const shift = (Math.abs(ndc) - 0.45) * halfW * Math.sign(ndc);
+            if (Math.abs(ndc) > 0.72) {
+              const shift = (Math.abs(ndc) - 0.72) * halfW * Math.sign(ndc);
               propHolder.position.addScaledVector(right, -shift);
             }
           }
@@ -7652,6 +7663,11 @@ export function createStage3D(W, H, style, video, timeline) {
     // axe horizontal, fov 38, hauteur de poitrine. Les personnages sont remis
     // dans la largeur du plan moyen APRÈS le garde-fou de cadrage, et l'objet
     // porté suit son porteur.
+    // Série 19 : l'objet porté ou posé reste solidaire du héros après les
+    // recadrages qui déplacent le héros (gabarit, suivi latéral).
+    if (propHolder && typeof api._propDx === "number" && ((api._porteurObjet && api._porteurObjet.root === hero.root) || api._porteurGateau === "heros")) {
+      propHolder.position.x = hero.root.position.x + api._propDx;
+    }
     if (setId === "elevator" && !api.override) {
       const oldHX = hero.root.position.x, oldHZ = hero.root.position.z;
       let newHX = place.x, newPX = place.x;
