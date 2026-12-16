@@ -2423,6 +2423,20 @@ async function renderVideoOffline({
       stage.draw(t);
       ctx.drawImage(stage.canvas, 0, 0, W, H);
       drawOverlay(ctx, W, H, style, video, timeline, settings, t);
+      // Série 19 : planches = images réellement encodées, prises dans le rendu.
+      {
+        const cap = typeof window !== "undefined" ? window.__planchesV19 : null;
+        if (cap && cap.next < cap.temps.length && t >= cap.temps[cap.next] - 1e-6) {
+          try {
+            const cc = document.createElement("canvas");
+            cc.width = 540; cc.height = 960;
+            const gg = cc.getContext("2d");
+            gg.drawImage(canvas, 0, 0, 540, 960);
+            cap.items.push({ t: cap.temps[cap.next], data: cc.toDataURL("image/jpeg", 0.85).split(",")[1] });
+            cap.next++;
+          } catch {}
+        }
+      }
       mesure(t);
     } else {
       drawFrame(ctx, W, H, style, video, timeline, settings, t);

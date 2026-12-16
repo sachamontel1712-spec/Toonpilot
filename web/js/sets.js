@@ -1268,12 +1268,12 @@ const PIECE_HALLWAY = {
   // Série 18 : même optique que la cabine (fov ≤ 40, hauteur de poitrine,
   // axe quasi horizontal : 6° ici). La caméra est dans le couloir, devant
   // les murs de fermeture du quatrième mur.
-  camZ: 4.15, camY: 1.55, fov: 40, fovSerre: 40, marge: 0.3,
+  camZ: 4.6, camY: 1.35, fov: 40, fovSerre: 40, marge: 0.3,
 };
 const PIECE_STANDARD = {
   ferme: true, enclos: "standard",
   x0: -5.95, x1: 5.95, z0: -5.95, z1: 11.85, y0: 0.1, y1: 8.95,
-  camZ: 9.4, camY: 1.55, fov: 40, fovSerre: 40, marge: 0.35,
+  camZ: 9.4, camY: 1.35, fov: 40, fovSerre: 40, marge: 0.35,
 };
 
 /** Boîte intérieure d'un décor : la caméra ne doit jamais en sortir. */

@@ -6042,9 +6042,9 @@ export function createStage3D(W, H, style, video, timeline) {
         } else {
           // la caméra reste DANS la pièce : chaque décor a sa place de caméra
           const camZ = tight ? Math.max(b.camZ - 0.35, (b.z0 || -5) + 0.9) : b.camZ || 9.4;
-          camPos = new THREE.Vector3(place.x + 0.25, tight ? Math.min(b.camY || 2.85, 2.9) : b.camY || 2.85, place.z + camZ);
-          target = new THREE.Vector3(place.x, tight ? 2.3 : 2.0, place.z);
-          fov = tight ? b.fovSerre || 34 : b.fov || 57;
+          camPos = new THREE.Vector3(place.x + 0.25, b.camY || 1.35, place.z + camZ);
+          target = new THREE.Vector3(place.x, tight ? 1.85 : 1.05, place.z);
+          fov = tight ? b.fovSerre || 40 : b.fov || 40;
         }
       } else if (placeId !== "aerial") {
         camPos.x += place.x;
@@ -6233,7 +6233,14 @@ export function createStage3D(W, H, style, video, timeline) {
 
     // la caméra accompagne le personnage : il ne sort jamais du cadre
     if (!api.override && planShotCur.kind !== "close" && planShotCur.kind !== "guest" && planShotCur.kind !== "city" && planShotCur.kind !== "track" && !isWorldCam) {
-      target.x += (heroX - target.x) * 0.42;
+      if (placeId === "interior") {
+        // Série 19 : en intérieur la caméra suit le personnage (même décalage
+        // latéral imprimé à la visée et à la caméra) : il reste centré, entier.
+        const hxSuivi = hero.root.visible ? hero.root.position.x : target.x;
+        const dxSuivi = hxSuivi - target.x;
+        target.x += dxSuivi;
+        camera.position.x += dxSuivi;
+      } else target.x += (heroX - target.x) * 0.42;
       camera.lookAt(target);
     }
 
@@ -6609,7 +6616,9 @@ export function createStage3D(W, H, style, video, timeline) {
     const insertPlan = !endZone && planShotCur.kind === "insert" && !!sceneProp(cur);
     // Un personnage non nommé dans la scène ne s'y promène pas : seul le héros
     // du film peut rester, et seulement s'il est nommé (ou à l'image de fin).
-    hero.root.visible = distribution ? !!(sceneCast?.heros || endZone || insertPlan) : true;
+    const texteScene = String(cur?.narration || "");
+    const herosPronom = /(^|[^a-zà-ÿ])(il|ils)([^a-zà-ÿ]|$)/.test(texteScene.toLowerCase());
+    hero.root.visible = distribution ? !!(sceneCast?.heros || endZone || insertPlan || herosPronom) : true;
     if (insertPlan) partner.root.visible = false;
 
     // ---- garde-fou de cadrage : le personnage reste TOUJOURS entier dans l'image
@@ -7460,6 +7469,17 @@ export function createStage3D(W, H, style, video, timeline) {
         if (camera.position.y > b.y1 - 0.25) { camera.position.y = b.y1 - 0.25; borne = true; }
         if (borne) { camera.lookAt(target); camera.updateMatrixWorld(true); }
       }
+      // Série 19 : en intérieur hors cabine, la caméra reste à hauteur de
+      // poitrine et l'axe ne dépasse pas 11° (le recentrage vertical et le recul
+      // la faisaient viser le plafond et descendre sous les épaules).
+      if (!api.override && placeId === "interior" && setId !== "elevator") {
+        camera.position.y = Math.min(1.7, Math.max(1.1, camera.position.y));
+        const dzC = Math.max(0.5, Math.hypot(target.x - camera.position.x, target.z - camera.position.z));
+        const maxTy = Math.tan((11 * Math.PI) / 180) * dzC;
+        if (Math.abs(target.y - camera.position.y) > maxTy) target.y = camera.position.y + Math.sign(target.y - camera.position.y) * maxTy;
+        camera.lookAt(target);
+        camera.updateMatrixWorld(true);
+      }
     }
     // ---- coupe de théâtre : un mur, une cloison ou un meuble entre la caméra
     // et un nommé est masqué POUR CETTE IMAGE. C'est le procédé du théâtre :
@@ -7985,7 +8005,7 @@ export function createStage3D(W, H, style, video, timeline) {
       let inclinaison_camera_deg = 0;
       {
         const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-        inclinaison_camera_deg = +(Math.max(0, -Math.asin(Math.max(-1, Math.min(1, fwd.y))) * 180 / Math.PI)).toFixed(2);
+        inclinaison_camera_deg = +(Math.abs(Math.asin(Math.max(-1, Math.min(1, fwd.y))) * 180 / Math.PI)).toFixed(2);
         if (currentSet === "elevator") {
           const grpR = sets.get(currentSet);
           const vusR = new Set();
