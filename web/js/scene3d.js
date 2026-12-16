@@ -7669,7 +7669,7 @@ export function createStage3D(W, H, style, video, timeline) {
     // porté suit son porteur.
     // Série 19 : l'objet porté ou posé reste solidaire du héros après les
     // recadrages qui déplacent le héros (gabarit, suivi latéral).
-    if (propHolder && typeof api._propDx === "number" && ((api._porteurObjet && (api._porteurObjet.root === hero.root || (api._porteurObjet.root === partner.root && !partner.root.visible))) || api._porteurGateau === "heros")) {
+    if (propHolder && typeof api._propDx === "number" && ((api._porteurObjet && (api._porteurObjet.root === hero.root || (api._porteurObjet.root === partner.root && !partner.root.visible))) || api._porteurGateau === "heros" || (api._porteurGateau === "secondaire" && !partner.root.visible))) {
       propHolder.position.x = hero.root.position.x + api._propDx;
     }
     if (setId === "elevator" && !api.override) {
