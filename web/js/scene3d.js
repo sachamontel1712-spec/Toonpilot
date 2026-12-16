@@ -7718,14 +7718,6 @@ export function createStage3D(W, H, style, video, timeline) {
       if (ghost && ghost.root) ghost.root.scale.setScalar(0.48);
       propHolder.scale.setScalar(0.48);
       if (propHolder2) propHolder2.scale.setScalar(0.48);
-      // En cabine, le gâteau reste à petite distance du héros (0,55 × 0,48) :
-      // même si le placement a utilisé l'échelle du décor précédent à la
-      // transition, il ne traverse pas la paroi de la cabine.
-      if (propHolder) {
-        const dxE = 0.55 * 0.48;
-        const dE = propHolder.position.x - hero.root.position.x;
-        if (Math.abs(dE) > dxE) propHolder.position.x = hero.root.position.x + (dE >= 0 ? 1 : -1) * dxE;
-      }
       const ratioY = 0.48 / (api._propScF || 0.48);
       if (propHolder.position.y > 0.5) propHolder.position.y *= ratioY;
       if (propHolder2 && propHolder2.position.y > 0.5) propHolder2.position.y *= ratioY;
