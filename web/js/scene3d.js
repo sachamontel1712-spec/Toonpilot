@@ -7671,6 +7671,13 @@ export function createStage3D(W, H, style, video, timeline) {
     // recadrages qui déplacent le héros (gabarit, suivi latéral).
     if (propHolder && typeof api._propDx === "number" && ((api._porteurObjet && (api._porteurObjet.root === hero.root || (api._porteurObjet.root === partner.root && !partner.root.visible))) || api._porteurGateau === "heros" || (api._porteurGateau === "secondaire" && !partner.root.visible))) {
       propHolder.position.x = hero.root.position.x + api._propDx;
+      // Écart minimal garanti du gâteau par rapport au centre du héros : même si
+      // le placement a eu lieu avant un déplacement du héros (transition de
+      // décor), le gâteau ne passe jamais devant son corps.
+      const scH = hero.root.scale.y || 1;
+      const dxMin = ((api._porteurObjet && api._porteurObjet.pose) ? 0.85 : 1.10) * scH;
+      const dxG = propHolder.position.x - hero.root.position.x;
+      if (Math.abs(dxG) < dxMin) propHolder.position.x = hero.root.position.x + (dxG >= 0 ? 1 : -1) * dxMin;
     }
     if (setId === "elevator" && !api.override) {
       const oldHX = hero.root.position.x, oldHZ = hero.root.position.z;
