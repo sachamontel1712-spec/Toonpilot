@@ -6797,7 +6797,7 @@ export function createStage3D(W, H, style, video, timeline) {
           propHolder.scale.setScalar(1.0);
         } else {
           const coteP = rP.position.x >= 0 ? -1 : 1;
-          propHolder.position.set(rP.position.x + coteP * 0.95 * scP, 1.46 * scP, rP.position.z + 0.95 * scP);
+          propHolder.position.set(rP.position.x + coteP * 1.10 * scP, 1.46 * scP, rP.position.z + 0.95 * scP);
           api._propDx = propHolder.position.x - rP.position.x;
           propHolder.rotation.y = yawP;
           propHolder.scale.setScalar(1.05);
@@ -6814,7 +6814,7 @@ export function createStage3D(W, H, style, video, timeline) {
         const scG = porteurG.scale.y || 1;
         api._porteurGateau = pourZoe ? "secondaire" : "heros";
         const coteG = porteurG.position.x >= 0 ? -1 : 1;
-        propHolder.position.set(porteurG.position.x + coteG * 0.95 * scG, 1.10 * scG, porteurG.position.z + 0.92 * scG);
+        propHolder.position.set(porteurG.position.x + coteG * 1.10 * scG, 1.10 * scG, porteurG.position.z + 0.92 * scG);
         api._propDx = propHolder.position.x - porteurG.position.x;
         propHolder.scale.setScalar(1);
         propHolder.rotation.y = porteurG.rotation.y || 0;
@@ -7610,7 +7610,7 @@ export function createStage3D(W, H, style, video, timeline) {
         // Tenu : devant la poitrine, toujours du cote camera (jamais derriere
         // la tete du porteur), puis ramene dans le cadre s'il touche un bord.
         const cote = rF.position.x >= 0 ? -1 : 1;
-        const ox = rF.position.x + cote * 0.95 * scF;
+        const ox = rF.position.x + cote * 1.10 * scF;
         const oy = 1.12 * scF;
         // Les petits objets (lettre, photo, telephone) passent un peu plus
         // devant le corps : un autre personnage ne les cache plus.
@@ -7638,8 +7638,8 @@ export function createStage3D(W, H, style, video, timeline) {
           if (depth > 0.2) {
             const halfW = Math.tan(((camera.fov || 60) * Math.PI) / 360) * depth * camera.aspect;
             const ndc = rel.dot(right) / halfW;
-            if (Math.abs(ndc) > 0.72) {
-              const shift = (Math.abs(ndc) - 0.72) * halfW * Math.sign(ndc);
+            if (Math.abs(ndc) > 0.8) {
+              const shift = (Math.abs(ndc) - 0.8) * halfW * Math.sign(ndc);
               propHolder.position.addScaledVector(right, -shift);
             }
           }
