@@ -7,10 +7,10 @@ function loadCsv(p: string) {
   const h = l.shift()!.split(";");
   return { h, rows: l.map((x) => { const c = x.split(";"); const o: Record<string, string> = {}; h.forEach((k, i) => (o[k] = c[i] ?? "")); return o; }) };
 }
-const A5 = loadCsv("mesures_rendu_a5_v3_v18.csv");
+const A5 = loadCsv("mesures_rendu_a5_v3_v19.csv");
 const P = JSON.parse(readFileSync(ROOT + "preuves_v18.json", "utf8"));
 
-describe("série 18 — image : violet, optique, cadrage (mesures du rendu a5_v3 voix ElevenLabs)", () => {
+describe("série 18 — image : violet, optique, cadrage (mesures du rendu a5_v3 (voix Edge, v19))", () => {
   test("bande violette : aucun pixel magenta hors décor (pct_hors_decor = 0 partout)", () => {
     expect(A5.rows.length).toBeGreaterThan(1000);
     const max = Math.max(...A5.rows.map((r) => Number(r.pct_hors_decor) || 0));

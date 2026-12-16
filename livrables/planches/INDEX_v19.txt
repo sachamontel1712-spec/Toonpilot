@@ -1,0 +1,41 @@
+INDEX_v19 — planches série 19 (images réellement encodées pendant le rendu, canevas 1080x1920, planches 540x960)
+Colonnes : fichier ; décor ; personnages visibles (noms) ; entiers (oui/non) ; bande violette (oui/non) ; gâteau porté par qui ; tête coupée (oui/non)
+a5v19_t0.jpg ; couloir ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t3.jpg ; couloir ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t6.jpg ; couloir ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t9.jpg ; ascenseur ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t12.jpg ; ascenseur ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t15.jpg ; ascenseur ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t18.jpg ; couloir ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t21.jpg ; couloir ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t24.jpg ; ascenseur ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t27.jpg ; ascenseur ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t30.jpg ; ascenseur ; Léo, Zoé ; oui ; non ; Léo (à son côté) ; non
+a5v19_t33.jpg ; ascenseur ; Léo, Zoé ; oui ; non ; Léo (à son côté) ; non
+a5v19_t36.jpg ; ascenseur ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t39.jpg ; ascenseur ; Léo, Zoé ; oui ; non ; Léo (à son côté) ; non
+a5v19_t42.jpg ; ascenseur ; Léo, Zoé ; oui ; non ; Léo (à son côté) ; non
+a5v19_t45.jpg ; ascenseur ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t48.jpg ; ascenseur ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t51.jpg ; ascenseur ; Léo, Zoé ; oui ; non ; Léo (à son côté) ; non
+a5v19_t54.jpg ; ascenseur ; Léo, Zoé ; oui ; non ; Léo (à son côté) ; non
+a5v19_t57.jpg ; ascenseur ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t60.jpg ; ascenseur ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t63.jpg ; ascenseur ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t66.jpg ; ascenseur ; Léo, Zoé ; oui ; non ; Léo (à son côté) ; non
+a5v19_t69.jpg ; ascenseur ; Léo, Zoé ; oui ; non ; Léo (tendu vers Zoé) ; non
+a5v19_t72.jpg ; ascenseur ; Léo, Zoé ; oui ; non ; Léo (à son côté) ; non
+a5v19_t75.jpg ; ascenseur ; Léo, Zoé ; oui ; non ; Léo (à son côté) ; non
+a5v19_t78.jpg ; couloir ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t81.jpg ; couloir ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t84.jpg ; couloir ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t87.jpg ; couloir ; Léo ; oui ; non ; Léo (à son côté) ; non
+a5v19_t90.jpg ; couloir ; Léo ; oui ; non ; Léo (posé au sol à côté de lui) ; non
+a1v19_t0.jpg ; rue (nuit) ; Léo, Sara, Marc ; oui ; non ; aucun (autre histoire) ; non
+a1v19_t12.jpg ; rue (nuit) ; Léo, Sara, Marc ; oui ; non ; aucun (autre histoire) ; non
+a1v19_t24.jpg ; couloir ; Léo, Marc ; non (gros plan : jambes de Léo hors cadre, Marc au bord gauche) ; non ; aucun (autre histoire) ; non
+a1v19_t36.jpg ; chambre ; Léo, Sara ; oui ; non ; aucun (autre histoire) ; non
+a1v19_t48.jpg ; cuisine ; Léo, Sara ; oui ; non ; aucun (autre histoire) ; non
+a1v19_t60.jpg ; chambre ; Léo, Sara, Marc (partiel au bord droit) ; non (Marc coupé au bord droit) ; non ; aucun (autre histoire) ; non
+a1v19_t72.jpg ; rue (nuit) ; Léo, Sara, Marc ; oui ; non ; aucun (autre histoire) ; non
+a1v19_t84.jpg ; rue (nuit) ; Léo, Sara, Marc ; oui ; non ; aucun (autre histoire) ; non
