@@ -256,6 +256,16 @@ ajouter("les questions font 16 px", fiche.petits.length === 0, lire(fiche.petits
 ajouter("les boutons font 44 px de haut", fiche.boutons.length === 0, lire(fiche.boutons));
 ajouter("un seul groupe est ouvert", fiche.groupes > 5 && fiche.ouverts === 1, fiche.ouverts + " ouvert(s) sur " + fiche.groupes);
 ajouter("la barre du bas est visible sans défiler", /^\d+\/\d+$/.test(String(fiche.barre)), String(fiche.barre));
+const pulsationApp = await js(`(function () {
+  var b = document.querySelector("#barre-maj");
+  if (!b) return "bouton absent";
+  b.classList.add("succes");
+  var st = getComputedStyle(b);
+  var nom = st.animationName + ":" + st.animationDuration;
+  b.classList.remove("succes");
+  return nom;
+})()`);
+ajouter("le bouton « Site à jour » pulse au succès", String(pulsationApp) === "succes:0.34s", String(pulsationApp));
 
 const suivant = await js(`(function () {
   var b = document.querySelector("details[open] [data-suivant]");

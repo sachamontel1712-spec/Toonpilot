@@ -1151,12 +1151,22 @@ async function fiche(root, ctx, id) {
       nomTitre.setAttribute("aria-expanded", ouvert ? "true" : "false");
     };
   }
+  /* Retour immédiat (< 400 ms) : une pulsation courte confirme le succès. */
+  const pulsationSucces = (el) => {
+    if (!el) return;
+    el.classList.remove("succes");
+    void el.offsetWidth;
+    el.classList.add("succes");
+    clearTimeout(el._succesMinuteur);
+    el._succesMinuteur = setTimeout(() => el.classList.remove("succes"), 380);
+  };
   const mettreAJour = async (b) => {
     b.disabled = true;
     try {
       await api(`/api/clients/${id}/site`, { method: "POST", body: {} });
       rafraichirApercu(root);
       toast("Site mis à jour.", "ok");
+      pulsationSucces(b);
     } catch (err) {
       toast(err.message, "err");
     } finally {
