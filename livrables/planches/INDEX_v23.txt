@@ -18,3 +18,22 @@ c2v23_t37.5.jpg ; À L'ABRI DU MUR ; oui — cour d'école (mur briques, porte, 
 c2v23_t40.5.jpg ; YANIS PORTE LE BALLON ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc, arbres) ; oui — ballon rouge au sol au centre ; oui (Yanis, sweat bleu) ; non
 c2v23_t43.5.jpg ; MAYA REGARDE YANIS ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc) ; oui — ballon rouge au sol à gauche près du banc ; oui (Maya, manteau jaune) ; non
 c2v23_t46.5.jpg ; AVANT LA SONNERIE ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc) ; oui — ballon rouge au sol à droite ; oui (Yanis, sweat bleu) ; non
+
+C1 — café et tasse bleue (17 planches, toutes les 3 s ; durée rendue 50,6 s)
+c1v23_t1.5.jpg ; LINA ESSUIE LE COMPTOIR ; oui — café (comptoir jaune, mur rouge, lampadaire, tables, machine à café) ; oui — tasse bleue sur soucoupe blanche à gauche ; oui (Lina, tablier vert) ; non
+c1v23_t4.5.jpg ; TOM ENTRE TREMPÉ ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe à gauche ; non (Tom + Lina coupée au bord gauche) ; oui — Lina coupée bord gauche
+c1v23_t7.5.jpg ; LINA POSE LA TASSE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe en bas à droite ; oui (Lina, tablier vert) ; non
+c1v23_t10.5.jpg ; UN PRÉNOM GRAVÉ ; oui — café (comptoir, mur rouge, tables, machine à café) ; oui — tasse bleue sur soucoupe en bas à droite ; oui (Tom, sweat rouge) ; non
+c1v23_t13.5.jpg ; LINA RECULE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe en bas à gauche ; oui (Lina, tablier vert) ; non
+c1v23_t16.5.jpg ; TOM MONTRE LA TASSE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe au centre ; non (Tom + Lina) ; non
+c1v23_t19.5.jpg ; UNE SECONDE TASSE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe à gauche ; oui (Lina, tablier vert) ; non
+c1v23_t22.5.jpg ; TOM REND LA TASSE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe au centre ; non (Tom + Lina) ; non
+c1v23_t25.5.jpg ; LINA REGARDE TOM ; oui — café (comptoir, mur rouge, lampadaire, tables, suspensions) ; oui — tasse bleue sur soucoupe à droite ; oui (Lina, tablier vert) ; non
+c1v23_t28.5.jpg ; DEUX TASSES ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe en bas à gauche (une seule tasse visible) ; oui (Lina, tablier vert) ; non
+c1v23_t31.5.jpg ; TOM RECULE ; oui — café (comptoir, mur rouge, tables, machine à café) ; oui — tasse bleue sur soucoupe en bas à droite ; oui (Tom, sweat rouge) ; non
+c1v23_t34.5.jpg ; LINA APPELLE TOM ; oui — café (comptoir, mur rouge, lampadaire, tables, suspensions) ; oui — tasse bleue sur soucoupe en bas à droite ; oui (Lina, tablier vert) ; non
+c1v23_t37.5.jpg ; LA PLUIE TOMBE ENCORE ; oui — café (comptoir, mur rouge, tables, machine à café) ; oui — tasse bleue sur soucoupe en bas à droite ; oui (Tom, sweat rouge) ; non
+c1v23_t40.5.jpg ; LINA ESSUIE LA TASSE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe au centre ; non (Lina + Tom) ; non
+c1v23_t43.5.jpg ; LE CAFÉ SE REFERME ; oui — café (comptoir, mur rouge, tables, machine à café, suspensions) ; oui — tasse bleue sur soucoupe en bas à gauche ; oui (Tom, sweat rouge) ; non
+c1v23_t46.5.jpg ; LINA GARDE LA TASSE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe au centre ; non (Tom + Lina) ; non
+c1v23_t49.5.jpg ; carton de fin (sans titre) ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe au centre ; non (Lina + Tom) ; non
