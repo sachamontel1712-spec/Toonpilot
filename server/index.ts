@@ -757,7 +757,8 @@ async function api(req: Request, url: URL): Promise<Response> {
       // un script trop long sortait à 100 s sans que rien ne le corrige.
       // Sauf si le script est IMPOSÉ : « noFit=1 » interdit toute réécriture,
       // sinon le modèle remplace le texte validé sans qu'on le voie.
-      if (url.searchParams.get("noFit") !== "1") {
+      // Série 22 : un script importé n'est jamais réécrit, même sans noFit.
+      if (url.searchParams.get("noFit") !== "1" && !(video as any).importe) {
         try {
           await fitToTarget(
             video,

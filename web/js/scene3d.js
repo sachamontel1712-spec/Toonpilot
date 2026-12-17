@@ -5022,8 +5022,8 @@ export function createStage3D(W, H, style, video, timeline) {
   // comme deux exemplaires du même personnage.
   if (lookHeros) hero.root.scale.setScalar(lookHeros.height);
   if (lookSecondaire) partner.root.scale.setScalar(lookSecondaire.height);
-  hero.root.name = distribution ? distribution.heros.nom : "héros";
-  partner.root.name = distribution ? distribution.secondaire.nom : "ami";
+  hero.root.name = distribution ? (distribution.heros?.nom || "héros") : "héros";
+  partner.root.name = distribution ? (distribution.secondaire?.nom || "ami") : "ami";
   scene.add(hero.root, partner.root);
 
   // ---- l'ombre, le reflet, le double : une silhouette plate et sombre qui
@@ -6508,7 +6508,7 @@ export function createStage3D(W, H, style, video, timeline) {
       if (placeId === "interior" && !plansV21) {
         // Série 19 : en intérieur la caméra suit le personnage (même décalage
         // latéral imprimé à la visée et à la caméra) : il reste centré, entier.
-        const hxSuivi = hero.root.visible ? hero.root.position.x : target.x;
+        const hxSuivi = hero.root.visible ? hero.root.position.x : partner.root.visible ? partner.root.position.x : ghost && ghost.root.visible ? ghost.root.position.x : target.x;
         const dxSuivi = hxSuivi - target.x;
         target.x += dxSuivi;
         camera.position.x += dxSuivi;
@@ -6566,6 +6566,14 @@ export function createStage3D(W, H, style, video, timeline) {
       }
     }
 
+    // Série 22 : en intérieur, un seul nommé présent (le secondaire sans le
+    // héros) → la caméra se recentre sur lui après son placement.
+    if (!api.override && placeId === "interior" && !plansV21 && !sceneCast?.heros && partner.root.visible) {
+      const dxP = partner.root.position.x - target.x;
+      target.x += dxP;
+      camera.position.x += dxP;
+      camera.lookAt(target);
+    }
     // Série 21 : places fixes et continuité entre les plans (même côté que le
     // deux-plans de la série 20 : Léo à gauche si idx pair, à droite sinon).
     if (plansV21 && planFocV21) {
@@ -6711,7 +6719,7 @@ export function createStage3D(W, H, style, video, timeline) {
       // « qui: revenant » dans le plan force sa présence : les scènes où il
       // agit ne doivent pas le perdre de vue.
       const wantGhost = !endZone && !api.poster && (distribution
-        ? !!sceneCast?.central && sceneCast.revenant
+        ? !!sceneCast?.central
         : ghostScenes.has(idx) || cur?.qui === "revenant");
       if (wantGhost) {
         const g = ghostFor();
@@ -6958,18 +6966,21 @@ export function createStage3D(W, H, style, video, timeline) {
       // on ne translate pas caméra + cible ensemble (ça ne changeait rien à
       // l'image) : on réoriente la visée, ce qui recentre vraiment le sujet.
       const marginX = planShotCur.kind === "close" ? 0.9 : 0.84;
+      // Série 22 : le garde-fou suit le personnage réellement visible (un
+      // secondaire seul en intérieur, sans le héros).
+      const gardeWX = hero.root.visible ? heroWX : partner.root.visible ? partner.root.position.x : ghost && ghost.root.visible ? ghost.root.position.x : heroWX;
       for (let guard = 0; guard < 5; guard++) {
-        const l = ndcOf(heroWX - halfBody, 1.7);
-        const r = ndcOf(heroWX + halfBody, 1.7);
+        const l = ndcOf(gardeWX - halfBody, 1.7);
+        const r = ndcOf(gardeWX + halfBody, 1.7);
         if (r.x <= marginX && l.x >= -marginX) break;
         const shift = (r.x + l.x) / 2;
-        const halfW = (Math.tan(fovRad) * Math.max(1, camera.position.distanceTo(new THREE.Vector3(heroWX, 1.7, heroWZ)))) * (W / H);
+        const halfW = (Math.tan(fovRad) * Math.max(1, camera.position.distanceTo(new THREE.Vector3(gardeWX, 1.7, heroWZ)))) * (W / H);
         target.x += shift * halfW;
         camera.lookAt(target);
       }
       // la tête ne touche jamais le bord haut
       for (let guard = 0; guard < 4; guard++) {
-        const top = ndcOf(heroWX, headTopWorld);
+        const top = ndcOf(gardeWX, headTopWorld);
         if (top.y <= 0.88) break;
         target.y += (top.y - 0.82) * top.z;
         camera.lookAt(target);
@@ -6984,8 +6995,8 @@ export function createStage3D(W, H, style, video, timeline) {
         const headScreen = 1.62;
         const back = new THREE.Vector3();
         for (let guard = 0; guard < 10; guard++) {
-          const l = ndcOf(heroWX - headScreen / 2, 3.0);
-          const r = ndcOf(heroWX + headScreen / 2, 3.0);
+          const l = ndcOf(gardeWX - headScreen / 2, 3.0);
+          const r = ndcOf(gardeWX + headScreen / 2, 3.0);
           if (r.x - l.x <= 0.9) break;
           back.subVectors(camera.position, target).normalize();
           camera.position.addScaledVector(back, 0.45);
@@ -8365,7 +8376,7 @@ export function createStage3D(W, H, style, video, timeline) {
     }
     // Série 22 : plan moyen extérieur à UN personnage, caméra FIXE avec le
     // décor de fond. Le sujet est centré, entier ; les autres sont cachés.
-    if (plansV21 && (!interieur || plansSolo3) && planFocV21 && planFocV21.focus && !api.override) {
+    if (plansV21 && !interieur && planFocV21 && planFocV21.focus && !api.override) {
       const focE = planFocV21.focus;
       const sujetE = focE === "secondaire" ? partner.root : focE === "central" && ghost ? ghost.root : hero.root;
       sujetE.visible = true;

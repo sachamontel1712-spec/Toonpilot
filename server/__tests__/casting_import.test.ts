@@ -56,8 +56,8 @@ describe("casting : chaque script importé a sa propre distribution", () => {
     // le rendu nomme et habille les personnages depuis video.distribution
     const scene3d = readFileSync(join(RACINE, "web", "js", "scene3d.js"), "utf8");
     expect(scene3d).toContain("const distribution = video?.distribution || null;");
-    expect(scene3d).toContain("hero.root.name = distribution ? distribution.heros.nom");
-    expect(scene3d).toContain("partner.root.name = distribution ? distribution.secondaire.nom");
+    expect(scene3d).toContain('hero.root.name = distribution ? (distribution.heros?.nom || "héros") : "héros";');
+    expect(scene3d).toContain('partner.root.name = distribution ? (distribution.secondaire?.nom || "ami") : "ami";');
     expect(scene3d).toContain("aspectDe(distribution.heros)");
     expect(scene3d).toContain("aspectDe(distribution.secondaire)");
   });

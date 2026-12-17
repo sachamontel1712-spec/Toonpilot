@@ -1,0 +1,89 @@
+RAPPORT SÉRIE 22 — HISTOIRES
+Date : 17/12/2026
+Périmètre : rythme par voix, titres par scène, banc de 4 scripts main, cadrage A1/A5.
+Aucun appel ElevenLabs (cache seulement). Aucun fournisseur LLM réel (fournisseur factice + cache seulement).
+Voix du banc : Edge fr-homme. Les 4 scripts n'ont jamais été réécrits (import puis voix avec ?noFit=1).
+
+1. RYTHME PAR VOIX
+- Edge : 4,21 mots/s, fenêtre 362–396 mots (86–94 s), cible 90 s.
+- ElevenLabs George : 2,65 mots/s, fenêtre 225–250 mots (85–94 s).
+- La fenêtre est donnée au modèle ; réécriture ciblée si hors fenêtre.
+- Écran de création : estimation de durée avant tout appel voix + alerte quota au-delà de 3 000 caractères.
+- Tests avec fournisseur factice pour les deux voix : verts (inclus dans bun test).
+
+2. TITRES PAR SCÈNE
+- Titre [TITRE] : 4 mots maximum, majuscules, pas de prénom répété trois fois d'affilée.
+- Validé au générateur et à l'import.
+- Titre manquant : créé depuis verbe + lieu, non bloquant. Compteurs titresCrees / titresCorriges.
+- Les 4 scripts du banc ont 18/18 titres valides (titresCrees = 0 à l'import). Titres affichés conformes aux scripts sur les mesures nettoyées.
+
+3. BANC SANS RÉSEAU (livrables/test_ab/)
+Scripts finaux (18 scènes chacun) :
+- C1_cafe.txt : 233 mots — Lina, Tom — vidéo v_mxqtzuy86215 — 56,962 s (Edge).
+- C2_cour_ecole.txt : 228 mots — Maya, Yanis — vidéo v_mxqtzyfv73pa — 54,678 s (Edge).
+- C3_parc_revenant.txt : 227 mots — Camille, Hugo (revenant) — vidéo v_mxqu020jsstf — 53,585 s (Edge).
+- C4_cuisine_gateau.txt : 233 mots — Paul, Jade, Nino — vidéo v_mxqu071qilj6 — 57,434 s (Edge).
+Remarque : les scripts font 225–250 mots (fenêtre ElevenLabs). Lus par Edge à 4,21 mots/s, ils durent 53,6–57,4 s, donc sous la fenêtre Edge 86–94 s. C'est la conséquence directe du choix 225–250 mots + voix Edge, pas une réécriture.
+
+Planches 3 s ouvertes : C1 19, C2 18, C3 18, C4 19 (74 planches), toutes issues du canevas du rendu.
+Incident de capture : la prévisualisation de l'interface a continué à écrire dans les tableaux de mesure après la fin du rendu. Les CSV ont été recoupés à la durée réelle de chaque vidéo (suppression des lignes hors durée). Les planches hors durée (t > durée) ont été ignorées. Les CSV livrés ne contiennent que la durée utile.
+
+TABLEAU LIEU -> DÉCOR UTILISÉ -> DÉFAUT VISIBLE
+Lieu | Décor utilisé | Défaut visible
+C1 Café | restaurant (comptoir, lampes, tables) reconnaissable | Tasse bleue non identifiable dans la plupart des plans (LINA ESSUIE LE COMPTOIR, LINA POSE LA TASSE, UN PRÉNOM GRAVÉ, TOM MONTRE LA TASSE, UNE SECONDE TASSE, TOM REND LA TASSE, LINA GARDE LA TASSE). Objet mesuré = emoji 🥄 sur presque toute la vidéo, incohérent avec une tasse. Pas de prénom gravé ni de seconde tasse visible. Pluie/porte annoncées par « LA PLUIE TOMBE ENCORE » non visibles (t40,5 et 43,5).
+C2 Cour d'école | street (rue thème école : bâtiment, arbres, voitures) | Pas de cour d'école fermée ni de préau. Ballon = ⚽ blanc (pas rouge), posé au sol, parfois absent (t28,5 et 37,5). « LA FISSURE DU MUR » sans fissure visible (t40,5). « À L'ABRI DU MUR » sans abri ni ballon (t43,5). Tenues/couleurs de Maya et Yanis incohérentes selon les scènes (Maya jaune puis bleue ; personnage en rouge à t22,5). « YANIS BLOQUE LE BALLON » (t34,5) et « YANIS PORTE LE BALLON » (t46,5) montrent le personnage jaune (Maya) au lieu de Yanis bleu.
+C3 Parc de nuit | park (ciel violet étoilé, lune, arbres, banc, fontaine) reconnaissable | Hugo est un fantôme bleu translucide, pas « costume gris ». Clé 🔑 visible à plusieurs plans (t19,5 au sol, t34,5 en main) mais absente à t10,5 (« HUGO MONTRE LA CLÉ »). Titre qui touche/chevauche le haut de la tête ou de la coiffure sur plusieurs plans (t13,5 Camille, t49,5 Hugo). « HUGO REGARDE LE BANC » (t25,5) capté très sombre pendant le fondu (lisible plus tard).
+C4 Cuisine | kitchen (comptoirs, four, casseroles) reconnaissable | Gâteau toujours rose/blanc avec cerises : jamais brûlé/charbon, jamais doré (t52,5 « LE GÂTEAU EST DORÉ » montre encore le gâteau rose). Pas de fumée noire (scène 0), pas d'œufs ni de saladier (t34,5 « NINO CASSE LES ŒUFS »), pas de minuteur (t43,5/46,5 « CINQ MINUTES RESTENT »). Gâteau souvent au sol ou coupé par un bord du cadre (t28,5, 31,5, 34,5, 37,5, 40,5, 43,5, 46,5). « JADE GRATTE LE GÂTEAU » (t19,5) montre Paul + Nino, pas Jade. « PAUL GOÛTE LE GÂTEAU » (t25,5) montre Nino, pas Paul.
+A1 Rue (t2,5 ; 8,5 ; 90 ; 95) | street (immeubles, arbres, voitures, commerces, passages piétons) | Un seul personnage par plan, caméra fixe (inclinaison 0,00°, fov 40) et décor de fond présents. Défaut visible : une bande lavande/violette unie occupe tout le bas de l'image (~38 % de la hauteur, y≈600–960 sur 960) sur les 4 plans rue. À t90 (Sara) et t95 (Marc), une grosse enveloppe blanche au premier plan masque le bas du corps (jambes invisibles).
+A1 Plans intérieurs larges (t20,5 à 63,5) | hallway, bedroom, kitchen | NON CONFORMES : 2 à 3 personnages visibles par plan (Léo + Marc, ou Léo + Sara + Marc) sur les scènes 3 à 11 ; plus proches du plan large que du plan moyen solo. Caméra inclinée sur certains plans (0,87° à 6,20°). Tête de Léo signalée coupée à t20,5. Décors intérieurs présents et lisibles (couloir ascenseur bleu, pièce brune, cuisine).
+A5 Ascenseur (cache ElevenLabs, 144,066 s) | hallway / elevator (couloir, portes, tapis rouge, indicateur 6) | Voir section 5.
+
+DÉCORS MANQUANTS / NON MODÉLISÉS
+- Cour d'école fermée, préau, fissure de mur (C2 utilise la rue).
+- Tasse bleue, prénom gravé, pluie/porte pluvieuse (C1).
+- Costume gris du revenant (C3 utilise un fantôme bleu).
+- Gâteau brûlé/charbon, fumée noire, gâteau doré, œufs/saladier, minuteur (C4).
+- Rue A1 : pas de vrai sol de rue sous la bande lavande unie ; objets enveloppe géants masquant les jambes à t90/t95.
+
+DÉFAUTS DU BANC (SYNTHÈSE SANS ENJOLIVER)
+- Un personnage par plan : non respecté sur C1 (scènes 1, 5, 7, 14, 17 : 2 personnages par moments), C2 (t10,5 Maya coupée à gauche, t22,5 deux personnages, t25,5 personnage coupé à droite, 85 frames 2+ en scène 7), C3 (scènes 13, 15, 17 : 2 personnages sur 32/44/38 frames), C4 (scènes 6, 12, 13, 17 : 2 personnages, Nino coupé par le bord ou le four ; 145 frames 2+ en scène 17).
+- Têtes coupées (mesures CSV) : C1 106/104/174/158/184 frames-personnes sur scènes 1/5/7/14/17 ; C2 13/27 frames ; C3 110 frames-personnes cumulées ; C4 92/95/93/81/196 frames-personnes. Sur les planches 3 s, les coupes les plus visibles sont C1 t4,5 (Tom à gauche), C2 t10,5 (Maya à gauche), C4 t19,5 et t40,5 (Nino à droite), C4 t34,5 (Nino à gauche).
+- Objets principaux : tasse C1 non lisible, ballon C2 blanc/parfois absent, clé C3 parfois absente, gâteau C4 jamais brûlé/doré et souvent coupé par le cadre.
+- Titres : tous présents et lisibles ; chevauchement visage/coiffure mesuré sur 124 frames C1, 446 C2, 224 C3, 10 C4. Quelques captures 3 s tombent pendant un fondu (C1 t34,5 ; C3 t25,5 ; A5 t131,5) : le titre est alors pâle sur l'image fixe mais net sur l'image suivante.
+- Métriques automatiques : caméra hors pièce = 0, prop dans un mur = 0, hors décor = 0 pour C1–C4, A1 et A5. Aucune bande violette détectée par la métrique sur C1–C4 ; la bande lavande unie de A1 rue est un défaut visuel réel non capté par cette métrique.
+
+4. A1_COURT v22 (v_mxm6s6s15vsp, 99,134 s)
+- Re-rendu complet, 12 planches a1v22 ouvertes (t2,5 ; 8,5 ; 20,5 ; 25,5 ; 30,8 ; 36,8 ; 42 ; 47,5 ; 52,5 ; 63,5 ; 90 ; 95).
+- Points conformes : les 4 plans rue ciblés (t2,5 ; 8,5 ; 90 ; 95) sont bien en plan moyen, un personnage par plan, caméra fixe, avec décor de fond.
+- Restes ouverts : bande lavande unie en bas (~38 %) sur les 4 plans rue ; enveloppe géante masquant les jambes à t90/t95 ; scènes intérieures larges 3 à 11 toujours à 2–3 personnages (non conformes au « un personnage par plan »), avec inclinaison caméra 0,87–6,20°.
+
+5. A5 v22 (v_mxp766g7zlli, cache ElevenLabs, 144,066 s)
+- Re-rendu avec cache, 6 planches a5v22_elv ouvertes : t128,5 ; 130,2 ; 131,5 ; 133 ; 142,5 ; 143,5.
+- Mesures exactes de la boîte tête (aperçu, image 1080x1920) :
+  - t128,5 : Léo seul, tête 383 px / 1920 = 19,95 % (~20 %), personnage entier, aucun bord coupé.
+  - t131,5 : Zoé seule, tête 389 px / 1920 = 20,26 % (~20 %), personnage entier, aucun bord coupé (titre en fondu alpha 0,31 à cet instant ; net à t133).
+  - t130,2 : Zoé seule, tête 380 px / 1920 = 19,79 %, entier.
+  - t133 : Zoé seule, tête 396 px / 1920 = 20,63 %, entier.
+  - t142,5 et t143,5 : plan final à DEUX personnages (Léo + Zoé), pas un plan solo. Les deux corps sont entiers (pieds visibles), plus de coupe mi-corps ni de rampe diagonale forte, mais les têtes restent plus grosses que 20 % (Léo 442–447 px = 23,0–23,3 % ; Zoé 592–599 px = 30,8–31,2 %) et les bords de tête dépassent légèrement le cadre : Léo x0 = -90/-86 px (coupé à gauche), Zoé x1 = 1065/1096 px sur 1080 (touche/coupe à droite à t143,5). Mesure CSV : tete_coupee = 1 pour Léo et Zoé à 142,5 et 143,5.
+- Conclusion A5 : les plans solo t128,5 et t131,5 tiennent la cible ≈20 % et sont entiers ; le plan final à deux personnages t143,5 reste trop gros (≈23 % et ≈31 %) avec un léger rognage des têtes sur les bords gauche/droite.
+
+6. TESTS
+- Commande : bun test (suite complète).
+- Résultat final : 700 pass, 0 fail, 61 fichiers, 99 011 expect(), 67,99 s.
+- Correction apportée au test existant server/__tests__/casting_import.test.ts : il vérifiait l'ancienne ligne littérale scene3d.js (distribution.heros.nom). Il vérifie maintenant la ligne null-safe réellement en place (distribution.heros?.nom || "héros" / secondaire?.nom || "ami"), qui corrige le crash quand la distribution n'a qu'un rôle ou un rôle absent.
+- Tests ciblés série 22 : server/__tests__/histoires22.test.ts = 17 pass (13 + 4 banc).
+
+7. FICHIERS ET LIVRABLES
+- Code : web/js/scene3d.js, server/index.ts (un script importé n'est jamais réécrit par fitToTarget, même sans noFit), server/__tests__/casting_import.test.ts.
+- Scripts banc : livrables/test_ab/C1_cafe.txt, C2_cour_ecole.txt, C3_parc_revenant.txt, C4_cuisine_gateau.txt.
+- CSV : livrables/mesures_rendu_c1_cafe_v22.csv, c2_cour_v22.csv, c3_parc_v22.csv, c4_cuisine_v22.csv, a1_court_v22.csv, a5_v3_elevenlabs_v22.csv.
+- MP4 copiés dans C:\Sauvegardes\Montaj_rendus : a1_court_v22.mp4, a5_v3_v22_elevenlabs.mp4, c1_cafe_v22.mp4, c2_cour_v22.mp4, c3_parc_v22.mp4, c4_cuisine_v22.mp4 (les versions v21 ne sont pas écrasées).
+- Aucun MP3/MP4 dans Git. data/db.json non affiché et non commité.
+
+8. RESTES OUVERTS
+- Corriger le cadrage/les personnages multiples de A1 intérieur si le « un personnage par plan » doit s'appliquer à tous les plans larges.
+- Supprimer la bande lavande unie du sol de rue A1 et l'enveloppe géante qui masque les jambes à t90/t95.
+- Revoir le plan final A5 t143,5 (deux personnages) : reculer encore pour tête ≈20 % et aucun bord de tête hors cadre.
+- Modéliser ou remplacer les objets/décors manquants du banc (tasse bleue, ballon rouge, fissure/préau, gâteau brûlé/doré, fumée, œufs, minuteur, costume gris du revenant).
+- Faire respecter un seul personnage par plan sur C1–C4 et corriger les tenues Maya/Yanis.
+- Nettoyer la capture des mesures/planches pour que la prévisualisation UI n'écrive plus dans les tableaux du rendu (contourné ici par recoupe à la durée).
