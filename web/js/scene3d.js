@@ -10,7 +10,7 @@
 
 import * as THREE from "../vendor/three.module.js";
 import { sceneSet, sceneAction, sceneGuest, sceneProp, isIndoorSet, objectForSet, altSetsFor, namedSet, decorPourScene, bornesPiece, cameraDansPiece, etagesParScene, porteCabineOuverte, emojiObjet } from "./sets.js";
-import { aspectDe, cadreDe, castDeScene, estRevenant, figurantsDe, appliquerGenres, objetsPortesParScene, sujetDeScene, destinataireDeScene, gesteReciproque } from "./casting.js";
+import { aspectDe, cadreDe, castDeScene, estRevenant, costumeRevenantDefini, figurantsDe, appliquerGenres, objetsPortesParScene, sujetDeScene, destinataireDeScene, gesteReciproque } from "./casting.js";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
@@ -5296,69 +5296,76 @@ export function createStage3D(W, H, style, video, timeline) {
     // un personnage vivant. Le revenant garde le corps bleu translucide.
     const lc = distribution ? aspectDe(distribution.central) : null;
     const estRev = !distribution || estRevenant(distribution.central);
+    // Série 23 : si le script décrit le costume du revenant (« costume gris »),
+    // on garde ce costume à l'image. Le bleu translucide générique ne sert plus
+    // qu'aux revenants sans costume décrit.
+    const costumeScript = !!distribution && costumeRevenantDefini(distribution.central);
     const g = makeCharacter(pal, seedBase + 7, {
       sex: lc?.sex || "m",
       age: lc?.age || 46,
-      shirt: estRev ? "#2f6fd0" : lc?.shirt || "#2f8fe0",
-      pants: estRev ? "#1d3557" : lc?.pants || "#242a3a",
+      shirt: estRev && !costumeScript ? "#2f6fd0" : lc?.shirt || "#2f8fe0",
+      pants: estRev && !costumeScript ? "#1d3557" : lc?.pants || "#242a3a",
       cut: lc?.cut || "side",
-      hair: estRev ? lc?.hair || "#e6ecf7" : lc?.hair || "#3a2a1c",
-      skin: estRev ? lc?.skin : lc?.skin || "#d9a066",
+      hair: estRev && !costumeScript ? lc?.hair || "#e6ecf7" : lc?.hair || "#3a2a1c",
+      skin: estRev && !costumeScript ? lc?.skin : lc?.skin || "#d9a066",
       coat: lc?.coat || "",
+      vest: lc?.vest || "",
       scarf: lc?.scarf || "",
     });
     if (estRev) {
-      // une seule matière pour tout le corps : le fantôme reste pâle même quand
-      // il passe devant un mur de couleur
-      const ghostMat = new THREE.MeshStandardMaterial({
-        // Le corps entier est BLEU : en blanc cassé il se lisait comme un
-        // mannequin pâle, impossible à distinguer du héros sans lire.
-        color: 0x4f86e6,
-        // L'émission garde la teinte bleue même sous une lumière chaude : sans
-        // elle, une ampoule orange le virait au brun à l'image.
-        emissive: 0x2b56b4,
-        emissiveIntensity: 0.9,
-        roughness: 0.9,
-        metalness: 0,
-        transparent: true,
-        // ≤ 0,75 : le revenant se voit à travers, comme demandé pour le contrôle
-        // automatique (il reste bleu, teinte ≈ 215°).
-        opacity: 0.7,
-      });
-      g.root.traverse((o) => {
-        if (o.isMesh) o.material = ghostMat;
-      });
-      // Veste et casquette du revenant : le MÊME bleu translucide que le corps.
-      const blue = new THREE.MeshStandardMaterial({
-        color: 0x4f86e6,
-        emissive: 0x2b56b4,
-        emissiveIntensity: 0.9,
-        roughness: 1,
-        metalness: 0,
-        transparent: true,
-        opacity: 0.7,
-      });
-      const vest = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.78, 0.64), blue);
-      vest.position.y = 1.32;
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.72, 0.22, 20), blue);
-      cap.position.y = 3.3;
-      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.07, 0.4), blue);
-      visor.position.set(0, 3.22, 0.62);
-      const scarf = new THREE.Mesh(
-        new THREE.TorusGeometry(0.36, 0.13, 8, 20),
-        new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.9 })
-      );
-      scarf.rotation.x = Math.PI / 2;
-      scarf.position.y = 1.82;
-      // Tablier de travail : la deuxième marque du revenant, lisible de loin.
-      const apron = new THREE.Mesh(
-        new THREE.BoxGeometry(0.86, 0.98, 0.1),
-        new THREE.MeshStandardMaterial({ color: 0x1b3d73, roughness: 0.9 })
-      );
-      apron.position.set(0, 0.94, 0.34);
-      for (const m of [vest, cap, visor, scarf, apron]) {
-        m.castShadow = true;
-        g.root.add(m);
+      if (!costumeScript) {
+        // une seule matière pour tout le corps : le fantôme reste pâle même quand
+        // il passe devant un mur de couleur
+        const ghostMat = new THREE.MeshStandardMaterial({
+          // Le corps entier est BLEU : en blanc cassé il se lisait comme un
+          // mannequin pâle, impossible à distinguer du héros sans lire.
+          color: 0x4f86e6,
+          // L'émission garde la teinte bleue même sous une lumière chaude : sans
+          // elle, une ampoule orange le virait au brun à l'image.
+          emissive: 0x2b56b4,
+          emissiveIntensity: 0.9,
+          roughness: 0.9,
+          metalness: 0,
+          transparent: true,
+          // ≤ 0,75 : le revenant se voit à travers, comme demandé pour le contrôle
+          // automatique (il reste bleu, teinte ≈ 215°).
+          opacity: 0.7,
+        });
+        g.root.traverse((o) => {
+          if (o.isMesh) o.material = ghostMat;
+        });
+        // Veste et casquette du revenant : le MÊME bleu translucide que le corps.
+        const blue = new THREE.MeshStandardMaterial({
+          color: 0x4f86e6,
+          emissive: 0x2b56b4,
+          emissiveIntensity: 0.9,
+          roughness: 1,
+          metalness: 0,
+          transparent: true,
+          opacity: 0.7,
+        });
+        const vest = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.78, 0.64), blue);
+        vest.position.y = 1.32;
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.72, 0.22, 20), blue);
+        cap.position.y = 3.3;
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.07, 0.4), blue);
+        visor.position.set(0, 3.22, 0.62);
+        const scarf = new THREE.Mesh(
+          new THREE.TorusGeometry(0.36, 0.13, 8, 20),
+          new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.9 })
+        );
+        scarf.rotation.x = Math.PI / 2;
+        scarf.position.y = 1.82;
+        // Tablier de travail : la deuxième marque du revenant, lisible de loin.
+        const apron = new THREE.Mesh(
+          new THREE.BoxGeometry(0.86, 0.98, 0.1),
+          new THREE.MeshStandardMaterial({ color: 0x1b3d73, roughness: 0.9 })
+        );
+        apron.position.set(0, 0.94, 0.34);
+        for (const m of [vest, cap, visor, scarf, apron]) {
+          m.castShadow = true;
+          g.root.add(m);
+        }
       }
       const halo = new THREE.Group();
       halo.name = "ghostHalo";

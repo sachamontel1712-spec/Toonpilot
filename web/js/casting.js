@@ -195,6 +195,12 @@ export function estRevenant(personnage) {
   return /revenant|fantome|spectre|defunt|revient des morts|mort-vivant|ombre du passe/.test(trait);
 }
 
+/** Un revenant dont le script décrit le costume (ex. « costume gris ») garde
+ *  ce costume à l'image au lieu du fantôme bleu générique. */
+export function costumeRevenantDefini(personnage) {
+  return estRevenant(personnage) && !!aspectDe(personnage).coat;
+}
+
 /**
  * La distribution d'une scène.
  *

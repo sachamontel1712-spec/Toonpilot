@@ -23,6 +23,7 @@ import { createBudget } from "../budget";
 import { getStyle } from "../styles";
 import { ACTION_IDS } from "../llm";
 import { decorPourScene, resolveLieu } from "../../web/js/sets.js";
+import { aspectDe, costumeRevenantDefini } from "../../web/js/casting.js";
 
 const style = getStyle("roblox");
 const ACTIONS = [...ACTION_IDS];
@@ -59,6 +60,15 @@ describe("catalogue décors et objets", () => {
     expect(estDecorCatalogue("café")).toBe(true);
     expect(resoudreDecorCatalogue("café")).toBe("restaurant");
     expect(resoudreDecorCatalogue("lieu inventé")).toBe("");
+  });
+
+  test("revenant en costume gris : le costume du script est conservé", () => {
+    const hugo = { nom: "Hugo", trait: "revenant en costume gris" };
+    const look = aspectDe(hugo);
+    expect(look.coat).toBe("#6c7078");
+    expect(look.shirt).toBe("#eef1f4");
+    expect(costumeRevenantDefini(hugo)).toBe(true);
+    expect(costumeRevenantDefini({ nom: "Hugo", trait: "revenant" })).toBe(false);
   });
 
   test("le décor déclaré cour_ecole n'est pas remplacé par la rue", () => {
