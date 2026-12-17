@@ -346,7 +346,7 @@ describe("estimation avant voix et alerte quota", () => {
 describe("banc de généralisation — 4 scripts main", () => {
   const banc = [
     ["C1_cafe.txt", /tasse/i, /restaurant/],
-    ["C2_cour_ecole.txt", /ballon/i, /street/],
+    ["C2_cour_ecole.txt", /ballon/i, /cour_ecole/],
     ["C3_parc_revenant.txt", /revenant|Hugo/i, /park/],
     ["C4_cuisine_gateau.txt", /gâteau/i, /kitchen/],
   ] as const;

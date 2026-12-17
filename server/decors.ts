@@ -62,6 +62,7 @@ const LABELS: Record<string, string> = {
   basement: "cave",
   attic: "grenier",
   laundry: "laverie",
+  cour_ecole: "cour d'école, cour de récréation, préau",
 };
 
 function candidates(): string[] {
@@ -188,6 +189,7 @@ const ARTICLES: Record<string, string> = {
   basement: "la cave",
   attic: "le grenier",
   laundry: "la laverie",
+  cour_ecole: "la cour d'école",
 };
 
 export function decorPhrase(raw: any): string {

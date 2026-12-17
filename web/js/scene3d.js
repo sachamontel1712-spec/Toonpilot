@@ -1372,9 +1372,10 @@ function makeProp(emoji, pal) {
     g.add(screen);
     g.position.y = 1.05;
   } else if (e.includes("⚽")) {
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 20), MAT(0xf6f2e4)));
+    // Ballon rouge à panneaux crème : lisible comme « ballon rouge » (C2).
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 20), MAT(0xe23a32)));
     for (const [px, py, pz] of [[0, 0.4, 0], [0.3, -0.14, 0.22], [-0.3, -0.14, -0.22], [0.3, -0.14, -0.22], [-0.3, -0.14, 0.22]]) {
-      const patch = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), dark);
+      const patch = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), MAT(0xf6f2e4));
       patch.position.set(px, py, pz);
       patch.scale.setScalar(0.62);
       g.add(patch);
@@ -2000,6 +2001,96 @@ function vehicleMesh(kind, color) {
     }
   });
   return { g, wheels };
+}
+
+/** Cour d'école : sol de cour, mur de briques, portail, banc et arbres. */
+function buildCourEcole(pal) {
+  const g = new THREE.Group();
+  const sol = MAT(0xcbb692);
+  const herbe = MAT(0x4f9e3f);
+  const mur = MAT(0xb5523c);
+  const brique = MAT(0x8f3f2f);
+  const pierre = MAT(0xd9cdb8);
+  const bois = MAT(0x8a5a34);
+  const tronc = MAT(0x6b4423);
+  const feuille = MAT(0x2f8f34);
+  const feuille2 = MAT(0x3fae3f);
+  const fer = MAT(0x22232a);
+  const vitre = MAT(0x9fd0e8);
+
+  // sol : pelouse autour, grande cour sable/ocre devant l'école
+  g.add(box(90, 0.2, 90, herbe, 0, -0.16, -6));
+  g.add(box(28, 0.24, 20, sol, 0, -0.10, 0.5));
+  // marquage de terrain blanc, lisible au sol
+  for (const x of [-3.6, 3.6]) g.add(box(0.12, 0.02, 10, MAT(0xf2f2f2), x, 0.03, 0.2));
+  g.add(box(7.32, 0.02, 0.12, MAT(0xf2f2f2), 0, 0.03, -4.6));
+  g.add(box(7.32, 0.02, 0.12, MAT(0xf2f2f2), 0, 0.03, 3.2));
+
+  // mur de l'école au fond (briques + soubassement + couronnement clair)
+  const murZ = -5.2;
+  g.add(box(16, 5.4, 0.6, mur, 0, 2.7, murZ));
+  g.add(box(16.5, 0.26, 0.85, pierre, 0, 5.52, murZ));
+  g.add(box(16, 0.95, 0.14, brique, 0, 0.48, murZ + 0.37));
+  // fenêtres, porte et horloge : on lit une école
+  for (const x of [-5.4, -2.9, 1.6, 5.4]) {
+    g.add(box(1.35, 1.6, 0.12, MAT(0x3b2a2a), x, 3.35, murZ + 0.36));
+    g.add(box(1.12, 1.36, 0.06, vitre, x, 3.35, murZ + 0.44));
+    g.add(box(0.06, 1.36, 0.07, MAT(0xf2f2f2), x, 3.35, murZ + 0.48));
+    g.add(box(1.12, 0.06, 0.07, MAT(0xf2f2f2), x, 3.55, murZ + 0.48));
+  }
+  g.add(box(1.7, 2.9, 0.16, bois, -0.7, 1.45, murZ + 0.38));
+  g.add(box(0.1, 2.9, 0.1, MAT(0x6b4526), -0.7, 1.45, murZ + 0.47));
+  g.add(box(0.12, 0.12, 0.12, MAT(0xf0d25a), 0.28, 1.45, murZ + 0.5));
+  const horloge = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.12, 20), MAT(0xf6f2e4));
+  horloge.rotation.x = Math.PI / 2;
+  horloge.position.set(-0.7, 4.75, murZ + 0.42);
+  g.add(horloge);
+  g.add(box(0.06, 0.34, 0.06, MAT(0x1a1622), -0.7, 4.88, murZ + 0.5));
+  g.add(box(0.28, 0.06, 0.06, MAT(0x1a1622), -0.58, 4.75, murZ + 0.5));
+  // fissure du mur (le script C2 la cite) : lézarde sombre en haut à droite
+  g.add(box(0.08, 1.35, 0.08, MAT(0x3a1f18), 3.05, 4.35, murZ + 0.37));
+  const br1 = box(0.07, 0.85, 0.08, MAT(0x3a1f18), 3.25, 3.86, murZ + 0.37);
+  br1.rotation.z = 0.45;
+  g.add(br1);
+  const br2 = box(0.07, 0.75, 0.08, MAT(0x3a1f18), 2.82, 3.95, murZ + 0.37);
+  br2.rotation.z = -0.5;
+  g.add(br2);
+
+  // portail : deux piliers de pierre et une grille sombre, à droite du mur
+  for (const x of [2.1, 4.0]) {
+    g.add(box(0.5, 3.5, 0.65, pierre, x, 1.75, murZ + 0.18));
+    g.add(box(0.68, 0.2, 0.85, pierre, x, 3.62, murZ + 0.18));
+  }
+  for (let i = 0; i < 7; i++) {
+    g.add(box(0.085, 2.75, 0.09, fer, 2.42 + i * 0.23, 1.65, murZ + 0.28));
+  }
+  g.add(box(1.75, 0.12, 0.12, fer, 3.05, 3.0, murZ + 0.28));
+  g.add(box(1.75, 0.12, 0.12, fer, 3.05, 0.42, murZ + 0.28));
+
+  // banc en bois à gauche, devant le mur
+  g.add(box(2.7, 0.16, 0.82, bois, -3.0, 0.86, -0.3));
+  g.add(box(2.7, 0.72, 0.14, bois, -3.0, 1.24, 0.08));
+  for (const x of [-3.95, -2.05]) g.add(box(0.14, 0.86, 0.78, fer, x, 0.43, -0.3));
+
+  // arbres : un grand à gauche, un plus petit à droite
+  const arbre = (x, z, s) => {
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.26 * s, 0.34 * s, 2.8 * s, 10), tronc);
+    tr.position.set(x, 1.4 * s, z);
+    g.add(tr);
+    for (let k = 0; k < 3; k++) {
+      const crown = new THREE.Mesh(new THREE.SphereGeometry((1.25 - k * 0.18) * s, 14, 12), k === 1 ? feuille2 : feuille);
+      crown.position.set(x + (k === 2 ? 0.35 : 0) * s, (3.0 + k * 0.58) * s, z);
+      crown.castShadow = true;
+      g.add(crown);
+    }
+  };
+  arbre(-4.5, -2.7, 1.05);
+  arbre(4.2, -2.4, 0.82);
+
+  const l = new THREE.PointLight(0xfff6dc, 58, 24, 2);
+  l.position.set(0, 8.0, 2.0);
+  g.add(l);
+  return g;
 }
 
 /** Rue de jour : gazon, trottoir carrelé, route, maisons, ville au fond, trafic. */
@@ -4229,6 +4320,7 @@ const SET_BUILDERS = {
   hospital: buildHospital,
   office: buildOffice,
   park: buildPark,
+  cour_ecole: buildCourEcole,
   bus: buildBus,
   library: buildLibrary,
   gym: buildGym,
@@ -4864,6 +4956,9 @@ export function createStage3D(W, H, style, video, timeline) {
     group.userData.dressed = true;
     // la cabine d'ascenseur n'a aucun meuble : ni lampe, ni commode, ni table
     if (id === "elevator" || id === "hallway") return;
+    // la cour d'école a déjà tout son mobilier (banc, arbre, portail) : pas de
+    // table ni de commode d'intérieur.
+    if (id === "cour_ecole") return;
     const g = new THREE.Group();
     const wood = MAT(0x8a5a34);
     const metal = MAT(0x3c4250);

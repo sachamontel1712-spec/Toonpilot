@@ -208,7 +208,7 @@ function parseTexte(texte: string): ImportedScript {
     let corps = m[2].replace(/\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
     let lieu = "", heure = "", action = "";
     // Fin de ligne : « street/nuit poser », parfois suivie d'un symbole (⚠).
-    const queue = corps.match(/([a-zà-ÿ-]+)\/([a-zà-ÿ-]+)\s+([a-zà-ÿ-]+)(?=[^a-zà-ÿ]*$)/i);
+    const queue = corps.match(/([a-zà-ÿ_-]+)\/([a-zà-ÿ_-]+)\s+([a-zà-ÿ_-]+)(?=[^a-zà-ÿ]*$)/i);
     if (queue) {
       lieu = queue[1];
       heure = queue[2];

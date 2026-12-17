@@ -1,0 +1,20 @@
+INDEX_v23 — planches série 23 (images réellement rendues, canevas 540x960)
+Colonnes : fichier ; titre ; décor reconnaissable (oui/non — précision) ; objet principal visible (oui/non — précision) ; un seul personnage (oui/non — détail) ; coupe (oui/non — détail)
+
+C2 — cour d'école et ballon rouge (16 planches, toutes les 3 s ; durée rendue 48,6 s)
+c2v23_t1.5.jpg ; MAYA TIENT LE BALLON ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc, arbres, sol sable) ; oui — ballon rouge à panneaux crème au sol près de Maya ; oui (Maya, manteau jaune) ; non
+c2v23_t4.5.jpg ; YANIS COURT VERS MAYA ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc, arbres) ; oui — ballon rouge au sol à droite de Yanis ; oui (Yanis, sweat bleu) ; non
+c2v23_t7.5.jpg ; MAYA DONNE LE BALLON ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc) ; oui — ballon rouge au sol à gauche près du banc ; oui (Maya, manteau jaune) ; non
+c2v23_t10.5.jpg ; YANIS RATTRAPE LE BALLON ; oui — cour d'école (mur briques, fenêtres, porte, portail) ; oui — ballon rouge au sol à droite ; oui (Maya affichée, manteau jaune — Yanis attendu : erreur de casting à corriger) ; non
+c2v23_t13.5.jpg ; MAYA APPELLE YANIS ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc) ; oui — ballon rouge au sol à gauche ; oui (Maya, manteau jaune) ; non
+c2v23_t16.5.jpg ; MAYA MONTRE LE BALLON ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc) ; oui — ballon rouge au sol à gauche ; oui (Maya, manteau jaune) ; non
+c2v23_t19.5.jpg ; YANIS POSE LE BALLON ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc, arbres) ; oui — ballon rouge au sol à droite ; oui (Yanis, sweat bleu) ; non
+c2v23_t22.5.jpg ; LE BALLON ROULE ; oui — cour d'école (mur briques, fenêtres, arbre, sol sable) ; oui — ballon rouge au sol aux pieds de Maya ; oui (Maya, manteau jaune) ; non
+c2v23_t25.5.jpg ; LE BALLON REBONDIT ; oui — cour d'école (mur briques, fenêtres, porte, portail, banc, arbre) ; oui — ballon rouge au sol à droite ; oui (Maya, manteau jaune) ; non
+c2v23_t28.5.jpg ; MAYA COURT APRÈS ; oui — cour d'école (mur briques, fenêtres, porte, portail, banc, arbre) ; oui — ballon rouge au sol aux pieds de Maya ; oui (Maya, manteau jaune) ; non
+c2v23_t31.5.jpg ; LE BALLON EST INTACT ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc) ; oui — ballon rouge au sol à gauche ; oui (Maya, manteau jaune) ; non
+c2v23_t34.5.jpg ; LA FISSURE DU MUR ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc) ; oui — ballon rouge au sol à droite ; oui (Yanis, sweat bleu) ; non
+c2v23_t37.5.jpg ; À L'ABRI DU MUR ; oui — cour d'école (mur briques, porte, portail, arbre) ; oui — ballon rouge au sol entre les jambes de Maya ; oui (Maya, manteau jaune) ; non
+c2v23_t40.5.jpg ; YANIS PORTE LE BALLON ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc, arbres) ; oui — ballon rouge au sol au centre ; oui (Yanis, sweat bleu) ; non
+c2v23_t43.5.jpg ; MAYA REGARDE YANIS ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc) ; oui — ballon rouge au sol à gauche près du banc ; oui (Maya, manteau jaune) ; non
+c2v23_t46.5.jpg ; AVANT LA SONNERIE ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc) ; oui — ballon rouge au sol à droite ; oui (Yanis, sweat bleu) ; non

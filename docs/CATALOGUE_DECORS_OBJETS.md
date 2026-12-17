@@ -5,7 +5,7 @@ Ce document dit ce que le moteur 3D (`web/js/scene3d.js`, `web/js/sets.js`,
 un identifiant dans les listes ci-dessous ; le validateur refuse tout lieu ou
 tout objet hors catalogue (avertissement + réécriture ciblée).
 
-## 1. Décors dessinables (34 identifiants `SET_IDS`)
+## 1. Décors dessinables (35 identifiants `SET_IDS`)
 
 | Identifiant | Mots-clés déclencheurs | Repères visuels réels |
 |---|---|---|
@@ -43,11 +43,12 @@ tout objet hors catalogue (avertissement + réécriture ciblée).
 | `basement` | cave, sous-sol | murs de béton, tuyaux, chaudière, compteurs, étagères de cartons et bocaux, ampoule nue |
 | `attic` | grenier | poutres du toit, lucarne ronde, cartons empilés, malles, vieux fauteuil, lampe à huile, ampoule nue |
 | `laundry` | laverie | rangée de machines à hublot, paniers de linge, étagère à lessive, banc d'attente |
+| `cour_ecole` | cour d'école, cour de récréation, préau | sol de cour sable/ocre avec marquage blanc, mur de briques avec fenêtres, porte et horloge, fissure, portail à deux piliers et grille sombre, banc en bois, deux arbres |
 
 ### Décors ajoutés en série 23
 
-- `cour_ecole` (ajouté à l'étape 3a) : sol de cour, mur d'école, portail,
-  banc, arbre — remplace la rue pour C2. Voir le rapport 23 pour le commit.
+- `cour_ecole` (étape 3a) : sol de cour, mur d'école, portail, banc, arbre —
+  remplace la rue pour C2.
 - Le café de C1 utilise `restaurant` (comptoir, tables, tasses, machine à
   café, suspensions). L'alias français `café` est accepté par le validateur
   et donne `restaurant`.
@@ -64,7 +65,7 @@ l'objet.
 | `lettre` | ✉️ | enveloppe crème en 3D (rabat, timbre rouge) |
 | `sac` | 🎒 | sac à dos orange en blocs (poche avant, deux bretelles) |
 | `tasse` | ☕ | tasse bleue 3D (anse, soucoupe blanche, café) — ajoutée série 23 |
-| `ballon` | ⚽ | ballon sphérique blanc à pentagones sombres (couleur non paramétrée aujourd'hui) |
+| `ballon` | ⚽ | ballon sphérique rouge à panneaux crème (couleur fixe, pas de choix de couleur) |
 | `cle` | 🔑 | clé dorée en blocs (anneau, tige, panneton) |
 | `appareil_photo` | 📷 | appareil photo en blocs (boîtier, objectif, déclencheur jaune) |
 | `telephone` | 📱 | téléphone en blocs (écran bleu clair, bouton) |

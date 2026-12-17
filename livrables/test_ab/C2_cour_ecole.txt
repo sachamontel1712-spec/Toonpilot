@@ -2,24 +2,24 @@ SUJET : Dans la cour de l'école, un ballon rouge ne doit surtout pas franchir l
 PIPELINE : main (banc série 22, script écrit à la main)
 VOIX : eleven-npcz
 
-1. Dans la cour de l'école, Maya tient le ballon rouge contre son manteau jaune.  [MAYA TIENT LE BALLON] street/jour marcher
-2. Yanis court vers Maya, les mains tendues pour attraper le ballon rouge.  [YANIS COURT VERS MAYA] street/jour courir
-3. Maya donne le ballon rouge à Yanis, au milieu de la cour déserte.  [MAYA DONNE LE BALLON] street/jour donner
-4. Yanis court et rattrape le ballon rouge juste avant le mur de l'école.  [YANIS RATTRAPE LE BALLON] street/jour courir
-5. Maya appelle Yanis : le ballon rouge ne doit jamais passer le mur.  [MAYA APPELLE YANIS] street/jour appeler
-6. Yanis pousse le ballon rouge du pied, loin du mur de la cour.  [YANIS POUSSE LE BALLON] street/jour pousser
-7. Maya montre le ballon rouge à Yanis, puis elle regarde le portail.  [MAYA MONTRE LE BALLON] street/jour montrer
-8. Yanis pose le ballon rouge au sol, près du préau de l'école.  [YANIS POSE LE BALLON] street/jour poser
-9. Maya donne un coup de pied dans le ballon rouge, qui roule vers le mur.  [LE BALLON ROULE] street/jour frapper
-10. Yanis regarde le ballon rouge rebondir contre le mur de briques.  [LE BALLON REBONDIT] street/jour regarder
-11. Maya court après le ballon rouge avant qu'il ne sorte de la cour.  [MAYA COURT APRÈS] street/jour courir
-12. Yanis bloque le ballon rouge avec son pied, juste devant le mur.  [YANIS BLOQUE LE BALLON] street/jour pousser
-13. Maya rejoint Yanis, essoufflée, et elle regarde le ballon rouge intact.  [LE BALLON EST INTACT] street/jour marcher
-14. Yanis montre le mur de l'école à Maya, avec une fissure tout en haut.  [LA FISSURE DU MUR] street/jour montrer
-15. Maya pose le ballon rouge sous le préau, à l'abri du mur fissuré.  [À L'ABRI DU MUR] street/jour poser
-16. Yanis marche vers le portail de l'école, le ballon rouge sous le bras.  [YANIS PORTE LE BALLON] street/jour marcher
-17. Maya regarde Yanis s'éloigner avec le ballon rouge, puis elle sourit.  [MAYA REGARDE YANIS] street/jour regarder
-18. Dans la cour, Yanis rend le ballon rouge à Maya avant la sonnerie.  [AVANT LA SONNERIE] street/jour donner
+1. Dans la cour de l'école, Maya tient le ballon rouge contre son manteau jaune.  [MAYA TIENT LE BALLON] cour_ecole/jour marcher
+2. Yanis court vers Maya, les mains tendues pour attraper le ballon rouge.  [YANIS COURT VERS MAYA] cour_ecole/jour courir
+3. Maya donne le ballon rouge à Yanis, au milieu de la cour déserte.  [MAYA DONNE LE BALLON] cour_ecole/jour donner
+4. Yanis court et rattrape le ballon rouge juste avant le mur de l'école.  [YANIS RATTRAPE LE BALLON] cour_ecole/jour courir
+5. Maya appelle Yanis : le ballon rouge ne doit jamais passer le mur.  [MAYA APPELLE YANIS] cour_ecole/jour appeler
+6. Yanis pousse le ballon rouge du pied, loin du mur de la cour.  [YANIS POUSSE LE BALLON] cour_ecole/jour pousser
+7. Maya montre le ballon rouge à Yanis, puis elle regarde le portail.  [MAYA MONTRE LE BALLON] cour_ecole/jour montrer
+8. Yanis pose le ballon rouge au sol, près du préau de l'école.  [YANIS POSE LE BALLON] cour_ecole/jour poser
+9. Maya donne un coup de pied dans le ballon rouge, qui roule vers le mur.  [LE BALLON ROULE] cour_ecole/jour frapper
+10. Yanis regarde le ballon rouge rebondir contre le mur de briques.  [LE BALLON REBONDIT] cour_ecole/jour regarder
+11. Maya court après le ballon rouge avant qu'il ne sorte de la cour.  [MAYA COURT APRÈS] cour_ecole/jour courir
+12. Yanis bloque le ballon rouge avec son pied, juste devant le mur.  [YANIS BLOQUE LE BALLON] cour_ecole/jour pousser
+13. Maya rejoint Yanis, essoufflée, et elle regarde le ballon rouge intact.  [LE BALLON EST INTACT] cour_ecole/jour marcher
+14. Yanis montre le mur de l'école à Maya, avec une fissure tout en haut.  [LA FISSURE DU MUR] cour_ecole/jour montrer
+15. Maya pose le ballon rouge sous le préau, à l'abri du mur fissuré.  [À L'ABRI DU MUR] cour_ecole/jour poser
+16. Yanis marche vers le portail de l'école, le ballon rouge sous le bras.  [YANIS PORTE LE BALLON] cour_ecole/jour marcher
+17. Maya regarde Yanis s'éloigner avec le ballon rouge, puis elle sourit.  [MAYA REGARDE YANIS] cour_ecole/jour regarder
+18. Dans la cour, Yanis rend le ballon rouge à Maya avant la sonnerie.  [AVANT LA SONNERIE] cour_ecole/jour donner
 
 OBJECTIF : Garder le ballon rouge dans la cour sans qu'il franchisse le mur fissuré
 MOTS : 228

@@ -1024,6 +1024,7 @@ const SET_OBJECT = {
   laundry: "🧦",
   garage: "🔧",
   park: "⚽",
+  cour_ecole: "⚽",
   // La rue et le palier n'ont pas d'objet à eux : avant, une clé jaune
   // apparaissait sur le trottoir alors que le plan parlait d'une lettre.
   street: "",
@@ -1143,6 +1144,7 @@ export const SET_LABEL = {
   hospital: "Hôpital",
   office: "Bureau",
   park: "Parc",
+  cour_ecole: "Cour d'école",
   bus: "Bus",
   library: "Bibliothèque",
   gym: "Salle de sport",
@@ -1209,6 +1211,7 @@ export const SET_IDS = [
   "basement",
   "attic",
   "laundry",
+  "cour_ecole",
 ];
 
 /** Les mots français d'un lieu, rangés par décor réel du moteur. */
@@ -1246,6 +1249,7 @@ export const LIEU_ALIAS = {
   pharmacy: ["pharmacie"],
   postoffice: ["poste", "bureau de poste"],
   stairs: ["escalier", "cage d'escalier"],
+  cour_ecole: ["cour d'ecole", "cour ecole", "cour de recre", "preau"],
 };
 
 /** Normalise un mot de lieu et renvoie l'identifiant réel du décor, ou "". */
@@ -1260,8 +1264,12 @@ export function resolveLieu(name) {
   if (!key) return "";
   // un identifiant déjà valide passe tel quel
   if (SET_IDS.includes(key)) return key;
+  // Correspondance exacte d'abord : « cour ecole » ne doit pas tomber sur
+  // l'alias générique « cour » de la rue avant son propre décor.
   for (const [id, words] of Object.entries(LIEU_ALIAS)) {
     if (words.includes(key)) return id;
+  }
+  for (const [id, words] of Object.entries(LIEU_ALIAS)) {
     if (words.some((w) => key.includes(w))) return id;
   }
   return "";

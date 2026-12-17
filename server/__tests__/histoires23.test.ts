@@ -22,6 +22,7 @@ import { smallScript } from "../smallScript";
 import { createBudget } from "../budget";
 import { getStyle } from "../styles";
 import { ACTION_IDS } from "../llm";
+import { decorPourScene, resolveLieu } from "../../web/js/sets.js";
 
 const style = getStyle("roblox");
 const ACTIONS = [...ACTION_IDS];
@@ -39,7 +40,7 @@ function planAvecHorsCatalogue(n = 6): string {
     central: "Marcel, veste grise",
     scenes: Array.from({ length: n }, (_, i) => ({
       temps: i === 0 ? "a" : i === n - 1 ? "f" : "b",
-      lieu: i === 0 ? "cour d'ecole" : "street",
+      lieu: i === 0 ? "cour de la lune" : "street",
       heure: "jour",
       action: "marcher",
       obstacle: "Marcel attend",
@@ -53,10 +54,19 @@ function planAvecHorsCatalogue(n = 6): string {
 describe("catalogue décors et objets", () => {
   test("tous les décors du moteur sont reconnus, aucun décor inventé", () => {
     for (const id of SET_IDS_SERVER) expect(estDecorCatalogue(id)).toBe(true);
-    expect(estDecorCatalogue("cour d'ecole")).toBe(false); // pas encore de décor cour_ecole
+    expect(estDecorCatalogue("cour d'ecole")).toBe(true);
+    expect(resoudreDecorCatalogue("cour d'ecole")).toBe("cour_ecole");
     expect(estDecorCatalogue("café")).toBe(true);
     expect(resoudreDecorCatalogue("café")).toBe("restaurant");
     expect(resoudreDecorCatalogue("lieu inventé")).toBe("");
+  });
+
+  test("le décor déclaré cour_ecole n'est pas remplacé par la rue", () => {
+    expect(resolveLieu("cour_ecole")).toBe("cour_ecole");
+    expect(resolveLieu("cour d'école")).toBe("cour_ecole");
+    expect(resolveLieu("cour")).toBe("street");
+    expect(decorPourScene({ lieu: "cour_ecole" }).id).toBe("cour_ecole");
+    expect(decorPourScene({ lieu: "cour d'école" }).id).toBe("cour_ecole");
   });
 
   test("objets du catalogue : gâteau, lettre, sac, tasse, ballon, clé, appareil photo", () => {
@@ -128,7 +138,7 @@ describe("catalogue décors et objets", () => {
     expect(pObj).toContain("HORS CATALOGUE");
     expect(pObj).toContain("parapluie magique");
     const pLieux = prompts.find((p) => p.includes("corriges UNIQUEMENT les lieux"));
-    expect(pLieux).toContain("cour d'ecole");
+    expect(pLieux).toContain("cour de la lune");
     expect(script.scenes[0].lieu).toBe("classroom");
     expect(script.scenes.every((s: any) => s.objet === "ballon")).toBe(true);
     const avert = script.scenes.flatMap((s: any) => s.problems || []);
@@ -141,16 +151,16 @@ describe("catalogue décors et objets", () => {
     const res = await corrigerCataloguePlan({
       sujet: "test",
       objetBrut: "parapluie magique",
-      cellules: [{ lieu: "cour d'ecole" }, { lieu: "street" }],
+      cellules: [{ lieu: "cour de la lune" }, { lieu: "street" }],
       ask: async () => {
         appels += 1;
-        return JSON.stringify({ objetCle: "licorne", scenes: [{ scene: 1, lieu: "cour d'ecole" }] });
+        return JSON.stringify({ objetCle: "licorne", scenes: [{ scene: 1, lieu: "cour de la lune" }] });
       },
     });
     expect(appels).toBe(2);
     expect(res.objetCle).toBe("");
     expect(estDecorCatalogue(res.lieux[0])).toBe(true);
-    expect(res.lieux[0]).not.toBe("cour d'ecole");
+    expect(res.lieux[0]).not.toBe("cour de la lune");
     expect(res.lieux[1]).toBe("street");
     expect(res.messagesPlan.some((m) => m.includes("retiré"))).toBe(true);
     expect(res.parScene[0].message.includes("repli")).toBe(true);
