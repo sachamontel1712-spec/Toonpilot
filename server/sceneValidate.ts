@@ -27,6 +27,8 @@ export type SceneContext = {
   lieux: string[];
   /** Les verbes que le moteur 3D sait jouer (ACTION_IDS). */
   actions: string[];
+  /** Les objets du catalogue fermé (OBJET_IDS_SERVER). */
+  objets?: string[];
   /** Mots acceptés d'office : noms propres, objets du sujet, mots du plan. */
   vocabulaire?: string[];
   /** Mots refusés, en plus de la liste par défaut (handicap, maladie…). */
@@ -291,6 +293,15 @@ export function validateScene(
     const connus = (ctx?.lieux || []).map((l) => norm(l));
     if (connus.length && !connus.includes(lieu)) {
       problems.push(`Lieu inconnu : « ${scene.lieu} ». Choisis un décor de la liste : ${connus.slice(0, 8).join(", ")}.`);
+    }
+  }
+
+  // 4 bis. L'objet existe-t-il dans le catalogue du moteur 3D ?
+  if (scene?.objet) {
+    const objet = norm(scene.objet);
+    const connus = (ctx?.objets || []).map((o) => norm(o));
+    if (connus.length && !connus.includes(objet)) {
+      problems.push(`Objet hors catalogue : « ${scene.objet} ». Choisis un objet de la liste : ${connus.slice(0, 8).join(", ")}.`);
     }
   }
 

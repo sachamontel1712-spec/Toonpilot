@@ -955,6 +955,7 @@ const OBJECT_RULES = [
   { emoji: "\u{1F944}", words: ["cuillère", "cuillere", "cuillères", "cuilleres", "fourchette", "spoon"] },
   { emoji: "\u{1F52A}", words: ["couteau", "knife"] },
   { emoji: "\u{1F37E}", words: ["bouteille", "bouteilles", "bottle"] },
+  { emoji: "\u2615", words: ["tasse", "tasses", "mug", "cup"] },
 ];
 
 const OBJECT_CACHE = new WeakMap();
@@ -1069,6 +1070,57 @@ export function decorPourScene(scene) {
   const dehors = /rue|place|parc|jardin|cour|toit|terrasse|quai|foret|bois|pont|trottoir|ville|marche|port|plage|champ|hangar|entrepot|parking|quai/.test(declare);
   const famille = dehors ? "street" : "hallway";
   return { id: famille, declare, repli: true, avertissement: `Décor « ${declare} » inconnu du moteur : repli ${famille}.` };
+}
+
+/** Identifiant du catalogue serveur (`server/catalogue.ts`) → emoji du modèle 3D. */
+export const OBJET_EMOJI = {
+  gateau: "\u{1F382}",
+  lettre: "\u2709\uFE0F",
+  sac: "\u{1F392}",
+  tasse: "\u2615",
+  ballon: "\u26BD",
+  cle: "\u{1F511}",
+  appareil_photo: "\u{1F4F7}",
+  telephone: "\u{1F4F1}",
+  carnet: "\u{1F4D5}",
+  crayon: "\u270F\uFE0F",
+  panneau: "\u{1FAA7}",
+  boite_aux_lettres: "\u{1F4EE}",
+  miroir: "\u{1FA9E}",
+  valise: "\u{1F9F3}",
+  parapluie: "\u2602\uFE0F",
+  chaussette: "\u{1F9E6}",
+  cerf_volant: "\u{1FA81}",
+  craie: "\u{1F58D}\uFE0F",
+  etiquette: "\u{1F3F7}\uFE0F",
+  chapeau: "\u{1F3A9}",
+  argent: "\u{1F4B0}",
+  baguette: "\u{1F956}",
+  chaussure: "\u{1F45F}",
+  four: "\u{1F525}",
+  cadeau: "\u{1F381}",
+  ordinateur: "\u{1F4BB}",
+  recu: "\u{1F9FE}",
+  imprimante: "\u{1F5A8}\uFE0F",
+  cuillere: "\u{1F944}",
+  couteau: "\u{1F52A}",
+  bouteille: "\u{1F37E}",
+  velo: "\u{1F6B2}",
+  barriere: "\u26D4",
+  porte: "\u{1F6AA}",
+  chaise: "\u{1FA91}",
+  maison: "\u{1F3E0}",
+  bougie: "\u{1F56F}\uFE0F",
+  lampe_torche: "\u{1F526}",
+  feu: "\u{1F6A6}",
+  ticket: "\u{1F39F}\uFE0F",
+  tableau: "\u{1F5BC}\uFE0F",
+  parchemin: "\u{1F4DC}",
+  outil: "\u{1F527}",
+};
+
+export function emojiObjet(id) {
+  return OBJET_EMOJI[String(id || "").trim().toLowerCase()] || "";
 }
 
 export function objectForSet(id) {

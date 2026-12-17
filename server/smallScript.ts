@@ -18,6 +18,7 @@ import { BudgetExceeded, type Budget } from "./budget";
 
 import { MIN_SCENE_MOTS, validateScene } from "./sceneValidate";
 import { SET_IDS_SERVER, decorPhrase, decorsPrompt, resolveDecor } from "./decors";
+import { OBJET_IDS_SERVER, corrigerCataloguePlan, objetsPrompt } from "./catalogue";
 import {
   distributionPrompt,
   elementsEtrangers,
@@ -276,9 +277,10 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     `SUJET : ${topic}`,
     `FENÊTRE DE MOTS : ${n} scènes, ${fenetreMots} ; cible ${cibleMots} mots (≈ ${parScene} mots par scène).`,
     english
-      ? "Answer ONLY with compact JSON: {\"objectif\":\"what the returning character must finish, 8 words max\",\"objetCle\":\"one object, one word\",\"revenant\":\"name + one visible detail\",\"heros\":\"name + one visible detail\",\"scenes\":[{\"temps\":\"a|b|c|d|e|f\",\"lieu\":\"<one id from the list>\",\"heure\":\"aube|jour|soir|nuit\",\"action\":\"<one verb from the list>\"}]}"
-      : "Réponds UNIQUEMENT par un JSON compact : {\"objectif\":\"ce que le revenant doit finir, 8 mots maximum\",\"objetCle\":\"un objet tiré du SUJET, un mot\",\"heros\":\"prénom + un détail visible PRIS DU SUJET (sinon le prénom seul)\",\"secondaire\":\"prénom + un détail visible PRIS DU SUJET (sinon le prénom seul)\",\"central\":\"le revenant ou l'objet central : prénom ou nom + un détail PRIS DU SUJET (sinon le nom seul)\",\"scenes\":[{\"temps\":\"a|b|c|d|e|f\",\"lieu\":\"<un identifiant de la liste>\",\"heure\":\"aube|jour|soir|nuit\",\"action\":\"<un verbe de la liste>\",\"obstacle\":\"l'obstacle de CETTE scène, tiré du sujet, 10 mots maximum\",\"fait\":\"le fait de la scène, 8 mots maximum\",\"qui\":\"heros|revenant|tous\"}]}",
+      ? "Answer ONLY with compact JSON: {\"objectif\":\"what the returning character must finish, 8 words max\",\"objetCle\":\"one id from the OBJETS list\",\"revenant\":\"name + one visible detail\",\"heros\":\"name + one visible detail\",\"scenes\":[{\"temps\":\"a|b|c|d|e|f\",\"lieu\":\"<one id from the list>\",\"heure\":\"aube|jour|soir|nuit\",\"action\":\"<one verb from the list>\"}]}"
+      : "Réponds UNIQUEMENT par un JSON compact : {\"objectif\":\"ce que le revenant doit finir, 8 mots maximum\",\"objetCle\":\"un identifiant de la liste OBJETS\",\"heros\":\"prénom + un détail visible PRIS DU SUJET (sinon le prénom seul)\",\"secondaire\":\"prénom + un détail visible PRIS DU SUJET (sinon le prénom seul)\",\"central\":\"le revenant ou l'objet central : prénom ou nom + un détail PRIS DU SUJET (sinon le nom seul)\",\"scenes\":[{\"temps\":\"a|b|c|d|e|f\",\"lieu\":\"<un identifiant de la liste>\",\"heure\":\"aube|jour|soir|nuit\",\"action\":\"<un verbe de la liste>\",\"obstacle\":\"l'obstacle de CETTE scène, tiré du sujet, 10 mots maximum\",\"fait\":\"le fait de la scène, 8 mots maximum\",\"qui\":\"heros|revenant|tous\"}]}",
     english ? `DÉCORS (choisis un identifiant, rien d'autre) : ${decorsPrompt()}` : `DÉCORS (choisis un identifiant, rien d'autre) : ${decorsPrompt()}`,
+    english ? `OBJETS DESSINABLES (choisis un identifiant de la liste, rien d'autre) : ${objetsPrompt()}` : `OBJETS DESSINABLES (choisis un identifiant de la liste, rien d'autre) : ${objetsPrompt()}`,
     english ? `VERBES VISIBLES : ${actions.join(", ")}` : `VERBES VISIBLES : ${actions.join(", ")}`,
     english
       ? "- Six beats, in order: a return, b the 24 hours, c the trouble it causes, d the attempt, e the departure, f the ending. Never two beats missing.\n- One scene per entry, exactly " + n + " entries.\n- Beat f is the last entry.\n- No illness, no disability, no absurd object."
@@ -288,7 +290,14 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   const rawPlan = await ask(planPrompt, 30_000);
   const parsed = firstJson(rawPlan);
   const objectif = String(parsed?.objectif || "").replace(/\s+/g, " ").trim().slice(0, 90) || topic;
-  const objetCle = norm(parsed?.objetCle || "").split(" ")[0] || "";
+  const modelScenes: any[] = Array.isArray(parsed?.scenes) ? parsed.scenes : [];
+  const catalogue = await corrigerCataloguePlan({
+    sujet: topic,
+    objetBrut: parsed?.objetCle,
+    cellules: modelScenes,
+    ask: (p, ms) => ask(p, ms ?? 30_000),
+  });
+  const objetCle = catalogue.objetCle;
   const revenant = String(parsed?.revenant || parsed?.central || "").trim().slice(0, 60);
   const heros = String(parsed?.heros || "").trim().slice(0, 60);
   // La distribution est fixée par le plan : trois noms, trois rôles. Un trait
@@ -303,12 +312,11 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   // figée injectait « vélo », « ruban bleu » ou « brocante » dans un film sur
   // un ascenseur.
 
-  const modelScenes: any[] = Array.isArray(parsed?.scenes) ? parsed.scenes : [];
   const planScene: PlanScene[] = [];
   for (let i = 0; i < n; i++) {
     const cell = modelScenes[i] || {};
     const temps = /^[a-f]$/.test(String(cell?.temps || "")) ? String(cell.temps) : tempsFor(i, n);
-    const lieu = resolveDecor(cell?.lieu);
+    const lieu = catalogue.lieux[i] || resolveDecor(cell?.lieu);
     const heure = HEURES.includes(norm(cell?.heure)) ? norm(cell?.heure) : i < n * 0.6 ? "jour" : "nuit";
     const action = actions.includes(norm(cell?.action)) ? norm(cell?.action) : "marcher";
     planScene.push({
@@ -411,7 +419,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       const check = validateScene(
         { narration, temps: cell.temps, lieu: cell.lieu, heure: cell.heure, action: cell.action, objet: objetCle || undefined },
         prev ? { narration: prev.narration, objet: prev.objet } : null,
-        { lieux: SET_IDS_SERVER, actions, vocabulaire },
+        { lieux: SET_IDS_SERVER, actions, vocabulaire, objets: OBJET_IDS_SERVER },
       );
       // GÉNÉRATEUR SIMPLIFIÉ — trois règles BLOQUANTES seulement (la scène est
       // relancée) : au plus 2 prénoms (et aucun prénom hors distribution), le
@@ -541,6 +549,14 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       // Bloques (scène gardée malgré tout) puis avertissements, sans doublon.
       sc.problems = [...new Set([...bestProblems, ...bestAvert])];
     }
+    const avertCat = [
+      ...catalogue.parScene.filter((a) => a.i === i).map((a) => a.message),
+      ...(i === n - 1 ? catalogue.messagesPlan : []),
+    ];
+    if (avertCat.length) {
+      sc.fragile = true;
+      sc.problems = [...new Set([...(sc.problems || []), ...avertCat])];
+    }
     scenes.push(sc);
     args.onScene?.(sc, i, n);
   }
@@ -601,7 +617,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
         const check = validateScene(
           { narration, temps: sc.temps, lieu: sc.lieu, heure: sc.heure, action: sc.action, objet: sc.objet },
           avant ? { narration: avant.narration, objet: avant.objet } : null,
-          { lieux: SET_IDS_SERVER, actions, vocabulaire },
+          { lieux: SET_IDS_SERVER, actions, vocabulaire, objets: OBJET_IDS_SERVER },
         );
         if (check.ok) {
           sc.narration = narration;
@@ -652,7 +668,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
           const ckP = validateScene(
             { narration: narP, temps: sc.temps, lieu: sc.lieu, heure: sc.heure, action: sc.action, objet: sc.objet },
             avantP ? { narration: avantP.narration, objet: avantP.objet } : null,
-            { lieux: SET_IDS_SERVER, actions, vocabulaire },
+            { lieux: SET_IDS_SERVER, actions, vocabulaire, objets: OBJET_IDS_SERVER },
           );
           if (ckP.ok) {
             const old = sc.narration;
@@ -735,7 +751,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
           const check = validateScene(
             { narration, temps: sc.temps, lieu: sc.lieu, heure: sc.heure, action: sc.action, objet: sc.objet },
             avant ? { narration: avant.narration, objet: avant.objet } : null,
-            { lieux: SET_IDS_SERVER, actions, vocabulaire },
+            { lieux: SET_IDS_SERVER, actions, vocabulaire, objets: OBJET_IDS_SERVER },
           );
             if (check.ok) {
               sc.narration = narration;

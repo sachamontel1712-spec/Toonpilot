@@ -1,4 +1,4 @@
-import { sceneProp } from "./sets.js";
+import { sceneProp, emojiObjet } from "./sets.js";
 /**
  * Le pont entre la distribution écrite et les personnages à l'écran.
  *
@@ -520,7 +520,7 @@ export function destinataireDeScene(scene, distribution) {
 }
 
 /* Objets qui se tiennent à la main et restent en main d'une scène à l'autre. */
-export const OBJETS_A_MAIN = ["\u{1F382}", "\u2709\uFE0F", "\u{1F4F7}", "\u{1F4F1}", "\u{1F511}", "\u{1F392}"];
+export const OBJETS_A_MAIN = ["\u{1F382}", "\u2709\uFE0F", "\u{1F4F7}", "\u{1F4F1}", "\u{1F511}", "\u{1F392}", "\u2615"];
 
 /**
  * Objet porté persistant, scène par scène.
@@ -542,7 +542,7 @@ export function objetsPortesParScene(scenes, distribution) {
   let dernierEmoji = "";
   for (let i = 0; i < list.length; i++) {
     const sc = list[i];
-    const emoji = sceneProp(sc);
+    const emoji = sceneProp(sc) || emojiObjet(sc?.objet);
     if (emoji && OBJETS_A_MAIN.includes(emoji)) {
       dernierEmoji = emoji;
       const bas = net((sc?.narration || "") + " " + (sc?.text || ""));

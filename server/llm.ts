@@ -1,4 +1,6 @@
 import type { Style } from "./styles";
+import { SET_IDS_SERVER, decorsPrompt } from "./decors";
+import { objetsPrompt } from "./catalogue";
 import { BudgetExceeded, createBudget, type Budget } from "./budget";
 import { smallScript } from "./smallScript";
 import { ensembleScript } from "./ensembleScript";
@@ -321,10 +323,12 @@ OBJECTIF DU REVENANT — c'est le fil de TOUTE l'histoire :
 INTERDIT : un gag fondé sur un handicap ou une maladie ; un objet ou un lieu qui ne sert pas l'objectif (fauteuil roulant, robinet qui inonde la rue, pantoufles à trois pommes) ; une phrase de remplissage ; un mot qui n'existe pas.
 
 DÉCOR, HEURE ET OBJET — le dessin doit montrer ce que la phrase dit :
-- « objetCle » : l'objet de l'histoire, un seul pour tout le film (un vélo, une lettre, une clé), 1 mot, sans accent (velo, lettre, cle). Il apparaît dans TOUTES les scènes qui le nomment.
+- « objetCle » : l'objet de l'histoire, un seul pour tout le film, UN identifiant de la liste OBJETS ci-dessous (ex. velo, lettre, cle, gateau, tasse, ballon). Il apparaît dans TOUTES les scènes qui le nomment. Aucun état d'objet (brûlé, plein, vide, fumée, minuteur) n'est dessiné par le moteur : ne les promets pas.
 - « lieu » par scène : UN identifiant pris dans cette liste, la seule que le moteur sait dessiner :
-  street (rue), square (place), workshop (atelier), shop (boutique, vitrine), bakery (boulangerie), townhall (mairie), landing (palier, porche), garage (cour, garage), market (marché), kitchen (cuisine), bedroom (chambre), classroom (école), hallway (couloir), park (parc), library (bibliothèque), station (gare).
+  ${decorsPrompt()}.
   Si la scène parle d'un lieu absent de la liste, prends le plus proche et garde le mot du lieu dans la phrase.
+- OBJETS DESSINABLES (choisis un identifiant de la liste, rien d'autre) : ${objetsPrompt()}.
+- Un lieu ou un objet hors catalogue est refusé par le validateur (avertissement + réécriture ciblée).
 - « heure » par scène : aube, jour, soir ou nuit, déduite de la phrase (deux heures du matin = nuit, six heures = aube, le matin = jour).
 - « qui » par scène : revenant, heros ou tous — qui agit à l'image.
 - La DERNIÈRE scène porte « fin » : true, et son fait montre ce que dit la chute (l'enfant sur le vélo, la lettre ouverte).
@@ -1286,24 +1290,7 @@ export function keepStructureFields<
 }
 
 /** Les décors que le moteur 3D sait dessiner. Le plan répond avec un de ceux-là. */
-export const DECOR_IDS = [
-  "street",
-  "square",
-  "workshop",
-  "shop",
-  "bakery",
-  "townhall",
-  "landing",
-  "garage",
-  "market",
-  "kitchen",
-  "bedroom",
-  "classroom",
-  "hallway",
-  "park",
-  "library",
-  "station",
-] as const;
+export const DECOR_IDS: readonly string[] = [...SET_IDS_SERVER];
 
 /** Le décor écrit par le modèle devient un identifiant connu, ou rien. */
 export function groupKey(raw: any): string {
@@ -1313,10 +1300,10 @@ export function groupKey(raw: any): string {
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z]/g, "");
   if (!t) return "";
-  if ((DECOR_IDS as readonly string[]).includes(t)) return t;
+  if (DECOR_IDS.includes(t)) return t;
   const ALIAS: Record<string, string> = {
     rue: "street",
-    place: "square",
+    place: "street",
     atelier: "workshop",
     boutique: "shop",
     vitrine: "shop",

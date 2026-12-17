@@ -9,7 +9,7 @@
  */
 
 import * as THREE from "../vendor/three.module.js";
-import { sceneSet, sceneAction, sceneGuest, sceneProp, isIndoorSet, objectForSet, altSetsFor, namedSet, decorPourScene, bornesPiece, cameraDansPiece, etagesParScene, porteCabineOuverte } from "./sets.js";
+import { sceneSet, sceneAction, sceneGuest, sceneProp, isIndoorSet, objectForSet, altSetsFor, namedSet, decorPourScene, bornesPiece, cameraDansPiece, etagesParScene, porteCabineOuverte, emojiObjet } from "./sets.js";
 import { aspectDe, cadreDe, castDeScene, estRevenant, figurantsDe, appliquerGenres, objetsPortesParScene, sujetDeScene, destinataireDeScene, gesteReciproque } from "./casting.js";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -1399,6 +1399,24 @@ function makeProp(emoji, pal) {
     for (let k = 0; k < 4; k++) g.add(box(0.62 - k * 0.1, 0.06, 0.05, MAT(0x8a8a92), -0.06, 0.34 - k * 0.22, 0.04));
     g.add(box(0.3, 0.08, 0.05, MAT(0xd63a32), -0.2, -0.44, 0.04));
     g.position.y = 1.05;
+  } else if (e.includes("☕")) {
+    // Tasse bleue : soucoupe blanche, tasse bleue, anse et café. Modèle propre
+    // (série 23) pour que le plan puisse choisir « tasse » sans objet gris.
+    const bleu = MAT(0x2f6fd6);
+    const blanc = MAT(0xf2f2f2);
+    const cafe = MAT(0x4a2c1a);
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.06, 20), blanc));
+    const tasse = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.24, 0.44, 20), bleu);
+    tasse.position.y = 0.25;
+    g.add(tasse);
+    const surface = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.02, 20), cafe);
+    surface.position.y = 0.475;
+    g.add(surface);
+    const anse = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.045, 8, 18), bleu);
+    anse.position.set(0.34, 0.27, 0);
+    anse.rotation.y = Math.PI / 2;
+    g.add(anse);
+    g.position.y = 0.9;
   } else if (e.includes("🖨")) {
     // imprimante : caisse sombre, bac à papier, feuille qui sort
     g.add(box(1.5, 0.9, 1.1, MAT(0x3d3040), 0, 0.45, 0));
@@ -5348,7 +5366,7 @@ export function createStage3D(W, H, style, video, timeline) {
   // une expression régulière sur des émojis compare des demi-octets UTF-16 et
   // acceptait n'importe quel émoji, d'où un cube gris pour l'imprimante ou
   // l'hôpital, qui n'ont pas de modèle.
-  const PROP_SET = new Set(["🎂", "🚲", "⛔", "🚪", "🗝", "🔑", "🪑", "🛋", "🏠", "🏚", "🪞", "🪟", "🕯", "🔦", "🌙", "🚦", "📕", "✏", "📮", "🪧", "📷", "✉", "📱", "🎒", "💰", "🎁", "💻", "⚽", "🔪", "🍾", "☂", "🧦", "🪁", "🖍", "🏷", "🎩", "🧳", "🧾", "🖨", "🥄", "🏥", "🥾", "🧹", "🍲", "💡", "🎟", "🥽", "🖼", "📜", "🔧", "🥖", "👟", "🔥"]);
+  const PROP_SET = new Set(["🎂", "🚲", "⛔", "🚪", "🗝", "🔑", "🪑", "🛋", "🏠", "🏚", "🪞", "🪟", "🕯", "🔦", "🌙", "🚦", "📕", "✏", "📮", "🪧", "📷", "✉", "📱", "🎒", "💰", "🎁", "💻", "⚽", "🔪", "🍾", "☂", "🧦", "🪁", "🖍", "🏷", "🎩", "🧳", "🧾", "🖨", "🥄", "🏥", "🥾", "🧹", "🍲", "💡", "🎟", "🥽", "🖼", "📜", "🔧", "🥖", "👟", "🔥", "☕"]);
   const hasPropModel = (emoji) => [...String(emoji || "").replace(/\uFE0F/g, "")].some((c) => PROP_SET.has(c));
   function setProp(emoji, visible, count = 1) {
     if (currentProp) {
@@ -7075,7 +7093,8 @@ export function createStage3D(W, H, style, video, timeline) {
     // Une barrière demandée par le geste passe avant un objet de décor : la
     // scène « le gardien lève la barrière » doit montrer une vraie barrière.
     const barrierCue = act === "barriere";
-    const namedPropNow = endZone ? "" : bikeCue ? "🚲" : barrierCue ? "⛔" : sceneProp(cur) || (keyPropEmoji && Math.abs(idx) % 2 === 0 ? keyPropEmoji : "");
+    const objetChoisi = !endZone ? emojiObjet(cur?.objet) : "";
+    const namedPropNow = endZone ? "" : objetChoisi || (bikeCue ? "🚲" : barrierCue ? "⛔" : sceneProp(cur) || (keyPropEmoji && Math.abs(idx) % 2 === 0 ? keyPropEmoji : ""));
     // objet porté persistant : une fois pris, il reste en main jusqu'à ce que le
     // script dise qu'il est posé, donné ou perdu. Aucun plan ne le remplace.
     const porte = portesParScene.length
@@ -7096,7 +7115,7 @@ export function createStage3D(W, H, style, video, timeline) {
     const bikeRide = isBike && act === "rouler";
     // Un objet tenu dans la main se pose à hauteur de main, près du héros ; un
     // objet encombrant (valise, maison) reste au sol, à côté de lui.
-    const HAND_PROP = /[🗝🔑✏🖍🏷🧦📱☂🎂]/;
+    const HAND_PROP = /[🗝🔑✏🖍🏷🧦📱☂🎂☕]/;
     const copies = propCount(cur);
     if (!endZone && planShotCur.kind === "insert") {
       setProp(propEmoji, true, copies);
@@ -8033,7 +8052,7 @@ export function createStage3D(W, H, style, video, timeline) {
         } catch {}
         // Un petit objet pose (lettre, photo) se met devant tous les nommes :
         // dans une chambre ou une cuisine, un meuble ne le cache plus.
-        const petitPose = /[✉📷📱🔑🗝]/.test(String(propEmoji || ""));
+        const petitPose = /[✉📷📱🔑🗝☕]/.test(String(propEmoji || ""));
         let ozPose = rF.position.z + 0.92 * scF;
         if (petitPose) {
           let zMaxPose = rF.position.z;
@@ -8053,7 +8072,7 @@ export function createStage3D(W, H, style, video, timeline) {
         const oy = 1.12 * scF;
         // Les petits objets (lettre, photo, telephone) passent un peu plus
         // devant le corps : un autre personnage ne les cache plus.
-        const petitObjet = /[✉📷📱🔑🗝]/.test(String(propEmoji || ""));
+        const petitObjet = /[✉📷📱🔑🗝☕]/.test(String(propEmoji || ""));
         let oz = rF.position.z + 0.95 * scF;
         if (petitObjet) {
           // Un petit objet tenu par un personnage au fond doit passer DEVANT

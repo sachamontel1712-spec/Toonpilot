@@ -11,6 +11,7 @@ import type { SmallArgs } from "./smallScript";
 import { tempsFor } from "./smallScript";
 import { MAX_MOTS, MIN_MOTS, motsPourSecondes, secondesDeMots } from "./agents";
 import { SET_IDS_SERVER, decorPhrase, decorsPrompt, resolveDecor } from "./decors";
+import { OBJET_IDS_SERVER, corrigerCataloguePlan, objetsPrompt } from "./catalogue";
 import { validateScene } from "./sceneValidate";
 import {
   chuteProblemes,
@@ -77,32 +78,40 @@ export async function ensembleScript(args: SmallArgs): Promise<Script> {
   const planPrompt = [
     "Tu prépares un film vertical court.",
     `SUJET : ${topic}`,
-    'Réponds UNIQUEMENT par un JSON compact : {"objectif":"ce que le héros doit finir, 8 mots maximum","objetCle":"un objet tiré du SUJET, un mot","heros":"prénom + un détail visible PRIS DU SUJET (sinon le prénom seul)","secondaire":"prénom + un détail visible PRIS DU SUJET (sinon le prénom seul)","central":"le revenant ou l\'objet central : prénom ou nom + un détail PRIS DU SUJET (sinon le nom seul)","scenes":[{"temps":"a|b|c|d|e|f","lieu":"<un identifiant de la liste>","heure":"aube|jour|soir|nuit","action":"<un verbe de la liste>","obstacle":"l\'obstacle de CETTE scène, tiré du sujet, 10 mots maximum","fait":"le fait de la scène, 8 mots maximum","cause":"ce qui l\'a provoqué, 8 mots maximum","qui":"heros|revenant|tous"}]}',
+    'Réponds UNIQUEMENT par un JSON compact : {"objectif":"ce que le héros doit finir, 8 mots maximum","objetCle":"un identifiant de la liste OBJETS","heros":"prénom + un détail visible PRIS DU SUJET (sinon le prénom seul)","secondaire":"prénom + un détail visible PRIS DU SUJET (sinon le prénom seul)","central":"le revenant ou l\'objet central : prénom ou nom + un détail PRIS DU SUJET (sinon le nom seul)","scenes":[{"temps":"a|b|c|d|e|f","lieu":"<un identifiant de la liste>","heure":"aube|jour|soir|nuit","action":"<un verbe de la liste>","obstacle":"l\'obstacle de CETTE scène, tiré du sujet, 10 mots maximum","fait":"le fait de la scène, 8 mots maximum","cause":"ce qui l\'a provoqué, 8 mots maximum","qui":"heros|revenant|tous"}]}',
     `DÉCORS (choisis un identifiant, rien d'autre) : ${decorsPrompt()}`,
+    `OBJETS DESSINABLES (choisis un identifiant de la liste, rien d'autre) : ${objetsPrompt()}`,
     `VERBES VISIBLES : ${actions.join(", ")}`,
     `- Six temps, dans l'ordre : a le retour, b ses 24 h, c le problème causé, d la tentative, e le départ, f la chute. Exactement ${n} entrées, f en dernier.`,
-    "- L'OBJET CLÉ et chaque OBSTACLE sortent du SUJET. Aucun objet venu d'une autre histoire n'entre dans le film.",
+    "- L'OBJET CLÉ et chaque OBSTACLE sortent du SUJET. Aucun objet venu d'une autre histoire n'entre dans le film. Aucun état d'objet (brûlé, plein, vide, fumée, minuteur) n'est dessiné par le moteur.",
     "- DISTRIBUTION FIXE : trois noms, un trait visible chacun. Aucun autre prénom dans le film.",
   ].join("\n");
   calls += 1;
   const parsed = firstJson(await ask(planPrompt, 40_000));
   const objectif = String(parsed?.objectif || "").replace(/\s+/g, " ").trim().slice(0, 90) || topic;
-  const objetCle = norm(parsed?.objetCle || "").split(" ")[0] || "";
+  const objetBrutCle = norm(parsed?.objetCle || "").split(" ")[0] || "";
   const heros = String(parsed?.heros || "").trim().slice(0, 60);
   const revenant = String(parsed?.central || "").trim().slice(0, 60);
   const distBrute: Distribution | null =
     lireDistribution({ heros: parsed?.heros, secondaire: parsed?.secondaire, central: parsed?.central }) ||
-    lireDistribution({ heros: heros || "Le héros", secondaire: parsed?.secondaire || "l'ami", central: revenant || objetCle || "l'objet" });
+    lireDistribution({ heros: heros || "Le héros", secondaire: parsed?.secondaire || "l'ami", central: revenant || objetBrutCle || "l'objet" });
   // Un trait que le SUJET ne dit pas est retiré (même règle que smallScript).
   const distribution: Distribution | null = distBrute ? traitsDuSujet(distBrute, `${topic} ${objectif}`) : null;
 
   const modelScenes: any[] = Array.isArray(parsed?.scenes) ? parsed.scenes : [];
+  const catalogue = await corrigerCataloguePlan({
+    sujet: topic,
+    objetBrut: parsed?.objetCle,
+    cellules: modelScenes,
+    ask: (p, ms) => { calls += 1; return ask(p, ms ?? 30_000); },
+  });
+  const objetCle = catalogue.objetCle;
   const lignes: Ligne[] = [];
   for (let i = 0; i < n; i++) {
     const cell = modelScenes[i] || {};
     lignes.push({
       temps: /^[a-f]$/.test(String(cell?.temps || "")) ? String(cell.temps) : tempsFor(i, n),
-      lieu: resolveDecor(cell?.lieu),
+      lieu: catalogue.lieux[i] || resolveDecor(cell?.lieu),
       heure: HEURES.includes(norm(cell?.heure)) ? norm(cell?.heure) : i < n * 0.6 ? "jour" : "nuit",
       action: actions.includes(norm(cell?.action)) ? norm(cell?.action) : "marcher",
       fait: String(cell?.fait || "").replace(/\s+/g, " ").trim().slice(0, 90),
@@ -163,7 +172,7 @@ export async function ensembleScript(args: SmallArgs): Promise<Script> {
     const check = validateScene(
       { narration, temps: ligne.temps, lieu: ligne.lieu, heure: ligne.heure, action: ligne.action, objet: objetCle || undefined },
       avant ? { narration: avant.narration, objet: avant.objet } : null,
-      { lieux: SET_IDS_SERVER, actions, vocabulaire },
+      { lieux: SET_IDS_SERVER, actions, vocabulaire, objets: OBJET_IDS_SERVER },
     );
     const pbs = [...check.problems];
     if (distribution) {
@@ -221,7 +230,7 @@ export async function ensembleScript(args: SmallArgs): Promise<Script> {
     if (!narration) {
       throw new Error(`SCENE_SANS_PHRASE : scène ${i + 1} absente du lot et non réécrite.`);
     }
-    scenes.push({
+    const scCree: ScriptScene = {
       narration,
       text: etiquetteDepuisFait(ligne.fait || narration),
       emoji: (style as any)?.emojis?.[i % ((style as any)?.emojis?.length || 1)] || "🎬",
@@ -237,7 +246,16 @@ export async function ensembleScript(args: SmallArgs): Promise<Script> {
       action: ligne.action,
       fin: i === n - 1 ? true : undefined,
       ...(problems.length ? { fragile: true, problems } : {}),
-    });
+    };
+    const avertCat = [
+      ...catalogue.parScene.filter((a) => a.i === i).map((a) => a.message),
+      ...(i === n - 1 ? catalogue.messagesPlan : []),
+    ];
+    if (avertCat.length) {
+      scCree.fragile = true;
+      scCree.problems = [...new Set([...(scCree.problems || []), ...avertCat])];
+    }
+    scenes.push(scCree);
   }
 
   // ---- 4. Durée et plancher de mots (22), par appels dédiés.
