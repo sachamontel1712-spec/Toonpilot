@@ -25,7 +25,7 @@ export const OBJETS_CATALOGUE: ObjetCatalogue[] = [
   { id: "lettre", emoji: "✉️", motsCles: ["lettre", "lettres", "enveloppe", "enveloppes", "courrier"], rendu: "enveloppe crème en 3D (rabat, timbre rouge)", etats: [] },
   { id: "sac", emoji: "🎒", motsCles: ["sac", "sac à dos", "sac a dos", "cartable"], rendu: "sac à dos orange en blocs (poche avant, deux bretelles)", etats: [] },
   { id: "tasse", emoji: "☕", motsCles: ["tasse", "tasses", "mug"], rendu: "tasse bleue 3D (anse, soucoupe blanche, café)", etats: [] },
-  { id: "ballon", emoji: "⚽", motsCles: ["ballon", "ballons", "ball", "football"], rendu: "ballon sphérique blanc à pentagones sombres (couleur non paramétrée)", etats: [] },
+  { id: "ballon", emoji: "⚽", motsCles: ["ballon", "ballons", "ball", "football"], rendu: "ballon sphérique rouge à panneaux crème (couleur fixe, pas de choix de couleur)", etats: [] },
   { id: "cle", emoji: "🔑", motsCles: ["clé", "cle", "clés", "cles", "clef", "clefs"], rendu: "clé dorée en blocs (anneau, tige, panneton)", etats: [] },
   { id: "appareil_photo", emoji: "📷", motsCles: ["appareil photo", "appareil-photo", "photo", "photos", "photographie", "polaroid"], rendu: "appareil photo en blocs (boîtier, objectif, déclencheur jaune)", etats: [] },
   { id: "telephone", emoji: "📱", motsCles: ["téléphone", "telephone", "portable", "smartphone", "phone"], rendu: "téléphone en blocs (écran bleu clair, bouton)", etats: [] },

@@ -1,0 +1,122 @@
+RAPPORT JOUR HISTOIRES 23
+Série 23 (Histoires) — planches, catalogue fermé, C2/C1/C3, un personnage par plan, A1 v23
+Dernier commit de code avant ce rapport : 284a9bf (branche niches-proto, poussée).
+
+1) PLANCHES v22 (étape 1)
+- Planches v22 livrées dans livrables/planches/ : c1v22, c2v22, c3v22, c4v22,
+  a1v22 (12), a5v22 (instants modifiés) + INDEX_v22.txt.
+- Commit b539225, poussé.
+
+2) CATALOGUE FERMÉ DÉCORS / OBJETS / ÉTATS (étape 2)
+- Catalogue serveur : server/catalogue.ts ; catalogue lisible : docs/CATALOGUE_DECORS_OBJETS.md
+  et ce rapport.
+- DÉCORS dessinables (35 identifiants, SET_IDS_SERVER) : decorsPrompt() les donne au
+  générateur. Mots-clés et repères visuels détaillés dans docs/CATALOGUE_DECORS_OBJETS.md.
+  Exemples : street (rue, maisons, arbres, voitures, passage piéton), hallway (couloir,
+  portes, lampe, ascenseur), bedroom (lit, table, lampe), kitchen (comptoir, casseroles,
+  tabourets), restaurant (café : comptoir, tables, tasses, machine à café), park (parc de
+  nuit : banc, lampadaire, lune, arbres, allée), cour_ecole (sol de cour, mur de briques,
+  portail, banc, arbres), elevator, classroom, shop, etc.
+- OBJETS dessinables (43 identifiants, OBJET_IDS_SERVER) avec rendu 3D réel dans
+  web/js/scene3d.js (makeProp) : gateau, lettre (enveloppe crème, rabat, timbre rouge),
+  sac (sac à dos orange), tasse (tasse bleue, anse, soucoupe blanche, café),
+  ballon (rouge à panneaux crème), cle (clé dorée), appareil_photo (boîtier, objectif),
+  telephone, carnet, crayon, panneau, boite_aux_lettres, miroir, valise, parapluie,
+  chaussette, cerf_volant, craie, etiquette, chapeau, argent, baguette, chaussure, four,
+  cadeau, ordinateur, recu, imprimante, cuillere, couteau, bouteille, velo, etc.
+- ÉTATS d'objet : aucun état graphique n'existe dans le moteur. Pas de gâteau brûlé,
+  pas de fumée, pas de minuteur, pas de tasse vide/pleine, pas de lettre ouverte/fermée,
+  pas de sac plein/vide, pas de ballon dégonflé. Le catalogue le dit explicitement
+  (`etats: []`) et le prompt interdit de promettre un état.
+- Prompt générateur : lieu et objet choisis dans une liste fermée. objetsPrompt() donne
+  maintenant les identifiants seuls (les mots-clés français restent dans docs/ et
+  server/catalogue.ts) pour qu'un objet d'une autre histoire n'entre pas dans le prompt
+  (test « le sujet ne fuit pas »).
+- Validateur : tout lieu ou objet hors catalogue est refusé. corrigerCataloguePlan()
+  garde un avertissement et fait une réécriture ciblée par le modèle ; si la réponse
+  reste hors catalogue ou est muette, repli sûr (décor proche / aucun objet promis).
+  Test avec fournisseur factice : histoires23.test.ts (7 tests).
+- Correctif de compatibilité : 5 anciens tests utilisaient `objetCle: "ascenseur"`
+  (pas un objet dessinable) ; leurs fixtures passent à `carnet` pour respecter le
+  catalogue fermé. Les assertions de ces tests ne sont pas modifiées.
+
+3) C2, C1, C3 (étape 3)
+- C2 (cour d'école + ballon) : décor `cour_ecole` ajouté (sol sable/ocre, mur de briques,
+  horloge, fenêtres, porte, portail, banc, deux arbres) ; ballon rouge à panneaux crème.
+  Commit dc3e45d. Planches c2v23 (16, toutes les 3 s) livrées et vérifiées une par une
+  (INDEX_v23). Vidéo C2 540x960 ré-uploadée (HTTP 200) au moment de l'étape 3a.
+- C1 (café + tasse bleue) : lieu `restaurant` (comptoir, tables, tasses, machine à café) ;
+  tasse bleue 3D ajoutée (anse, soucoupe blanche, café). Commit 9296633. Planches c1v23
+  (17, toutes les 3 s) livrées et vérifiées.
+- C3 (parc + revenant au costume gris + clé) : costumeRevenantDefini() conserve le
+  costume gris décrit par le script ; la clé dorée suit le personnage nommé réellement
+  visible (correctif racinePorte). Commit 41e4697. Planches c3v23 (16, toutes les 3 s)
+  livrées et vérifiées ; clé visible sur tous les plans qui la citent.
+- C4 (gâteau brûlé, fumée, minuteur) : HORS CATALOGUE, non traité. Aucune planche C4
+  livrée dans INDEX_v23 ; seule la mesure de contrôle étape 4 a été faite. Les images
+  C4 montrent un gâteau rose normal, sans fumée ni minuteur (états inexistants).
+
+4) UN PERSONNAGE PAR PLAN ET COUPES SÈCHES (étape 4)
+- Modifs web/js/scene3d.js : plansDeuxInterieur() ne produit plus de deux-plans pour
+  l'échange ni pour la chute (alternance de plans moyens, coupes sèches) ; « il/ils »
+  ne fait plus entrer le héros quand un personnage nommé est présent ; le partenaire est
+  caché dans les plans solo et au carton de fin ; l'insert ne masque plus le secondaire
+  nommé ; le fantôme est caché dès que la scène ne le nomme pas ; l'objet tenu suit le
+  personnage nommé visible ; caméra fixe en intérieur solo à trois nommés (C4).
+- Planches C1, C2, C3 mises à jour après ces correctifs et re-vérifiées (INDEX_v23).
+- Mesure : échantillonnage 10 Hz sur le canevas 1080x1920, colonne `min_dans_cadre_id`
+  et `nb_visibles` dans livrables/mesures_rendu_*_v23.csv.
+  C1 : 507 mesures, min dans_cadre_id 1,000, 0 sous 0,98, 0 plan à deux, 0 tête coupée.
+  C2 : 487 mesures, min 1,000, 0 sous 0,98, 0 plan à deux, 18 images avec tête signalée
+       coupée par la boîte englobante AABB de la tête (voir reste ouvert).
+  C3 : 477 mesures, min 1,000, 0 sous 0,98, 0 plan à deux, 10 images avec tête signalée
+       coupée par l'AABB (voir reste ouvert).
+  C4 : 511 mesures, min 1,000, 0 sous 0,98, 0 plan à deux, 0 tête coupée.
+- Commit 3d1f522. Aucun défaut visuel de tête coupée vu sur les planches C1/C2/C3
+  ouvertes après correctif ; les drapeaux C2/C3 viennent de l'AABB de tête qui dépasse
+  légèrement le bord alors que la silhouette du personnage reste entière (dans_cadre_id
+  = 1,000). Ce point de métrique est signalé, pas masqué.
+
+5) A1 v23 (étape 5)
+- Durée rendue courante : 87,99 s (timeline audio vitesse 1,129). Les anciens instants
+  t90/t95 de a1v22 sont hors de cette timeline ; les 12 planches a1v23 sont :
+  t2,5 ; 8,5 ; 16,5 ; 24,5 ; 32,5 ; 40,5 ; 48,5 ; 56,5 ; 64,5 ; 72,5 ; 80,5 ; 86,5.
+- Bande lavande en bas des plans de rue : le dallage de `street` (buildStreet) est
+  prolongé jusqu'au bas du cadre (z ≈ 25 au lieu de 8,35). Les 4 planches de rue
+  montrent maintenant un sol dallé beige jusqu'au bord, sans bande lavande unie.
+- Enveloppe géante : l'échelle du modèle lettre (✉️) est réduite à 0,36 APRÈS tous les
+  réglages d'échelle du moteur. Mesure hauteur enveloppe / hauteur personnage à
+  l'écran : 0,089 (t16,5) ; 0,120 (t24,5) ; 0,155 (t32,5) ; 0,151 (t48,5) ;
+  0,117 (t72,5) ; 0,107 (t80,5) ; 0,161 (t86,5). Maximum 0,161 ≤ 0,25 demandé.
+- Intérieurs : les scènes à plusieurs nommés incluant le revenant passent aussi par
+  plansSoloExterieur() (un personnage par plan, caméra fixe) ; les scènes 4 à 12 ne
+  montrent plus 2 ou 3 personnages. Mesure A1 v23 : 880 instants à 10 Hz, min
+  dans_cadre_id 1,000, 0 sous 0,98, 0 plan à deux, 0 tête coupée.
+- Planches a1v23 (12) livrées dans livrables/planches/ et décrites dans INDEX_v23.
+- Commit 284a9bf. Aucun MP4 A1/C1/C3 n'a été ré-encodé ni ré-uploadé à cette étape :
+  les planches v23 sont rendues sur le canevas 540x960 avec le code courant et la
+  timeline audio exacte.
+
+6) TESTS
+- `bun test` complet : 707 pass, 0 fail, 99 117 assertions, 62 fichiers (~68 s).
+- Tests ciblés catalogue/validateur : histoires23.test.ts + casting.test.ts = 31 pass.
+
+7) CE QUI RESTE OUVERT (sans enjoliver)
+- C4 hors catalogue : gâteau brûlé, fumée noire, minuteur et états d'objet ne sont pas
+  dessinés ; C4 n'est pas traité (pas de planches livrées). Les images C4 montrent un
+  gâteau normal.
+- C2/C3 : la métrique AABB `tetes_coupees` signale encore 18 images C2 et 10 images C3
+  (bords de plans/inserts) alors que `dans_cadre_id` vaut 1,000 et que les planches
+  visuelles ne montrent pas de tête tranchée. La métrique de tête est plus stricte que
+  la silhouette ; à harmoniser si l'audit exige `tetes_coupees = 0` sur cette colonne.
+- Vidéos : C1, C3 et A1 gardent leur ancien MP4 (v22) ; seules les planches v23 et les
+  mesures ont été produites. C2 avait été ré-uploadée à l'étape 3a. Aucun MP4 n'est
+  dans Git.
+- A1 : la durée v23 (87,99 s) diffère de la durée v22 (99,13 s) ; les instants t90/t95
+  ne sont plus dans la timeline. L'enveloppe a été mesurée à tous ses instants visibles
+  (t16,5 à t86,5) et reste ≤ 0,161 de la hauteur du personnage.
+- C1 : la scène « DEUX TASSES » ne montre qu'une seule tasse (un seul modèle d'objet
+  principal par scène) ; le carton de fin est désormais à un seul personnage.
+- A5_v3 n'a pas été touchée.
+- Les deux plans d'accueil/sortie d'ascenseur (porteSurZoe, sortieCouloir) restent des
+  deux-plans réservés à A5_v3 ; ils n'apparaissent pas dans C1–C4/A1.
