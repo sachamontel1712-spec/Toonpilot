@@ -57,8 +57,25 @@ const serveur = Bun.serve({
        signature sont vérifiés par le serveur, pas seulement par le navigateur. */
     if (u.pathname === "/api/photo") return reponsePhoto(req);
 
+    /* Page de contrôle locale : servie à /controle/, avec ses scripts
+       ../generateur/ qui retombent sur les fichiers du générateur. */
+    if (u.pathname === "/controle") {
+      return new Response(null, { status: 302, headers: { Location: "/controle/" } });
+    }
+    if (u.pathname === "/controle/" || u.pathname === "/controle/index.html") {
+      const pageControle = resolve(join(ICI, "..", "controle", "index.html"));
+      const fichierPage = Bun.file(pageControle);
+      if (!(await fichierPage.exists())) return new Response("absente", { status: 404 });
+      return new Response(fichierPage, {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
+
     /* Fichiers du générateur, et rien d'autre : pas de dossier parent. */
-    const demande = u.pathname === "/" ? "/index.html" : u.pathname;
+    const cheminDemande = u.pathname.startsWith("/generateur/")
+      ? "/" + u.pathname.slice("/generateur/".length)
+      : u.pathname;
+    const demande = cheminDemande === "/" ? "/index.html" : cheminDemande;
     const chemin = normalize(join(ICI, decodeURIComponent(demande)));
     /* resolve + minuscules : Windows mélange / et \ dans ses chemins. */
     if (!resolve(chemin).toLowerCase().startsWith(RACINE)) return new Response("hors du dossier", { status: 403 });

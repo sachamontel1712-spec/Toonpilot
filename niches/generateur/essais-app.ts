@@ -190,14 +190,70 @@ if (genEnLigne) {
     if (r.status !== 200 || type.indexOf("javascript") < 0) oublisGen.push(s + " (" + r.status + ", " + type + ")");
   }
 }
-try {
-  serveurGen.kill();
-} catch {}
 ajouter(
   "chaque script référencé par la page est servi par le générateur",
   genEnLigne && oublisGen.length === 0,
   !genEnLigne ? "serveur du générateur absent" : oublisGen.join(", ") || scriptsPage.length + " scripts",
 );
+
+/* La page de contrôle locale : servie par l'app et par le générateur,
+   avec ses scripts ../generateur/... du même dossier. */
+const refsControle = (h: string) =>
+  [...h.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)]
+    .map((m) => m[1])
+    .filter((s) => !/^(?:https?:|\/\/)/.test(s));
+const controleApp = await fetch(base + "/niches/controle/");
+const controleHtml = await controleApp.text();
+ajouter(
+  "la page de contrôle est servie par l'app",
+  controleApp.status === 200 && controleHtml.indexOf("Contrôle des 20 règles") > 0,
+  String(controleApp.status),
+);
+const controleSansBarre = await fetch(base + "/niches/controle", { redirect: "manual" });
+ajouter(
+  "page de contrôle sans barre oblique finale : redirection",
+  controleSansBarre.status === 302 && String(controleSansBarre.headers.get("location") || "").indexOf("/niches/controle/") === 0,
+  String(controleSansBarre.status) + " " + String(controleSansBarre.headers.get("location") || ""),
+);
+const oublisControleApp: string[] = [];
+for (const s of refsControle(controleHtml)) {
+  const url = new URL(s, base + "/niches/controle/");
+  const r = await fetch(base + url.pathname);
+  const texte = await r.text();
+  const attendu = await Bun.file(join(RACINE, "niches", "generateur", s.replace(/^\.\.\/generateur\//, ""))).text();
+  const type = r.headers.get("content-type") || "sans type";
+  if (r.status !== 200 || type.indexOf("javascript") < 0 || texte !== attendu) oublisControleApp.push(s + " (" + r.status + ", " + type + ")");
+}
+ajouter(
+  "les scripts de la page de contrôle sont servis par l'app",
+  refsControle(controleHtml).length === 4 && oublisControleApp.length === 0,
+  oublisControleApp.join(", ") || refsControle(controleHtml).length + " scripts",
+);
+
+let controleGenOk = false;
+let scriptsControleGenOk = false;
+if (genEnLigne) {
+  const r = await fetch(`http://127.0.0.1:${PORT_GEN}/controle/`);
+  const h = await r.text();
+  controleGenOk = r.status === 200 && h.indexOf("Contrôle des 20 règles") > 0;
+  const refs = refsControle(h);
+  const oublis: string[] = [];
+  for (const s of refs) {
+    const url = new URL(s, `http://127.0.0.1:${PORT_GEN}/controle/`);
+    const rr = await fetch(url.href);
+    const type = rr.headers.get("content-type") || "sans type";
+    if (rr.status !== 200 || type.indexOf("javascript") < 0) oublis.push(s + " (" + rr.status + ", " + type + ")");
+  }
+  scriptsControleGenOk = refs.length === 4 && oublis.length === 0;
+}
+ajouter(
+  "la page de contrôle et ses scripts sont servis par le générateur",
+  genEnLigne && controleGenOk && scriptsControleGenOk,
+  !genEnLigne ? "serveur du générateur absent" : controleGenOk ? (scriptsControleGenOk ? "page et 4 scripts" : "scripts absents") : "page absente",
+);
+try {
+  serveurGen.kill();
+} catch {}
 
 const horsDossier = await fetch(base + "/niches/pre-remplissage/..%2F..%2Fserver%2Findex.ts");
 const corpsHors = await horsDossier.text();

@@ -67,6 +67,7 @@
   }
 
   var total = { reussi: 0, rate: 0, non_verifie: 0, sites: 0 };
+  sortie.textContent = "";
 
   window.DEMOS.forEach(function (fiche) {
     var site = MontajVitrine.construireSite(fiche, { inlineCss: false });

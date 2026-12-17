@@ -1311,6 +1311,18 @@ Bun.serve({
       if (fichierPrefill && FICHIERS_PREFILL.has(fichierPrefill[1])) {
         return serveFile(join(ROOT, "niches", "generateur", fichierPrefill[1]));
       }
+      /* La page de contrôle locale : ses scripts ../generateur/ tombent sur
+         les mêmes fichiers que le pré-remplissage, rien de plus n'est exposé. */
+      if (p === "/niches/controle") {
+        return new Response(null, { status: 302, headers: { Location: "/niches/controle/" + url.search } });
+      }
+      if (p === "/niches/controle/" || p === "/niches/controle/index.html") {
+        return serveFile(join(ROOT, "niches", "controle", "index.html"));
+      }
+      const fichierControle = p.match(/^\/niches\/generateur\/([\w.-]+)$/);
+      if (fichierControle && FICHIERS_PREFILL.has(fichierControle[1])) {
+        return serveFile(join(ROOT, "niches", "generateur", fichierControle[1]));
+      }
       /* Les feuilles de rendez-vous par metier, que la page ouvre par un
          chemin relatif : /niches/rendez-vous/questions-boulanger.html. */
       const feuilleMetier = p.match(/^\/niches\/rendez-vous\/(questions[-\w]*\.html)$/);
