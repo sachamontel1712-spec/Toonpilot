@@ -1,0 +1,94 @@
+INDEX_v22 — planches série 22 (images réellement encodées, canevas 540x960)
+Colonnes : fichier ; titre ; décor reconnaissable (oui/non — précision) ; objet principal visible (oui/non — précision) ; un seul personnage (oui/non — détail) ; coupe (oui/non — détail)
+c1v22_t1.5.jpg ; LINA ESSUIE LE COMPTOIR ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; oui (Lina) ; non
+c1v22_t4.5.jpg ; TOM ENTRE TREMPÉ ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; non (Lina + Tom coupé gauche) ; oui — Tom bord gauche
+c1v22_t7.5.jpg ; LINA POSE LA TASSE ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; oui (Lina) ; non
+c1v22_t10.5.jpg ; UN PRÉNOM GRAVÉ ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; oui (Tom) ; non
+c1v22_t13.5.jpg ; LINA RECULE ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; oui (Lina) ; non
+c1v22_t16.5.jpg ; TOM MONTRE LA TASSE ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; non (Tom + Lina) ; non
+c1v22_t19.5.jpg ; TOM MONTRE LA TASSE ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; oui (Lina) ; non
+c1v22_t22.5.jpg ; UNE SECONDE TASSE ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; oui (Lina) ; non
+c1v22_t25.5.jpg ; TOM REND LA TASSE ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; non (Tom + Lina) ; non
+c1v22_t28.5.jpg ; LINA REGARDE TOM ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; oui (Lina) ; non
+c1v22_t31.5.jpg ; TOM FRAPPE LE COMPTOIR ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; oui (Tom) ; non
+c1v22_t34.5.jpg ; TOM RECULE ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; oui (Tom) ; non
+c1v22_t37.5.jpg ; TOM RECULE ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; oui (Tom) ; non
+c1v22_t40.5.jpg ; LA PLUIE TOMBE ENCORE ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; oui (Tom) ; non
+c1v22_t43.5.jpg ; LA PLUIE TOMBE ENCORE ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; oui (Tom) ; non
+c1v22_t46.5.jpg ; TOM POSE SA MAIN ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; oui (Tom) ; non
+c1v22_t49.5.jpg ; LE CAFÉ SE REFERME ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; oui (Tom) ; non
+c1v22_t52.5.jpg ; LINA GARDE LA TASSE ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; non (Lina + Tom) ; non
+c1v22_t55.5.jpg ; (carton de fin, sans titre) ; oui — café (comptoir, lampes, tables) ; non — tasse bleue non identifiable (objet mesuré 🥄) ; non (Lina + Tom) ; non
+c2v22_t1.5.jpg ; MAYA TIENT LE BALLON ; non — rue thème école (pas une cour) ; oui — ballon blanc au sol, pas rouge ; oui (Maya) ; non
+c2v22_t4.5.jpg ; YANIS COURT VERS MAYA ; non — rue thème école (pas une cour) ; oui — ballon blanc, pas rouge ; oui (Yanis) ; non
+c2v22_t7.5.jpg ; MAYA DONNE LE BALLON ; non — rue thème école (pas une cour) ; oui — ballon blanc, pas rouge ; oui (Maya) ; non
+c2v22_t10.5.jpg ; YANIS RATTRAPE LE BALLON ; non — rue thème école (pas une cour) ; oui — ballon blanc ; non (Yanis + Maya coupée gauche) ; oui — Maya bord gauche
+c2v22_t13.5.jpg ; MAYA APPELLE YANIS ; non — rue thème école (pas une cour) ; oui — ballon blanc ; oui (Maya) ; non
+c2v22_t16.5.jpg ; YANIS POUSSE LE BALLON ; non — rue thème école (pas une cour) ; oui — ballon blanc ; oui (Yanis) ; non
+c2v22_t19.5.jpg ; MAYA MONTRE LE BALLON ; non — rue thème école (pas une cour) ; oui — ballon blanc ; oui (Maya) ; non
+c2v22_t22.5.jpg ; YANIS POSE LE BALLON ; non — rue thème école (pas une cour) ; oui — ballon blanc ; non (Yanis + personnage en rouge) ; non
+c2v22_t25.5.jpg ; LE BALLON ROULE ; non — rue thème école (pas une cour) ; oui — ballon blanc partiel ; non (Maya + personnage coupé droite) ; oui — personnage bord droit
+c2v22_t28.5.jpg ; LE BALLON REBONDIT ; non — rue thème école (pas une cour) ; non — ballon non vu sur la planche ; oui (Maya) ; non
+c2v22_t31.5.jpg ; MAYA COURT APRÈS ; non — rue thème école (pas une cour) ; oui — ballon blanc ; oui (Maya) ; non
+c2v22_t34.5.jpg ; YANIS BLOQUE LE BALLON ; non — rue thème école (pas une cour) ; oui — ballon blanc ; oui (Maya jaune, titre Yanis) ; non
+c2v22_t37.5.jpg ; LE BALLON EST INTACT ; non — rue thème école (pas une cour) ; non — ballon non vu sur la planche ; oui (Maya) ; non
+c2v22_t40.5.jpg ; LA FISSURE DU MUR ; non — rue thème école (pas une cour) ; non — pas de ballon ni de fissure ; oui (personnage bleu) ; non
+c2v22_t43.5.jpg ; À L'ABRI DU MUR ; non — rue thème école (pas une cour) ; non — ballon non vu, pas d'abri ; oui (Maya) ; non
+c2v22_t46.5.jpg ; YANIS PORTE LE BALLON ; non — rue thème école (pas une cour) ; oui — ballon blanc ; oui (Maya jaune, titre Yanis) ; non
+c2v22_t49.5.jpg ; MAYA REGARDE YANIS ; non — rue thème école (pas une cour) ; oui — ballon blanc ; oui (Maya) ; non
+c2v22_t52.5.jpg ; AVANT LA SONNERIE ; non — rue thème école (pas une cour) ; oui — ballon blanc ; oui (personnage bleu) ; non
+c3v22_t1.5.jpg ; CAMILLE DANS LE PARC ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Camille) ; non
+c3v22_t4.5.jpg ; HUGO APPARAÎT ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Hugo) ; non
+c3v22_t7.5.jpg ; CAMILLE REGARDE HUGO ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Camille, clé en main) ; non
+c3v22_t10.5.jpg ; HUGO MONTRE LA CLÉ ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Hugo, clé tenue) ; non
+c3v22_t13.5.jpg ; CAMILLE RECULE ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Camille) ; non
+c3v22_t16.5.jpg ; HUGO APPELLE CAMILLE ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Hugo) ; non
+c3v22_t19.5.jpg ; CLÉ SUR LE BANC ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Camille) ; non
+c3v22_t22.5.jpg ; HUGO TEND LA MAIN ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Hugo) ; non
+c3v22_t25.5.jpg ; HUGO REGARDE LE BANC ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Hugo) ; non
+c3v22_t28.5.jpg ; CAMILLE VERS LA SORTIE ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Camille) ; non
+c3v22_t31.5.jpg ; CAMILLE VERS LA SORTIE ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Camille) ; non
+c3v22_t34.5.jpg ; CAMILLE DONNE LA CLÉ ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Camille) ; non
+c3v22_t37.5.jpg ; HUGO GARDE LA CLÉ ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Hugo) ; non
+c3v22_t40.5.jpg ; LE BANC DU PARC ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Camille) ; non
+c3v22_t43.5.jpg ; HUGO S'ÉLOIGNE ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Hugo) ; non
+c3v22_t46.5.jpg ; CAMILLE APPELLE HUGO ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Camille) ; non
+c3v22_t49.5.jpg ; HUGO DISPARAÎT ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Hugo) ; non
+c3v22_t52.5.jpg ; (carton de fin, sans titre) ; oui — parc de nuit (ciel violet, lune, banc, fontaine) ; oui — clé 🔑 visible (sauf si titre contraire) ; oui (Camille) ; non
+c4v22_t1.5.jpg ; PAUL SORT LE GÂTEAU ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc (pas brûlé) ; oui (Paul) ; non
+c4v22_t4.5.jpg ; JADE REGARDE LE GÂTEAU ; oui — cuisine (comptoirs, four) ; non — gâteau non visible ; oui (Jade) ; non
+c4v22_t7.5.jpg ; NINO POSE LE GÂTEAU ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc au sol ; oui (Nino) ; non
+c4v22_t10.5.jpg ; PAUL MONTRE LE GÂTEAU ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc ; oui (Paul) ; non
+c4v22_t13.5.jpg ; JADE FRAPPE LE COMPTOIR ; oui — cuisine (comptoirs, four) ; non — gâteau non visible ; oui (Jade) ; non
+c4v22_t16.5.jpg ; NINO COUPE LE GÂTEAU ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc ; oui (Nino) ; non
+c4v22_t19.5.jpg ; JADE GRATTE LE GÂTEAU ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc ; non (Paul + Nino) ; oui — Nino bord droit
+c4v22_t22.5.jpg ; JADE DONNE LE GÂTEAU ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc ; oui (Jade) ; non
+c4v22_t25.5.jpg ; PAUL GOÛTE LE GÂTEAU ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc ; oui (Nino, titre Paul) ; non
+c4v22_t28.5.jpg ; PAUL MONTRE LE FOUR ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc (coupé gauche) ; oui (Paul) ; non
+c4v22_t31.5.jpg ; UN NOUVEAU GÂTEAU ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc ; oui (Jade) ; non
+c4v22_t34.5.jpg ; NINO CASSE LES ŒUFS ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc ; oui (Nino) ; oui — Nino bord gauche
+c4v22_t37.5.jpg ; PAUL FRAPPE LE FOUR ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc ; non (Paul + Nino derrière le four) ; oui — Nino bord droit
+c4v22_t40.5.jpg ; JADE FERME LE FOUR ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc ; non (Jade + Nino) ; oui — Nino bord droit
+c4v22_t43.5.jpg ; CINQ MINUTES RESTENT ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc (coupé droite) ; oui (Nino) ; non
+c4v22_t46.5.jpg ; CINQ MINUTES RESTENT ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc (coupé droite) ; oui (Paul) ; non
+c4v22_t49.5.jpg ; PAUL TOURNE EN CUISINE ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc ; oui (Paul) ; non
+c4v22_t52.5.jpg ; LE GÂTEAU EST DORÉ ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc (pas doré) ; oui (Jade) ; non
+c4v22_t55.5.jpg ; LES INVITÉS ARRIVENT ; oui — cuisine (comptoirs, four) ; oui — gâteau rose/blanc ; non (Paul + Jade) ; non
+a1v22_t2.5.jpg ; MARC APPARAÎT SOUDAINEMENT ; oui — rue nuit (bande lavande unie en bas ~38 %) ; non — aucun objet visible ; oui (Marc) ; non
+a1v22_t8.5.jpg ; IL MARCHE SEUL ; oui — rue nuit (bande lavande unie en bas ~38 %) ; non — aucun objet visible ; oui (Marc) ; non
+a1v22_t20.5.jpg ; MARC EXPLIQUE ; oui — intérieur (couloir/pièce/cuisine) ; oui — enveloppe ✉️ partielle ; non (Léo + Marc) ; oui — Léo signalé coupé (mesure)
+a1v22_t25.5.jpg ; MARC MONTRE ; oui — intérieur (couloir/pièce/cuisine) ; oui — enveloppe ✉️ ; non (Léo + Sara + Marc) ; non
+a1v22_t30.8.jpg ; LÉO PREND ; oui — intérieur (couloir/pièce/cuisine) ; oui — enveloppe ✉️ ; non (Léo + Sara + Marc) ; non
+a1v22_t36.8.jpg ; SARA DÉCOUVRE ; oui — intérieur (couloir/pièce/cuisine) ; oui — enveloppe ✉️ ; non (Léo + Sara + Marc) ; non
+a1v22_t42.jpg ; SARA RECONNAÎT L'ÉCRITURE ; oui — intérieur (couloir/pièce/cuisine) ; oui — enveloppe ✉️ ; non (Léo + Sara + Marc) ; non
+a1v22_t47.5.jpg ; SARA APPELLE LÉO ; oui — intérieur (couloir/pièce/cuisine) ; oui — téléphone 📱 ; non (Léo + Sara + Marc) ; non
+a1v22_t52.5.jpg ; LÉO POSE ; oui — intérieur (couloir/pièce/cuisine) ; oui — enveloppe ✉️ partielle ; non (Léo + Sara + Marc) ; non
+a1v22_t63.5.jpg ; MARC MONTRE ; oui — intérieur (couloir/pièce/cuisine) ; oui — appareil photo 📷 ; non (Léo + Sara + Marc) ; non
+a1v22_t90.jpg ; QUARTIER ATTEND ; oui — rue nuit (bande lavande unie en bas ~38 %) ; oui — enveloppe géante (masque les jambes) ; oui (Sara) ; non
+a1v22_t95.jpg ; CHAQUE MOIS PENDANT ; oui — rue nuit (bande lavande unie en bas ~38 %) ; oui — enveloppe géante (masque les jambes) ; oui (Marc) ; non
+a5v22_t128.5.jpg ; SIXIÈME ÉTAGE ; oui — couloir/ascenseur (indicateur 6) ; non — pas de gâteau visible ; oui (Léo) ; non
+a5v22_t130.2.jpg ; SIXIÈME ÉTAGE ; oui — couloir/ascenseur (indicateur 6) ; oui — gâteau 🎂 porté ; oui (Zoé) ; non
+a5v22_t131.5.jpg ; ZOÉ LE SAVAIT ; oui — couloir/ascenseur (indicateur 6) ; oui — gâteau 🎂 ; oui (Zoé) ; non
+a5v22_t133.jpg ; ZOÉ LE SAVAIT ; oui — couloir/ascenseur (indicateur 6) ; oui — gâteau 🎂 ; oui (Zoé) ; non
+a5v22_t142.5.jpg ; (carton de fin, sans titre) ; oui — couloir/ascenseur (indicateur 6) ; non — gâteau caché (part 0.139) ; non (Léo + Zoé) ; oui — Léo + Zoé (bords de tête, mesure)
+a5v22_t143.5.jpg ; (carton de fin, sans titre) ; oui — couloir/ascenseur (indicateur 6) ; non — gâteau caché (part 0.139) ; non (Léo + Zoé) ; oui — Léo gauche, Zoé droite (mesure)
