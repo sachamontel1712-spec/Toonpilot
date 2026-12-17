@@ -324,7 +324,7 @@ button { font-family: inherit; }
 .btn.succes { animation: succes 340ms ease; }
 @keyframes succes { 0% { transform: scale(1); } 45% { transform: scale(1.06); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) {
-  .btn, .btn.succes { transition: none; animation: none; }
+  .btn, button.btn:active:not(:disabled), .btn.succes { transition: none; animation: none; }
 }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-primary { background: var(--acc); border-color: var(--acc); color: var(--on-acc); font-weight: 700; }
@@ -841,6 +841,8 @@ button, .chip, .tab { position: relative; overflow: hidden; }
   /* La barre de Safari mange le bas de l'écran, et l'encoche encore plus. */
   .main { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
   .barre-fiche { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  /* Le toast passe au-dessus de la barre du bas : il ne masque plus le bouton. */
+  body:has(.barre-fiche) .toasts { bottom: calc(76px + env(safe-area-inset-bottom)); }
 
   /* Le bouton d'envoi de la génération dit ce qu'il fait. */
   .command-send {

@@ -943,7 +943,7 @@ function brancherReglages(root, id, reglages, catalogue) {
      recalcule. Le détail ouvert reste ouvert, et le défilement ne bouge pas. */
   let minuteurResume = null;
   const revalider = (e) => {
-    const t = e.target;
+    const t = e && e.target;
     if (t && t.closest && t.closest("[data-reglages]")) return;
     clearTimeout(minuteurResume);
     minuteurResume = setTimeout(async () => {

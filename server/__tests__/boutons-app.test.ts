@@ -25,6 +25,7 @@ describe("les boutons de l'app", () => {
     const bloc = css.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?)\n\}/);
     expect(bloc).not.toBeNull();
     expect(bloc![1]).toContain(".btn");
+    expect(bloc![1]).toContain("button.btn:active:not(:disabled)");
     expect(bloc![1]).toContain(".btn.succes");
     expect(bloc![1]).toContain("transition: none");
     expect(bloc![1]).toContain("animation: none");

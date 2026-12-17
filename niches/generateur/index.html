@@ -85,7 +85,7 @@
   .btn:active,.propal-r button:active,.device button:active{transform:scale(.96);transition-duration:.06s}
   .btn.succes{animation:succes .34s ease}
   @keyframes succes{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
-  @media (prefers-reduced-motion:reduce){.btn,.propal-r button,.device button{transition:none}.btn.succes{animation:none}}
+  @media (prefers-reduced-motion:reduce){.btn,.btn:active,.propal-r button,.propal-r button:active,.device button,.device button:active{transition:none}.btn.succes{animation:none}}
   .status{font-size:12px;color:var(--muted);margin-left:auto;align-self:center;max-width:260px;text-align:right;flex:1 1 180px;min-width:0}
   .status.ok{color:var(--ok)} .status.err{color:var(--err)} .status.warn{color:var(--warn)}
 
