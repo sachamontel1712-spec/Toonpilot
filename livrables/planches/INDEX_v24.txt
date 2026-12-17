@@ -1,0 +1,35 @@
+INDEX_v24 — planches série 24 (images réellement rendues, canevas 540x960)
+Colonnes : fichier ; titre ; décor reconnaissable (oui/non — précision) ; objet principal visible (oui/non — précision) ; un seul personnage (oui/non — détail) ; coupe (oui/non — détail)
+
+Cadrage v24 : décors park et cour_ecole uniquement ; tête ≈ 18–22 % de la hauteur, pieds ≈ 71 %, sans coupe. Les 20 planches ont été ouvertes une par une.
+
+C2 — cour d'école et ballon rouge (8 planches, toutes les 6 s ; durée rendue 48,6 s)
+c2v24_t1.5.jpg ; MAYA TIENT LE BALLON ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc, arbres, sol sable) ; oui — ballon rouge à panneaux crème au sol près de Maya ; oui (Maya, manteau jaune) ; non
+c2v24_t7.5.jpg ; MAYA DONNE LE BALLON ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc) ; oui — ballon rouge au sol à gauche près du banc ; oui (Maya, manteau jaune) ; non
+c2v24_t13.5.jpg ; MAYA APPELLE YANIS ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc) ; oui — ballon rouge au sol à gauche ; oui (Maya, manteau jaune) ; non
+c2v24_t19.5.jpg ; YANIS POSE LE BALLON ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc, arbres) ; oui — ballon rouge au sol à droite ; oui (Yanis, sweat bleu) ; non
+c2v24_t25.5.jpg ; LE BALLON REBONDIT ; oui — cour d'école (mur briques, fenêtres, porte, portail, banc, arbre) ; oui — ballon rouge au sol à droite ; oui (Maya, manteau jaune) ; non
+c2v24_t31.5.jpg ; LE BALLON EST INTACT ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc) ; oui — ballon rouge au sol à gauche ; oui (Maya, manteau jaune) ; non
+c2v24_t37.5.jpg ; À L'ABRI DU MUR ; oui — cour d'école (mur briques, porte, portail, arbre) ; oui — ballon rouge au sol entre les jambes de Maya ; oui (Maya, manteau jaune) ; non
+c2v24_t43.5.jpg ; MAYA REGARDE YANIS ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc) ; oui — ballon rouge au sol à gauche près du banc ; oui (Maya, manteau jaune) ; non
+
+C3 — parc de nuit, clé dorée (9 planches, toutes les 6 s + t4,5 ; durée rendue 47,6 s)
+c3v24_t1.5.jpg ; CAMILLE DANS LE PARC ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée au sol à droite ; oui (Camille, manteau vert) ; non
+c3v24_t4.5.jpg ; HUGO APPARAÎT ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée au sol à gauche ; oui (Hugo, costume gris + chemise claire + halo blanc) ; non — Hugo plus grand, centré près de la fontaine/lampadaire (placement existant)
+c3v24_t7.5.jpg ; CAMILLE REGARDE HUGO ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée tenue par Camille ; oui (Camille, manteau vert) ; non
+c3v24_t13.5.jpg ; HUGO APPELLE CAMILLE ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée au sol à gauche ; oui (Hugo, costume gris + halo blanc) ; non
+c3v24_t19.5.jpg ; HUGO TEND LA MAIN ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée au sol à droite ; oui (Hugo, costume gris + halo blanc) ; non
+c3v24_t25.5.jpg ; CAMILLE VERS LA SORTIE ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée au sol à droite ; oui (Camille, manteau vert) ; non
+c3v24_t31.5.jpg ; CAMILLE DONNE LA CLÉ ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée tenue par Camille ; oui (Camille, manteau vert) ; non
+c3v24_t37.5.jpg ; LE BANC DU PARC ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée tenue par Camille ; oui (Camille, manteau vert) ; non
+c3v24_t43.5.jpg ; CAMILLE APPELLE HUGO ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée tenue par Camille ; oui (Camille, manteau vert) ; non
+
+C3 — contrôle tête de Camille (3 planches, mêmes instants que la demande)
+c3v24c_t7.5.jpg ; CAMILLE REGARDE HUGO ; oui — parc de nuit ; oui — clé dorée tenue par Camille ; oui (Camille, manteau vert) ; non — visage dégagé, plus de bloc blond devant la face
+c3v24c_t16.5.jpg ; HUGO APPELLE CAMILLE (instant t16,5) ; oui — parc de nuit ; oui — clé dorée au sol ; oui (Camille, manteau vert) ; non — visage dégagé
+c3v24c_t31.5.jpg ; CAMILLE DONNE LA CLÉ ; oui — parc de nuit ; oui — clé dorée tenue par Camille ; oui (Camille, manteau vert) ; non — visage dégagé
+
+Mesures v24 (10 Hz, livrables/mesures_rendu_c2_cour_ecole_v24.csv et mesures_rendu_c3_parc_revenant_v24.csv) :
+- C2 : 487 instants, dans_cadre_id min 1,000, 0 sous 0,98, 0 plan à deux personnages, 0 tête coupée, pct_hors_decor 0.
+- C3 : 477 instants, dans_cadre_id min 1,000, 0 sous 0,98, 0 plan à deux personnages, 0 tête coupée, pct_hors_decor 0.
+- Diagnostic cadre : tête 0,189–0,200 ; pieds ~0,693–0,705 ; Camille rotation corps 0,16 rad / tête 0,05 rad.

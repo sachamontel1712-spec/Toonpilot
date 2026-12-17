@@ -63,7 +63,8 @@ venv/
 
 # Copie de récupération des 52 fichiers de l ancienne copie Freebuff (local, jamais versionné)
 livrables/recuperation-freebuff/
-outils
+outils/*
+!outils/controle_essai_bout_en_bout.ts
 captures/
 
 # Les planches du test A/B restent dans Git : images seules, jamais de MP4.

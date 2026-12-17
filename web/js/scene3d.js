@@ -265,11 +265,14 @@ function buildHair(head, o) {
 
   if (sex === "f") {
     if (cut === "ponytail") {
-      // queue de cheval haute, frange sur le côté, mèches devant les oreilles
+      // queue de cheval haute, frange sur le côté, mèches fines derrière les
+      // tempes. Les anciennes mèches claires (0,20 × 0,42 × 0,12) posées à
+      // z = +0,22 devant l'oreille formaient un bloc blond qui masquait la
+      // joue en trois quarts (C3 t7,5 / t16,5 / t31,5).
       head.add(box(HEAD * 1.04, 0.24, HEAD * 1.0, hairM, 0, HEAD * 0.5, -0.01));
       fringe(HEAD * 0.78, HEAD * 0.35, -0.14, -HEAD * 0.08);
-      head.add(box(0.2, HEAD * 0.42, 0.12, hairLight, -HEAD * 0.5, HEAD * 0.1, halfD * 0.35));
-      head.add(box(0.2, HEAD * 0.42, 0.12, hairLight, HEAD * 0.5, HEAD * 0.1, halfD * 0.35));
+      head.add(box(0.12, HEAD * 0.34, HEAD * 0.22, hairM, -HEAD * 0.5, HEAD * 0.02, -halfD * 0.18));
+      head.add(box(0.12, HEAD * 0.34, HEAD * 0.22, hairM, HEAD * 0.5, HEAD * 0.02, -halfD * 0.18));
       head.add(box(0.24, 0.24, 0.24, MAT(0xe0347a), 0, HEAD * 0.44, -halfD - 0.08));
       const tie = box(0.36, 1.0, 0.28, hairM, 0, HEAD * 0.12, -halfD - 0.26);
       tie.rotation.x = -0.3;
@@ -8669,6 +8672,71 @@ export function createStage3D(W, H, style, video, timeline) {
         }
       }
       if (currentProp && api._gateauTenu) currentProp.visible = api._gateauTenu.visible;
+    }
+    // Série 24 : cadrage C2 (cour d'école) et C3 (parc). Un seul sujet
+    // visible : tête ≈ 20 % de la hauteur de l'image, pieds vers 71 %, sans
+    // coupe, au lieu d'un personnage à 13-17 % perdu dans un tiers de sol
+    // vide. Le halo du revenant est exclu de la boîte du corps.
+    if (!api.override && !endZone && (setId === "park" || setId === "cour_ecole")) {
+      const visibles = [hero, partner, ghost].filter((p) => p && p.root && p.root.visible);
+      if (visibles.length === 1) {
+        const pers = visibles[0];
+        const rootS = pers.root;
+        // Trois quarts léger : le corps ne tourne plus à 0,62 rad et la tête
+        // ne cumule plus 0,33 rad de regard (54° au total → profil et cheveux
+        // devant le visage sur Camille).
+        if (plansV21 && planFocV21 && planFocV21.focus) {
+          const signeY = rootS.rotation.y >= 0 ? 1 : -1;
+          rootS.rotation.y = 0.16 * signeY;
+          if (pers.head) pers.head.rotation.y = 0.05 * signeY;
+          scene.updateMatrixWorld(true);
+        }
+        if (pers.head && pers.body) {
+          const bT = new THREE.Box3().setFromObject(pers.head);
+          const bB = new THREE.Box3();
+          for (const g of [pers.body, pers.legL, pers.legR, pers.head]) {
+            if (g) bB.expandByObject(g);
+          }
+          if (!bT.isEmpty() && !bB.isEmpty()) {
+            const fovS = 40;
+            const tanS = Math.tan((fovS * Math.PI) / 360);
+            const cibleTete = 0.20;
+            const ciblePieds = 0.71;
+            let dS = (bT.max.y - bT.min.y) / (cibleTete * 2 * tanS);
+            let cibleYS = 0.5;
+            const cx = rootS.position.x;
+            const cz = rootS.position.z;
+            const projY = (b) => {
+              const v = new THREE.Vector3();
+              let haut = Infinity, bas = -Infinity;
+              for (let c = 0; c < 8; c++) {
+                v.set(c & 1 ? b.max.x : b.min.x, c & 2 ? b.max.y : b.min.y, c & 4 ? b.max.z : b.min.z).project(camera);
+                const y = 0.5 - v.y * 0.5;
+                if (y < haut) haut = y;
+                if (y > bas) bas = y;
+              }
+              return { haut, bas, h: bas - haut };
+            };
+            for (let k = 0; k < 5; k++) {
+              camera.position.set(cx, cibleYS, cz + dS);
+              camera.fov = fovS;
+              camera.updateProjectionMatrix();
+              camera.lookAt(cx, cibleYS, cz);
+              camera.updateMatrixWorld(true);
+              const tT = projY(bT);
+              const tB = projY(bB);
+              if (!(tT.h > 0.01) || !(tB.h > 0.01)) break;
+              dS *= tT.h / cibleTete;
+              cibleYS += (ciblePieds - tB.bas) * (2 * dS * tanS);
+            }
+            camera.position.set(cx, cibleYS, cz + dS);
+            camera.fov = fovS;
+            camera.updateProjectionMatrix();
+            camera.lookAt(cx, cibleYS, cz);
+            camera.updateMatrixWorld(true);
+          }
+        }
+      }
     }
     renderer.render(scene, camera);
     // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros

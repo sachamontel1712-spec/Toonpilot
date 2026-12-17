@@ -22,6 +22,7 @@ import { OBJET_IDS_SERVER, corrigerCataloguePlan, objetsPrompt } from "./catalog
 import {
   distributionPrompt,
   elementsEtrangers,
+  genreDePersonnage,
   etiquetteDepuisFait,
   groupeNominalTropRepete,
   groupeTropRepete,
@@ -34,7 +35,7 @@ import {
   traitsDuSujet,
   type Distribution,
 } from "./distribution";
-import { lireRelecture, plafondPrenoms, promptRelecture, promptRelance, scenesARelancer, type Relecture } from "./relecture";
+import { lireRelecture, plafondPrenoms, plafondsPrenoms, promptRelecture, promptRelance, scenesARelancer, type Relecture } from "./relecture";
 import { gesteConforme, verbesJoues } from "./verbe";
 import { secondesDeMots, rythmeDepuisVoix } from "./agents";
 import { TITRE_MAX_MOTS, titreDepuisVerbeLieu, validerTitre } from "./titreScene";
@@ -270,12 +271,15 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   const fenetreMots = `${rythme.minMots}–${rythme.maxMots} mots (${rythme.minSecondes}–${rythme.maxSecondes} s à ${rythme.motsParSeconde} mots/s, voix ${rythme.provider === "eleven" ? "ElevenLabs" : "Edge"})`;
   const cibleMots = Math.max(rythme.minMots, Math.min(rythme.maxMots, Math.round(Number(targetSeconds || 90) * rythme.motsParSeconde)));
   const parScene = Math.max(rythme.minSceneMots, Math.min(rythme.maxSceneMots, Math.round(cibleMots / n)));
+  const capsPrenoms = plafondsPrenoms(n);
 
   // ---- 1. Le plan : un seul appel court, liste fermée de décors et de verbes.
   const planPrompt = [
     english ? "You plan a short vertical video." : "Tu prépares un film vertical court.",
     `SUJET : ${topic}`,
     `FENÊTRE DE MOTS : ${n} scènes, ${fenetreMots} ; cible ${cibleMots} mots (≈ ${parScene} mots par scène).`,
+    `PLAFOND DES PRÉNOMS (tout le film) : héros ≤ ${capsPrenoms.heros}, secondaire ≤ ${capsPrenoms.secondaire}, central ≤ ${capsPrenoms.central} mentions ; au-delà, emploie il, elle ou le rôle.`,
+    `GENRE DÉDUIT : déduis le genre de chaque personnage (m ou f) de son prénom, des pronoms et des accords du SUJET ; ne l'invente pas.`,
     english
       ? "Answer ONLY with compact JSON: {\"objectif\":\"what the returning character must finish, 8 words max\",\"objetCle\":\"one id from the OBJETS list\",\"revenant\":\"name + one visible detail\",\"heros\":\"name + one visible detail\",\"scenes\":[{\"temps\":\"a|b|c|d|e|f\",\"lieu\":\"<one id from the list>\",\"heure\":\"aube|jour|soir|nuit\",\"action\":\"<one verb from the list>\"}]}"
       : "Réponds UNIQUEMENT par un JSON compact : {\"objectif\":\"ce que le revenant doit finir, 8 mots maximum\",\"objetCle\":\"un identifiant de la liste OBJETS\",\"heros\":\"prénom + un détail visible PRIS DU SUJET (sinon le prénom seul)\",\"secondaire\":\"prénom + un détail visible PRIS DU SUJET (sinon le prénom seul)\",\"central\":\"le revenant ou l'objet central : prénom ou nom + un détail PRIS DU SUJET (sinon le nom seul)\",\"scenes\":[{\"temps\":\"a|b|c|d|e|f\",\"lieu\":\"<un identifiant de la liste>\",\"heure\":\"aube|jour|soir|nuit\",\"action\":\"<un verbe de la liste>\",\"obstacle\":\"l'obstacle de CETTE scène, tiré du sujet, 10 mots maximum\",\"fait\":\"le fait de la scène, 8 mots maximum\",\"qui\":\"heros|revenant|tous\"}]}",
@@ -307,6 +311,18 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     lireDistribution({ heros: parsed?.heros, secondaire: parsed?.secondaire, central: parsed?.central ?? parsed?.revenant }) ||
     lireDistribution({ heros: heros || "Le héros", secondaire: parsed?.secondaire || "l'ami", central: revenant || objetCle || "l'objet" });
   const distribution = distBrute ? traitsDuSujet(distBrute, `${topic} ${objectif}`) : null;
+  // Genre déduit : le plan ne le donne pas toujours ; on le lit dans le prénom,
+  // les pronoms et les accords du SUJET (jamais inventé).
+  if (distribution) {
+    const nomsTous = [distribution.heros.nom, distribution.secondaire.nom, distribution.central.nom];
+    for (const role of ["heros", "secondaire", "central"] as const) {
+      const p = distribution[role];
+      if (!p.genre) {
+        const g = genreDePersonnage(p.nom, p.trait, topic, nomsTous.filter((x) => x !== p.nom));
+        if (g === "m" || g === "f") p.genre = g;
+      }
+    }
+  }
 
   // ---- 2. Aucune banque d'obstacles : le plan les tire du SUJET. Une liste
   // figée injectait « vélo », « ruban bleu » ou « brocante » dans un film sur
@@ -358,14 +374,16 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     const cell = planScene[i];
     const prev = i > 0 ? scenes[i - 1] : null;
     const consigneScene = english
-      ? `Answer ONLY with JSON: {"narration":"one sentence, ${rythme.minSceneMots} to ${rythme.maxSceneMots} words, concrete, showing the gesture","text":"1 to 3 words for the screen","titre":"scene title in CAPITALS, ${TITRE_MAX_MOTS} words max, no name repeated three times"}`
-      : `Réponds UNIQUEMENT par un JSON : {"narration":"2 ou 3 phrases courtes, ${rythme.minSceneMots} à ${rythme.maxSceneMots} mots au total (compte-les), une image par phrase","text":"1 à 4 mots pour l'écran","titre":"titre de la scène en MAJUSCULES, ${TITRE_MAX_MOTS} mots maximum, sans prénom répété trois fois"}`;
+      ? `Answer ONLY with JSON: {"narration":"one sentence, ${rythme.minSceneMots} to ${rythme.maxSceneMots} words, concrete, showing the gesture","text":"1 to 3 words for the screen","titre":"scene title in CAPITALS ([TITRE]), ${TITRE_MAX_MOTS} words max, no name repeated three times"}`
+      : `Réponds UNIQUEMENT par un JSON : {"narration":"2 ou 3 phrases courtes, ${rythme.minSceneMots} à ${rythme.maxSceneMots} mots au total (compte-les), une image par phrase","text":"1 à 4 mots pour l'écran","titre":"titre de la scène en MAJUSCULES ([TITRE]), ${TITRE_MAX_MOTS} mots maximum, sans prénom répété trois fois"}`;
     const base = [
       english ? "You write ONE scene of a short vertical video." : "Tu écris UNE scène d'un film vertical court.",
       `SUJET : ${topic}`,
       english ? `GOAL OF THE RETURNING CHARACTER : ${objectif}` : `OBJECTIF DU REVENANT : ${objectif}`,
       `SCÈNE : ${i + 1} sur ${n}`,
       `FENÊTRE DU FILM : ${fenetreMots} ; cette scène ≈ ${parScene} mots.`,
+      `PLAFOND DES PRÉNOMS : héros ≤ ${capsPrenoms.heros}, secondaire ≤ ${capsPrenoms.secondaire}, central ≤ ${capsPrenoms.central} mentions sur tout le film ; au-delà, emploie il, elle ou le rôle.`,
+      `GENRE DÉDUIT : respecte le genre indiqué dans la DISTRIBUTION FIXE (homme/femme) ; ne change jamais les pronoms ni les accords.`,
       `TEMPS : ${cell.temps} (${cell.obstacle})`,
       `DÉCOR : ${cell.lieu} | HEURE : ${cell.heure} | GESTE : ${cell.action} | QUI AGIT : ${cell.qui}`,
       cell.fait ? `LIGNE DU PLAN POUR CETTE SCÈNE : ${cell.fait}` : "",

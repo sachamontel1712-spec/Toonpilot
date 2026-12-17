@@ -115,17 +115,23 @@ export function promptRelance(scenes: { narration: string }[], indices: number[]
     `Réponds UNIQUEMENT par un JSON : {"narration":"2 ou 3 phrases de 5 à 9 mots"}`,
   ].join("\n");
 }
+/** Plafonds de mentions de prénom sur tout le film (8 / 5 / 3 pour 18 scènes). */
+export function plafondsPrenoms(n: number): Record<"heros" | "secondaire" | "central", number> {
+  const nn = Math.max(1, n || 1);
+  return {
+    heros: Math.max(1, Math.round((8 * nn) / 18)),
+    secondaire: Math.max(1, Math.round((5 * nn) / 18)),
+    central: Math.max(1, Math.round((3 * nn) / 18)),
+  };
+}
+
 /** Plafond non bloquant des prénoms : 1 mention par personnage toutes les 2 scènes. */
 export function plafondPrenoms(
   scenes: { narration: string }[],
   distribution: any,
 ): { ok: boolean; counts: Record<string, number>; caps: Record<string, number>; scenesTropChargees: number[]; avertissements: string[] } {
   const n = scenes.length || 1;
-  const caps: Record<string, number> = {
-    heros: Math.max(1, Math.round((8 * n) / 18)),
-    secondaire: Math.max(1, Math.round((5 * n) / 18)),
-    central: Math.max(1, Math.round((3 * n) / 18)),
-  };
+  const caps: Record<string, number> = plafondsPrenoms(n);
   const counts: Record<string, number> = { heros: 0, secondaire: 0, central: 0 };
   const parScene: { i: number; total: number }[] = [];
   const estLettre = (ch: string) => /[a-zà-öø-ÿ]/.test(ch);
