@@ -1,0 +1,25 @@
+SUJET : Dans la cuisine, un gâteau brûlé doit être sauvé avant l'arrivée des invités.
+PIPELINE : main (banc série 22, script écrit à la main)
+VOIX : eleven-npcz
+
+1. Paul sort le gâteau du four, mais la cuisine se remplit d'une fumée noire.  [PAUL SORT LE GÂTEAU] kitchen/soir marcher
+2. Jade regarde le gâteau brûlé sur le comptoir, les mains sur les hanches.  [JADE REGARDE LE GÂTEAU] kitchen/soir regarder
+3. Nino pose le gâteau brûlé près de l'évier, loin du four encore chaud.  [NINO POSE LE GÂTEAU] kitchen/soir poser
+4. Paul montre le gâteau brûlé à Jade, puis il ouvre grand la fenêtre.  [PAUL MONTRE LE GÂTEAU] kitchen/soir montrer
+5. Jade frappe le comptoir de la cuisine, en regardant le gâteau refroidir.  [JADE FRAPPE LE COMPTOIR] kitchen/soir frapper
+6. Nino coupe le dessus du gâteau brûlé avec un couteau sur la planche.  [NINO COUPE LE GÂTEAU] kitchen/soir donner
+7. Paul regarde Jade gratter le gâteau brûlé au-dessus de la poubelle.  [JADE GRATTE LE GÂTEAU] kitchen/soir regarder
+8. Jade donne le gâteau gratté à Nino, qui le pose sur une assiette.  [JADE DONNE LE GÂTEAU] kitchen/soir donner
+9. Nino appelle Paul pour goûter le gâteau, mais Paul fait la grimace.  [PAUL GOÛTE LE GÂTEAU] kitchen/soir appeler
+10. Paul pousse Jade vers le gâteau, puis il montre le four de la cuisine.  [PAUL MONTRE LE FOUR] kitchen/soir pousser
+11. Jade regarde Nino préparer un nouveau gâteau, loin du four brûlant.  [UN NOUVEAU GÂTEAU] kitchen/soir regarder
+12. Nino casse les œufs dans le saladier pendant que Paul surveille le four.  [NINO CASSE LES ŒUFS] kitchen/soir marcher
+13. Paul frappe le bord du four avec une cuillère, sans quitter Jade des yeux.  [PAUL FRAPPE LE FOUR] kitchen/soir frapper
+14. Jade pose le nouveau gâteau dans le four, puis elle ferme la porte.  [JADE FERME LE FOUR] kitchen/soir poser
+15. Nino montre le minuteur à Paul : il reste cinq minutes avant les invités.  [CINQ MINUTES RESTENT] kitchen/soir montrer
+16. Paul marche autour de la cuisine en regardant le gâteau cuire doucement.  [PAUL TOURNE EN CUISINE] kitchen/soir marcher
+17. Jade sort le gâteau doré du four, et Nino pousse un cri de joie.  [LE GÂTEAU EST DORÉ] kitchen/soir marcher
+18. Paul donne le gâteau doré à Jade, puis les invités entrent dans la cuisine.  [LES INVITÉS ARRIVENT] kitchen/soir donner
+
+OBJECTIF : Sauver le dessert avant l'arrivée des invités dans la cuisine
+MOTS : 233

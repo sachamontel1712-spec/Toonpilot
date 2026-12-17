@@ -1,0 +1,25 @@
+SUJET : Au café du coin, une tasse oubliée sur le comptoir révèle un secret.
+PIPELINE : main (banc série 22, script écrit à la main)
+VOIX : eleven-npcz
+
+1. Lina essuie le comptoir du café, sa tasse bleue posée près de la caisse.  [LINA ESSUIE LE COMPTOIR] restaurant/soir marcher
+2. Tom pousse la porte du café, trempé par la pluie. Il regarde la tasse bleue.  [TOM ENTRE TREMPÉ] restaurant/soir regarder
+3. Lina pose la tasse bleue devant Tom, sur le comptoir ciré.  [LINA POSE LA TASSE] restaurant/soir poser
+4. Tom regarde la tasse bleue : un prénom est gravé dessous, « Élise ».  [UN PRÉNOM GRAVÉ] restaurant/soir regarder
+5. Lina recule derrière le comptoir, les mains tremblantes. Elle connaît ce prénom.  [LINA RECULE] restaurant/soir marcher
+6. Tom montre la tasse bleue à Lina, sans un mot. Le café reste silencieux.  [TOM MONTRE LA TASSE] restaurant/soir montrer
+7. Lina apporte une seconde tasse, plus petite, qu'elle garde sur le comptoir.  [UNE SECONDE TASSE] restaurant/soir poser
+8. Tom donne la tasse bleue à Lina, comme on rend un souvenir fragile.  [TOM REND LA TASSE] restaurant/soir donner
+9. Lina regarde Tom derrière le comptoir, puis elle fixe la tasse bleue.  [LINA REGARDE TOM] restaurant/soir regarder
+10. Tom frappe doucement le comptoir du plat de la main, deux fois.  [TOM FRAPPE LE COMPTOIR] restaurant/soir frapper
+11. Lina pose les deux tasses côte à côte sur le comptoir du café.  [DEUX TASSES] restaurant/soir poser
+12. Tom recule vers la porte, le regard encore fixé sur la tasse bleue.  [TOM RECULE] restaurant/soir marcher
+13. Lina appelle Tom d'une voix basse ; il s'arrête près du comptoir.  [LINA APPELLE TOM] restaurant/soir appeler
+14. Tom montre la porte du café : dehors, la pluie tombe toujours plus fort.  [LA PLUIE TOMBE ENCORE] restaurant/soir montrer
+15. Lina donne une serviette à Tom, puis elle essuie la tasse bleue.  [LINA ESSUIE LA TASSE] restaurant/soir donner
+16. Tom pose sa main sur le comptoir, juste à côté de la tasse bleue.  [TOM POSE SA MAIN] restaurant/soir poser
+17. Lina et Tom regardent la tasse bleue, puis la porte du café refermée.  [LE CAFÉ SE REFERME] restaurant/soir regarder
+18. Tom marche vers la sortie ; Lina garde la tasse bleue contre elle.  [LINA GARDE LA TASSE] restaurant/soir marcher
+
+OBJECTIF : Comprendre à qui appartient la tasse bleue oubliée sur le comptoir
+MOTS : 233

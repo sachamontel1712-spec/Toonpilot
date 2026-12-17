@@ -1,0 +1,25 @@
+SUJET : Chaque nuit, dans le parc, le revenant Hugo cherche celui qui a gardé sa clé.
+PIPELINE : main (banc série 22, script écrit à la main)
+VOIX : eleven-npcz
+
+1. Dans le parc, la nuit, Camille marche près du banc avec sa clé.  [CAMILLE DANS LE PARC] park/nuit marcher
+2. Hugo, revenant en costume gris, apparaît sous le lampadaire du vieux parc.  [HUGO APPARAÎT] park/nuit marcher
+3. Camille regarde Hugo s'approcher du banc, les bras le long du corps.  [CAMILLE REGARDE HUGO] park/nuit regarder
+4. Hugo montre la clé de Camille, puis il désigne le banc du parc.  [HUGO MONTRE LA CLÉ] park/nuit montrer
+5. Camille recule d'un pas sur le gravier, sans lâcher sa clé.  [CAMILLE RECULE] park/nuit marcher
+6. Hugo appelle Camille d'une voix sourde, entre les arbres sombres du parc.  [HUGO APPELLE CAMILLE] park/nuit appeler
+7. Camille pose la clé sur le banc, puis elle observe Hugo immobile.  [CLÉ SUR LE BANC] park/nuit poser
+8. Hugo tend la main vers la clé, mais Camille la reprend vite.  [HUGO TEND LA MAIN] park/nuit donner
+9. Camille frappe du pied le banc du parc ; le bruit résonne dans la nuit.  [CAMILLE FRAPPE LE BANC] park/nuit frapper
+10. Hugo regarde Camille, puis il regarde le banc où la clé brillait.  [HUGO REGARDE LE BANC] park/nuit regarder
+11. Camille marche vers la sortie du parc, son manteau vert froissé par le vent.  [CAMILLE VERS LA SORTIE] park/nuit marcher
+12. Hugo pousse la grille du parc, qui grince sous la lune blanche.  [HUGO POUSSE LA GRILLE] park/nuit pousser
+13. Camille donne la clé à Hugo, les doigts tremblants dans le froid.  [CAMILLE DONNE LA CLÉ] park/nuit donner
+14. Hugo regarde la clé dans sa paume, et son visage se détend enfin.  [HUGO GARDE LA CLÉ] park/nuit regarder
+15. Camille montre le banc du parc à Hugo, puis elle recule doucement.  [LE BANC DU PARC] park/nuit montrer
+16. Hugo marche vers le fond du parc, la clé serrée contre son costume.  [HUGO S'ÉLOIGNE] park/nuit marcher
+17. Camille appelle Hugo une dernière fois, mais le parc reste tout à fait silencieux.  [CAMILLE APPELLE HUGO] park/nuit appeler
+18. Dans le parc, la nuit, Hugo disparaît près du banc avec la clé.  [HUGO DISPARAÎT] park/nuit marcher
+
+OBJECTIF : Rendre sa clé au revenant Hugo dans le parc, la nuit
+MOTS : 227
