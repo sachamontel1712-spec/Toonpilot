@@ -143,6 +143,62 @@ ajouter(
 const script = await fetch(base + "/niches/pre-remplissage/recherche.js");
 ajouter("le script de recherche est servi", script.status === 200 && (script.headers.get("content-type") || "").indexOf("javascript") >= 0);
 
+/* Chaque script référencé par la page est servi avec son vrai contenu :
+   un fichier absent tombe sur la page de l'app en 200, donc on compare. */
+const scriptsPage = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)]
+  .map((m) => m[1])
+  .filter((s) => !/^(?:https?:|\/\/)/.test(s));
+const oublisApp: string[] = [];
+for (const s of scriptsPage) {
+  const r = await fetch(base + "/niches/pre-remplissage/" + s);
+  const texte = await r.text();
+  const attendu = await Bun.file(join(RACINE, "niches", "generateur", s)).text();
+  const type = r.headers.get("content-type") || "sans type";
+  if (r.status !== 200 || type.indexOf("javascript") < 0 || texte !== attendu) oublisApp.push(s + " (" + r.status + ", " + type + ")");
+}
+ajouter(
+  "chaque script référencé par la page est servi par l'app",
+  scriptsPage.length >= 10 && oublisApp.length === 0,
+  oublisApp.join(", ") || scriptsPage.length + " scripts",
+);
+
+/* Le serveur de dev du générateur sert le même dossier, sans liste à part. */
+const PORT_GEN = PORT + 1;
+const serveurGen = Bun.spawn([process.execPath, "run", "niches/generateur/serveur.ts"], {
+  cwd: RACINE,
+  env: { ...process.env, PORT: String(PORT_GEN) },
+  stdin: "ignore",
+  stdout: "ignore",
+  stderr: "ignore",
+});
+let genEnLigne = false;
+for (let i = 0; i < 40; i++) {
+  try {
+    const r = await fetch(`http://127.0.0.1:${PORT_GEN}/`);
+    if (r.ok) {
+      genEnLigne = true;
+      break;
+    }
+  } catch {}
+  await new Promise((r) => setTimeout(r, 150));
+}
+const oublisGen: string[] = [];
+if (genEnLigne) {
+  for (const s of scriptsPage) {
+    const r = await fetch(`http://127.0.0.1:${PORT_GEN}/` + s);
+    const type = r.headers.get("content-type") || "sans type";
+    if (r.status !== 200 || type.indexOf("javascript") < 0) oublisGen.push(s + " (" + r.status + ", " + type + ")");
+  }
+}
+try {
+  serveurGen.kill();
+} catch {}
+ajouter(
+  "chaque script référencé par la page est servi par le générateur",
+  genEnLigne && oublisGen.length === 0,
+  !genEnLigne ? "serveur du générateur absent" : oublisGen.join(", ") || scriptsPage.length + " scripts",
+);
+
 const horsDossier = await fetch(base + "/niches/pre-remplissage/..%2F..%2Fserver%2Findex.ts");
 const corpsHors = await horsDossier.text();
 ajouter(
