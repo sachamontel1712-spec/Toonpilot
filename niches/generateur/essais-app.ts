@@ -443,6 +443,11 @@ ajouter(
   ":active à 60 ms, pulsation 340 ms sur vérifier et télécharger, coupée en mouvement réduit",
 );
 ajouter(
+  "le titre de l'aperçu tient sur deux lignes à 375 px",
+  panneauSrc.includes(".preview-bar .url{flex:1 1 100%;white-space:normal"),
+  "en-tête de l'aperçu replié sur téléphone",
+);
+ajouter(
   "le panneau utilise 100dvh, jamais 100vh",
   panneauSrc.includes("100dvh") && !panneauSrc.includes("100vh"),
   panneauSrc.includes("height:100%;height:100dvh") ? "repli 100 % puis 100dvh" : "100dvh absent",
