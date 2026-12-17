@@ -1,0 +1,65 @@
+RAPPORT DU JOUR HISTOIRES 24 — MP4 v23/v24, cadrage C2/C3, tête de Camille, préparation de l'essai
+
+Commit de la série : 4cd219e77612677587761b38f2df57d26b5918e9
+Base avant série : 07396f64d84c2060079eeaaff03626702d7d8454
+Aucun appel réel ElevenLabs ou LLM n'a été fait pendant cette série.
+Aucune clé n'a été affichée ni écrite.
+Aucun MP4 ni MP3 n'est dans Git (git status ne montre aucun .mp4/.mp3).
+
+1) MP4 À JOUR — OK (4 fichiers, nouveaux noms, aucun écrasement)
+Dossier : C:\Sauvegardes\Montaj_rendus
+- a1_court_v23.mp4 : 80 929 584 octets, 87,990 s, voix fr-homme (gratuite), speed 1.129.
+- c1_cafe_v23.mp4 : 30 643 556 octets, 50,636 s, voix fr-homme (gratuite), speed 1.129.
+- c2_cour_v24.mp4 : 47 182 100 octets, 48,613 s, voix fr-homme (gratuite), speed 1.129.
+- c3_parc_v24.mp4 : 46 614 970 octets, 47,645 s, voix fr-homme (gratuite), speed 1.129.
+Les 4 fichiers commencent par « ftyp isom » (en-tête MP4 vérifié). Les logs de rendu affichent provider google / voiceId fr-homme / speed 1.129 ; aucun appel ElevenLabs.
+C1 : un premier lancement a échoué (Chrome headless sans URL de base, fetch /api/state impossible) ; relancé sur le port 9304, rendu OK.
+Aucun MP4 dans Git.
+
+2) COMPOSITION C2/C3 — OK (mesures et planches)
+Cadrage limité aux décors park et cour_ecole pour ne pas modifier A1/C1 : cible tête 20 %, pieds 71 %, fov 40, boîte du corps sans le halo du revenant, boucle de projection 5 itérations.
+Diagnostic après modification : tête 0,189–0,200 de la hauteur ; pieds ~0,693–0,705 ; pct_hors_decor 0.
+Mesure directe à 10 Hz :
+- C2 : 487 instants, dans_cadre_id min 1,000, 0 sous 0,98, 0 plan à deux personnages, 0 tête coupée, pct_hors_decor 0.
+- C3 : 477 instants, dans_cadre_id min 1,000, 0 sous 0,98, 0 plan à deux personnages, 0 tête coupée, pct_hors_decor 0.
+CSV livrés : livrables/mesures_rendu_c2_cour_ecole_v24.csv et livrables/mesures_rendu_c3_parc_revenant_v24.csv.
+Planches livrées dans livrables/planches/ : 8 c2v24 (toutes les 6 s), 9 c3v24 (toutes les 6 s + t4,5), 3 c3v24c (t7,5 / t16,5 / t31,5), index dans INDEX_v24.txt. Les 20 planches ont été ouvertes une par une : décors et objets reconnaissables, un personnage par plan, pas de coupe, visages lisibles.
+Réserve honnête : à C3 t4,5, Hugo est plus grand mais reste placé près de la fontaine/lampadaire (placement existant) ; il n'a pas été déplacé.
+
+3) TÊTE DE CAMILLE (C3 t7,5 ; t16,5 ; t31,5) — OK
+Cause : deux mèches claires de la coiffure ponytail (0,20 × 0,42 × 0,12) étaient posées à z = +halfD × 0,35, devant l'oreille, et formaient un bloc blond sur la joue en trois quarts. S'y ajoutait une rotation du corps de 0,62 rad + tête 0,33 rad (≈ 54°) dans les plans focus.
+Correction : mèches déplacées derrière les tempes, réduites (0,12 × 0,34 × 0,22 à z = -halfD × 0,18) et passées en couleur de cheveu principale ; dans park et cour_ecole, rotation du corps ramenée à 0,16 rad et tête à 0,05 rad. La même coupe ponytail touche Lina (C1), donc C1 a aussi été re-rendu.
+Planches des trois instants : livrables/planches/c3v24c_t7.5.jpg, c3v24c_t16.5.jpg, c3v24c_t31.5.jpg, ouvertes : visage dégagé, plus de bloc blond devant la face.
+
+4) PRÉPARATION DE L'ESSAI DE BOUT EN BOUT — OK (aucun essai réel lancé)
+a) Prompt du générateur vérifié et complété :
+- catalogue décors/objets déjà présent dans le prompt du plan (DÉCORS / OBJETS DESSINABLES) ;
+- fenêtre de mots par voix déjà présente (Edge 362–396 ; ElevenLabs 225–250) ;
+- titres [TITRE] : consigne JSON de scène rendue littérale ([TITRE]) ;
+- plafond des prénoms : plafondsPrenoms(n) exporté (8 / 5 / 3 pour 18 scènes, au prorata sinon), ligne ajoutée au prompt du plan et au prompt de chaque scène ;
+- genre déduit : ligne GENRE DÉDUIT dans le plan et la scène, et inférence par genreDePersonnage (prénom, pronoms, accords du sujet) après la distribution.
+Tests ajoutés : server/__tests__/essaiBoutEnBout.test.ts (3 tests, fournisseur factice, aucun réseau ni clé) : 3 pass.
+b) Mode d'emploi : docs/essai_bout_en_bout.md (sujet → Tester le fournisseur → génération ≤ 34 appels / pas de boucle sur 429 → import → voix Edge → rendu → planches, checklist sans clé).
+c) Script de contrôle : outils/controle_essai_bout_en_bout.ts (ajouté au suivi Git par exception dans .gitignore). Il mesure prénoms (plafond), mots (fenêtre de la voix), lieux/objets du catalogue, un personnage par plan, dans_cadre_id ≥ 0,98, 0 bande hors décor, et sort OK/KO avec code de sortie 0/1. Aucun appel IA, aucune clé.
+Essais à blanc du script (sans lancer l'essai réel) :
+- A1 (v_mxm6s6s15vsp) : KO prénoms (Léo 18/8, Sara 12/5, Marc 19/3) ; OK mots 367 (fenêtre Edge 362–396) ; OK catalogue ; OK un personnage (440 instants à 0,2 s) ; OK dans_cadre_id min 1,000 ; OK hors décor 0. Résultat : KO (1 contrôle en échec).
+- C2 (v_mxqtzyfv73pa) : KO prénoms (Maya 12/8, Yanis 14/5) ; KO mots 228 (fenêtre Edge 362–396) ; OK catalogue ; OK un personnage (244 instants) ; OK dans_cadre_id min 1,000 ; OK hors décor 0. Résultat : KO (2 contrôles en échec).
+C1 et C3 n'ont pas été passés dans le script de contrôle ; leurs mesures de cadre sont dans les CSV v24.
+Aucun essai réel n'a été lancé : accord Sacha / quota Gemini nécessaire.
+
+5) TESTS
+bun test complet : 710 pass, 0 fail, 63 fichiers, 99 141 expect(), 123,55 s.
+
+6) FICHIERS DE LA SÉRIE
+- web/js/scene3d.js : cadrage park/cour_ecole + mèches ponytail.
+- server/relecture.ts : plafondsPrenoms exporté.
+- server/smallScript.ts : plafond, genre déduit, [TITRE].
+- server/__tests__/essaiBoutEnBout.test.ts : tests prompt/plafond/genre.
+- docs/essai_bout_en_bout.md : mode d'emploi.
+- outils/controle_essai_bout_en_bout.ts : script de contrôle.
+- .gitignore : exception pour suivre le script de contrôle.
+- livrables/planches/ : 20 planches v24 + INDEX_v24.txt.
+- livrables/mesures_rendu_c2_cour_ecole_v24.csv, livrables/mesures_rendu_c3_parc_revenant_v24.csv.
+- livrables/rapport_jour_histoires_24.txt : ce rapport.
+
+STOP en attendant le retour de Sacha.
