@@ -17,6 +17,8 @@ export type Tache = {
   id: string;
   topic: string;
   styleId: string;
+  /** Voix choisie : règle la fenêtre de mots de la génération. */
+  voiceId?: string;
   sceneCount: number;
   scenes: SceneEcrite[];
   /** Scène que l'écrivain doit reprendre (0 = la première). */
@@ -168,12 +170,13 @@ export class Taches {
   }
 
   /** Une seule tâche active : la deuxième est refusée, jamais mise en parallèle. */
-  demarrer(args: { topic: string; styleId: string; sceneCount?: number }): Tache {
+  demarrer(args: { topic: string; styleId: string; sceneCount?: number; voiceId?: string }): Tache {
     if (this.enCours) throw new TacheEnCours(this.enCours);
     const t: Tache = {
       id: `t${this.maintenant().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`,
       topic: String(args.topic || "").trim(),
       styleId: String(args.styleId || "roblox"),
+      voiceId: args.voiceId ? String(args.voiceId) : undefined,
       sceneCount: Math.max(6, Math.min(18, Number(args.sceneCount) || 18)),
       scenes: [],
       manquante: 0,

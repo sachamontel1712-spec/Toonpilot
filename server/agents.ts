@@ -81,18 +81,75 @@ export const MIN_MONETISABLE_SEC = 61;
  */
 export const MOTS_PAR_SECONDE = 4.21;
 
-/** La fenêtre de mots d'un film de 86 à 94 s : 362 à 396 mots à 4,21 mots/s. */
+/** Débit mesuré de la voix ElevenLabs George (nPcz) : 2,65 mots/s. */
+export const MOTS_PAR_SECONDE_ELEVEN = 2.65;
+
+/** La fenêtre de mots d'un film de 86 à 94 s pour Edge : 362 à 396 mots. */
 export const MIN_MOTS = 362;
 export const MAX_MOTS = 396;
 
+/** Fenêtres de durée (secondes) : Edge 86-94 s ; ElevenLabs 85-94 s (225-250 mots). */
+export const FENETRE_EDGE_SEC = { min: 86, max: 94 };
+export const FENETRE_ELEVEN_SEC = { min: 85, max: 94 };
+export const MIN_MOTS_ELEVEN = 225;
+export const MAX_MOTS_ELEVEN = 250;
+
+export type RythmeVoix = {
+  voiceId: string;
+  provider: "edge" | "eleven";
+  motsParSeconde: number;
+  minSecondes: number;
+  maxSecondes: number;
+  minMots: number;
+  maxMots: number;
+  cibleMots: number;
+  minSceneMots: number;
+  maxSceneMots: number;
+};
+
+/**
+ * Série 22 : le rythme dépend de la voix choisie.
+ * Edge fr-homme : 4,21 mots/s, fenêtre 362-396 mots (86-94 s).
+ * ElevenLabs George : 2,65 mots/s, fenêtre 225-250 mots (85-94 s).
+ */
+export function rythmeDepuisVoix(voiceId = "fr-homme", targetSeconds = 90): RythmeVoix {
+  const id = String(voiceId || "").trim() || "fr-homme";
+  const eleven = /^eleven/i.test(id);
+  const mps = eleven ? MOTS_PAR_SECONDE_ELEVEN : MOTS_PAR_SECONDE;
+  const f = eleven ? FENETRE_ELEVEN_SEC : FENETRE_EDGE_SEC;
+  const minMots = eleven ? MIN_MOTS_ELEVEN : MIN_MOTS;
+  const maxMots = eleven ? MAX_MOTS_ELEVEN : MAX_MOTS;
+  const cibleMots = Math.max(minMots, Math.min(maxMots, Math.round(Number(targetSeconds || 90) * mps)));
+  return {
+    voiceId: id,
+    provider: eleven ? "eleven" : "edge",
+    motsParSeconde: mps,
+    minSecondes: f.min,
+    maxSecondes: f.max,
+    minMots,
+    maxMots,
+    cibleMots,
+    minSceneMots: eleven ? 9 : 15,
+    maxSceneMots: eleven ? 18 : 28,
+  };
+}
+
+const debit = (rythme?: RythmeVoix | number): number => {
+  if (typeof rythme === "number" && Number.isFinite(rythme) && rythme > 0) return rythme;
+  if (rythme && typeof rythme === "object" && Number.isFinite(rythme.motsParSeconde) && rythme.motsParSeconde > 0) {
+    return rythme.motsParSeconde;
+  }
+  return MOTS_PAR_SECONDE;
+};
+
 /** Les secondes que dure un texte de `mots` mots, arrondies. */
-export function secondesDeMots(mots: number): number {
-  return Math.round(Number(mots || 0) / MOTS_PAR_SECONDE);
+export function secondesDeMots(mots: number, rythme?: RythmeVoix | number): number {
+  return Math.round(Number(mots || 0) / debit(rythme));
 }
 
 /** Les mots qu'il faut pour tenir `secondes` secondes. */
-export function motsPourSecondes(secondes: number): number {
-  return Math.round(Number(secondes || 0) * MOTS_PAR_SECONDE);
+export function motsPourSecondes(secondes: number, rythme?: RythmeVoix | number): number {
+  return Math.round(Number(secondes || 0) * debit(rythme));
 }
 
 /** Le nombre de mots d'une narration. */

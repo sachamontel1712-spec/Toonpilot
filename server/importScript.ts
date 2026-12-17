@@ -6,6 +6,8 @@
  * même chaîne (contrôles, voix, rendu) sans passer par le modèle et sans être
  * réécrit. Rien ici n'appelle le réseau : ce fichier ne fait que lire du texte.
  */
+import { rythmeDepuisVoix } from "./agents";
+import { garantirTitre, validerTitre } from "./titreScene";
 
 export type ImportedScene = {
   temps?: string;
@@ -40,6 +42,10 @@ export type ImportedScript = {
   voiceId?: string;
   /** Vrai quand aucun temps n'était écrit et que le parseur les a déduits par la position. */
   tempsDeduits?: boolean;
+  /** Titres créés depuis le verbe + lieu (non bloquant). */
+  titresCrees?: number;
+  /** Titres normalisés (casse / ponctuation). */
+  titresCorriges?: number;
   plan: ImportedPlan;
   scenes: ImportedScene[];
 };
@@ -178,8 +184,18 @@ function parseTexte(texte: string): ImportedScript {
   // Sans cette lecture, le fichier entier passait pour un titre et zero scène
   // en sortait, donc aucune distribution et aucun décor déclaré.
   const NUM = /^\s*(\d{1,2})\s*[.)]\s+(.+)$/;
+  // En-tête « VOIX : eleven-npcz » : règle la fenêtre de durée contrôlée à l'import.
+  let voixEntete = "";
+  const lignesTexte = texte.replace(/\r/g, "").split("\n").filter((l) => {
+    const mv = l.match(/^\s*VOIX\s*:\s*([a-z][a-z0-9]*-[a-z0-9-]+)\s*$/i);
+    if (mv && !voixEntete) {
+      voixEntete = mv[1].trim();
+      return false;
+    }
+    return true;
+  });
   const source: string[] = [];
-  for (const brute of texte.replace(/\r/g, "").split("\n")) {
+  for (const brute of lignesTexte) {
     const m = brute.match(NUM);
     if (!m) {
       source.push(brute);
@@ -259,7 +275,7 @@ function parseTexte(texte: string): ImportedScript {
     hook: champs.hook,
     caption: champs.caption,
     styleId: champs.styleId,
-    voiceId: champs.voiceId,
+    voiceId: champs.voiceId || voixEntete || undefined,
     plan: planDepuis(null, scenes),
     scenes,
   });
@@ -301,7 +317,23 @@ function finit(s: ImportedScript): ImportedScript {
     // plan de fin. On le pose ici au lieu de laisser le moteur deviner.
     if (scenes[scenes.length - 1].fin === undefined) scenes[scenes.length - 1].fin = true;
   }
-  return { ...s, tempsDeduits: tempsDeduits || undefined, plan: planDepuis(s.plan, scenes) };
+  // Série 22 : chaque scène porte un titre valide. Manquant : créé depuis le
+  // verbe + lieu (non bloquant). Invalide : normalisé si possible, sinon créé.
+  let titresCrees = 0;
+  let titresCorriges = 0;
+  for (const sc of scenes) {
+    const g = garantirTitre(sc);
+    sc.titre = g.titre;
+    if (g.cree) titresCrees += 1;
+    if (g.corrige) titresCorriges += 1;
+  }
+  return {
+    ...s,
+    tempsDeduits: tempsDeduits || undefined,
+    plan: planDepuis(s.plan, scenes),
+    ...(titresCrees ? { titresCrees } : {}),
+    ...(titresCorriges ? { titresCorriges } : {}),
+  };
 }
 
 /** Le plan se relit dans les scènes : six temps, combien de scènes chacun. */
@@ -397,6 +429,7 @@ export type ImportCheck = {
   temps: string;
   durationS: number;
   words: number;
+  voiceId: string;
   tempsDeduits?: boolean;
   problems: string[];
 };
@@ -405,10 +438,12 @@ export type ImportCheck = {
  * Contrôles d'entrée, les mêmes que la génération : six temps dans l'ordre,
  * une scène par temps au moins, et 86 à 94 s de voix estimée.
  */
-export function checkImportedScript(script: ImportedScript, vitesse = 1): ImportCheck {
+export function checkImportedScript(script: ImportedScript, vitesse = 1, voiceId?: string): ImportCheck {
   const problems: string[] = [];
   const scenes = script?.scenes || [];
   if (!scenes.length) problems.push("Aucune scène : le fichier ne contient pas de scène lisible.");
+  const voix = String(voiceId || script?.voiceId || "fr-homme");
+  const rythme = rythmeDepuisVoix(voix, 90);
 
   const vus: string[] = [];
   scenes.forEach((s, i) => {
@@ -416,6 +451,12 @@ export function checkImportedScript(script: ImportedScript, vitesse = 1): Import
     if (!s.narration || mots(s.narration) < 3) problems.push(`Scène ${n} : le texte lu est vide ou trop court.`);
     if (!s.temps) problems.push(`Scène ${n} : pas de temps de structure (a à f).`);
     else vus.push(s.temps);
+    const vt = validerTitre(s.titre);
+    if (!String(s.titre || "").trim()) {
+      problems.push(`Scène ${n} : titre manquant (4 mots maximum, en majuscules).`);
+    } else if (!vt.ok) {
+      problems.push(`Scène ${n} : titre invalide « ${s.titre} » (${vt.problemes.join(" ; ")}).`);
+    }
   });
 
   const ordre = vus.join("");
@@ -433,19 +474,34 @@ export function checkImportedScript(script: ImportedScript, vitesse = 1): Import
   }
 
   const words = scenes.reduce((n, s) => n + mots(s.narration), 0);
-  // +8 % de vitesse reste autorisé : le texte tient alors dans la fenêtre.
-  const debit = MOTS_PAR_SECONDE * Math.min(1.08, Math.max(1, Number(vitesse) || 1));
-  const durationS = Math.round(words / debit);
-  if (scenes.length && durationS < DUREE_MIN) {
-    problems.push(
-      `Durée estimée ${durationS} s : il faut ${DUREE_MIN} à ${DUREE_MAX} s. Allonge les phrases déjà écrites, sans ajouter de scène.`,
-    );
-  }
-  if (durationS > DUREE_MAX) {
-    problems.push(
-      `Durée estimée ${durationS} s : il faut ${DUREE_MIN} à ${DUREE_MAX} s. Coupe des mots, garde les six temps.`,
-    );
+  let durationS = 0;
+  if (rythme.provider === "eleven") {
+    // ElevenLabs George : 2,65 mots/s ; fenêtre 225-250 mots (85-94 s).
+    durationS = Math.round(words / rythme.motsParSeconde);
+    if (scenes.length && words < rythme.minMots) {
+      problems.push(
+        `Durée estimée ${durationS} s : il faut ${rythme.minMots} à ${rythme.maxMots} mots (${rythme.minSecondes} à ${rythme.maxSecondes} s) pour la voix ElevenLabs. Allonge les phrases déjà écrites, sans ajouter de scène.`,
+      );
+    } else if (words > rythme.maxMots) {
+      problems.push(
+        `Durée estimée ${durationS} s : il faut ${rythme.minMots} à ${rythme.maxMots} mots (${rythme.minSecondes} à ${rythme.maxSecondes} s) pour la voix ElevenLabs. Coupe des mots, garde les six temps.`,
+      );
+    }
+  } else {
+    // +8 % de vitesse reste autorisé pour Edge : le texte tient alors dans la fenêtre 86-94 s.
+    const debit = MOTS_PAR_SECONDE * Math.min(1.08, Math.max(1, Number(vitesse) || 1));
+    durationS = Math.round(words / debit);
+    if (scenes.length && durationS < DUREE_MIN) {
+      problems.push(
+        `Durée estimée ${durationS} s : il faut ${DUREE_MIN} à ${DUREE_MAX} s. Allonge les phrases déjà écrites, sans ajouter de scène.`,
+      );
+    }
+    if (durationS > DUREE_MAX) {
+      problems.push(
+        `Durée estimée ${durationS} s : il faut ${DUREE_MIN} à ${DUREE_MAX} s. Coupe des mots, garde les six temps.`,
+      );
+    }
   }
 
-  return { ok: problems.length === 0, temps: ordre, durationS, words, tempsDeduits: script.tempsDeduits || undefined, problems };
+  return { ok: problems.length === 0, temps: ordre, durationS, words, voiceId: voix, tempsDeduits: script.tempsDeduits || undefined, problems };
 }

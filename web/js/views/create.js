@@ -3,6 +3,7 @@ import { renderAndUpload } from "../pipeline.js";
 import { sceneDurations, paintStyleShots } from "../render.js";
 import { avecGenres } from "../casting.js";
 import { fmt, fmtDur, statusBadge, esc, toast, modal, paletteCss } from "../ui.js";
+import { estimationDepuisScenes, messageEstimation } from "../estimation.js";
 
 const draft = {
   styleId: "roblox",
@@ -298,11 +299,14 @@ function panelDistribution() {
 
 function panelScript(st) {
   const sc = draft.script;
+  // Série 22 : durée estimée selon la voix choisie (Edge 4,21 ; ElevenLabs 2,65 mots/s),
+  // affichée AVANT tout appel de voix, avec alerte quota au-delà de 3 000 caractères.
+  const est = estimationDepuisScenes(sc.scenes, voiceNow(), ctxRef.state.voices || [], draft.targetSeconds || 90);
   return `
     <div class="card">
       <div class="card-head">
-        <div><div class="card-title">3. Le script</div><div class="card-sub">${sc.scenes.length} scènes · ≈ ${sc.estimatedSeconds || 0} s ${
-          (sc.estimatedSeconds || 0) >= 61
+        <div><div class="card-title">3. Le script</div><div class="card-sub">${sc.scenes.length} scènes · ≈ ${est.secondes} s ${
+          est.secondes >= 61
             ? `<span class="good">· monétisable</span>`
             : `<span class="bad">· trop court (1 min minimum)</span>`
         } · algo ${sc.algoScore || 0}/100 · ${sc.source === "offline" ? "modèles hors-ligne" : "IA (" + sc.provider + ")"}</div></div>
@@ -343,6 +347,7 @@ function panelScript(st) {
         <div class="field"><label class="label">Hashtags</label><textarea class="textarea" id="f-tags" rows="3">${esc(sc.hashtags.join(" "))}</textarea>
         <div class="hint">Séparés par des espaces.</div></div>
       </div>
+      <div id="estimation-voix" class="hint" style="margin-top:14px;${est.alerteQuota ? "color:#ff6b6b;font-weight:700" : ""}">${esc(messageEstimation(est))}</div>
       <div class="row" style="margin-top:16px;gap:10px;flex-wrap:wrap">
         ${!draft.video
           ? `<div class="field" style="margin:0;min-width:230px;flex:1">
@@ -608,7 +613,7 @@ function bind(root, st, s) {
       try {
         const { script } = await api("/api/script", {
           method: "POST",
-          body: { styleId: draft.styleId, topic: draft.topic, targetSeconds: draft.targetSeconds, serie: seriePayload() },
+          body: { styleId: draft.styleId, topic: draft.topic, targetSeconds: draft.targetSeconds, serie: seriePayload(), voiceId: voiceNow() },
         });
         draft.script = script;
         draft.video = null;
@@ -630,7 +635,7 @@ function bind(root, st, s) {
       try {
         const { script } = await api("/api/script", {
           method: "POST",
-          body: { styleId: draft.styleId, topic: draft.topic, targetSeconds: draft.targetSeconds, serie: seriePayload() },
+          body: { styleId: draft.styleId, topic: draft.topic, targetSeconds: draft.targetSeconds, serie: seriePayload(), voiceId: voiceNow() },
         });
         draft.script = script;
         await paint();
@@ -675,6 +680,15 @@ function bind(root, st, s) {
       card.querySelectorAll("[data-f]").forEach((input) => {
         input.oninput = () => {
           draft.script.scenes[i][input.dataset.f] = input.value;
+          if (input.dataset.f === "narration") {
+            const elEst = root.querySelector("#estimation-voix");
+            if (elEst) {
+              const e = estimationDepuisScenes(draft.script.scenes, voiceNow(), ctxRef.state.voices || [], draft.targetSeconds || 90);
+              elEst.textContent = messageEstimation(e);
+              elEst.style.color = e.alerteQuota ? "#ff6b6b" : "";
+              elEst.style.fontWeight = e.alerteQuota ? "700" : "";
+            }
+          }
         };
       });
       const del = card.querySelector("[data-del]");
@@ -697,6 +711,14 @@ function bind(root, st, s) {
     if (vpick)
       vpick.onchange = () => {
         draft.voiceId = vpick.value;
+        // L'estimation est repeinte tout de suite avec le débit de la voix choisie.
+        const elEst = root.querySelector("#estimation-voix");
+        if (elEst && draft.script) {
+          const e = estimationDepuisScenes(draft.script.scenes, voiceNow(), ctxRef.state.voices || [], draft.targetSeconds || 90);
+          elEst.textContent = messageEstimation(e);
+          elEst.style.color = e.alerteQuota ? "#ff6b6b" : "";
+          elEst.style.fontWeight = e.alerteQuota ? "700" : "";
+        }
         paint();
       };
 
@@ -895,6 +917,11 @@ async function loadTopics() {
 }
 
 async function genVoice(auto = false) {
+  // Série 22 : alerte quota AVANT tout appel de voix.
+  if (draft.script) {
+    const e = estimationDepuisScenes(draft.script.scenes, voiceNow(), ctxRef.state.voices || [], draft.targetSeconds || 90);
+    if (e.alerteQuota) toast(`Alerte quota : ${e.caracteres} caractères (limite ${3000}).`, "err");
+  }
   draft.busy = "voice";
   draft.progress = 0.1;
   draft.label = "Génération de la voix…";

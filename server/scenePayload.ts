@@ -25,6 +25,8 @@ export type SceneLike = {
   qui?: string;
   /** Le geste visible de la scène : reparer, pousser, frapper, rouler… */
   action?: string;
+  /** Titre court de la scène ([TITRE], 4 mots max). */
+  titre?: string;
   /** Dernière scène : image de fin. */
   fin?: boolean;
 };
@@ -43,6 +45,7 @@ export type SceneForVideo = {
   objet?: string;
   qui?: string;
   action?: string;
+  titre?: string;
   fin?: boolean;
 };
 
@@ -66,6 +69,8 @@ export function sceneForVideo(s: SceneLike | null | undefined, style: { emoji?: 
     qui: short(s?.qui),
     // Le geste part au rendu : c'est lui qui fait bouger les personnages.
     action: short(s?.action),
+    // Série 22 : le titre court de la scène part au rendu (gros titre à l'écran).
+    titre: short(s?.titre),
     fin: s?.fin === true ? true : undefined,
   };
 }

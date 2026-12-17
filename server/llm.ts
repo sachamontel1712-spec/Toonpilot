@@ -63,6 +63,8 @@ export type ScriptScene = {
   qui?: string;
   /** Le verbe visible de la scène (reparer, pousser, frapper…). */
   action?: string;
+  /** Titre court de la scène ([TITRE], 4 mots max, majuscules). */
+  titre?: string;
   /** Vrai sur la dernière scène : c'est l'image de fin. */
   fin?: boolean;
   /**
@@ -2444,6 +2446,8 @@ export async function generateScript(opts: {
   brief?: string;
   /** Relit l'histoire scène par scène et réécrit les scènes incomprises (défaut : oui). */
   senseReview?: boolean;
+  /** Voix choisie dans les réglages : règle la fenêtre de mots (Edge 4,21 ; ElevenLabs 2,65 mots/s). */
+  voiceId?: string;
 }): Promise<Script> {
   const { topic, style, lang, serie, brief } = opts;
   const senseReview = opts.senseReview !== false;
@@ -2510,6 +2514,7 @@ export async function generateScript(opts: {
         sceneCount,
         targetSeconds,
         serie,
+        voiceId: opts.voiceId,
         // le budget de TEMPS, pas le découpage des scènes
         budget: timeBudget,
         // Un appel par scène, chacun prenant son délai dans le budget commun.
@@ -2799,7 +2804,12 @@ function finish(script: Script, angle: Angle | null, hook: Hook | null, offline:
   const filled = fillCauses(script.scenes);
   if (filled) console.warn(`Causes remplies : ${filled}`);
   const { algo, garde } = audit(script);
-  script.estimatedSeconds = algo.seconds;
+  // Série 22 : la durée affichée suit le débit de la voix choisie (stats.secondes)
+  // au lieu d'un débit fixe. Repli sur la mesure de l'agent Algo sinon.
+  const secondesVoix = Number((script as any).stats?.secondes);
+  script.estimatedSeconds = (script as any).provider === "small" && Number.isFinite(secondesVoix)
+    ? secondesVoix
+    : algo.seconds;
   script.algoScore = algo.score;
   script.agents = buildRuns({ angle, hook, script, algo, garde, offline });
   return script;

@@ -4386,6 +4386,39 @@ function plansDeuxInterieur(cur, idx, total, sceneCast, opts) {
   return { count: list.length, dur: dur / list.length, list };
 }
 
+/* Série 22 : plans d'une scène extérieure avec plusieurs personnages nommés.
+   Un personnage par plan, plan moyen, décor de fond visible, caméra fixe.
+   Plus de personnages minuscules dans un plan large : chacun a son plan. */
+function plansSoloExterieur(cur, idx, total, sceneCast, opts) {
+  const dur = Math.max(0.8, opts?.dur || cur?.dur || 3);
+  let n = Math.max(1, Math.round(dur / 2.2));
+  while (n > 1 && dur / n < 1.5) n--;
+  while (dur / (n + 1) >= 1.5 && dur / n > 3.6) n++;
+  const roles = ["heros", "secondaire", "central"].filter((r) => !!sceneCast?.[r]);
+  if (!roles.length) return null;
+  const noms = {
+    heros: sceneCast.heros?.nom || "",
+    secondaire: sceneCast.secondaire?.nom || "",
+    central: sceneCast.central?.nom || "",
+  };
+  const nar = String(cur?.narration || "").toLowerCase();
+  let principal = "";
+  let best = 1e9;
+  for (const r of roles) {
+    const nom = String(noms[r] || "").toLowerCase();
+    const pos = nom ? nar.indexOf(nom) : -1;
+    if (pos >= 0 && pos < best) { best = pos; principal = r; }
+  }
+  if (!principal) {
+    const sujet = sujetDeScene(cur, { heros: sceneCast.heros, secondaire: sceneCast.secondaire });
+    principal = roles.includes(sujet) ? sujet : roles[0];
+  }
+  const ordre = [principal, ...roles.filter((r) => r !== principal)];
+  const list = [];
+  for (let i = 0; i < n; i++) list.push({ kind: "medium", focus: ordre[i % ordre.length] });
+  return { count: list.length, dur: dur / list.length, list };
+}
+
 function planShotAt(scene, idx, pi, count, seed, total, hasGuest = false, setId = "", placeId = "street") {
   const mood = scene.mood || "neutral";
   // Le monde unique ne change plus de décor : c'est la caméra qui change.
@@ -5145,101 +5178,92 @@ export function createStage3D(W, H, style, video, timeline) {
   let ghost = null;
   function ghostFor() {
     if (ghost) return ghost;
-    // Aspect de la distribution quand elle est là : le revenant garde son nom,
-    // son âge et sa coupe ; la couleur bleue et la transparence restent, pour
-    // qu'il se reconnaisse d'un coup d'œil.
-    const lc = distribution && estRevenant(distribution.central) ? aspectDe(distribution.central) : null;
+    // Série 22 : un rôle central NON revenant (troisième personne d'une
+    // scène à trois) garde son apparence humaine : plus de fantôme bleu pour
+    // un personnage vivant. Le revenant garde le corps bleu translucide.
+    const lc = distribution ? aspectDe(distribution.central) : null;
+    const estRev = !distribution || estRevenant(distribution.central);
     const g = makeCharacter(pal, seedBase + 7, {
       sex: lc?.sex || "m",
       age: lc?.age || 46,
-      // Bleu de travail dès la construction : le revenant se distingue du
-      // héros par sa couleur, pas seulement par sa transparence.
-      shirt: "#2f6fd0",
-      pants: "#1d3557",
+      shirt: estRev ? "#2f6fd0" : lc?.shirt || "#2f8fe0",
+      pants: estRev ? "#1d3557" : lc?.pants || "#242a3a",
       cut: lc?.cut || "side",
-      hair: lc?.hair || "#e6ecf7",
-      skin: lc?.skin,
+      hair: estRev ? lc?.hair || "#e6ecf7" : lc?.hair || "#3a2a1c",
+      skin: estRev ? lc?.skin : lc?.skin || "#d9a066",
       coat: lc?.coat || "",
       scarf: lc?.scarf || "",
     });
-    // une seule matière pour tout le corps : le fantôme reste pâle même quand
-    // il passe devant un mur de couleur
-    const ghostMat = new THREE.MeshStandardMaterial({
-      // Le corps entier est BLEU : en blanc cassé il se lisait comme un
-      // mannequin pâle, impossible à distinguer du héros sans lire.
-      color: 0x4f86e6,
-      // L'émission garde la teinte bleue même sous une lumière chaude : sans
-      // elle, une ampoule orange le virait au brun à l'image.
-      emissive: 0x2b56b4,
-      emissiveIntensity: 0.9,
-      roughness: 0.9,
-      metalness: 0,
-      transparent: true,
-      // Plus assez opaque pour être un vrai personnage : à 0,66 il se lisait
-      // comme une tache claire derrière le héros. À 0,96 il a un corps plein,
-      // et sa veste bleue le sépare franchement du héros.
-      // ≤ 0,75 : le revenant se voit à travers, comme demandé pour le contrôle
-      // automatique (il reste bleu, teinte ≈ 215°).
-      opacity: 0.7,
-    });
-    g.root.traverse((o) => {
-      if (o.isMesh) o.material = ghostMat;
-    });
-    // Des signes reconnaissables d'une scène à l'autre, posés APRÈS la matière
-    // translucide pour garder leur couleur : veste bleue, casquette bleue et
-    // écharpe rouge. Le revenant se repère au premier coup d'œil, et il ne se
-    // confond plus avec un double pâle du héros.
-    // Veste et casquette du revenant : le MÊME bleu translucide que le corps,
-    // avec une émission forte. Avant, ces pièces étaient opaques et sombres :
-    // elles couvraient le buste et le visage, et l'image montrait un homme
-    // brun au lieu d'un revenant bleu.
-    const blue = new THREE.MeshStandardMaterial({
-      color: 0x4f86e6,
-      emissive: 0x2b56b4,
-      emissiveIntensity: 0.9,
-      roughness: 1,
-      metalness: 0,
-      transparent: true,
-      opacity: 0.7,
-    });
-    const vest = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.78, 0.64), blue);
-    vest.position.y = 1.32;
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.72, 0.22, 20), blue);
-    cap.position.y = 3.3;
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.07, 0.4), blue);
-    visor.position.set(0, 3.22, 0.62);
-    const scarf = new THREE.Mesh(
-      new THREE.TorusGeometry(0.36, 0.13, 8, 20),
-      new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.9 })
-    );
-    scarf.rotation.x = Math.PI / 2;
-    scarf.position.y = 1.82;
-    // Tablier de travail : la deuxième marque du revenant, lisible de loin.
-    const apron = new THREE.Mesh(
-      new THREE.BoxGeometry(0.86, 0.98, 0.1),
-      new THREE.MeshStandardMaterial({ color: 0x1b3d73, roughness: 0.9 })
-    );
-    apron.position.set(0, 0.94, 0.34);
-    for (const m of [vest, cap, visor, scarf, apron]) {
-      m.castShadow = true;
-      g.root.add(m);
+    if (estRev) {
+      // une seule matière pour tout le corps : le fantôme reste pâle même quand
+      // il passe devant un mur de couleur
+      const ghostMat = new THREE.MeshStandardMaterial({
+        // Le corps entier est BLEU : en blanc cassé il se lisait comme un
+        // mannequin pâle, impossible à distinguer du héros sans lire.
+        color: 0x4f86e6,
+        // L'émission garde la teinte bleue même sous une lumière chaude : sans
+        // elle, une ampoule orange le virait au brun à l'image.
+        emissive: 0x2b56b4,
+        emissiveIntensity: 0.9,
+        roughness: 0.9,
+        metalness: 0,
+        transparent: true,
+        // ≤ 0,75 : le revenant se voit à travers, comme demandé pour le contrôle
+        // automatique (il reste bleu, teinte ≈ 215°).
+        opacity: 0.7,
+      });
+      g.root.traverse((o) => {
+        if (o.isMesh) o.material = ghostMat;
+      });
+      // Veste et casquette du revenant : le MÊME bleu translucide que le corps.
+      const blue = new THREE.MeshStandardMaterial({
+        color: 0x4f86e6,
+        emissive: 0x2b56b4,
+        emissiveIntensity: 0.9,
+        roughness: 1,
+        metalness: 0,
+        transparent: true,
+        opacity: 0.7,
+      });
+      const vest = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.78, 0.64), blue);
+      vest.position.y = 1.32;
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.72, 0.22, 20), blue);
+      cap.position.y = 3.3;
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.07, 0.4), blue);
+      visor.position.set(0, 3.22, 0.62);
+      const scarf = new THREE.Mesh(
+        new THREE.TorusGeometry(0.36, 0.13, 8, 20),
+        new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.9 })
+      );
+      scarf.rotation.x = Math.PI / 2;
+      scarf.position.y = 1.82;
+      // Tablier de travail : la deuxième marque du revenant, lisible de loin.
+      const apron = new THREE.Mesh(
+        new THREE.BoxGeometry(0.86, 0.98, 0.1),
+        new THREE.MeshStandardMaterial({ color: 0x1b3d73, roughness: 0.9 })
+      );
+      apron.position.set(0, 0.94, 0.34);
+      for (const m of [vest, cap, visor, scarf, apron]) {
+        m.castShadow = true;
+        g.root.add(m);
+      }
+      const halo = new THREE.Group();
+      halo.name = "ghostHalo";
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.46, 0.06, 10, 30),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.92 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      halo.add(ring);
+      const glow = new THREE.Mesh(
+        new THREE.SphereGeometry(0.6, 16, 12),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false })
+      );
+      halo.add(glow);
+      // au-dessus du chapeau : le personnage mesure environ 3,2 unités
+      halo.position.y = 4.06;
+      g.root.add(halo);
     }
-    const halo = new THREE.Group();
-    halo.name = "ghostHalo";
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.46, 0.06, 10, 30),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.92 })
-    );
-    ring.rotation.x = Math.PI / 2;
-    halo.add(ring);
-    const glow = new THREE.Mesh(
-      new THREE.SphereGeometry(0.6, 16, 12),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false })
-    );
-    halo.add(glow);
-    // au-dessus du chapeau : le personnage mesure environ 3,2 unités
-    halo.position.y = 4.06;
-    g.root.add(halo);
     // Le nom du script : le contrôle automatique et le cadrage le retrouvent.
     g.root.name = distribution?.central?.nom || "revenant";
     g.root.visible = false;
@@ -5936,8 +5960,14 @@ export function createStage3D(W, H, style, video, timeline) {
           A.texture.needsUpdate = true;
         }
       }
-      const pg = setG && setG.getObjectByName ? setG.getObjectByName(ascenseur ? "porteGauche" : couloir ? "porteHallG" : "") : null;
-      const pd = setG && setG.getObjectByName ? setG.getObjectByName(ascenseur ? "porteDroite" : couloir ? "porteHallD" : "") : null;
+      // Série 22 : ne chercher les portes QUE pour l'ascenseur et le couloir.
+      // Avant, getObjectByName("") renvoyait le groupe du décor lui-même : pg
+      // et pd étaient vrais, puis s2.position.x = lerp(undefined, undefined)
+      // = NaN sur le groupe de TOUS les autres décors (rue, cuisine, chambre,
+      // restaurant, parc, classe...), donc un fond violet vide.
+      const portesSet = (ascenseur || couloir) && setG && setG.getObjectByName;
+      const pg = portesSet ? setG.getObjectByName(ascenseur ? "porteGauche" : "porteHallG") : null;
+      const pd = portesSet ? setG.getObjectByName(ascenseur ? "porteDroite" : "porteHallD") : null;
       if (pg && pd) {
         const localScene = Math.max(0, t - (cur?.start || 0));
         const durScene = cur?.dur || 3;
@@ -6009,6 +6039,7 @@ export function createStage3D(W, H, style, video, timeline) {
     // personnage alternés (le sujet du verbe, puis l'autre en réaction), avec
     // un deux-plans seulement pour l'entrée, l'échange d'objet et la chute.
     let plansV21 = null;
+    let plansSolo3 = false;
     if (interieur && !api.override && !api.poster && !endZone && distribution && sceneCast?.heros && sceneCast?.secondaire && nbPresents === 2) {
       const finScene = timeline.scenes[idx + 1]?.start ?? ((cur?.start || 0) + (cur?.dur || 3));
       const spanScene = Math.max(0.8, finScene - (cur?.start || 0));
@@ -6018,8 +6049,35 @@ export function createStage3D(W, H, style, video, timeline) {
         dur: plansV21.dur,
         at: (l) => Math.min(plansV21.count - 1, Math.max(0, Math.floor(l / plansV21.dur))),
       };
+    } else if (interieur && !api.override && !api.poster && !endZone && distribution && sceneCast && nbPresents >= 2 && !sceneCast.revenant) {
+      // Série 22 : trois personnes nommées en intérieur (sans revenant) → un
+      // personnage par plan, plan moyen, caméra fixe, comme en extérieur.
+      const finScene3 = timeline.scenes[idx + 1]?.start ?? ((cur?.start || 0) + (cur?.dur || 3));
+      const spanScene3 = Math.max(0.8, finScene3 - (cur?.start || 0));
+      const p3 = plansSoloExterieur(cur, idx, timeline.scenes.length, sceneCast, { dur: spanScene3 });
+      if (p3) {
+        plansV21 = p3;
+        plansSolo3 = true;
+        plans = {
+          count: p3.count,
+          dur: p3.dur,
+          at: (l) => Math.min(p3.count - 1, Math.max(0, Math.floor(l / p3.dur))),
+        };
+      }
     } else if (interieur && !api.override && !api.poster && !endZone) {
       plans = { count: 1, dur: Math.max(0.6, cur?.dur || 3), at: () => 0 };
+    } else if (!interieur && !api.override && !api.poster && !endZone && distribution && sceneCast && nbPresents >= 2) {
+      const finSceneE = timeline.scenes[idx + 1]?.start ?? ((cur?.start || 0) + (cur?.dur || 3));
+      const spanSceneE = Math.max(0.8, finSceneE - (cur?.start || 0));
+      const pExt = plansSoloExterieur(cur, idx, timeline.scenes.length, sceneCast, { dur: spanSceneE });
+      if (pExt) {
+        plansV21 = pExt;
+        plans = {
+          count: pExt.count,
+          dur: pExt.dur,
+          at: (l) => Math.min(pExt.count - 1, Math.max(0, Math.floor(l / pExt.dur))),
+        };
+      }
     }
     const pi = endZone ? 0 : plans.at(local);
     const planLocal = endZone ? local : Math.max(0, local - pi * plans.dur);
@@ -6253,6 +6311,12 @@ export function createStage3D(W, H, style, video, timeline) {
         target.x += place.x;
         target.z += place.z;
       }
+      if (plansV21 && (!interieur || plansSolo3)) {
+        // Série 22 : plan moyen (extérieur ou 3 nommés sans revenant), caméra fixe (recalculée après la pose).
+        camPos.set(place.x, 1.15, place.z + 4.2);
+        target.set(place.x, 1.15, place.z);
+        fov = 40;
+      }
     }
 
     // les cadres du monde (visage, marche, foule, plongée, aérien) ont leur
@@ -6260,9 +6324,9 @@ export function createStage3D(W, H, style, video, timeline) {
     const isWorldCam = planShotCur.kind === "face" || planShotCur.kind === "walk" ||
       planShotCur.kind === "crowd" || planShotCur.kind === "top" || planShotCur.kind === "aerial" ||
       planShotCur.kind === "track";
-    if (planShotCur.cam === "panLeft" && planShotCur.kind !== "close" && !isWorldCam) camPos.x = place.x + lerp(0.9, -0.9, ease(q));
-    if (planShotCur.cam === "panRight" && planShotCur.kind !== "close" && !isWorldCam) camPos.x = place.x + lerp(-0.9, 0.9, ease(q));
-    if (planShotCur.cam === "pullOut" && planShotCur.kind !== "close" && !isWorldCam) camPos.z = place.z + lerp(5.6, 7.2, ease(q));
+    if (!plansV21 && planShotCur.cam === "panLeft" && planShotCur.kind !== "close" && !isWorldCam) camPos.x = place.x + lerp(0.9, -0.9, ease(q));
+    if (!plansV21 && planShotCur.cam === "panRight" && planShotCur.kind !== "close" && !isWorldCam) camPos.x = place.x + lerp(-0.9, 0.9, ease(q));
+    if (!plansV21 && planShotCur.cam === "pullOut" && planShotCur.kind !== "close" && !isWorldCam) camPos.z = place.z + lerp(5.6, 7.2, ease(q));
     if (setId === "elevator" && !api.override) {
       camPos.set(place.x, 1.55, Math.min(place.z + 5.72, 6.2));
       target.set(place.x, 1.55, place.z);
@@ -6460,7 +6524,7 @@ export function createStage3D(W, H, style, video, timeline) {
     // (profondeur), les deux premiers restent côte à côte.
     if (!plansV21 && distribution && nbPresents >= 2) planShotCur.kind = "wide";
     const showPartner = plansV21
-      ? planFocV21.focus !== "heros"
+      ? planFocV21.focus === "secondaire" || planFocV21.focus === ""
       : (sceneCast
           ? !!sceneCast.secondaire || (api.poster && !sceneCast.secondaire && nbPresents < 2)
           : api.poster || isTwo) && !guestInShot && !(isTwo && role);
@@ -6726,6 +6790,16 @@ export function createStage3D(W, H, style, video, timeline) {
           if (reciproque || acteursGeste.includes("central")) applyAction(g, act === "rouler" ? "regarder" : act, t + 0.15, sceneQ);
           else applyAction(g, "reagir", t + 1.3, sceneQ);
         } else if (act) applyAction(g, act === "rouler" ? "regarder" : act, t + 0.5, sceneQ);
+        // Série 22 : en plan solo extérieur, un seul personnage à l'image.
+        const focusExtG = plansV21 && (!interieur || plansSolo3) && planFocV21 ? planFocV21.focus : "";
+        if (focusExtG && focusExtG !== "central") {
+          g.root.visible = false;
+        } else if (focusExtG === "central") {
+          g.root.position.set(place.x, 0.06 + Math.sin(t * 1.7) * 0.03, place.z + 0.05);
+          g.root.rotation.y = 0.12;
+          g.root.visible = true;
+          separateOnScreen(g, hero, 0.5);
+        }
       } else if (ghost) {
         ghost.root.visible = false;
       }
@@ -6854,7 +6928,7 @@ export function createStage3D(W, H, style, video, timeline) {
     const texteScene = String(cur?.narration || "");
     const herosPronom = /(^|[^a-zà-ÿ])(il|ils)([^a-zà-ÿ]|$)/.test(texteScene.toLowerCase());
     hero.root.visible = plansV21
-      ? planFocV21.focus !== "secondaire"
+      ? planFocV21.focus !== "secondaire" && planFocV21.focus !== "central"
       : distribution ? !!(sceneCast?.heros || endZone || insertPlan || herosPronom) : true;
     if (insertPlan) partner.root.visible = false;
 
@@ -8289,12 +8363,42 @@ export function createStage3D(W, H, style, video, timeline) {
         if (currentProp && api._gateauTenu) currentProp.visible = api._gateauTenu.visible;
       }
     }
+    // Série 22 : plan moyen extérieur à UN personnage, caméra FIXE avec le
+    // décor de fond. Le sujet est centré, entier ; les autres sont cachés.
+    if (plansV21 && (!interieur || plansSolo3) && planFocV21 && planFocV21.focus && !api.override) {
+      const focE = planFocV21.focus;
+      const sujetE = focE === "secondaire" ? partner.root : focE === "central" && ghost ? ghost.root : hero.root;
+      sujetE.visible = true;
+      for (const r of [hero.root, partner.root, ghost && ghost.root]) {
+        if (r && r !== sujetE) r.visible = false;
+      }
+      sujetE.position.set(place.x, 0, place.z + 0.05);
+      sujetE.rotation.y = 0.12 * (idx % 2 ? 1 : -1);
+      scene.updateMatrixWorld(true);
+      const bbE = new THREE.Box3().setFromObject(sujetE);
+      if (!bbE.isEmpty()) {
+        const fovE = 40;
+        const tanE = Math.tan((fovE * Math.PI) / 360);
+        const hE = Math.max(1.2, bbE.max.y - bbE.min.y);
+        const camYE = 1.15;
+        // Personnage entier sur ~64 % de la hauteur, tête sous le gros titre,
+        // pieds au-dessus du bord : le décor (rue, parc, cour) reste visible.
+        let dE = hE / (0.64 * 2 * tanE);
+        dE = Math.max(dE, (bbE.max.y - camYE) / (0.46 * tanE), (camYE - bbE.min.y) / (0.80 * tanE));
+        camera.position.set(place.x, camYE, place.z + 0.05 + dE);
+        camera.fov = fovE;
+        camera.updateProjectionMatrix();
+        camera.lookAt(place.x, camYE, place.z + 0.05);
+        camera.updateMatrixWorld(true);
+      }
+    }
     // Série 21 : caméra fixe du plan à un personnage, calculée APRÈS la pose
     // et la posture (le recul de « poser » est annulé) ; cadrée sur la place
     // fixe du sujet, personnage entier, tête sous le gros titre.
     if (plansV21 && planFocV21 && planFocV21.focus && !api.override) {
       const focS = planFocV21.focus;
-      const sujetRoot = focS === "secondaire" ? partner.root : hero.root;
+      const sujetRoot = focS === "secondaire" ? partner.root : focS === "central" && ghost ? ghost.root : hero.root;
+      if (interieur && !plansSolo3) {
       const enCabS = setId === "elevator";
       const demiEcartS = enCabS ? 0.48 : 0.88;
       const hGaucheS = dir < 0;
@@ -8304,7 +8408,7 @@ export function createStage3D(W, H, style, video, timeline) {
       const bbS = new THREE.Box3().setFromObject(sujetRoot);
       if (!bbS.isEmpty()) {
         const bP = bornesPiece(setId);
-        const fovS = 40;
+        let fovS = 40;
         const tanS = Math.tan((fovS * Math.PI) / 360);
         const hS = Math.max(1.2, bbS.max.y - bbS.min.y);
         const camYS = enCabS ? 1.25 : 2.38;
@@ -8316,6 +8420,24 @@ export function createStage3D(W, H, style, video, timeline) {
         const mar = bP.marge ?? 0.3;
         const zMaxS = bP.z1 - mar - homeZ;
         if (dS > zMaxS) dS = Math.max(2.5, zMaxS);
+        // Série 22 : en couloir, reculer d'un cran pour une tête ≈ 20 % de la
+        // hauteur de l'image (plan moyen), sans changer l'axe ni l'angle.
+        if (setId === "hallway") {
+          const teteS = focS === "secondaire" ? partner.head : focS === "central" && ghost ? ghost.head : hero.head;
+          if (teteS) {
+            scene.updateMatrixWorld(true);
+            const bT = new THREE.Box3().setFromObject(teteS);
+            const headH = bT.isEmpty() ? 0 : bT.max.y - bT.min.y;
+            if (headH > 0.1) {
+              const dHead = headH / (0.18 * 2 * tanS);
+              if (dHead > dS) dS = Math.min(dHead, zMaxS);
+              if (dS < dHead - 0.02) {
+                const tanNeed = headH / (0.18 * 2 * Math.max(1.5, dS));
+                fovS = Math.min(62, (2 * Math.atan(tanNeed) * 180) / Math.PI);
+              }
+            }
+          }
+        }
         camera.position.set(homeX, camYS, homeZ + dS);
         camera.fov = fovS;
         camera.updateProjectionMatrix();
@@ -8346,6 +8468,7 @@ export function createStage3D(W, H, style, video, timeline) {
           }
         }
       }
+      }
     }
     // Série 21 : un personnage par plan. Le personnage hors champ n'est pas
     // « disparu » : sa place reste la même, il revient au plan suivant en
@@ -8368,6 +8491,38 @@ export function createStage3D(W, H, style, video, timeline) {
       } else {
         hero.root.visible = true;
         partner.root.visible = !cachePorte;
+      }
+      if ((!interieur || plansSolo3) && planFocV21.focus) {
+        hero.root.visible = planFocV21.focus === "heros";
+        partner.root.visible = planFocV21.focus === "secondaire";
+        if (ghost) ghost.root.visible = planFocV21.focus === "central";
+      }
+      // Série 22 : deux-plans en couloir (chute A5 t143,5) → même axe, champ
+      // élargi pour une hauteur de tête ≈ 20 % de l'image, sans coupe au bord.
+      if (interieur && setId === "hallway" && plansV21 && planFocV21 && !planFocV21.focus && !api.override) {
+        const teteFrac = (r) => {
+          const h = r === hero.root ? hero.head : r === partner.root ? partner.head : ghost && r === ghost.root ? ghost.head : null;
+          if (!h) return 0;
+          const b = new THREE.Box3().setFromObject(h);
+          if (b.isEmpty()) return 0;
+          const pv = new THREE.Vector3();
+          let haut = -1e9, bas = 1e9;
+          for (let c = 0; c < 8; c++) {
+            pv.set(c & 1 ? b.max.x : b.min.x, c & 2 ? b.max.y : b.min.y, c & 4 ? b.max.z : b.min.z).project(camera);
+            if (!Number.isFinite(pv.y)) continue;
+            haut = Math.max(haut, pv.y);
+            bas = Math.min(bas, pv.y);
+          }
+          return bas < 1e8 ? (haut - bas) / 2 : 0;
+        };
+        scene.updateMatrixWorld(true);
+        const rMax = Math.max(teteFrac(hero.root), teteFrac(partner.root), teteFrac(ghost && ghost.root ? ghost.root : null));
+        if (rMax > 0.205) {
+          const fovNew = (2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (rMax / 0.20)) * 180) / Math.PI;
+          camera.fov = Math.min(64, Math.max(camera.fov, fovNew));
+          camera.updateProjectionMatrix();
+          camera.updateMatrixWorld(true);
+        }
       }
       if (currentProp && api._gateauTenu) currentProp.visible = api._gateauTenu.visible;
     }

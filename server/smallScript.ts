@@ -35,7 +35,8 @@ import {
 } from "./distribution";
 import { lireRelecture, plafondPrenoms, promptRelecture, promptRelance, scenesARelancer, type Relecture } from "./relecture";
 import { gesteConforme, verbesJoues } from "./verbe";
-import { MAX_MOTS, MIN_MOTS, motsPourSecondes, secondesDeMots } from "./agents";
+import { secondesDeMots, rythmeDepuisVoix } from "./agents";
+import { TITRE_MAX_MOTS, titreDepuisVerbeLieu, validerTitre } from "./titreScene";
 
 /**
  * Le plafond d'appels d'un script : le plan, les scènes, les corrections et la
@@ -90,6 +91,8 @@ export type SmallArgs = {
   style: Style;
   sceneCount: number;
   targetSeconds: number;
+  /** Voix choisie dans les réglages : règle la fenêtre de mots (Edge 4,21 mots/s, ElevenLabs 2,65 mots/s). */
+  voiceId?: string;
   serie?: SerieOpt;
   budget: Budget;
   /** Un appel au fournisseur, avec son délai déjà pris dans le budget. */
@@ -261,11 +264,17 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   const actions = args.actions?.length ? args.actions : ["marcher"];
   const english = String(args.lang || "").toLowerCase().startsWith("en");
   const n = Math.max(6, Math.min(18, sceneCount));
+  // Série 22 : la fenêtre de mots dépend de la voix choisie.
+  const rythme = rythmeDepuisVoix(args.voiceId || "fr-homme", targetSeconds);
+  const fenetreMots = `${rythme.minMots}–${rythme.maxMots} mots (${rythme.minSecondes}–${rythme.maxSecondes} s à ${rythme.motsParSeconde} mots/s, voix ${rythme.provider === "eleven" ? "ElevenLabs" : "Edge"})`;
+  const cibleMots = Math.max(rythme.minMots, Math.min(rythme.maxMots, Math.round(Number(targetSeconds || 90) * rythme.motsParSeconde)));
+  const parScene = Math.max(rythme.minSceneMots, Math.min(rythme.maxSceneMots, Math.round(cibleMots / n)));
 
   // ---- 1. Le plan : un seul appel court, liste fermée de décors et de verbes.
   const planPrompt = [
     english ? "You plan a short vertical video." : "Tu prépares un film vertical court.",
     `SUJET : ${topic}`,
+    `FENÊTRE DE MOTS : ${n} scènes, ${fenetreMots} ; cible ${cibleMots} mots (≈ ${parScene} mots par scène).`,
     english
       ? "Answer ONLY with compact JSON: {\"objectif\":\"what the returning character must finish, 8 words max\",\"objetCle\":\"one object, one word\",\"revenant\":\"name + one visible detail\",\"heros\":\"name + one visible detail\",\"scenes\":[{\"temps\":\"a|b|c|d|e|f\",\"lieu\":\"<one id from the list>\",\"heure\":\"aube|jour|soir|nuit\",\"action\":\"<one verb from the list>\"}]}"
       : "Réponds UNIQUEMENT par un JSON compact : {\"objectif\":\"ce que le revenant doit finir, 8 mots maximum\",\"objetCle\":\"un objet tiré du SUJET, un mot\",\"heros\":\"prénom + un détail visible PRIS DU SUJET (sinon le prénom seul)\",\"secondaire\":\"prénom + un détail visible PRIS DU SUJET (sinon le prénom seul)\",\"central\":\"le revenant ou l'objet central : prénom ou nom + un détail PRIS DU SUJET (sinon le nom seul)\",\"scenes\":[{\"temps\":\"a|b|c|d|e|f\",\"lieu\":\"<un identifiant de la liste>\",\"heure\":\"aube|jour|soir|nuit\",\"action\":\"<un verbe de la liste>\",\"obstacle\":\"l'obstacle de CETTE scène, tiré du sujet, 10 mots maximum\",\"fait\":\"le fait de la scène, 8 mots maximum\",\"qui\":\"heros|revenant|tous\"}]}",
@@ -330,23 +339,25 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   ];
   // reprise : les scènes déjà écrites restent, on ne les réécrit pas
   const scenes: ScriptScene[] = [...((args.deja as ScriptScene[]) || [])];
-  // Le budget de mots vise 362 à 396 mots, à 4,21 mots par seconde : 90 s
-  // visées donnent 379 mots, soit 21 mots par scène.
-  const cibleMots = Math.max(MIN_MOTS, Math.min(MAX_MOTS, motsPourSecondes(targetSeconds)));
-  const parScene = Math.max(18, Math.min(26, Math.round(cibleMots / n)));
+  // La fenêtre de mots et la cible par scène viennent du rythme de la voix.
   // Tout le texte déjà écrit : sert à refuser un groupe de mots répété.
   let texteAvant = "";
   let regenerated = 0;
+  let titresCrees = 0;
   const MOODS: Record<string, string> = { a: "neutral", b: "neutral", c: "shock", d: "happy", e: "sad", f: "happy" };
 
   for (let i = scenes.length; i < n; i++) {
     const cell = planScene[i];
     const prev = i > 0 ? scenes[i - 1] : null;
+    const consigneScene = english
+      ? `Answer ONLY with JSON: {"narration":"one sentence, ${rythme.minSceneMots} to ${rythme.maxSceneMots} words, concrete, showing the gesture","text":"1 to 3 words for the screen","titre":"scene title in CAPITALS, ${TITRE_MAX_MOTS} words max, no name repeated three times"}`
+      : `Réponds UNIQUEMENT par un JSON : {"narration":"2 ou 3 phrases courtes, ${rythme.minSceneMots} à ${rythme.maxSceneMots} mots au total (compte-les), une image par phrase","text":"1 à 4 mots pour l'écran","titre":"titre de la scène en MAJUSCULES, ${TITRE_MAX_MOTS} mots maximum, sans prénom répété trois fois"}`;
     const base = [
       english ? "You write ONE scene of a short vertical video." : "Tu écris UNE scène d'un film vertical court.",
       `SUJET : ${topic}`,
       english ? `GOAL OF THE RETURNING CHARACTER : ${objectif}` : `OBJECTIF DU REVENANT : ${objectif}`,
       `SCÈNE : ${i + 1} sur ${n}`,
+      `FENÊTRE DU FILM : ${fenetreMots} ; cette scène ≈ ${parScene} mots.`,
       `TEMPS : ${cell.temps} (${cell.obstacle})`,
       `DÉCOR : ${cell.lieu} | HEURE : ${cell.heure} | GESTE : ${cell.action} | QUI AGIT : ${cell.qui}`,
       cell.fait ? `LIGNE DU PLAN POUR CETTE SCÈNE : ${cell.fait}` : "",
@@ -356,16 +367,14 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       i === n - 1
         ? "DERNIÈRE SCÈNE : reprends un mot du sujet, retourne la règle de l'accroche, 12 mots maximum. Aucun lieu ni objet absent du plan."
         : "",
-      english
-        ? `Answer ONLY with JSON: {"narration":"one sentence, 22 to 26 words, concrete, showing the gesture","text":"1 to 3 words for the screen"}`
-        : `Réponds UNIQUEMENT par un JSON : {"narration":"2 ou 3 phrases courtes, 15 à 28 mots au total (compte-les), une image par phrase","text":"1 à 4 mots pour l'écran"}`,
+      consigneScene,
       `EXEMPLE D'UN AUTRE SUJET (ne rien en reprendre : ni noms, ni objets, ni décors) :\n${EXEMPLE_A5_MAIN}`,
       `Interdit : les adjectifs de remplissage (cruel, funeste, fatidique, sombre, glacial).`,
       `ÉTIQUETTE IMPOSÉE : l'écran affiche le fait du plan, pas une invention.`,
       `Mots déjà connus (n'en invente aucun) : ${vocabulaire.slice(0, 40).join(", ")}`,
     ].join("\n");
 
-    let best: { narration: string; text: string } | null = null;
+    let best: { narration: string; text: string; titre?: string } | null = null;
     let bestProblems: string[] = [];
     let bestAvert: string[] = [];
     for (let tries = 0; tries < 2; tries++) {
@@ -393,6 +402,8 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
         continue;
       }
       const narration = String(cand?.narration || "").replace(/\s+/g, " ").trim();
+      const titreBrut = String(cand?.titre || "").trim();
+      const titreCheck = validerTitre(titreBrut);
       if (!narration) {
         bestProblems = ["scène vide"];
         continue;
@@ -443,12 +454,17 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       if (cell.fait && !montreLeFait(narration, cell.fait)) {
         bloq.push(`La scène ne montre pas le fait du plan : « ${cell.fait} ». Montre-le par le fait, pas par une idée.`);
       }
-      // BLOQUANT : longueur de la scène entre 15 et 28 mots (sauf la chute).
+      // BLOQUANT : longueur de la scène selon la voix (Edge 15-28, ElevenLabs 9-18), sauf la chute.
       const nbMots = String(narration).split(/\s+/).filter(Boolean).length;
       if (i === n - 1) {
-        if (nbMots > 28) bloq.push(`La scène fait ${nbMots} mots : 28 au maximum.`);
-      } else if (nbMots < 15 || nbMots > 28) {
-        bloq.push(`La scène fait ${nbMots} mots : il en faut de 15 à 28.`);
+        if (nbMots > rythme.maxSceneMots) bloq.push(`La scène fait ${nbMots} mots : ${rythme.maxSceneMots} au maximum.`);
+      } else if (nbMots < rythme.minSceneMots || nbMots > rythme.maxSceneMots) {
+        bloq.push(`La scène fait ${nbMots} mots : il en faut de ${rythme.minSceneMots} à ${rythme.maxSceneMots}.`);
+      }
+      // Série 22 : titre [TITRE] court, en majuscules, sans prénom répété trois fois.
+      // Fourni invalide : bloquant (deux essais). Manquant : créé depuis verbe + lieu, non bloquant.
+      if (titreBrut && !titreCheck.ok) {
+        bloq.push(`Titre de scène invalide (${titreCheck.problemes.join(" ; ")}) : « ${titreBrut} ». Écris un titre en MAJUSCULES, ${TITRE_MAX_MOTS} mots maximum, sans prénom répété trois fois.`);
       }
       // Le geste du plan doit se lire dans la phrase : avertissement.
       if (!gesteConforme(narration, cell.action)) {
@@ -471,7 +487,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
         avert.push(...chuteProblemes(narration, topic, planScene.map((s) => decorPhrase(s.lieu)), connu));
       }
       if (!bloq.length) {
-        best = { narration, text: etiquetteDepuisFait(cell.fait || narration) };
+        best = { narration, text: etiquetteDepuisFait(cell.fait || narration), titre: titreCheck.ok ? titreCheck.titre : "" };
         // Les avertissements restent notés dans la scène, sans relance.
         bestProblems = avert;
         break;
@@ -479,7 +495,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       // Les défauts affichés sont ceux de la phrase GARDÉE, pas du dernier
       // essai : sinon le rapport accuse une scène qui n'est pas au script.
       if (!best) {
-        best = { narration, text: etiquetteDepuisFait(cell.fait || narration) };
+        best = { narration, text: etiquetteDepuisFait(cell.fait || narration), titre: titreCheck.ok ? titreCheck.titre : "" };
         bestProblems = bloq;
         bestAvert = avert;
       }
@@ -499,6 +515,9 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     const joues = verbesJoues(narration);
     const actionFinale = joues.includes(cell.action) || !joues.length ? cell.action : joues[0];
     texteAvant += " " + narration;
+    const titreValide = best.titre && validerTitre(best.titre).ok ? validerTitre(best.titre).titre : "";
+    const titreScene = titreValide || titreDepuisVerbeLieu(actionFinale, cell.lieu);
+    if (!titreValide) titresCrees += 1;
     const sc: ScriptScene = {
       narration,
       // L'étiquette vient du fait de CETTE scène, jamais d'une invention du modèle.
@@ -514,6 +533,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       objet: objetCle || undefined,
       qui: i === 0 || cell.temps === "d" ? "revenant" : "heros",
       action: actionFinale,
+      titre: titreScene,
       fin: i === n - 1 ? true : undefined,
     };
     if (bestProblems.length || bestAvert.length) {
@@ -531,35 +551,41 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   // est 15 à 28 mots par scène, posée à chaque scène. La scène courte reste
   // un avertissement.)
 
-  // ---- DURÉE : on ne relance jamais tout le film. Si l'estimation sort de
-  // 86-94 s (362-396 mots à 4,21 mots/s), seules les trois scènes les plus
-  // longues (ou les plus courtes) sont réécrites, en un seul passage.
+  // ---- DURÉE PAR VOIX : on ne relance jamais tout le film. Si l'estimation
+  // sort de la fenêtre de la voix (Edge 86-94 s / 362-396 mots ; ElevenLabs
+  // 85-94 s / 225-250 mots), seules les trois scènes les plus longues (ou les
+  // plus courtes) sont réécrites, en un seul passage.
   const compter = (t: string) => String(t || "").split(/\s+/).filter(Boolean).length;
   const motsTotal = () => scenes.reduce((a, s) => a + compter(s.narration), 0);
-  const secondes = () => secondesDeMots(motsTotal());
+  const secondes = () => secondesDeMots(motsTotal(), rythme);
+  const horsFenetre = () =>
+    rythme.provider === "eleven"
+      ? motsTotal() < rythme.minMots || motsTotal() > rythme.maxMots
+      : secondes() < rythme.minSecondes || secondes() > rythme.maxSecondes;
   {
-    const estimation = secondes();
-    const tropLong = estimation > 94;
-    const cibles =
-      estimation >= 86 && estimation <= 94
-        ? []
-        : [...scenes.keys()]
-            .map((i) => ({ i, mots: compter(scenes[i].narration) }))
-            .sort((a, b) => (tropLong ? b.mots - a.mots : a.mots - b.mots))
-            .slice(0, 3);
+    const tropLong = rythme.provider === "eleven" ? motsTotal() > rythme.maxMots : secondes() > rythme.maxSecondes;
+    const cibles = !horsFenetre()
+      ? []
+      : [...scenes.keys()]
+          .map((i) => ({ i, mots: compter(scenes[i].narration) }))
+          .sort((a, b) => (tropLong ? b.mots - a.mots : a.mots - b.mots))
+          .slice(0, 3);
     for (const cible of cibles) {
       if (reste() <= 9) break;
       const sc = scenes[cible.i];
-      // H4 : coupe (ou rallonge) assez pour ramener le total dans 362-396 mots,
-      // réparti sur les scènes ciblées (3 au plus → 3 appels au plus ici).
-      const ecart = tropLong ? motsTotal() - MAX_MOTS : MIN_MOTS - motsTotal();
-      const pas = Math.max(5, Math.ceil(Math.max(0, ecart) / 3));
-      const vise = tropLong ? Math.max(15, cible.mots - pas) : Math.min(28, cible.mots + pas);
+      // H4 : coupe (ou rallonge) assez pour ramener le total dans la fenêtre de
+      // la voix, réparti sur les scènes ciblées (3 au plus → 3 appels au plus ici).
+      const ecart = tropLong ? motsTotal() - rythme.maxMots : rythme.minMots - motsTotal();
+      const pas = Math.max(rythme.provider === "eleven" ? 3 : 5, Math.ceil(Math.max(0, ecart) / 3));
+      const vise = tropLong
+        ? Math.max(rythme.minSceneMots, cible.mots - pas)
+        : Math.min(rythme.maxSceneMots, cible.mots + pas);
       const prompt = [
         "Tu réécris UNE scène, sans changer son fait ni son lieu.",
         `SUJET : ${topic}`,
         `SCÈNE ${cible.i + 1} sur ${n} : ${sc.narration}`,
-        `Garde les mêmes personnages et le même fait. Écris ${vise} mots (±2).`,
+        `Garde les mêmes personnages, le même fait et le même titre. Écris ${vise} mots (±2).`,
+        `FENÊTRE : ${fenetreMots}.`,
         distribution ? `DISTRIBUTION FIXE :\n${distributionPrompt(distribution)}` : "",
         `Réponds UNIQUEMENT par un JSON : {"narration":"..."}`,
       ]
@@ -590,11 +616,11 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
 
   // H4 : si le total reste hors fenêtre après ce passage ciblé, l'avertissement
   // reste noté sur la dernière scène (on ne relance pas en boucle).
-  if (scenes.length && (secondes() > 94 || secondes() < 86)) {
+  if (scenes.length && horsFenetre()) {
     const last0 = scenes[scenes.length - 1];
     last0.problems = [
       ...(last0.problems || []),
-      `Durée estimée ${secondes().toFixed(1)} s (${motsTotal()} mots) : la fenêtre est 86-94 s (362-396 mots).`,
+      `Durée estimée ${secondes().toFixed(1)} s (${motsTotal()} mots, ${rythme.motsParSeconde} mots/s, ${rythme.voiceId}) : la fenêtre est ${rythme.minSecondes}-${rythme.maxSecondes} s (${rythme.minMots}-${rythme.maxMots} mots).`,
     ];
     last0.fragile = true;
   }
@@ -764,11 +790,11 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     source: "ai",
     provider: "small",
     targetSeconds,
-    // 4,21 mots par seconde : la vitesse mesurée de la voix fr-homme.
-    estimatedSeconds: secondesDeMots(motsTotal()),
+    // Débit mesuré de la voix choisie (Edge 4,21 ; ElevenLabs George 2,65).
+    estimatedSeconds: secondes(),
     algoScore: 0,
     agents: [],
     // Compteurs de la création, lus par le rapport de fiabilité.
-    ...({ stats: { calls, regenerated, ajustees, relectures, secondes: secondesDeMots(motsTotal()), budgetS: Math.round(budget.totalMs / 1000), spentMs: budget.spentMs } } as any),
+    ...({ stats: { calls, regenerated, ajustees, relectures, secondes: secondes(), titresCrees, voiceId: rythme.voiceId, motsParSeconde: rythme.motsParSeconde, fenetreMots: [rythme.minMots, rythme.maxMots], budgetS: Math.round(budget.totalMs / 1000), spentMs: budget.spentMs } } as any),
   } as Script;
 }

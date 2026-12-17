@@ -87,6 +87,13 @@ import { reponseRecherche, reponseFiche } from "../niches/generateur/api-publiqu
 
 const PORT = Number(process.env.AUTOTOONS_PORT) || Number(process.env.PORT) || 4399;
 
+// ---- voix par defaut : celle choisie dans les reglages, sinon celle du style
+function voixReglage(styleId?: string): string {
+  const s: any = getDB().settings;
+  const choisi = s?.setup?.voiceChosen ? s?.voice?.voiceId : "";
+  return String(choisi || getStyle(styleId || "roblox").voice || "fr-homme");
+}
+
 // ---- taches de script : un seul ecrivain, six minutes pour la tache entiere
 let _taches: Taches | null = null;
 function tachesScript(): Taches {
@@ -99,6 +106,7 @@ function tachesScript(): Taches {
         style: getStyle(tache.styleId),
         lang: getDB().settings.lang,
         llm: { ...getDB().settings.llm, budgetS: 360 } as any,
+        voiceId: tache.voiceId || voixReglage(tache.styleId),
         targetSeconds: 90,
         sceneCount: tache.sceneCount,
         deja,
@@ -472,7 +480,9 @@ async function api(req: Request, url: URL): Promise<Response> {
         const body: any = await req.json().catch(() => ({}));
         const topic = String(body?.topic || "").trim();
         if (!topic) return fail("Donne un sujet (ou clique sur un sujet suggere)");
-        const t = taches.demarrer({ topic, styleId: String(body?.styleId || "roblox"), sceneCount: Number(body?.sceneCount) || undefined });
+        const styleId = String(body?.styleId || "roblox");
+        const voiceId = String(body?.voiceId || voixReglage(styleId));
+        const t = taches.demarrer({ topic, styleId, voiceId, sceneCount: Number(body?.sceneCount) || undefined });
         log("info", "Creation en tache de fond : " + t.id + " (" + t.sceneCount + " scenes).");
         return json({ tache: { id: t.id, statut: t.statut, sceneCount: t.sceneCount, manquante: t.manquante, scenes: t.scenes.length } });
       }
@@ -581,6 +591,7 @@ async function api(req: Request, url: URL): Promise<Response> {
     const topic = String(body.topic || "").trim();
     if (!topic) return fail("Donne un sujet (ou clique sur un sujet suggéré)");
     const t0 = Date.now();
+    const voiceId = String(body.voiceId || voixReglage(style.id));
     try {
       const script = await generateScript({
         topic,
@@ -589,6 +600,7 @@ async function api(req: Request, url: URL): Promise<Response> {
         llm: db.settings.llm,
         // durée fixe : 1 min 30 par vidéo, quel que soit le client
         targetSeconds: 90,
+        voiceId,
         sceneCount: body.sceneCount ? Number(body.sceneCount) : undefined,
         serie: body.serie
           ? {
@@ -613,7 +625,7 @@ async function api(req: Request, url: URL): Promise<Response> {
       // Le quota, lui, n'est pas une panne : il n'entre pas dans la file.
       if (e?.code === "PROVIDER_DOWN" || e?.code === "BUDGET_EXCEEDED") {
         const raison = String(e?.message || e).slice(0, 200);
-        const attente = buildVideo({ title: topic, topic, styleId: style.id, voiceId: body.voiceId, scenes: [] } as any);
+        const attente = buildVideo({ title: topic, topic, styleId: style.id, voiceId, scenes: [] } as any);
         attente.status = "waiting" as any;
         attente.error = raison;
         db.videos.unshift(attente);
@@ -658,12 +670,16 @@ async function api(req: Request, url: URL): Promise<Response> {
       return fail("Aucun script reçu : envoie le texte dans « text » ou l'objet dans « script ».");
     }
     const script = parseImportedScript(source);
-    const checks = checkImportedScript(script, getDB().settings.voice.speed);
+    const styleImport = String(body.styleId || body.style || script.styleId || "roblox");
+    const voiceImport = String(body.voiceId || script.voiceId || voixReglage(styleImport));
+    const checks = checkImportedScript(script, getDB().settings.voice.speed, voiceImport);
     const reponseChecks = {
       temps: checks.temps,
       durationS: checks.durationS,
       scenes: script.scenes.length,
       words: checks.words,
+      voiceId: checks.voiceId,
+      titresCrees: script.titresCrees || 0,
       tempsDeduits: checks.tempsDeduits || false,
       note: checks.tempsDeduits ? "temps déduits par la position" : "",
     };
@@ -677,8 +693,8 @@ async function api(req: Request, url: URL): Promise<Response> {
       ...script,
       distribution: distribution || undefined,
       title: body.title || script.title || "Script importé",
-      styleId: body.styleId || body.style || script.styleId || "roblox",
-      voiceId: body.voiceId || script.voiceId,
+      styleId: styleImport,
+      voiceId: body.voiceId || script.voiceId || voiceImport,
       // Un script écrit à la main n'est jamais une vidéo de l'IA.
       scriptOffline: true,
     });
