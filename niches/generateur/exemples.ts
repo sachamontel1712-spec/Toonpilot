@@ -185,6 +185,25 @@ for (const ex of exemples) {
     if (x.statut !== "non_verifie" || rates.length) console.log(`  ${marque} ${x.id.padEnd(3)} ${x.message}`);
   }
   if (!rates.length) console.log(`  toutes les règles vérifiables passent.`);
+
+  /* L'aperçu du générateur tient les pages légales dans le même document :
+     les règles qui comptent les blocs de texte doivent passer aussi. */
+  const apercu = fabrique.site.construireSite(avecPhotos, { inlineCss: true });
+  const resApercu = fabrique.regles.verifier({
+    html: apercu.html,
+    css: apercu.css,
+    legalHtml: apercu.legalHtml,
+    fiche: fabrique.site.normaliser(brute),
+    mode: "genere",
+  });
+  const ratesApercu = resApercu.filter((x) => x.statut === "rate");
+  controles += 1;
+  if (ratesApercu.length) echecs += 1;
+  console.log(
+    (ratesApercu.length ? "  RATÉ " : "  ok   ") +
+      "aperçu une page : " +
+      (ratesApercu.length ? ratesApercu.map((x) => x.id + " " + x.message).join(" ; ") : "toutes les règles vérifiables passent")
+  );
 }
 
 // Même source de vérité pour le formulaire : le navigateur ne peut pas lire un

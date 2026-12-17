@@ -2803,9 +2803,9 @@
       table,
       "    </div>",
       "    <h2 class=\"titre-sec marge32\">Données personnelles</h2>",
-      '    <p class="sous-sec bloc">Ce site n\'a ni formulaire ni compte : les messages arrivent par téléphone ou par e-mail. Le détail figure sur la page <a href="confidentialite.html">Données personnelles</a>.</p>',
+      '    <p class="sous-sec bloc">Ni formulaire ni compte : appelez ou écrivez. Détails sur la page <a href="confidentialite.html">Données personnelles</a>.</p>',
       "    <h2 class=\"titre-sec marge26\">Témoins (cookies) et mesure d\'audience</h2>",
-      '    <p class="sous-sec bloc">Ce site ne pose aucun témoin (cookie), ne charge aucun script extérieur et ne mesure pas les visites. Il n\'y a donc pas de bandeau de consentement.</p>',
+      '    <p class="sous-sec bloc">Ce site ne pose aucun témoin (cookie), ne charge aucun script extérieur et ne mesure pas les visites. Pas de bandeau.</p>',
       sectionCgv,
       '    <h2 class="titre-sec marge26">Contenus et photos</h2>',
       '    <p class="sous-sec bloc">Les textes et les photos ont été fournis par le commerçant. Toute reprise depuis un autre site demande un accord écrit.</p>',
@@ -2835,20 +2835,17 @@
       : f.telephone
         ? '<a href="tel:' + esc(telLien(f.telephone)) + '">' + esc(f.telephone) + "</a>"
         : manque;
-    var responsable =
-      esc(f.nom) + (m.ei ? ", entrepreneur individuel (EI)" : "") + " — " + (f.adresse ? esc(f.adresse) + ", " : "") + (f.ville ? esc(f.ville) : "") + (f.adresse || f.ville ? "" : " " + manque);
-
     var blocs = [
-      ["Qui garde vos données", "Le responsable du traitement est " + responsable + ". Pour toute question : " + contact + "."],
+      ["Qui garde vos données", "Le responsable du traitement : " + esc(f.nom) + (f.ville ? ", " + esc(f.ville) : "") + " — " + contact + "."],
       ["Pourquoi", "Pour une seule chose : répondre à un appel ou à un e-mail. Le commerce ne fait rien d'autre avec vos coordonnées."],
-      ["Sur quelle base", "La réponse à votre demande, et l'intérêt du commerce à y répondre. Un appel ou un e-mail reste un acte volontaire de votre part."],
+      ["Sur quelle base", "Votre demande, et l'intérêt du commerce à y répondre. Appeler ou écrire reste volontaire."],
       ["Est-ce obligatoire", "Non. Rien ne vous oblige à appeler ni à écrire. Si vous ne le faites pas, le commerce ne garde rien sur vous."],
       ["Qui reçoit quoi", "Le commerce seulement. Aucun prestataire, aucun outil de mesure, aucun réseau publicitaire."],
-      ["Combien de temps", "Durée de conservation fixée par le commerce : " + v("duree", "") + ". Passé ce délai, le message est supprimé."],
-      ["Vos droits", "Vous pouvez demander à voir vos données, les faire corriger ou les faire effacer. Écrivez à " + contact + " : le commerce répond et agit."],
+      ["Combien de temps", "Durée de conservation : " + v("duree", "") + ". Ensuite, le message est supprimé."],
+      ["Vos droits", "Pour voir vos données, les faire corriger ou les faire effacer, écrivez à " + contact + "."],
       ["Si vous n'êtes pas satisfait", "Vous pouvez adresser une réclamation à la CNIL, sur <a href=\"https://www.cnil.fr/fr/plaintes\" target=\"_blank\" rel=\"noopener noreferrer\">cnil.fr</a>."],
-      ["Transfert hors d'Europe", "Le site n'envoie rien à l'étranger : il n'utilise aucun service extérieur. Les messages passent seulement par la messagerie du commerce."],
-      ["Témoins (cookies) et mesure d'audience", "Ce site n'utilise aucun traceur : il ne pose aucun témoin, ne charge aucun script extérieur et ne compte pas les visites. Il n'y a donc pas de bandeau de consentement à cliquer."],
+      ["Transfert hors d'Europe", "Le site n'envoie rien à l'étranger. Seule la messagerie du commerce reçoit les messages."],
+      ["Témoins (cookies) et mesure d'audience", "Ce site n'utilise aucun traceur : il ne pose aucun témoin, ne charge aucun script extérieur et ne mesure rien."],
       ["Formulaire et compte", "Il n'y a ni formulaire ni compte à créer. Vous appelez ou vous écrivez, et rien ne s'inscrit tout seul."],
       [
         "Vente en ligne",
@@ -3110,12 +3107,32 @@
       '    <p class="sous-sec bloc">Date : ……… Signature : ………</p>',
     ].join("\n");
 
+    /* Les blocs longs sont coupés en plusieurs paragraphes : trois lignes au plus
+       à 375 px (règle B1), sans rien retirer de ce que le client doit lire. */
+    var retractation = particuliers
+      ? v.retractation
+        ? '    <p class="sous-sec bloc">Le client particulier dispose de 14 jours pour se rétracter, sans motif.</p>\n' +
+          '    <p class="sous-sec bloc">Pour l\'exercer : ' +
+          (txt(v.retractationComment) ? esc(txt(v.retractationComment)) : manque) +
+          ".</p>"
+        : '    <p class="sous-sec bloc">Le droit de rétractation de 14 jours n\'est pas encore décrit. ' + manque + ".</p>\n" +
+          '    <p class="sous-sec bloc">La mise en ligne est bloquée tant que le commerce n\'a pas répondu.</p>'
+      : '    <p class="sous-sec bloc">Ce commerce vend à des professionnels. Le droit de rétractation de 14 jours ne s\'applique pas à ces ventes.</p>';
+    var reclamation = txt(v.mediateur)
+      ? '    <p class="sous-sec bloc">Réclamation : écrivez d\'abord au commerce.</p>\n' +
+        '    <p class="sous-sec bloc">Médiateur de la consommation : ' + esc(txt(v.mediateur)) + ".</p>\n" +
+        '    <p class="sous-sec bloc">Contact : ' +
+        (txt(v.mediateurContact) ? esc(txt(v.mediateurContact)) : manque) +
+        ".</p>"
+      : '    <p class="sous-sec bloc">Médiateur de la consommation : ' + manque + ".</p>\n" +
+        '    <p class="sous-sec bloc">Le commerce doit en désigner un. La mise en ligne est bloquée jusque-là.</p>';
+
     /* « de l'Épicerie », « de la Boulangerie » : jamais « de Épicerie ». */
     var elide = /^[aeiouyàâäéèêëîïôöûü]/i.test(f.nom || "");
     var blocs = [
       [
         "Objet",
-        "Ces conditions régissent la vente en ligne des produits et services " + (elide ? "d'" : "de ") + esc(f.nom) + ". Elles reprennent les réponses du commerce ; elles ne sont pas un conseil juridique.",
+        "Vente en ligne " + (elide ? "d'" : "de ") + esc(f.nom) + ". Conditions tirées des réponses du commerce ; pas un conseil juridique.",
       ],
       [
         "Prix",
@@ -3127,34 +3144,17 @@
       ["Livraison ou retrait", livraison],
       [
         "Exécution",
-        "La commande est préparée après le paiement, puis livrée ou remise au retrait. Le client reçoit la confirmation de sa commande par le commerce.",
+        "La commande est préparée après paiement, puis livrée ou retirée au commerce. Le client reçoit une confirmation.",
       ],
       ["Paiement en ligne", "Moyens de paiement acceptés : " + val(v.paiement) + "."],
-      [
-        particuliers ? "Droit de rétractation de 14 jours" : "Droit de rétractation",
-        particuliers
-          ? v.retractation
-            ? "Le client particulier dispose de 14 jours pour se rétracter, sans avoir à se justifier. " +
-              (txt(v.retractationComment) ? "Pour l'exercer : " + esc(txt(v.retractationComment)) + "." : "Pour l'exercer : " + manque + ".")
-            : "Le droit de rétractation de 14 jours n'est pas encore décrit. " + manque + ". " +
-              "La mise en ligne est bloquée tant que le commerce n'a pas répondu."
-          : "Ce commerce vend à des professionnels. Le droit de rétractation de 14 jours ne s'applique pas à ces ventes.",
-      ],
+      [particuliers ? "Droit de rétractation de 14 jours" : "Droit de rétractation", retractation, true],
       ["Formulaire type de rétractation", formule, true],
       [
         "Garantie légale de conformité",
         "Le client bénéficie de la garantie légale de conformité, dans les conditions prévues par la loi.",
       ],
       ["Autres garanties", "Garantie commerciale et service après-vente : " + manque + "."],
-      [
-        "Réclamation et médiateur de la consommation",
-        txt(v.mediateur)
-          ? "Pour une réclamation, écrivez d'abord au commerce. Médiateur de la consommation inscrit : " +
-            esc(txt(v.mediateur)) +
-            (txt(v.mediateurContact) ? " — " + esc(txt(v.mediateurContact)) : " — " + manque) +
-            "."
-          : "Médiateur de la consommation : " + manque + ". Le commerce doit en désigner un. La mise en ligne est bloquée jusque-là.",
-      ],
+      ["Réclamation et médiateur de la consommation", reclamation, true],
       ["Droit applicable", "Le droit français s'applique à ces ventes."],
     ];
 
