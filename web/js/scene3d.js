@@ -4447,18 +4447,11 @@ function plansDeuxInterieur(cur, idx, total, sceneCast, opts) {
   // Durée réelle de la scène à l'écran (jusqu'au début de la suivante) :
   // chaque plan garde au moins 1,5 s, sans plan final raccourci par le gap.
   const dur = Math.max(0.8, opts?.dur || cur?.dur || 3);
-  const act = String(cur?.action || "").toLowerCase().trim();
-  const echange = /^(donner|tendre|montrer|offrir|passer|recevoir|remettre)$/.test(act);
-  const chute = idx === total - 1;
   let n = Math.max(1, Math.round(dur / 2.2));
   while (n > 1 && dur / n < 1.5) n--;
   while (dur / (n + 1) >= 1.5 && dur / n > 3.6) n++;
-  if (chute && !opts?.sortieCouloir) {
-    return { count: 1, dur, list: [{ kind: "wide", focus: "" }] };
-  }
   const sujet = sujetDeScene(cur, { heros: sceneCast.heros, secondaire: sceneCast.secondaire });
   const focusSujet = sujet === "secondaire" ? "secondaire" : "heros";
-  const autre = focusSujet === "heros" ? "secondaire" : "heros";
   const list = [];
   if (opts?.porteSurZoe) {
     // accueil : le deux-plans montre l'arrivée, puis on alterne sur chacun.
@@ -4475,21 +4468,10 @@ function plansDeuxInterieur(cur, idx, total, sceneCast, opts) {
       let f = "secondaire";
       for (let i = 0; i < n; i++) { list.push({ kind: "medium", focus: f }); f = f === "heros" ? "secondaire" : "heros"; }
     }
-  } else if (echange) {
-    // échange de l'objet : deux-plans pour l'échange, puis le receveur, puis
-    // le donneur. Trois plans quand la durée le permet (≥ 1,5 s par plan) pour
-    // que le temps en plan à un personnage tienne la cible de 60 %.
-    let m = n;
-    if (dur / Math.max(3, m) >= 1.5) m = Math.max(3, m);
-    if (m === 1) list.push({ kind: "wide", focus: "" });
-    else {
-      list.push({ kind: "wide", focus: "" });
-      let f = autre;
-      for (let i = 1; i < m; i++) { list.push({ kind: "medium", focus: f }); f = f === "heros" ? "secondaire" : "heros"; }
-    }
-  } else if (n === 1) {
-    list.push({ kind: "medium", focus: focusSujet });
   } else {
+    // Série 23 : un personnage par plan, y compris pour un échange ou la
+    // chute. Plus de deux-plans : le sujet du verbe puis l'autre en réaction,
+    // en plans moyens et coupes sèches.
     let f = focusSujet;
     for (let i = 0; i < n; i++) { list.push({ kind: "medium", focus: f }); f = f === "heros" ? "secondaire" : "heros"; }
   }
@@ -6643,11 +6625,12 @@ export function createStage3D(W, H, style, video, timeline) {
     // Deux nommés ou plus : plan large. Trois : le troisième recule d'un pas
     // (profondeur), les deux premiers restent côte à côte.
     if (!plansV21 && distribution && nbPresents >= 2) planShotCur.kind = "wide";
-    const showPartner = plansV21
+    // Série 23 : un personnage par plan, carton de fin compris.
+    const showPartner = !endZone && (plansV21
       ? planFocV21.focus === "secondaire" || planFocV21.focus === ""
       : (sceneCast
           ? !!sceneCast.secondaire || (api.poster && !sceneCast.secondaire && nbPresents < 2)
-          : api.poster || isTwo) && !guestInShot && !(isTwo && role);
+          : api.poster || isTwo) && !guestInShot && !(isTwo && role));
     partner.root.visible = !!showPartner;
     let partnerWalk = 0;
     let partnerX = 0;
@@ -6835,12 +6818,12 @@ export function createStage3D(W, H, style, video, timeline) {
 
     // le fantôme du titre : une scène sur deux au moins, même si son nom n'est
     // pas écrit. Il flotte légèrement et se tient du côté opposé au figurant.
-    if (ghostScenes.size || cur?.qui === "revenant" || (distribution && !!sceneCast?.central)) {
-      // « qui: revenant » dans le plan force sa présence : les scènes où il
-      // agit ne doivent pas le perdre de vue.
-      const wantGhost = !endZone && !api.poster && (distribution
-        ? !!sceneCast?.central
-        : ghostScenes.has(idx) || cur?.qui === "revenant");
+    // Série 23 : le fantôme est caché dès que la scène ne le nomme pas (sinon
+    // il restait visible d'une scène à l'autre, en deuxième personnage).
+    const wantGhost = !endZone && !api.poster && (distribution
+      ? !!sceneCast?.central
+      : ghostScenes.has(idx) || cur?.qui === "revenant");
+    {
       if (wantGhost) {
         const g = ghostFor();
         const side = role ? 1 : -1;
@@ -7053,12 +7036,16 @@ export function createStage3D(W, H, style, video, timeline) {
     const insertPlan = !endZone && planShotCur.kind === "insert" && !!sceneProp(cur);
     // Un personnage non nommé dans la scène ne s'y promène pas : seul le héros
     // du film peut rester, et seulement s'il est nommé (ou à l'image de fin).
+    // Série 23 : « il » ne fait entrer le héros que si aucun nommé n'est lu
+    // dans la scène ; sinon « il » désigne le secondaire ou le central nommé.
     const texteScene = String(cur?.narration || "");
-    const herosPronom = /(^|[^a-zà-ÿ])(il|ils)([^a-zà-ÿ]|$)/.test(texteScene.toLowerCase());
+    const herosPronom = /(^|[^a-zà-ÿ])(il|ils)([^a-zà-ÿ]|$)/.test(texteScene.toLowerCase()) && (!sceneCast || sceneCast.aucun);
+    const nommeSeul = sceneCast && !sceneCast.aucun ? sceneCast : null;
     hero.root.visible = plansV21
       ? planFocV21.focus !== "secondaire" && planFocV21.focus !== "central"
-      : distribution ? !!(sceneCast?.heros || endZone || insertPlan || herosPronom) : true;
-    if (insertPlan) partner.root.visible = false;
+      : distribution ? !!(sceneCast?.heros || endZone || (insertPlan && !nommeSeul) || herosPronom) : true;
+    // Un insert ne cache le secondaire que s'il n'est pas le personnage nommé.
+    if (insertPlan && !sceneCast?.secondaire) partner.root.visible = false;
 
     // ---- garde-fou de cadrage : le personnage reste TOUJOURS entier dans l'image
     // (plus de tête ni d'épaule tranchée par le bord droit)
@@ -7208,6 +7195,19 @@ export function createStage3D(W, H, style, video, timeline) {
     api._porteurObjet = null;
     api._gateauTenu = null;
     api._propDx = undefined;
+    // Série 23 : la clé (ou tout objet tenu) suit le personnage nommé qui est
+    // réellement à l'image — héros, secondaire ou revenant central — et jamais
+    // un personnage caché par le plan à un personnage.
+    const racinePorte = (role) => {
+      let r = role === "secondaire" && (partner.root.visible || !!plansV21) ? partner.root
+        : role === "central" && ghost && (ghost.root.visible || !!plansV21) ? ghost.root
+        : hero.root;
+      if (!r.visible) {
+        const vis = [ghost && ghost.root, partner.root, hero.root].find((o) => o && o.visible);
+        if (vis) r = vis;
+      }
+      return r;
+    };
     const prop2Emoji = porte && namedPropNow && namedPropNow !== porte.emoji && hasPropModel(namedPropNow) && !endZone ? namedPropNow : "";
     const propEmoji = porte ? porte.emoji : namedPropNow || (!endZone && cur?.emoji ? objectForSet(setId) : "");
     const isBike = propEmoji.includes("🚲");
@@ -7227,7 +7227,7 @@ export function createStage3D(W, H, style, video, timeline) {
       propHolder.position.set(1.35 + place.x, 0, -0.65 + place.z);
       propHolder.scale.setScalar(1.1);
       if (porte && currentProp) {
-        const rP = porte.porteur === "secondaire" && (partner.root.visible || !!plansV21) ? partner.root : hero.root;
+        const rP = racinePorte(porte.porteur);
         const scP = rP.scale.y || 1;
         api._porteurObjet = { root: rP, role: porte.porteur, pose: !!porte.pose };
         propHolder.position.set(rP.position.x, porte.pose ? 0.05 : 1.46 * scP, rP.position.z + (porte.pose ? 0.95 : 1.02) * scP);
@@ -7256,8 +7256,7 @@ export function createStage3D(W, H, style, video, timeline) {
       if (estGateau) api._porteurGateau = null;
       const porteurPersistant = (() => {
         if (!porte) return false;
-        const rP = porte.porteur === "secondaire" && (partner.root.visible || !!plansV21) ? partner.root
-          : porte.porteur === "central" && ghost && ghost.root.visible ? ghost.root : hero.root;
+        const rP = racinePorte(porte.porteur);
         const scP = rP.scale.y || 1;
         const yawP = rP.rotation.y || 0;
         api._porteurObjet = { root: rP, role: porte.porteur, pose: !!porte.pose };
@@ -7340,7 +7339,7 @@ export function createStage3D(W, H, style, video, timeline) {
       // dernier plan : l'objet porté reste là où le script l'a laissé (posé près du porteur)
       setProp(porte.emoji, true, 1);
       if (currentProp) currentProp.position.y = currentProp.userData.baseFix || 0;
-      const rP = porte.porteur === "secondaire" && (partner.root.visible || !!plansV21) ? partner.root : hero.root;
+      const rP = racinePorte(porte.porteur);
       const scP = rP.scale.y || 1;
       api._porteurObjet = { root: rP, role: porte.porteur, pose: true };
       const cotePose2 = rP.position.x >= 0 ? -1 : 1;
@@ -7376,7 +7375,7 @@ export function createStage3D(W, H, style, video, timeline) {
     setProp2(prop2Emoji);
     if (currentProp2) {
       if (currentProp2.rotation) currentProp2.rotation.y = 0;
-      const r2 = porte && porte.porteur === "secondaire" && (partner.root.visible || !!plansV21) ? partner.root : hero.root;
+      const r2 = porte ? racinePorte(porte.porteur) : hero.root;
       const sc2 = r2.scale.y || 1;
       const yaw2 = r2.rotation.y || 0;
       propHolder2.position.set(
@@ -8530,12 +8529,18 @@ export function createStage3D(W, H, style, video, timeline) {
     if (plansV21 && planFocV21 && planFocV21.focus && !api.override) {
       const focS = planFocV21.focus;
       const sujetRoot = focS === "secondaire" ? partner.root : focS === "central" && ghost ? ghost.root : hero.root;
-      if (interieur && !plansSolo3) {
+      if (interieur) {
+      // Série 23 : en intérieur solo (trois nommés, C4), le sujet est placé au
+      // centre de la pièce avant de calculer la caméra, comme en extérieur.
+      if (plansSolo3) {
+        sujetRoot.position.set(place.x, 0, place.z + 0.05);
+        sujetRoot.rotation.y = 0.12 * (idx % 2 ? 1 : -1);
+      }
       const enCabS = setId === "elevator";
       const demiEcartS = enCabS ? 0.48 : 0.88;
       const hGaucheS = dir < 0;
-      const homeX = place.x + (focS === "heros" ? (hGaucheS ? -1 : 1) : (hGaucheS ? 1 : -1)) * demiEcartS;
-      const homeZ = (enCabS ? 0.15 : focS === "heros" ? 0.05 : 0.12) + place.z;
+      const homeX = plansSolo3 ? place.x : place.x + (focS === "heros" ? (hGaucheS ? -1 : 1) : (hGaucheS ? 1 : -1)) * demiEcartS;
+      const homeZ = plansSolo3 ? place.z + 0.05 : (enCabS ? 0.15 : focS === "heros" ? 0.05 : 0.12) + place.z;
       scene.updateMatrixWorld(true);
       const bbS = new THREE.Box3().setFromObject(sujetRoot);
       if (!bbS.isEmpty()) {

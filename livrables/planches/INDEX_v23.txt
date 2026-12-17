@@ -5,7 +5,7 @@ C2 — cour d'école et ballon rouge (16 planches, toutes les 3 s ; durée rendu
 c2v23_t1.5.jpg ; MAYA TIENT LE BALLON ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc, arbres, sol sable) ; oui — ballon rouge à panneaux crème au sol près de Maya ; oui (Maya, manteau jaune) ; non
 c2v23_t4.5.jpg ; YANIS COURT VERS MAYA ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc, arbres) ; oui — ballon rouge au sol à droite de Yanis ; oui (Yanis, sweat bleu) ; non
 c2v23_t7.5.jpg ; MAYA DONNE LE BALLON ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc) ; oui — ballon rouge au sol à gauche près du banc ; oui (Maya, manteau jaune) ; non
-c2v23_t10.5.jpg ; YANIS RATTRAPE LE BALLON ; oui — cour d'école (mur briques, fenêtres, porte, portail) ; oui — ballon rouge au sol à droite ; oui (Maya affichée, manteau jaune — Yanis attendu : erreur de casting à corriger) ; non
+c2v23_t10.5.jpg ; YANIS RATTRAPE LE BALLON ; oui — cour d'école (mur briques, fenêtres, porte, portail) ; oui — ballon rouge au sol à droite ; oui (Yanis, sweat bleu) ; non
 c2v23_t13.5.jpg ; MAYA APPELLE YANIS ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc) ; oui — ballon rouge au sol à gauche ; oui (Maya, manteau jaune) ; non
 c2v23_t16.5.jpg ; MAYA MONTRE LE BALLON ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc) ; oui — ballon rouge au sol à gauche ; oui (Maya, manteau jaune) ; non
 c2v23_t19.5.jpg ; YANIS POSE LE BALLON ; oui — cour d'école (mur briques, horloge, fenêtres, porte, portail, banc, arbres) ; oui — ballon rouge au sol à droite ; oui (Yanis, sweat bleu) ; non
@@ -21,37 +21,41 @@ c2v23_t46.5.jpg ; AVANT LA SONNERIE ; oui — cour d'école (mur briques, horlog
 
 C1 — café et tasse bleue (17 planches, toutes les 3 s ; durée rendue 50,6 s)
 c1v23_t1.5.jpg ; LINA ESSUIE LE COMPTOIR ; oui — café (comptoir jaune, mur rouge, lampadaire, tables, machine à café) ; oui — tasse bleue sur soucoupe blanche à gauche ; oui (Lina, tablier vert) ; non
-c1v23_t4.5.jpg ; TOM ENTRE TREMPÉ ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe à gauche ; non (Tom + Lina coupée au bord gauche) ; oui — Lina coupée bord gauche
+c1v23_t4.5.jpg ; TOM ENTRE TREMPÉ ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe à gauche ; oui (Tom, sweat rouge) ; non
 c1v23_t7.5.jpg ; LINA POSE LA TASSE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe en bas à droite ; oui (Lina, tablier vert) ; non
 c1v23_t10.5.jpg ; UN PRÉNOM GRAVÉ ; oui — café (comptoir, mur rouge, tables, machine à café) ; oui — tasse bleue sur soucoupe en bas à droite ; oui (Tom, sweat rouge) ; non
 c1v23_t13.5.jpg ; LINA RECULE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe en bas à gauche ; oui (Lina, tablier vert) ; non
-c1v23_t16.5.jpg ; TOM MONTRE LA TASSE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe au centre ; non (Tom + Lina) ; non
+c1v23_t16.5.jpg ; TOM MONTRE LA TASSE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe au centre ; oui (Tom, sweat rouge) ; non
 c1v23_t19.5.jpg ; UNE SECONDE TASSE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe à gauche ; oui (Lina, tablier vert) ; non
-c1v23_t22.5.jpg ; TOM REND LA TASSE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe au centre ; non (Tom + Lina) ; non
+c1v23_t22.5.jpg ; TOM REND LA TASSE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe au centre ; oui (Tom, sweat rouge) ; non
 c1v23_t25.5.jpg ; LINA REGARDE TOM ; oui — café (comptoir, mur rouge, lampadaire, tables, suspensions) ; oui — tasse bleue sur soucoupe à droite ; oui (Lina, tablier vert) ; non
 c1v23_t28.5.jpg ; DEUX TASSES ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe en bas à gauche (une seule tasse visible) ; oui (Lina, tablier vert) ; non
 c1v23_t31.5.jpg ; TOM RECULE ; oui — café (comptoir, mur rouge, tables, machine à café) ; oui — tasse bleue sur soucoupe en bas à droite ; oui (Tom, sweat rouge) ; non
 c1v23_t34.5.jpg ; LINA APPELLE TOM ; oui — café (comptoir, mur rouge, lampadaire, tables, suspensions) ; oui — tasse bleue sur soucoupe en bas à droite ; oui (Lina, tablier vert) ; non
 c1v23_t37.5.jpg ; LA PLUIE TOMBE ENCORE ; oui — café (comptoir, mur rouge, tables, machine à café) ; oui — tasse bleue sur soucoupe en bas à droite ; oui (Tom, sweat rouge) ; non
-c1v23_t40.5.jpg ; LINA ESSUIE LA TASSE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe au centre ; non (Lina + Tom) ; non
+c1v23_t40.5.jpg ; LINA ESSUIE LA TASSE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe au centre ; oui (Lina, tablier vert) ; non
 c1v23_t43.5.jpg ; LE CAFÉ SE REFERME ; oui — café (comptoir, mur rouge, tables, machine à café, suspensions) ; oui — tasse bleue sur soucoupe en bas à gauche ; oui (Tom, sweat rouge) ; non
-c1v23_t46.5.jpg ; LINA GARDE LA TASSE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe au centre ; non (Tom + Lina) ; non
-c1v23_t49.5.jpg ; carton de fin (sans titre) ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe au centre ; non (Lina + Tom) ; non
+c1v23_t46.5.jpg ; LINA GARDE LA TASSE ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe au centre ; oui (Tom, sweat rouge) ; non
+c1v23_t49.5.jpg ; carton de fin (sans titre) ; oui — café (comptoir, mur rouge, lampadaire, tables) ; oui — tasse bleue sur soucoupe au centre ; oui (Lina, tablier vert) ; non
 
 C3 — parc de nuit, revenant Hugo en costume gris et clé (16 planches, toutes les 3 s ; durée rendue 47,6 s)
 c3v23_t1.5.jpg ; CAMILLE DANS LE PARC ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée au sol à droite ; oui (Camille, manteau vert) ; non
 c3v23_t4.5.jpg ; HUGO APPARAÎT ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée au sol à gauche ; oui (Hugo, costume gris + chemise claire + halo blanc) ; non
 c3v23_t7.5.jpg ; CAMILLE REGARDE HUGO ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée tenue par Camille ; oui (Camille, manteau vert) ; non
 c3v23_t10.5.jpg ; CAMILLE RECULE ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée tenue par Camille ; oui (Camille, manteau vert) ; non
-c3v23_t13.5.jpg ; HUGO APPELLE CAMILLE ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée au sol à droite ; oui (Hugo, costume gris + halo blanc) ; non
+c3v23_t13.5.jpg ; HUGO APPELLE CAMILLE ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée au sol à gauche ; oui (Hugo, costume gris + halo blanc) ; non
 c3v23_t16.5.jpg ; CLÉ SUR LE BANC ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée au sol aux pieds de Camille ; oui (Camille, manteau vert) ; non
 c3v23_t19.5.jpg ; HUGO TEND LA MAIN ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée au sol à droite ; oui (Hugo, costume gris + halo blanc) ; non
 c3v23_t22.5.jpg ; CAMILLE FRAPPE LE BANC ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée tenue par Camille ; oui (Camille, manteau vert) ; non
 c3v23_t25.5.jpg ; CAMILLE VERS LA SORTIE ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée au sol à droite ; oui (Camille, manteau vert) ; non
 c3v23_t28.5.jpg ; HUGO POUSSE LA GRILLE ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée au sol au centre ; oui (Hugo, costume gris + halo blanc) ; non
 c3v23_t31.5.jpg ; CAMILLE DONNE LA CLÉ ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée tenue par Camille ; oui (Camille, manteau vert) ; non
-c3v23_t34.5.jpg ; HUGO GARDE LA CLÉ ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée tenue entre Camille et Hugo ; non (Hugo + Camille) ; non
+c3v23_t34.5.jpg ; HUGO GARDE LA CLÉ ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée tenue par Hugo ; oui (Hugo, costume gris + halo blanc) ; non
 c3v23_t37.5.jpg ; LE BANC DU PARC ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée tenue par Camille ; oui (Camille, manteau vert) ; non
-c3v23_t40.5.jpg ; HUGO S'ÉLOIGNE ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée au sol près du banc ; non (Camille + Hugo) ; non
+c3v23_t40.5.jpg ; HUGO S'ÉLOIGNE ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée au sol près du banc ; oui (Hugo, costume gris + halo blanc) ; non
 c3v23_t43.5.jpg ; CAMILLE APPELLE HUGO ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée tenue par Camille ; oui (Camille, manteau vert) ; non
 c3v23_t46.5.jpg ; carton de fin (sans titre) ; oui — parc de nuit (banc, lampadaire, lune, arbres, allée) ; oui — clé dorée au sol au premier plan ; oui (Camille, manteau vert) ; non
+
+C4 — cuisine, gâteau brûlé : HORS CATALOGUE, non traité (pas de planches livrées ; mesure seule)
+Mesure v23 : 511 instants à 10 Hz, dans_cadre_id min 1,000, 0 plan à deux personnages, 0 tête coupée.
+Le gâteau brûlé, la fumée noire et le minuteur ne sont pas dessinés par le moteur : les planches C4 montrent un gâteau rose normal, sans fumée ni minuteur.
