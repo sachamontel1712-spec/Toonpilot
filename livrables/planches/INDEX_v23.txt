@@ -59,3 +59,19 @@ c3v23_t46.5.jpg ; carton de fin (sans titre) ; oui — parc de nuit (banc, lampa
 C4 — cuisine, gâteau brûlé : HORS CATALOGUE, non traité (pas de planches livrées ; mesure seule)
 Mesure v23 : 511 instants à 10 Hz, dans_cadre_id min 1,000, 0 plan à deux personnages, 0 tête coupée.
 Le gâteau brûlé, la fumée noire et le minuteur ne sont pas dessinés par le moteur : les planches C4 montrent un gâteau rose normal, sans fumée ni minuteur.
+
+A1 — rue et intérieurs, 12 planches (toutes les ~8 s ; durée rendue 88,0 s)
+Mesure v23 : 880 instants à 10 Hz, dans_cadre_id min 1,000, 0 plan à deux personnages, 0 tête coupée.
+Enveloppe (lettre) : hauteur à l'écran / hauteur du personnage = 0,089 à 0,161 (≤ 0,25 partout).
+a1v23_t2.5.jpg ; MARC APPARAÎT ; oui — rue (maisons colorées, arbres, lampadaire, voiture, passage piéton) ; non (aucun objet principal dans ce plan) ; oui (Léo, veste en cuir) ; non — sol dallé beige jusqu'au bas du cadre, plus de bande lavande
+a1v23_t8.5.jpg ; IL MARCHE SEUL ; oui — rue (maisons, arbres, lampadaire, voiture) ; non ; oui (Marc, costume gris + halo blanc) ; non — sol dallé beige jusqu'au bas
+a1v23_t16.5.jpg ; MARC EXPLIQUE ; oui — couloir (murs, portes, lampe, tableau, ascenseur) ; oui — enveloppe crème au sol à gauche (petite, ~9 % de la hauteur du personnage) ; oui (Marc, costume gris + halo blanc) ; non
+a1v23_t24.5.jpg ; MARC MONTRE ; oui — couloir (murs, portes, lampe, tableau, ascenseur) ; oui — enveloppe crème tenue devant Léo (petite, ~12 %) ; oui (Léo, veste en cuir) ; non
+a1v23_t32.5.jpg ; SARA DÉCOUVRE ; oui — chambre (lit, table, lampe, fenêtre, plante) ; oui — enveloppe crème au sol aux pieds de Léo (petite, ~16 %) ; oui (Léo, veste en cuir) ; non
+a1v23_t40.5.jpg ; SARA APPELLE LÉO ; oui — chambre (lit, table, lampe, fenêtre, plante) ; oui — téléphone tenu par Sara ; oui (Sara, foulard rouge) ; non
+a1v23_t48.5.jpg ; LÉO POSE ; oui — cuisine (comptoir, tabourets, casseroles, fenêtre) ; oui — enveloppe crème au sol aux pieds de Léo (petite, ~15 %) ; oui (Léo, veste en cuir) ; non
+a1v23_t56.5.jpg ; MARC MONTRE ; oui — cuisine (comptoir, tabourets, casseroles, fenêtre) ; oui — appareil photo tenu par Léo ; oui (Léo, veste en cuir) ; non
+a1v23_t64.5.jpg ; MARC S'ÉLOIGNE ; oui — rue (maisons, arbres, lampadaire, voiture, passage piéton) ; oui — appareil photo tenu par Marc ; oui (Marc, costume gris + halo blanc) ; non — sol dallé beige jusqu'au bas
+a1v23_t72.5.jpg ; MOIS PROCHAIN QUELQU'UN ; oui — rue (maisons, arbres, voiture, borne à incendie) ; oui — enveloppe crème au sol devant Léo (petite, ~12 %) ; oui (Léo, veste en cuir) ; non — sol dallé beige jusqu'au bas
+a1v23_t80.5.jpg ; QUARTIER ATTEND ; oui — rue (maisons, arbres, voiture, borne à incendie) ; oui — enveloppe crème au sol devant Sara (petite, ~11 %) ; oui (Sara, foulard rouge) ; non — sol dallé beige jusqu'au bas
+a1v23_t86.5.jpg ; carton de fin (sans titre) ; oui — rue (maisons, arbres, lune, voiture, passage piéton) ; oui — enveloppe crème au sol à gauche (petite, ~16 %) ; oui (Léo, veste en cuir) ; non — sol dallé beige jusqu'au bas

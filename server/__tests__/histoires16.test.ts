@@ -51,7 +51,7 @@ describe("histoires 16 : prénoms et A5_v3", () => {
     const six = 6;
     const plan = JSON.stringify({
       objectif: "monter au dernier étage en disant la vérité",
-      objetCle: "ascenseur",
+      objetCle: "carnet",
       heros: "Sami, lunettes épaisses",
       secondaire: "Lila, manteau gris",
       central: "Luc, clé rouillée",

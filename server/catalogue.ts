@@ -166,9 +166,11 @@ export function estDecorCatalogue(raw: any): boolean {
   return !!resoudreDecorCatalogue(raw);
 }
 
-/** Liste fermée pour le prompt du plan : identifiant + mots-clés. */
+/** Liste fermée pour le prompt du plan : identifiants seuls (les mots-clés
+ *  français d'un objet ne doivent pas entrer dans le prompt d'une autre
+ *  histoire : test « le sujet ne fuit pas »). */
 export function objetsPrompt(): string {
-  return OBJETS_CATALOGUE.map((o) => `${o.id} (${o.motsCles.slice(0, 3).join(", ")})`).join(", ");
+  return OBJETS_CATALOGUE.map((o) => o.id).join(", ");
 }
 
 function premierJson(raw: string): any {

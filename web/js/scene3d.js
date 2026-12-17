@@ -2112,10 +2112,12 @@ function buildStreet(pal, variant = 0, theme = {}) {
   // terrain + pelouse
   g.add(box(90, 0.2, 90, grass, 0, -0.12, -6));
 
-  // place dallée devant la caméra (comme sur les références)
-  g.add(box(26, 0.22, 9.5, tile, 0, -0.11, 3.6));
-  for (let i = -2; i <= 2; i++) g.add(box(26, 0.012, 0.06, grout, 0, 0.01, 0.9 + i * 1.9));
-  for (let i = -3; i <= 3; i++) g.add(box(0.06, 0.012, 9.5, grout, i * 3.6, 0.01, 3.6));
+  // place dallée devant la caméra (comme sur les références). Série 23 :
+  // le dallage va jusqu'au bas du cadre (z ≈ 25) pour ne plus laisser une
+  // bande de fond lavande sous les pieds dans les plans de rue.
+  g.add(box(26, 0.22, 30, tile, 0, -0.11, 10.4));
+  for (let i = -2; i <= 12; i++) g.add(box(26, 0.012, 0.06, grout, 0, 0.01, 0.9 + i * 1.9));
+  for (let i = -3; i <= 3; i++) g.add(box(0.06, 0.012, 30, grout, i * 3.6, 0.01, 10.4));
 
   // trottoir + bordure
   g.add(box(64, 0.24, 3.6, MAT(0xe4e0d4), 0, -0.12, -0.9));
@@ -6151,9 +6153,9 @@ export function createStage3D(W, H, style, video, timeline) {
         dur: plansV21.dur,
         at: (l) => Math.min(plansV21.count - 1, Math.max(0, Math.floor(l / plansV21.dur))),
       };
-    } else if (interieur && !api.override && !api.poster && !endZone && distribution && sceneCast && nbPresents >= 2 && !sceneCast.revenant) {
-      // Série 22 : trois personnes nommées en intérieur (sans revenant) → un
-      // personnage par plan, plan moyen, caméra fixe, comme en extérieur.
+    } else if (interieur && !api.override && !api.poster && !endZone && distribution && sceneCast && nbPresents >= 2) {
+      // Série 22/23 : plusieurs personnes nommées en intérieur (revenant
+      // compris, A1) → un personnage par plan, plan moyen, caméra fixe.
       const finScene3 = timeline.scenes[idx + 1]?.start ?? ((cur?.start || 0) + (cur?.dur || 3));
       const spanScene3 = Math.max(0.8, finScene3 - (cur?.start || 0));
       const p3 = plansSoloExterieur(cur, idx, timeline.scenes.length, sceneCast, { dur: spanScene3 });
@@ -8304,6 +8306,11 @@ export function createStage3D(W, H, style, video, timeline) {
       if (propHolder) propHolder.scale.setScalar(echelle3);
       if (propHolder2) propHolder2.scale.setScalar(echelle3);
     }
+    // Série 23 : l'enveloppe (lettre) est un petit objet. À l'échelle 1 elle
+    // faisait plus de 25 % de la hauteur du personnage et masquait les jambes
+    // (A1 t90/t95) : on la réduit à 0,36 APRÈS tous les réglages d'échelle
+    // (≤ 25 % de la hauteur du personnage à l'écran, même au premier plan).
+    if (currentProp && /✉/.test(String(propEmoji || ""))) propHolder.scale.multiplyScalar(0.36);
     // Série 21 : plan à UN personnage en intérieur → caméra FIXE centrée sur le
     // sujet, personnage entier (tête vers 29 % de la hauteur, gros titre
     // au-dessus), pas de mouvement de caméra.

@@ -21,7 +21,7 @@ const OBJETS = ["ascenseur", "cabine", "bouton", "miroir", "seuil", "câble", "p
 function planJson(n: number): string {
   return JSON.stringify({
     objectif: "monter au dernier étage en disant la vérité",
-    objetCle: "ascenseur",
+    objetCle: "carnet",
     heros: "Sami, lunettes épaisses",
     secondaire: "Lila, manteau gris",
     central: "Luc, clé rouillée",
