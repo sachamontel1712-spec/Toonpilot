@@ -1,0 +1,23 @@
+SUJET : Dans ma ville, dire « merci » fait tomber le ticket logement.
+PIPELINE : main (script écrit à la main par l'agent Buffy, tour S2)
+
+1. Dans ma ville, dire « merci » fait tomber le ticket logement. Moi, c'est Gaspard, je cours à la boulangerie.  [LA RÈGLE] bakery/matin courir
+2. La boulangère glisse un ticket doré dans une baguette, et je regarde le four.  [LE TICKET CACHÉ] bakery/matin regarder
+3. Pour avoir l'appartement, j'achète la baguette et je pose mes pièces sans parler.  [L'ACHAT SILENCIEUX] bakery/midi poser
+4. La boulangère me tend le ticket doré ; je le range vite dans ma poche.  [LE TICKET] bakery/midi ranger
+5. Ma voisine m'offre un bonbon, et je recule en courant.  [PAS DE MERCI] street/midi courir_reculer
+6. Je ferme ma bouche avec du ruban adhésif et range mes mains.  [BOUCHE FERMÉE] street/midi fermer
+7. Dans la boulangerie, je m'assois devant le four et regarde ma baguette.  [ATTENDRE LE FOUR] bakery/soir asseoir
+8. À midi, je regarde la boulangère poser la baguette dorée sur le grand comptoir.  [LA BAGUETTE DORÉE] bakery/midi regarder
+9. Le ticket brille sous le pain, mais ma voisine tombe sur le trottoir.  [MA VOISINE TOMBE] street/midi tomber
+10. Je ramasse ses oranges sans ouvrir la bouche, et elle me regarde.  [ORANGES EN SILENCE] street/midi ramasser
+11. La boulangère pose le ticket dans ma main, je le range contre mon cœur.  [TICKET EN MAIN] bakery/midi ranger
+12. À la mairie, l'employée demande mon nom, je le montre sur mon carnet.  [LE GUICHET] townhall/soir montrer
+13. Un homme dit « merci » derrière moi, et le ticket tombe par terre.  [MERCI PAR TERRE] townhall/soir tomber
+14. Je ramasse le ticket et je le range dans ma chaussette.  [DANS LA CHAUSSETTE] townhall/soir ramasser
+15. Devant le maire, je pose le ticket sur le bureau et serre les dents.  [LE BUREAU DU MAIRE] townhall/soir poser
+16. Le maire regarde le ticket, dit « merci », et le ticket tombe encore.  [LE MAIRE DIT MERCI] townhall/soir regarder
+17. Je m'écroule sur le banc, pose mes mains sur ma tête et crie.  [NON] townhall/soir crier
+18. Le maire rit : « Mon merci annule ma demande, le logement est à toi. » Il me donne les clés, et je souris. Toi, tu ouvres la bouche pour dire merci ?  [ET TOI ?] townhall/soir donner
+
+OBJECTIF : Gagner le logement au-dessus de la boulangerie sans dire merci

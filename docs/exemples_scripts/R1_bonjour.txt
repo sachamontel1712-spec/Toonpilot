@@ -1,0 +1,23 @@
+SUJET : Dans ma rue, on n'a pas le droit de dire bonjour avant midi.
+PIPELINE : main (script écrit à la main par Claude)
+
+1. Dans ma rue, on n'a pas le droit de dire bonjour avant midi. Moi, c'est Noé.  [LA RÈGLE DE LA RUE] rue/matin marcher
+2. Le matin, tout le monde se croise en fixant ses chaussures, même le chien.  [PERSONNE NE PARLE] rue/matin marcher
+3. Celui qui parle trop tôt reçoit une baguette sur la tête, offerte par la boulangère.  [LA BAGUETTE] rue/matin frapper
+4. Mon voisin a tenté à onze heures cinquante-neuf. Baguette, et un croissant en prime.  [UNE MINUTE TROP TÔT] rue/matin frapper
+5. À midi pile, tout change. Les volets claquent et la rue se met à crier bonjour.  [MIDI PILE] rue/midi crier
+6. Les gens se serrent la main, s'embrassent, s'invitent à manger. Même le facteur sourit.  [LA RUE S'ÉVEILLE] rue/midi serrer
+7. Moi, chaque soir, je m'entraîne devant mon miroir à ne rien dire avant l'heure.  [ENTRAÎNEMENT] chambre/soir regarder
+8. Ce matin, j'ai croisé mamie Odette. Elle est tombée devant moi avec ses courses.  [UNE CHUTE] rue/matin tomber
+9. Les oranges roulaient partout. Il était onze heures quarante : interdit de demander si ça allait.  [LES ORANGES] rue/matin ramasser
+10. J'ai ramassé chaque orange en silence. Elle me regardait, bouche ouverte.  [EN SILENCE] rue/matin ramasser
+11. Au coin, la boulangère nous observait, baguette en main. Mon dos tremblait.  [LA BOULANGÈRE] rue/matin regarder
+12. J'ai posé le sac dans les bras de mamie sans un mot. Elle a sorti une baguette.  [LA BAGUETTE DE MAMIE] rue/matin donner
+13. Je me suis couvert la tête. Elle m'a seulement tapoté l'épaule : « Bravo, petit. »  [BRAVO] rue/matin sourire
+14. C'est elle qui a inventé la règle, en 1998, parce que le matin elle voulait dormir.  [QUI A INVENTÉ ÇA ?] rue/matin parler
+15. Depuis, personne n'a osé lui dire que le coq du voisin chante dès six heures.  [LE COQ] rue/matin crier
+16. À midi pile, j'ai crié bonjour à toute la rue, et tout le monde a applaudi.  [BONJOUR !] rue/midi applaudir
+17. Mamie Odette m'a répondu : « Bonjour Noé, tu veux une orange ? »  [UNE ORANGE] rue/midi donner
+18. Alors toi, tu dis bonjour à onze heures cinquante-neuf, ou tu attends ?  [ET TOI ?] rue/midi regarder
+
+OBJECTIF : Dire bonjour à midi pile sans recevoir une baguette

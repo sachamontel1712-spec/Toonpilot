@@ -1,0 +1,272 @@
+RAPPORT JOUR HISTOIRES 31 — TOUR D'ÉCRITURE S2 (essai de style)
+Date : 18 décembre 2026
+Statut : terminé, prêt pour relecture de Claude. Aucun appel LLM, Gemini ou ElevenLabs.
+Voix Edge uniquement (gratuite, sans clé) pour l'essai.
+
+====================================================================
+1) GUIDE ET EXEMPLES D'ÉCRITURE
+====================================================================
+- Créé docs/GUIDE_ECRITURE_HISTOIRES.md : narrateur « je », règle absurde
+  annoncée dans la 1re phrase, « Moi, c'est X » une seule fois (prénom rare),
+  rôles plutôt que prénoms, gags concrets et visibles, escalade, retournement,
+  question finale au spectateur, ≥ 1 verbe du catalogue par phrase, 18 beats
+  (six temps a 2 / b 5 / c 3 / d 5 / e 2 / f 1), 225–250 mots pour ElevenLabs
+  ou 261 mots en essai Edge, format de fichier, import essai de style et
+  checklist avant rendu.
+- Créé docs/exemples_scripts/R1_bonjour.txt : copie conforme de
+  livrables/test_ab/R1_bonjour.txt (exemple de format uniquement, enjeu
+  faible : dire bonjour avant midi).
+- Créé docs/exemples_scripts/S2_ticket.txt : script original du tour S2
+  (enjeu réel : logement), 18 beats, 261 mots exactement.
+
+====================================================================
+2) TROIS IDÉES CONCURRENTES, GRILLE ET CHOIX
+====================================================================
+Les trois idées (une phrase chacune) :
+A. Gaspard veut gagner l'appartement au-dessus de la boulangerie grâce au
+   ticket doré caché dans une baguette, mais dans sa ville dire « merci »
+   fait tomber le ticket, et le maire finit par dire merci à sa place.
+B. Solange veut payer l'opération de sa mère avec un trèfle à quatre feuilles,
+   mais dans sa ville chaque compliment fait faner le trèfle, et son voisin
+   bavard l'accompagne partout.
+C. Anselme veut garder le lit de l'hôpital où il travaille de nuit, mais dans
+   sa ville dormir plus de six heures confisque le lit, et sa voisine vient
+   ronfler chez lui à midi.
+
+Grille (note de 1 à 5 par critère ; total sur 25) :
+
+| Idée | Enjeu réel (perte/danger/honte/gain) | Règle absurde | Gags visibles | Chute | Faisabilité catalogue (décors/objets/actions) | Total |
+|---|---|---|---|---|---|---|
+| A — Le ticket sans merci | 5 : gain/perte du logement, visible et concret | 5 : dire « merci » fait tomber le ticket, dès la 1re phrase | 5 : ticket caché dans la baguette, bonbon refusé, ruban sur la bouche, ticket en chaussette, clés au maire | 5 : le « merci » du maire annule SA demande et donne le logement à Gaspard | 5 : bakery/street/townhall ; ticket, baguette, orange, carnet, clés ; poser, ranger, tomber, ramasser, courir, regarder, donner, crier | 25/25 |
+| B — Le trèfle fané | 4 : gain (opération de la mère), risque de perte | 4 : compliment = trèfle fané | 3 : compliment et fanaison peu dessinables, pas d'objet trèfle au catalogue | 3 : chute prévisible (le voisin complimente) | 3 : trèfle absent du catalogue, geste « compliment » non catalogué, lieux possibles | 17/25 |
+| C — Le lit confisqué | 4 : perte du lit/logement, enjeu matériel | 4 : dormir > 6 h confisque le lit | 4 : ronflements, réveil, lit emporté ; un peu moins varié | 3 : chute moins nette sur la règle | 4 : bedroom/hospital/hallway ; lit absent de la liste des objets dessinables, actions dormir/tomber/porter disponibles | 19/25 |
+
+Choix : idée A (« Le ticket sans merci »).
+Justification en 3 lignes :
+1. C'est le seul enjeu qui se voit et se perd d'un geste : un ticket de
+   logement tombe dès qu'un « merci » est prononcé, donc chaque scène a un
+   risque concret pour Gaspard.
+2. La règle produit des gags visibles dans le catalogue (ticket caché dans
+   une baguette, voisine qui tombe et oranges à ramasser en silence, ticket
+   rangé dans la chaussette, ruban sur la bouche) et une escalade jusqu'au
+   guichet du maire.
+3. Le retournement final (le maire dit merci, sa propre demande est annulée,
+   il donne les clés) tient en une phrase, sans décor ni personnage hors
+   catalogue, et se termine par une question directe au spectateur.
+
+====================================================================
+3) SCRIPT COMPLET (18 BEATS) ET IMPORT EN ESSAI DE STYLE
+====================================================================
+Fichier : docs/exemples_scripts/S2_ticket.txt
+Mots de narration : 261 (comptés par le parseur d'import).
+Temps : aabbbbbcccdddddeef (six temps déduits par la position, 18 scènes).
+Verbes : 1 verbe du catalogue minimum par phrase (vérifié phrase par phrase) ;
+aucun verbe en repli (actionsRepli = []).
+
+--- DÉBUT DU SCRIPT ---
+SUJET : Dans ma ville, dire « merci » fait tomber le ticket logement.
+PIPELINE : main (script écrit à la main par l'agent Buffy, tour S2)
+
+1. Dans ma ville, dire « merci » fait tomber le ticket logement. Moi, c'est Gaspard, je cours à la boulangerie.  [LA RÈGLE] bakery/matin courir
+2. La boulangère glisse un ticket doré dans une baguette, et je regarde le four.  [LE TICKET CACHÉ] bakery/matin regarder
+3. Pour avoir l'appartement, j'achète la baguette et je pose mes pièces sans parler.  [L'ACHAT SILENCIEUX] bakery/midi poser
+4. La boulangère me tend le ticket doré ; je le range vite dans ma poche.  [LE TICKET] bakery/midi ranger
+5. Ma voisine m'offre un bonbon, et je recule en courant.  [PAS DE MERCI] street/midi courir_reculer
+6. Je ferme ma bouche avec du ruban adhésif et range mes mains.  [BOUCHE FERMÉE] street/midi fermer
+7. Dans la boulangerie, je m'assois devant le four et regarde ma baguette.  [ATTENDRE LE FOUR] bakery/soir asseoir
+8. À midi, je regarde la boulangère poser la baguette dorée sur le grand comptoir.  [LA BAGUETTE DORÉE] bakery/midi regarder
+9. Le ticket brille sous le pain, mais ma voisine tombe sur le trottoir.  [MA VOISINE TOMBE] street/midi tomber
+10. Je ramasse ses oranges sans ouvrir la bouche, et elle me regarde.  [ORANGES EN SILENCE] street/midi ramasser
+11. La boulangère pose le ticket dans ma main, je le range contre mon cœur.  [TICKET EN MAIN] bakery/midi ranger
+12. À la mairie, l'employée demande mon nom, je le montre sur mon carnet.  [LE GUICHET] townhall/soir montrer
+13. Un homme dit « merci » derrière moi, et le ticket tombe par terre.  [MERCI PAR TERRE] townhall/soir tomber
+14. Je ramasse le ticket et je le range dans ma chaussette.  [DANS LA CHAUSSETTE] townhall/soir ramasser
+15. Devant le maire, je pose le ticket sur le bureau et serre les dents.  [LE BUREAU DU MAIRE] townhall/soir poser
+16. Le maire regarde le ticket, dit « merci », et le ticket tombe encore.  [LE MAIRE DIT MERCI] townhall/soir regarder
+17. Je m'écroule sur le banc, pose mes mains sur ma tête et crie.  [NON] townhall/soir crier
+18. Le maire rit : « Mon merci annule ma demande, le logement est à toi. » Il me donne les clés, et je souris. Toi, tu ouvres la bouche pour dire merci ?  [ET TOI ?] townhall/soir donner
+
+OBJECTIF : Gagner le logement au-dessus de la boulangerie sans dire merci
+--- FIN DU SCRIPT ---
+
+Contrôles d'écriture :
+- 1re phrase = règle absurde (« Dans ma ville, dire « merci » fait tomber le
+  ticket logement. ») ; « Moi, c'est Gaspard » une seule fois ; Gaspard est
+  un prénom rare ; les autres personnages sont des rôles (la boulangère, ma
+  voisine, le maire, l'employée, un homme).
+- Enjeu réel : Gaspard peut gagner ou perdre l'appartement au-dessus de la
+  boulangerie (logement).
+- Escalade : achat silencieux -> bonbon refusé -> ruban -> ticket dans la
+  poche -> voisine qui tombe -> oranges -> guichet -> ticket dans la
+  chaussette -> bureau du maire.
+- Retournement : le maire dit « merci » en prenant le ticket ; c'est sa
+  propre demande qui est annulée, et il donne les clés à Gaspard.
+- Question finale au spectateur : « Toi, tu ouvres la bouche pour dire
+  merci ? »
+- 18 beats ; 261 mots exactement ; lieux bakery/street/townhall du catalogue ;
+  objets détectés : ticket, baguette, orange, carnet, clés.
+
+Import dans l'app (serveur local 4472, aucun appel LLM) :
+- POST /api/videos/import avec text, title « S2 — Le ticket sans merci »,
+  styleId « roblox », voiceId « fr-homme », essaiStyle: true.
+- Réponse HTTP 200 : 18 scènes, 261 mots, durée estimée 59 s,
+  temps « aabbbbbcccdddddeef », essaiStyle: true, actionsRepli: [],
+  actionsAvert: [].
+- Avertissement d'essai affiché : « Essai de style : durée hors fenêtre
+  acceptée (59 s, 261 mots, voix fr-homme). Fenêtre normale : 86-94 s
+  (362-396 mots). »
+- Identifiant vidéo : v_mxthju09cxra (S2 — Le ticket sans merci).
+- Distribution en base : héros Gaspard (m), secondaire Boulangère (f),
+  central Odette (f, non utilisée dans ce script). Les rôles « maire » et
+  « voisine » sont des invités génériques reconnus par le casting
+  (invite:maire en scènes 15, 16, 18 ; invite:voisin en scène 9).
+- Voix Edge : POST /api/videos/v_mxthju09cxra/voice -> HTTP 200,
+  18 fichiers v_mxthju09cxra_s0..17.mp3 (voix gratuite Edge fr-homme).
+  Aucun crédit ElevenLabs consommé, aucun appel LLM/Gemini.
+
+====================================================================
+4) LES 3 PHRASES DU SENS ET SORTIE DU CONTRÔLE
+====================================================================
+Les 3 phrases (règle / but + obstacle / ce que change la chute) :
+- Règle : Dans la ville de Gaspard, dire « merci » fait tomber le ticket
+  logement, donc il doit se taire pour garder sa demande. (scènes 1, 13, 16)
+- But + obstacle : Gaspard veut gagner l'appartement au-dessus de la
+  boulangerie avec le ticket doré, mais chaque merci prononcé autour de lui
+  fait tomber le ticket. (scènes 1, 2, 3, 4, 8, 11, 13, 14, 15, 16)
+- Ce que change la chute : Quand le maire dit merci en prenant le ticket, sa
+  propre demande est annulée et il donne les clés du logement à Gaspard.
+  (scènes 16, 17, 18)
+Vérification locale avec server/relecture.ts (evaluerSens) : ok = true,
+problemes = [], scenes = [1, 2, 3, 4, 8, 11, 13, 14, 15, 16, 17, 18].
+
+Sortie complète de outils/controle_essai_bout_en_bout.ts
+(commande : VID=v_mxthju09cxra CDP_PORT=9481 bun outils/controle_essai_bout_en_bout.ts v_mxthju09cxra) :
+
+=== CONTRÔLE ESSAI BOUT EN BOUT — S2 — Le ticket sans merci (v_mxthju09cxra) ===
+[OK] prénoms (plafond global voix + sous-titres + titres) : héros 1/10 (voix 1, sous-titres 0, titres 0), secondaire 4/6 (voix 4, sous-titres 0, titres 0), troisième 0/4 (voix 0, sous-titres 0, titres 0) ; titres avec prénom 0/18
+[OK] vitesse de lecture ≤ 1,05 : vitesse 1.05 (plafond 1.05)
+[KO] mots (fenêtre) : 261 mots ; fenêtre Edge 362–396 (voix fr-homme)
+[OK] catalogue lieux/objets : 18 scènes ; lieux hors catalogue : 0 ; objets hors catalogue : 0
+[OK] un personnage par plan : 289 instants à 0.2 s ; 0 personne : 0 ; 2+ personnes : 0
+[OK] dans_cadre_id >= 0,98 : min 0.980 ; sous 0,98 : 0
+[OK] 0 bande hors décor : pct_hors_decor max 0.000
+RÉSULTAT : KO (1 contrôle en échec)
+Code de sortie : 1.
+
+Lecture : le seul point KO est la fenêtre de mots Edge (362–396). Le script
+fait 261 mots, valeur demandée pour cet essai de style Edge (comme R1) ;
+l'import en mode essai l'accepte avec l'avertissement ci-dessus, mais
+l'outil de contrôle ne connaît pas encore le mode essai et applique la
+fenêtre normale. Tous les autres contrôles sont OK, y compris
+dans_cadre_id (min 0,980) et 0 bande hors décor.
+
+Contrôle d'écriture complémentaire :
+- 18 beats, 261 mots, 6 temps dans l'ordre, 18 titres valides, 0 verbe en
+  repli, 0 lieu/objet hors catalogue.
+
+====================================================================
+5) RENDU, PLANCHES ET INDEX
+====================================================================
+Rendu (voix Edge, Chrome headless local, aucun appel réseau IA) :
+- Commande : VID=v_mxthju09cxra OUT=C:/Sauvegardes/Montaj_rendus/s2_ticket_v1.mp4
+  NAME=s2_ticket_v1 PORT=9343 bun scratch/rendu_audio_v25.ts
+- MP4 hors Git : C:/Sauvegardes/Montaj_rendus/s2_ticket_v1.mp4
+- Taille : 49 223 635 octets ; sortie du rendu : EXIT=0, erreur = null.
+- Durée : timeline 57,77 s (57 769 ms), audio décodé 58,03 s.
+- Rendu : 366 332 ms (6 min 06 s).
+- Audio : audio_ok = true ; chevauchement_voix_s_max = 0 ;
+  silence_min_s = 0,1 ; 3 455 frames mesurées ; 0 frame hors scène ;
+  18 clips, 17 frontières ; vitesse de lecture 1,05.
+- CSV : livrables/audio_clips_s2_ticket_v1.csv (18 clips + en-tête),
+  livrables/audio_frontieres_s2_ticket_v1.csv (17 frontières + en-tête),
+  livrables/mesures_audio_s2_ticket_v1.csv (3 455 mesures + en-tête).
+- Voix : 18 MP3 Edge fr-homme ; aucun MP3 ni MP4 dans Git.
+
+Planches :
+- 19 planches extraites du MP4 encodé toutes les 3 s
+  (t = 1,5 ; 4,5 ; … ; 55,5 s), fichiers livrables/planches/s2_planche_01..19*.jpg.
+- Les 19 planches ont toutes été ouvertes et regardées (lecture une par une
+  par lots de 4 dans l'ordre des fichiers).
+- INDEX_s2.txt : une ligne par planche (19 lignes), avec rôle attendu/rôle
+  visible, titre affiché non (OFF), expression attendue/visible, verbe,
+  geste visible, plan, tête coupée, objet et phrase.
+- MESURES_s2.txt : mesures globales et par beat.
+- Constats visuels des planches :
+  - 19/19 planches non vides, 1 personnage par planche, aucun gros titre en
+    haut (titres OFF ; seuls les sous-titres mot à mot en bas apparaissent).
+  - 18/18 rôles visibles correspondent au rôle attendu (planches 01–05 :
+    Gaspard en boulangerie, 05 Boulangère ; 06–10 : rue, Gaspard et voisin
+    qui tombe avec le ticket à côté ; 11 : Boulangère ; 12–19 : Gaspard ou
+    maire à la mairie).
+  - Expressions visibles = expressions attendues sur les 19 planches
+    (happy, think, neutral, shock, angry).
+  - Gags lisibles : boulangerie avec baguettes au mur et ticket à la main
+    (01–05, 08, 11), voisine qui tombe (09), orange au sol (10), carnet à
+    la mairie (12), maire avec le ticket (15–16), maire souriant avec la
+    clé (18).
+  - Geste mesuré lisible sur 15/18 beats (MESURES_s2) ; les planches 01
+    (courir : pose_action 0,12), 02 (regarder), 08 (regarder) montrent le
+    personnage debout ou tourné sans course nettement lisible.
+  - Le ruban adhésif de la scène 6 n'est pas dessiné (pas d'objet ruban au
+    catalogue) ; la position assise de la scène 7 n'est pas évidente ; le
+    ticket reste tenu à la main et ne tombe pas physiquement au sol aux
+    scènes 13 et 16 (l'acteur principal est Gaspard en 13, le maire en 16).
+  - Drapeau automatique « tête coupée » sur les beats 9 et 10 dans
+    MESURES_s2 (le contrôle bout-en-bout reste OK : dans_cadre_id min 0,980,
+    et les planches 09 et 10 ouvertes montrent les têtes dans le cadre).
+
+====================================================================
+6) LIMITES ET POINTS NON VÉRIFIÉS
+====================================================================
+- Le contrôle bout-en-bout sort KO sur un seul point : fenêtre de mots Edge
+  362–396, car le script fait 261 mots (valeur demandée pour l'essai Edge).
+  Le mode essai de style l'accepte à l'import avec avertissement, mais
+  l'outil outils/controle_essai_bout_en_bout.ts n'ignore pas cette fenêtre
+  en mode essai : il n'a pas été modifié pour ne pas masquer le contrôle.
+- L'interface graphique (Vidéos → Importer, écran de l'histoire, bloc
+  « Le sens en 3 phrases ») n'a pas été ouverte : l'import, la voix et les
+  contrôles ont été faits par l'API locale et les mesures par Chrome headless.
+  Les 3 phrases du sens sont donc écrites et vérifiées par evaluerSens, mais
+  pas affichées ni enregistrées dans le champ relecture de la vidéo (PATCH
+  n'accepte pas ce champ).
+- Avertissement d'import sur les titres : « Prénom dans les titres : 14
+  titres sur 18 (cible au plus 3) ; 11 réécrit(s) » vient de la lecture
+  provisoire du parseur avant distribution (mots capitalisés des titres
+  repris dans la narration). Après distribution, le contrôle des prénoms est
+  OK (héros 1/10, secondaire 4/6, troisième 0/4, titres avec prénom 0/18).
+  Les titres sont de toute façon coupés au rendu (OFF).
+- Le script ne comporte aucun plan « foule », « insert » ou « face » : les
+  18 beats sont de type « action » (un seul acteur par plan). Les scènes de
+  foule et les inserts ne sont donc pas exercés par cet essai.
+- Les rôles « maire » et « voisine » sont des invités génériques : leur
+  apparence est stable mais ils ne figurent pas dans la distribution fixe
+  (hors Odette centrale non utilisée).
+- Objets non dessinés malgré le texte : ruban adhésif (scène 6), chaussette
+  (scène 14) ; la clé est bien présente à la scène 18 (planche 18), moins
+  lisible sur la planche 19.
+- Mesures audio : 0 chevauchement et audio_ok = true, mais les énergies de
+  silence mesurées aux frontières sont variables (quelques dB positifs autour
+  des scènes 12 et 14) ; le rendu n'a pas été écouté à l'oreille, seulement
+  mesuré par décodage WebAudio.
+- Aucun test unitaire n'a été lancé : aucun code applicatif n'a été modifié
+  (seuls docs/, livrables/ et des scripts scratch/ ignorés par Git).
+
+====================================================================
+7) FICHIERS DE CE TOUR
+====================================================================
+Ajoutés/modifiés (Git) :
+- docs/GUIDE_ECRITURE_HISTOIRES.md
+- docs/exemples_scripts/R1_bonjour.txt
+- docs/exemples_scripts/S2_ticket.txt
+- livrables/planches/s2_planche_01_t1_5.jpg .. s2_planche_19_t55_5.jpg
+- livrables/planches/INDEX_s2.txt
+- livrables/planches/MESURES_s2.txt
+- livrables/audio_clips_s2_ticket_v1.csv
+- livrables/audio_frontieres_s2_ticket_v1.csv
+- livrables/mesures_audio_s2_ticket_v1.csv
+- livrables/rapport_jour_histoires_31.txt
+Hors Git : C:/Sauvegardes/Montaj_rendus/s2_ticket_v1.mp4 ; 18 MP3 Edge dans data/.
+Scripts scratch (ignorés) : verif_s2.ts, import_s2.ts, diag_cadre_s2.ts,
+shot_s2.ts, sens_s2.ts, preuve_s2.ts, tmp_s2/.
+
+STOP — Claude relit ce rapport avant tout autre tour.

@@ -1,0 +1,31 @@
+S2 — mesures globales (tour d'écriture S2), MP4 encodé C:/Sauvegardes/Montaj_rendus/s2_ticket_v1.mp4
+durée MP4 : 58.03 s ; planches : 19 (toutes les 3 s) ; beats : 18
+part du temps « sujet principal debout face caméra » : 5.2 s / 58.0 s = 8.9 % (cible ≤ 20 %)
+beats avec tête coupée (sujet principal) : 9, 10
+gestes lisibles (action/réaction, règle ou pose) : 15/18
+gestes à règle mesurée (tomber, ramasser, donner, frapper, regarder, crier) hors insert/face : 6/9 ; avec les inserts (sans acteur) et le plan face : 6/9
+inserts : 0 (objet visible : 0/0)
+plans à objet attendu (insert, ramasser, donner, frapper) sans objet visible : aucun (3/3)
+titres à l'écran : OFF par défaut (réglage tweaks.titres absent ou false) — rendu S2 avec titres OFF : aucun gros titre en haut sur les planches, sous-titres en bas inchangés, cadrage 3D inchangé
+casting : rôle attendu selon la phrase vs rôle visible (identification par rendu), détail dans INDEX_s2.txt et le rapport 31
+expressions : tirées du verbe et de l'émotion de la phrase (emotionDeScene)
+rôle attendu / rôle visible par planche, titre affiché oui/non, expression
+scène 1 (t=1.5s) : rôle attendu heros, rôle visible heros (Gaspard), titre affiché : non (OFF), expression attendue happy / visible happy
+scène 2 (t=4.5s) : rôle attendu heros, rôle visible heros (Gaspard), titre affiché : non (OFF), expression attendue think / visible think
+scène 2 (t=7.5s) : rôle attendu heros, rôle visible heros (Gaspard), titre affiché : non (OFF), expression attendue think / visible think
+scène 3 (t=10.5s) : rôle attendu heros, rôle visible heros (Gaspard), titre affiché : non (OFF), expression attendue neutral / visible neutral
+scène 4 (t=13.5s) : rôle attendu secondaire, rôle visible secondaire (Boulangère), titre affiché : non (OFF), expression attendue neutral / visible neutral
+scène 6 (t=16.5s) : rôle attendu heros, rôle visible heros (Gaspard), titre affiché : non (OFF), expression attendue neutral / visible neutral
+scène 7 (t=19.5s) : rôle attendu heros, rôle visible heros (Gaspard), titre affiché : non (OFF), expression attendue think / visible think
+scène 8 (t=22.5s) : rôle attendu heros, rôle visible heros (Gaspard), titre affiché : non (OFF), expression attendue think / visible think
+scène 9 (t=25.5s) : rôle attendu invite:voisin, rôle visible invite (voisin), titre affiché : non (OFF), expression attendue shock / visible shock
+scène 10 (t=28.5s) : rôle attendu heros, rôle visible heros (Gaspard), titre affiché : non (OFF), expression attendue think / visible think
+scène 11 (t=31.5s) : rôle attendu secondaire, rôle visible secondaire (Boulangère), titre affiché : non (OFF), expression attendue neutral / visible neutral
+scène 12 (t=34.5s) : rôle attendu heros, rôle visible heros (Gaspard), titre affiché : non (OFF), expression attendue neutral / visible neutral
+scène 13 (t=37.5s) : rôle attendu heros, rôle visible heros (Gaspard), titre affiché : non (OFF), expression attendue happy / visible happy
+scène 14 (t=40.5s) : rôle attendu heros, rôle visible heros (Gaspard), titre affiché : non (OFF), expression attendue neutral / visible neutral
+scène 15 (t=43.5s) : rôle attendu invite:maire, rôle visible invite (maire), titre affiché : non (OFF), expression attendue neutral / visible neutral
+scène 16 (t=46.5s) : rôle attendu invite:maire, rôle visible invite (maire), titre affiché : non (OFF), expression attendue happy / visible happy
+scène 17 (t=49.5s) : rôle attendu heros, rôle visible heros (Gaspard), titre affiché : non (OFF), expression attendue angry / visible angry
+scène 18 (t=52.5s) : rôle attendu invite:maire, rôle visible invite (maire), titre affiché : non (OFF), expression attendue happy / visible happy
+scène 18 (t=55.5s) : rôle attendu invite:maire, rôle visible invite (maire), titre affiché : non (OFF), expression attendue happy / visible happy
