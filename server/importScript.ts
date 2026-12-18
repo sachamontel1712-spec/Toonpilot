@@ -29,7 +29,7 @@ export type ImportedScene = {
   mood?: string;
   /** Série 28 : type de plan du beat (action, foule, insert, reaction, face). */
   planType?: string;
-  /** Nombre de figurants pour un plan foule (5 à 12). */
+  /** Nombre de figurants pour un plan foule (5 à 7, série 29). */
   figurants?: number;
   /** Verbe d'origine quand il a fallu le repli « marcher + geste de bras ». */
   actionSource?: string;
@@ -429,7 +429,7 @@ function parseJson(obj: any): ImportedScript {
       if (s.emoji) out.emoji = String(s.emoji);
       if (s.mood) out.mood = String(s.mood);
       if (s.planType) out.planType = String(s.planType);
-      if (Number.isFinite(Number(s.figurants))) out.figurants = Number(s.figurants);
+      if (Number.isFinite(Number(s.figurants)) && Number(s.figurants) > 0) out.figurants = Math.max(5, Math.min(7, Number(s.figurants)));
       return out.narration ? out : null;
     })
     .filter(Boolean) as ImportedScene[];

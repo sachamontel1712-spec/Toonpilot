@@ -1552,7 +1552,9 @@ function lumRel(r, g, b) {
 export function drawSceneTitre(ctx, W, H, style, scene, local, alpha, settings, setId) {
   if (typeof window !== "undefined") window.__titreAffiche = null;
   const tw = settings?.tweaks || {};
-  if (tw.titres === false) return;
+  // Série 29 : titres à l'écran désactivés par défaut (OFF si absent ou false) ;
+  // le code reste entier et le réglage titres: true les rallume.
+  if (tw.titres !== true) return;
   const texte = titreDeScene(scene).toUpperCase();
   if (!texte) return;
   const scale = Math.max(0.7, Math.min(1.35, Number(tw.titreTaille ?? 1) || 1));

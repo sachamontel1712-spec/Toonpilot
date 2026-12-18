@@ -7269,10 +7269,14 @@ export function createStage3D(W, H, style, video, timeline) {
       // jamais de figurant dans un insert, un visage ou un plan serré : il
       // passait devant l'objet et se faisait couper en deux
       const crowdKinds = ["wide", "crowd", "aerial", "top", "city", "medium"];
-      // Série 28 : un plan FOULE (5 à 12 figurants) fait le MÊME geste que le
-      // sujet : « tout le monde se serre la main », « la rue crie bonjour ».
+      // Série 29 : une foule aérée compte 5 à 7 figurants au plus, sur DEUX
+      // rangées en quinconce (fond plus loin donc plus haut dans l'image),
+      // jamais une seule rangée serrée.
       const estFoule = !endZone && cur?.planType === "foule";
-      const nbFigFoule = Math.max(5, Math.min(12, Number(cur?.figurants) || 8));
+      const nbFigFoule = Math.max(5, Math.min(7, Number(cur?.figurants) || 7));
+      // Écart latéral entre voisins : ≥ 1,6 exigé (2,8 pour une foule aérée).
+      let ecartFoule = 2.8;
+      const RANG_FOULE = [-1.2, -4.0]; // rangée avant, rangée arrière (fond plus haut)
       // Deux figurants au plus en décor normal, aucun en intérieur, plus rares la nuit.
       const nbFig = estFoule
         ? nbFigFoule
@@ -7282,16 +7286,20 @@ export function createStage3D(W, H, style, video, timeline) {
       crowdGroup.visible = estFoule ? planShotCur.kind === "crowd" && placeId !== "interior" : crowdKinds.includes(planShotCur.kind) && placeId !== "interior" && nbFig > 0;
       if (crowdGroup.visible) {
         const actFoule = cur?.action || (cur?.planType === "foule" ? "crier" : "marcher");
+        ecartFoule = 2.8;
         for (let i = 0; i < crowd.length; i++) {
           const p = crowd[i];
           p.c.root.visible = i < nbFig;
           if (estFoule) {
-            // Grille fixe : 0 chevauchement (1,55 d'écart en largeur, 1,15 en
-            // profondeur), tous orientés vers le sujet / la caméra, tous entiers.
-            // Une seule rangée large, espacée de 1,15 : aucun figurant n'en
-            // cache un autre, tous sont entiers et font face à la caméra.
-            const x = (i - (nbFig - 1) / 2) * 1.15;
-            p.c.root.position.set(x, 0, -1.8);
+            // Deux rangées en quinconce : les indices pairs devant (z = -1,35),
+            // les impairs derrière (z = -2,75). Chaque voisin est à ECART_FOULE
+            // sur une grille alternée : aucun corps ne se touche à l'image et
+            // la rangée du fond est plus haute (perspective).
+            const k = i - (nbFig - 1) / 2;
+            const rangee = i % 2;
+            const x = k * ecartFoule;
+            const z = rangee === 0 ? RANG_FOULE[0] : RANG_FOULE[1];
+            p.c.root.position.set(x, 0, z);
             p.c.root.rotation.y = 0;
             poseCharacter(p.c, {
               t: t + p.ph,
@@ -7306,6 +7314,16 @@ export function createStage3D(W, H, style, video, timeline) {
               still: false,
             });
             applyAction(p.c, actFoule, t + i * 0.13, q);
+            if (actFoule === "applaudir") {
+              // En foule, mains levées au-dessus de la tête (au lieu des bras
+              // tendus sur les côtés du plan solo) : les silhouettes restent
+              // compactes et ne se touchent jamais à l'image.
+              const fA = Math.sin((t + i * 0.13) * 11);
+              p.c.armL.rotation.x = -2.15 - fA * 0.25;
+              p.c.armR.rotation.x = -2.15 + fA * 0.25;
+              p.c.armL.rotation.z = 0.4;
+              p.c.armR.rotation.z = -0.4;
+            }
             continue;
           }
           // les figurants parcourent toute la rue, pas un petit tronçon
@@ -7331,8 +7349,8 @@ export function createStage3D(W, H, style, video, timeline) {
       // nbFig figurants (5 à 12) tiennent tous entiers en largeur.
       if (estFoule && planShotCur.kind === "crowd") {
         try {
-          const demiLargeur = ((nbFig - 1) / 2) * 1.15 + 0.62;
-          const zC = Math.max(12.8, (demiLargeur / (Math.tan(23 * Math.PI / 180) * (1080 / 1920))) * 1.1);
+          const demiLargeur = ((nbFig - 1) / 2) * ecartFoule + 1.35;
+          const zC = Math.max(16, (demiLargeur / (Math.tan(23 * Math.PI / 180) * (1080 / 1920))) * 1.04);
           camera.position.set(lerp(0.8, -0.8, ease(q)), 5.4, zC);
           camera.fov = 46;
           camera.updateProjectionMatrix();
@@ -9789,39 +9807,60 @@ export function createStage3D(W, H, style, video, timeline) {
       }
       // Série 28 : figurants entiers / têtes coupées / chevauchement, et
       // amplitude du geste joué (preuve automatique « action visible »).
-      let figurantsMes = { n: 0, entiers: 0, tetesCoupees: 0, chevauchement: 0, bouche_ouverte: 0, pose_max: 0, bras_max_deg: 0 };
+      let figurantsMes = { n: 0, entiers: 0, tetesCoupees: 0, chevauchement: 0, bouche_ouverte: 0, pose_max: 0, bras_max_deg: 0, espace_min_px: null, espace_min_pct: null, largeur_corps_px: null, paires_touchees: 0, rangees: 0 };
       try {
         if (crowdGroup.visible) {
           const vis = crowd.filter((p) => p.c.root.visible);
           figurantsMes.n = vis.length;
+          const boites = [];
+          const bbF = new THREE.Box3();
+          const coinF = new THREE.Vector3();
           for (const p of vis) {
             const cc = p.c;
             if (cc.mouthOpen && cc.mouthOpen.visible && cc.mouthOpen.scale.y > 0.3) figurantsMes.bouche_ouverte += 1;
             const pm = Math.max(Math.abs(cc.armL.rotation.x), Math.abs(cc.armR.rotation.x), Math.abs(cc.legL.rotation.x), Math.abs(cc.legR.rotation.x), Math.abs(cc.body.rotation.x), Math.abs(cc.body.rotation.z));
             figurantsMes.pose_max = Math.max(figurantsMes.pose_max, +pm.toFixed(3));
             figurantsMes.bras_max_deg = Math.max(figurantsMes.bras_max_deg, +((Math.max(Math.abs(cc.armL.rotation.x), Math.abs(cc.armR.rotation.x)) * 180) / Math.PI).toFixed(1));
-          }
-          const coins = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-          const bbF = new THREE.Box3();
-          for (const p of vis) {
-            bbF.setFromObject(p.c.root);
+            // Boîte 2D à l'image (pixels) : largeur de corps et espace entre voisins.
+            bbF.setFromObject(cc.root);
             if (bbF.isEmpty()) continue;
-            let k = 0;
-            for (const xx of [bbF.min.x, bbF.max.x]) for (const yy of [bbF.min.y, bbF.max.y]) for (const zz of [bbF.min.z, bbF.max.z]) coins[k++].set(xx, yy, zz);
-            let dedans = true, teteCoupee = false;
-            for (const c3 of coins) {
-              c3.project(camera);
-              if (c3.y > 1.0) teteCoupee = true;
-              if (Math.abs(c3.x) > 1.0 || Math.abs(c3.y) > 1.0 || c3.z > 1.0 || c3.z < -1.0) dedans = false;
+            let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+            for (const xx of [bbF.min.x, bbF.max.x]) for (const yy of [bbF.min.y, bbF.max.y]) for (const zz of [bbF.min.z, bbF.max.z]) {
+              coinF.set(xx, yy, zz).project(camera);
+              const px = (coinF.x * 0.5 + 0.5) * W;
+              const py = (-coinF.y * 0.5 + 0.5) * H;
+              if (px < x0) x0 = px; if (px > x1) x1 = px;
+              if (py < y0) y0 = py; if (py > y1) y1 = py;
             }
+            const dedans = x0 >= 0 && x1 <= W && y0 >= 0 && y1 <= H;
+            const teteCoupee = y0 < 0;
             if (dedans) figurantsMes.entiers += 1;
             if (teteCoupee) figurantsMes.tetesCoupees += 1;
+            boites.push({ x0, x1, y0, y1, w: x1 - x0, cx: (x0 + x1) / 2, z: cc.root.position.z });
           }
           for (let a = 0; a < vis.length; a++) {
             for (let b = a + 1; b < vis.length; b++) {
               const pa = vis[a].c.root.position, pb = vis[b].c.root.position;
               if (Math.abs(pa.x - pb.x) < 1.0 && Math.abs(pa.z - pb.z) < 0.7) figurantsMes.chevauchement += 1;
             }
+          }
+          if (boites.length > 1) {
+            const largeurMoy = boites.reduce((s, b) => s + b.w, 0) / boites.length;
+            const gap2D = (a, b) => {
+              const dx = Math.max(0, Math.max(a.x0 - b.x1, b.x0 - a.x1));
+              const dy = Math.max(0, Math.max(a.y0 - b.y1, b.y0 - a.y1));
+              return Math.hypot(dx, dy);
+            };
+            const tri = [...boites].sort((a, b) => a.cx - b.cx);
+            let minG = 1e9;
+            for (let i = 1; i < tri.length; i++) minG = Math.min(minG, gap2D(tri[i - 1], tri[i]));
+            let touche = 0;
+            for (let i = 0; i < boites.length; i++) for (let j = i + 1; j < boites.length; j++) if (gap2D(boites[i], boites[j]) <= 0.5) touche++;
+            figurantsMes.espace_min_px = +minG.toFixed(1);
+            figurantsMes.largeur_corps_px = +largeurMoy.toFixed(1);
+            figurantsMes.espace_min_pct = +(100 * minG / Math.max(1, largeurMoy)).toFixed(1);
+            figurantsMes.paires_touchees = touche;
+            figurantsMes.rangees = new Set(boites.map((b) => Math.round(b.z * 10))).size;
           }
         }
       } catch {}

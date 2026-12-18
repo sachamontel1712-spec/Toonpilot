@@ -3245,7 +3245,12 @@
     "chevauchement": 0,
     "bouche_ouverte": 0,
     "pose_max": 0.225,
-    "bras_max_deg": 9
+    "bras_max_deg": 9,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0
    }
   },
   {
@@ -3268,7 +3273,7 @@
      0.922,
      -0.75
     ],
-    "taille_ecran": 0.039,
+    "taille_ecran": 0.026,
     "entier_ecran": true,
     "echelle": 1,
     "visible": true,
@@ -3384,7 +3389,7 @@
     "cam": [
      0.8,
      5.4,
-     21.4
+     30.27
     ],
     "act": {
      "heroAt": [
@@ -3405,13 +3410,18 @@
     "tete": []
    },
    "figurants": {
-    "n": 8,
-    "entiers": 8,
+    "n": 5,
+    "entiers": 5,
     "tetesCoupees": 0,
     "chevauchement": 0,
     "bouche_ouverte": 0,
-    "pose_max": 0.461,
-    "bras_max_deg": 23.9
+    "pose_max": 0.448,
+    "bras_max_deg": 23.9,
+    "espace_min_px": 61.4,
+    "espace_min_pct": 49.4,
+    "largeur_corps_px": 124.4,
+    "paires_touchees": 0,
+    "rangees": 2
    }
   },
   {
@@ -3577,7 +3587,12 @@
     "chevauchement": 0,
     "bouche_ouverte": 0,
     "pose_max": 0,
-    "bras_max_deg": 0
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0
    }
   },
   {
@@ -3870,7 +3885,12 @@
     "chevauchement": 0,
     "bouche_ouverte": 0,
     "pose_max": 0.216,
-    "bras_max_deg": 8.7
+    "bras_max_deg": 8.7,
+    "espace_min_px": 2884.6,
+    "espace_min_pct": 352.3,
+    "largeur_corps_px": 818.8,
+    "paires_touchees": 0,
+    "rangees": 2
    }
   },
   {
@@ -4047,7 +4067,7 @@
     "cam": [
      -0.8,
      5.4,
-     21.4
+     30.27
     ],
     "act": {
      "heroAt": [
@@ -4068,13 +4088,18 @@
     "tete": []
    },
    "figurants": {
-    "n": 8,
-    "entiers": 8,
+    "n": 5,
+    "entiers": 5,
     "tetesCoupees": 0,
     "chevauchement": 0,
-    "bouche_ouverte": 8,
+    "bouche_ouverte": 5,
     "pose_max": 2.589,
-    "bras_max_deg": 148.4
+    "bras_max_deg": 148.4,
+    "espace_min_px": 60,
+    "espace_min_pct": 47.9,
+    "largeur_corps_px": 125.3,
+    "paires_touchees": 0,
+    "rangees": 2
    }
   },
   {
@@ -4252,7 +4277,7 @@
     "cam": [
      -0.6,
      5.4,
-     21.4
+     30.27
     ],
     "act": {
      "heroAt": [
@@ -4273,13 +4298,18 @@
     "tete": []
    },
    "figurants": {
-    "n": 8,
-    "entiers": 8,
+    "n": 5,
+    "entiers": 5,
     "tetesCoupees": 0,
     "chevauchement": 0,
     "bouche_ouverte": 0,
-    "pose_max": 1.367,
-    "bras_max_deg": 78.3
+    "pose_max": 1.311,
+    "bras_max_deg": 75.1,
+    "espace_min_px": 66.1,
+    "espace_min_pct": 52.3,
+    "largeur_corps_px": 126.4,
+    "paires_touchees": 0,
+    "rangees": 2
    }
   },
   {
@@ -4572,7 +4602,12 @@
     "chevauchement": 0,
     "bouche_ouverte": 0,
     "pose_max": 0,
-    "bras_max_deg": 0
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0
    }
   },
   {
@@ -4852,7 +4887,12 @@
     "chevauchement": 0,
     "bouche_ouverte": 0,
     "pose_max": 0,
-    "bras_max_deg": 0
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0
    }
   },
   {
@@ -5111,7 +5151,12 @@
     "chevauchement": 0,
     "bouche_ouverte": 0,
     "pose_max": 0,
-    "bras_max_deg": 0
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0
    }
   },
   {
@@ -5428,7 +5473,12 @@
     "chevauchement": 0,
     "bouche_ouverte": 0,
     "pose_max": 0,
-    "bras_max_deg": 0
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0
    }
   },
   {
@@ -5745,7 +5795,12 @@
     "chevauchement": 0,
     "bouche_ouverte": 0,
     "pose_max": 0.479,
-    "bras_max_deg": 19.2
+    "bras_max_deg": 19.2,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0
    }
   },
   {
@@ -6004,7 +6059,12 @@
     "chevauchement": 0,
     "bouche_ouverte": 0,
     "pose_max": 0,
-    "bras_max_deg": 0
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0
    }
   },
   {
@@ -6284,7 +6344,12 @@
     "chevauchement": 0,
     "bouche_ouverte": 0,
     "pose_max": 0,
-    "bras_max_deg": 0
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0
    }
   },
   {
@@ -6564,7 +6629,12 @@
     "chevauchement": 0,
     "bouche_ouverte": 0,
     "pose_max": 0.048,
-    "bras_max_deg": 0.7
+    "bras_max_deg": 0.7,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0
    }
   },
   {
@@ -6881,7 +6951,12 @@
     "chevauchement": 0,
     "bouche_ouverte": 0,
     "pose_max": 0.628,
-    "bras_max_deg": 25.2
+    "bras_max_deg": 25.2,
+    "espace_min_px": 4478.7,
+    "espace_min_pct": 371.2,
+    "largeur_corps_px": 1206.7,
+    "paires_touchees": 0,
+    "rangees": 2
    }
   },
   {
@@ -7088,7 +7163,7 @@
     "cam": [
      -0.6,
      5.4,
-     21.4
+     30.27
     ],
     "act": {
      "heroAt": [
@@ -7109,13 +7184,18 @@
     "tete": []
    },
    "figurants": {
-    "n": 8,
-    "entiers": 8,
+    "n": 5,
+    "entiers": 5,
     "tetesCoupees": 0,
     "chevauchement": 0,
     "bouche_ouverte": 0,
-    "pose_max": 1.45,
-    "bras_max_deg": 83.1
+    "pose_max": 2.399,
+    "bras_max_deg": 137.4,
+    "espace_min_px": 65,
+    "espace_min_pct": 51.5,
+    "largeur_corps_px": 126.1,
+    "paires_touchees": 0,
+    "rangees": 2
    }
   },
   {
@@ -7432,7 +7512,12 @@
     "chevauchement": 0,
     "bouche_ouverte": 0,
     "pose_max": 0,
-    "bras_max_deg": 0
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0
    }
   },
   {
@@ -7712,7 +7797,12 @@
     "chevauchement": 0,
     "bouche_ouverte": 0,
     "pose_max": 0,
-    "bras_max_deg": 0
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0
    }
   }
  ]

@@ -4,7 +4,7 @@
  * Chaque scène du script est un beat (une phrase de narration). On lui donne
  * un type de plan lisible :
  *   action   : le sujet fait le geste du verbe dans le décor (plan moyen)
- *   foule    : 5 à 12 figurants font tous le même geste (« tout le monde… »)
+ *   foule    : 5 à 7 figurants (série 29 : foules aérées) font tous le même geste
  *   insert   : gros plan de l'objet clé (tasse, clé, baguette, panneau)
  *   reaction : un visage, court (≤ 1,5 s)
  *   face     : personnage debout qui regarde la caméra (accroche, chute,
@@ -56,7 +56,7 @@ export function analyserBeat(index: number, phrase: string, action = "", objet =
     action,
     objet,
     actionVisible: type !== "face" || !!action,
-    figurants: type === "foule" ? 8 : 0,
+    figurants: type === "foule" ? 7 : 0,
   };
 }
 
@@ -65,8 +65,8 @@ export function beatsDuFilm(scenes: { narration?: string; action?: string; objet
   return (scenes || []).map((s, i) => {
     const b = analyserBeat(i, String(s.narration || ""), String(s.action || ""), String(s.objet || ""));
     if (s.planType === "action" || s.planType === "foule" || s.planType === "insert" || s.planType === "reaction" || s.planType === "face") b.type = s.planType;
-    if (Number.isFinite(Number(s.figurants)) && Number(s.figurants) > 0) b.figurants = Math.max(5, Math.min(12, Number(s.figurants)));
-    if (b.type === "foule" && !b.figurants) b.figurants = 8;
+    if (Number.isFinite(Number(s.figurants)) && Number(s.figurants) > 0) b.figurants = Math.max(5, Math.min(7, Number(s.figurants)));
+    if (b.type === "foule" && !b.figurants) b.figurants = 7;
     return b;
   });
 }

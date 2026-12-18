@@ -139,7 +139,7 @@ export type Settings = {
     sfx: boolean;
     sfxVolume?: number;
   };
-  tweaks: { captions: boolean; character: boolean; progress: boolean };
+  tweaks: { captions: boolean; character: boolean; progress: boolean; titres?: boolean };
   autopilot: {
     enabled: boolean;
     videosPerDay: number;
@@ -230,7 +230,7 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   // pas de musique de fond par défaut : elle faisait « journal télévisé »
   render: { width: 1080, height: 1920, fps: 30, bitrate: 8_000_000, music: false, sfx: true, sfxVolume: 0.45 },
-  tweaks: { captions: true, character: true, progress: true },
+  tweaks: { captions: true, character: true, progress: true, titres: false },
   autopilot: {
     enabled: false,
     videosPerDay: 2,

@@ -65,8 +65,10 @@ Date : 18 décembre 2026. Branche : niches-proto. Aucun appel LLM, aucune synth�
 Aucune variation de couleur de haut par rôle détectée sur R1.
 
 5. R1 v29 — RENDU ET PREUVE
-- MP4 : C:/Sauvegardes/Montaj_rendus/r1_bonjour_v29.mp4 — 61,25 s, 59 751 816 octets
-  (hors Git), audio décodé par le rendu : sortie exit 0, chevauchement voix 0 s, pauses 0,1 s.
+- MP4 : C:/Sauvegardes/Montaj_rendus/r1_bonjour_v29.mp4 — 61,25 s, 59 941 899 octets
+  (hors Git ; version refaite après l'ajout série 29 : titres OFF + foules aérées ;
+  l'ancien rendu est conservé hors Git sous r1_bonjour_v29_avant_titres_off.mp4),
+  audio décodé par le rendu : sortie exit 0, chevauchement voix 0 s, pauses 0,1 s.
 - Mesures audio : livrables/audio_clips_r1_bonjour_v29.csv,
   livrables/audio_frontieres_r1_bonjour_v29.csv, livrables/mesures_audio_r1_bonjour_v29.csv.
 - Planches toutes les 3 s extraites du MP4 encodé : 20 images
@@ -75,14 +77,16 @@ Aucune variation de couleur de haut par rôle détectée sur R1.
   tête coupée, objet, phrase). MESURES_r1v29.txt : synthèse.
 - Lecture des planches (honnête) :
   * 01 (marcher, wide) : Noé immobile, geste visible par pose 0,16 (règle non dédiée).
-  * 02 (marcher, foule) : 8 figurants qui marchent, chaussures au sol visibles.
+  * 02 (marcher, foule, scène 2) : 5 figurants sur 2 rangées en quinconce, aérés, tous
+    entiers ; sous-titre « fixant » en bas, aucun titre en haut.
   * 03 (insert baguette) : baguette géante en diagonale, entière ; pas d'acteur (insert).
   * 04 (frapper, s4) : voisin, baguette brandie en diagonale devant lui ; à t=10,5 s le bras
     n'est pas encore assez levé pour la règle (non) ; il l'est à mi-plan (beat 4 = OUI).
     Son visage est grimaçant/yeux plissés (humeur de scène) — lisible comme un coup de baguette.
-  * 05, 06 (foule, crier) : 8 figurants, bouches/bras pas tous ouverts à cet instant (non) ;
-    le beat foule n'est pas jugé par la règle solo.
-  * 07 (foule, serrer_main) : figurants côte à côte, mains tendues.
+  * 05, 06 (foule, crier, scène 5) : 5 figurants sur 2 rangées en quinconce, bouches/bras
+    pas tous ouverts à cet instant (non) ; le beat foule n'est pas jugé par la règle solo.
+  * 07 (foule, serrer_main, scène 6) : 5 figurants sur 2 rangées en quinconce, mains tendues,
+    geste OUI par pose (1,27).
   * 08 (regarder, s7) : Noé devant le miroir 🪞, tête tournée (OUI).
   * 09 (tomber, s8) : Mamie Odette au sol, tête inclinée, entière (OUI).
   * 10 (insert orange) : orange seule au sol, orange entière à l'image ; métrique bbox
@@ -96,7 +100,8 @@ Aucune variation de couleur de haut par rôle détectée sur R1.
   * 15, 16 (parler, s14) : Mamie debout, bouche/bras qui parlent (pose 0,52).
   * 17 (crier, s15) : Noé bouche grande ouverte, un bras levé ; coq en blocs visible à gauche
     (part 0,664, queue au bord gauche) — OUI.
-  * 18 (foule, applaudir) : 8 figurants, bras levés.
+  * 18 (foule, applaudir, scène 16) : 5 figurants sur 2 rangées en quinconce, mains levées
+    près de la tête, geste OUI par pose (2,38).
   * 19 (donner, s17) : Mamie tient l'orange à deux mains devant elle, orange bien visible et
     entière — OUI. Son visage reste boudeur (sourcils froncés) alors qu'elle offre l'orange.
   * 20 (face/close, s18) : Noé gros plan, visage entier, bouche fermée ; verbe regarder mais
@@ -115,7 +120,10 @@ Aucune variation de couleur de haut par rôle détectée sur R1.
 
 7. FICHIERS MODIFIÉS / AJOUTÉS (commit par chemins précis)
 - web/js/scene3d.js, web/js/casting.js, web/js/sets.js, web/js/gestes.js (nouveau)
-- server/__tests__/histoires29.test.ts (nouveau)
+- web/js/render.js, web/js/views/create.js, server/db.ts, server/beats.ts,
+  server/importScript.ts (ajout série 29 : titres OFF + foules aérées)
+- server/__tests__/histoires29.test.ts (nouveau), server/__tests__/histoires29_ajout.test.ts
+  (nouveau), server/__tests__/histoires21.test.ts (attendu titres OFF)
 - livrables/mesures_gestes_v29.json, livrables/planches/INDEX_r1v29.txt,
   livrables/planches/MESURES_r1v29.txt, livrables/planches/r1v29_planche_01..20*.jpg
 - livrables/audio_clips_r1_bonjour_v29.csv, livrables/audio_frontieres_r1_bonjour_v29.csv,
@@ -151,3 +159,67 @@ Aucune variation de couleur de haut par rôle détectée sur R1.
   (mon/ma/mes) et de poses peuvent modifier d'autres vidéos non re-mesurées ici.
 - Un seul rendu MP4 v29 ; audio validé par décodage du MP4 par le script de rendu
   (exit 0) et non réécouté à l'oreille.
+- Foules : la règle « 5–7 max sur 2 rangées » s'applique aux scènes foule ; si un film
+  demande 7 figurants, la caméra recule encore et les personnages sont plus petits (le
+  rendu R1 utilise 5, chiffre le plus aéré). Le geste applaudir en foule a une pose
+  dédiée (mains près de la tête) ; en plan solo il garde la pose existante.
+
+10. AJOUT SÉRIE 29 — TITRES À L'ÉCRAN OFF PAR DÉFAUT ET FOULES AÉRÉES
+(après le retour de Sacha sur r1_bonjour_v28.mp4)
+
+A. TITRES À L'ÉCRAN : OFF PAR DÉFAUT
+- Réglage conservé : server/db.ts définit tweaks.titres = false par défaut ; la case
+  « Gros titres à l'écran » de la vue Créer reste présente et décochée par défaut
+  (create.js : titresOn = tw.titres === true ; le PATCH envoie toujours titres).
+- Dessin : web/js/render.js, drawSceneTitre retourne sans rien dessiner si
+  tweaks.titres !== true ; le code de dessin et le réglage sont intacts.
+- Vérification que la zone libérée ne change rien : test automatique comparant les appels
+  de texte de drawOverlay OFF/ON — les appels de sous-titres (textes, positions) sont
+  identiques au pixel près et placés avant le titre ; OFF ne contient aucun appel de titre
+  (« BONJOUR » absent) et ON le dessine en haut ; cadrage 3D inchangé (même caméra).
+- Rendu R1 v29 refait avec titres OFF (l'état R1 n'a pas de clé titres → OFF) : planches
+  01 à 20 ouvertes et regardées, aucun gros titre en haut, sous-titres karaoké en bas
+  inchangés, personnages au même cadrage.
+
+B. FOULES AÉRÉES (5–7 figurants, 2 rangées en profondeur, écart ≥ 1,6)
+- Code : web/js/scene3d.js — foule plafonnée à 5–7 figurants (clamp 5..7), disposée sur
+  2 rangées en quinconce : indices pairs devant (z = -1,2), impairs derrière (z = -4,0,
+  donc plus haut à l'image), écart latéral 2,8 (≥ 1,6), caméra de foule reculée
+  automatiquement (zC = 30,27 pour 5 figurants). En foule, le geste applaudir garde les
+  mains levées près de la tête (silhouette compacte) ; le plan solo n'est pas modifié.
+  server/beats.ts (défaut 7, clamp 5..7) et server/importScript.ts (clamp 5..7) alignés.
+- R1 : scènes foule 2, 5, 6 et 16 passées à 5 figurants (3 devant + 2 derrière) via
+  scratch/patch_r1_v29b.ts ; état vivant du serveur, pas dans Git.
+- Mesure 2D par planche (à mi-plan sur le rendu, en % de la largeur de corps du figurant,
+  paires qui se touchent = boîtes 2D à ≤ 0,5 px, tous entiers = aucun bord coupé) :
+  * plan foule scène 2 (marcher) : 5 figurants, 2 rangées, tous entiers 5/5, espace min
+    entre voisins 49,4 % de la largeur de corps (61,4 px sur 124,4 px), paires qui se
+    touchent : 0, têtes coupées : 0.
+  * plan foule scène 5 (crier) : 5 figurants, 2 rangées, tous entiers 5/5, espace min
+    entre voisins 47,9 % de la largeur de corps (60 px sur 125,3 px), paires qui se
+    touchent : 0, têtes coupées : 0.
+  * plan foule scène 6 (serrer_main) : 5 figurants, 2 rangées, tous entiers 5/5, espace
+    min entre voisins 52,3 % de la largeur de corps (66,1 px sur 126,4 px), paires qui
+    se touchent : 0, têtes coupées : 0.
+  * plan foule scène 16 (applaudir) : 5 figurants, 2 rangées, tous entiers 5/5, espace min
+    entre voisins 51,5 % de la largeur de corps (65 px sur 126,1 px), paires qui se
+    touchent : 0, têtes coupées : 0.
+- Planches foule regardées une par une dans le MP4 encodé : 02 (scène 2), 05 et 06
+  (scène 5), 07 (scène 6), 18 (scène 16) — 5 personnages bien séparés, 3 devant / 2
+  derrière légèrement plus haut, aucun chevauchement, tous entiers dans le cadre.
+- INDEX_r1v29.txt : une ligne par planche avec, pour les plans foule, « figurants :
+  entiers/n, rangées, espace min en % de la largeur de corps, paires qui se touchent » ;
+  MESURES_r1v29.txt : une ligne par plan foule (ci-dessus) + la phrase titres OFF.
+
+C. TESTS ET BUILDS DE L'AJOUT
+- server/__tests__/histoires29_ajout.test.ts (nouveau) : 6 pass, 0 fail — titres OFF
+  (absent/false : aucun appel de dessin), ON (titre « BONJOUR » dessiné), sous-titres
+  identiques OFF/ON, défauts serveur/UI, foules R1 (5–7, 2 rangées, tous entiers,
+  espace ≥ 35 %, 0 paire touchée, 0 chevauchement) et plafond du générateur à 7.
+- histoires21.test.ts mis à jour pour l'OFF par défaut (attendu : tw.titres !== true).
+- Suite ciblée histoires20/21/22/26/27/28/29 + histoires29_ajout + casting +
+  casting_import + sens + import + essaiBoutEnBout + geste : 185 pass, 1 fail. L'unique
+  échec est le test préexistant geste.test.ts « une phrase sans verbe connu ne condamne
+  pas le geste » (server/verbe.ts non touché) ; histoires21/27/28/29 et histoires29_ajout :
+  tous pass (71 pass sur les 5 fichiers 21+27+28+29+ajout).
+- Builds : bun build web/js/scene3d.js, web/js/render.js, web/js/views/create.js : exit 0.

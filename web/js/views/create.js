@@ -383,7 +383,7 @@ function panelScript(st) {
 function panelRender(st) {
   const v = draft.video;
   const tw = ctxRef.state.settings.tweaks || {};
-  const titresOn = tw.titres !== false;
+  const titresOn = tw.titres === true;
   const animOn = tw.titreAnimation !== false;
   const tailleTitre = Math.max(0.8, Math.min(1.3, Number(tw.titreTaille ?? 1) || 1));
   return `

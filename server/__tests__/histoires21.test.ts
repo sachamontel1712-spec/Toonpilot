@@ -31,7 +31,7 @@ describe("série 21 — gros titres, un personnage par plan, actions, réserves"
       if (!create.includes(s)) throw new Error("create.js sans " + s);
     }
     const render = readFileSync("C:/Montaj/web/js/render.js", "utf8");
-    for (const s of ["tw.titres === false", "const animDur = 0.28", "tw.titreAnimation !== false", "zoom = animOn ? 0.93 + 0.07 * easeK : 1"]) {
+    for (const s of ["tw.titres !== true", "const animDur = 0.28", "tw.titreAnimation !== false", "zoom = animOn ? 0.93 + 0.07 * easeK : 1"]) {
       if (!render.includes(s)) throw new Error("render.js sans " + s);
     }
   });

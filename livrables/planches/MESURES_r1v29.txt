@@ -6,3 +6,8 @@ gestes lisibles (action/réaction, règle ou pose) : 10/10
 gestes à règle mesurée (tomber, ramasser, donner, frapper, regarder, crier) hors insert/face : 7/7 ; avec les inserts (sans acteur) et le plan face : 7/12
 inserts : 3 (objet visible : 3/3)
 plans à objet attendu (insert, ramasser, donner, frapper) sans objet visible : aucun (6/6)
+titres à l'écran : OFF par défaut (réglage tweaks.titres absent ou false) — rendu R1 v29 avec titres OFF : aucun gros titre en haut, sous-titres en bas inchangés, cadrage 3D inchangé
+plan foule scène 2 (marcher) : 5 figurants, 2 rangées, tous entiers 5/5, espace min entre voisins 49.4% de la largeur de corps (61.4px sur 124.4px), paires qui se touchent : 0, têtes coupées : 0
+plan foule scène 5 (crier) : 5 figurants, 2 rangées, tous entiers 5/5, espace min entre voisins 47.9% de la largeur de corps (60px sur 125.3px), paires qui se touchent : 0, têtes coupées : 0
+plan foule scène 6 (serrer_main) : 5 figurants, 2 rangées, tous entiers 5/5, espace min entre voisins 52.3% de la largeur de corps (66.1px sur 126.4px), paires qui se touchent : 0, têtes coupées : 0
+plan foule scène 16 (applaudir) : 5 figurants, 2 rangées, tous entiers 5/5, espace min entre voisins 51.5% de la largeur de corps (65px sur 126.1px), paires qui se touchent : 0, têtes coupées : 0
