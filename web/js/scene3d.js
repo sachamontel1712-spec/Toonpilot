@@ -10,7 +10,7 @@
 
 import * as THREE from "../vendor/three.module.js";
 import { sceneSet, sceneAction, sceneGuest, sceneProp, isIndoorSet, objectForSet, altSetsFor, namedSet, decorPourScene, bornesPiece, cameraDansPiece, etagesParScene, porteCabineOuverte, emojiObjet } from "./sets.js";
-import { aspectDe, cadreDe, castDeScene, estRevenant, costumeRevenantDefini, figurantsDe, appliquerGenres, objetsPortesParScene, sujetDeScene, destinataireDeScene, gesteReciproque, OBJETS_A_MAIN, OBJET_HAUTEUR_MIN, specObjetMain } from "./casting.js";
+import { aspectDe, cadreDe, castDeScene, estRevenant, costumeRevenantDefini, figurantsDe, appliquerGenres, objetsPortesParScene, sujetDeScene, destinataireDeScene, gesteReciproque, emotionDeScene, inviteSujetDeScene, OBJETS_A_MAIN, OBJET_HAUTEUR_MIN, specObjetMain } from "./casting.js";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
@@ -639,6 +639,9 @@ function makeCharacter(pal, variant = 0, over = {}) {
 }
 function poseCharacter(c, o) {
   const { t, walk = 0, phase = 0, talk = 0, lean = 0, headYaw = 0, jump = 0, gesture = 0, gestureL = 0, mood = "neutral", still = false } = o;
+  // Série 30 : l'expression réellement posée sur le visage est tracée sur la
+  // racine pour la mesure (rôle visible + expression lue par le rendu).
+  try { if (c?.root) c.root.userData.expression = mood; } catch {}
   // le regard : vers l'autre personnage ou hors champ, jamais dans l'objectif
   const gaze = o.gaze !== undefined ? o.gaze : headYaw;
   // un personnage qui n'a rien à dire ne bouge pas : plus de respiration ni de gestes
@@ -4549,23 +4552,8 @@ const CAM_MOVES = ["pushIn", "panRight", "pullOut", "panLeft", "drift", "pushIn"
  * les références qui passent d'un coin de rue à la place sans changer de
  * ville. Le personnage et la caméra se déplacent ensemble dans le décor.
  */
-/**
- * L'expression du héros suit ce qu'il raconte, sinon elle tourne d'une scène à
- * l'autre. Avant, presque toutes les scènes sortaient en « shock » : bouche
- * ouverte et sourcils hauts du début à la fin.
- */
-const MOOD_CYCLE = ["happy", "think", "neutral", "angry", "happy", "sad"];
-const MOOD_WORDS = [
-  [/rire|\brit\b|souri|content|joie|gagne|rigole|laugh/, "happy"],
-  [/pleure|triste|larme|cry/, "sad"],
-  [/crie|rage|col[èe]re|f[âa]ch|furieux|angry/, "angry"],
-  [/inquiet|peur|panique|cache|tremble|crisp/, "think"],
-];
-function sceneMood(scene, idx) {
-  const hay = `${scene?.narration || ""} ${scene?.text || ""}`.toLowerCase();
-  for (const [re, m] of MOOD_WORDS) if (re.test(hay)) return m;
-  return MOOD_CYCLE[Math.abs(idx) % MOOD_CYCLE.length];
-}
+// Série 30 : l'expression vient de emotionDeScene(scene) (verbe + émotion de
+// la phrase), plus d'un cycle d'humeur par numéro de scène.
 
 /** Combien de fois l'objet est nommé : « sept clés » en montre sept. */
 function propCount(scene) {
@@ -5097,7 +5085,9 @@ export function createStage3D(W, H, style, video, timeline) {
   const crowd = [];
   // figurants : violet, vert, rouge, bleu, rose… jamais l'orange vif du héros
   // et jamais un gris qui se confond avec la rue.
-  const CROWD_SHIRTS = [0xd94a3d, 0x27a89a, 0xe8b93a, 0x8a5bd6, 0x3f7ae8, 0xd94a78, 0x00b86b, 0xc426c4, 0x1ec8e0, 0x7fd41f, 0xf07a9a, 0x5b3df0];
+  // Série 30 : le jaune du 3e figurant remplacé par un bleu pervenche — il
+  // ressemblait trop au haut jaune de Noé et brouillait l'identification du héros.
+  const CROWD_SHIRTS = [0xd94a3d, 0x27a89a, 0x6f8fe8, 0x8a5bd6, 0x3f7ae8, 0xd94a78, 0x00b86b, 0xc426c4, 0x1ec8e0, 0x7fd41f, 0xf07a9a, 0x5b3df0];
   const CROWD_HAIR = ["#3a2a22", "#241c18", "#c9a44a", "#8a4a2a"];
   // trois files de trottoir, deux figurants par file, toujours séparés d'une demi-
   // boucle : deux figurants ne peuvent plus se traverser ni se rentrer dedans
@@ -5450,34 +5440,19 @@ export function createStage3D(W, H, style, video, timeline) {
   // vraiment : il entre dans le champ dès qu'il est nommé
   const guestCast = new Map();
   /** Série 29 : rôle générique explicitement sujet (« Mon voisin a tenté »). */
-  function inviteDeScene(scene, cast, g) {
-    if (!g || !scene) return false;
-    const pt = String(scene?.planType || "");
-    if (pt === "foule" || pt === "insert") return false;
-    if (g.startsWith("nom:")) return false;
-    if (cast?.secondaire || cast?.central) return false;
-    const hay = `${scene.narration || ""} ${scene.text || ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    // Le héros nommé dans la phrase (« Noé a donné une orange à sa voisine »)
-    // agit lui-même : le rôle générique n'est qu'un figurant de la phrase.
-    const nomH = String(cast?.heros?.nom || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    if (nomH && new RegExp(`(^|[^a-z])${nomH.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`).test(hay)) return false;
-    const mots = {
-      voisin: "voisin|voisine", voisine: "voisin|voisine",
-      facteur: "facteur|factrice|postier|postiere", gardien: "gardien|gardienne|concierge",
-      boulanger: "boulanger|boulangere", maman: "maman|mere", papa: "papa|pere",
-      soeur: "soeur", frere: "frere", prof: "prof|professeur|maitresse",
-      marchand: "marchand|vendeur|vendeuse", policier: "policier|policiere", medecin: "medecin|docteur|infirmier|infirmiere",
-      maire: "maire|edile", enfant: "enfant|gamin", ami: "ami|amie|copain|copine",
-      grandmere: "grand-mere|grandmere|mamie", grandpere: "grand-pere|grandpere|papi",
-    };
-    const m = mots[String(g).toLowerCase()];
-    if (!m) return false;
-    return new RegExp(`\\b(mon|ma|mes|le|la|les|un|une|ce|cette|son|sa)\\s+(${m})\\b`).test(hay);
+  function inviteDeScene(scene, _cast, g) {
+    // Série 30 : la règle est dans casting.js (déterminants complets, dont
+    // « du voisin ») pour être mesurée et testée sans le rendu.
+    return !!inviteSujetDeScene(scene, distribution, g);
   }
   function guestFor(role) {
     let g = guestCast.get(role);
     if (g) return g;
-    const v = seedBase + (guestCast.size + 3) * 4 + 2;
+    // Série 30 : graine stable par clé d'invité (« voisin » garde le même
+    // visage et le même haut à chaque scène du film, scènes 4 et 15 de R1).
+    let hg = 7;
+    for (const ch of String(role)) hg = (hg * 31 + ch.charCodeAt(0)) % 100003;
+    const v = seedBase + 40 + (hg % 23) * 4;
     // Un ami nommé garde une couleur bien à lui, différente de l'orange du
     // héros et du bleu de l'ami générique : on le reconnaît d'une scène à
     // l'autre. Un métier (boulanger, maire…) garde sa tenue de métier.
@@ -5490,7 +5465,7 @@ export function createStage3D(W, H, style, video, timeline) {
     g = makeCharacter(pal, v, {
       role,
       shirt: GUEST_SHIRTS[hs % GUEST_SHIRTS.length],
-      skin: SKINS[(guestCast.size * 3 + role.length * 5 + 1) % SKINS.length],
+      skin: SKINS[hg % SKINS.length],
     });
     g.root.visible = false;
     g.root.name = "invité " + role;
@@ -7022,7 +6997,7 @@ export function createStage3D(W, H, style, video, timeline) {
       lean: interieur ? 0 : walkAmt * 0.08 + (speaking ? Math.sin(t * 0.9) * 0.018 : 0) + (restless ? 0.05 : 0),
       gaze: yaw - bodyYaw - turnK * 0.5 * dir,
       jump,
-      mood: endZone ? "happy" : sceneMood(cur, idx),
+      mood: endZone ? "happy" : emotionDeScene(cur),
       still: !endZone && !speaking && !act && !restless,
     });
     // Le geste va au personnage NOMMÉ par la phrase, pas toujours au héros :
@@ -7084,7 +7059,7 @@ export function createStage3D(W, H, style, video, timeline) {
           gestureL: quoted ? 0.3 : 0,
           lean: 0.03,
           gaze: -0.1,
-          mood: sceneMood(cur, idx + 3),
+          mood: emotionDeScene(cur),
           still: false,
         });
         // Le GESTE va au personnage qu'on regarde : dans un plan « guest »,
@@ -7170,7 +7145,7 @@ export function createStage3D(W, H, style, video, timeline) {
           gestureL: 0.1,
           lean: 0.02,
           gaze: -0.15,
-          mood: "neutral",
+          mood: emotionDeScene(cur),
           still: false,
         });
         // Le revenant joue le MÊME geste que le héros : les deux se penchent
@@ -7310,7 +7285,7 @@ export function createStage3D(W, H, style, video, timeline) {
               gestureL: 0,
               lean: 0,
               gaze: 0,
-              mood: "happy",
+              mood: emotionDeScene(cur),
               still: false,
             });
             applyAction(p.c, actFoule, t + i * 0.13, q);
@@ -7475,7 +7450,7 @@ export function createStage3D(W, H, style, video, timeline) {
         gestureL: 0,
         lean: 0,
         gaze: partnerYaw,
-        mood: sceneMood(cur, idx + 1),
+        mood: emotionDeScene(cur),
         still: true,
       });
       // Plan à deux : seul le sujet du verbe fait le geste. L'autre reagit ;
@@ -7506,7 +7481,7 @@ export function createStage3D(W, H, style, video, timeline) {
         gestureL: quoted ? talk * 0.22 : 0.05,
         lean: 0,
         gaze: gazeP,
-        mood: sceneMood(cur, idx + 1),
+        mood: emotionDeScene(cur),
         still: false,
       });
       if (act) {
@@ -7544,13 +7519,13 @@ export function createStage3D(W, H, style, video, timeline) {
         acteurBeat = partner;
         partner.root.position.set(cx, 0, cz + 0.05);
         partner.root.rotation.y = 0.12;
-        poseCharacter(partner, { t, walk: 0, phase: 0, talk: 0, gesture: 0, gestureL: 0, lean: 0, gaze: 0, mood: sceneMood(cur, idx + 1), still: false });
+        poseCharacter(partner, { t, walk: 0, phase: 0, talk: 0, gesture: 0, gestureL: 0, lean: 0, gaze: 0, mood: emotionDeScene(cur), still: false });
         if (act) applyAction(partner, act === "rouler" ? "regarder" : act, t, sceneQ);
       } else if (montrerG && ghost) {
         acteurBeat = ghost;
         ghost.root.position.set(cx, 0, cz + 0.05);
         ghost.root.rotation.y = 0.12;
-        poseCharacter(ghost, { t, walk: 0, phase: 0, talk: 0, gesture: 0, gestureL: 0, lean: 0, gaze: 0, mood: sceneMood(cur, idx + 1), still: false });
+        poseCharacter(ghost, { t, walk: 0, phase: 0, talk: 0, gesture: 0, gestureL: 0, lean: 0, gaze: 0, mood: emotionDeScene(cur), still: false });
         if (act) applyAction(ghost, act === "rouler" ? "regarder" : act, t, sceneQ);
       } else if (estInvite) {
         const gI = guestCast.get(role);
@@ -7559,7 +7534,7 @@ export function createStage3D(W, H, style, video, timeline) {
           gI.root.position.set(cx, 0, cz + 0.05);
           gI.root.rotation.y = 0.12;
           gI.root.visible = true;
-          poseCharacter(gI, { t, walk: 0, phase: 0, talk: 0, gesture: 0, gestureL: 0, lean: 0, gaze: 0, mood: sceneMood(cur, idx + 1), still: false });
+          poseCharacter(gI, { t, walk: 0, phase: 0, talk: 0, gesture: 0, gestureL: 0, lean: 0, gaze: 0, mood: emotionDeScene(cur), still: false });
           if (act) applyAction(gI, act === "rouler" ? "regarder" : act, t, sceneQ);
         }
       }
@@ -9582,6 +9557,7 @@ export function createStage3D(W, H, style, video, timeline) {
             const boucheOuv = !!(perso.mouthOpen && perso.mouthOpen.visible && perso.mouthOpen.scale.y > 0.3);
             gesteP = {
               couleur_haut: root.userData.couleurHaut || "",
+              expression: root.userData.expression || "",
               torse_deg: +torseDeg.toFixed(1),
               visage_cam_deg: +visCamDeg.toFixed(1),
               debout,
@@ -9641,6 +9617,9 @@ export function createStage3D(W, H, style, video, timeline) {
           bras: +((bras * 180) / Math.PI).toFixed(1),
           nom,
           role,
+          // Série 30 : apparence du modèle réellement rendu (identification par
+          // rendu du rôle visible : haut, peau, cheveux, coupe, sexe, âge).
+          apparence: perso?.look ? { shirt: perso.look.shirt, skin: perso.look.skin, hair: perso.look.hair, cut: perso.look.cut, sex: perso.look.sex, age: perso.look.age } : null,
           visible,
           dedans: +cadrage.toFixed(3),
           occlusion: +occultation.toFixed(3),
@@ -9807,7 +9786,7 @@ export function createStage3D(W, H, style, video, timeline) {
       }
       // Série 28 : figurants entiers / têtes coupées / chevauchement, et
       // amplitude du geste joué (preuve automatique « action visible »).
-      let figurantsMes = { n: 0, entiers: 0, tetesCoupees: 0, chevauchement: 0, bouche_ouverte: 0, pose_max: 0, bras_max_deg: 0, espace_min_px: null, espace_min_pct: null, largeur_corps_px: null, paires_touchees: 0, rangees: 0 };
+      let figurantsMes = { n: 0, entiers: 0, tetesCoupees: 0, chevauchement: 0, bouche_ouverte: 0, pose_max: 0, bras_max_deg: 0, espace_min_px: null, espace_min_pct: null, largeur_corps_px: null, paires_touchees: 0, rangees: 0, expressions: {} };
       try {
         if (crowdGroup.visible) {
           const vis = crowd.filter((p) => p.c.root.visible);
@@ -9817,6 +9796,8 @@ export function createStage3D(W, H, style, video, timeline) {
           const coinF = new THREE.Vector3();
           for (const p of vis) {
             const cc = p.c;
+            const expF = cc.root.userData.expression || "";
+            if (expF) figurantsMes.expressions[expF] = (figurantsMes.expressions[expF] || 0) + 1;
             if (cc.mouthOpen && cc.mouthOpen.visible && cc.mouthOpen.scale.y > 0.3) figurantsMes.bouche_ouverte += 1;
             const pm = Math.max(Math.abs(cc.armL.rotation.x), Math.abs(cc.armR.rotation.x), Math.abs(cc.legL.rotation.x), Math.abs(cc.legR.rotation.x), Math.abs(cc.body.rotation.x), Math.abs(cc.body.rotation.z));
             figurantsMes.pose_max = Math.max(figurantsMes.pose_max, +pm.toFixed(3));
@@ -9964,7 +9945,7 @@ export function createStage3D(W, H, style, video, timeline) {
         if (paires) api._chevauche = +maxO.toFixed(3);
       } catch {}
     }
-    api.last = { setId, idx, place: placeId, kind: planShotCur.kind, focus: planFocV21 ? planFocV21.focus : "", cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : sceneMood(cur, idx), act: act || "", geste: api._geste || null, accessoires: api._accessoires || [], prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, masques: api._masques || [], gabarit: api._gabarit || null, chevauche: api._chevauche ?? null, centre: api._centre ?? null, occlLeft: occ.left, occBlocked: occ.blocked, garde: api._garde || null, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), camTgt: [target.x, target.y, target.z].map((v) => +v.toFixed(2)), placeX: +place.x.toFixed(2), dir: +dir.toFixed(1), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)], ghostAt: ghost?.root.visible ? [ghost.root.position.x, ghost.root.position.z].map((v) => +v.toFixed(1)) : null };
+    api.last = { setId, idx, place: placeId, kind: planShotCur.kind, focus: planFocV21 ? planFocV21.focus : "", cam: planShotCur.cam, pi, count: plans.count, heroX, heroZ, t, mood: endZone ? "happy" : emotionDeScene(cur), act: act || "", geste: api._geste || null, accessoires: api._accessoires || [], prop: endZone ? "" : namedPropNow || propEmoji || "", propShown: !!currentProp, occlFixed: occ.fixed, masques: api._masques || [], gabarit: api._gabarit || null, chevauche: api._chevauche ?? null, centre: api._centre ?? null, occlLeft: occ.left, occBlocked: occ.blocked, garde: api._garde || null, camAt: [camera.position.x, camera.position.y, camera.position.z].map((v) => +v.toFixed(1)), camTgt: [target.x, target.y, target.z].map((v) => +v.toFixed(2)), placeX: +place.x.toFixed(2), dir: +dir.toFixed(1), heroAt: [+heroWX.toFixed(1), +heroWZ.toFixed(1)], ghostAt: ghost?.root.visible ? [ghost.root.position.x, ghost.root.position.z].map((v) => +v.toFixed(1)) : null };
   }
 
   function dispose() {

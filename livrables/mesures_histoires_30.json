@@ -1,0 +1,2704 @@
+{
+ "titre": "R1 — Bonjour (essai de style)",
+ "duree": 59.38,
+ "tweaks": {
+  "captions": true,
+  "character": true,
+  "progress": true
+ },
+ "distribution": {
+  "heros": {
+   "nom": "Noé",
+   "trait": "",
+   "role": "heros",
+   "genre": "m"
+  },
+  "secondaire": {
+   "nom": "La boulangère",
+   "trait": "",
+   "role": "secondaire",
+   "genre": "f"
+  },
+  "central": {
+   "nom": "Mamie Odette",
+   "trait": "",
+   "role": "central",
+   "genre": "f"
+  }
+ },
+ "beats": [
+  {
+   "idx": 0,
+   "scene": 1,
+   "start": 0,
+   "dur": 3.01,
+   "t": 1.5,
+   "phrase": "Dans ma rue, on n'a pas le droit de dire bonjour avant midi. Moi, c'est Noé.",
+   "action": "marcher",
+   "planType": "action",
+   "guest": "nom:noé",
+   "role_attendu": "heros",
+   "invite_detecte": "",
+   "expression_attendue": "neutral",
+   "action_jouee": "marcher",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.995,
+    "visible": true,
+    "face_camera": true,
+    "couleur_haut": "#ffffff"
+   },
+   "objet": null,
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": true,
+     "part": 0.995,
+     "dans_cadre": 1,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "neutral",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": 415,
+      "y0": 491,
+      "x1": 921,
+      "y1": 1388
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "neutral",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": 99,
+      "y0": 459,
+      "x1": 720,
+      "y1": 1419
+     }
+    }
+   ],
+   "figurants": {
+    "n": 1,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0.225,
+    "bras_max_deg": 9,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0,
+    "expressions": {
+     "neutral": 1
+    }
+   },
+   "tete_coupee": false,
+   "role_visible": "heros",
+   "nom_visible": "Noé",
+   "identification": "apparence:#f0c020|#c88f5e|#c9a06a|curly|m|41",
+   "apparence_visible": {
+    "shirt": "#f0c020",
+    "skin": "#c88f5e",
+    "hair": "#c9a06a",
+    "cut": "curly",
+    "sex": "m",
+    "age": 41
+   },
+   "casting_conforme": true,
+   "expression_visible": "neutral",
+   "expression_conforme": true
+  },
+  {
+   "idx": 1,
+   "scene": 2,
+   "start": 3.01,
+   "dur": 2.96,
+   "t": 4.49,
+   "phrase": "Le matin, tout le monde se croise en fixant ses chaussures, même le chien.",
+   "action": "marcher",
+   "planType": "foule",
+   "guest": "",
+   "role_attendu": "foule",
+   "invite_detecte": "",
+   "expression_attendue": "neutral",
+   "action_jouee": "marcher",
+   "principal": null,
+   "objet": {
+    "nom": "👟",
+    "centre": [
+     -1.85,
+     0.922,
+     -0.75
+    ],
+    "taille_ecran": 0.026,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 1,
+    "part": 1,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "neutral",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": 404,
+      "y0": 855,
+      "x1": 532,
+      "y1": 1132
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "neutral",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": 463,
+      "y0": 858,
+      "x1": 601,
+      "y1": 1124
+     }
+    }
+   ],
+   "figurants": {
+    "n": 5,
+    "entiers": 5,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0.448,
+    "bras_max_deg": 23.9,
+    "espace_min_px": 61.4,
+    "espace_min_pct": 49.4,
+    "largeur_corps_px": 124.4,
+    "paires_touchees": 0,
+    "rangees": 2,
+    "expressions": {
+     "neutral": 5
+    }
+   },
+   "tete_coupee": false,
+   "role_visible": "foule",
+   "nom_visible": "foule (5 figurants)",
+   "identification": "foule",
+   "casting_conforme": true,
+   "expression_visible": {
+    "neutral": 5
+   },
+   "expression_conforme": true,
+   "foule_conforme": true
+  },
+  {
+   "idx": 2,
+   "scene": 3,
+   "start": 5.96,
+   "dur": 3.7,
+   "t": 7.81,
+   "phrase": "Celui qui parle trop tôt reçoit une baguette sur la tête, offerte par la boulangère.",
+   "action": "frapper",
+   "planType": "insert",
+   "guest": "boulanger",
+   "role_attendu": "insert",
+   "invite_detecte": "",
+   "expression_attendue": "angry",
+   "action_jouee": "frapper",
+   "principal": null,
+   "objet": {
+    "nom": "🥖",
+    "centre": [
+     1.35,
+     0.195,
+     -0.65
+    ],
+    "taille_ecran": 0.09,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 1,
+    "part": 1,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "angry",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": -671,
+      "y0": -694,
+      "x1": 346,
+      "y1": 1086
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "neutral",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": 222,
+      "y0": -693,
+      "x1": 1217,
+      "y1": 1090
+     }
+    }
+   ],
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0,
+    "expressions": {}
+   },
+   "tete_coupee": false,
+   "role_visible": "insert",
+   "nom_visible": "insert objet 🥖",
+   "identification": "objet",
+   "casting_conforme": true,
+   "expression_visible": null,
+   "expression_conforme": true
+  },
+  {
+   "idx": 3,
+   "scene": 4,
+   "start": 9.66,
+   "dur": 3.55,
+   "t": 11.44,
+   "phrase": "Mon voisin a tenté à onze heures cinquante-neuf. Baguette, et un croissant en prime.",
+   "action": "frapper",
+   "planType": "action",
+   "guest": "voisin",
+   "role_attendu": "invite:voisin",
+   "invite_detecte": "voisin",
+   "expression_attendue": "angry",
+   "action_jouee": "frapper",
+   "principal": {
+    "nom": "voisin",
+    "role": "invite",
+    "part": 0.824,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ea0071"
+   },
+   "objet": {
+    "nom": "🥖",
+    "centre": [
+     0.561,
+     1.923,
+     1.11
+    ],
+    "taille_ecran": 0.425,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 0.998,
+    "part": 0.998,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "angry",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": 138,
+      "y0": 295,
+      "x1": 844,
+      "y1": 1575
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "neutral",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": 767,
+      "y0": 309,
+      "x1": 1524,
+      "y1": 1604
+     }
+    },
+    {
+     "role": "invite",
+     "nom": "voisin",
+     "visible": true,
+     "part": 0.824,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#e0457b",
+      "skin": "#8b5526",
+      "hair": "#33231a",
+      "cut": "buzz",
+      "sex": "m",
+      "age": 58
+     },
+     "expression": "angry",
+     "couleur_haut": "#ea0071",
+     "px": {
+      "x0": 266,
+      "y0": 384,
+      "x1": 810,
+      "y1": 1526
+     }
+    }
+   ],
+   "figurants": {
+    "n": 2,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0.216,
+    "bras_max_deg": 8.7,
+    "espace_min_px": 2884.6,
+    "espace_min_pct": 352.3,
+    "largeur_corps_px": 818.8,
+    "paires_touchees": 0,
+    "rangees": 2,
+    "expressions": {
+     "neutral": 2
+    }
+   },
+   "tete_coupee": false,
+   "role_visible": "invite:voisin",
+   "nom_visible": "voisin",
+   "identification": "apparence:#e0457b|#8b5526|#33231a|buzz|m|58",
+   "apparence_visible": {
+    "shirt": "#e0457b",
+    "skin": "#8b5526",
+    "hair": "#33231a",
+    "cut": "buzz",
+    "sex": "m",
+    "age": 58
+   },
+   "casting_conforme": true,
+   "expression_visible": "angry",
+   "expression_conforme": true
+  },
+  {
+   "idx": 4,
+   "scene": 5,
+   "start": 13.22,
+   "dur": 3.33,
+   "t": 14.88,
+   "phrase": "À midi pile, tout change. Les volets claquent et la rue se met à crier bonjour.",
+   "action": "crier",
+   "planType": "foule",
+   "guest": "",
+   "role_attendu": "foule",
+   "invite_detecte": "",
+   "expression_attendue": "happy",
+   "action_jouee": "crier",
+   "principal": null,
+   "objet": null,
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "happy",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": 463,
+      "y0": 843,
+      "x1": 628,
+      "y1": 1131
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "neutral",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": 598,
+      "y0": 858,
+      "x1": 752,
+      "y1": 1126
+     }
+    },
+    {
+     "role": "invite",
+     "nom": "voisin",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#e0457b",
+      "skin": "#8b5526",
+      "hair": "#33231a",
+      "cut": "buzz",
+      "sex": "m",
+      "age": 58
+     },
+     "expression": "angry",
+     "couleur_haut": "#ea0071",
+     "px": {
+      "x0": 481,
+      "y0": 859,
+      "x1": 616,
+      "y1": 1139
+     }
+    }
+   ],
+   "figurants": {
+    "n": 5,
+    "entiers": 5,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 5,
+    "pose_max": 2.589,
+    "bras_max_deg": 148.4,
+    "espace_min_px": 60,
+    "espace_min_pct": 47.9,
+    "largeur_corps_px": 125.3,
+    "paires_touchees": 0,
+    "rangees": 2,
+    "expressions": {
+     "happy": 5
+    }
+   },
+   "tete_coupee": false,
+   "role_visible": "foule",
+   "nom_visible": "foule (5 figurants)",
+   "identification": "foule",
+   "casting_conforme": true,
+   "expression_visible": {
+    "happy": 5
+   },
+   "expression_conforme": true,
+   "foule_conforme": true
+  },
+  {
+   "idx": 5,
+   "scene": 6,
+   "start": 16.55,
+   "dur": 3.27,
+   "t": 18.18,
+   "phrase": "Les gens se serrent la main, s'embrassent, s'invitent à manger. Même le facteur sourit.",
+   "action": "serrer_main",
+   "planType": "foule",
+   "guest": "facteur",
+   "role_attendu": "foule",
+   "invite_detecte": "",
+   "expression_attendue": "happy",
+   "action_jouee": "serrer_main",
+   "principal": null,
+   "objet": null,
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "happy",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": 476,
+      "y0": 855,
+      "x1": 602,
+      "y1": 1127
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "neutral",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": 598,
+      "y0": 858,
+      "x1": 751,
+      "y1": 1126
+     }
+    },
+    {
+     "role": "invite",
+     "nom": "voisin",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#e0457b",
+      "skin": "#8b5526",
+      "hair": "#33231a",
+      "cut": "buzz",
+      "sex": "m",
+      "age": 58
+     },
+     "expression": "angry",
+     "couleur_haut": "#ea0071",
+     "px": {
+      "x0": 480,
+      "y0": 859,
+      "x1": 614,
+      "y1": 1139
+     }
+    }
+   ],
+   "figurants": {
+    "n": 5,
+    "entiers": 5,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 1.311,
+    "bras_max_deg": 75.1,
+    "espace_min_px": 66.1,
+    "espace_min_pct": 52.3,
+    "largeur_corps_px": 126.4,
+    "paires_touchees": 0,
+    "rangees": 2,
+    "expressions": {
+     "happy": 5
+    }
+   },
+   "tete_coupee": false,
+   "role_visible": "foule",
+   "nom_visible": "foule (5 figurants)",
+   "identification": "foule",
+   "casting_conforme": true,
+   "expression_visible": {
+    "happy": 5
+   },
+   "expression_conforme": true,
+   "foule_conforme": true
+  },
+  {
+   "idx": 6,
+   "scene": 7,
+   "start": 19.82,
+   "dur": 3.02,
+   "t": 21.33,
+   "phrase": "Moi, chaque soir, je m'entraîne devant mon miroir à ne rien dire avant l'heure.",
+   "action": "regarder",
+   "planType": "action",
+   "guest": "nom:moi",
+   "role_attendu": "heros",
+   "invite_detecte": "",
+   "expression_attendue": "think",
+   "action_jouee": "regarder",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.968,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "objet": {
+    "nom": "🪞",
+    "centre": [
+     0.277,
+     1.911,
+     0.265
+    ],
+    "taille_ecran": 0.354,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 0.204,
+    "part": 0.204,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": true,
+     "part": 0.968,
+     "dans_cadre": 1,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "think",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": 249,
+      "y0": 488,
+      "x1": 787,
+      "y1": 1511
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "neutral",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": 748,
+      "y0": 476,
+      "x1": 1389,
+      "y1": 1556
+     }
+    },
+    {
+     "role": "invite",
+     "nom": "voisin",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#e0457b",
+      "skin": "#8b5526",
+      "hair": "#33231a",
+      "cut": "buzz",
+      "sex": "m",
+      "age": 58
+     },
+     "expression": "angry",
+     "couleur_haut": "#ea0071",
+     "px": {
+      "x0": 253,
+      "y0": 455,
+      "x1": 823,
+      "y1": 1614
+     }
+    }
+   ],
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0,
+    "expressions": {}
+   },
+   "tete_coupee": false,
+   "role_visible": "heros",
+   "nom_visible": "Noé",
+   "identification": "apparence:#f0c020|#c88f5e|#c9a06a|curly|m|41",
+   "apparence_visible": {
+    "shirt": "#f0c020",
+    "skin": "#c88f5e",
+    "hair": "#c9a06a",
+    "cut": "curly",
+    "sex": "m",
+    "age": 41
+   },
+   "casting_conforme": true,
+   "expression_visible": "think",
+   "expression_conforme": true
+  },
+  {
+   "idx": 7,
+   "scene": 8,
+   "start": 22.84,
+   "dur": 3.47,
+   "t": 24.57,
+   "phrase": "Ce matin, j'ai croisé mamie Odette. Elle est tombée devant moi avec ses courses.",
+   "action": "tomber",
+   "planType": "action",
+   "guest": "grandmere",
+   "role_attendu": "central",
+   "invite_detecte": "",
+   "expression_attendue": "shock",
+   "action_jouee": "tomber",
+   "principal": {
+    "nom": "Mamie Odette",
+    "role": "central",
+    "part": 0.876,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#009353"
+   },
+   "objet": null,
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "shock",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": 125,
+      "y0": 278,
+      "x1": 833,
+      "y1": 1580
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "neutral",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": 783,
+      "y0": 296,
+      "x1": 1557,
+      "y1": 1618
+     }
+    },
+    {
+     "role": "central",
+     "nom": "Mamie Odette",
+     "visible": true,
+     "part": 0.876,
+     "dans_cadre": 0.99,
+     "apparence": {
+      "shirt": "#2e8b57",
+      "skin": "#7a4a2c",
+      "hair": "#241c1a",
+      "cut": "bob",
+      "sex": "f",
+      "age": 41
+     },
+     "expression": "shock",
+     "couleur_haut": "#009353",
+     "px": {
+      "x0": -60,
+      "y0": 666,
+      "x1": 1064,
+      "y1": 1735
+     }
+    },
+    {
+     "role": "invite",
+     "nom": "voisin",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#e0457b",
+      "skin": "#8b5526",
+      "hair": "#33231a",
+      "cut": "buzz",
+      "sex": "m",
+      "age": 58
+     },
+     "expression": "angry",
+     "couleur_haut": "#ea0071",
+     "px": {
+      "x0": 152,
+      "y0": 277,
+      "x1": 834,
+      "y1": 1675
+     }
+    }
+   ],
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0,
+    "expressions": {}
+   },
+   "tete_coupee": false,
+   "role_visible": "central",
+   "nom_visible": "Mamie Odette",
+   "identification": "apparence:#2e8b57|#7a4a2c|#241c1a|bob|f|41",
+   "apparence_visible": {
+    "shirt": "#2e8b57",
+    "skin": "#7a4a2c",
+    "hair": "#241c1a",
+    "cut": "bob",
+    "sex": "f",
+    "age": 41
+   },
+   "casting_conforme": true,
+   "expression_visible": "shock",
+   "expression_conforme": true
+  },
+  {
+   "idx": 8,
+   "scene": 9,
+   "start": 26.31,
+   "dur": 3.85,
+   "t": 28.24,
+   "phrase": "Les oranges roulaient partout. Il était onze heures quarante : interdit de demander si ça allait.",
+   "action": "ramasser",
+   "planType": "insert",
+   "guest": "",
+   "role_attendu": "insert",
+   "invite_detecte": "",
+   "expression_attendue": "neutral",
+   "action_jouee": "ramasser",
+   "principal": null,
+   "objet": {
+    "nom": "🍊",
+    "centre": [
+     1.214,
+     0.356,
+     -0.65
+    ],
+    "taille_ecran": 0.503,
+    "entier_ecran": false,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 0.996,
+    "part": 0.996,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "neutral",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": -8619,
+      "y0": -8219,
+      "x1": 413,
+      "y1": 4594
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "neutral",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": -219,
+      "y0": -3564,
+      "x1": 2649,
+      "y1": 1607
+     }
+    },
+    {
+     "role": "central",
+     "nom": "Mamie Odette",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#2e8b57",
+      "skin": "#7a4a2c",
+      "hair": "#241c1a",
+      "cut": "bob",
+      "sex": "f",
+      "age": 41
+     },
+     "expression": "shock",
+     "couleur_haut": "#009353",
+     "px": {
+      "x0": -3876,
+      "y0": -2467,
+      "x1": 1059,
+      "y1": 2707
+     }
+    },
+    {
+     "role": "invite",
+     "nom": "voisin",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#e0457b",
+      "skin": "#8b5526",
+      "hair": "#33231a",
+      "cut": "buzz",
+      "sex": "m",
+      "age": 58
+     },
+     "expression": "angry",
+     "couleur_haut": "#ea0071",
+     "px": {
+      "x0": -3098,
+      "y0": -4296,
+      "x1": 224,
+      "y1": 1865
+     }
+    }
+   ],
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0,
+    "expressions": {}
+   },
+   "tete_coupee": false,
+   "role_visible": "insert",
+   "nom_visible": "insert objet 🍊",
+   "identification": "objet",
+   "casting_conforme": true,
+   "expression_visible": null,
+   "expression_conforme": true
+  },
+  {
+   "idx": 9,
+   "scene": 10,
+   "start": 30.16,
+   "dur": 3.16,
+   "t": 31.74,
+   "phrase": "J'ai ramassé chaque orange en silence. Elle me regardait, bouche ouverte.",
+   "action": "ramasser",
+   "planType": "action",
+   "guest": "nom:j'ai",
+   "role_attendu": "heros",
+   "invite_detecte": "",
+   "expression_attendue": "neutral",
+   "action_jouee": "ramasser",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.936,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "objet": {
+    "nom": "🍊",
+    "centre": [
+     0.29,
+     0.437,
+     0.71
+    ],
+    "taille_ecran": 0.231,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 0.178,
+    "part": 0.178,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": true,
+     "part": 0.936,
+     "dans_cadre": 0.968,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "neutral",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": 312,
+      "y0": 711,
+      "x1": 1181,
+      "y1": 1621
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "neutral",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": 785,
+      "y0": 264,
+      "x1": 1652,
+      "y1": 1633
+     }
+    },
+    {
+     "role": "central",
+     "nom": "Mamie Odette",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#2e8b57",
+      "skin": "#7a4a2c",
+      "hair": "#241c1a",
+      "cut": "bob",
+      "sex": "f",
+      "age": 41
+     },
+     "expression": "neutral",
+     "couleur_haut": "#009353",
+     "px": {
+      "x0": 778,
+      "y0": 262,
+      "x1": 1691,
+      "y1": 1640
+     }
+    },
+    {
+     "role": "invite",
+     "nom": "voisin",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#e0457b",
+      "skin": "#8b5526",
+      "hair": "#33231a",
+      "cut": "buzz",
+      "sex": "m",
+      "age": 58
+     },
+     "expression": "angry",
+     "couleur_haut": "#ea0071",
+     "px": {
+      "x0": 172,
+      "y0": 223,
+      "x1": 931,
+      "y1": 1728
+     }
+    }
+   ],
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0,
+    "expressions": {}
+   },
+   "tete_coupee": false,
+   "role_visible": "heros",
+   "nom_visible": "Noé",
+   "identification": "apparence:#f0c020|#c88f5e|#c9a06a|curly|m|41",
+   "apparence_visible": {
+    "shirt": "#f0c020",
+    "skin": "#c88f5e",
+    "hair": "#c9a06a",
+    "cut": "curly",
+    "sex": "m",
+    "age": 41
+   },
+   "casting_conforme": true,
+   "expression_visible": "neutral",
+   "expression_conforme": true
+  },
+  {
+   "idx": 10,
+   "scene": 11,
+   "start": 33.32,
+   "dur": 3.06,
+   "t": 34.85,
+   "phrase": "Au coin, la boulangère nous observait, baguette en main. Mon dos tremblait.",
+   "action": "regarder",
+   "planType": "action",
+   "guest": "boulanger",
+   "role_attendu": "secondaire",
+   "invite_detecte": "",
+   "expression_attendue": "think",
+   "action_jouee": "regarder",
+   "principal": {
+    "nom": "La boulangère",
+    "role": "secondaire",
+    "part": 0.921,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#c53300"
+   },
+   "objet": {
+    "nom": "🥖",
+    "centre": [
+     0.463,
+     1.239,
+     0.271
+    ],
+    "taille_ecran": 0.244,
+    "entier_ecran": false,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 0.929,
+    "part": 0.929,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "think",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": 143,
+      "y0": 207,
+      "x1": 926,
+      "y1": 1637
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": true,
+     "part": 0.921,
+     "dans_cadre": 1,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "think",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": 177,
+      "y0": 289,
+      "x1": 855,
+      "y1": 1572
+     }
+    },
+    {
+     "role": "central",
+     "nom": "Mamie Odette",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#2e8b57",
+      "skin": "#7a4a2c",
+      "hair": "#241c1a",
+      "cut": "bob",
+      "sex": "f",
+      "age": 41
+     },
+     "expression": "neutral",
+     "couleur_haut": "#009353",
+     "px": {
+      "x0": 739,
+      "y0": 278,
+      "x1": 1658,
+      "y1": 1617
+     }
+    },
+    {
+     "role": "invite",
+     "nom": "voisin",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#e0457b",
+      "skin": "#8b5526",
+      "hair": "#33231a",
+      "cut": "buzz",
+      "sex": "m",
+      "age": 58
+     },
+     "expression": "angry",
+     "couleur_haut": "#ea0071",
+     "px": {
+      "x0": 244,
+      "y0": 221,
+      "x1": 990,
+      "y1": 1733
+     }
+    }
+   ],
+   "figurants": {
+    "n": 1,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0.479,
+    "bras_max_deg": 19.2,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0,
+    "expressions": {
+     "neutral": 1
+    }
+   },
+   "tete_coupee": false,
+   "role_visible": "secondaire",
+   "nom_visible": "La boulangère",
+   "identification": "apparence:#b8564a|#f0cba8|#3a2a22|bob|f|34",
+   "apparence_visible": {
+    "shirt": "#b8564a",
+    "skin": "#f0cba8",
+    "hair": "#3a2a22",
+    "cut": "bob",
+    "sex": "f",
+    "age": 34
+   },
+   "casting_conforme": true,
+   "expression_visible": "think",
+   "expression_conforme": true
+  },
+  {
+   "idx": 11,
+   "scene": 12,
+   "start": 36.38,
+   "dur": 3.4,
+   "t": 38.09,
+   "phrase": "J'ai posé le sac dans les bras de mamie sans un mot. Elle a sorti une baguette.",
+   "action": "donner",
+   "planType": "insert",
+   "guest": "grandmere",
+   "role_attendu": "insert",
+   "invite_detecte": "",
+   "expression_attendue": "happy",
+   "action_jouee": "donner",
+   "principal": null,
+   "objet": {
+    "nom": "🥖",
+    "centre": [
+     1.278,
+     0.171,
+     -0.64
+    ],
+    "taille_ecran": 0.263,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 0.713,
+    "part": 0.713,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "happy",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": -628,
+      "y0": -701,
+      "x1": 375,
+      "y1": 1073
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "think",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": -738,
+      "y0": -761,
+      "x1": 391,
+      "y1": 1082
+     }
+    },
+    {
+     "role": "central",
+     "nom": "Mamie Odette",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#2e8b57",
+      "skin": "#7a4a2c",
+      "hair": "#241c1a",
+      "cut": "bob",
+      "sex": "f",
+      "age": 41
+     },
+     "expression": "happy",
+     "couleur_haut": "#009353",
+     "px": {
+      "x0": -1538,
+      "y0": -670,
+      "x1": -308,
+      "y1": 1110
+     }
+    },
+    {
+     "role": "invite",
+     "nom": "voisin",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#e0457b",
+      "skin": "#8b5526",
+      "hair": "#33231a",
+      "cut": "buzz",
+      "sex": "m",
+      "age": 58
+     },
+     "expression": "angry",
+     "couleur_haut": "#ea0071",
+     "px": {
+      "x0": -636,
+      "y0": -786,
+      "x1": 369,
+      "y1": 1132
+     }
+    }
+   ],
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0,
+    "expressions": {}
+   },
+   "tete_coupee": false,
+   "role_visible": "insert",
+   "nom_visible": "insert objet 🥖",
+   "identification": "objet",
+   "casting_conforme": true,
+   "expression_visible": null,
+   "expression_conforme": true
+  },
+  {
+   "idx": 12,
+   "scene": 13,
+   "start": 39.79,
+   "dur": 3.25,
+   "t": 41.41,
+   "phrase": "Je me suis couvert la tête. Elle m'a seulement tapoté l'épaule : « Bravo, petit.",
+   "action": "sourire",
+   "planType": "reaction",
+   "guest": "nom:bravo",
+   "role_attendu": "central",
+   "invite_detecte": "",
+   "expression_attendue": "happy",
+   "action_jouee": "sourire",
+   "principal": {
+    "nom": "Mamie Odette",
+    "role": "central",
+    "part": 0.998,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#009353"
+   },
+   "objet": null,
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "happy",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": 21,
+      "y0": 75,
+      "x1": 956,
+      "y1": 1786
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "think",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": -116,
+      "y0": 46,
+      "x1": 909,
+      "y1": 1855
+     }
+    },
+    {
+     "role": "central",
+     "nom": "Mamie Odette",
+     "visible": true,
+     "part": 0.998,
+     "dans_cadre": 1,
+     "apparence": {
+      "shirt": "#2e8b57",
+      "skin": "#7a4a2c",
+      "hair": "#241c1a",
+      "cut": "bob",
+      "sex": "f",
+      "age": 41
+     },
+     "expression": "happy",
+     "couleur_haut": "#009353",
+     "px": {
+      "x0": 196,
+      "y0": 161,
+      "x1": 891,
+      "y1": 1685
+     }
+    },
+    {
+     "role": "invite",
+     "nom": "voisin",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#e0457b",
+      "skin": "#8b5526",
+      "hair": "#33231a",
+      "cut": "buzz",
+      "sex": "m",
+      "age": 58
+     },
+     "expression": "angry",
+     "couleur_haut": "#ea0071",
+     "px": {
+      "x0": -25,
+      "y0": 35,
+      "x1": 900,
+      "y1": 1931
+     }
+    }
+   ],
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0,
+    "expressions": {}
+   },
+   "tete_coupee": false,
+   "role_visible": "central",
+   "nom_visible": "Mamie Odette",
+   "identification": "apparence:#2e8b57|#7a4a2c|#241c1a|bob|f|41",
+   "apparence_visible": {
+    "shirt": "#2e8b57",
+    "skin": "#7a4a2c",
+    "hair": "#241c1a",
+    "cut": "bob",
+    "sex": "f",
+    "age": 41
+   },
+   "casting_conforme": true,
+   "expression_visible": "happy",
+   "expression_conforme": true
+  },
+  {
+   "idx": 13,
+   "scene": 14,
+   "start": 43.04,
+   "dur": 4.37,
+   "t": 45.23,
+   "phrase": "C'est elle qui a inventé la règle, en 1998, parce que le matin elle voulait dormir.",
+   "action": "parler",
+   "planType": "action",
+   "guest": "nom:c'est",
+   "role_attendu": "central",
+   "invite_detecte": "",
+   "expression_attendue": "think",
+   "action_jouee": "parler",
+   "principal": {
+    "nom": "Mamie Odette",
+    "role": "central",
+    "part": 0.998,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#009353"
+   },
+   "objet": null,
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "think",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": 151,
+      "y0": 235,
+      "x1": 934,
+      "y1": 1635
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "think",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": 138,
+      "y0": 224,
+      "x1": 980,
+      "y1": 1679
+     }
+    },
+    {
+     "role": "central",
+     "nom": "Mamie Odette",
+     "visible": true,
+     "part": 0.998,
+     "dans_cadre": 1,
+     "apparence": {
+      "shirt": "#2e8b57",
+      "skin": "#7a4a2c",
+      "hair": "#241c1a",
+      "cut": "bob",
+      "sex": "f",
+      "age": 41
+     },
+     "expression": "think",
+     "couleur_haut": "#009353",
+     "px": {
+      "x0": 225,
+      "y0": 302,
+      "x1": 839,
+      "y1": 1580
+     }
+    },
+    {
+     "role": "invite",
+     "nom": "voisin",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#e0457b",
+      "skin": "#8b5526",
+      "hair": "#33231a",
+      "cut": "buzz",
+      "sex": "m",
+      "age": 58
+     },
+     "expression": "angry",
+     "couleur_haut": "#ea0071",
+     "px": {
+      "x0": 244,
+      "y0": 221,
+      "x1": 990,
+      "y1": 1733
+     }
+    }
+   ],
+   "figurants": {
+    "n": 1,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0.048,
+    "bras_max_deg": 0.7,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0,
+    "expressions": {
+     "neutral": 1
+    }
+   },
+   "tete_coupee": false,
+   "role_visible": "central",
+   "nom_visible": "Mamie Odette",
+   "identification": "apparence:#2e8b57|#7a4a2c|#241c1a|bob|f|41",
+   "apparence_visible": {
+    "shirt": "#2e8b57",
+    "skin": "#7a4a2c",
+    "hair": "#241c1a",
+    "cut": "bob",
+    "sex": "f",
+    "age": 41
+   },
+   "casting_conforme": true,
+   "expression_visible": "think",
+   "expression_conforme": true
+  },
+  {
+   "idx": 14,
+   "scene": 15,
+   "start": 47.41,
+   "dur": 3.42,
+   "t": 49.12,
+   "phrase": "Depuis, personne n'a osé lui dire que le coq du voisin chante dès six heures.",
+   "action": "crier",
+   "planType": "action",
+   "guest": "voisin",
+   "role_attendu": "invite:voisin",
+   "invite_detecte": "voisin",
+   "expression_attendue": "angry",
+   "action_jouee": "crier",
+   "principal": {
+    "nom": "voisin",
+    "role": "invite",
+    "part": 0.997,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ea0071"
+   },
+   "objet": {
+    "nom": "🐓",
+    "centre": [
+     -1.263,
+     0.725,
+     0.514
+    ],
+    "taille_ecran": 0.406,
+    "entier_ecran": false,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 0.664,
+    "occlusion": 0.95,
+    "part": 0.63,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 0.664,
+    "objet_spec": false
+   },
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "angry",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": 89,
+      "y0": 237,
+      "x1": 879,
+      "y1": 1647
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "think",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": 29,
+      "y0": 217,
+      "x1": 864,
+      "y1": 1687
+     }
+    },
+    {
+     "role": "central",
+     "nom": "Mamie Odette",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#2e8b57",
+      "skin": "#7a4a2c",
+      "hair": "#241c1a",
+      "cut": "bob",
+      "sex": "f",
+      "age": 41
+     },
+     "expression": "think",
+     "couleur_haut": "#009353",
+     "px": {
+      "x0": 119,
+      "y0": 270,
+      "x1": 826,
+      "y1": 1641
+     }
+    },
+    {
+     "role": "invite",
+     "nom": "voisin",
+     "visible": true,
+     "part": 0.997,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#e0457b",
+      "skin": "#8b5526",
+      "hair": "#33231a",
+      "cut": "buzz",
+      "sex": "m",
+      "age": 58
+     },
+     "expression": "angry",
+     "couleur_haut": "#ea0071",
+     "px": {
+      "x0": 267,
+      "y0": 300,
+      "x1": 800,
+      "y1": 1559
+     }
+    }
+   ],
+   "figurants": {
+    "n": 2,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0.628,
+    "bras_max_deg": 25.2,
+    "espace_min_px": 4478.7,
+    "espace_min_pct": 371.2,
+    "largeur_corps_px": 1206.7,
+    "paires_touchees": 0,
+    "rangees": 2,
+    "expressions": {
+     "neutral": 2
+    }
+   },
+   "tete_coupee": false,
+   "role_visible": "invite:voisin",
+   "nom_visible": "voisin",
+   "identification": "apparence:#e0457b|#8b5526|#33231a|buzz|m|58",
+   "apparence_visible": {
+    "shirt": "#e0457b",
+    "skin": "#8b5526",
+    "hair": "#33231a",
+    "cut": "buzz",
+    "sex": "m",
+    "age": 58
+   },
+   "casting_conforme": true,
+   "expression_visible": "angry",
+   "expression_conforme": true
+  },
+  {
+   "idx": 15,
+   "scene": 16,
+   "start": 50.83,
+   "dur": 3.14,
+   "t": 52.4,
+   "phrase": "À midi pile, j'ai crié bonjour à toute la rue, et tout le monde a applaudi.",
+   "action": "applaudir",
+   "planType": "foule",
+   "guest": "",
+   "role_attendu": "foule",
+   "invite_detecte": "",
+   "expression_attendue": "happy",
+   "action_jouee": "applaudir",
+   "principal": null,
+   "objet": null,
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "happy",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": 473,
+      "y0": 846,
+      "x1": 645,
+      "y1": 1132
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "think",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": 461,
+      "y0": 855,
+      "x1": 615,
+      "y1": 1130
+     }
+    },
+    {
+     "role": "central",
+     "nom": "Mamie Odette",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#2e8b57",
+      "skin": "#7a4a2c",
+      "hair": "#241c1a",
+      "cut": "bob",
+      "sex": "f",
+      "age": 41
+     },
+     "expression": "think",
+     "couleur_haut": "#009353",
+     "px": {
+      "x0": 469,
+      "y0": 859,
+      "x1": 605,
+      "y1": 1128
+     }
+    },
+    {
+     "role": "invite",
+     "nom": "voisin",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#e0457b",
+      "skin": "#8b5526",
+      "hair": "#33231a",
+      "cut": "buzz",
+      "sex": "m",
+      "age": 58
+     },
+     "expression": "angry",
+     "couleur_haut": "#ea0071",
+     "px": {
+      "x0": 476,
+      "y0": 853,
+      "x1": 603,
+      "y1": 1123
+     }
+    }
+   ],
+   "figurants": {
+    "n": 5,
+    "entiers": 5,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 2.399,
+    "bras_max_deg": 137.4,
+    "espace_min_px": 65,
+    "espace_min_pct": 51.5,
+    "largeur_corps_px": 126.1,
+    "paires_touchees": 0,
+    "rangees": 2,
+    "expressions": {
+     "happy": 5
+    }
+   },
+   "tete_coupee": false,
+   "role_visible": "foule",
+   "nom_visible": "foule (5 figurants)",
+   "identification": "foule",
+   "casting_conforme": true,
+   "expression_visible": {
+    "happy": 5
+   },
+   "expression_conforme": true,
+   "foule_conforme": true
+  },
+  {
+   "idx": 16,
+   "scene": 17,
+   "start": 53.97,
+   "dur": 2.76,
+   "t": 55.34,
+   "phrase": "Mamie Odette m'a répondu : « Bonjour Noé, tu veux une orange ?",
+   "action": "donner",
+   "planType": "action",
+   "guest": "grandmere",
+   "role_attendu": "central",
+   "invite_detecte": "",
+   "expression_attendue": "happy",
+   "action_jouee": "donner",
+   "principal": {
+    "nom": "Mamie Odette",
+    "role": "central",
+    "part": 0.905,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#009353"
+   },
+   "objet": {
+    "nom": "🍊",
+    "centre": [
+     0.147,
+     1.496,
+     0.989
+    ],
+    "taille_ecran": 0.196,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 1,
+    "part": 1,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "happy",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": 153,
+      "y0": 294,
+      "x1": 869,
+      "y1": 1581
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "think",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": 62,
+      "y0": 281,
+      "x1": 827,
+      "y1": 1623
+     }
+    },
+    {
+     "role": "central",
+     "nom": "Mamie Odette",
+     "visible": true,
+     "part": 0.905,
+     "dans_cadre": 1,
+     "apparence": {
+      "shirt": "#2e8b57",
+      "skin": "#7a4a2c",
+      "hair": "#241c1a",
+      "cut": "bob",
+      "sex": "f",
+      "age": 41
+     },
+     "expression": "happy",
+     "couleur_haut": "#009353",
+     "px": {
+      "x0": 280,
+      "y0": 367,
+      "x1": 830,
+      "y1": 1532
+     }
+    },
+    {
+     "role": "invite",
+     "nom": "voisin",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#e0457b",
+      "skin": "#8b5526",
+      "hair": "#33231a",
+      "cut": "buzz",
+      "sex": "m",
+      "age": 58
+     },
+     "expression": "angry",
+     "couleur_haut": "#ea0071",
+     "px": {
+      "x0": 184,
+      "y0": 309,
+      "x1": 786,
+      "y1": 1558
+     }
+    }
+   ],
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0,
+    "expressions": {}
+   },
+   "tete_coupee": false,
+   "role_visible": "central",
+   "nom_visible": "Mamie Odette",
+   "identification": "apparence:#2e8b57|#7a4a2c|#241c1a|bob|f|41",
+   "apparence_visible": {
+    "shirt": "#2e8b57",
+    "skin": "#7a4a2c",
+    "hair": "#241c1a",
+    "cut": "bob",
+    "sex": "f",
+    "age": 41
+   },
+   "casting_conforme": true,
+   "expression_visible": "happy",
+   "expression_conforme": true
+  },
+  {
+   "idx": 17,
+   "scene": 18,
+   "start": 56.72,
+   "dur": 2.66,
+   "t": 58.05,
+   "phrase": "Alors toi, tu dis bonjour à onze heures cinquante-neuf, ou tu attends ?",
+   "action": "regarder",
+   "planType": "face",
+   "guest": "",
+   "role_attendu": "heros",
+   "invite_detecte": "",
+   "expression_attendue": "think",
+   "action_jouee": "regarder",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.996,
+    "visible": true,
+    "face_camera": true,
+    "couleur_haut": "#ffffff"
+   },
+   "objet": null,
+   "persos": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "visible": true,
+     "part": 0.996,
+     "dans_cadre": 1,
+     "apparence": {
+      "shirt": "#f0c020",
+      "skin": "#c88f5e",
+      "hair": "#c9a06a",
+      "cut": "curly",
+      "sex": "m",
+      "age": 41
+     },
+     "expression": "think",
+     "couleur_haut": "#ffffff",
+     "px": {
+      "x0": 190,
+      "y0": 631,
+      "x1": 651,
+      "y1": 1581
+     }
+    },
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#b8564a",
+      "skin": "#f0cba8",
+      "hair": "#3a2a22",
+      "cut": "bob",
+      "sex": "f",
+      "age": 34
+     },
+     "expression": "think",
+     "couleur_haut": "#c53300",
+     "px": {
+      "x0": 90,
+      "y0": 610,
+      "x1": 776,
+      "y1": 1662
+     }
+    },
+    {
+     "role": "central",
+     "nom": "Mamie Odette",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#2e8b57",
+      "skin": "#7a4a2c",
+      "hair": "#241c1a",
+      "cut": "bob",
+      "sex": "f",
+      "age": 41
+     },
+     "expression": "happy",
+     "couleur_haut": "#009353",
+     "px": {
+      "x0": 158,
+      "y0": 606,
+      "x1": 762,
+      "y1": 1662
+     }
+    },
+    {
+     "role": "invite",
+     "nom": "voisin",
+     "visible": false,
+     "part": 0,
+     "dans_cadre": null,
+     "apparence": {
+      "shirt": "#e0457b",
+      "skin": "#8b5526",
+      "hair": "#33231a",
+      "cut": "buzz",
+      "sex": "m",
+      "age": 58
+     },
+     "expression": "angry",
+     "couleur_haut": "#ea0071",
+     "px": {
+      "x0": 133,
+      "y0": 613,
+      "x1": 685,
+      "y1": 1615
+     }
+    }
+   ],
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0,
+    "espace_min_px": null,
+    "espace_min_pct": null,
+    "largeur_corps_px": null,
+    "paires_touchees": 0,
+    "rangees": 0,
+    "expressions": {}
+   },
+   "tete_coupee": false,
+   "role_visible": "heros",
+   "nom_visible": "Noé",
+   "identification": "apparence:#f0c020|#c88f5e|#c9a06a|curly|m|41",
+   "apparence_visible": {
+    "shirt": "#f0c020",
+    "skin": "#c88f5e",
+    "hair": "#c9a06a",
+    "cut": "curly",
+    "sex": "m",
+    "age": 41
+   },
+   "casting_conforme": true,
+   "expression_visible": "think",
+   "expression_conforme": true
+  }
+ ],
+ "references": {
+  "heros": {
+   "label": "Noé",
+   "sig": "#f0c020|#c88f5e|#c9a06a|curly|m|41",
+   "apparence": {
+    "shirt": "#f0c020",
+    "skin": "#c88f5e",
+    "hair": "#c9a06a",
+    "cut": "curly",
+    "sex": "m",
+    "age": 41
+   }
+  },
+  "invite:voisin": {
+   "label": "voisin",
+   "sig": "#e0457b|#8b5526|#33231a|buzz|m|58",
+   "apparence": {
+    "shirt": "#e0457b",
+    "skin": "#8b5526",
+    "hair": "#33231a",
+    "cut": "buzz",
+    "sex": "m",
+    "age": 58
+   }
+  },
+  "central": {
+   "label": "Mamie Odette",
+   "sig": "#2e8b57|#7a4a2c|#241c1a|bob|f|41",
+   "apparence": {
+    "shirt": "#2e8b57",
+    "skin": "#7a4a2c",
+    "hair": "#241c1a",
+    "cut": "bob",
+    "sex": "f",
+    "age": 41
+   }
+  },
+  "secondaire": {
+   "label": "La boulangère",
+   "sig": "#b8564a|#f0cba8|#3a2a22|bob|f|34",
+   "apparence": {
+    "shirt": "#b8564a",
+    "skin": "#f0cba8",
+    "hair": "#3a2a22",
+    "cut": "bob",
+    "sex": "f",
+    "age": 34
+   }
+  }
+ },
+ "apparence_coherente": {
+  "heros": true,
+  "invite:voisin": true,
+  "central": true,
+  "secondaire": true
+ },
+ "synthese": {
+  "plans": 18,
+  "casting_ok": 18,
+  "expressions_ok": 15,
+  "expressions_total": 15,
+  "foules_ok": 4,
+  "titres_reglage": "OFF"
+ }
+}

@@ -1,0 +1,254 @@
+RAPPORT JOUR — HISTOIRES 30
+Série 30 : finir les points 8 et 9, casting (rôle attendu vs rôle visible),
+expressions du visage tirées de la phrase, test geste corrigé, R1 v30.
+Aucun appel LLM ni ElevenLabs. Aucun MP4 ni MP3 dans Git.
+
+1. REPRISE EXPLICITE DES POINTS 8 ET 9 (retour Sacha / audit 1714ed6)
+- L'audit portait sur le commit 1714ed6 : les points 8 (titres OFF) et 9 (foules
+  aérées) n'y étaient pas encore. Ils ont été livrés dans le commit suivant
+  76f3977 (ajout série 29), avec tests et mesures.
+- Série 30 : les deux points sont RE-VÉRIFIÉS sur le rendu final R1 v30
+  (r1_bonjour_v30.mp4) et complétés par les points 3, 4, 5 et 6 ci-dessous.
+- (a) Titres en haut : OFF par défaut, plus aucun titre sur les 20 planches v30.
+- (b) Foules : 5 figurants sur 2 rangées décalées, espaces mesurés ≥ 47,9 %.
+
+2. TITRES À L'ÉCRAN — OFF PAR DÉFAUT (point 1)
+- Code conservé intact : drawSceneTitre dans web/js/render.js retourne sans rien
+  dessiner si tweaks.titres !== true ; server/db.ts définit titres: false par
+  défaut ; la case « Gros titres à l'écran » reste présente dans la vue Créer
+  (cochée seulement si tweaks.titres === true).
+- Test automatique ON/OFF (histoires29_ajout.test.ts et histoires30.test.ts) :
+  OFF (absent ou false) → aucun appel de dessin de titre ; ON ({titres:true}) →
+  « BONJOUR » dessiné en haut ; les appels de sous-titres (textes, positions)
+  sont identiques au pixel près OFF/ON ; zone libérée sans effet sur le cadrage.
+- Rendu R1 v30 : état R1 sans clé titres → OFF. Les 20 planches ouvertes une
+  par une : aucun gros titre en haut, sous-titres karaoké en bas inchangés,
+  personnages au même cadrage. Chaque ligne d'INDEX_r1v30.txt porte
+  « titre affiché: non (OFF) ».
+
+3. FOULES AÉRÉES (point 2)
+- Règle dans web/js/scene3d.js : 5 à 7 figurants maximum (clamp 5..7), 2 rangées
+  en quinconce (pairs devant z = -1,2 ; impairs derrière z = -4,0, donc plus
+  haut à l'image), écart latéral 2,8 (≥ 1,6 exigé), caméra de foule reculée
+  automatiquement (zC = 30,27 pour 5 figurants). server/beats.ts (défaut 7,
+  clamp 5..7) et server/importScript.ts (clamp 5..7) alignés.
+- En foule, applaudir garde les mains près de la tête (silhouette compacte) ;
+  le plan solo n'est pas modifié. Le 3e figurant, qui avait un haut jaune
+  proche de celui de Noé, porte maintenant un bleu pervenche : le héros reste
+  reconnaissable sans ambiguïté.
+- R1 : scènes 2, 5, 6, 16 = 5 figurants (3 devant + 2 derrière). Mesure 2D à
+  mi-plan (en % de la largeur de corps du figurant, paires qui se touchent =
+  boîtes 2D à ≤ 0,5 px) :
+  * plan foule scène 2 (marcher) : 5 figurants, 2 rangées, tous entiers 5/5,
+    espace min 49,4 % (61,4 px / 124,4 px), paires qui se touchent : 0.
+  * plan foule scène 5 (crier) : 5 figurants, 2 rangées, tous entiers 5/5,
+    espace min 47,9 % (60,0 px / 125,3 px), paires qui se touchent : 0.
+  * plan foule scène 6 (serrer_main) : 5 figurants, 2 rangées, tous entiers 5/5,
+    espace min 52,3 % (66,1 px / 126,4 px), paires qui se touchent : 0.
+  * plan foule scène 16 (applaudir) : 5 figurants, 2 rangées, tous entiers 5/5,
+    espace min 51,5 % (65,0 px / 126,1 px), paires qui se touchent : 0.
+- Planches foule ouvertes une par une : 02 (scène 2), 05 et 06 (scène 5),
+  07 (scène 6), 18 (scène 16) — 5 personnages bien séparés, 3 devant / 2
+  derrière légèrement plus haut, aucun chevauchement, tous entiers.
+  Espaces min lus sur les planches (toutes les 3 s) : 49,7 % (02), 53,9 % (05),
+  48,4 % (06), 51,5 % (07), 51,4 % (18) ; paires qui se touchent : 0 partout.
+- Test automatique : plans foule 2, 5, 6, 16 — n ∈ [5, 7], 2 rangées, tous
+  entiers, têtes coupées 0, espace ≥ 35 %, paires touchées 0 (série 30 :
+  foules_ok = 4/4).
+
+4. CASTING — RÔLE ATTENDU SELON LA PHRASE VS RÔLE VISIBLE (point 3)
+- Règles : le narrateur « je / moi / me / m' / mon… » = Noé (heros), même
+  apparence dans tout le film ; chaque rôle nommé garde la sienne ; qui parle
+  ou agit à l'écran est celui que la phrase cite (nom, pronom, ou invité
+  générique comme « mon voisin » / « le coq du voisin »).
+- Corrections de la série 30 :
+  * web/js/casting.js : inviteSujetDeScene reconnaît tous les déterminants
+    (dont « du voisin » : scène 15) et ne prend la main que si aucun rôle nommé
+    de la distribution n'est désigné ; roleAttenduDeScene expose l'attendu
+    (foule / insert / heros / secondaire / central / invite:xxx).
+  * web/js/scene3d.js : inviteDeScene utilise cette règle ; l'apparence d'un
+    invité est maintenant stable par clé (« voisin » identique scènes 4 et 15 :
+    graine stable, plus de dépendance à l'ordre de création) ; le 3e figurant
+    de foule ne copie plus le jaune de Noé.
+- Vérification des scènes signalées 14, 15, 17, 18 :
+  * scène 14 « C'est elle qui a inventé la règle… » : « elle » = Mamie Odette
+    (antécédent des scènes 12–13) → Mamie visible, conforme. Noé n'est pas cité.
+  * scène 15 « … que le coq du voisin chante dès six heures » : avant, Noé
+    apparaissait alors que la phrase ne le cite pas (corrigé). La phrase cite
+    « le coq du voisin » → l'invité voisin (même apparence qu'en scène 4,
+    haut rose #e0457b) apparaît avec le coq. Conforme.
+  * scène 17 « Mamie Odette m'a répondu : “Bonjour Noé, tu veux une orange ?” » :
+    celle qui parle est Mamie Odette (Noé est le destinataire cité dans la
+    citation) → Mamie visible, conforme.
+  * scène 18 « Alors toi, tu dis bonjour… ou tu attends ? » : question finale
+    du narrateur au spectateur → Noé visible (même aspect que scènes 1, 7, 10),
+    conforme.
+- Apparences rendues mesurées (identifiées sur le modèle visible : haut, peau,
+  cheveux, coupe, sexe, âge — pas sur l'étiquette de rôle) :
+  * Noé (heros) : haut #f0c020, peau #c88f5e, cheveux #c9a06a, coupe curly,
+    homme 41 ans — identique scènes 1, 7, 10, 18.
+  * Mamie Odette (central) : robe vert #2e8b57, peau #7a4a2c, cheveux #241c1a,
+    coupe bob, femme 41 ans — identique scènes 8, 13, 14, 17.
+  * La boulangère (secondaire) : haut #b8564a, peau #f0cba8, cheveux #3a2a22,
+    coupe bob, femme 34 ans — scène 11.
+  * voisin (invite) : haut #e0457b, peau #8b5526, cheveux #33231a, coupe buzz,
+    homme 58 ans — identique scènes 4 et 15.
+  Aucun conflit d'apparence : chaque rôle a une seule signature rendue.
+- TABLEAU COMPLET DES 18 PLANS (mesure à mi-plan, livrables/mesures_histoires_30.json) :
+  n° | plan/verbe | rôle attendu (selon la phrase) | rôle visible (identification par rendu) | verdict
+  01 | action/marcher | heros (Noé) | heros (Noé, haut jaune) | OK
+  02 | foule/marcher | foule | foule (5 figurants) | OK
+  03 | insert/frapper | insert (objet) | insert (baguette 🥖) | OK
+  04 | action/frapper | invite:voisin | invite:voisin (voisin, haut rose) | OK
+  05 | foule/crier | foule | foule (5 figurants) | OK
+  06 | foule/serrer_main | foule | foule (5 figurants) | OK
+  07 | action/regarder | heros (Noé) | heros (Noé, haut jaune) | OK
+  08 | action/tomber | central (Mamie Odette) | central (Mamie, robe verte) | OK
+  09 | insert/ramasser | insert (objet) | insert (orange 🍊) | OK
+  10 | action/ramasser | heros (Noé) | heros (Noé, haut jaune) | OK
+  11 | action/regarder | secondaire (La boulangère) | secondaire (boulangère, haut #b8564a) | OK
+  12 | insert/donner | insert (objet) | insert (baguette 🥖) | OK
+  13 | reaction/sourire | central (Mamie Odette) | central (Mamie, robe verte) | OK
+  14 | action/parler | central (Mamie Odette) | central (Mamie, robe verte) | OK
+  15 | action/crier | invite:voisin | invite:voisin (voisin, haut rose) | OK
+  16 | foule/applaudir | foule | foule (5 figurants) | OK
+  17 | action/donner | central (Mamie Odette) | central (Mamie, robe verte) | OK
+  18 | face/regarder | heros (Noé) | heros (Noé, haut jaune) | OK
+  Cible 18/18 : atteinte (18 conformes / 18). Conventions explicites : un plan
+  foule montre la foule citée (« tout le monde », « la rue », « les gens ») ;
+  un plan insert montre l'objet cité sans acteur (baguette, orange).
+
+5. EXPRESSIONS DU VISAGE (point 4)
+- web/js/casting.js : emotionDeScene(scene) remplace l'ancien cycle d'humeur par
+  numéro de scène et le champ mood de scène. Elle lit le VERBE et l'émotion de
+  la phrase :
+  * happy : sourire, applaudir, embrasser, donner, serrer_main ; mots sourire,
+    rire, bravo, merci, joie, content, heureux, fête, applaudi, embrassé, bisou,
+    cadeau, « veux une » ; crier + « bonjour » (cri de joie).
+  * angry : frapper, pousser ; crier sans cri de joie ; mots colère, fâché…
+  * shock : tomber, chute, surprise, étonné.
+  * sad : pleurer, triste, larme, chagrin (seulement si le texte le dit).
+  * think : regarder, parler, observer, question.
+  * neutral : le reste.
+- Tous les personnages d'une scène (héros, secondaire, revenant, invité, foule)
+  reçoivent l'expression de la phrase ; la foule de R1 suit la scène (neutre
+  au plan 2, joyeuse aux plans 5, 6, 16).
+- Résultat R1 : 15/15 plans avec visage conformes (11 plans solo/face +
+  4 plans foule). Expressions lues par le rendu, plan par plan :
+  01 neutral, 02 neutral (5), 03 insert sans visage, 04 angry, 05 happy (5),
+  06 happy (5), 07 think, 08 shock, 09 insert sans visage, 10 neutral,
+  11 think, 12 insert sans visage, 13 happy, 14 think, 15 angry, 16 happy (5),
+  17 happy, 18 think.
+- Plus de visage boudeur sur « Bravo, petit » (scène 13 : happy), sur l'offre
+  de l'orange « Bonjour Noé, tu veux une orange ? » (scène 17 : happy, avant
+  moue car l'ancien cycle donnait « sad ») ni sur la question finale
+  (scène 18 : think, curieux, sans moue). Aucune expression « sad » sur R1.
+- Test automatique : 15/15 conformes ; sourire/bravo/offre → happy même si le
+  champ mood de scène vaut sad/angry ; colère, joie, surprise, tristesse,
+  réflexion vérifiées sur des phrases types.
+
+6. TEST geste.test.ts EN ÉCHEC — CHOIX ET EXPLICATION (point 5)
+- Test conservé (pas retiré, pas affaibli) : « une phrase sans verbe connu ne
+  condamne pas le geste » attendait gesteConforme("Le palier reste silencieux.
+  La porte est fermée.", "pousser") = true.
+- Cause réelle : la racine « ferme » (verbe fermer) matchait le participe
+  adjectif « fermée » dans « la porte est fermée » ; la phrase était donc vue
+  comme un geste « fermer » et « pousser » était refusé.
+- Correction dans server/verbe.ts : avant de chercher les racines, verbesJoues
+  retire les tours d'état « est/sont/était/étaient/reste/restent/semble/
+  semblent/paraît/paraissent + fermé(e/s) ». « La porte est fermée » n'est plus
+  un geste ; « Sami a fermé la porte » reste bien le geste fermer (test ajouté).
+- Résultat : geste.test.ts 23/23 pass (l'échec préexistant est corrigé, sans
+  toucher au test).
+
+7. RENDU R1 v30 ET PLANCHE PAR PLANCHE (point 6)
+- MP4 : C:/Sauvegardes/Montaj_rendus/r1_bonjour_v30.mp4 — 61,25 s,
+  59 909 764 octets (hors Git). Rendu exit 0, audio décodé par le rendu :
+  chevauchement voix max 0 s, pauses 0,1 s (non réécouté à l'oreille).
+- 20 planches toutes les 3 s extraites du MP4 encodé :
+  livrables/planches/r1v30_planche_01..20*.jpg — TOUTES ouvertes et regardées
+  une par une. INDEX_r1v30.txt : une ligne par planche avec rôle attendu /
+  rôle visible, titre affiché oui/non, expression, espace min foule.
+  MESURES_r1v30.txt : synthèse (face caméra 12,3 %, têtes coupées 0, gestes
+  action/réaction 10/10, inserts 3/3, objets attendus 6/6).
+- Une ligne par planche (toutes : titre affiché = non (OFF)) :
+  01 t=1,5 sc.1 action heros / heros (Noé) — expr neutral/neutral.
+  02 t=4,5 sc.2 foule foule / foule (5) — expr neutral/neutral — espace min
+     foule 49,7 % (61,9 px/124,5 px), paires touchées 0, entiers 5/5, rangées 2.
+  03 t=7,5 sc.3 insert insert / insert (objet 🥖) — expr angry/-.
+  04 t=10,5 sc.4 action invite:voisin / voisin — expr angry/angry.
+  05 t=13,5 sc.5 foule foule / foule (5) — expr happy/happy — espace min
+     foule 53,9 % (67,4 px/125,1 px), paires 0, entiers 5/5, rangées 2.
+  06 t=16,5 sc.5 foule foule / foule (5) — expr happy/happy — espace min
+     foule 48,4 % (60,5 px/125,0 px), paires 0, entiers 5/5, rangées 2.
+  07 t=19,5 sc.6 foule foule / foule (5) — expr happy/happy — espace min
+     foule 51,5 % (65,2 px/126,7 px), paires 0, entiers 5/5, rangées 2.
+  08 t=22,5 sc.7 action heros / heros (Noé) — expr think/think.
+  09 t=25,5 sc.8 action central / Mamie Odette — expr shock/shock.
+  10 t=28,5 sc.9 insert insert / insert (objet 🍊) — expr neutral/-.
+  11 t=31,5 sc.10 action heros / heros (Noé) — expr neutral/neutral.
+  12 t=34,5 sc.11 action secondaire / La boulangère — expr think/think.
+  13 t=37,5 sc.12 insert insert / insert (objet 🥖) — expr happy/-.
+  14 t=40,5 sc.13 reaction central / Mamie Odette — expr happy/happy.
+  15 t=43,5 sc.14 action central / Mamie Odette — expr think/think.
+  16 t=46,5 sc.14 action central / Mamie Odette — expr think/think.
+  17 t=49,5 sc.15 action invite:voisin / voisin — expr angry/angry.
+  18 t=52,5 sc.16 foule foule / foule (5) — expr happy/happy — espace min
+     foule 51,4 % (64,8 px/126,0 px), paires 0, entiers 5/5, rangées 2.
+  19 t=55,5 sc.17 action central / Mamie Odette — expr happy/happy.
+  20 t=58,5 sc.18 face heros / heros (Noé) — expr think/think.
+- Lecture visuelle des planches : aucun titre en haut ; sous-titres karaoké
+  inchangés en bas ; 01 Noé jaune souriant ; 02/05/06/07/18 foules de 5
+  personnages bien séparés sur 2 rangs (le 3e n'est plus jaune comme Noé) ;
+  04 voisin rose fâché, baguette en main ; 09 Mamie tombée, bouche ouverte
+  (surprise) ; 14 Mamie grande joie sur « Bravo » ; 15–16 Mamie douce
+  (réflexion) ; 17 voisin rose fâché avec le coq ; 19 Mamie souriante offre
+  l'orange (plus de moue) ; 20 Noé curieux, sans moue.
+
+8. TESTS ET BUILDS
+- bun test histoires30.test.ts : 13 pass, 0 fail (185 expect).
+- Suite ciblée histoires30 + histoires29 + histoires29_ajout + histoires20/21/
+  22/26/27/28 + casting + casting_import + sens + import + essaiBoutEnBout +
+  geste : 199 pass, 0 fail (63 025 expect, 15 fichiers).
+  Plus aucun échec (l'échec préexistant geste.test.ts est corrigé).
+- Builds : bun build web/js/scene3d.js, web/js/casting.js, web/js/render.js,
+  web/js/views/create.js : exit 0.
+- Mesure 3D : scratch/mesure_v30.ts → livrables/mesures_histoires_30.json
+  (casting 18/18, expressions 15/15, foules 4/4, titres OFF).
+
+9. FICHIERS MODIFIÉS / AJOUTÉS
+- web/js/scene3d.js (invitation « du voisin » via casting, expression par
+  phrase, apparence stable des invités, palette foule sans sosie de Noé,
+  traçage expression/apparence pour la mesure)
+- web/js/casting.js (inviteSujetDeScene, emotionDeScene, roleAttenduDeScene)
+- server/verbe.ts (état « est fermée » hors gestes)
+- server/__tests__/histoires30.test.ts (nouveau)
+- livrables/mesures_histoires_30.json (nouveau)
+- livrables/planches/INDEX_r1v30.txt, MESURES_r1v30.txt,
+  r1v30_planche_01..20*.jpg (nouveaux)
+- livrables/rapport_jour_histoires_30.txt (ce fichier)
+- Scripts de travail (scratch ignoré par Git) : scratch/mesure_v30.ts,
+  scratch/preuve_r1_v30.ts.
+- Aucun MP4 ni MP3 dans Git. R1 (état serveur) non modifié pendant la série 30
+  (mêmes données que la série 29 : 5 figurants, titres absents/OFF).
+
+10. LIMITES RESTANTES
+- Le casting est une lecture par règles du texte (sans IA) : scène 15, « lui »
+  renvoie grammaticalement à Mamie, mais la phrase cite aussi « le coq du
+  voisin » ; le choix retenu est le voisin cité avec son coq (Noé n'est plus
+  affiché). Si le produit préfère montrer Mamie pour « lui », il faut changer
+  la règle de cette phrase.
+- Les plans insert (3, 9, 12) ne montrent volontairement aucun acteur ;
+  l'attendu est « insert objet ». Les plans foule montrent la foule citée, pas
+  Noé en personne.
+- Les expressions sont tirées de mots et verbes ; l'ironie, le second degré ou
+  une émotion implicite ne sont pas détectés. Le champ mood de scène ne pilote
+  plus les visages (il sert encore au choix de cadrage) ; les autres films ne
+  sont pas revérifiés visuellement.
+- Foules : 5 figurants sur R1 ; avec 7, la caméra recule plus et les
+  personnages sont plus petits. La pose applaudir en foule diffère du solo
+  (mains près de la tête) pour garder l'espace entre voisins.
+- Audio du MP4 v30 validé par décodage automatique (exit 0, chevauchement 0 s)
+  mais non réécouté à l'oreille.
+- Le sujet de R1 reste faible (parler avant midi = recevoir une baguette,
+  enjeu trop petit) : à reprendre au tour d'écriture S2, hors série 30.

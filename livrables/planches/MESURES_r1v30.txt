@@ -1,0 +1,36 @@
+R1 — mesures globales (série 30), MP4 encodé C:/Sauvegardes/Montaj_rendus/r1_bonjour_v30.mp4
+durée MP4 : 61.25 s ; planches : 20 (toutes les 3 s) ; beats : 18
+part du temps « sujet principal debout face caméra » : 7.5 s / 61.2 s = 12.3 % (cible ≤ 20 %)
+beats avec tête coupée (sujet principal) : aucun
+gestes lisibles (action/réaction, règle ou pose) : 10/10
+gestes à règle mesurée (tomber, ramasser, donner, frapper, regarder, crier) hors insert/face : 7/7 ; avec les inserts (sans acteur) et le plan face : 7/12
+inserts : 3 (objet visible : 3/3)
+plans à objet attendu (insert, ramasser, donner, frapper) sans objet visible : aucun (6/6)
+titres à l'écran : OFF par défaut (réglage tweaks.titres absent ou false) — rendu R1 v30 avec titres OFF : aucun gros titre en haut sur les 20 planches, sous-titres en bas inchangés, cadrage 3D inchangé
+casting : rôle attendu selon la phrase vs rôle visible (identification par rendu) — voir livrables/mesures_histoires_30.json et le rapport 30 (18/18)
+expressions : tirées du verbe et de l'émotion de la phrase (emotionDeScene), plus de cycle d'humeur ; aucun visage boudeur sur sourire/bravo/offre
+rôle attendu / rôle visible par planche, titre affiché oui/non, expression
+scène 1 (t=1.5s) : rôle attendu heros, rôle visible heros (Noé), titre affiché : non (OFF), expression attendue neutral / visible neutral
+scène 2 (t=4.5s) : rôle attendu foule, rôle visible foule (5 figurants), titre affiché : non (OFF), expression attendue neutral / visible neutral
+scène 3 (t=7.5s) : rôle attendu insert, rôle visible insert (objet 🥖), titre affiché : non (OFF), expression attendue angry / visible -
+scène 4 (t=10.5s) : rôle attendu invite:voisin, rôle visible invite (voisin), titre affiché : non (OFF), expression attendue angry / visible angry
+scène 5 (t=13.5s) : rôle attendu foule, rôle visible foule (5 figurants), titre affiché : non (OFF), expression attendue happy / visible happy
+scène 5 (t=16.5s) : rôle attendu foule, rôle visible foule (5 figurants), titre affiché : non (OFF), expression attendue happy / visible happy
+scène 6 (t=19.5s) : rôle attendu foule, rôle visible foule (5 figurants), titre affiché : non (OFF), expression attendue happy / visible happy
+scène 7 (t=22.5s) : rôle attendu heros, rôle visible heros (Noé), titre affiché : non (OFF), expression attendue think / visible think
+scène 8 (t=25.5s) : rôle attendu central, rôle visible central (Mamie Odette), titre affiché : non (OFF), expression attendue shock / visible shock
+scène 9 (t=28.5s) : rôle attendu insert, rôle visible insert (objet 🍊), titre affiché : non (OFF), expression attendue neutral / visible -
+scène 10 (t=31.5s) : rôle attendu heros, rôle visible heros (Noé), titre affiché : non (OFF), expression attendue neutral / visible neutral
+scène 11 (t=34.5s) : rôle attendu secondaire, rôle visible secondaire (La boulangère), titre affiché : non (OFF), expression attendue think / visible think
+scène 12 (t=37.5s) : rôle attendu insert, rôle visible insert (objet 🥖), titre affiché : non (OFF), expression attendue happy / visible -
+scène 13 (t=40.5s) : rôle attendu central, rôle visible central (Mamie Odette), titre affiché : non (OFF), expression attendue happy / visible happy
+scène 14 (t=43.5s) : rôle attendu central, rôle visible central (Mamie Odette), titre affiché : non (OFF), expression attendue think / visible think
+scène 14 (t=46.5s) : rôle attendu central, rôle visible central (Mamie Odette), titre affiché : non (OFF), expression attendue think / visible think
+scène 15 (t=49.5s) : rôle attendu invite:voisin, rôle visible invite (voisin), titre affiché : non (OFF), expression attendue angry / visible angry
+scène 16 (t=52.5s) : rôle attendu foule, rôle visible foule (5 figurants), titre affiché : non (OFF), expression attendue happy / visible happy
+scène 17 (t=55.5s) : rôle attendu central, rôle visible central (Mamie Odette), titre affiché : non (OFF), expression attendue happy / visible happy
+scène 18 (t=58.5s) : rôle attendu heros, rôle visible heros (Noé), titre affiché : non (OFF), expression attendue think / visible think
+plan foule scène 2 (marcher) : 5 figurants, 2 rangées, tous entiers 5/5, espace min entre voisins 49.4% de la largeur de corps (61.4px sur 124.4px), paires qui se touchent : 0, têtes coupées : 0
+plan foule scène 5 (crier) : 5 figurants, 2 rangées, tous entiers 5/5, espace min entre voisins 47.9% de la largeur de corps (60px sur 125.3px), paires qui se touchent : 0, têtes coupées : 0
+plan foule scène 6 (serrer_main) : 5 figurants, 2 rangées, tous entiers 5/5, espace min entre voisins 52.3% de la largeur de corps (66.1px sur 126.4px), paires qui se touchent : 0, têtes coupées : 0
+plan foule scène 16 (applaudir) : 5 figurants, 2 rangées, tous entiers 5/5, espace min entre voisins 51.5% de la largeur de corps (65px sur 126.1px), paires qui se touchent : 0, têtes coupées : 0

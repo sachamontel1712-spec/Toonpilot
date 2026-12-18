@@ -560,6 +560,77 @@ export function acteursDuGeste(scene, distribution) {
   return [sujet];
 }
 
+/**
+ * Série 30 — invité générique cité comme sujet dans la phrase (« mon voisin »,
+ * « le coq du voisin », « le facteur »). Renvoie la clé de l'invité (ex.
+ * "voisin") ou "" si la phrase ne le cite pas nommément. Les rôles nommés de
+ * la distribution (Noé, Mamie Odette, la boulangère) passent avant : dès que
+ * la scène nomme ou désigne un d'entre eux, l'invité générique reste au repos.
+ * Un plan foule ou insert ne montre pas d'acteur invité.
+ */
+const MOTS_INVITE = {
+  voisin: "voisin|voisine", voisine: "voisin|voisine",
+  facteur: "facteur|factrice|postier|postiere", gardien: "gardien|gardienne|concierge",
+  boulanger: "boulanger|boulangere", maman: "maman|mere", papa: "papa|pere",
+  soeur: "soeur", frere: "frere", prof: "prof|professeur|maitresse",
+  marchand: "marchand|vendeur|vendeuse", policier: "policier|policiere",
+  medecin: "medecin|docteur|infirmier|infirmiere", maire: "maire|edile",
+  enfant: "enfant|gamin", ami: "ami|amie|copain|copine",
+  grandmere: "grand-mere|grandmere|mamie", grandpere: "grand-pere|grandpere|papi",
+};
+
+export function inviteSujetDeScene(scene, distribution, g) {
+  const roleG = String(g || "").toLowerCase();
+  if (!scene || !roleG || roleG.startsWith("nom:")) return "";
+  const pt = String(scene?.planType || "");
+  if (pt === "foule" || pt === "insert") return "";
+  const cast = castDeScene(scene, distribution || {});
+  if (cast?.secondaire || cast?.central) return "";
+  const hay = net(`${scene.narration || ""} ${scene.text || ""}`);
+  const nomH = net(distribution?.heros?.nom || cast?.heros?.nom || "");
+  if (nomH && new RegExp("(^|[^a-z])" + escRe(nomH) + "([^a-z]|$)").test(hay)) return "";
+  const m = MOTS_INVITE[roleG];
+  if (!m) return "";
+  // Déterminants complets : « mon voisin », « la voisine », « du voisin »,
+  // « au facteur »… Avant, « du voisin » (scène 15 de R1) tombait sur le héros.
+  const det = "(?:mon|ma|mes|ton|ta|tes|son|sa|ses|le|la|les|un|une|des|du|de la|de l'|au|aux|ce|cet|cette|ces)";
+  return new RegExp("\\b" + det + "\\s+(?:" + m + ")\\b").test(hay) ? roleG : "";
+}
+
+/**
+ * Série 30 — expression du visage tirée du VERBE et de l'émotion de la phrase,
+ * jamais de l'humeur de scène ni d'un cycle par numéro de scène.
+ *   happy : sourire, rire, applaudir, embrasser, offrir/donner, « bravo »…
+ *   angry : frapper, crier (sauf cris de joie « crier bonjour »)
+ *   shock : tomber, chute, surprise
+ *   sad   : pleurer, triste, larme (seulement si le texte le dit)
+ *   think : regarder, parler, observer, question
+ *   neutral : le reste
+ */
+export function emotionDeScene(scene) {
+  const t = net(`${scene?.narration || ""} ${scene?.text || ""}`);
+  const act = String(scene?.action || "").toLowerCase().trim();
+  if (act === "pleurer" || /pleure|triste|larme|chagrin|malheureu|desole/.test(t)) return "sad";
+  if (["sourire", "applaudir", "embrasser", "donner", "serrer_main"].includes(act)) return "happy";
+  if (/souri|\brit\b|\brire\b|bravo|merci|joie|content|heureu|fete|applaudi|celebr|embrass|bise|bisou|cadeau|veux une/.test(t)) return "happy";
+  if (act === "frapper" || act === "pousser") return "angry";
+  if (act === "crier") return /bonjour|joie|bravo|hourra|fete/.test(t) ? "happy" : "angry";
+  if (act === "tomber" || /tombe|chute|surpri|etonn|incroyable/.test(t)) return "shock";
+  if (["regarder", "parler"].includes(act)) return "think";
+  if (/\?|observe|cherche|fixe|regarde/.test(t)) return "think";
+  return "neutral";
+}
+
+/** Rôle attendu pour la mesure de casting : foule, insert ou rôle du texte. */
+export function roleAttenduDeScene(scene, distribution, g) {
+  const pt = String(scene?.planType || "");
+  if (pt === "foule") return "foule";
+  if (pt === "insert") return "insert";
+  const inv = inviteSujetDeScene(scene, distribution, g);
+  if (inv) return "invite:" + inv;
+  return sujetDeScene(scene, distribution);
+}
+
 /** Le destinataire du geste (rôle), ou "" : « donne à Zoé », « tend vers Sara ». */
 export function destinataireDeScene(scene, distribution) {
   if (!distribution) return "";

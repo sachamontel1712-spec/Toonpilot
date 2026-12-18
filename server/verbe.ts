@@ -85,7 +85,11 @@ const RACINES: [string, string[]][] = [
 
 /** Les verbes du moteur que la phrase montre, dans l'ordre de priorité. */
 export function verbesJoues(narration: string): string[] {
-  const t = ` ${norm(narration)} `;
+  // Série 30 : « la porte est fermée » est un état (participe adjectif), pas
+  // le geste fermer. On retire ces tours d'état avant de lire les racines ;
+  // « Sami a fermé la porte » reste bien le geste fermer.
+  const etat = norm(narration).replace(/\b(?:est|sont|etait|etaient|reste|restent|semble|semblent|parait|paraissent)\s+ferme(?:e|es|s)?\b/g, " ");
+  const t = ` ${etat} `;
   const trouves: string[] = [];
   for (const [id, racines] of RACINES) {
     if (racines.some((r) => t.includes(r))) trouves.push(id);
