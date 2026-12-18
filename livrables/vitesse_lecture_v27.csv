@@ -1,0 +1,10 @@
+essai;fichier;vitesse_lecture;plafond;statut;duree_naturelle_s;duree_timeline_s;mots;note
+A1 court (rendu v25);a1_court_v25.mp4;1.129;1.05;KO;97.53;86.4;398 (375 parsés);ancien rendu accéléré pour tenir 86-94 s : non conforme au plafond 1,05
+A5_v3 Edge (rendu v25);a5_v3_v25_edge.mp4;1.129;1.05;KO;96.24;85.3;404 (389 parsés);ancien rendu Edge accéléré : non conforme au plafond 1,05
+A5_v3 ElevenLabs (rendu v25);a5_v3_v25_elevenlabs.mp4;1;1.05;OK;145.866;145.866;404 (389 parsés);vitesse OK mais durée hors fenêtre 86-94 s (assumée avec avertissement)
+A1 court texte raccourci v27;livrables/test_ab/A1_court_v27.txt;1.05;1.05;OK;93.63;92.57;360;texte seul, non resynthétisé : durées estimées au débit mesuré de l'original (90-94 s tenu)
+A5_v3 texte raccourci v27;livrables/test_ab/A5_v3_v27.txt;1.05;1.05;OK;91.54;90.58;370;texte seul, non resynthétisé : durées estimées au débit mesuré de l'original (90-94 s tenu)
+A1 court essai courant (db.json);v_mxm6s6s15vsp;1.05;1.05;OK;97.53;96.29;375 (398 bruts);essai bout-en-bout : vitesse 1,05 conforme
+A5_v3 essai courant (db.json);v_mxp766g7zlli;1.05;1.05;OK;96.24;95.06;389 (404 bruts);essai bout-en-bout : vitesse 1,05 conforme
+E1 essai courant (db.json);v_mxsry875hm5b;1.05;1.05;OK;96.24;95.06;395;essai bout-en-bout : vitesse 1,05 conforme
+C1-C4 bancs de décors;aucun MP4 v27;1.05;1.05;OK;n/a;n/a;n/a;bancs de décors : plus aucun MP4 produit pour eux

@@ -7,7 +7,7 @@
  * réécrit. Rien ici n'appelle le réseau : ce fichier ne fait que lire du texte.
  */
 import { rythmeDepuisVoix } from "./agents";
-import { garantirTitre, validerTitre } from "./titreScene";
+import { garantirTitre, reecrireTitresSansPrenoms, validerTitre } from "./titreScene";
 
 export type ImportedScene = {
   temps?: string;
@@ -46,6 +46,9 @@ export type ImportedScript = {
   titresCrees?: number;
   /** Titres normalisés (casse / ponctuation). */
   titresCorriges?: number;
+  /** Numéros (1-based) des titres réécrits sans prénom (série 27). */
+  titresSansPrenom?: number[];
+  titresAvert?: string[];
   plan: ImportedPlan;
   scenes: ImportedScene[];
 };
@@ -327,12 +330,28 @@ function finit(s: ImportedScript): ImportedScript {
     if (g.cree) titresCrees += 1;
     if (g.corrige) titresCorriges += 1;
   }
+  // Série 27 : un titre ne contient un prénom que s'il est indispensable
+  // (première apparition, chute) ; au plus 1 titre sur 6. Réécriture du titre
+  // seulement, même fonction que le générateur (non bloquant).
+  let titresSansPrenom: number[] = [];
+  let titresAvert: string[] = [];
+  if (scenes.length) {
+    const rt = reecrireTitresSansPrenoms(scenes as any[]);
+    for (let i = 0; i < scenes.length; i++) {
+      const t = (rt.scenes[i] as any)?.titre;
+      if (t) scenes[i].titre = t;
+    }
+    titresSansPrenom = rt.reecrits;
+    titresAvert = rt.avertissements;
+  }
   return {
     ...s,
     tempsDeduits: tempsDeduits || undefined,
     plan: planDepuis(s.plan, scenes),
     ...(titresCrees ? { titresCrees } : {}),
     ...(titresCorriges ? { titresCorriges } : {}),
+    ...(titresSansPrenom.length ? { titresSansPrenom } : {}),
+    ...(titresAvert.length ? { titresAvert } : {}),
   };
 }
 
@@ -488,8 +507,9 @@ export function checkImportedScript(script: ImportedScript, vitesse = 1, voiceId
       );
     }
   } else {
-    // +8 % de vitesse reste autorisé pour Edge : le texte tient alors dans la fenêtre 86-94 s.
-    const debit = MOTS_PAR_SECONDE * Math.min(1.08, Math.max(1, Number(vitesse) || 1));
+    // Plafond ferme de vitesse (série 27) : 1,05 au plus. Le texte doit tenir
+    // dans la fenêtre à cette vitesse, jamais en accélérant davantage la voix.
+    const debit = MOTS_PAR_SECONDE * Math.min(1.05, Math.max(1, Number(vitesse) || 1));
     durationS = Math.round(words / debit);
     if (scenes.length && durationS < DUREE_MIN) {
       problems.push(

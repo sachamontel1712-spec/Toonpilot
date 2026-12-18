@@ -302,6 +302,19 @@ function panelScript(st) {
   // Série 22 : durée estimée selon la voix choisie (Edge 4,21 ; ElevenLabs 2,65 mots/s),
   // affichée AVANT tout appel de voix, avec alerte quota au-delà de 3 000 caractères.
   const est = estimationDepuisScenes(sc.scenes, voiceNow(), ctxRef.state.voices || [], draft.targetSeconds || 90);
+  // Série 27 : les 3 phrases du relecteur de sens, affichées pour juger en 10 s.
+  const sens = sc.relecture?.sens || draft.video?.relecture?.sens || null;
+  const sensBloc = sens
+    ? `<div class="card" data-sens="1" style="margin-bottom:12px;border-left:4px solid ${sens.ok ? "#2e9e5b" : "#d9534f"}">
+        <div class="card-head"><div><div class="card-title">Le sens en 3 phrases</div>
+        <div class="card-sub">${sens.ok ? "Relecteur : OK" : "Relecteur : KO — " + esc((sens.problemes || []).join(" ; "))}</div></div></div>
+        <div class="stack" style="gap:6px">
+          <div><b>La règle du monde :</b> ${esc(sens.regle || "(vide)")}</div>
+          <div><b>Le but du héros et l'obstacle :</b> ${esc(sens.but || "(vide)")}</div>
+          <div><b>Ce que change la chute :</b> ${esc(sens.chute || "(vide)")}</div>
+        </div>
+      </div>`
+    : `<div class="card" data-sens="1" style="margin-bottom:12px"><div class="card-sub">Le sens en 3 phrases : pas encore de relecture pour ce script.</div></div>`;
   return `
     <div class="card">
       <div class="card-head">
@@ -312,6 +325,7 @@ function panelScript(st) {
         } · algo ${sc.algoScore || 0}/100 · ${sc.source === "offline" ? "modèles hors-ligne" : "IA (" + sc.provider + ")"}</div></div>
         <button class="btn btn-sm btn-ghost" id="regen">↻ Régénérer</button>
       </div>
+      ${sensBloc}
       <div class="field" style="margin-bottom:10px">
         <label class="label">Titre</label>
         <input class="input" id="f-title" value="${esc(sc.title)}" />

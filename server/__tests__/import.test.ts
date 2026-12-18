@@ -8,15 +8,14 @@ const marcelJson = readFileSync(join(ROOT, "scratch", "script_marcel.json"), "ut
 const marcelTxt = readFileSync(join(ROOT, "livrables", "script_chaque_mois_18_scenes.txt"), "utf8");
 
 describe("import d'un script — JSON", () => {
-  test("le script Marcel est trop long pour la mesure réelle : 18 scènes, 98 s", () => {
+  test("le script Marcel est trop long pour la mesure réelle : 18 scènes, 101 s à 1,05", () => {
     const script = parseImportedScript(marcelJson);
-    // 445 mots à 4,21 mots/s = 106 s ; même à +8 % de voix (4,55 mots/s), il
-    // dure 98 s. Il est donc refusé : on ne rallonge pas la fenêtre pour faire
-    // passer un texte écrit avant la mesure.
+    // Série 27 : plafond ferme 1,05 (4,42 mots/s). 445 mots → 101 s : refusé.
+    // Une vitesse 1,08 demandée est plafonnée à 1,05, jamais appliquée.
     const checks = checkImportedScript(script, 1.08);
     expect(script.scenes.length).toBe(18);
     expect(checks.temps).toBe("aabbbbbcccdddddeef");
-    expect(checks.durationS).toBe(98);
+    expect(checks.durationS).toBe(101);
     expect(checks.durationS).toBeGreaterThan(DUREE_MAX);
     expect(checks.ok).toBe(false);
     expect(checks.problems.some((p) => p.includes("Durée estimée"))).toBe(true);
@@ -162,11 +161,11 @@ describe("temps déduits par la position (H1)", () => {
   test("A5_main.txt (écrit à la main, sans temps) est accepté avec les temps déduits", () => {
     const txt = readFileSync("C:/Montaj/livrables/test_ab/A5_main.txt", "utf8");
     const s = parseImportedScript(txt);
-    // vitesse de la voix des réglages (1,08) : 409 mots → 90 s
+    // Série 27 : vitesse plafonnée à 1,05 : 409 mots → 93 s (dans 86-94 s)
     const c = checkImportedScript(s, 1.08);
     expect(s.scenes.length).toBe(18);
     expect(c.ok).toBe(true);
-    expect(c.durationS).toBe(90);
+    expect(c.durationS).toBe(93);
     expect(c.tempsDeduits).toBe(true);
     expect(c.temps).toBe("aabbbbbcccdddddeef");
     const compte: Record<string, number> = {};

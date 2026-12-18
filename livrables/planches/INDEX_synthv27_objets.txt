@@ -1,0 +1,5 @@
+TEST AUTOMATIQUE OBJETS MAIN — script factice (clé, lettre, tasse, ballon)
+synthv27_objet_01_clé.jpg | objet clé dans la main de Camille : oui (dist 0.05, tenu 1, visible 1, prise pince, pose 0)
+synthv27_objet_02_lettre.jpg | objet lettre dans la main de Hugo : oui (dist 0.05, tenu 1, visible 1, prise deux_doigts, pose 0)
+synthv27_objet_03_tasse.jpg | objet tasse dans la main de Camille : oui (dist 0.05, tenu 1, visible 1, prise anse, pose 0)
+synthv27_objet_04_ballon.jpg | objet ballon dans la main de Hugo : oui (dist 0.1, tenu 1, visible 1, prise deux_mains, pose 0)

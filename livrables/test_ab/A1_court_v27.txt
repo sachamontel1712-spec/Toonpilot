@@ -1,0 +1,24 @@
+SUJET : Chaque mois, pendant 24 h, quelqu'un du quartier revient des morts.
+PIPELINE : A (version courte série 27, texte raccourci pour vitesse ≤ 1,05 ; noms, règle et chute conservés)
+
+1. Marc surgit, costume gris trempé. Léo, veste en cuir, le fixe. Sara, foulard rouge, approche.  [MARC APPARAÎT SOUDAINEMENT] street/nuit poser
+2. Léo ajuste sa veste en cuir, figé. Il observe Marc marcher en costume gris. La confusion saisit Léo face à ce mort revenu.  [IL MARCHE SEUL] street/nuit marcher
+3. Marc frappe fort contre la porte. Léo regarde cet homme en costume gris. Il ne reconnaît pas son vieux voisin.  [MARC FRAPPE FORT] street/nuit frapper
+4. Marc tend la lettre, les mains tremblantes. Léo frissonne sous sa veste en cuir. Le revenant murmure l'horreur de cet au-delà glacé.  [MARC EXPLIQUE] hallway/aube parler
+5. Marc tend la lettre maculée. Léo inspecte la terre. Ils fixent ce papier souillé par le mort.  [MARC MONTRE] hallway/aube montrer ⚠
+6. Léo agite la lettre de Marc. Sara bloque la porte. Elle refuse de laisser entrer le revenant en costume gris.  [LÉO PREND] hallway/aube donner
+7. Léo glisse la lettre sous la porte. Sara fixe le papier, tremblante. Le souvenir de Marc en costume gris trouble son esprit.  [SARA DÉCOUVRE] bedroom/jour pousser
+8. Léo observe Sara saisissant la lettre. Elle reconnaît l’écriture de Marc. La peur fige ses mains tremblantes, son foulard rouge.  [SARA RECONNAÎT L'ÉCRITURE] bedroom/jour regarder
+9. Sara, foulard rouge, saisit son téléphone. Léo, veste en cuir, arrive ; Marc, costume gris, hante la chambre.  [SARA APPELLE LÉO] bedroom/jour appeler ⚠
+10. Marc surgit, livide. Léo pose la lettre devant Sara. Les secondes défilent, le temps presse pour le revenant épuisé.  [LÉO POSE] kitchen/soir poser
+11. Léo, veste en cuir, observe Marc tituber. Le costume gris est sali. Il fixe Sara, foulard rouge au cou, le cœur lourd de regrets.  [MARC EXPLIQUE] kitchen/soir parler
+12. Marc tend la photo jaunie. Sara et Léo observent le couple radieux. Le temps s'écoule, vers la fin des vingt-quatre heures du revenant.  [MARC MONTRE] kitchen/soir montrer
+13. Marc marche vers l'ombre du porche. Sa silhouette vacille dans la nuit. Le temps presse pour le revenant.  [MARC MARCHE] street/nuit marcher ⚠
+14. Marc s'éloigne sous les yeux de Léo. Léo pousse Marc vers le néant. Le costume gris disparaît dans la nuit.  [MARC S'ÉLOIGNE] street/nuit pousser ⚠
+15. Léo observe Sara, foulard rouge, fixant le vide. Marc, en costume gris, s'efface déjà. La nuit noire engloutit l'ombre du mort.  [SARA REGARDE MARC] street/nuit regarder
+16. Léo pose la lettre sur le trottoir. Sara observe Marc, en costume gris, s'effacer. Le quartier attend le prochain dans l'ombre.  [MOIS PROCHAIN QUELQU'UN] street/nuit poser
+17. Léo attend sur le trottoir humide. Sara guette le retour complet. Marc apparaît en costume gris, sous la pluie froide.  [QUARTIER ATTEND] street/nuit marcher
+18. Marc frappe fort la porte. Sara reconnaît le vieux voisin. Chaque mois pendant vingt-quatre heures tout recommence.  [CHAQUE MOIS PENDANT] street/nuit frapper ⚠
+
+OBJECTIF : Rendre une lettre oubliée à sa veuve
+VERSION : v27 texte raccourci (original A1_court.txt non modifié ; vitesse de lecture 1,05)

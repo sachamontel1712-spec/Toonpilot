@@ -38,7 +38,7 @@ import {
 import { lireRelecture, plafondPrenoms, plafondsPrenoms, promptRelecture, promptRelance, scenesARelancer, type Relecture } from "./relecture";
 import { gesteConforme, verbesJoues } from "./verbe";
 import { secondesDeMots, rythmeDepuisVoix } from "./agents";
-import { TITRE_MAX_MOTS, titreDepuisVerbeLieu, validerTitre } from "./titreScene";
+import { TITRE_MAX_MOTS, reecrireTitresSansPrenoms, titreDepuisVerbeLieu, validerTitre } from "./titreScene";
 
 /**
  * Le plafond d'appels d'un script : le plan, les scènes, les corrections et la
@@ -674,7 +674,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
               "SUJET : " + topic,
               "SCÈNE " + (idx + 1) + " : " + sc.narration,
               "NOM DU HÉROS : " + distribution.heros.nom + " ; SECOND : " + distribution.secondaire.nom + " ; TROISIÈME : " + distribution.central.nom,
-              "Cite chaque prénom au plus une fois dans tout le film. Remplace les prénoms par il, elle, le gardien, la voisine ou un rôle. Garde 15 à 28 mots.",
+              "Remplace les prénoms par il, elle, le rôle (le gardien, la voisine, le héros) ou l'objet. N'écris un prénom que s'il est indispensable. Garde 15 à 28 mots et le même fait.",
               "Réponds UNIQUEMENT par un JSON : {\"narration\":\"...\"}",
             ].join("\n"),
             30_000,
@@ -750,7 +750,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     try {
       relectures += 1;
       const raw = await ask(promptRelecture(scenes.map((s) => ({ narration: s.narration })), topic, objectif), 40_000);
-      const rel = lireRelecture(raw, n);
+      const rel = lireRelecture(raw, n, `${topic} ${objectif} ${scenes.map((s) => s.narration).join(" ")}`);
       if (rel) {
         relecture = rel;
         const cibles = rel.ok ? [] : scenesARelancer(rel, n).slice(0, Math.max(0, Math.min(3, reste() - 2)));
@@ -806,6 +806,36 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     }
   }
 
+  // ---- TITRES SANS PRÉNOMS (série 27, non bloquant) : au plus 1 titre sur 6
+  // contient un prénom (première apparition, chute). Réécriture du titre
+  // seulement, par la même fonction que l'import et la mise à jour des scripts.
+  let titresTouches: number[] = [];
+  let titresAvert: string[] = [];
+  if (scenes.length) {
+    const rt = reecrireTitresSansPrenoms(scenes as any[], distribution || undefined);
+    if (rt.reecrits.length) {
+      for (let i = 0; i < scenes.length; i++) {
+        const t = (rt.scenes[i] as any)?.titre;
+        if (t) scenes[i].titre = t;
+      }
+      titresTouches = rt.reecrits;
+    }
+    titresAvert = rt.avertissements;
+    if (titresAvert.length && scenes.length) {
+      const lastT = scenes[scenes.length - 1];
+      lastT.problems = [...(lastT.problems || []), ...titresAvert];
+    }
+  }
+  // Re-contrôle le plafond global (voix + sous-titres + titres) : un
+  // avertissement clair est posé sur la dernière scène s'il reste dépassé.
+  if (distribution && scenes.length) {
+    const plT = plafondPrenoms(scenes as any, distribution);
+    if (!plT.ok) {
+      const lastP2 = scenes[scenes.length - 1];
+      lastP2.problems = [...new Set([...(lastP2.problems || []), ...plT.avertissements])];
+      lastP2.fragile = true;
+    }
+  }
   const title = topic.replace(/\s+/g, " ").trim().slice(0, 90);
   const hashtags = [...new Set(words(topic).slice(0, 3))].map((w) => `#${w}`);
   return {
@@ -829,6 +859,6 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     algoScore: 0,
     agents: [],
     // Compteurs de la création, lus par le rapport de fiabilité.
-    ...({ stats: { calls, regenerated, ajustees, relectures, secondes: secondes(), titresCrees, voiceId: rythme.voiceId, motsParSeconde: rythme.motsParSeconde, fenetreMots: [rythme.minMots, rythme.maxMots], budgetS: Math.round(budget.totalMs / 1000), spentMs: budget.spentMs } } as any),
+    ...({ stats: { calls, regenerated, ajustees, relectures, secondes: secondes(), titresCrees, titresSansPrenom: titresTouches, titresAvert: titresAvert.length, voiceId: rythme.voiceId, motsParSeconde: rythme.motsParSeconde, fenetreMots: [rythme.minMots, rythme.maxMots], budgetS: Math.round(budget.totalMs / 1000), spentMs: budget.spentMs } } as any),
   } as Script;
 }

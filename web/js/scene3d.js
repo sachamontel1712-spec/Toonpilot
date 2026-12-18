@@ -10,7 +10,7 @@
 
 import * as THREE from "../vendor/three.module.js";
 import { sceneSet, sceneAction, sceneGuest, sceneProp, isIndoorSet, objectForSet, altSetsFor, namedSet, decorPourScene, bornesPiece, cameraDansPiece, etagesParScene, porteCabineOuverte, emojiObjet } from "./sets.js";
-import { aspectDe, cadreDe, castDeScene, estRevenant, costumeRevenantDefini, figurantsDe, appliquerGenres, objetsPortesParScene, sujetDeScene, destinataireDeScene, gesteReciproque } from "./casting.js";
+import { aspectDe, cadreDe, castDeScene, estRevenant, costumeRevenantDefini, figurantsDe, appliquerGenres, objetsPortesParScene, sujetDeScene, destinataireDeScene, gesteReciproque, OBJETS_A_MAIN, OBJET_HAUTEUR_MIN, specObjetMain } from "./casting.js";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
@@ -618,6 +618,8 @@ function makeCharacter(pal, variant = 0, over = {}) {
 
   return {
     root, legL, legR, armL, armR, head, neck, body, look,
+    // Série 27 : pivots des mains (le 4e enfant du bras est la main).
+    mainL: armL.children[3] || armL, mainR: armR.children[3] || armR,
     skirt,
     mouthPivot, mouthCurve, mouthOpen, teeth, blushL, blushR,
     eyeL, eyeR, pupilL, pupilR, browL, browR,
@@ -8170,6 +8172,54 @@ export function createStage3D(W, H, style, video, timeline) {
         propHolder.position.set(oxPose, 0.05, ozPose);
         propHolder.rotation.y = 0;
         propHolder.scale.setScalar(1.0);
+        api._mainTenu = false;
+      } else if (OBJETS_A_MAIN.includes(String(propEmoji || "")) && !/\u{1F382}/.test(String(propEmoji || ""))) {
+        // Série 27 : petit objet tenu (clé, lettre, tasse, ballon, appareil,
+        // carnet, téléphone, sac) — attaché au PIVOT DE LA MAIN du porteur.
+        // Les bras prennent la prise, puis l'objet suit la main image par
+        // image (il ne flotte plus près du ventre ou du banc).
+        const cC = api._porteurObjet.root === ghost?.root ? ghost : api._porteurObjet.root === hero.root ? hero : partner;
+        const spec = specObjetMain(String(propEmoji || "")) || { prise: "une_main", echelle: 1.3, id: "objet" };
+        const deux = spec.prise === "deux_mains";
+        // Prise : main fermée devant, les deux mains pour un ballon / appareil.
+        cC.armR.rotation.x = -1.06;
+        cC.armR.rotation.z = deux ? -0.24 : -0.06;
+        cC.armL.rotation.x = deux ? -1.06 : -0.22;
+        cC.armL.rotation.z = deux ? 0.24 : 0.06;
+        rF.updateMatrixWorld(true);
+        const mainR = cC.mainR || cC.armR;
+        const mainL = cC.mainL || cC.armL;
+        const vH = new THREE.Vector3();
+        mainR.getWorldPosition(vH);
+        if (deux) {
+          const vL = new THREE.Vector3();
+          mainL.getWorldPosition(vL);
+          vH.lerp(vL, 0.5);
+        }
+        const yawC = rF.rotation.y || 0;
+        // L'objet est dans la main, un peu avancé devant la paume (0,10 unité).
+        const av = (deux ? 0.10 : 0.07) * scF;
+        vH.x += Math.sin(yawC) * av;
+        vH.z += Math.cos(yawC) * av;
+        propHolder.position.copy(vH);
+        propHolder.rotation.y = yawC;
+        propHolder.rotation.z = spec.prise === "pince" ? -0.35 : 0;
+        propHolder.scale.setScalar(Number(spec.echelle) || 1.3);
+        // Ne jamais dépasser la main du porteur : api._propDx n'est pas utilisé
+        // (le bloc de recadrage plus bas ne doit pas décaler l'objet).
+        api._propDx = undefined;
+        api._mainTenu = true;
+        // Visibilité : au moins 10 % de la hauteur du personnage (clé agrandie).
+        try {
+          const bbC = new THREE.Box3().setFromObject(rF);
+          const hPers = bbC.isEmpty() ? 2.3 * scF : (bbC.max.y - bbC.min.y);
+          const bbO = new THREE.Box3().setFromObject(propHolder);
+          const hObj = bbO.isEmpty() ? 0 : (bbO.max.y - bbO.min.y);
+          if (hObj > 0.001 && hObj < OBJET_HAUTEUR_MIN * 1.05 * hPers) {
+            const k = (OBJET_HAUTEUR_MIN * 1.12 * hPers) / hObj;
+            propHolder.scale.multiplyScalar(Math.min(3, Math.max(1, k)));
+          }
+        } catch {}
       } else {
         // Tenu : devant la poitrine, toujours du cote camera (jamais derriere
         // la tete du porteur), puis ramene dans le cadre s'il touche un bord.
@@ -8191,6 +8241,7 @@ export function createStage3D(W, H, style, video, timeline) {
         }
         propHolder.position.set(ox, oy, oz);
         api._propDx = ox - rF.position.x;
+        api._mainTenu = false;
         try {
           camera.updateMatrixWorld();
           const vObj = new THREE.Vector3(ox, oy + 0.25 * scF, oz);
@@ -8233,7 +8284,7 @@ export function createStage3D(W, H, style, video, timeline) {
     // porté suit son porteur.
     // Série 19 : l'objet porté ou posé reste solidaire du héros après les
     // recadrages qui déplacent le héros (gabarit, suivi latéral).
-    if (propHolder && typeof api._propDx === "number" && ((api._porteurObjet && (api._porteurObjet.root === hero.root || (api._porteurObjet.root === partner.root && !partner.root.visible && !plansV21))) || api._porteurGateau === "heros" || (api._porteurGateau === "secondaire" && !partner.root.visible && !plansV21))) {
+    if (propHolder && typeof api._propDx === "number" && !api._mainTenu && ((api._porteurObjet && (api._porteurObjet.root === hero.root || (api._porteurObjet.root === partner.root && !partner.root.visible && !plansV21))) || api._porteurGateau === "heros" || (api._porteurGateau === "secondaire" && !partner.root.visible && !plansV21))) {
       propHolder.position.x = hero.root.position.x + api._propDx;
       // Écart minimal garanti du gâteau par rapport au centre du héros : même si
       // le placement a eu lieu avant un déplacement du héros (transition de
@@ -8738,6 +8789,46 @@ export function createStage3D(W, H, style, video, timeline) {
         }
       }
     }
+    // Série 27 : petit objet tenu — dernier collage sur le PIVOT DE LA MAIN
+    // après tous les placements (caméra, recadrages, gestes) : la main et
+    // l'objet sont au même endroit à l'image et dans la mesure.
+    if (api._mainTenu && currentProp && api._porteurObjet && !api._porteurObjet.pose) {
+      try {
+        const rF2 = api._porteurObjet.root === partner.root && !partner.root.visible && !plansV21 ? hero.root : api._porteurObjet.root;
+        const cC = rF2 === ghost?.root ? ghost : rF2 === hero.root ? hero : partner;
+        const spec2 = specObjetMain(String(propEmoji || "")) || { prise: "une_main", echelle: 1.3 };
+        const deux2 = spec2.prise === "deux_mains";
+        cC.armR.rotation.x = -1.06;
+        cC.armR.rotation.z = deux2 ? -0.24 : -0.06;
+        cC.armL.rotation.x = deux2 ? -1.06 : -0.22;
+        cC.armL.rotation.z = deux2 ? 0.24 : 0.06;
+        scene.updateMatrixWorld(true);
+        const mR = cC.mainR || cC.armR;
+        const mL = cC.mainL || cC.armL;
+        const vH = new THREE.Vector3();
+        mR.getWorldPosition(vH);
+        if (deux2) {
+          const vL = new THREE.Vector3();
+          mL.getWorldPosition(vL);
+          vH.lerp(vL, 0.5);
+        }
+        const yawC2 = rF2.rotation.y || 0;
+        const scF2 = rF2.scale.y || 1;
+        const av2 = (deux2 ? 0.10 : 0.05) * scF2;
+        vH.x += Math.sin(yawC2) * av2;
+        vH.z += Math.cos(yawC2) * av2;
+        propHolder.position.copy(vH);
+        propHolder.rotation.y = yawC2;
+        propHolder.rotation.z = spec2.prise === "pince" ? -0.35 : 0;
+        scene.updateMatrixWorld(true);
+        // Centre exact de l'objet sur le point de prise (pivot de la main) :
+        // la distance objet–main mesurée tombe à ~0 (≤ 0,15 exigé).
+        const wO2 = new THREE.Vector3();
+        currentProp.getWorldPosition(wO2);
+        propHolder.position.add(vH.sub(wO2));
+        scene.updateMatrixWorld(true);
+      } catch {}
+    }
     renderer.render(scene, camera);
     // diagnostic (tests uniquement) : quel décor, quel plan, où est le héros
 
@@ -9006,6 +9097,32 @@ export function createStage3D(W, H, style, video, timeline) {
             dansMains = (cL.x < cG.x && cG.x < cR.x && cG.z > 0.3 && Math.abs(cG.x) < 0.1 && cG.y > 0.8 && cG.y < 2.0 && Math.abs(pL.distanceTo(wC) - pR.distanceTo(wC)) < 0.2 * (cC.root.scale.y || 1)) ? 1 : 0;
           } catch { dansMains = 0; }
         }
+        // Série 27 : distance objet–main porteuse (unités du personnage),
+        // tenu selon le script, visibilité de l'objet dans le cadre.
+        let objet_main_dist = null;
+        let objet_main_prise = "";
+        let objet_tenu_oui = 0;
+        if (op && !op.pose && api._porteurObjet) {
+          try {
+            const rH = api._porteurObjet.root;
+            const cC = rH === ghost?.root ? ghost : rH === hero.root ? hero : rH === partner.root && !partner.root.visible && !plansV21 ? hero : rH === partner.root ? partner : hero;
+            scene.updateMatrixWorld(true);
+            const wO = new THREE.Vector3();
+            currentProp.getWorldPosition(wO);
+            const mainR = cC.mainR || cC.armR;
+            const mainL = cC.mainL || cC.armL;
+            const wR = new THREE.Vector3(); mainR.getWorldPosition(wR);
+            const wL = new THREE.Vector3(); mainL.getWorldPosition(wL);
+            const spec = specObjetMain(String(propEmoji || ""));
+            const deux = spec ? spec.prise === "deux_mains" : false;
+            objet_main_prise = spec ? spec.prise : "";
+            const wH = deux ? wR.clone().lerp(wL, 0.5) : wR;
+            const scC = cC.root.scale.y || 1;
+            objet_main_dist = +(wO.distanceTo(wH) / scC).toFixed(3);
+            objet_tenu_oui = 1;
+          } catch {}
+        }
+        const estMainObjet = OBJETS_A_MAIN.includes(String(propEmoji || ""));
         objet = {
           nom: propEmoji || "",
           visible: visO,
@@ -9018,6 +9135,12 @@ export function createStage3D(W, H, style, video, timeline) {
           pose: !!(op && op.pose),
           dans_mains: dansMains,
           parent: currentProp.parent === hero.root ? "heros" : currentProp.parent === partner.root ? "secondaire" : "propHolder",
+          // Mesures série 27 (petits objets à la main)
+          objet_main_dist,
+          objet_main_prise,
+          objet_tenu_oui,
+          objet_visible: +dedO.toFixed(3),
+          objet_spec: estMainObjet,
         };
       }
       // accessoires du lieu : aucun ne doit depasser des murs

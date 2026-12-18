@@ -42,8 +42,8 @@ function planJson(n = 6): string {
 }
 
 describe("essai de bout en bout — prompt et contrôles", () => {
-  test("plafond des prénoms : 8 / 5 / 3 pour 18 scènes, au prorata sinon", () => {
-    expect(plafondsPrenoms(18)).toEqual({ heros: 8, secondaire: 5, central: 3 });
+  test("plafond des prénoms : 10 / 6 / 4 pour 18 scènes, au prorata sinon", () => {
+    expect(plafondsPrenoms(18)).toEqual({ heros: 10, secondaire: 6, central: 4 });
     expect(plafondsPrenoms(6)).toEqual({ heros: 3, secondaire: 2, central: 1 });
     const dist = {
       heros: { nom: "Sami" },
@@ -53,9 +53,9 @@ describe("essai de bout en bout — prompt et contrôles", () => {
     const scenes = Array.from({ length: 18 }, () => ({ narration: "Sami regarde le ballon rouge." }));
     const pl = plafondPrenoms(scenes, dist);
     expect(pl.counts.heros).toBe(18);
-    expect(pl.caps.heros).toBe(8);
+    expect(pl.caps.heros).toBe(10);
     expect(pl.ok).toBe(false);
-    expect(pl.avertissements.some((a) => a.includes("Sami") && a.includes("plafond 8"))).toBe(true);
+    expect(pl.avertissements.some((a) => a.includes("Sami") && a.includes("plafond 10"))).toBe(true);
   });
 
   test("le prompt contient catalogue, fenêtre de mots, [TITRE], plafond et genre déduit", async () => {

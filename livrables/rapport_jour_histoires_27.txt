@@ -1,0 +1,83 @@
+RAPPORT JOUR HISTOIRES — SÉRIE 27
+(date : 18 décembre 2026 ; aucun appel réel LLM ni ElevenLabs, aucune clé affichée)
+
+RÉSUMÉ SANS ENJOLIVER
+- Règles 1, 3, 4, 5, 8 : code + tests + preuves faits. Règle 8 (vitesse ≤ 1,05) : appliquée et testée, mais les nouveaux textes courts A1/A5_v3 ne sont PAS resynthétisés (durées estimées au débit mesuré ; aucun MP3/MP4 v27 produit).
+- Règle 2 (plafond global des mentions) : mesurée et contrôlée, réécriture ciblée câblée dans le générateur et testée sur fournisseur factice, MAIS les trois scripts existants A1, A5_v3, E1 restent KO au contrôle bout-en-bout (valeurs ci-dessous). Aucune réécriture réelle de ces scripts n'a été lancée (interdiction d'appel LLM réel dans cette série).
+- Bancs C1–C4 : non corrigés, appelés « bancs de décors » ici, plus aucun MP4 produit pour eux (les MP4 v25 existants restent dans C:/Sauvegardes/Montaj_rendus, hors Git).
+
+1) TITRES SANS PRÉNOMS
+Fonction unique : server/titreScene.ts (titreSansPrenom, reecrireTitresSansPrenoms), utilisée par le générateur (server/smallScript.ts, avec le même passage avant/après), par l'import (server/importScript.ts finit, et server/index.ts sur import) et par le script de mise à jour scratch/maj27.ts. Règle : au plus max(1, floor(n/6)) titres gardent un prénom (ici 3 pour 18 scènes) ; les autres sont réécrits en rôle / objet / action+lieu par la même fonction, jamais à la main ; titres ≤ 4 mots validés ; non bloquant (avertissements).
+Titres réécrits (même fonction) :
+- A1 : 11 titres réécrits sur 18 ; 14 titres avec prénom AVANT → 3 APRÈS (MARC APPARAÎT SOUDAINEMENT, MARC FRAPPE FORT, MARC EXPLIQUE). Ex. : « MARC MONTRE » → « LE REVENANT MONTRE », « SARA DÉCOUVRE » → « LE SECONDAIRE DÉCOUVRE », « SARA APPELLE LÉO » → « APPELLE DANS LA CHAMBRE », « SARA REGARDE MARC » → « REGARDE DANS LA RUE ». Cible 3/18 atteinte.
+- A5_v3 : 0 réécrit ; 3 titres avec prénom avant et après (ZOÉ ARRIVE, LA VÉRITÉ DE ZOÉ, ZOÉ LE SAVAIT) = 3/18, cible atteinte.
+- E1 : 0 réécrit ; 1 titre avec prénom avant et après (LA TENTATIVE DE LÉA) = 1/18, cible atteinte.
+Tests : server/__tests__/histoires27.test.ts (A5_v3, A1, E1 + import), tous passés.
+Limite : A1 garde « MARC EXPLIQUE » et « MARC FRAPPE FORT » en plus de la scène 1 parce que la dernière scène n'avait pas de prénom ; c'est dans la cible 1/6, mais deux titres à prénom sont des scènes intermédiaires, pas la chute.
+
+2) TOTAL DES MENTIONS DE PRÉNOMS (voix + sous-titres + titres)
+Mesure : outils/controle_essai_bout_en_bout.ts, contrôle « prénoms (plafond global voix + sous-titres + titres) », plafonds 10 / 6 / 4 pour 18 scènes (plafondsPrenoms dans server/relecture.ts), détail voix / sous-titres / titres et nombre de titres avec prénom. Tests : histoires27.test.ts + essaiBoutEnBout.test.ts mis à jour (10/6/4).
+Résultats du contrôle bout-en-bout (relevés aujourd'hui sur le serveur 4472 avec le code série 27) :
+- A1 : KO. Léo (héros) 18/10 (voix 18, sous-titres 0, titres 0) ; Sara (secondaire) 12/6 (12/0/0) ; Marc (troisième) 22/4 (19/0/3) ; titres avec prénom 3/18.
+  AVANT série 27 : Léo 21 (voix 18, sous-titres 0, titres 3), Sara 16 (12/0/4), Marc 28 (19/0/9), 14 titres avec prénom.
+  La réécriture des titres a fait baisser le total (21/16/28 → 18/12/22) sans toucher à la voix, qui reste au-dessus des plafonds.
+- A5_v3 : KO. Léo (héros) 6/10 (6/0/0) OK ; Zoé (secondaire) 8/6 (5/0/3) KO à cause des 3 titres ; troisième 2/4 (2/0/0) OK ; titres avec prénom 3/18. Avant = après (aucun titre réécrit).
+- E1 : KO. Jean (héros) 13/10 (12/1/0) ; Léa (secondaire) 8/6 (5/2/1) ; Marc (troisième) 19/4 (17/2/0) ; titres avec prénom 1/18. Avant = après.
+Générateur : le dépassement déclenche une réécriture ciblée des scènes les plus chargées en prénoms (consigne pronoms / rôles / « il-elle » dans server/smallScript.ts, plafond revérifié après réécriture). Testé avec fournisseur factice dans histoires27.test.ts (le script de test déclenche bien le passage ciblé). Limite : je n'ai pas de test dédié qui vérifie que le générateur ramène un script neuf sous 10/6/4 après réécriture ; la baisse n'est vérifiée que par le contrôle de plafond (avertissements) et le test de réécriture ciblée existant.
+Reste ouvert : A1, A5_v3 et E1 ne passent pas le plafond global. Pour A5_v3 il suffirait de réécrire 2 des 3 titres à prénom (règle 1 les autorise mais ils font dépasser Zoé) ; pour A1 et E1 il faut réécrire les scènes de narration les plus chargées (appel LLM réel, interdit dans cette série).
+
+3) LE SUJET A-T-IL UN SENS ? (3 phrases)
+- server/relecture.ts : promptRelecture demande au modèle, à partir du SCRIPT (pas du sujet), 3 phrases : règle du monde, but du héros + obstacle, ce que change la chute ; chaque phrase est associée aux scènes citées.
+- evaluerSens : KO si phrase vide, < 7 mots, vague (« une histoire importante », « aucune règle »), générique sans mot du script, ou contradictoire (« la chute ne change rien ») ; les scènes citées sont collectées même quand la phrase est vague.
+- lireRelecture : sens KO ⇒ relecture KO ; scenesARelancer inclut les scènes du sens (en priorité avec les autres défauts) ; promptRelance cite les 3 phrases et les défauts de sens et demande de corriger CES scènes.
+- Affichage : web/js/views/create.js, bloc « Le sens en 3 phrases » dans l'écran de l'histoire (lit sc.relecture.sens ou draft.video.relecture.sens), avec les phrases règle / but / chute. NON VÉRIFIÉ À L'ÉCRAN : je n'ai pas ouvert l'interface pour regarder le rendu visuel du bloc.
+- Test avec fournisseur factice : histoires27.test.ts vérifie sens OK, sens vide/vague/générique/contradictoire KO, scènes relancées, contenu du prompt de relance, et un script généré factice dont le sens KO déclenche la réécriture ciblée de la scène citée (scène 3 remplacée par la narration corrigée). Passé.
+Reste ouvert : les 3 phrases de sens ne sont pas enregistrées pour A1, A5_v3, E1 (pas d'appel réel) ; seul le code et les tests factices existent.
+
+4) BANCS C1–C4
+Appelés « bancs de décors » dans ce rapport. Aucun script C1–C4 modifié, aucun MP4 produit pour eux dans cette série. Existent encore hors Git, hérités de la série 26 : c1_cafe_v25.mp4, c2_cour_v25.mp4, c3_parc_v25.mp4 (C4 pas de MP4 v25).
+
+5) PETITS OBJETS DANS LA MAIN
+a. Lien main–objet : web/js/scene3d.js, branche « petit objet tenu » (clé, lettre, tasse, ballon, appareil photo, carnet, téléphone, sac ; gâteau inchangé) : l'objet est posé sur le PIVOT DE LA MAIN (mainR/mainL du porteur, héros, secondaire ou revenant central), bras en prise, puis recollé une dernière fois APRÈS caméra, recadrages et gestes, et centré exactement sur le point de prise. Correction faite pendant cette série : le premier essai laissait l'objet à 0,19–2,6 unités de la main parce que le héros bougeait après le collage et que le revenant central n'était pas géré ; corrigé, la distance mesurée est maintenant 0,05 (clé, lettre, tasse) et 0,10 (ballon à deux mains).
+b. Visibilité / prise : casting.js définit specsObjetMain (échelle, couleur, prise) — clé pincée (pince), lettre deux doigts (deux_doigts), tasse par l'anse (anse), ballon à deux mains (deux_mains), appareil photo et carnet aussi ; hauteur minimale forcée à ≥ 10 % de la hauteur du personnage (OBJET_HAUTEUR_MIN = 0,10, agrandissement automatique jusqu'à 1,12× le minimum, max ×3) ; clé agrandie et dorée sur décor vert/violet.
+c. Porteur : casting.js objetsPortesParScene — le porteur est celui qui tient selon le script, reste constant tant que le texte ne dit pas qu'il donne, pose ou perd ; passage de main à main sur « donne la clé à Tom » ; pose seulement si le texte le dit ; objets tenus une fois posés restent posés tant que rien ne les reprend.
+d. Mesures : dans scene3d.js, verif().objet porte objet_main_dist (distance objet–main / échelle du personnage), objet_main_prise, objet_tenu_oui (selon script), objet_visible (part visible), objet_spec.
+   Test automatique sur script factice (scratch/test_objets_factice_v27.ts, vidéo « Test factice — objets tenus à la main » construite sur le décor parc, 4 scènes, rendu réel dans Chrome headless, lecture de stage.verifier().objet) :
+   - clé dans la main de Camille : OUI (dist 0,05 ; tenu 1 ; visible 1 ; prise pince)
+   - lettre dans la main de Hugo : OUI (dist 0,05 ; tenu 1 ; visible 1 ; prise deux_doigts)
+   - tasse dans la main de Camille : OUI (dist 0,05 ; tenu 1 ; visible 1 ; prise anse)
+   - ballon dans la main de Hugo : OUI (dist 0,10 ; tenu 1 ; visible 1 ; prise deux_mains)
+   RÉSULTAT : OK 4/4. Planches : livrables/planches/synthv27_objet_01_clé.jpg … 04_ballon.jpg + INDEX_synthv27_objets.txt ; les 4 ont été ouvertes : clé pincée dans la main droite, lettre tenue devant le corps dans la main, tasse bleue par l'anse dans la main, ballon rouge tenu à deux mains devant le ventre.
+e. Preuve sur c3 (banc de décor parc, 18 planches toutes les 3 s, 0–51 s) : livrables/planches/c3v27_objet_01_t0.jpg … 18_t51.jpg et INDEX_c3v27_objets.txt. Ligne par planche :
+   - t0, t3, t6, t9, t12, t15, t21, t24, t27, t30, t33, t36, t39, t42, t45, t48, t51 : « objet 🔑 dans la main de [porteur] : oui » (dist 0,05, tenu 1, visible 1, pose 0) — 17 planches OUI.
+   - t18 : « objet 🔑 dans la main de Camille : non » (tenu 0, pose 1) : la clé est POSÉE au sol devant Camille, conforme au script à cet instant.
+   Les 18 planches ont été ouvertes une par une : la clé est un objet doré nettement lisible (≈ 25–30 % de la hauteur du personnage), tenu au bout du bras dans la main, et suit le porteur quand la clé passe à Hugo (à partir de t36 dans le relevé). Réserve honnête : sur plusieurs planches (t3, t9, t15, t21, t27, t30, t33), le personnage visible est Hugo (revenant) alors que la ligne issue du script dit « Camille » : le moteur colle l'objet à la racine visible quand le porteur nommé n'est pas à l'écran (comportement hérité, le banc C3 n'est pas corrigé). L'objet reste bien dans la main affichée, mais le nom de porteur de ces lignes est celui du script, pas celui du personnage visible.
+Reste ouvert : pas de nouveau MP4 v27 pour vérifier les objets en vidéo encodée ; mesures et planches faites sur le rendu direct de la page. Les scènes de don main à main ne sont vérifiées que par le test unitaire (casting), pas par une planche.
+
+8) VITESSE DE VOIX : PLAFOND ≤ 1,05 ET RETOUR AU TEXTE
+- Plafond ferme 1,05 : server/vitesse.ts (VITESSE_MAX = 1.05, vitesseLue, controleVitesse, fenetreDureeNaturelle, dureeAvecVitesse) ; clamp serveur dans statePayload et PATCH /api/settings (server/index.ts) ; import plafonné à 1,05 (server/importScript.ts — la durée estimée ne raccourcit plus au-delà de 1,05) ; data/db.json : settings.voice.speed passé de 1,129 à 1,05.
+- Contrôle : outils/controle_essai_bout_en_bout.ts, contrôle « vitesse de lecture ≤ 1,05 » (KO si > 1,05) ; résultat sur les essais courants : A1 1,05 OK, A5_v3 1,05 OK, E1 1,05 OK.
+- CSV : colonne vitesse_lecture ajoutée à scratch/rendu_audio_v25.ts (CSV mesures_audio_*, et refus du rendu si > 1,05) ; tableau récapitulatif livrables/vitesse_lecture_v27.csv.
+- Textes raccourcis (originaux intacts dans livrables/test_ab/ : A1_court.txt, A5_v3.txt) :
+  A1 : livrables/test_ab/A1_court_v27.txt — 375 mots (398 bruts) → 360 mots ; durée naturelle mesurée de l'original 97,53 s (Sacha indique 99,4 s ; écart dû à la mesure par décodage des clips) ; estimation v27 : voix 93,63 s, timeline 92,57 s à 1,05 (fenêtre 90–94 s tenue). Noms, règle du monde et chute conservés (Léo, Sara, Marc ; ascenseur honnête / mensonge ; chute au sixième étage).
+  A5_v3 Edge : livrables/test_ab/A5_v3_v27.txt — 389 → 370 mots ; durée naturelle 96,24 s ; estimation v27 : voix 91,54 s, timeline 90,58 s à 1,05 (fenêtre tenue). Noms, règle et chute conservés.
+  Durées v27 ESTIMÉES au débit mesuré des originaux (pas de nouvelle synthèse voix : interdiction d'appel ElevenLabs dans cette série).
+- Fenêtre de durée : jugée sur la durée naturelle ÷ 1,05 au plus (fenetreDureeNaturelle, testé).
+- Anciens rendus v25 (hors Git) : a1_court_v25.mp4 et a5_v3_v25_edge.mp4 étaient à 1,129 : NON CONFORMES au nouveau plafond, ils ne sont pas refaits en v27. a5_v3_v25_elevenlabs.mp4 à 1,0 est conforme vitesse mais dure 145,866 s (hors fenêtre, assumé avec avertissement).
+- Tests : histoires27.test.ts (vitesse 1,05 OK / 1,129 KO, fenêtre naturelle ÷ 1,05, import plafonné, textes raccourcis 90–94 s à 1,05) ; passés.
+- Remarque : le contrôle bout-en-bout A5_v3 signale aussi « un personnage par plan » KO (0 personne à t=8,8 / 9 / 24 / 24,2 s, 2 personnes Léo+Zoé à t=41 s) depuis le changement de durée à 1,05 ; ce point n'était pas demandé dans la série 27 et n'est pas corrigé ici.
+
+TESTS ET VÉRIFICATIONS
+- server/__tests__/histoires27.test.ts : 20 pass / 0 fail.
+- Tests ciblés existants relancés : sens.test.ts, relectureNoms.test.ts, essaiBoutEnBout.test.ts, import.test.ts, tacheScript.test.ts, histoires26.test.ts = 66 pass / 0 fail après mise à jour de 2 tests d'import qui attendaient encore la vitesse 1,08 (Marcel : 98 s à 1,08 → 101 s à 1,05, toujours refusé ; A5_main.txt : 90 s à 1,08 → 93 s à 1,05, accepté).
+- Contrôles bout-en-bout A1, A5_v3, E1 sur serveur 4472 redémarré (code série 27) : vitesse OK pour les trois ; prénoms KO pour les trois (valeurs ci-dessus).
+- Preuve objets factice : OK 4/4 ; preuve c3 : 17/18 oui, 1 non = clé posée (t18), planches toutes ouvertes.
+- data/db.json (titres A1/A5_v3/E1, vitesse 1,05) est modifié localement mais le dossier data/ est ignoré par Git : ces changements ne sont pas dans le commit (le script de mise à jour est scratch/maj27.ts, également ignoré).
+- Non fait / non vérifié : aucun appel LLM ou ElevenLabs réel ; pas de MP3/MP4 v27 ; interface du bloc « sens en 3 phrases » non ouverte à l'écran ; réécriture réelle des prénoms d'A1, A5_v3, E1 non lancée ; rendu vidéo des objets non ré-encodé.
+
+CE QUI RESTE OUVERT (liste courte)
+1. A1, A5_v3, E1 restent KO au plafond global des mentions de prénoms (A5_v3 : 2 titres à réécrire ou 3 scènes de voix ; A1 : Léo 18, Sara 12, Marc 22 ; E1 : Jean 13, Léa 8, Marc 19).
+2. Les textes courts A1/A5_v3 v27 doivent être resynthétisés (plus tard, hors série sans appel réel) pour confirmer les durées et produire les MP4 conformes à 1,05.
+3. Le bloc « sens en 3 phrases » n'a pas été regardé dans l'interface ; les 3 phrases des histoires existantes ne sont pas encore générées.
+4. Objets : nom du porteur dans les lignes c3 quand le porteur script n'est pas à l'écran (repli sur la racine visible) ; pas de planche d'un don main à main ; pas de MP4 v27.
+5. A5_v3 : « un personnage par plan » KO après passage à 1,05 (0 personne à 3 instants, 2 personnes à t=41 s).

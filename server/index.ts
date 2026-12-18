@@ -25,6 +25,8 @@ import { Taches, TacheEnCours, TacheInconnue } from "./tacheScript";
 import { feuilleDeFiche } from "./feuille";
 import { sceneForVideo } from "./scenePayload";
 import { checkImportedScript, parseImportedScript } from "./importScript";
+import { reecrireTitresSansPrenoms } from "./titreScene";
+import { VITESSE_MAX } from "./vitesse";
 import { enqueue, nextDelay, queueState, startQueue } from "./queue";
 import { AGENTS } from "./agents";
 import { distributionDuTexte, lireDistribution } from "./distribution";
@@ -322,6 +324,8 @@ function compteList() {
 
 function statePayload(req?: Request) {
   const db = getDB();
+  // Plafond ferme de vitesse (série 27) : aucune voix au-delà de 1,05.
+  if (db.settings?.voice && Number(db.settings.voice.speed) > VITESSE_MAX) db.settings.voice.speed = VITESSE_MAX;
   const session = req ? sessionDe(req) : null;
   const reglagesPublics = masquerReglages(db.settings);
   const counts = {
@@ -420,6 +424,8 @@ function buildVideo(body: any): Video {
   // La distribution suit la vidéo jusqu'au rendu : c'est elle qui décide qui
   // est à l'écran et à quoi chacun ressemble.
   if (body.distribution) video.distribution = body.distribution;
+  // La relecture de sens (3 phrases) suit la vidéo jusqu'à l'écran de l'histoire.
+  if (body.relecture) video.relecture = body.relecture;
   return video;
 }
 
@@ -558,6 +564,7 @@ async function api(req: Request, url: URL): Promise<Response> {
 
   if (p === "/api/settings" && method === "PATCH") {
     const patch = await req.json();
+    if (patch?.voice && Number(patch.voice.speed) > VITESSE_MAX) patch.voice.speed = VITESSE_MAX;
     setSettings(patch);
     // La réponse ne porte jamais la clé : « configurée » suffit à l'écran.
     const pub = masquerReglages(getDB().settings);
@@ -680,6 +687,8 @@ async function api(req: Request, url: URL): Promise<Response> {
       words: checks.words,
       voiceId: checks.voiceId,
       titresCrees: script.titresCrees || 0,
+      titresSansPrenom: script.titresSansPrenom || [],
+      titresAvert: script.titresAvert || [],
       tempsDeduits: checks.tempsDeduits || false,
       note: checks.tempsDeduits ? "temps déduits par la position" : "",
     };
@@ -689,6 +698,12 @@ async function api(req: Request, url: URL): Promise<Response> {
     // La distribution vient du script IMPORTÉ, jamais d'une autre vidéo :
     // on la lit dans ses propres phrases (noms cités + traits écrits).
     const distribution = lireDistribution(body.distribution) || distributionDuTexte(script.scenes);
+    // Série 27 : titres sans prénoms, même règle que le générateur, avec les
+    // prénoms de la distribution réelle du script importé (non bloquant).
+    const rtImport = reecrireTitresSansPrenoms(script.scenes as any[], distribution || undefined);
+    rtImport.scenes.forEach((sc: any, i: number) => { if (sc?.titre) script.scenes[i].titre = sc.titre; });
+    (script as any).titresSansPrenom = rtImport.reecrits;
+    if (rtImport.avertissements.length) (script as any).titresAvert = rtImport.avertissements;
     const video = buildVideo({
       ...script,
       distribution: distribution || undefined,

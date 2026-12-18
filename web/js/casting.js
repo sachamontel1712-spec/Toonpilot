@@ -526,7 +526,32 @@ export function destinataireDeScene(scene, distribution) {
 }
 
 /* Objets qui se tiennent à la main et restent en main d'une scène à l'autre. */
-export const OBJETS_A_MAIN = ["\u{1F382}", "\u2709\uFE0F", "\u{1F4F7}", "\u{1F4F1}", "\u{1F511}", "\u{1F392}", "\u2615"];
+export const OBJETS_A_MAIN = ["\u{1F382}", "\u2709\uFE0F", "\u{1F4F7}", "\u{1F4F1}", "\u{1F511}", "\u{1F392}", "\u2615", "\u26BD", "\u{1F4D5}"];
+
+/**
+ * Série 27 : mode de prise de chaque petit objet porté.
+ * - prise : « pince » (clé), « deux_doigts » (lettre), « anse » (tasse),
+ *   « deux_mains » (ballon, appareil, carnet) ou « une_main » ;
+ * - couleur : teinte vive qui contraste avec le décor ;
+ * - echelle : taille de base (l'objet reste ≥ 10 % de la hauteur du personnage).
+ */
+export const OBJETS_MAIN_SPECS = {
+  "\u{1F511}": { id: "cle", prise: "pince", couleur: 0xffc400, echelle: 1.9 },
+  "\u2709\uFE0F": { id: "lettre", prise: "deux_doigts", couleur: 0xfff6c8, echelle: 1.5 },
+  "\u2615": { id: "tasse", prise: "anse", couleur: 0xff7a1a, echelle: 1.3 },
+  "\u26BD": { id: "ballon", prise: "deux_mains", couleur: 0xff5a1f, echelle: 1.25 },
+  "\u{1F4F7}": { id: "appareil_photo", prise: "deux_mains", couleur: 0x2f6bff, echelle: 1.35 },
+  "\u{1F4D5}": { id: "carnet", prise: "une_main", couleur: 0xffd400, echelle: 1.35 },
+  "\u{1F4F1}": { id: "telephone", prise: "une_main", couleur: 0x33d6ff, echelle: 1.25 },
+  "\u{1F392}": { id: "sac", prise: "une_main", couleur: 0xff8c1a, echelle: 1.1 },
+  "\u{1F382}": { id: "gateau", prise: "deux_mains", couleur: 0xffe0a3, echelle: 1.0 },
+};
+
+export function specObjetMain(emoji) {
+  return OBJETS_MAIN_SPECS[emoji] || null;
+}
+/** Hauteur minimale visible d'un objet tenu, en fraction de la hauteur du personnage. */
+export const OBJET_HAUTEUR_MIN = 0.10;
 
 /**
  * Objet porté persistant, scène par scène.
@@ -569,8 +594,8 @@ export function objetsPortesParScene(scenes, distribution) {
         }
         return best;
       };
-      const tient = /\b(tient|garde|dans les bras|en main|dans sa main|dans les mains)\b/.test(bas);
-      const pose = /\b(pose|depose|glisse|abandonne|laisse tomber)\b/.test(bas);
+      const tient = /\b(tient|garde|dans les bras|en main|dans sa main|dans les mains|serre|empoigne)\b/.test(bas);
+      const pose = /\b(pose|depose|glisse|abandonne|laisse tomber|perd|tombe|lache)\b/.test(bas);
       // qui tient : le pronom ou le prénom juste avant le verbe « tient »
       const quiTient = () => {
         const at = bas.indexOf("tient");
@@ -599,7 +624,8 @@ export function objetsPortesParScene(scenes, distribution) {
         }
         return best;
       };
-      const donne = /\b(donne|tend|remet|offre|passe)\b/.test(bas);
+      const donne = /\b(donne|tend|remet|offre|passe|transmet)\b/.test(bas);
+      const echange = donne && /\b(donne|remet|passe|transmet)\b/.test(bas);
       const saisit = nomAvant("saisissant") || nomAvant("saisit") || nomAvant("prend") || nomAvant("agite") || nomAvant("ramasse");
       let dest = "";
       const md = bas.match(/(?:^|[^a-z])(?:a|pour|vers)\s+([a-z]+)/);
@@ -642,7 +668,17 @@ export function objetsPortesParScene(scenes, distribution) {
         }
       }
     }
-    out.push(principal ? { ...principal, nomPorteur: distribution?.[principal.porteur]?.nom || principal.porteur } : null);
+    out.push(
+      principal
+        ? {
+            ...principal,
+            nomPorteur: distribution?.[principal.porteur]?.nom || principal.porteur,
+            id: specObjetMain(principal.emoji)?.id || "",
+            prise: specObjetMain(principal.emoji)?.prise || "une_main",
+            tenu: !principal.pose,
+          }
+        : null,
+    );
   }
   return out;
 }

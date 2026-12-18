@@ -10,7 +10,8 @@
  * dessine la timeline dans un Chrome headless local pour mesurer le cadre.
  *
  * Contrôles :
- *   - prénoms : plafond 8 / 5 / 3 (au prorata du nombre de scènes) ;
+ *   - prénoms : plafond GLOBAL 10 / 6 / 4 (voix + sous-titres + titres, ≈ 90 s, au prorata) ;
+ *   - vitesse de lecture : ≤ 1,05 (plafond ferme) ;
  *   - mots : fenêtre de la voix choisie (Edge 362-396 ; ElevenLabs 225-250) ;
  *   - lieux et objets : tous dans le catalogue fermé ;
  *   - un personnage par plan (exactement 1 visible à chaque instant) ;
@@ -20,6 +21,7 @@
 import { plafondPrenoms } from "../server/relecture";
 import { compterMots, rythmeDepuisVoix } from "../server/agents";
 import { estDecorCatalogue, estObjetCatalogue } from "../server/catalogue";
+import { VITESSE_MAX, controleVitesse, vitesseLue } from "../server/vitesse";
 
 const BASE = process.env.BASE || "http://127.0.0.1:4472";
 const CDP_PORT = process.env.CDP_PORT || "9298";
@@ -43,6 +45,8 @@ const rythme = rythmeDepuisVoix(voiceId, video.targetSeconds || 90);
 const pl = plafondPrenoms(scenes, dist);
 const aDistribution = !!(dist.heros?.nom || dist.secondaire?.nom || dist.central?.nom);
 const prenomsOk = aDistribution && pl.ok;
+const vitesse = vitesseLue(st.settings, video);
+const vitesseOk = controleVitesse(vitesse);
 const words = scenes.reduce((n, s) => n + compterMots(String(s?.narration || "")), 0);
 const motsOk = words >= rythme.minMots && words <= rythme.maxMots;
 const lieuxKo = scenes
@@ -150,9 +154,10 @@ const unPersoOk = mes.zero_personne === 0 && mes.deux_personnes === 0;
 const cadreOk = mes.sous_0_98 === 0 && mes.min_dans_cadre_id >= 0.98;
 const horsOk = mes.hors_decor_max === 0;
 const checks = [
-  { nom: "prénoms (plafond)", ok: prenomsOk, detail: aDistribution
-    ? `héros ${pl.counts.heros}/${pl.caps.heros}, secondaire ${pl.counts.secondaire}/${pl.caps.secondaire}, central ${pl.counts.central}/${pl.caps.central}` + (pl.avertissements.length ? " — " + pl.avertissements.join(" ; ") : "")
+  { nom: "prénoms (plafond global voix + sous-titres + titres)", ok: prenomsOk, detail: aDistribution
+    ? `héros ${pl.counts.heros}/${pl.caps.heros} (voix ${pl.detail.voix.heros}, sous-titres ${pl.detail.sousTitres.heros}, titres ${pl.detail.titres.heros}), secondaire ${pl.counts.secondaire}/${pl.caps.secondaire} (voix ${pl.detail.voix.secondaire}, sous-titres ${pl.detail.sousTitres.secondaire}, titres ${pl.detail.titres.secondaire}), troisième ${pl.counts.central}/${pl.caps.central} (voix ${pl.detail.voix.central}, sous-titres ${pl.detail.sousTitres.central}, titres ${pl.detail.titres.central}) ; titres avec prénom ${pl.titreAvecPrenom}/${scenes.length}` + (pl.avertissements.length ? " — " + pl.avertissements.join(" ; ") : "")
     : "distribution absente" },
+  { nom: "vitesse de lecture ≤ 1,05", ok: vitesseOk, detail: `vitesse ${vitesse} (plafond ${VITESSE_MAX})` },
   { nom: "mots (fenêtre)", ok: motsOk, detail: `${words} mots ; fenêtre ${rythme.provider === "eleven" ? "ElevenLabs" : "Edge"} ${rythme.minMots}–${rythme.maxMots} (voix ${voiceId})` },
   { nom: "catalogue lieux/objets", ok: catalogueOk, detail: `${scenes.length} scènes ; lieux hors catalogue : ${lieuxKo.length ? lieuxKo.map((x) => x.i + ":" + x.lieu).join(", ") : "0"} ; objets hors catalogue : ${objetsKo.length ? objetsKo.map((x) => x.i + ":" + x.objet).join(", ") : "0"}` },
   { nom: "un personnage par plan", ok: unPersoOk, detail: `${mes.mesures} instants à ${PAS} s ; 0 personne : ${mes.zero_personne} ; 2+ personnes : ${mes.deux_personnes}` + (mes.exemples?.length ? " — " + mes.exemples.join(" | ") : "") },
