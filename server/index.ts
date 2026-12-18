@@ -740,6 +740,7 @@ async function api(req: Request, url: URL): Promise<Response> {
       voiceId: body.voiceId || script.voiceId || voiceImport,
       // Un script écrit à la main n'est jamais une vidéo de l'IA.
       scriptOffline: true,
+      relecture: body.relecture,
     });
     // Le plan importé (objectif, objet clé, six temps) suit la vidéo : il est
     // relu au rendu et dans le rapport, même sans le modèle de texte.
@@ -761,7 +762,7 @@ async function api(req: Request, url: URL): Promise<Response> {
     if (!action && method === "GET") return json({ video });
     if (!action && method === "PATCH") {
       const body: any = await req.json();
-      const allowed = ["title", "hook", "caption", "hashtags", "scenes", "voiceId", "styleId", "scheduledAt", "status", "durationMs", "serie", "distribution"];
+      const allowed = ["title", "hook", "caption", "hashtags", "scenes", "voiceId", "styleId", "scheduledAt", "status", "durationMs", "serie", "distribution", "relecture"];
       for (const k of allowed) if (k in body) (video as any)[k] = body[k];
       video.updatedAt = new Date().toISOString();
       save();

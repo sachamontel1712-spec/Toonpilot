@@ -35,9 +35,9 @@ const norm = (s: any) =>
     .replace(/\s+/g, " ")
     .trim();
 
-const FOULES = /\b(tout le monde|les gens|la rue se met|toute la rue|tout change|personne ne parle|la foule|ils crient|ils applaudissent|les voisins|les passants)\b/;
+const FOULES = /\b(tout le monde|les gens|la rue se met|toute la rue|tout change|personne ne parle|la foule|ils crient|ils applaudissent|les voisins|les passants|la file|les clients)\b/;
 const REACTIONS = /\b(bouche ouverte|sourit|sourire|regardait|observe|tremblait|bravo|elle me repond|repondu|regarde la camera)\b/;
-const OBJETS_INSERT = /\b(baguette|croissant|orange|oranges|cle|tasse|ballon|lettre|photo|appareil|carnet|sac|miroir|coq|panneau|porte|sonnette)\b/;
+const OBJETS_INSERT = /\b(baguette|croissant|orange|oranges|cle|tasse|ballon|lettre|photo|appareil|carnet|sac|miroir|coq|panneau|porte|sonnette|ticket|tickets|etiquette|chaussette|gateau|cle)\b/;
 const FACE = /\b(et toi|tu dis|tu attends|moi, c'est|alors toi|question)\b/;
 
 /** Complète le type de plan et le geste d'un beat à partir de sa phrase. */

@@ -113,6 +113,15 @@ export default {
            ? `<div class="player-wrap"><video src="/media/${video.videoFile}" controls playsinline></video></div>`
            : `<div class="empty" style="padding:22px"><div class="big">${st.emoji}</div>${video.error ? esc(video.error) : "Pas encore rendue"}</div>`}
          <div style="margin-top:14px" class="small muted">${esc(video.hook)}</div>
+         ${video.relecture?.sens ? `<div class="card" data-sens="1" style="margin-top:12px;border-left:4px solid ${video.relecture.sens.ok ? "#2e9e5b" : "#d9534f"}">
+           <div class="card-title">Le sens en 3 phrases</div>
+           <div class="card-sub">${video.relecture.sens.ok ? "Relecteur : OK" : "Relecteur : KO"}</div>
+           <div class="stack" style="gap:6px;margin-top:8px">
+             <div><b>La règle du monde :</b> ${esc(video.relecture.sens.regle || "(vide)")}</div>
+             <div><b>Le but du héros et l'obstacle :</b> ${esc(video.relecture.sens.but || "(vide)")}</div>
+             <div><b>Ce que change la chute :</b> ${esc(video.relecture.sens.chute || "(vide)")}</div>
+           </div>
+         </div>` : `<div class="card" data-sens="1" style="margin-top:12px"><div class="card-sub">Le sens en 3 phrases : pas encore de relecture pour cette vidéo.</div></div>`}
          <div class="stack" style="margin-top:14px;max-height:200px;overflow:auto">
            ${video.scenes
              .map(

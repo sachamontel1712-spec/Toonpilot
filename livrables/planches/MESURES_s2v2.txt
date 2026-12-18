@@ -1,0 +1,61 @@
+S2 v2 — mesures (série 32, tour « faire voir les gags »), MP4 encodé C:/Sauvegardes/Montaj_rendus/s2_ticket_v2.mp4
+durée MP4 : 58.89 s ; planches : 20 (toutes les 3 s, extraites du MP4) ; beats : 18 ; 18 scènes / 261 mots / mode essai de style (voix Edge fr-homme, 59 s)
+gestes lisibles par beat (règle ou pose ; insert = objet/contexte lisible ; foule = ≥ 5 figurants) : 18/18
+gestes à règle mesurée (hors insert/foule) : 7/7
+inserts : 4 (objet attendu visible : 4/4) — scènes 3, 5, 13, 16
+foules : 2 (≥ 5 figurants : 2/2) — scènes 2, 15
+plans à objet attendu (table par scène) : 12/13 visibles ; MANQUANTS : 2
+beats avec tête coupée : aucun
+
+MESURE CHUTE DU TICKET (scène 13, insert « MERCI PAR TERRE ») : y à 10% = 1.758, à 50% = 0.666, à 90% = 0.442 ; descente = 1.316 unité(s) 3D → chute réelle OUI
+MESURE GLISSEMENT DU TICKET (scène 17, vers Odette) : x à 15% = -0.584, à 85% = 0.244 ; déplacement = 0.828 unité(s) 3D ; Odette visible = OUI ; geste regarder à 85% = OUI
+MESURE CHAUSSETTE (scène 14) : ticket visible = OUI ; chaussette (2e objet) visible = OUI (prop2 🧦)
+MESURE DON DES CLÉS (scène 18) : clés visibles à mi-scène = OUI (🔑) ; geste donner mesuré = OUI (donner: deux_mains_ecartees=oui, objet_entre_mains=oui, objet_visible=oui (torse 3.4°, main_y 1.418, écart 0.601, tête 0.4°)) ; avant la dernière phrase (t=55.76s, phrase finale à partir de 80% des mots) clés visibles = OUI, donner = OUI
+CONTEXTES D'INSERT : sc.3 ticket dans la baguette visible=OUI [objet 🎟️ dedans=1 entier=oui taille=0.3 ; contexte=baguette] ; sc.5 ticket dans la poche visible=OUI [objet 🎟️ dedans=1 entier=oui taille=0.292 ; contexte=poche] ; sc.13 ticket par terre (chute) visible=OUI [objet 🎟️ dedans=1 entier=oui taille=0.31 ; contexte=sol] ; sc.16 ticket entre les mains du maire visible=OUI [objet 🎟️ dedans=1 entier=oui taille=0.288 ; contexte=mains]
+FOULE boulangerie (sc. 2) : 7 figurants, entiers 7/7, 2 rangées, espace min 19% (paires qui se touchent : 0)
+FOULE mairie (sc. 15) : 7 figurants, entiers 7/7, 2 rangées, espace min 38.3% (paires qui se touchent : 0), bouche ouverte : 7, pose max : 0.561
+
+ÉCARTS NOTÉS (objets demandés → objets du catalogue) : ruban adhésif → étiquette (sc. 7, 🏷️, catalogue) ; bonbon → gâteau (sc. 6, 🎂, catalogue) ; chaussette gardée (sc. 14, 🧦, catalogue, modèle simple affiché en 2e objet). Orange ajoutée au catalogue (modèle 3D existant).
+TITRES À L'ÉCRAN : OFF (non affichés) sur les planches ; sous-titres en bas inchangés.
+
+MESURES PAR BEAT (milieu de chaque scène) :
+scène 1 (t=2.31s, 0s→4.61s) | plan action/wide | action courir | objet attendu: aucun (action courir) | objet attendu visible: n/a (-) | geste visible: OUI (courir: pose_action=0.55) | rôle visible: heros (Gaspard) | tête coupée: non | phrase: Dans ma ville, dire « merci » fait tomber le ticket logement. Moi, c'est Gaspard, je cours vite à la boulangerie.
+scène 2 (t=6.21s, 4.61s→7.8s) | plan foule/crowd | action regarder | objet attendu: four (foule de la boulangerie) | objet attendu visible: NON (four non distinct à l'image (foule 7 figurants visible ; objet 🔥 mesuré dedans=1 mais non identifiable sur la planche) — constat visuel planche 03) | geste visible: OUI (foule: 7 figurants, entiers=7/7, bouche ouverte=0, pose max=0.2, espace min=19%) | rôle visible: foule (7 figurants) | tête coupée: non | phrase: Devant la boulangerie, la longue file des clients regarde le four sans un mot.
+scène 3 (t=9.29s, 7.81s→10.78s) | plan insert/insert | action ranger | objet attendu: ticket dans la baguette | objet attendu visible: OUI (objet 🎟️ dedans=1 entier=oui taille=0.442 ; contexte=baguette) | geste visible: OUI (insert: ranger ; objet 🎟️ lisible ; contexte=baguette) | rôle visible: insert (objet 🎟️) | tête coupée: non | phrase: La boulangère glisse le ticket doré dans la baguette chaude, sous mes yeux.
+scène 4 (t=12.18s, 10.77s→13.59s) | plan action/medium | action poser | objet attendu: aucun (action poser) | objet attendu visible: n/a (-) | geste visible: OUI (poser: pose_action=1.00) | rôle visible: heros (Gaspard) | tête coupée: non | phrase: Je pose mes pièces sur le grand comptoir sans ouvrir la bouche.
+scène 5 (t=15.07s, 13.59s→16.54s) | plan insert/insert | action ranger | objet attendu: ticket dans la poche | objet attendu visible: OUI (objet 🎟️ dedans=1 entier=oui taille=0.391 ; contexte=poche) | geste visible: OUI (insert: ranger ; objet 🎟️ lisible ; contexte=poche) | rôle visible: insert (objet 🎟️) | tête coupée: non | phrase: Je glisse le ticket doré dans ma poche et je serre les dents très fort.
+scène 6 (t=18.03s, 16.54s→19.52s) | plan action/wide | action courir_reculer | objet attendu: gâteau | objet attendu visible: OUI (objet 🎂 dedans=1 entier=oui taille=0.063) | geste visible: OUI (courir_reculer: pose_action=1.06) | rôle visible: secondaire (Boulangère) | tête coupée: non | phrase: La boulangère m'offre un gâteau, et je recule en courant sans un mot.
+scène 7 (t=21.16s, 19.52s→22.8s) | plan reaction/close | action regarder | objet attendu: étiquette | objet attendu visible: OUI (objet 🏷️ dedans=1 entier=oui taille=0.171) | geste visible: OUI (regarder: tete_tournee=oui (torse 5.7°, main_y 0.934, écart 1.186, tête -35.5°)) | rôle visible: heros (Gaspard) | tête coupée: non | phrase: Une étiquette colle sur ma bouche, et je regarde la boulangère en silence.
+scène 8 (t=24.19s, 22.8s→25.57s) | plan action/medium | action asseoir | objet attendu: baguette | objet attendu visible: OUI (objet 🥖 dedans=1 entier=oui taille=0.176) | geste visible: OUI (asseoir: pose_action=0.25) | rôle visible: heros (Gaspard) | tête coupée: non | phrase: Dans la boulangerie, je m'assois devant le four avec ma baguette dorée.
+scène 9 (t=26.89s, 25.57s→28.2s) | plan action/medium | action ramasser | objet attendu: orange | objet attendu visible: OUI (objet 🍊 dedans=1 entier=oui taille=0.173) | geste visible: OUI (ramasser: torse=oui, main_pres_du_sol=oui, objet_visible=oui (torse 65.9°, main_y 0.216, écart 1.192, tête 0°)) | rôle visible: heros (Gaspard) | tête coupée: non | phrase: Je ramasse les oranges de la boulangère sans dire un seul mot.
+scène 10 (t=29.52s, 28.2s→30.84s) | plan reaction/close | action regarder | objet attendu: aucun (réaction) | objet attendu visible: n/a (-) | geste visible: OUI (regarder: tete_tournee=oui (torse 5.7°, main_y 0.931, écart 1.085, tête 35.5°)) | rôle visible: secondaire (Boulangère) | tête coupée: non | phrase: La boulangère me sourit, et je détourne les yeux sans un mot.
+scène 11 (t=32.25s, 30.84s→33.65s) | plan action/medium | action montrer | objet attendu: ticket | objet attendu visible: OUI (objet 🎟️ dedans=1 entier=oui taille=0.137) | geste visible: OUI (montrer: pose_action=1.29) | rôle visible: heros (Gaspard) | tête coupée: non | phrase: À la mairie, je montre le ticket doré au guichet sans parler du tout.
+scène 12 (t=34.83s, 33.65s→36.01s) | plan reaction/close | action regarder | objet attendu: aucun (réaction) | objet attendu visible: n/a (-) | geste visible: OUI (regarder: tete_tournee=oui (torse 5.7°, main_y 0.931, écart 1.245, tête 35.5°)) | rôle visible: heros (Gaspard) | tête coupée: non | phrase: L'employée me fixe, et je serre les lèvres très fort.
+scène 13 (t=37.84s, 36.02s→39.68s) | plan insert/insert | action tomber | objet attendu: ticket par terre (chute) | objet attendu visible: OUI (objet 🎟️ dedans=1 entier=oui taille=0.317 ; contexte=sol) | geste visible: OUI (insert: tomber ; objet 🎟️ lisible ; contexte=sol) | rôle visible: insert (objet 🎟️) | tête coupée: non | phrase: Un homme dit « merci » derrière moi : le ticket doré tombe par terre, tout seul.
+scène 14 (t=41.03s, 39.67s→42.38s) | plan action/medium | action ramasser | objet attendu: ticket + chaussette | objet attendu visible: OUI (ticket 🎟️ visible=oui ; chaussette prop2 🧦 visible=oui) | geste visible: OUI (ramasser: torse=oui, main_pres_du_sol=oui, objet_visible=oui (torse 65.9°, main_y 0.199, écart 1.188, tête 0°)) | rôle visible: heros (Gaspard) | tête coupée: non | phrase: Je ramasse vite le ticket et je le cache bien dans ma chaussette.
+scène 15 (t=44.04s, 42.39s→45.68s) | plan foule/crowd | action parler | objet attendu: aucun (foule, merci en chœur) | objet attendu visible: n/a (-) | geste visible: OUI (foule: 7 figurants, entiers=7/7, bouche ouverte=7, pose max=0.561, espace min=38.3%) | rôle visible: foule (7 figurants) | tête coupée: non | phrase: Devant la mairie, tous les gens disent « merci » très fort, tous ensemble.
+scène 16 (t=46.83s, 45.68s→47.97s) | plan insert/insert | action regarder | objet attendu: ticket entre les mains du maire | objet attendu visible: OUI (objet 🎟️ dedans=1 entier=oui taille=0.286 ; contexte=mains) | geste visible: OUI (insert: regarder ; objet 🎟️ lisible ; contexte=mains) | rôle visible: insert (objet 🎟️) | tête coupée: non | phrase: La maire Odette prend le ticket doré entre ses deux mains.
+scène 17 (t=49.61s, 47.98s→51.24s) | plan action/medium | action regarder | objet attendu: ticket qui glisse vers Odette | objet attendu visible: OUI (objet 🎟️ dedans=1 entier=oui taille=0.145) | geste visible: OUI (regarder: tete_tournee=oui (torse 5.7°, main_y 0.934, écart 1.085, tête 35.5°)) | rôle visible: central (Odette) | tête coupée: non | phrase: Odette voit enfin le ticket doré glisser doucement sur le bureau vers elle.
+scène 18 (t=55.06s, 51.24s→58.89s) | plan action/medium | action donner | objet attendu: clés données | objet attendu visible: OUI (objet 🔑 dedans=1 entier=oui taille=0.062) | geste visible: OUI (donner: deux_mains_ecartees=oui, objet_entre_mains=oui, objet_visible=oui (torse 3.5°, main_y 1.425, écart 0.571, tête 1.7°)) | rôle visible: central (Odette) | tête coupée: non | phrase: Odette rit : « Mon merci annule ma demande, le logement est à toi. » Elle me donne les clés, et je souris. Toi, tu ouvres la bouche pour dire merci ?
+
+PLANCHES (toutes les 3 s, extraites du MP4) : 20 ; détail dans INDEX_s2v2.txt
+t=1.5s scène 1 plan action/wide — objet attendu visible : n/a ; geste visible : NON
+t=4.5s scène 1 plan action/wide — objet attendu visible : n/a ; geste visible : NON
+t=7.5s scène 2 plan foule/crowd — objet attendu visible : NON ; geste visible : OUI ; four (foule de la boulangerie)
+t=10.5s scène 3 plan insert/insert — objet attendu visible : OUI ; geste visible : OUI ; ticket dans la baguette
+t=13.5s scène 4 plan action/medium — objet attendu visible : n/a ; geste visible : OUI
+t=16.5s scène 5 plan insert/insert — objet attendu visible : OUI ; geste visible : OUI ; ticket dans la poche
+t=19.5s scène 6 plan action/wide — objet attendu visible : OUI ; geste visible : OUI ; gâteau
+t=22.5s scène 7 plan reaction/medium — objet attendu visible : OUI ; geste visible : OUI ; étiquette
+t=25.5s scène 8 plan action/medium — objet attendu visible : OUI ; geste visible : OUI ; baguette
+t=28.5s scène 10 plan reaction/close — objet attendu visible : n/a ; geste visible : NON
+t=31.5s scène 11 plan action/medium — objet attendu visible : OUI ; geste visible : OUI ; ticket
+t=34.5s scène 12 plan reaction/close — objet attendu visible : n/a ; geste visible : NON
+t=37.5s scène 13 plan insert/insert — objet attendu visible : OUI ; geste visible : OUI ; ticket par terre (chute)
+t=40.5s scène 14 plan action/medium — objet attendu visible : OUI ; geste visible : NON ; ticket + chaussette
+t=43.5s scène 15 plan foule/crowd — objet attendu visible : n/a ; geste visible : OUI
+t=46.5s scène 16 plan insert/insert — objet attendu visible : OUI ; geste visible : OUI ; ticket entre les mains du maire
+t=49.5s scène 17 plan action/medium — objet attendu visible : OUI ; geste visible : OUI ; ticket qui glisse vers Odette
+t=52.5s scène 18 plan action/medium — objet attendu visible : OUI ; geste visible : OUI ; clés données
+t=55.5s scène 18 plan action/medium — objet attendu visible : OUI ; geste visible : OUI ; clés données
+t=58.5s scène 18 plan action/two — objet attendu visible : OUI ; geste visible : NON ; clés données

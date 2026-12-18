@@ -1083,6 +1083,19 @@ export default {
       draft.topicGroups = [];
       draft.topic = "";
     }
+    // Série 32 : ouvrir une vidéo existante dans l'écran de l'histoire
+    // (#/create?video=<id>) pour revoir son script et ses 3 phrases du sens.
+    const wantedVideo = location.hash.match(/video=([\w-]+)/);
+    if (wantedVideo) {
+      const v = (ctx.state.videos || []).find((x) => x.id === wantedVideo[1]);
+      if (v) {
+        draft.styleId = v.styleId || draft.styleId;
+        draft.voiceId = v.voiceId || draft.voiceId;
+        draft.topic = v.title || "";
+        draft.video = v;
+        draft.script = { ...v, scenes: v.scenes || [], relecture: v.relecture };
+      }
+    }
     if (!draft.topics.length) await loadTopics();
     if (!draft.agents.length) {
       try {

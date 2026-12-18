@@ -1,0 +1,23 @@
+SUJET : Dans ma ville, dire « merci » fait tomber le ticket logement.
+PIPELINE : main (script écrit à la main par l'agent Buffy, série 32, S2 v2)
+
+1. Dans ma ville, dire « merci » fait tomber le ticket logement. Moi, c'est Gaspard, je cours vite à la boulangerie.  [LA RÈGLE] bakery/matin courir
+2. Devant la boulangerie, la longue file des clients regarde le four sans un mot.  [LA FILE] street/matin regarder | type=foule
+3. La boulangère glisse le ticket doré dans la baguette chaude, sous mes yeux.  [DANS LA BAGUETTE] bakery/matin ranger | type=insert objet=ticket
+4. Je pose mes pièces sur le grand comptoir sans ouvrir la bouche.  [SANS PARLER] bakery/midi poser
+5. Je glisse le ticket doré dans ma poche et je serre les dents très fort.  [DANS MA POCHE] bakery/midi ranger | type=insert objet=ticket
+6. La boulangère m'offre un gâteau, et je recule en courant sans un mot.  [UN GÂTEAU] street/midi courir_reculer | objet=gateau
+7. Une étiquette colle sur ma bouche, et je regarde la boulangère en silence.  [BOUCHE FERMÉE] street/midi regarder | type=reaction objet=etiquette
+8. Dans la boulangerie, je m'assois devant le four avec ma baguette dorée.  [DEVANT LE FOUR] bakery/soir asseoir | objet=baguette
+9. Je ramasse les oranges de la boulangère sans dire un seul mot.  [ORANGES EN SILENCE] bakery/midi ramasser | objet=orange
+10. La boulangère me sourit, et je détourne les yeux sans un mot.  [SOURIRE MUET] bakery/midi regarder | type=reaction
+11. À la mairie, je montre le ticket doré au guichet sans parler du tout.  [LE GUICHET] townhall/soir montrer | objet=ticket
+12. L'employée me fixe, et je serre les lèvres très fort.  [SANS UN MOT] townhall/soir regarder | type=reaction
+13. Un homme dit « merci » derrière moi : le ticket doré tombe par terre, tout seul.  [MERCI PAR TERRE] townhall/soir tomber | type=insert objet=ticket
+14. Je ramasse vite le ticket et je le cache bien dans ma chaussette.  [DANS LA CHAUSSETTE] townhall/soir ramasser | objet=ticket
+15. Devant la mairie, tous les gens disent « merci » très fort, tous ensemble.  [MERCI EN CHŒUR] street/soir parler | type=foule
+16. La maire Odette prend le ticket doré entre ses deux mains.  [ENTRE SES MAINS] townhall/soir regarder | type=insert objet=ticket
+17. Odette voit enfin le ticket doré glisser doucement sur le bureau vers elle.  [LE TICKET GLISSE] townhall/soir regarder | objet=ticket
+18. Odette rit : « Mon merci annule ma demande, le logement est à toi. » Elle me donne les clés, et je souris. Toi, tu ouvres la bouche pour dire merci ?  [ET TOI ?] townhall/soir donner | objet=cle
+
+OBJECTIF : Gagner le logement au-dessus de la boulangerie sans dire merci

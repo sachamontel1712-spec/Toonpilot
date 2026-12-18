@@ -1,0 +1,150 @@
+SÉRIE 32 — S2 : FAIRE VOIR LES GAGS (version v2)
+Date : 18 décembre 2026
+Vidéo importée : v_mxtjeecn21os — « S2 v2 — Le ticket doré » (18 scènes, 261 mots, distribution Gaspard / Boulangère / Odette)
+Aucun appel LLM, Gemini ou ElevenLabs pendant ce tour. Voix fr-homme (fichiers MP3 Edge de la vidéo `v_mxtjeecn21os_s0..17.mp3`, déjà générés à l'import) ; aucun appel de synthèse ni de génération de texte.
+
+=====================================================================
+1) SCRIPT v2 — docs/exemples_scripts/S2_ticket_v2.txt
+=====================================================================
+Sujet, règle et chute conservés : dire « merci » fait tomber le ticket doré ; Gaspard refuse de dire merci ; le merci d'Odette annule sa demande et elle donne les clés à Gaspard.
+18 scènes, 261 mots. Beats typés mixtes :
+- 4 inserts sur le ticket doré :
+  sc. 3 « DANS LA BAGUETTE » (type=insert objet=ticket, bakery/matin ranger)
+  sc. 5 « DANS MA POCHE » (type=insert objet=ticket, bakery/midi ranger)
+  sc. 13 « MERCI PAR TERRE » (type=insert objet=ticket, townhall/soir tomber)
+  sc. 16 « ENTRE SES MAINS » (type=insert objet=ticket, townhall/soir regarder)
+- 2 foules :
+  sc. 2 « LA FILE » (type=foule, street/matin regarder, 7 figurants devant la boulangerie)
+  sc. 15 « MERCI EN CHŒUR » (type=foule, street/soir parler, 7 figurants devant la mairie, bouches ouvertes)
+- 12 beats action/réaction : sc. 1 courir, sc. 4 poser, sc. 6 courir_reculer, sc. 7 regarder (réaction), sc. 8 asseoir, sc. 9 ramasser, sc. 10 regarder (réaction), sc. 11 montrer, sc. 12 regarder (réaction), sc. 14 ramasser, sc. 17 regarder, sc. 18 donner.
+- Scène 17 = événement : « Odette voit enfin le ticket doré glisser doucement sur le bureau vers elle. » (le ticket glisse de x = -0,584 à x = 0,244, Odette visible et regarde).
+- Don des clés AVANT la dernière phrase : sc. 18 commence par le rire d'Odette et le don des clés ; la dernière phrase est « Toi, tu ouvres la bouche pour dire merci ? » (à partir de 80 % des mots de la scène).
+- Prénoms rares : Gaspard, Odette ; rôles : boulangère, maire, employée (guichet).
+
+Écarts d'objets (notés) :
+- « ruban adhésif » → « étiquette » (sc. 7, 🏷️, objet du catalogue) : le ruban n'existe pas au catalogue, l'étiquette est un modèle simple existant.
+- « bonbon » → « gâteau » (sc. 6, 🎂, objet du catalogue) : le bonbon n'existe pas au catalogue, le gâteau est offert par la boulangère.
+- « chaussette » conservée (sc. 14, 🧦) : modèle simple existant, affiché en 2e objet (`prop2`) pendant que Gaspard ramasse le ticket.
+- « orange » ajoutée au catalogue (modèle 3D existant) pour la scène 9.
+
+=====================================================================
+2) VISIBILITÉ DES GAGS — MESURES
+=====================================================================
+Ticket qui TOMBE réellement au sol (scène 13, insert « MERCI PAR TERRE ») :
+  y du ticket à 10 % = 1,758 ; à 50 % = 0,666 ; à 90 % = 0,442
+  descente = 1,316 unité 3D → animation de chute réelle OUI (pas un simple cri).
+  Planche 13 (t = 37,5 s) ouverte : ticket doré posé au sol, légende « moi ».
+Glissement du ticket vers la maire (scène 17) :
+  x à 15 % = -0,584 ; x à 85 % = 0,244 ; déplacement = 0,828 unité 3D ; Odette visible = OUI ; geste regarder = OUI.
+  Planche 17 (t = 49,5 s) ouverte : Odette (tenue dorée) et le ticket doré devant elle, légende « glisser ».
+Inserts ticket + contexte (tous : objet 🎟️ dedans = 1, entier = oui) :
+  sc. 3 ticket dans la baguette (taille 0,442, contexte=baguette) — planche 04 ouverte, très lisible.
+  sc. 5 ticket dans la poche bleue (taille 0,391, contexte=poche) — planche 06 ouverte, très lisible.
+  sc. 13 ticket sur le sol (taille 0,317, contexte=sol) — planche 13 ouverte.
+  sc. 16 ticket entre deux mains (taille 0,286, contexte=mains) — planche 16 ouverte, très lisible.
+Chaussette (scène 14) : ticket visible = OUI ; chaussette (2e objet, prop2 🧦) visible = OUI ; planche 14 ouverte (ticket bien visible au sol, chaussette discrète à côté).
+Clés (scène 18) : à mi-scène clés 🔑 visibles = OUI, geste donner = OUI (deux mains écartées, objet entre mains, torse 3,4°, main_y 1,418, écart 0,601) ; avant la dernière phrase (t = 55,76 s) clés visibles = OUI, donner = OUI.
+Foules :
+  boulangerie (sc. 2) : 7 figurants, 7/7 entiers, 2 rangées, espace min 19 %, 0 paire qui se touche — planche 03 ouverte.
+  mairie (sc. 15) : 7 figurants, 7/7 entiers, 2 rangées, espace min 38,3 %, 0 paire qui se touche, 7 bouches ouvertes, pose max 0,561 — planche 15 ouverte (légende « les », foule au crépuscule).
+
+Mesure par beat (milieu de scène) — objet attendu visible OUI/NON :
+  sc. 1  action/wide   courir         objet attendu : aucun (action)                 visible : n/a  | geste visible : OUI (pose 0,55)
+  sc. 2  foule/crowd   regarder       objet attendu : four (foule boulangerie)       visible : NON  | geste visible : OUI (foule 7/7 ; four mesuré dans le cadre mais non distinct à l'image) — voir limites
+  sc. 3  insert/insert ranger         objet attendu : ticket dans la baguette        visible : OUI  | geste visible : OUI (insert : ticket + contexte baguette)
+  sc. 4  action/medium poser          objet attendu : aucun (action)                 visible : n/a  | geste visible : OUI (pose 1,00)
+  sc. 5  insert/insert ranger         objet attendu : ticket dans la poche           visible : OUI  | geste visible : OUI (insert : ticket + contexte poche)
+  sc. 6  action/wide   courir_reculer objet attendu : gâteau                        visible : OUI  | geste visible : OUI (pose 1,06)
+  sc. 7  reaction/close regarder      objet attendu : étiquette                      visible : OUI  | geste visible : OUI (tête tournée -35,5°)
+  sc. 8  action/medium asseoir        objet attendu : baguette                       visible : OUI  | geste visible : OUI (pose 0,25)
+  sc. 9  action/medium ramasser       objet attendu : orange                         visible : OUI  | geste visible : OUI (torse 65,9°, main_y 0,216)
+  sc. 10 reaction/close regarder      objet attendu : aucun (réaction)               visible : n/a  | geste visible : OUI (tête 35,5°)
+  sc. 11 action/medium montrer        objet attendu : ticket                         visible : OUI  | geste visible : OUI (pose 0,65)
+  sc. 12 reaction/close regarder      objet attendu : aucun (réaction)               visible : n/a  | geste visible : OUI (tête -35,5°)
+  sc. 13 insert/insert tomber         objet attendu : ticket par terre (chute)       visible : OUI  | geste visible : OUI (insert : ticket + sol, chute mesurée 1,316)
+  sc. 14 action/medium ramasser       objet attendu : ticket + chaussette            visible : OUI  | geste visible : OUI (torse 65,9°, main_y 0,199 ; chaussette prop2 visible)
+  sc. 15 foule/crowd   parler         objet attendu : aucun (foule, merci en chœur)  visible : n/a  | geste visible : OUI (foule 7/7, 7 bouches ouvertes)
+  sc. 16 insert/insert regarder       objet attendu : ticket entre les mains         visible : OUI  | geste visible : OUI (insert : ticket + mains)
+  sc. 17 action/medium regarder       objet attendu : ticket glisse vers Odette      visible : OUI  | geste visible : OUI (tête 35,5°, Odette)
+  sc. 18 action/medium donner         objet attendu : clés données                   visible : OUI  | geste visible : OUI (donner : deux mains, objet entre mains)
+Bilan par beat : gestes lisibles 18/18 ; gestes à règle mesurée (hors insert/foule) 7/7 ; inserts 4/4 (objet + contexte) ; foules 2/2 ; objets attendus visibles 12/13 (seul le four de la sc. 2 n'est pas distinct) ; aucune tête coupée.
+
+Titre à l'écran : OFF par défaut ; les planches montrent seulement le sous-titre mot-à-mot en bas.
+
+=====================================================================
+3) CONTRÔLE — outils/controle_essai_bout_en_bout.ts
+=====================================================================
+Option essai de style ajoutée : `--essai`, `ESSAI_STYLE=1` ou `video.essaiStyle === true`.
+Quand elle est active, la fenêtre de mots est IGNORÉE mais un avertissement est TOUJOURS affiché (jamais en silence) :
+  `*** MODE ESSAI DE STYLE ACTIF : fenêtre de mots IGNORÉE (AVERTISSEMENT — mode essai de style : fenêtre de mots IGNORÉE (261 mots hors de 362–396 pour la voix fr-homme).) ***`
+Règle « un personnage par plan » adaptée aux beats mixtes : 0 personne nommée est valide seulement pour un insert avec objet visible (dedans >= 0,6) ou une foule avec ≥ 5 figurants.
+Commande vérifiée : `VID=v_mxtjeecn21os CDP_PORT=9511 "$FREEBUFF_BUN" outils/controle_essai_bout_en_bout.ts --essai`
+Résultat : EXIT 0, `RÉSULTAT : OK` (log `scratch/controle_s2v2.log`) :
+  - 294 instants à 0,2 s ; 0 personne hors insert/foule ; 58 inserts valides ; 33 foules valides ; 0 plan à 2+ personnes
+  - dans_cadre_id >= 0,98 : min 1,000 ; 0 hors cadre
+  - 0 bande hors décor : pct_hors_decor max 0,000
+
+=====================================================================
+4) LES 3 PHRASES DU SENS ENREGISTRÉES ET AFFICHÉES
+=====================================================================
+Enregistrement sur la vidéo importée `v_mxtjeecn21os` : champ `relecture` accepté au PATCH et à l'import (200), `relecture.sens.ok = true` :
+  - La règle du monde : Dans ma ville, dire « merci » fait tomber le ticket doré du logement.
+  - Le but du héros et l'obstacle : Gaspard veut gagner le logement avec le ticket doré, mais il refuse de dire merci.
+  - Ce que change la chute : La maire Odette dit merci, son merci annule sa demande et elle donne les clés du logement à Gaspard.
+Interface ouverte (capture `scratch/ui32_s2v2_sens.jpg`, hash `#/create?video=v_mxtjeecn21os`) — ce qui est vu :
+  - Colonne gauche : logo Montaj « Les sites de tes commerces », navigation Accueil / Clients (2) / Sites / Vidéos (5) / Réglages ; en haut avatar `ma_chaine` « 1 compte · 2 réseaux », « 2 commerces · 0 sites prêts · 2 fiches à compléter », boutons Clair / Sombre.
+  - Titre « Créer une vidéo », sous-titre « Le style reste, le sujet change : c'est comme ça qu'un algo te reconnaît et te pousse. », fil d'étapes Style & sujet ✓, Script ✓, Voix ✓, 4 Montage (actif), 5 Publication ; bouton « ↺ Recommencer ».
+  - Carte « 3. Le script » : « 18 scènes · ≈ 62 s · monétisable · algo 0/100 · modèles hors-ligne », bouton « ↻ Régénérer ».
+  - Bloc vert « Le sens en 3 phrases » avec « Relecteur : OK » et les trois phrases ci-dessus, chacune avec son libellé en gras (La règle du monde / Le but du héros et l'obstacle / Ce que change la chute).
+  - Champ Titre : « S2 v2 — Le ticket doré » ; liste des scènes visible à partir de la scène 1 (« Dans ma ville, dire « merci » fait tomber le ticket logement. Moi, c'est Gaspard, je cours vite à la boulangerie. »), scène 2 (« Devant la boulangerie, la longue file des clients regarde le four sans un mot. »), scène 3 (« La boulangère glisse le ticket doré dans la baguette chaude, sous mes yeux. »), avec vignette, champ « Texte à l'écran » et sélecteur « neutre ».
+  - Colonne droite « Aperçu studio » : couverture sombre « HISTOIRES ROBLOX — Personnages en blocs, gags en série », Format 1080×1920 · 30 fps, Durée ≈ 0 s (valeur cosmétique), Voix Français · voix d'homme, Coût 0 € ; carte « La Recette appliquée » avec la liste des règles cochées ; début de « Le style en une ligne » en bas.
+  - Le bloc des 3 phrases est également présent dans le modal Bibliothèque pour une vidéo pourvue de `relecture.sens`.
+
+=====================================================================
+5) RENDUS ET PREUVES (hors Git pour le MP4)
+=====================================================================
+MP4 : `C:/Sauvegardes/Montaj_rendus/s2_ticket_v2.mp4` (hors Git)
+  - taille : 52 395 969 octets ; durée conteneur/audio décodée : 58,886 s (durationMs rendu 58 634) ; rendu 353 s ; 1080×1920, 30 fps.
+  - audio : audio_ok = true, chevauchement_voix_s_max = 0, silence_min_s = 0,1, voix_hors_scene = [], 3492 frames mesurées ; 0 frame hors scène.
+  - contrôle croisé direct des silences réellement décodés dans le MP4 (fenêtres 20 ms) : 10,73 / 13,53 / 16,47 / 19,47 / 22,75 / 25,52 / 28,15 s → alignés sur les fins de scènes du MP4, cohérents avec les planches.
+Planches : `livrables/planches/s2v2_planche_01_t1_5.jpg` … `s2v2_planche_20_t58_5.jpg`
+  - 20 planches extraites du MP4 toutes les 3 s (t = 1,5 s ; 4,5 s ; … ; 58,5 s), TOUTES ouvertes et regardées.
+  - `livrables/planches/INDEX_s2v2.txt` : 20 lignes, une par planche (plan, objet attendu, objet attendu visible OUI/NON, geste visible OUI/NON, rôle visible, phrase).
+  - `livrables/planches/MESURES_s2v2.txt` : mesures globales, mesures spéciales (chute, glissement, chaussette, clés, contextes, foules), tableau des 18 beats, rappel des planches.
+Ce qui est vu sur les planches (toutes ouvertes) :
+  01 t1,5  Gaspard debout dans la boulangerie, bouche ouverte, légende « tomber » ; course non lisible à cet instant (geste NON).
+  02 t4,5  Gaspard debout dans la boulangerie, légende « boulangerie » ; course non lisible (geste NON).
+  03 t7,5  foule de 7 personnes devant la boulangerie en journée, légende « mot » ; le four n'est pas identifiable.
+  04 t10,5 insert ticket doré dans la baguette, très net, légende « yeux » (objet OUI, contexte baguette).
+  05 t13,5 Gaspard dans la boulangerie, légende « bouche » ; objet attendu aucun.
+  06 t16,5 insert ticket doré dans la poche bleue, très net, légende « fort » (objet OUI, contexte poche).
+  07 t19,5 la boulangère tend un gâteau (objet OUI), légende « mot ».
+  08 t22,5 Gaspard en rue avec l'étiquette blanche devant le buste/la bouche, légende « silence » (objet OUI, regarder OUI).
+  09 t25,5 Gaspard dans la boulangerie avec la baguette dorée, légende « dorée » (objet OUI, asseoir OUI).
+  10 t28,5 la boulangère souriante, baguette en main, légende « boulangère » ; réaction de Gaspard non lisible sur cette image (geste NON).
+  11 t31,5 Gaspard à la mairie montre le grand ticket doré, légende « je » (objet OUI, montrer OUI).
+  12 t34,5 Gaspard à la mairie, souriant, rouleau blanc à la main, légende « fixe » ; serrer les lèvres non lisible (geste NON).
+  13 t37,5 insert ticket doré au sol, légende « moi » (objet OUI, contexte sol ; chute mesurée 1,316).
+  14 t40,5 Gaspard penché ramasse le ticket au sol, chaussette discrète à côté, légende « ticket » ; ramasser pas encore au pic (geste NON à cet instant).
+  15 t43,5 foule de 7 personnes devant la mairie au crépuscule, 7 bouches ouvertes, légende « les » ; bande verte pleine en bas du cadre.
+  16 t46,5 insert ticket doré entre deux mains, très net, légende « le » (objet OUI, contexte mains).
+  17 t49,5 Odette (maire) et le ticket doré devant elle, légende « glisser » (objet OUI, regarder OUI).
+  18 t52,5 Odette, mains vers l'avant avec les clés, légende « ma » (clés OUI, donner OUI).
+  19 t55,5 Odette mains tendues avec les clés, légende « Toi » (clés OUI, donner OUI).
+  20 t58,5 Gaspard assis et grande clé dorée au premier plan, sans légende ; fin de scène/carte de fin, geste donner non mesuré à cet instant (pose 0,08).
+
+=====================================================================
+6) LIMITES ET POINTS À CONNAÎTRE
+=====================================================================
+- Mode essai de style : 261 mots / 18 scènes / 58,9 s est hors de la fenêtre 362–396 mots ; accepté uniquement avec l'option `--essai`, avec l'avertissement visible ci-dessus.
+- Objet attendu non visible : scène 2, le « four » n'est pas identifiable dans la foule en extérieur (objet mesuré dans le cadre mais non distinct à l'image) → 12/13 objets attendus visibles ; la foule, elle, est bien visible (7/7).
+- Planches et gestes : les planches sont prises toutes les 3 s, pas au pic du geste. Six planches montrent un geste NON à leur instant précis alors que le beat est OUI à son milieu : 01 et 02 (course en début/fin de sc. 1), 10 et 12 (réactions en début de scène), 14 (ramasser à 43,5° au lieu de 65,9° au pic), 20 (fin de scène/carte de fin). Le bilan par beat reste 18/18 gestes lisibles (7/7 règles mesurées).
+- Inserts et foules : pour un insert, « geste visible » = objet + contexte lisibles (pas de geste d'acteur) ; pour une foule, « geste visible » = ≥ 5 figurants visibles avec bouches ouvertes/poses mesurées, pas un geste individuel.
+- Scène 6 : le gâteau remplace le bonbon (écart assumé) ; scène 7 : l'étiquette remplace le ruban adhésif et se voit tenue devant le buste/la bouche, pas littéralement collée sur les lèvres ; scène 14 : la chaussette est conservée en 2e objet, discrète à l'image.
+- Réactions sc. 10/12 : les planches montrent surtout la boulangère souriante (sc. 10) et Gaspard souriant avec un rouleau blanc (sc. 12) ; les verbes « regarder » sont mesurés au pic mais la réaction de Gaspard (détourner les yeux / serrer les lèvres) se lit mal sur ces images fixes.
+- Scène 15 : bande verte pleine en bas du cadre (sol de la place au crépuscule) ; la foule, les bouches ouvertes et le décor restent lisibles au-dessus.
+- Clés sc. 18 : mesurées visibles et gesture « donner » mesuré (mi-scène et avant la dernière phrase t = 55,76 s) ; à l'image elles sont petites aux t = 52,5/55,5 s et ne deviennent grandes que sur la planche 20 (fin, sans geste). Les sous-titres masquent parfois le bas des objets (planches 05, 14, 18, 19).
+- Scène 2 et 15 en extérieur (`street`) pour que les foules s'affichent ; scène 9 en `bakery/midi` pour le cadrage ; scène 17 portée par Odette.
+- Titres à l'écran : OFF (aucun gros titre sur les planches), sous-titres mot-à-mot en bas inchangés.
+- UI : « Aperçu studio — Durée ≈ 0 s » est une valeur cosmétique (la carte script affiche ≈ 62 s). Le serveur 4472 tourne encore avec le catalogue chargé avant l'ajout d'`orange` ; un redémarrage rechargera l'entrée pour l'UI (le contrôle, l'import et le rendu utilisent le catalogue disque / la scène 3D et sont passés).
+- MP4 hors Git (`C:/Sauvegardes/Montaj_rendus/s2_ticket_v2.mp4`) ; aucun MP4/MP3 n'est commité. Les CSV audio écrits automatiquement par le script de rendu ne sont pas utilisés comme référence de preuve (leurs bornes internes diffèrent légèrement des silences réellement décodés dans le MP4, vérifiés ci-dessus).

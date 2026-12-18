@@ -981,7 +981,10 @@ const OBJECT_RULES = [
   { emoji: "\u{1F381}", words: ["cadeau", "cadeaux", "gift"] },
   { emoji: "\u{1F4BB}", words: ["ordinateur", "laptop", "computer"] },
   { emoji: "\u26BD", words: ["ballon", "football", "ball"] },
-  { emoji: "\u{1F9FE}", words: ["reçu", "recu", "reçus", "recus", "ticket", "tickets", "facture", "factures", "receipt"] },
+  // Série 32 : le ticket doré de l'histoire a sa propre règle AVANT le reçu :
+  // « ticket » ne doit plus sortir en 🧾 (reçu) mais en 🎟️ (modèle ticket doré).
+  { emoji: "\u{1F39F}\uFE0F", words: ["ticket", "tickets"] },
+  { emoji: "\u{1F9FE}", words: ["reçu", "recu", "reçus", "recus", "facture", "factures", "receipt"] },
   { emoji: "\u{1F5A8}\uFE0F", words: ["imprimante", "imprimantes", "photocopieur", "photocopieuse", "printer"] },
   { emoji: "\u{1F944}", words: ["cuillère", "cuillere", "cuillères", "cuilleres", "fourchette", "spoon"] },
   { emoji: "\u{1F52A}", words: ["couteau", "knife"] },

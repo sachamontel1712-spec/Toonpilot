@@ -102,6 +102,9 @@ const ALIAS: Record<string, string> = {
   cause: "cause", "suite de": "cause", suite: "cause", raison: "cause", lien: "cause",
   obstacle: "obstacle",
   objet: "objet", "objet cle": "objet", prop: "objet",
+  // Série 32 : type de plan explicite (un beat = un plan typé) et figurants.
+  type: "planType", plantype: "planType", "type de plan": "planType",
+  figurants: "figurants", "nb figurants": "figurants",
   qui: "qui", personnage: "qui", focus: "qui",
   emoji: "emoji",
   text: "text", "texte a l ecran": "text", ecran: "text", "mot cle": "text",
@@ -167,6 +170,13 @@ function sceneDepuis(valeurs: Record<string, string>): ImportedScene | null {
   if (valeurs.text) s.text = nettoieTexte(valeurs.text).toUpperCase();
   if (valeurs.emoji) s.emoji = nettoieTexte(valeurs.emoji);
   if (valeurs.mood) s.mood = nettoieTexte(valeurs.mood);
+  if (valeurs.planType) {
+    const pt = plat(valeurs.planType);
+    if (["action", "foule", "insert", "reaction", "face"].includes(pt)) s.planType = pt;
+  }
+  if (valeurs.figurants && Number.isFinite(Number(valeurs.figurants)) && Number(valeurs.figurants) > 0) {
+    s.figurants = Math.max(5, Math.min(7, Number(valeurs.figurants)));
+  }
   if (!narration && !s.text) return null;
   return s;
 }
@@ -210,7 +220,19 @@ function parseTexte(texte: string): ImportedScript {
   });
   const source: string[] = [];
   for (const brute of lignesTexte) {
-    const m = brute.match(NUM);
+    // Série 32 : directives de beat en fin de ligne, après une barre verticale :
+    // « … bakery/midi ranger | type=insert objet=ticket ». Elles ne comptent
+    // jamais dans la narration (donc pas dans les mots).
+    const mDir = brute.match(/^(.*?)\s+\|\s*((?:(?:type|plan|objet|figurants)\s*=\s*[a-zA-Zà-ÿ0-9_-]+\s*)+)$/);
+    const directives: Record<string, string> = {};
+    const ligneUtile = mDir ? mDir[1] : brute;
+    if (mDir) {
+      for (const kv of mDir[2].trim().split(/\s+/)) {
+        const iE = kv.indexOf("=");
+        if (iE > 0) directives[plat(kv.slice(0, iE))] = kv.slice(iE + 1).trim();
+      }
+    }
+    const m = ligneUtile.match(NUM);
     if (!m) {
       source.push(brute);
       continue;
@@ -232,6 +254,9 @@ function parseTexte(texte: string): ImportedScript {
     source.push(`SCENE ${m[1]}`, `narration: ${corps}`);
     if (titreScene) source.push(`cartouche: ${titreScene}`);
     if (lieu) source.push(`lieu: ${lieu}`, `heure: ${heure}`, `action: ${action}`);
+    if (directives.type || directives.plan) source.push(`type: ${directives.type || directives.plan}`);
+    if (directives.objet) source.push(`objet: ${directives.objet}`);
+    if (directives.figurants) source.push(`figurants: ${directives.figurants}`);
     source.push("");
   }
   const lignes = source;
@@ -372,8 +397,15 @@ function finit(s: ImportedScript): ImportedScript {
     // Un beat = un plan : le type de plan est fixé ici (action, foule, insert,
     // reaction, face) pour que le rendu montre le geste de la phrase.
     const b = analyserBeat(0, sc.narration, sc.action || "", sc.objet || "");
-    sc.planType = b.type;
-    if (b.figurants) sc.figurants = b.figurants;
+    // Série 32 : un type de plan écrit dans le script (type=insert, etc.) est
+    // prioritaire ; sinon le type est déduit de la phrase comme avant.
+    const ptEcrit = plat(sc.planType || "");
+    sc.planType = ["action", "foule", "insert", "reaction", "face"].includes(ptEcrit) ? ptEcrit : b.type;
+    if (sc.planType === "foule") {
+      sc.figurants = Math.max(5, Math.min(7, Number(sc.figurants) || Number(b.figurants) || 7));
+    } else if (b.figurants && !sc.figurants) {
+      sc.figurants = b.figurants;
+    }
   }
   return {
     ...s,

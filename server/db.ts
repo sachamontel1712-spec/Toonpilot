@@ -59,6 +59,11 @@ export type Video = {
   stats?: PostStats;
   /** Suite en plusieurs parties : la même histoire découpée (1/3, 2/3, 3/3). */
   serie?: SerieInfo;
+  /** Série 32 : relecture de sens (3 phrases) affichée dans l'écran de l'histoire. */
+  relecture?: { sens?: any };
+  /** Script importé à la main (hors IA) et mode essai de style éventuel. */
+  importe?: boolean;
+  essaiStyle?: boolean;
 };
 
 export type SerieInfo = {
