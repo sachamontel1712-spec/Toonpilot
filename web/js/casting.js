@@ -216,6 +216,9 @@ export function castDeScene(scene, distribution) {
   const nomme = (p) => !!p && nomCite(texte, p.nom);
   const out = { ...vide };
   if (nomme(distribution.heros)) out.heros = distribution.heros;
+  // Série 28 : narration à la première personne (« je », « moi », « mon ») →
+  // le narrateur est le héros de la scène, même sans répéter son prénom.
+  if (/(^|[^a-zà-ÿ])(je|j['’]|moi|mon|ma|mes)([^a-zà-ÿ]|$)/i.test(net(texte))) out.heros = out.heros || distribution.heros;
   if (nomme(distribution.secondaire)) out.secondaire = distribution.secondaire;
   if (nomme(distribution.central)) out.central = distribution.central;
   // `qui` : la scène dit elle-même qui agit.

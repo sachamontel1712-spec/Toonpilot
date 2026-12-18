@@ -756,6 +756,15 @@ const ACTION_ALIAS = {
   pull: "emmener",
   watch: "regarder",
   lookat: "regarder",
+  // Série 28 : identifiants français du catalogue d'actions V1.
+  courir: "run",
+  pleurer: "cry",
+  dormir: "sleep",
+  asseoir: "sit",
+  rire: "laugh",
+  sauter: "jump",
+  tomber: "fall",
+  pointer: "point",
 };
 
 function applyAction(c, act, t, q = 0) {
@@ -1115,6 +1124,127 @@ function applyAction(c, act, t, q = 0) {
     c.armL.rotation.x = -mw * 0.42;
     c.armR.rotation.x = mw * 0.42;
     c.body.rotation.x = 0.05;
+  } else if (act === "courir_reculer") {
+    const r = Math.sin(t * 9.5);
+    c.legL.rotation.x = r * 0.85;
+    c.legR.rotation.x = -r * 0.85;
+    c.armL.rotation.x = r * 0.65;
+    c.armR.rotation.x = -r * 0.65;
+    c.body.rotation.x = -0.18;
+    c.root.position.y = Math.abs(r) * 0.05;
+  } else if (act === "arreter") {
+    // arrêt net : jambes écartées, bras levés en protection, buste en arrière
+    c.legL.rotation.x = -0.25;
+    c.legR.rotation.x = 0.22;
+    c.legL.rotation.z = 0.22;
+    c.legR.rotation.z = -0.22;
+    c.armL.rotation.x = -1.2;
+    c.armR.rotation.x = -1.2;
+    c.armL.rotation.z = 0.3;
+    c.armR.rotation.z = -0.3;
+    c.body.rotation.x = -0.12;
+    c.head.rotation.x = -0.06;
+  } else if (act === "manger") {
+    // main vers la bouche, tête qui hoche
+    const f = Math.sin(t * 5.2);
+    c.armR.rotation.x = -1.9 + f * 0.3;
+    c.armR.rotation.z = -0.34;
+    c.armL.rotation.x = -0.55;
+    c.head.rotation.x = 0.08 + f * 0.04;
+    c.body.rotation.x = 0.04;
+  } else if (act === "boire") {
+    const f = Math.sin(t * 3.0);
+    c.armR.rotation.x = -2.1 + f * 0.25;
+    c.armR.rotation.z = -0.3;
+    c.head.rotation.x = -0.16 - f * 0.08;
+    c.body.rotation.x = -0.04;
+  } else if (act === "couper_cheveux") {
+    // deux mains au-dessus de la tête, geste de ciseaux
+    const f = Math.sin(t * 6.5);
+    c.armL.rotation.x = -2.2;
+    c.armR.rotation.x = -2.2;
+    c.armL.rotation.z = 0.5 + f * 0.22;
+    c.armR.rotation.z = -0.5 - f * 0.22;
+    c.head.rotation.x = 0.1;
+    c.body.rotation.x = 0.08;
+  } else if (act === "serrer_main") {
+    // main tendue devant, pompage de la poignée de main
+    const f = Math.sin(t * 5.5) * 0.12;
+    const g = 0.05 + 0.95 * Math.min(1, Math.max(0, q) * 2.2);
+    c.armR.rotation.x = -1.25 * g + f;
+    c.armR.rotation.z = -0.1;
+    c.armL.rotation.x = -0.85 * g;
+    c.armL.rotation.z = 0.1;
+    c.body.rotation.x = 0.08;
+    c.head.rotation.x = -0.03;
+  } else if (act === "embrasser") {
+    const g = 0.08 + 0.92 * Math.min(1, Math.max(0, q) * 2.0);
+    c.body.rotation.x = 0.2 * g;
+    c.head.rotation.x = 0.12 * g;
+    c.armL.rotation.x = -1.35 * g;
+    c.armR.rotation.x = -1.35 * g;
+    c.armL.rotation.z = 0.32;
+    c.armR.rotation.z = -0.32;
+  } else if (act === "ramasser") {
+    // se baisser, main au sol, puis se relever en tenant l'objet
+    const k = clamp(q);
+    const bend = k < 0.5 ? lerp(0.1, 1.05, k / 0.5) : lerp(1.05, 0.22, (k - 0.5) / 0.5);
+    c.body.rotation.x = bend;
+    c.head.rotation.x = -0.35 * bend;
+    c.armR.rotation.x = -0.3 - 0.9 * (bend / 1.05);
+    c.armL.rotation.x = -0.25 - 0.5 * (bend / 1.05);
+    c.legL.rotation.x = -0.35 * (bend / 1.05);
+    c.legR.rotation.x = 0.25 * (bend / 1.05);
+  } else if (act === "ranger") {
+    const f = Math.sin(t * 3.4) * 0.15;
+    c.armR.rotation.x = -0.75 + f;
+    c.armR.rotation.z = -0.55;
+    c.armL.rotation.x = -0.3;
+    c.body.rotation.x = 0.12;
+    c.head.rotation.x = 0.12;
+  } else if (act === "ouvrir" || act === "fermer" || act === "sonner") {
+    const f = act === "sonner" ? Math.abs(Math.sin(t * 7)) * 0.18 : Math.sin(t * 2.4) * 0.22;
+    const g = 0.1 + 0.9 * Math.min(1, Math.max(0, q) * 2.0);
+    c.armR.rotation.x = -(act === "sonner" ? 1.35 : 1.0) * g - f;
+    c.armR.rotation.z = -0.12;
+    c.armL.rotation.x = -0.2;
+    c.body.rotation.x = act === "fermer" ? 0.14 : 0.05;
+    c.legL.rotation.x = 0.12;
+    c.legR.rotation.x = -0.1;
+  } else if (act === "sourire") {
+    const f = Math.sin(t * 2.2);
+    c.armR.rotation.x = -0.55 - f * 0.15;
+    c.armR.rotation.z = -0.35;
+    c.armL.rotation.x = -0.35;
+    c.head.rotation.x = -0.05;
+    c.head.rotation.z = 0.06 * f;
+    c.root.position.y = Math.abs(f) * 0.025;
+  } else if (act === "applaudir") {
+    const f = Math.sin(t * 11);
+    c.armL.rotation.x = -1.45;
+    c.armR.rotation.x = -1.45;
+    c.armL.rotation.z = -0.45 - f * 0.35;
+    c.armR.rotation.z = 0.45 + f * 0.35;
+    c.head.rotation.x = -0.08;
+    c.body.rotation.x = -0.04;
+  } else if (act === "crier") {
+    const f = Math.sin(t * 6.2);
+    c.armL.rotation.x = -2.4 - f * 0.2;
+    c.armR.rotation.x = -2.4 + f * 0.2;
+    c.armL.rotation.z = 0.4;
+    c.armR.rotation.z = -0.4;
+    c.head.rotation.x = -0.14;
+    c.body.rotation.x = -0.06 + f * 0.03;
+    c.root.position.y = Math.abs(f) * 0.03;
+    // bouche grande ouverte
+    try {
+      if (c.mouthCurve) c.mouthCurve.visible = false;
+      if (c.mouthOpen) {
+        c.mouthOpen.visible = true;
+        c.mouthOpen.scale.set(0.95, 0.95, 1);
+      }
+      if (c.teeth) c.teeth.visible = true;
+    } catch {}
   }
 
   // Une robe ne suit pas une jambe qui part à 70° : courir, s'asseoir ou
@@ -1588,6 +1718,15 @@ function makeProp(emoji, pal) {
       g.add(head);
     }
     g.position.y = 1.05;
+  } else if (e.includes("🍊")) {
+    // orange : sphère orange vif, feuille verte, posée au sol
+    const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 16), MAT(0xf59a1a));
+    g.add(fruit);
+    g.add(box(0.1, 0.08, 0.05, MAT(0x5a3a1a), 0, 0.4, 0));
+    const leaf = box(0.22, 0.05, 0.12, MAT(0x3f9a4a), 0.16, 0.44, 0);
+    leaf.rotation.z = -0.35;
+    g.add(leaf);
+    g.position.y = 0.42;
   } else if (e.includes("🥖")) {
     // baguette : longue, dorée, avec ses entailles
     const bread = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 1.9, 14), MAT(0xd9a44a));
@@ -5457,7 +5596,7 @@ export function createStage3D(W, H, style, video, timeline) {
   // une expression régulière sur des émojis compare des demi-octets UTF-16 et
   // acceptait n'importe quel émoji, d'où un cube gris pour l'imprimante ou
   // l'hôpital, qui n'ont pas de modèle.
-  const PROP_SET = new Set(["🎂", "🚲", "⛔", "🚪", "🗝", "🔑", "🪑", "🛋", "🏠", "🏚", "🪞", "🪟", "🕯", "🔦", "🌙", "🚦", "📕", "✏", "📮", "🪧", "📷", "✉", "📱", "🎒", "💰", "🎁", "💻", "⚽", "🔪", "🍾", "☂", "🧦", "🪁", "🖍", "🏷", "🎩", "🧳", "🧾", "🖨", "🥄", "🏥", "🥾", "🧹", "🍲", "💡", "🎟", "🥽", "🖼", "📜", "🔧", "🥖", "👟", "🔥", "☕"]);
+  const PROP_SET = new Set(["🎂", "🚲", "⛔", "🚪", "🗝", "🔑", "🪑", "🛋", "🏠", "🏚", "🪞", "🪟", "🕯", "🔦", "🌙", "🚦", "📕", "✏", "📮", "🪧", "📷", "✉", "📱", "🎒", "💰", "🎁", "💻", "⚽", "🍊", "🔪", "🍾", "☂", "🧦", "🪁", "🖍", "🏷", "🎩", "🧳", "🧾", "🖨", "🥄", "🏥", "🥾", "🧹", "🍲", "💡", "🎟", "🥽", "🖼", "📜", "🔧", "🥖", "👟", "🔥", "☕"]);
   const hasPropModel = (emoji) => [...String(emoji || "").replace(/\uFE0F/g, "")].some((c) => PROP_SET.has(c));
   function setProp(emoji, visible, count = 1) {
     if (currentProp) {
@@ -6188,6 +6327,14 @@ export function createStage3D(W, H, style, video, timeline) {
         };
       }
     }
+    // Série 28 : une réaction est courte (≤ 1,5 s) : la scène se coupe en
+    // plans de ~1,3 s, le premier est un visage, le suivant montre l'action.
+    if (!endZone && cur?.planType === "reaction" && !api.override && !api.poster) {
+      const finR = timeline.scenes[idx + 1]?.start ?? ((cur?.start || 0) + (cur?.dur || 3));
+      const spanR = Math.max(0.8, finR - (cur?.start || 0));
+      const nR = Math.max(2, Math.round(spanR / 1.3));
+      plans = { count: nR, dur: spanR / nR, at: (l) => Math.min(nR - 1, Math.max(0, Math.floor(l / (spanR / nR)))) };
+    }
     const pi = endZone ? 0 : plans.at(local);
     const planLocal = endZone ? local : Math.max(0, local - pi * plans.dur);
     // le personnage secondaire nommé dans la scène a droit à son propre plan
@@ -6244,6 +6391,19 @@ export function createStage3D(W, H, style, video, timeline) {
       planShotCur.cam = "drift";
       planKindKey = `${idx}:${pi}`;
       planKindOverride = planFocV21.kind;
+    }
+    // Série 28 : le type de plan du beat (action, foule, insert, réaction, face)
+    // passe APRÈS tous les choix automatiques : un beat = un plan qui MONTRE
+    // le geste (ou l'objet en insert, ou le visage en réaction).
+    if (!endZone && cur?.planType) {
+      const pt = cur.planType;
+      if (pt === "foule") planShotCur.kind = "crowd";
+      else if (pt === "action") planShotCur.kind = ["courir", "courir_reculer", "marcher"].includes(String(cur.action || "")) ? "wide" : "medium";
+      else if (pt === "insert") planShotCur.kind = sceneProp(cur) ? "insert" : "medium";
+      else if (pt === "reaction") planShotCur.kind = pi === 0 ? "close" : "medium";
+      else if (pt === "face") planShotCur.kind = "close";
+      planKindKey = `${idx}:${pi}`;
+      planKindOverride = planShotCur.kind;
     }
     // ce que la scène raconte : courir, se cacher, s'asseoir, pleurer…
     // L'action vient du texte. Un objet nommé sans verbe se tend vers la caméra :
@@ -6333,10 +6493,11 @@ export function createStage3D(W, H, style, video, timeline) {
       target = new THREE.Vector3(0, 1.9, -1.2);
       fov = 44;
     } else if (planShotCur.kind === "crowd") {
-      // plan large : la foule passe derrière le personnage
-      camPos = new THREE.Vector3(lerp(2.1, -1.3, ease(q)), 3.2, 9.4);
-      target = new THREE.Vector3(0, 1.9, -2.6);
-      fov = 56;
+      // Série 28 : plan de foule élargi et surélevé pour que les 3 rangs de
+      // figurants (3+3+2 en quinconce) tiennent ENTIERS dans le cadre.
+      camPos = new THREE.Vector3(lerp(0.8, -0.8, ease(q)), 5.4, 20.7);
+      target = new THREE.Vector3(0, 1.85, -1.8);
+      fov = 46;
     } else if (planShotCur.kind === "top") {
       // plongée à ~45° : assez haute pour voir le sol et la foule, assez
       // inclinée pour que les corps se lisent debout (vue à la verticale, les
@@ -6996,15 +7157,45 @@ export function createStage3D(W, H, style, video, timeline) {
       // jamais de figurant dans un insert, un visage ou un plan serré : il
       // passait devant l'objet et se faisait couper en deux
       const crowdKinds = ["wide", "crowd", "aerial", "top", "city", "medium"];
-      // Deux figurants au plus, aucun en intérieur, plus rares la nuit.
-      const nbFig = distribution
-        ? figurantsDe({ interieur: isIndoorSet(currentSet), heure: cur?.heure || "jour", presents: nbPresents })
-        : 99;
-      crowdGroup.visible = crowdKinds.includes(planShotCur.kind) && placeId !== "interior" && nbFig > 0;
+      // Série 28 : un plan FOULE (5 à 12 figurants) fait le MÊME geste que le
+      // sujet : « tout le monde se serre la main », « la rue crie bonjour ».
+      const estFoule = !endZone && cur?.planType === "foule";
+      const nbFigFoule = Math.max(5, Math.min(12, Number(cur?.figurants) || 8));
+      // Deux figurants au plus en décor normal, aucun en intérieur, plus rares la nuit.
+      const nbFig = estFoule
+        ? nbFigFoule
+        : distribution
+          ? figurantsDe({ interieur: isIndoorSet(currentSet), heure: cur?.heure || "jour", presents: nbPresents })
+          : 99;
+      crowdGroup.visible = estFoule ? planShotCur.kind === "crowd" && placeId !== "interior" : crowdKinds.includes(planShotCur.kind) && placeId !== "interior" && nbFig > 0;
       if (crowdGroup.visible) {
+        const actFoule = cur?.action || (cur?.planType === "foule" ? "crier" : "marcher");
         for (let i = 0; i < crowd.length; i++) {
           const p = crowd[i];
           p.c.root.visible = i < nbFig;
+          if (estFoule) {
+            // Grille fixe : 0 chevauchement (1,55 d'écart en largeur, 1,15 en
+            // profondeur), tous orientés vers le sujet / la caméra, tous entiers.
+            // Une seule rangée large, espacée de 1,15 : aucun figurant n'en
+            // cache un autre, tous sont entiers et font face à la caméra.
+            const x = (i - (nbFig - 1) / 2) * 1.15;
+            p.c.root.position.set(x, 0, -1.8);
+            p.c.root.rotation.y = 0;
+            poseCharacter(p.c, {
+              t: t + p.ph,
+              walk: 0,
+              phase: 0,
+              talk: actFoule === "crier" || actFoule === "parler" ? 0.8 : 0,
+              gesture: 0,
+              gestureL: 0,
+              lean: 0,
+              gaze: 0,
+              mood: "happy",
+              still: false,
+            });
+            applyAction(p.c, actFoule, t + i * 0.13, q);
+            continue;
+          }
           // les figurants parcourent toute la rue, pas un petit tronçon
           const span = CROWD_SPAN;
           const x = -13 + ((((p.base + t * p.speed * p.dir) + 13) % span) + span) % span;
@@ -7023,6 +7214,18 @@ export function createStage3D(W, H, style, video, timeline) {
             still: true,
           });
         }
+      }
+      // Série 28 : caméra du plan de foule, reculée juste assez pour que les
+      // nbFig figurants (5 à 12) tiennent tous entiers en largeur.
+      if (estFoule && planShotCur.kind === "crowd") {
+        try {
+          const demiLargeur = ((nbFig - 1) / 2) * 1.15 + 0.62;
+          const zC = Math.max(12.8, (demiLargeur / (Math.tan(23 * Math.PI / 180) * (1080 / 1920))) * 1.1);
+          camera.position.set(lerp(0.8, -0.8, ease(q)), 5.4, zC);
+          camera.fov = 46;
+          camera.updateProjectionMatrix();
+          camera.lookAt(0, 1.85, -1.8);
+        } catch {}
       }
       // voitures : la rue vit derrière le personnage
       const cars = sets.get(currentSet)?.userData.cars || [];
@@ -7048,11 +7251,22 @@ export function createStage3D(W, H, style, video, timeline) {
     const texteScene = String(cur?.narration || "");
     const herosPronom = /(^|[^a-zà-ÿ])(il|ils)([^a-zà-ÿ]|$)/.test(texteScene.toLowerCase()) && (!sceneCast || sceneCast.aucun);
     const nommeSeul = sceneCast && !sceneCast.aucun ? sceneCast : null;
-    hero.root.visible = plansV21
-      ? planFocV21.focus !== "secondaire" && planFocV21.focus !== "central"
-      : distribution ? !!(sceneCast?.heros || endZone || (insertPlan && !nommeSeul) || herosPronom) : true;
+    // Série 28 : un insert est un GROS PLAN DE L'OBJET clé : les personnages
+    // sortent du champ pour que l'objet (baguette, orange, sac, miroir) se lise.
+    // Série 28 : un plan action / réaction / face sans aucun personnage nommé
+    // (ex. « Depuis, personne n'a osé lui dire… », « Alors toi, tu dis… »)
+    // montre quand même le narrateur : jamais une rue vide sur une phrase.
+    const planSansNomQuiMontre = !!cur?.planType && ["action", "reaction", "face"].includes(String(cur.planType)) && !!sceneCast?.aucun;
+    hero.root.visible = insertPlan
+      ? false
+      : plansV21
+        ? planFocV21.focus !== "secondaire" && planFocV21.focus !== "central"
+        : distribution ? !!(sceneCast?.heros || endZone || herosPronom || planSansNomQuiMontre) : true;
     // Un insert ne cache le secondaire que s'il n'est pas le personnage nommé.
-    if (insertPlan && !sceneCast?.secondaire) partner.root.visible = false;
+    if (insertPlan) {
+      partner.root.visible = false;
+      for (const [, gP] of guestCast) { if (gP?.root) gP.root.visible = false; }
+    }
 
     // ---- garde-fou de cadrage : le personnage reste TOUJOURS entier dans l'image
     // (plus de tête ni d'épaule tranchée par le bord droit)
@@ -7240,6 +7454,22 @@ export function createStage3D(W, H, style, video, timeline) {
         propHolder.position.set(rP.position.x, porte.pose ? 0.05 : 1.46 * scP, rP.position.z + (porte.pose ? 0.95 : 1.02) * scP);
         propHolder.scale.setScalar(1.05);
       }
+      // Série 28 : vraie caméra d'insert, cadrée sur l'objet réellement posé
+      // (centre et taille de sa boîte) : l'objet remplit l'image, les
+      // personnages sont hors champ.
+      try {
+        propHolder.updateMatrixWorld(true);
+        const bbI = new THREE.Box3().setFromObject(propHolder);
+        if (!bbI.isEmpty()) {
+          const cI = bbI.getCenter(new THREE.Vector3());
+          // caméra devant le décor (z = 7.0, jamais dans un arbre ou un mur),
+          // zoom fov 32 : l'objet remplit le cadre, les personnages sont cachés.
+          camera.position.set(cI.x * 0.3 + 0.2, Math.max(1.35, cI.y + 0.65), 7.0);
+          camera.fov = 32;
+          camera.updateProjectionMatrix();
+          camera.lookAt(cI.x, cI.y + 0.12, cI.z);
+        }
+      } catch {}
     } else if (!endZone && ["medium", "wide", "two", "track", "guest", "close", "face", "top", "crowd"].includes(planShotCur.kind)) {
       setProp(propEmoji, true, copies);
       // l'objet nommé est TOUJOURS près du héros (ou dans sa main), jamais
@@ -9195,11 +9425,60 @@ export function createStage3D(W, H, style, video, timeline) {
           repere_ascenseur_visible = vusR.size;
         }
       }
+      // Série 28 : figurants entiers / têtes coupées / chevauchement, et
+      // amplitude du geste joué (preuve automatique « action visible »).
+      let figurantsMes = { n: 0, entiers: 0, tetesCoupees: 0, chevauchement: 0 };
+      try {
+        if (crowdGroup.visible) {
+          const vis = crowd.filter((p) => p.c.root.visible);
+          figurantsMes.n = vis.length;
+          const coins = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+          const bbF = new THREE.Box3();
+          for (const p of vis) {
+            bbF.setFromObject(p.c.root);
+            if (bbF.isEmpty()) continue;
+            let k = 0;
+            for (const xx of [bbF.min.x, bbF.max.x]) for (const yy of [bbF.min.y, bbF.max.y]) for (const zz of [bbF.min.z, bbF.max.z]) coins[k++].set(xx, yy, zz);
+            let dedans = true, teteCoupee = false;
+            for (const c3 of coins) {
+              c3.project(camera);
+              if (c3.y > 1.0) teteCoupee = true;
+              if (Math.abs(c3.x) > 1.0 || Math.abs(c3.y) > 1.0 || c3.z > 1.0 || c3.z < -1.0) dedans = false;
+            }
+            if (dedans) figurantsMes.entiers += 1;
+            if (teteCoupee) figurantsMes.tetesCoupees += 1;
+          }
+          for (let a = 0; a < vis.length; a++) {
+            for (let b = a + 1; b < vis.length; b++) {
+              const pa = vis[a].c.root.position, pb = vis[b].c.root.position;
+              if (Math.abs(pa.x - pb.x) < 1.0 && Math.abs(pa.z - pb.z) < 0.7) figurantsMes.chevauchement += 1;
+            }
+          }
+        }
+      } catch {}
+      let poseAmplitude = 0;
+      try {
+        const mainsPose = [hero, partner, ghost];
+        for (const [, gP] of guestCast) mainsPose.push(gP);
+        if (crowdGroup.visible) for (const cP of crowd) if (cP.c.root.visible) mainsPose.push(cP.c);
+        for (const cM of mainsPose) {
+          if (!cM || !cM.root || !cM.root.visible) continue;
+          for (const part of [cM.armL, cM.armR, cM.legL, cM.legR]) {
+            if (part) poseAmplitude = Math.max(poseAmplitude, Math.abs(part.rotation.x), Math.abs(part.rotation.z));
+          }
+          if (cM.body) poseAmplitude = Math.max(poseAmplitude, Math.abs(cM.body.rotation.x));
+        }
+      } catch {}
       api.verif = {
         t: +t.toFixed(2),
         scene: idx,
         persos,
         objet,
+        plan_type: cur?.planType || "",
+        plan_kind: planShotCur.kind,
+        action_jouee: act || "",
+        pose_amplitude: +poseAmplitude.toFixed(3),
+        figurants: figurantsMes,
         camera_dans_piece,
         pct_hors_decor,
         prop_dans_mur,

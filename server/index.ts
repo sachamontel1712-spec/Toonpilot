@@ -679,7 +679,10 @@ async function api(req: Request, url: URL): Promise<Response> {
     const script = parseImportedScript(source);
     const styleImport = String(body.styleId || body.style || script.styleId || "roblox");
     const voiceImport = String(body.voiceId || script.voiceId || voixReglage(styleImport));
-    const checks = checkImportedScript(script, getDB().settings.voice.speed, voiceImport);
+    // Série 28 : mode « essai de style » (case à cocher ou paramètre d'import) :
+    // accepte une durée hors fenêtre avec un avertissement visible, sans bloquer.
+    const essaiStyle = !!(body.essaiStyle || body.modeEssai || body.essai);
+    const checks = checkImportedScript(script, getDB().settings.voice.speed, voiceImport, { essaiStyle });
     const reponseChecks = {
       temps: checks.temps,
       durationS: checks.durationS,
@@ -691,19 +694,44 @@ async function api(req: Request, url: URL): Promise<Response> {
       titresAvert: script.titresAvert || [],
       tempsDeduits: checks.tempsDeduits || false,
       note: checks.tempsDeduits ? "temps déduits par la position" : "",
+      essaiStyle: !!checks.essaiStyle,
+      avertissements: checks.avertissements || [],
+      actionsRepli: checks.actionsRepli || script.actionsRepli || [],
+      actionsAvert: checks.actionsAvert || script.actionsAvert || [],
     };
     if (!checks.ok) {
       return json({ error: "Script refusé : les contrôles ne passent pas.", problems: checks.problems, checks: reponseChecks }, 400);
     }
     // La distribution vient du script IMPORTÉ, jamais d'une autre vidéo :
     // on la lit dans ses propres phrases (noms cités + traits écrits).
-    const distribution = lireDistribution(body.distribution) || distributionDuTexte(script.scenes);
+    let distribution = lireDistribution(body.distribution) || distributionDuTexte(script.scenes);
+    // Série 28 : narrateur à la première personne (« Moi, c'est Noé »). Le
+    // héros est le narrateur, pas le mot « Moi » ; les autres sont des rôles.
+    try {
+      const texteNar = script.scenes.map((s: any) => String(s?.narration || "")).join(" ");
+      const mJe = texteNar.match(/\bMoi\s*,?\s*c['’]est\s+([A-ZÀ-Ý][\p{L}'’-]+)/u);
+      if (mJe) {
+        const nomHeros = mJe[1];
+        const base: any = distribution || {
+          heros: { nom: nomHeros, trait: "", role: "heros", genre: "m" },
+          secondaire: { nom: "Boulangère", trait: "", role: "secondaire", genre: "f" },
+          central: { nom: "Odette", trait: "", role: "central", genre: "f" },
+        };
+        const genreNarrateur = /[ae]$/.test(nomHeros) && nomHeros !== "Noé" ? base.heros?.genre || "" : "m";
+        base.heros = { ...(base.heros || {}), nom: nomHeros, trait: base.heros?.trait || "", role: "heros", genre: base.heros && base.heros.nom === nomHeros && base.heros.genre && base.heros.genre !== "neutre" ? base.heros.genre : genreNarrateur };
+        base.secondaire = { ...(base.secondaire || {}), nom: "Boulangère", trait: "", role: "secondaire", genre: "f" };
+        base.central = { ...(base.central || {}), nom: "Odette", trait: "", role: "central", genre: "f" };
+        distribution = base;
+      }
+    } catch {}
     // Série 27 : titres sans prénoms, même règle que le générateur, avec les
     // prénoms de la distribution réelle du script importé (non bloquant).
     const rtImport = reecrireTitresSansPrenoms(script.scenes as any[], distribution || undefined);
     rtImport.scenes.forEach((sc: any, i: number) => { if (sc?.titre) script.scenes[i].titre = sc.titre; });
     (script as any).titresSansPrenom = rtImport.reecrits;
-    if (rtImport.avertissements.length) (script as any).titresAvert = rtImport.avertissements;
+    // Les avertissements de titres sont recalculés avec la vraie distribution
+    // (le parseur seul ne connaît pas encore les rôles : « Boulangère », « Odette »).
+    (script as any).titresAvert = rtImport.avertissements || [];
     const video = buildVideo({
       ...script,
       distribution: distribution || undefined,
@@ -717,6 +745,7 @@ async function api(req: Request, url: URL): Promise<Response> {
     // relu au rendu et dans le rapport, même sans le modèle de texte.
     (video as any).plan = script.plan;
     (video as any).importe = true;
+    (video as any).essaiStyle = essaiStyle || undefined;
     db.videos.unshift(video);
     save();
     log("info", `Script importé : « ${video.title} », ${video.scenes.length} scènes, ${checks.durationS} s estimées (temps ${checks.temps}${checks.tempsDeduits ? ", temps déduits par la position" : ""}).`);

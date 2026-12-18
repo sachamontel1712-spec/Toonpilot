@@ -111,6 +111,8 @@ export type SmallArgs = {
   deja?: any[];
   /** Appelé après chaque scène valide (la tâche l'enregistre tout de suite). */
   onScene?: (scene: any, index: number, total: number) => void;
+  /** Série 28 : narrateur à la première personne (vrai par défaut). */
+  narrateur?: boolean;
 };
 
 type PlanScene = {
@@ -272,6 +274,17 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
   const cibleMots = Math.max(rythme.minMots, Math.min(rythme.maxMots, Math.round(Number(targetSeconds || 90) * rythme.motsParSeconde)));
   const parScene = Math.max(rythme.minSceneMots, Math.min(rythme.maxSceneMots, Math.round(cibleMots / n)));
   const capsPrenoms = plafondsPrenoms(n);
+  const narrateur = args.narrateur !== false && !english;
+  const consigneNarrateur = narrateur
+    ? [
+        "MODE NARRATEUR À LA PREMIÈRE PERSONNE (par défaut) :",
+        "- Accroche : « Dans ma [rue/ville/école/immeuble], [règle absurde] ». Puis « Moi, c'est [prénom] » UNE SEULE FOIS (scène 1).",
+        "- Ensuite le narrateur dit « je » ; les AUTRES personnages sont des rôles (ma mère, le boulanger, mamie, le facteur, la voisine), prénoms rares (plafond série 27).",
+        "- Structure : règle absurde → 3 à 4 gags concrets en rafale → enjeu personnel → escalade → retournement → question finale au spectateur (« Et toi, ... ? »).",
+        "- Chaque phrase de narration = un beat = un plan qui MONTRE le geste du verbe (sujet, action, objet, décor). Interdit : un personnage debout qui parle à la caméra. Le plan « face caméra » est réservé à l'accroche, à la chute et à la question finale (≤ 20 % du temps).",
+        "- Le modèle écrit les beats avec décor / sujet / verbe / objet, chacun dans les catalogues (décors, objets, actions).",
+      ].join("\n")
+    : "";
 
   // ---- 1. Le plan : un seul appel court, liste fermée de décors et de verbes.
   const planPrompt = [
@@ -280,6 +293,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
     `FENÊTRE DE MOTS : ${n} scènes, ${fenetreMots} ; cible ${cibleMots} mots (≈ ${parScene} mots par scène).`,
     `PLAFOND DES PRÉNOMS (tout le film) : héros ≤ ${capsPrenoms.heros}, secondaire ≤ ${capsPrenoms.secondaire}, central ≤ ${capsPrenoms.central} mentions ; au-delà, emploie il, elle ou le rôle.`,
     `GENRE DÉDUIT : déduis le genre de chaque personnage (m ou f) de son prénom, des pronoms et des accords du SUJET ; ne l'invente pas.`,
+    consigneNarrateur,
     english
       ? "Answer ONLY with compact JSON: {\"objectif\":\"what the returning character must finish, 8 words max\",\"objetCle\":\"one id from the OBJETS list\",\"revenant\":\"name + one visible detail\",\"heros\":\"name + one visible detail\",\"scenes\":[{\"temps\":\"a|b|c|d|e|f\",\"lieu\":\"<one id from the list>\",\"heure\":\"aube|jour|soir|nuit\",\"action\":\"<one verb from the list>\"}]}"
       : "Réponds UNIQUEMENT par un JSON compact : {\"objectif\":\"ce que le revenant doit finir, 8 mots maximum\",\"objetCle\":\"un identifiant de la liste OBJETS\",\"heros\":\"prénom + un détail visible PRIS DU SUJET (sinon le prénom seul)\",\"secondaire\":\"prénom + un détail visible PRIS DU SUJET (sinon le prénom seul)\",\"central\":\"le revenant ou l'objet central : prénom ou nom + un détail PRIS DU SUJET (sinon le nom seul)\",\"scenes\":[{\"temps\":\"a|b|c|d|e|f\",\"lieu\":\"<un identifiant de la liste>\",\"heure\":\"aube|jour|soir|nuit\",\"action\":\"<un verbe de la liste>\",\"obstacle\":\"l'obstacle de CETTE scène, tiré du sujet, 10 mots maximum\",\"fait\":\"le fait de la scène, 8 mots maximum\",\"qui\":\"heros|revenant|tous\"}]}",
@@ -384,6 +398,7 @@ export async function smallScript(args: SmallArgs): Promise<Script> {
       `FENÊTRE DU FILM : ${fenetreMots} ; cette scène ≈ ${parScene} mots.`,
       `PLAFOND DES PRÉNOMS : héros ≤ ${capsPrenoms.heros}, secondaire ≤ ${capsPrenoms.secondaire}, central ≤ ${capsPrenoms.central} mentions sur tout le film ; au-delà, emploie il, elle ou le rôle.`,
       `GENRE DÉDUIT : respecte le genre indiqué dans la DISTRIBUTION FIXE (homme/femme) ; ne change jamais les pronoms ni les accords.`,
+      consigneNarrateur,
       `TEMPS : ${cell.temps} (${cell.obstacle})`,
       `DÉCOR : ${cell.lieu} | HEURE : ${cell.heure} | GESTE : ${cell.action} | QUI AGIT : ${cell.qui}`,
       cell.fait ? `LIGNE DU PLAN POUR CETTE SCÈNE : ${cell.fait}` : "",

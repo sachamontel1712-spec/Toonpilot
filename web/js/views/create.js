@@ -184,11 +184,12 @@ function panelImport() {
         <input class="input" type="file" id="imp-file" accept=".json,.txt" /></div>
       <div class="field" style="margin-top:10px"><label class="label">ou colle le script ici</label>
         <textarea class="textarea" id="imp-text" rows="6" placeholder='{ "objectif": "…", "temps": [ { "id": "a", "resume": "…" } … ], "scenes": [ { "temps": "a", "lieu": "street", "heure": "jour", "action": "frapper", "narration": "…", "text": "…" } ] }'></textarea></div>
+      <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="imp-essai" /> Mode essai de style : accepter un script hors fenêtre de durée (avertissement visible, sans bloquer)</label>
       <div class="row" style="margin-top:10px;gap:10px">
         <button class="btn btn-primary" id="imp-go">Importer</button>
         <span class="small dim" id="imp-status"></span>
       </div>
-      <div class="hint" style="margin-top:8px">Le serveur vérifie les six temps (a → f) et une durée de 86 à 94 s. Si un point manque, il le dit ligne par ligne et n'importe rien.</div>
+      <div class="hint" style="margin-top:8px">Le serveur vérifie les six temps (a → f) et la fenêtre de mots de la voix choisie (Edge 362–396 mots / 86–94 s ; ElevenLabs 225–250 mots). Si un point manque, il le dit ligne par ligne et n'importe rien. Le mode essai de style accepte une durée hors fenêtre avec un avertissement.</div>
       <div id="imp-result" style="margin-top:10px"></div>
     </div>`;
 }
@@ -821,6 +822,8 @@ function bind(root, st, s) {
       const textEl = root.querySelector("#imp-text");
       const status = root.querySelector("#imp-status");
       const box = root.querySelector("#imp-result");
+      const essaiEl = root.querySelector("#imp-essai");
+      const essaiStyle = !!essaiEl?.checked;
       let text = (textEl?.value || "").trim();
       const file = fileEl?.files?.[0];
       if (file) {
@@ -839,7 +842,7 @@ function bind(root, st, s) {
         const res = await fetch("/api/videos/import", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, style: draft.styleId }),
+          body: JSON.stringify({ text, style: draft.styleId, essaiStyle }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -852,12 +855,15 @@ function bind(root, st, s) {
         }
         const c = data.checks || {};
         if (status) status.textContent = "";
-        if (box)
-          box.innerHTML = `<div class="small good" style="font-weight:700">Script importé : ${esc(String(c.scenes ?? "?"))} scènes, temps ${esc(String(c.temps ?? "?"))}, durée ≈ ${esc(String(c.durationS ?? "?"))} s.</div>
+        if (box) {
+          const warns = Array.isArray(c.avertissements) ? c.avertissements : [];
+          box.innerHTML = `<div class="small good" style="font-weight:700">Script importé : ${esc(String(c.scenes ?? "?"))} scènes, temps ${esc(String(c.temps ?? "?"))}, durée ≈ ${esc(String(c.durationS ?? "?"))} s${c.essaiStyle ? " — mode essai de style" : ""}.</div>
+            ${warns.length ? `<div class="small" style="color:#b45309;margin-top:6px"><b>Avertissement :</b> ${warns.map((w) => esc(String(w))).join(" ")}</div>` : ""}
             <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
               <a class="btn btn-sm btn-primary" href="#/library">Ouvrir la bibliothèque</a>
               <span class="small dim">La voix et le rendu s'enclenchent depuis la bibliothèque, sans IA.</span>
             </div>`;
+        }
         toast("Script importé : " + (c.scenes ?? "?") + " scènes.", "ok");
         if (textEl) textEl.value = "";
         if (fileEl) fileEl.value = "";

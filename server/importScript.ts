@@ -8,6 +8,8 @@
  */
 import { rythmeDepuisVoix } from "./agents";
 import { garantirTitre, reecrireTitresSansPrenoms, validerTitre } from "./titreScene";
+import { resoudreAction } from "./actions";
+import { analyserBeat } from "./beats";
 
 export type ImportedScene = {
   temps?: string;
@@ -25,6 +27,12 @@ export type ImportedScene = {
   text?: string;
   emoji?: string;
   mood?: string;
+  /** Série 28 : type de plan du beat (action, foule, insert, reaction, face). */
+  planType?: string;
+  /** Nombre de figurants pour un plan foule (5 à 12). */
+  figurants?: number;
+  /** Verbe d'origine quand il a fallu le repli « marcher + geste de bras ». */
+  actionSource?: string;
 };
 
 export type ImportedPlan = {
@@ -49,6 +57,9 @@ export type ImportedScript = {
   /** Numéros (1-based) des titres réécrits sans prénom (série 27). */
   titresSansPrenom?: number[];
   titresAvert?: string[];
+  /** Série 28 : verbes sans animation (repli marcher + geste de bras). */
+  actionsRepli?: string[];
+  actionsAvert?: string[];
   plan: ImportedPlan;
   scenes: ImportedScene[];
 };
@@ -344,6 +355,26 @@ function finit(s: ImportedScript): ImportedScript {
     titresSansPrenom = rt.reecrits;
     titresAvert = rt.avertissements;
   }
+  // Série 28 : verbe → animation du catalogue V1 ; verbe inconnu = repli
+  // « marcher + geste de bras » + avertissement (jamais bloquant, jamais figé).
+  const actionsRepli: string[] = [];
+  const actionsAvert: string[] = [];
+  for (const sc of scenes) {
+    if (sc.action) {
+      const ra = resoudreAction(sc.action);
+      if (ra.repli) {
+        sc.actionSource = sc.action;
+        actionsRepli.push(sc.action);
+        if (ra.avertissement) actionsAvert.push(ra.avertissement);
+      }
+      sc.action = ra.id || sc.action;
+    }
+    // Un beat = un plan : le type de plan est fixé ici (action, foule, insert,
+    // reaction, face) pour que le rendu montre le geste de la phrase.
+    const b = analyserBeat(0, sc.narration, sc.action || "", sc.objet || "");
+    sc.planType = b.type;
+    if (b.figurants) sc.figurants = b.figurants;
+  }
   return {
     ...s,
     tempsDeduits: tempsDeduits || undefined,
@@ -352,6 +383,7 @@ function finit(s: ImportedScript): ImportedScript {
     ...(titresCorriges ? { titresCorriges } : {}),
     ...(titresSansPrenom.length ? { titresSansPrenom } : {}),
     ...(titresAvert.length ? { titresAvert } : {}),
+    ...(actionsRepli.length ? { actionsRepli, actionsAvert } : {}),
   };
 }
 
@@ -396,6 +428,8 @@ function parseJson(obj: any): ImportedScript {
       if (s.text) out.text = String(s.text);
       if (s.emoji) out.emoji = String(s.emoji);
       if (s.mood) out.mood = String(s.mood);
+      if (s.planType) out.planType = String(s.planType);
+      if (Number.isFinite(Number(s.figurants))) out.figurants = Number(s.figurants);
       return out.narration ? out : null;
     })
     .filter(Boolean) as ImportedScene[];
@@ -451,14 +485,27 @@ export type ImportCheck = {
   voiceId: string;
   tempsDeduits?: boolean;
   problems: string[];
+  /** Série 28 : mode essai de style (durée hors fenêtre acceptée avec alerte). */
+  essaiStyle?: boolean;
+  avertissements?: string[];
+  actionsRepli?: string[];
+  actionsAvert?: string[];
 };
 
 /**
  * Contrôles d'entrée, les mêmes que la génération : six temps dans l'ordre,
  * une scène par temps au moins, et 86 à 94 s de voix estimée.
  */
-export function checkImportedScript(script: ImportedScript, vitesse = 1, voiceId?: string): ImportCheck {
+export function checkImportedScript(
+  script: ImportedScript,
+  vitesse = 1,
+  voiceId?: string,
+  opts?: { essaiStyle?: boolean } | boolean,
+): ImportCheck {
+  const essaiStyle = typeof opts === "object" ? !!opts?.essaiStyle : !!opts;
   const problems: string[] = [];
+  const avertissements: string[] = [];
+  const dureeProblems: string[] = [];
   const scenes = script?.scenes || [];
   if (!scenes.length) problems.push("Aucune scène : le fichier ne contient pas de scène lisible.");
   const voix = String(voiceId || script?.voiceId || "fr-homme");
@@ -498,11 +545,11 @@ export function checkImportedScript(script: ImportedScript, vitesse = 1, voiceId
     // ElevenLabs George : 2,65 mots/s ; fenêtre 225-250 mots (85-94 s).
     durationS = Math.round(words / rythme.motsParSeconde);
     if (scenes.length && words < rythme.minMots) {
-      problems.push(
+      dureeProblems.push(
         `Durée estimée ${durationS} s : il faut ${rythme.minMots} à ${rythme.maxMots} mots (${rythme.minSecondes} à ${rythme.maxSecondes} s) pour la voix ElevenLabs. Allonge les phrases déjà écrites, sans ajouter de scène.`,
       );
     } else if (words > rythme.maxMots) {
-      problems.push(
+      dureeProblems.push(
         `Durée estimée ${durationS} s : il faut ${rythme.minMots} à ${rythme.maxMots} mots (${rythme.minSecondes} à ${rythme.maxSecondes} s) pour la voix ElevenLabs. Coupe des mots, garde les six temps.`,
       );
     }
@@ -512,16 +559,39 @@ export function checkImportedScript(script: ImportedScript, vitesse = 1, voiceId
     const debit = MOTS_PAR_SECONDE * Math.min(1.05, Math.max(1, Number(vitesse) || 1));
     durationS = Math.round(words / debit);
     if (scenes.length && durationS < DUREE_MIN) {
-      problems.push(
+      dureeProblems.push(
         `Durée estimée ${durationS} s : il faut ${DUREE_MIN} à ${DUREE_MAX} s. Allonge les phrases déjà écrites, sans ajouter de scène.`,
       );
     }
     if (durationS > DUREE_MAX) {
-      problems.push(
+      dureeProblems.push(
         `Durée estimée ${durationS} s : il faut ${DUREE_MIN} à ${DUREE_MAX} s. Coupe des mots, garde les six temps.`,
       );
     }
   }
+  if (dureeProblems.length) {
+    if (essaiStyle) {
+      avertissements.push(
+        `Essai de style : durée hors fenêtre acceptée (${durationS} s, ${words} mots, voix ${voix}). Fenêtre normale : ${rythme.minSecondes}-${rythme.maxSecondes} s (${rythme.minMots}-${rythme.maxMots} mots).`,
+      );
+    } else {
+      problems.push(...dureeProblems);
+    }
+  }
+  if (script.actionsRepli?.length) {
+    avertissements.push(...(script.actionsAvert || []));
+  }
 
-  return { ok: problems.length === 0, temps: ordre, durationS, words, voiceId: voix, tempsDeduits: script.tempsDeduits || undefined, problems };
+  return {
+    ok: problems.length === 0,
+    temps: ordre,
+    durationS,
+    words,
+    voiceId: voix,
+    tempsDeduits: script.tempsDeduits || undefined,
+    problems,
+    ...(essaiStyle ? { essaiStyle: true } : {}),
+    ...(avertissements.length ? { avertissements } : {}),
+    ...(script.actionsRepli?.length ? { actionsRepli: script.actionsRepli, actionsAvert: script.actionsAvert } : {}),
+  };
 }

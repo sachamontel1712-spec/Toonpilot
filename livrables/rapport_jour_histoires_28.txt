@@ -1,0 +1,117 @@
+RAPPORT JOUR HISTOIRES — SÉRIE 28
+(date : 18 décembre 2026 ; aucun appel réel LLM ni ElevenLabs, aucune clé affichée)
+
+RÉSUMÉ SANS ENJOLIVER
+- Série 28 terminée après reprise (rendu R1 interrompu par la veille du PC, relancé et fini).
+- Catalogue V1, beats par phrase, figurants en groupe, narrateur à la première personne, mode « essai de style » : code + tests + preuves faits.
+- R1 (livrables/test_ab/R1_bonjour.txt) importé tel quel en mode essai, rendu en 18 plans avec voix Edge, 18 MP3, MP4 encodé 61,25 s, 20 planches toutes ouvertes.
+- Le générateur LLM n'a PAS été appelé réellement (interdit dans cette série) : la contrainte par le catalogue et le narrateur par défaut sont vérifiées par tests avec fournisseur factice.
+- L'interface (case « essai de style ») n'a pas été ouverte à l'écran ; elle a été testée par API et par tests.
+- Limites visibles détaillées en section 8 (scènes 7–11, 15, 16, drapeau « tête coupée », titres).
+
+1) UN BEAT = UN PLAN QUI MONTRE LE GESTE
+- server/beats.ts : analyserBeat(idx, phrase, action) rend un type de plan : action / foule (5–12 figurants, même geste) / insert (gros plan objet clé) / reaction (visage, ≤ 1,5 s visée) / face (personnage debout face caméra, ≤ 20 % du temps). beatsDuFilm découpe le film en beats et force actionVisible = true quand l'action a une animation.
+- Champs stockés sur chaque scène : planType, figurants ; conservés par sceneForVideo (server/scenePayload.ts).
+- Côté rendu (web/js/scene3d.js) : planType force le cadre APRÈS tous les choix automatiques (foule → crowd, action → wide/medium, insert → caméra sur l'objet, reaction → close/medium, face → close) ; coupes sèches (pas de fondu), caméra fixe par plan.
+- Insert : vraie caméra sur l'objet ; héros, secondaire et figurants cachés ; fov 32 ; cadré sur l'objet (règle 🍊 ajoutée dans web/js/sets.js + modèle dans makeProp).
+- Repli : si un plan action/reaction/face n'a aucun personnage visible, le héros est rendu visible (corrige les scènes 15 et 18 qui sortaient vides sur le rendu v3).
+- Preuve R1 (MP4 encodé, 18 beats) : tous les beats durent 2,76 à 4,53 s (cible 2,5–5 s).
+  Répartition : action 20,8 s, foule 12,7 s, insert 11,0 s, réaction 12,2 s, face 4,5 s.
+  Part « personnage debout face caméra » : 4,53 s = 7,4 % (cible ≤ 20 %).
+  Beats avec action visible : 14/14 = 100 % (hors 3 inserts, gros plan objet sans geste mesuré, et 1 face).
+  Détail par planche : livrables/planches/INDEX_r1.txt ; mesures : livrables/planches/MESURES_r1.txt.
+
+2) CATALOGUE D'ACTIONS V1
+- Source unique : server/actions.ts (ACTIONS_V1), documentée dans docs/CATALOGUE_ACTIONS.md.
+- 34 entrées : 24 nouvelles actions demandées (ouvrir et fermer séparées), + 2 actions déjà présentes citées dans la demande (parler, regarder), + 8 anciennes actions du moteur (reparer, pousser, rouler, barriere, poser, appeler, montrer, emmener).
+- Chaque entrée a une animation que scene3d.js sait jouer et des synonymes. actionsSansAnimation() = [] (aucun verbe sans animation).
+- Verbe inconnu : resoudreAction(« slalomer ») → repli marcher, animation « marcher + geste de bras », repli=true, avertissement avec le verbe ; jamais un personnage figé. Testé.
+- Générateur contraint par le catalogue : actionsPrompt() est injecté dans le prompt (server/llm.ts, ACTION_IDS) ; testé avec fournisseur factice dans histoires28.test.ts.
+
+3) FIGURANTS EN GROUPE
+- web/js/scene3d.js : un plan foule = une seule rangée de 5 à 12 figurants (R1 : 8), espacés de 1,15, variés (couleurs, tailles, chapeaux), sans nom ni sous-titre, orientés face caméra / vers le sujet, tous reçoivent la même action (applyAction pour tous).
+- Caméra de foule adaptative : reculée selon le nombre (zC = max(12,8 ; demiLargeur / (tan23° × (1080/1920)) × 1,1)), y = 5,4, fov 46, cible (0 ; 1,85 ; −1,8).
+- Mesure : verifier() compte les figurants {n, entiers, tetesCoupees, chevauchement} et inclut guestCast + figurants dans pose_amplitude.
+- R1, 4 plans foule (beats 1, 4, 5, 15) : 8/8 figurants entiers à chaque planche, 0 tête coupée, 0 chevauchement (planches 02, 05, 06, 07, 18).
+
+4) NARRATEUR À LA PREMIÈRE PERSONNE (PAR DÉFAUT)
+- server/llm.ts + server/smallScript.ts : le prompt impose le narrateur à la première personne par défaut (règle du monde, 3–4 gags, enjeu, escalade, retournement, question finale) ; fenêtres de mots par voix dans rythmeDepuisVoix (server/agents.ts) : Edge 362–396 mots (86–94 s), ElevenLabs 225–250 mots.
+- web/js/casting.js : première personne (je / j' / moi / mon / ma / mes) ⇒ héros présent même sans prénom.
+- Test avec fournisseur factice : histoires28.test.ts vérifie que les prompts (plan et scènes) contiennent le mode narrateur et que fenêtres Edge 362–396 / ElevenLabs 225–250 sont respectées.
+- Limite : aucun script réellement généré par le LLM dans cette série ; la qualité littéraire du narrateur par défaut n'est donc pas observée sur un vrai texte généré.
+
+5) R1 : IMPORT TEL QUEL, SANS MODIFIER LE TEXTE
+- livrables/test_ab/R1_bonjour.txt : 18 phrases, 261 mots de narration (le fichier .txt fait 386 mots avec sujet, titres, décor et verbes), enregistré tel quel.
+- Tous les verbes de R1 sont dans le catalogue V1 : actionsRepli = [], aucun avertissement d'action.
+- Adaptations faites dans le moteur, pas dans le texte : animations ajoutées (serrer_main, applaudir, donner, crier, tomber, ramasser, regarder, sourire, parler, frapper, marcher), règle d'objet 🍊 (orange), insertion gros plan.
+- Test API sur serveur 4472 (code série 28) :
+  - SANS le mode essai → HTTP 400 : « Durée estimée 59 s : il faut 86 à 94 s. Allonge les phrases déjà écrites, sans ajouter de scène. »
+  - AVEC essaiStyle: true → HTTP 200 : 18 scènes, 261 mots, 59 s, voix Edge fr-homme, avertissement « Essai de style : durée hors fenêtre acceptée (59 s, 261 mots, voix fr-homme). Fenêtre normale : 86-94 s (362-396 mots). », actionsRepli: [].
+  - Vidéo créée : v_mxsvkg8e6xg8 « R1 — Bonjour (essai de style) », essaiStyle: true, 18 MP3 Edge v_mxsvkg8e6xg8_s0..17.mp3.
+- Distribution en base pour cette vidéo : héros Noé (m), secondaire « La boulangère » (f), central « Mamie Odette » (f).
+- Remarque : la réponse 400 sans essai garde des avertissements de titres faux (« prénom répété » sur LA BAGUETTE, etc.) car le parseur n'a pas encore la distribution à ce stade ; c'est cosmétique (la vidéo acceptée n'a pas ces avertissements).
+
+6) RENDU R1 ET PREUVES (MP4 encodé)
+- Commande : scratch/rendu_audio_v25.ts (VID v_mxsvkg8e6xg8, OUT C:/Sauvegardes/Montaj_rendus/r1_bonjour_v28.mp4, hors Git). Aucun appel LLM ni ElevenLabs : les 18 MP3 Edge existants sont réutilisés.
+- MP4 : 58 934 711 octets, 1080×1920, 61,25 s (durationMs 60 982 + audio), 18 scènes. Rendu : 212 936 ms (3 min 33 s).
+- Audio mesuré sur le MP4 décodé : chevauchement_voix_s = 0 (18 clips, 17 frontières, silence min 0,1 s, max chevauchement 0, 1 829 frames mesurées, 0 frame hors scène, audio_ok = true). Vitesse de lecture 1,05.
+  Fichiers : livrables/mesures_audio_r1_bonjour_v28.csv, livrables/audio_clips_r1_bonjour_v28.csv, livrables/audio_frontieres_r1_bonjour_v28.csv.
+- Planches : 20 images toutes les 3 s (t = 1,5 à 58,5 s), extraites du MP4 encodé par scratch/preuve_r1_v28.ts, TOUTES ouvertes et regardées :
+  - 01 t1,5 (scène 1, action/wide, marcher) : héros jaune debout dans la rue, MARCHE DANS LA RUE, pas de planche noire.
+  - 02 t4,5 (scène 2, foule) : 8 figurants alignés, variés, chaussures 👟 devant, PERSONNE NE PARLE.
+  - 03 t7,5 (scène 3, insert) : gros plan baguette 🥖 au sol, LA BAGUETTE.
+  - 04 t10,5 (scène 4, action/medium, frapper) : voisin jaune, bras tendu, baguette au sol, UNE MINUTE TROP TÔT.
+  - 05 t13,5 et 06 t16,5 (scène 5, foule, crier) : 8 figurants, bouches ouvertes, MIDI PILE.
+  - 07 t19,5 (scène 6, foule, serrer_main) : 8 figurants, mains jointes devant, sourires, LA RUE S'ÉVEILLE.
+  - 08 t22,5 (scène 7, action/medium, regarder) : héros dans la chambre le soir, ENTRÂNEMENT.
+  - 09 t25,5 (scène 8, action/medium, tomber) : personnage jaune debout dans la rue, UNE CHUTE.
+  - 10 t28,5 (scène 9, insert) : gros plan orange 🍊 au sol, LES ORANGES.
+  - 11 t31,5 (scène 10, reaction/close, ramasser) : héros rouge en gros plan, EN SILENCE.
+  - 12 t34,5 (scène 11, reaction/close, regarder) : héros rouge, sourcils froncés, LA BOULANGÈRE, baguette jaune visible à gauche.
+  - 13 t37,5 (scène 12, insert) : gros plan sac 🎒 (et bras), LA BAGUETTE DE MAMIE.
+  - 14 t40,5 (scène 13, reaction/close, sourire) : héros rouge souriant avec sac 🎒, BRAVO.
+  - 15 t43,5 et 16 t46,5 (scène 14, action/medium, parler) : héros rouge bouche ouverte, QUI A INVENTÉ ÇA ? (plan non vide).
+  - 17 t49,5 (scène 15, action/medium, crier) : personnage jaune (voisin) bouche ouverte, LE COQ (plan non vide).
+  - 18 t52,5 (scène 16, foule, applaudir) : 8 figurants alignés entiers, bras levés, BONJOUR.
+  - 19 t55,5 (scène 17, reaction/medium, donner) : personnage en vert tenant une orange, UNE ORANGE.
+  - 20 t58,5 (scène 18, face/close) : personnage jaune face caméra, sourcils froncés, ET TOI.
+- INDEX_r1.txt liste les 20 planches (phrase, plan, action visible oui/non, objet visible, figurants entiers, tête coupée) ; MESURES_r1.txt donne les mesures globales.
+
+7) MODE « ESSAI DE STYLE » ET FENÊTRES DE DURÉE
+- server/importScript.ts : checkImportedScript(script, vitesse, voiceId, {essaiStyle}) accepte une durée hors fenêtre avec essaiStyle=true ; renvoie essaiStyle, avertissements, actionsRepli, actionsAvert. Sans essaiStyle, hors fenêtre = refus (problems).
+- Fenêtres : Edge 362–396 mots / 86–94 s ; ElevenLabs 225–250 mots (testé). R1 : 261 mots, 59 s, hors fenêtre Edge, importable et rendu seulement en essai.
+- API : route POST /api/videos/import accepte essaiStyle, modeEssai ou essai.
+- Interface : web/js/views/create.js, case à cocher #imp-essai et affichage des avertissements d'essai (non ouverte à l'écran, voir limites).
+
+8) LIMITES ET POINTS NON VÉRIFIÉS (sans enjoliver)
+- « Face caméra » est compté par le type de plan (planType = face) : seul le beat 18 (4,53 s = 7,4 %) est compté. À l'œil, les planches 08, 09, 11, 12 (et 14, 15, 16 par moments) montrent aussi un personnage debout de face ; le chiffre 7,4 % ne les compte pas. La cible ≤ 20 % est donc tenue sur le critère automatique, pas sur une mesure visuelle indépendante.
+- Drapeau automatique « tête coupée » : oui sur 8 plans hors foule (scènes 1, 7, 8, 13, 14, 15, 17, 18) alors que, sur les planches ouvertes, les personnages visibles ont la tête dans le cadre. Le drapeau compte tout sujet même partiellement hors cadre (personnage secondaire au bord) ; il est trop sévère. Plans foule : 0 tête coupée, 8/8 entiers.
+- Scène 8 (tomber) : le personnage apparaît debout sur la planche à t25,5 ; la chute n'est pas lisible sur cette image.
+- Scène 10 (ramasser) : l'orange n'apparaît pas sur la planche 11 (cadrée sur le héros).
+- Scène 12 (insert « donner ») : l'insert montre le sac 🎒 (et un bras), pas la baguette que le texte mentionne.
+- Scène 15 (crier) : le plan montre le personnage jaune bouche ouverte, pas le coq (il n'y a pas de modèle de coq).
+- Scènes 14 et 17 : les personnages visibles ne correspondent pas forcément au locuteur nommé par le texte (héros rouge en 14, personnage en vert en 17) ; le casting est automatique.
+- Plan « serrer_main » en foule (scène 6) : les figurants joignent les mains devant eux ; la poignée de main n'est pas très lisible de loin.
+- Plan « regarder » (scène 7) : le geste est peu marqué (pose mesurée 0,2–1,4 selon les instantanés).
+- Titres : les titres de R1 de plus de 4 mots ont été réécrits par la fonction existante (ex. scène 1 « LA RÈGLE DE LA RUE » → « MARCHE DANS LA RUE ») ; certains titres affichés diffèrent du fichier source.
+- Réponse 400 d'import sans essai : avertissements de titres obsolètes (cosmétique, section 5).
+- Générateur LLM : non appelé réellement (règle de la série) ; seul le fournisseur factice est testé.
+- Interface : la case « essai de style » n'a pas été regardée à l'écran.
+- Le MP4 de rendu est hors Git (C:/Sauvegardes/Montaj_rendus/r1_bonjour_v28.mp4) ; aucun MP4 ni MP3 n'est dans le commit.
+
+9) TESTS ET BUILDS
+- Tests ciblés relancés le 18 décembre après reprise : histoires28, histoires27, import, essaiBoutEnBout, sens, relectureNoms, tacheScript, histoires26 = 77 pass / 0 fail (599 expect(), 8 fichiers). Remarque : un test tacheScript avait échoué une fois (attendu « attente », reçu « encours ») lors d'une exécution antérieure, puis est passé seul et dans le dernier passage complet.
+- Builds : web/js/scene3d.js, web/js/views/create.js, web/js/sets.js, web/js/casting.js OK (bun build) ; server/index.ts OK avec --target bun (le build navigateur par défaut échoue sur les modules node, c'est normal pour un serveur).
+- Preuve R1 : scratch/preuve_r1_v28.ts relancé sur le MP4 final (ports 9366/9367, serveur 4472) → 20 planches, 18 beats, sortie cohérente avec MESURES_r1.txt.
+
+10) FICHIERS DE LA SÉRIE 28 (commit)
+- Code : server/actions.ts, server/beats.ts, server/llm.ts, server/importScript.ts, server/index.ts, server/scenePayload.ts, server/smallScript.ts, server/verbe.ts, server/__tests__/histoires28.test.ts, web/js/casting.js, web/js/sets.js, web/js/scene3d.js, web/js/views/create.js.
+- Docs et livrables : docs/CATALOGUE_ACTIONS.md, livrables/test_ab/R1_bonjour.txt, livrables/planches/r1_planche_01_t1_5.jpg … r1_planche_20_t58_5.jpg, livrables/planches/INDEX_r1.txt, livrables/planches/MESURES_r1.txt, livrables/mesures_audio_r1_bonjour_v28.csv, livrables/audio_clips_r1_bonjour_v28.csv, livrables/audio_frontieres_r1_bonjour_v28.csv, livrables/rapport_jour_histoires_28.txt.
+- Hors Git (scratch, data, médias) : MP4 de rendu, MP3 Edge, data/db.json, scripts scratch/rendu_audio_v25.ts, scratch/preuve_r1_v28.ts, scratch/import_r1.ts.
+
+CE QUI RESTE OUVERT
+1. Regarder l'interface (case essai de style, avertissement affiché).
+2. Réduire les plans « personnages debout de face » (7, 8, 10, 11) ou corriger la mesure pour qu'elle les compte.
+3. Rendre lisibles tomber (scène 8), ramasser avec orange visible (scène 10), insert baguette sur « donner » (scène 12), coq absent (scène 15).
+4. Revoir le drapeau « tête coupée » (trop de faux positifs).
+5. Lancer le générateur LLM réel (hors série sans appel réel) pour vérifier le narrateur par défaut sur un texte neuf.

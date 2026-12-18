@@ -1,0 +1,7 @@
+R1 — mesures globales (série 28)
+durée MP4 : 61.25 s ; planches : 20 (toutes les 3 s) ; beats : 18
+part du temps en plan « personnage debout face caméra » : 4.5 s = 7.4 % (cible ≤ 20 %)
+répartition : action 20.8 s, foule 12.7 s, insert 11.0 s, réaction 12.2 s, face 4.5 s
+beats avec action visible : 14/14 = 100 % (hors face et insert)
+beats insert (gros plan objet, geste non mesuré) : 3
+chevauchement_voix_s = 0 (mesuré sur le MP4 encodé : scratch/rendu_r1_bonjour_v28.json, livrables/mesures_audio_r1_bonjour_v28.csv)

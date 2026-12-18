@@ -5,6 +5,7 @@ import { BudgetExceeded, createBudget, type Budget } from "./budget";
 import { smallScript } from "./smallScript";
 import { ensembleScript } from "./ensembleScript";
 import { CTA_EN, NICHE_TAGS_EN } from "./topicsEn";
+import { ACTIONS_V1_IDS } from "./actions";
 import { checkStory, repairTimeLabels, type StoryPlan } from "./storycheck";
 import {
   AGENTS,
@@ -1368,22 +1369,8 @@ export function actKey(raw: any): string {
  * scène : c'est lui qui remplace les personnages debout face à face par un
  * geste ou un déplacement visible.
  */
-export const ACTION_IDS = [
-  "reparer",
-  "pousser",
-  "frapper",
-  "rouler",
-  "courir",
-  "barriere",
-  "poser",
-  "donner",
-  "appeler",
-  "parler",
-  "montrer",
-  "emmener",
-  "regarder",
-  "marcher",
-] as const;
+// Série 28 : le catalogue des actions V1 est la source unique (server/actions.ts).
+export const ACTION_IDS: readonly string[] = [...ACTIONS_V1_IDS];
 
 /** Le verbe déclaré par le plan, ou "" si le modèle a répondu autre chose. */
 export function actionKey(raw: any): string {

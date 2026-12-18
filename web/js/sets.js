@@ -592,6 +592,26 @@ export const ACTIONS_PLAN = [
   { id: "emmener", fr: "emmener quelqu'un par la main" },
   { id: "regarder", fr: "regarder un objet de près" },
   { id: "marcher", fr: "marcher" },
+  { id: "courir_reculer", fr: "courir en reculant" },
+  { id: "arreter", fr: "s'arrêter net" },
+  { id: "manger", fr: "manger" },
+  { id: "boire", fr: "boire" },
+  { id: "couper_cheveux", fr: "couper les cheveux" },
+  { id: "serrer_main", fr: "serrer la main" },
+  { id: "embrasser", fr: "embrasser" },
+  { id: "tomber", fr: "tomber" },
+  { id: "ramasser", fr: "ramasser" },
+  { id: "ranger", fr: "ranger" },
+  { id: "ouvrir", fr: "ouvrir une porte" },
+  { id: "fermer", fr: "fermer une porte" },
+  { id: "sonner", fr: "sonner" },
+  { id: "asseoir", fr: "s'asseoir" },
+  { id: "dormir", fr: "dormir" },
+  { id: "pleurer", fr: "pleurer" },
+  { id: "sourire", fr: "sourire" },
+  { id: "applaudir", fr: "applaudir" },
+  { id: "crier", fr: "crier (bouche ouverte, bras levés)" },
+  { id: "pointer", fr: "pointer du doigt" },
 ];
 
 const ACTIONS_PLAN_IDS = new Set(ACTIONS_PLAN.map((a) => a.id));
@@ -620,6 +640,15 @@ export function resolveAction(mot) {
     [/emmene|tire|entraine/, "emmener"],
     [/regarde|cherche|fouille|voit/, "regarder"],
     [/marche|avance|traverse|arrive|revient/, "marcher"],
+    [/applaudi/, "applaudir"],
+    [/crie|hurle/, "crier"],
+    [/ramasse/, "ramasser"],
+    [/tombe|chute/, "tomber"],
+    [/serre la main|serrent/, "serrer_main"],
+    [/embrasse/, "embrasser"],
+    [/mange/, "manger"],
+    [/boit/, "boire"],
+    [/sourit/, "sourire"],
   ];
   for (const [re, id] of TABLE) if (re.test(t)) return id;
   return "";
@@ -943,6 +972,7 @@ const OBJECT_RULES = [
   // les objets du quotidien d'une histoire de ville : le pain, la chaussure,
   // le four, l'étiquette. Sans eux, la scène montrait l'objet du lieu.
   { emoji: "\u{1F956}", words: ["baguette", "baguettes", "pain", "pains", "brioche", "brioches", "croissant", "croissants"] },
+  { emoji: "\u{1F34A}", words: ["orange", "oranges"] },
   { emoji: "\u{1F45F}", words: ["chaussure", "chaussures", "basket", "baskets", "soulier", "souliers", "semelle", "semelles", "lacet", "lacets", "botte", "bottes"] },
   { emoji: "\u{1F525}", words: ["four", "fours", "fourneau", "grille-pain"] },
   { emoji: "\u{1F3F7}", words: ["\u00e9tiquette", "\u00e9tiquettes", "etiquette", "etiquettes", "label"] },

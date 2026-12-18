@@ -29,6 +29,12 @@ export type SceneLike = {
   titre?: string;
   /** Dernière scène : image de fin. */
   fin?: boolean;
+  /** Série 28 : type de plan du beat (action, foule, insert, reaction, face). */
+  planType?: string;
+  /** Nombre de figurants d'un plan foule (5 à 12). */
+  figurants?: number;
+  /** Verbe d'origine en cas de repli « marcher + geste de bras ». */
+  actionSource?: string;
 };
 
 export type SceneForVideo = {
@@ -47,6 +53,9 @@ export type SceneForVideo = {
   action?: string;
   titre?: string;
   fin?: boolean;
+  planType?: string;
+  figurants?: number;
+  actionSource?: string;
 };
 
 export function sceneForVideo(s: SceneLike | null | undefined, style: { emoji?: string }): SceneForVideo {
@@ -72,5 +81,9 @@ export function sceneForVideo(s: SceneLike | null | undefined, style: { emoji?: 
     // Série 22 : le titre court de la scène part au rendu (gros titre à l'écran).
     titre: short(s?.titre),
     fin: s?.fin === true ? true : undefined,
+    // Série 28 : un beat = un plan (type de plan et figurants).
+    planType: short(s?.planType),
+    figurants: Number.isFinite(Number(s?.figurants)) && Number(s?.figurants) > 0 ? Number(s?.figurants) : undefined,
+    actionSource: short(s?.actionSource),
   };
 }
