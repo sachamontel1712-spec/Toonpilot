@@ -1,0 +1,243 @@
+RAPPORT JOUR HISTOIRES 26 — 18/12/2026
+Objet : mauvais son de a1_court_v23.mp4 (retour Sacha : « les paroles s'enjambent, on comprend rien »).
+Diagnostic par les chiffres, mesure audio au rendu, correction de la timeline, re-rendus, mesure appliquée à E1.
+Aucun appel réel ElevenLabs ni LLM pendant cette série (A5 ElevenLabs rendu depuis le cache local voixcache_4c5fb4f3467f4244d59ba6af.json).
+
+1) CAUSE ÉTABLIE (chiffres avant correction)
+- a1_court v22 : audio du MP4 = 99,4046 s, vitesse de lecture 1,0. v23 : audio 88,259 s, vitesse 1,129.
+  Le raccourcissement de 91,9 s à 88,0 s vient de playbackRate (1,129), pas des plans ni du cadrage :
+  99,4046 / 1,129 = 88,04 s, et la timeline v23 somme 87,99 s (+ carte de fin 1,6 s comprise dans 87,99 : scènes 86,39 s).
+  Le chiffre 91,9 s (v22) était la somme des durées d'en-tête MP3 : server/audioDuration.ts lit les MP3 Edge/Google
+  MPEG-2 24 kHz 48 kbit/s avec la table MPEG-1 ; exemple v_mxm6s6s15vsp_s0.mp3 : 5,01 s lus au lieu de 8,352 s réels.
+  Cette erreur d'affichage n'est pas corrigée ici (hors périmètre ; le test audioDuration.test.ts attend 5,01 s).
+- Une scène plus courte que sa voix fait-elle démarrer la suivante avant la fin de la voix ?
+  Non dans le mixage v23 : chaque piste est placée à un instant absolu (scheduleMix : source.start(voiceStart, 0)),
+  et la formule GAP = -0,22 / TAIL = +0,22 donnait start(i+1) = start(i) + dur(i) + GAP = start(i) + audioDur(i).
+  Donc chevauchement simultané = 0, mais silence entre deux voix = 0,00 s aux 17 frontières (voix collées).
+  Mesure sur le MP4 v23 décodé : chevauchement max 0,01 s (arrondi fenêtre 10 ms), silence min 0,00 s aux 17 frontières.
+- Deux sources de voix dans le mixage ?
+  Non : l'audio du MP4 v23 est exactement le mixOffline courant (corrélation forme 0,991, gain 0,999, résidu -37 dB),
+  une seule voix par scène, aucun doublon cache + synthèse, aucune ancienne piste.
+  En revanche, la durée de scène valait voix + 0,22 s alors que la voix n'en occupait que la partie utile :
+  la voix suivante démarrait à la fin de la voix précédente (zéro pause) et les sous-titres (wordSchedule sur scene.dur)
+  étaient étirés sur 0,22 s de trop, donc décalés par rapport à la voix. Le code de transition basé sur local > cur.dur était mort.
+  Ce que Sacha entend comme paroles qui s'enjambent = phrases enchaînées sans aucune pause (0 ms) + sous-titres décalés.
+
+2) CORRECTION
+- Nouveau module pur web/js/timeline.js : PAUSE_VOIX = 0,1 s ; buildTimeline : audioDur = buffer.duration / rate,
+  dur = audioDur + 0,1 s, scène suivante start = start + dur (les suivantes sont décalées, jamais la précédente raccourcie).
+  Si le total dépasse 90–92 s, la durée est conservée telle quelle et signalée : aucune superposition.
+  mesureVoix() donne clips (scène, début, fin), une entrée par frontière, chevauchement max, silence min, voix hors scène.
+  etatVoixAu(t) donne à chaque instant les scènes qui parlent, chevauchement_voix_s et voix_dans_ou_hors_scene.
+- web/js/render.js : importe timeline.js et re-exporte buildTimeline et mesureVoix (compat outils/controle_essai_bout_en_bout.ts) ;
+  GAP/TAIL supprimés (TRANSITION = 0,22 s ne sert qu'aux fondus visuels) ; wordSchedule et bouche animée sur scene.audioDur ;
+  window.__mesureAudio = mesureVoix(timeline) au rendu ; chaque ligne de window.__mesures (une par image) reçoit
+  voix_scene, chevauchement_voix_s, voix_dans_ou_hors_scene.
+- Test automatique server/__tests__/histoires26.test.ts : 6 tests, 117 assertions, 6 pass / 0 fail.
+  Il vérifie : dur = voix + 0,1 s, décalage des scènes suivantes, voix jouée = buffer/rate, 18 scènes sans chevauchement
+  (max 0, silence min 0,1 s, voix dans leur scène), voix absente estimée, et détection d'un chevauchement fabriqué (0,2 s)
+  et d'une voix hors scène.
+- Cas A5_v3 ElevenLabs : rendu depuis le cache (18 slices, aucun appel réseau) à vitesse 1,0 ; durée 145,866 s,
+  au-delà de la cible 90–92 s : rapporté, pas raccourci par superposition. A5_v3 Edge reste à vitesse 1,129 (88,646 s).
+- E1 : la mesure audio est appliquée au re-rendu e1_banc_v2.mp4 (mesure pendant le rendu + décodage du MP4).
+  IMPORTANT : l'essai E1 n'est PAS valide pour autant. Le contrôle de la série 25 (outils/controle_essai_bout_en_bout.ts)
+  reste KO sur les prénoms (Jean 12/8, Léa 5/5, Marc 17/3 attendus) malgré mots OK (395), catalogue OK, 1 personnage OK.
+  La mesure audio ne porte que sur le son ; elle ne corrige pas la distribution des rôles.
+
+3) MESURE AUDIO (méthode)
+- Pendant le rendu (web/js/render.js, renderVideoOffline), pour chaque image t : window.__mesures contient
+  voix_scene (N ou N+M), chevauchement_voix_s (durée où deux clips de voix sonnent ensemble à cet instant, 0 sinon),
+  voix_dans_ou_hors_scene (dans/hors, vide hors voix : la voix de la scène ne dépasse pas la fin de sa scène).
+- CSV livrés par film : audio_clips_<film>.csv (scene;debut_s;fin_s;scene_debut_s;scene_fin_s;duree_s;dans_scene),
+  mesures_audio_<film>.csv (une ligne par image : t_s;scene_voix;chevauchement_voix_s;voix_dans_ou_hors_scene),
+  audio_frontieres_<film>.csv (frontière, silence, chevauchement + énergie décodée).
+- Vérification par décodage du MP4 final : dans la page, decodeAudioData(blob du MP4) puis RMS (canaux L+R moyens)
+  sur [fin voix - 0,08 s ; fin voix], sur le silence [fin + 0,012 s ; début suivant - 0,012 s] et sur [début suivant ; +0,08 s].
+  La colonne silence_vs_voix_dB = 20 log10(rms_silence / max(rms_avant, rms_apres)).
+- Cibles : chevauchement_voix_s = 0 sur tout le film ; silence >= 80 ms entre deux voix de scènes différentes.
+
+4) RÉSULTATS APRÈS (7 films)
+Film | durée timeline (s) | durée MP4 (s) | audio décodé (s) | octets | chev. timeline max (s) | chev. max par image (s) | images mesurées | silence min (s) | voix hors scène | RMS silence max | silence vs voix min/max (dB)
+a1_court_v25 | 89.790 | 89.790 | 90.047 | 82534613 | 0.000 | 0.000 | 2694 | 0.100 | 0 scène(s) | 0.0001 | -70.2 / -62.9
+a5_v3_v25_edge | 88.646 | 88.646 | 88.909 | 63392071 | 0.000 | 0.000 | 2659 | 0.100 | 0 scène(s) | 0.0000 | -72.8 / -61.8
+a5_v3_v25_elevenlabs | 145.866 | 145.866 | 146.123 | 97833324 | 0.000 | 0.000 | 4376 | 0.100 | 0 scène(s) | 0.0000 | -70.9 / -25.3
+c1_cafe_v25 | 52.436 | 52.436 | 52.709 | 31517186 | 0.000 | 0.000 | 1573 | 0.100 | 0 scène(s) | 0.0000 | -76.3 / -64.4
+c2_cour_v25 | 50.413 | 50.413 | 50.666 | 48423014 | 0.000 | 0.000 | 1512 | 0.100 | 0 scène(s) | 0.0001 | -70.9 / -59.8
+c3_parc_v25 | 49.445 | 49.445 | 49.714 | 48492286 | 0.000 | 0.000 | 1483 | 0.100 | 0 scène(s) | 0.0001 | -74.2 / -60.1
+e1_banc_v2 | 90.551 | 90.551 | 90.813 | 86583634 | 0.000 | 0.000 | 2717 | 0.100 | 0 scène(s) | 0.0001 | -75.0 / -62.0
+
+Avant / après (durée timeline ; l'ancienne règle donnait silence 0,00 s aux 17 frontières et voix collées) :
+- a1_court_v25 : avant 87.990 s (a1_court_v23 (MP4 87,990 s ; audio décodé 88,259 s)) -> après 89.790 s (+1,800 s = 18 x 0,1 s).
+- a5_v3_v25_edge : avant 86.846 s (ancienne timeline calculée (aucun MP4 Edge v22/v23 comparable dans les sauvegardes ; le fichier a5_v3_v21_edge.mp4 utilise une règle antérieure)) -> après 88.646 s (+1,800 s = 18 x 0,1 s).
+- a5_v3_v25_elevenlabs : avant 144.066 s (ancienne timeline calculée (a5_v3_v22_elevenlabs.mp4 non redécodé ici)) -> après 145.866 s (+1,800 s = 18 x 0,1 s).
+- c1_cafe_v25 : avant 50.636 s (c1_cafe_v23 mesuré) -> après 52.436 s (+1,800 s = 18 x 0,1 s).
+- c2_cour_v25 : avant 48.613 s (c2_cour_v24 mesuré) -> après 50.413 s (+1,800 s = 18 x 0,1 s).
+- c3_parc_v25 : avant 47.645 s (c3_parc_v24 mesuré) -> après 49.445 s (+1,800 s = 18 x 0,1 s).
+- e1_banc_v2 : avant 88.751 s (e1_banc_v1 mesuré) -> après 90.551 s (+1,800 s = 18 x 0,1 s).
+Tous les essais sont dans la cible 90–92 s sauf A5_v3 ElevenLabs (145,866 s, signalé, non superposé) et les formats courts C1/C2/C3
+(52,436 / 50,413 / 49,445 s, forcément sous 90 s : moins de texte). Aucun dépassement n'a été corrigé en superposant.
+
+5) UNE LIGNE PAR FRONTIÈRE (7 films, 17 frontières chacun)
+-- a1_court_v25 --
+scène 1 -> 2 : voix scène 1 fin = 4.740 s, voix scène 2 début = 4.840 s (silence 0.100 s, chevauchement 0.000 s)
+scène 2 -> 3 : voix scène 2 fin = 10.211 s, voix scène 3 début = 10.311 s (silence 0.100 s, chevauchement 0.000 s)
+scène 3 -> 4 : voix scène 3 fin = 14.845 s, voix scène 4 début = 14.945 s (silence 0.100 s, chevauchement 0.000 s)
+scène 4 -> 5 : voix scène 4 fin = 20.190 s, voix scène 5 début = 20.290 s (silence 0.100 s, chevauchement 0.000 s)
+scène 5 -> 6 : voix scène 5 fin = 25.196 s, voix scène 6 début = 25.296 s (silence 0.100 s, chevauchement 0.000 s)
+scène 6 -> 7 : voix scène 6 fin = 30.432 s, voix scène 7 début = 30.532 s (silence 0.100 s, chevauchement 0.000 s)
+scène 7 -> 8 : voix scène 7 fin = 35.961 s, voix scène 8 début = 36.061 s (silence 0.100 s, chevauchement 0.000 s)
+scène 8 -> 9 : voix scène 8 fin = 40.383 s, voix scène 9 début = 40.483 s (silence 0.100 s, chevauchement 0.000 s)
+scène 9 -> 10 : voix scène 9 fin = 44.953 s, voix scène 10 début = 45.053 s (silence 0.100 s, chevauchement 0.000 s)
+scène 10 -> 11 : voix scène 10 fin = 49.746 s, voix scène 11 début = 49.846 s (silence 0.100 s, chevauchement 0.000 s)
+scène 11 -> 12 : voix scène 11 fin = 54.318 s, voix scène 12 début = 54.418 s (silence 0.100 s, chevauchement 0.000 s)
+scène 12 -> 13 : voix scène 12 fin = 59.538 s, voix scène 13 début = 59.638 s (silence 0.100 s, chevauchement 0.000 s)
+scène 13 -> 14 : voix scène 13 fin = 63.661 s, voix scène 14 début = 63.761 s (silence 0.100 s, chevauchement 0.000 s)
+scène 14 -> 15 : voix scène 14 fin = 68.080 s, voix scène 15 début = 68.180 s (silence 0.100 s, chevauchement 0.000 s)
+scène 15 -> 16 : voix scène 15 fin = 73.555 s, voix scène 16 début = 73.655 s (silence 0.100 s, chevauchement 0.000 s)
+scène 16 -> 17 : voix scène 16 fin = 78.756 s, voix scène 17 début = 78.856 s (silence 0.100 s, chevauchement 0.000 s)
+scène 17 -> 18 : voix scène 17 fin = 83.621 s, voix scène 18 début = 83.721 s (silence 0.100 s, chevauchement 0.000 s)
+-- a5_v3_v25_edge --
+scène 1 -> 2 : voix scène 1 fin = 3.878 s, voix scène 2 début = 3.978 s (silence 0.100 s, chevauchement 0.000 s)
+scène 2 -> 3 : voix scène 2 fin = 7.945 s, voix scène 3 début = 8.045 s (silence 0.100 s, chevauchement 0.000 s)
+scène 3 -> 4 : voix scène 3 fin = 12.858 s, voix scène 4 début = 12.958 s (silence 0.100 s, chevauchement 0.000 s)
+scène 4 -> 5 : voix scène 4 fin = 17.138 s, voix scène 5 début = 17.238 s (silence 0.100 s, chevauchement 0.000 s)
+scène 5 -> 6 : voix scène 5 fin = 22.085 s, voix scène 6 début = 22.185 s (silence 0.100 s, chevauchement 0.000 s)
+scène 6 -> 7 : voix scène 6 fin = 27.204 s, voix scène 7 début = 27.304 s (silence 0.100 s, chevauchement 0.000 s)
+scène 7 -> 8 : voix scène 7 fin = 32.399 s, voix scène 8 début = 32.499 s (silence 0.100 s, chevauchement 0.000 s)
+scène 8 -> 9 : voix scène 8 fin = 37.673 s, voix scène 9 début = 37.773 s (silence 0.100 s, chevauchement 0.000 s)
+scène 9 -> 10 : voix scène 9 fin = 42.821 s, voix scène 10 début = 42.921 s (silence 0.100 s, chevauchement 0.000 s)
+scène 10 -> 11 : voix scène 10 fin = 48.026 s, voix scène 11 début = 48.126 s (silence 0.100 s, chevauchement 0.000 s)
+scène 11 -> 12 : voix scène 11 fin = 53.654 s, voix scène 12 début = 53.754 s (silence 0.100 s, chevauchement 0.000 s)
+scène 12 -> 13 : voix scène 12 fin = 58.155 s, voix scène 13 début = 58.255 s (silence 0.100 s, chevauchement 0.000 s)
+scène 13 -> 14 : voix scène 13 fin = 63.892 s, voix scène 14 début = 63.992 s (silence 0.100 s, chevauchement 0.000 s)
+scène 14 -> 15 : voix scène 14 fin = 69.726 s, voix scène 15 début = 69.826 s (silence 0.100 s, chevauchement 0.000 s)
+scène 15 -> 16 : voix scène 15 fin = 75.384 s, voix scène 16 début = 75.484 s (silence 0.100 s, chevauchement 0.000 s)
+scène 16 -> 17 : voix scène 16 fin = 79.852 s, voix scène 17 début = 79.952 s (silence 0.100 s, chevauchement 0.000 s)
+scène 17 -> 18 : voix scène 17 fin = 84.267 s, voix scène 18 début = 84.367 s (silence 0.100 s, chevauchement 0.000 s)
+-- a5_v3_v25_elevenlabs --
+scène 1 -> 2 : voix scène 1 fin = 6.320 s, voix scène 2 début = 6.420 s (silence 0.100 s, chevauchement 0.000 s)
+scène 2 -> 3 : voix scène 2 fin = 13.096 s, voix scène 3 début = 13.196 s (silence 0.100 s, chevauchement 0.000 s)
+scène 3 -> 4 : voix scène 3 fin = 20.778 s, voix scène 4 début = 20.878 s (silence 0.100 s, chevauchement 0.000 s)
+scène 4 -> 5 : voix scène 4 fin = 28.506 s, voix scène 5 début = 28.606 s (silence 0.100 s, chevauchement 0.000 s)
+scène 5 -> 6 : voix scène 5 fin = 37.232 s, voix scène 6 début = 37.332 s (silence 0.100 s, chevauchement 0.000 s)
+scène 6 -> 7 : voix scène 6 fin = 46.051 s, voix scène 7 début = 46.151 s (silence 0.100 s, chevauchement 0.000 s)
+scène 7 -> 8 : voix scène 7 fin = 54.836 s, voix scène 8 début = 54.936 s (silence 0.100 s, chevauchement 0.000 s)
+scène 8 -> 9 : voix scène 8 fin = 64.202 s, voix scène 9 début = 64.302 s (silence 0.100 s, chevauchement 0.000 s)
+scène 9 -> 10 : voix scène 9 fin = 72.546 s, voix scène 10 début = 72.646 s (silence 0.100 s, chevauchement 0.000 s)
+scène 10 -> 11 : voix scène 10 fin = 80.914 s, voix scène 11 début = 81.014 s (silence 0.100 s, chevauchement 0.000 s)
+scène 11 -> 12 : voix scène 11 fin = 90.407 s, voix scène 12 début = 90.507 s (silence 0.100 s, chevauchement 0.000 s)
+scène 12 -> 13 : voix scène 12 fin = 97.799 s, voix scène 13 début = 97.899 s (silence 0.100 s, chevauchement 0.000 s)
+scène 13 -> 14 : voix scène 13 fin = 107.246 s, voix scène 14 début = 107.346 s (silence 0.100 s, chevauchement 0.000 s)
+scène 14 -> 15 : voix scène 14 fin = 116.425 s, voix scène 15 début = 116.525 s (silence 0.100 s, chevauchement 0.000 s)
+scène 15 -> 16 : voix scène 15 fin = 125.210 s, voix scène 16 début = 125.310 s (silence 0.100 s, chevauchement 0.000 s)
+scène 16 -> 17 : voix scène 16 fin = 132.950 s, voix scène 17 début = 133.050 s (silence 0.100 s, chevauchement 0.000 s)
+scène 17 -> 18 : voix scène 17 fin = 140.005 s, voix scène 18 début = 140.105 s (silence 0.100 s, chevauchement 0.000 s)
+-- c1_cafe_v25 --
+scène 1 -> 2 : voix scène 1 fin = 3.011 s, voix scène 2 début = 3.111 s (silence 0.100 s, chevauchement 0.000 s)
+scène 2 -> 3 : voix scène 2 fin = 6.223 s, voix scène 3 début = 6.323 s (silence 0.100 s, chevauchement 0.000 s)
+scène 3 -> 4 : voix scène 3 fin = 8.777 s, voix scène 4 début = 8.877 s (silence 0.100 s, chevauchement 0.000 s)
+scène 4 -> 5 : voix scène 4 fin = 11.666 s, voix scène 5 début = 11.766 s (silence 0.100 s, chevauchement 0.000 s)
+scène 5 -> 6 : voix scène 5 fin = 14.734 s, voix scène 6 début = 14.834 s (silence 0.100 s, chevauchement 0.000 s)
+scène 6 -> 7 : voix scène 6 fin = 17.899 s, voix scène 7 début = 17.999 s (silence 0.100 s, chevauchement 0.000 s)
+scène 7 -> 8 : voix scène 7 fin = 20.950 s, voix scène 8 début = 21.050 s (silence 0.100 s, chevauchement 0.000 s)
+scène 8 -> 9 : voix scène 8 fin = 23.620 s, voix scène 9 début = 23.720 s (silence 0.100 s, chevauchement 0.000 s)
+scène 9 -> 10 : voix scène 9 fin = 26.523 s, voix scène 10 début = 26.623 s (silence 0.100 s, chevauchement 0.000 s)
+scène 10 -> 11 : voix scène 10 fin = 28.841 s, voix scène 11 début = 28.941 s (silence 0.100 s, chevauchement 0.000 s)
+scène 11 -> 12 : voix scène 11 fin = 31.533 s, voix scène 12 début = 31.633 s (silence 0.100 s, chevauchement 0.000 s)
+scène 12 -> 13 : voix scène 12 fin = 34.340 s, voix scène 13 début = 34.440 s (silence 0.100 s, chevauchement 0.000 s)
+scène 13 -> 14 : voix scène 13 fin = 36.972 s, voix scène 14 début = 37.072 s (silence 0.100 s, chevauchement 0.000 s)
+scène 14 -> 15 : voix scène 14 fin = 39.910 s, voix scène 15 début = 40.010 s (silence 0.100 s, chevauchement 0.000 s)
+scène 15 -> 16 : voix scène 15 fin = 42.328 s, voix scène 16 début = 42.428 s (silence 0.100 s, chevauchement 0.000 s)
+scène 16 -> 17 : voix scène 16 fin = 44.908 s, voix scène 17 début = 45.008 s (silence 0.100 s, chevauchement 0.000 s)
+scène 17 -> 18 : voix scène 17 fin = 47.911 s, voix scène 18 début = 48.011 s (silence 0.100 s, chevauchement 0.000 s)
+-- c2_cour_v25 --
+scène 1 -> 2 : voix scène 1 fin = 2.865 s, voix scène 2 début = 2.965 s (silence 0.100 s, chevauchement 0.000 s)
+scène 2 -> 3 : voix scène 2 fin = 5.705 s, voix scène 3 début = 5.805 s (silence 0.100 s, chevauchement 0.000 s)
+scène 3 -> 4 : voix scène 3 fin = 8.363 s, voix scène 4 début = 8.463 s (silence 0.100 s, chevauchement 0.000 s)
+scène 4 -> 5 : voix scène 4 fin = 11.211 s, voix scène 5 début = 11.311 s (silence 0.100 s, chevauchement 0.000 s)
+scène 5 -> 6 : voix scène 5 fin = 14.058 s, voix scène 6 début = 14.158 s (silence 0.100 s, chevauchement 0.000 s)
+scène 6 -> 7 : voix scène 6 fin = 16.417 s, voix scène 7 début = 16.517 s (silence 0.100 s, chevauchement 0.000 s)
+scène 7 -> 8 : voix scène 7 fin = 19.182 s, voix scène 8 début = 19.282 s (silence 0.100 s, chevauchement 0.000 s)
+scène 8 -> 9 : voix scène 8 fin = 21.792 s, voix scène 9 début = 21.892 s (silence 0.100 s, chevauchement 0.000 s)
+scène 9 -> 10 : voix scène 9 fin = 24.376 s, voix scène 10 début = 24.476 s (silence 0.100 s, chevauchement 0.000 s)
+scène 10 -> 11 : voix scène 10 fin = 27.140 s, voix scène 11 début = 27.240 s (silence 0.100 s, chevauchement 0.000 s)
+scène 11 -> 12 : voix scène 11 fin = 29.622 s, voix scène 12 début = 29.722 s (silence 0.100 s, chevauchement 0.000 s)
+scène 12 -> 13 : voix scène 12 fin = 32.266 s, voix scène 13 début = 32.366 s (silence 0.100 s, chevauchement 0.000 s)
+scène 13 -> 14 : voix scène 13 fin = 35.138 s, voix scène 14 début = 35.238 s (silence 0.100 s, chevauchement 0.000 s)
+scène 14 -> 15 : voix scène 14 fin = 37.935 s, voix scène 15 début = 38.035 s (silence 0.100 s, chevauchement 0.000 s)
+scène 15 -> 16 : voix scène 15 fin = 40.647 s, voix scène 16 début = 40.747 s (silence 0.100 s, chevauchement 0.000 s)
+scène 16 -> 17 : voix scène 16 fin = 43.369 s, voix scène 17 début = 43.469 s (silence 0.100 s, chevauchement 0.000 s)
+scène 17 -> 18 : voix scène 17 fin = 46.134 s, voix scène 18 début = 46.234 s (silence 0.100 s, chevauchement 0.000 s)
+-- c3_parc_v25 --
+scène 1 -> 2 : voix scène 1 fin = 2.340 s, voix scène 2 début = 2.440 s (silence 0.100 s, chevauchement 0.000 s)
+scène 2 -> 3 : voix scène 2 fin = 5.271 s, voix scène 3 début = 5.371 s (silence 0.100 s, chevauchement 0.000 s)
+scène 3 -> 4 : voix scène 3 fin = 7.917 s, voix scène 4 début = 8.017 s (silence 0.100 s, chevauchement 0.000 s)
+scène 4 -> 5 : voix scène 4 fin = 10.532 s, voix scène 5 début = 10.632 s (silence 0.100 s, chevauchement 0.000 s)
+scène 5 -> 6 : voix scène 5 fin = 12.964 s, voix scène 6 début = 13.064 s (silence 0.100 s, chevauchement 0.000 s)
+scène 6 -> 7 : voix scène 6 fin = 15.721 s, voix scène 7 début = 15.821 s (silence 0.100 s, chevauchement 0.000 s)
+scène 7 -> 8 : voix scène 7 fin = 18.460 s, voix scène 8 début = 18.560 s (silence 0.100 s, chevauchement 0.000 s)
+scène 8 -> 9 : voix scène 8 fin = 20.704 s, voix scène 9 début = 20.804 s (silence 0.100 s, chevauchement 0.000 s)
+scène 9 -> 10 : voix scène 9 fin = 23.383 s, voix scène 10 début = 23.483 s (silence 0.100 s, chevauchement 0.000 s)
+scène 10 -> 11 : voix scène 10 fin = 26.002 s, voix scène 11 début = 26.102 s (silence 0.100 s, chevauchement 0.000 s)
+scène 11 -> 12 : voix scène 11 fin = 28.977 s, voix scène 12 début = 29.077 s (silence 0.100 s, chevauchement 0.000 s)
+scène 12 -> 13 : voix scène 12 fin = 31.468 s, voix scène 13 début = 31.568 s (silence 0.100 s, chevauchement 0.000 s)
+scène 13 -> 14 : voix scène 13 fin = 33.822 s, voix scène 14 début = 33.922 s (silence 0.100 s, chevauchement 0.000 s)
+scène 14 -> 15 : voix scène 14 fin = 36.592 s, voix scène 15 début = 36.692 s (silence 0.100 s, chevauchement 0.000 s)
+scène 15 -> 16 : voix scène 15 fin = 39.205 s, voix scène 16 début = 39.305 s (silence 0.100 s, chevauchement 0.000 s)
+scène 16 -> 17 : voix scène 16 fin = 42.103 s, voix scène 17 début = 42.203 s (silence 0.100 s, chevauchement 0.000 s)
+scène 17 -> 18 : voix scène 17 fin = 45.228 s, voix scène 18 début = 45.328 s (silence 0.100 s, chevauchement 0.000 s)
+-- e1_banc_v2 --
+scène 1 -> 2 : voix scène 1 fin = 4.872 s, voix scène 2 début = 4.972 s (silence 0.100 s, chevauchement 0.000 s)
+scène 2 -> 3 : voix scène 2 fin = 9.547 s, voix scène 3 début = 9.647 s (silence 0.100 s, chevauchement 0.000 s)
+scène 3 -> 4 : voix scène 3 fin = 14.915 s, voix scène 4 début = 15.015 s (silence 0.100 s, chevauchement 0.000 s)
+scène 4 -> 5 : voix scène 4 fin = 20.471 s, voix scène 5 début = 20.571 s (silence 0.100 s, chevauchement 0.000 s)
+scène 5 -> 6 : voix scène 5 fin = 25.288 s, voix scène 6 début = 25.388 s (silence 0.100 s, chevauchement 0.000 s)
+scène 6 -> 7 : voix scène 6 fin = 30.319 s, voix scène 7 début = 30.419 s (silence 0.100 s, chevauchement 0.000 s)
+scène 7 -> 8 : voix scène 7 fin = 35.058 s, voix scène 8 début = 35.158 s (silence 0.100 s, chevauchement 0.000 s)
+scène 8 -> 9 : voix scène 8 fin = 37.329 s, voix scène 9 début = 37.429 s (silence 0.100 s, chevauchement 0.000 s)
+scène 9 -> 10 : voix scène 9 fin = 43.247 s, voix scène 10 début = 43.347 s (silence 0.100 s, chevauchement 0.000 s)
+scène 10 -> 11 : voix scène 10 fin = 49.210 s, voix scène 11 début = 49.310 s (silence 0.100 s, chevauchement 0.000 s)
+scène 11 -> 12 : voix scène 11 fin = 52.761 s, voix scène 12 début = 52.861 s (silence 0.100 s, chevauchement 0.000 s)
+scène 12 -> 13 : voix scène 12 fin = 58.587 s, voix scène 13 début = 58.687 s (silence 0.100 s, chevauchement 0.000 s)
+scène 13 -> 14 : voix scène 13 fin = 63.396 s, voix scène 14 début = 63.496 s (silence 0.100 s, chevauchement 0.000 s)
+scène 14 -> 15 : voix scène 14 fin = 68.581 s, voix scène 15 début = 68.681 s (silence 0.100 s, chevauchement 0.000 s)
+scène 15 -> 16 : voix scène 15 fin = 73.553 s, voix scène 16 début = 73.653 s (silence 0.100 s, chevauchement 0.000 s)
+scène 16 -> 17 : voix scène 16 fin = 78.710 s, voix scène 17 début = 78.810 s (silence 0.100 s, chevauchement 0.000 s)
+scène 17 -> 18 : voix scène 17 fin = 83.628 s, voix scène 18 début = 83.728 s (silence 0.100 s, chevauchement 0.000 s)
+
+6) VÉRIFICATION INDÉPENDANTE DE a1_court_v25.mp4 (corrélation d'enveloppe sur le MP4 décodé, échelle 10 ms)
+MP4 : 90.047 s, 2 canaux, peak 0.923, corrélation enveloppe globale au mix attendu 0.976.
+Placement réel des 18 voix : décalage 0 ou 0,01 s (résolution 10 ms) ; chevauchement max 0 s ; silence min 0.09 s.
+Frontière 1 -> 2 : fin 4.75 s, début 4.85 s, silence 0.1 s ;
+Frontière 17 -> 18 : fin 83.621 s, début 83.731 s, silence 0.11 s.
+La mesure par image et le décodage du MP4 donnent la même conclusion : aucune voix ne chevauche une autre, silence 0,10 s entre voix.
+
+7) ESSAI E1 (mesure appliquée)
+- e1_banc_v2.mp4 : 18 scènes, 90,551 s, chevauchement max 0 (timeline et images), silence min 0,10 s, aucune voix hors scène,
+  silence décodé RMS max 0,0001 (-75,0 à -62,0 dB sous les voix). Mesure appliquée AVANT de conclure.
+- Avant (e1_banc_v1.mp4) : 88,751 s, chevauchement max 0,01 s (arrondi 10 ms), silence min -0,01 s -> 0 ms de pause.
+- L'essai E1 reste NON VALIDE : contrôle prénoms KO (Jean 12/8, Léa 5/5, Marc 17/3). Le son est corrigé, pas la distribution.
+
+8) CE QUI RESTE INVÉRIFIABLE
+- L'écoute humaine : la mesure prouve l'absence de chevauchement et la pause de 100 ms, pas le ressenti (timbre à vitesse 1,129,
+  naturel de la voix, compréhension, qualité des 100 ms de silence, mélodie des phrases). Seule une écoute de Sacha le dira.
+- Le décodage WebAudio mesure une énergie RMS ; il ne remplace pas une écoute sur enceinte ou téléphone.
+- L'erreur d'en-tête MP3 MPEG-2 (serveur/audioDuration.ts, test audioDuration.test.ts à 5,01 s) reste non corrigée :
+  elle n'affecte pas le rendu (le rendu décode le MP3 et utilise buffer.duration), seulement l'affichage de durée.
+- Les sous-titres ont été recalculés sur scene.audioDur ; leur synchronisation visuelle exacte mot par mot n'a pas été revérifiée à l'image ici.
+
+9) FICHIERS
+- Code : web/js/timeline.js (nouveau), web/js/render.js (modifié), server/__tests__/histoires26.test.ts (nouveau).
+- CSV : livrables/audio_clips_*.csv, livrables/mesures_audio_*.csv, livrables/audio_frontieres_*.csv pour les 7 films.
+- MP4 (hors Git, dans C:/Sauvegardes/Montaj_rendus) :
+  a1_court_v25.mp4 (82534613 octets, en-tête ftyp isom).
+  a5_v3_v25_edge.mp4 (63392071 octets, en-tête ftyp isom).
+  a5_v3_v25_elevenlabs.mp4 (97833324 octets, en-tête ftyp isom).
+  c1_cafe_v25.mp4 (31517186 octets, en-tête ftyp isom).
+  c2_cour_v25.mp4 (48423014 octets, en-tête ftyp isom).
+  c3_parc_v25.mp4 (48492286 octets, en-tête ftyp isom).
+  e1_banc_v2.mp4 (86583634 octets, en-tête ftyp isom).
+- Scripts locaux non commités : scratch/rendu_audio_v25.ts, scratch/mesure_timelines_v25.ts, scratch/gen_rapport26.ts,
+  scratch/diag_audio_mp4.ts, scratch/diag_v25_a1.json, scratch/diag_avant_*.json.
+
+STOP.

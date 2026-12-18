@@ -16,17 +16,17 @@
 import { createStage3D, renderStyleFrame3D } from "./scene3d.js";
 import { sceneSet, sceneGuest, sceneProp, sceneAction } from "./sets.js";
 import { canEncodeMp4, encodeMp4 } from "./mp4.js";
+import { buildTimeline, mesureVoix, etatVoixAu, estimateDur, END_CARD, PAUSE_VOIX } from "./timeline.js";
+export { buildTimeline, mesureVoix } from "./timeline.js";
 
 const DISPLAY = '"Arial Black","Arial Bold","Segoe UI Black",Impact,sans-serif';
 const UI = '"Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
 const EMOJI_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 
-// Plus de blanc entre deux scènes : la voix des références est continue.
-// Un GAP négatif fait démarrer la scène suivante AVANT la fin de la précédente :
-// les deux voix se chevauchent de ~0,1 s, ce qui soude les phrases au lieu de
-// les hacher. La musique et les effets gardent leur place.
-const GAP = -0.22;
-const END_CARD = 1.6;
+// Série 26 : la timeline est dictée par l'audio (voir timeline.js). Chaque
+// scène dure voix + 0,1 s ; la scène suivante démarre après la fin de la voix.
+// TRANSITION ne sert qu'aux fondus visuels (jamais aux voix).
+const TRANSITION = 0.22;
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
@@ -46,11 +46,6 @@ const hash = (s) => {
   for (let i = 0; i < String(s).length; i++) h = (h * 31 + String(s).charCodeAt(i)) % 100000;
   return h;
 };
-
-export function estimateDur(text) {
-  const words = (text || "").trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1.8, Math.min(6, words / 2.6 + 0.5));
-}
 
 /**
  * Silence utile : une voix peut commencer et finir par du souffle (-50 dB).
@@ -78,32 +73,6 @@ export function trimSilence(buffer) {
   });
   for (let c = 0; c < buffer.numberOfChannels; c++) out.copyToChannel(buffer.getChannelData(c).subarray(start, end), c);
   return out;
-}
-
-/**
- * La durée du film vient de la voix, jamais d'une cible : aucune pause n'est
- * ajoutée pour atteindre une durée. `TAIL` compense le GAP négatif, si bien
- * que la phrase suivante démarre exactement quand la précédente se termine
- * (zéro silence entre deux répliques). Un script trop court se règle côté
- * écriture (plus de scènes, plus de mots), pas dans le montage.
- */
-const TAIL = -GAP;
-
-export function buildTimeline(video, buffers, rate = 1, targetSeconds = 0) {
-  const bases = (video.scenes || []).map((s, i) => {
-    const raw = buffers?.[i]?.duration;
-    const audioDur = raw ? raw / Math.max(0.5, rate) : undefined;
-    return audioDur || estimateDur(s.narration);
-  });
-  let t = 0;
-  const scenes = video.scenes.map((s, i) => {
-    const audioDur = bases[i];
-    const dur = audioDur + TAIL;
-    const item = { ...s, start: t, dur, audioDur };
-    t += dur + GAP;
-    return item;
-  });
-  return { scenes, total: t + END_CARD, endStart: t };
 }
 
 /**
@@ -1710,7 +1679,7 @@ function drawCaptions(ctx, W, H, scene, local, alpha) {
   // Contrôle : le rectangle du mot affiché, en pixels, pour mesurer le
   // chevauchement avec les visages (window.__verifier donne les têtes).
   if (typeof window !== "undefined") window.__motAffiche = null;
-  const sched = wordSchedule(scene.narration, scene.dur, scene.motsVoix);
+  const sched = wordSchedule(scene.narration, scene.audioDur || scene.dur, scene.motsVoix);
   if (!sched.length) return;
   // le mot en cours (le dernier commencé) : un seul à l'écran
   let at = -1;
@@ -1828,7 +1797,7 @@ function drawScene(ctx, W, H, style, scene, idx, total, local, alpha, cam, tGlob
   ctx.globalAlpha = alpha;
 
   const groundY = H * (look === "block" ? 0.84 : 0.86);
-  const sched = wordSchedule(scene.narration, scene.dur, scene.motsVoix);
+  const sched = wordSchedule(scene.narration, scene.audioDur || scene.dur, scene.motsVoix);
   const mouth = mouthAt(sched, local);
   // temps à l'échelle du plan (le jeu d'acteur) et de la scène (la parole)
   const planLocal = plan ? plan.local : local;
@@ -1973,13 +1942,13 @@ export function drawFrame(ctx, W, H, style, video, timeline, settings, t) {
   // gros plan : c'est la caméra qui serre le visage, le personnage garde ses proportions
   if (shot.kind === "close") cam = { ...cam, zoom: cam.zoom * 1.42, y: cam.y + H * 0.16 };
   const appear = 1;
-  const leave = local > cur.dur ? 1 - ease((local - cur.dur) / Math.max(0.001, GAP)) : 1;
+  const leave = local > cur.dur ? 1 - ease((local - cur.dur) / Math.max(0.001, TRANSITION)) : 1;
   const alpha = Math.min(appear, leave);
 
   drawBackground(ctx, W, H, p, look, seed, cam, sceneSet(cur, video, idx));
 
   // bascule horizontale pendant l'inter-scène (whip pan)
-  const transT = (local - cur.dur) / Math.max(0.001, GAP);
+  const transT = (local - cur.dur) / Math.max(0.001, TRANSITION);
   const sliding = transT > 0 && transT < 1 + 0.001;
   if (sliding) {
     const k = ease(transT);
@@ -2052,7 +2021,7 @@ export function drawOverlay(ctx, W, H, style, video, timeline, settings, t) {
     drawEndText(ctx, W, H, style, settings, timeline.total - t, video);
   } else if (cur) {
     const local = t - cur.start;
-    const alpha = local > cur.dur ? 1 - ease((local - cur.dur) / Math.max(0.001, GAP)) : 1;
+    const alpha = local > cur.dur ? 1 - ease((local - cur.dur) / Math.max(0.001, TRANSITION)) : 1;
     if (typeof window !== "undefined") window.__motT = t;
     if (settings.tweaks?.captions !== false && cur.narration) drawCaptions(ctx, W, H, cur, local, alpha);
     drawSceneTitre(ctx, W, H, style, cur, local, alpha, settings || {}, sceneSet(cur, video, timeline.scenes.indexOf(cur)));
@@ -2573,8 +2542,12 @@ async function renderVideoOffline({
           coupe: tpx.x0 < mx || tpx.x1 > W - mx || tpx.y0 < my || tpx.y1 > H - my ? 1 : 0,
         };
       }
+      const va = etatVoixAu(timeline, t);
       window.__mesures.push({
         t,
+        voix_scene: va.scenes.join("+"),
+        chevauchement_voix_s: +va.chevauchement.toFixed(3),
+        voix_dans_ou_hors_scene: va.dans_ou_hors,
         scene: stage.last?.setId || "",
         scene_idx: stage.last?.idx ?? null,
         plan_idx: stage.last?.pi ?? null,
@@ -2765,6 +2738,7 @@ export async function renderVideo({ video, style, settings, onProgress, onThumb 
 
   const rate = settings.voice?.speed || 1;
   const timeline = buildTimeline(video, buffers, rate, video.targetSeconds || 90);
+  if (typeof window !== "undefined") window.__mesureAudio = mesureVoix(timeline);
   onProgress?.(0.1, "Préparation de la scène…");
 
   // Priorité au rendu image par image : fluide même sur un PC sans carte graphique.
