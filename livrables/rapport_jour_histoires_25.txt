@@ -1,0 +1,148 @@
+RAPPORT JOUR — HISTOIRES 25 (18/12/2026)
+Fusion main (fast-forward) + essai de bout en bout E1 « le banc du parc ».
+Aucune clé affichée, copiée ni journalisée. Aucun appel ElevenLabs. Aucun MP4/MP3 dans Git.
+
+===========================================================================
+1) FUSION main — FAST-FORWARD AUTORISÉ PAR SACHA
+===========================================================================
+- Hash de main AVANT : c559233c1e347305db3cc262a758fb6a8171c87b (origin/main vérifié après git fetch).
+- Contrôle git merge-base --is-ancestor c559233 01c6fe69… : code 0 (OK).
+- Commande exécutée : git push origin 01c6fe696432f928aa9486666594291ef1dcf0d4:refs/heads/main
+  → refus du serveur : aucun ; sortie : c559233..01c6fe6  01c6fe696432f928aa9486666594291ef1dcf0d4 -> main
+- Hash de main APRÈS (git fetch origin ; git rev-parse origin/main) :
+  01c6fe696432f928aa9486666594291ef1dcf0d4
+- Branche courante : niches-proto (inchangée), HEAD = 01c6fe696432f928aa9486666594291ef1dcf0d4.
+- Aucune branche supprimée, aucun rebase, aucun reset.
+- FUSION FAITE PAR FAST-FORWARD.
+
+===========================================================================
+2) ESSAI DE BOUT EN BOUT E1 — MESURE SANS RETOUCHE
+===========================================================================
+Sujet imposé : « Dans ce parc, le banc ne laisse s'asseoir que ceux qui ont déjà tenu une promesse. »
+Style : roblox. Voix : fr-homme (Edge, fournisseur voice « google », speed 1.129). Langue : fr.
+Serveur local utilisé : http://127.0.0.1:4472, redémarré avant l'essai pour charger le code à jour
+(le processus précédent tournait depuis le 17/12 00:35, avant les modifications de la série 24).
+Fournisseur actif : compat (OpenAI compatible), baseUrl https://generativelanguage.googleapis.com/v1beta/openai/,
+modèle gemini-3.1-flash-lite. Aucune clé affichée.
+
+2.1 « Tester le fournisseur » (étape 1)
+- POST /api/llm/tester : ok=true, modèle gemini-3.1-flash-lite, 440 ms, 73 modèles listés.
+- Appels réels de cette étape : 1 appel court au fournisseur (+ lecture de la liste des modèles).
+- Fournisseur déjà actif pour les scripts : rien d'autre changé.
+
+2.2 Génération (étape 2) — pipeline A, tâche reprenable
+- POST /api/script/tache : id tmxsru7uh4v3, styleId roblox, voiceId fr-homme, sceneCount 18.
+- États de la tâche observés :
+  * encours de 10:13:59 à ~10:16:15 (scènes 0 → 18, sans blocage) ;
+  * termine à 10:16:15 : 18/18 scènes, manquante 18 ;
+  * attente : jamais (0); arrête : jamais ; relances : 0.
+- Appels réels de la tâche : stats.calls = 31 (plafond 34), dont 4 régénérations de scène,
+  1 ajustement, 3 relectures (le compteur inclut l'appel du relecteur de sens et ses relances ;
+  relecture.appels = 1). Aucun 429, aucun retry. Budget consommé : 135,5 s sur 360 s.
+- Total appels réels de l'essai : 31 (tâche) + 1 test fournisseur (et 1 liste de modèles) = 32 appels LLM,
+  sous le plafond de 34 pour la génération. Aucun autre appel LLM (pas de fitToTarget : voix demandée avec noFit=1).
+- Une seule génération complète lancée. Aucune retouche humaine du script. Les 4 régénérations,
+  1 ajustement et 3 relectures sont ceux du générateur lui-même.
+
+2.3 Script produit (tel quel, livrables/test_ab/E1_banc.txt)
+- 18 scènes ; longueur mesurée par compterMots : 395 mots (contrôle : OK, fenêtre Edge 362–396) ;
+  estimation du générateur en fin de course : 410 mots / 97,0 s (avertissement posé sur la scène 18).
+- 17 scènes sur 18 marquées FRAGILE par le générateur (toutes sauf la scène 14).
+- Prénoms (comptés par le contrôle sur le script) :
+  * héros Jean : 12 mentions (plafond 8) → dépassé ;
+  * secondaire Léa : 5 mentions (plafond 5) → à la limite ;
+  * central Marc : 17 mentions (plafond 3) → très dépassé.
+  Dans le texte, Marc est pourtant le personnage principal (17 scènes) et Jean le revenant (12).
+- Relecteur de sens : ok=false.
+  * règle : oui (preuves scènes 4, 6, 7, 9, 14, 16) ;
+  * but : oui (preuves 1, 12, 18) ;
+  * chute : oui (preuves 1, 18) ;
+  * noms : NON — « Les scènes 7 et 8 citent chacune trois prénoms (Marc, Léa et Jean). »
+- Défauts notés par le générateur lui-même dans les scènes (échantillon) :
+  phrases de 15 à 20 mots (limite 14), geste du plan non montré (scènes 2, 5, 7, 9, 11),
+  éléments hors sujet (« defunt », « courage », « trahison », « silhouette, arbres »),
+  adjectifs/formules de remplissage (« obstinément », « le silence », « pour toujours »),
+  « immobile » répété, groupes « bois froid » / « promesse faite » répétés,
+  scène 18 : « Prénom absent de la distribution : Désormais » (faux positif : adverbe pris pour un prénom),
+  chute > 12 mots, et les deux plafonds de prénoms dépassés.
+- Limite relevée du pipeline A : la tâche enregistrée ne conserve ni title/hook/caption, ni la distribution,
+  ni le plan, ni l'objectif. Pour créer la vidéo, la distribution a été relue dans les phrases par
+  distributionDuTexte (même fonction que l'import), ce qui a attribué : héros Jean, secondaire Léa,
+  central Marc (rôle « revenant ») — attribution inversée par rapport au récit. Ce n'est pas une retouche
+  du script, mais c'est une faiblesse du passage tâche → vidéo.
+
+2.4 Contrôle automatique (étape 4) — bun outils/controle_essai_bout_en_bout.ts v_mxsry875hm5b
+Vidéo créée : v_mxsry875hm5b. Voix Edge posée sur 18/18 scènes (statut needs_render).
+Résultat imprimé :
+  [KO] prénoms (plafond) : héros 12/8, secondaire 5/5, central 17/3 — Jean 12 fois (plafond 8) ; Marc 17 fois (plafond 3).
+  [OK] mots (fenêtre) : 395 mots ; fenêtre Edge 362–396 (voix fr-homme).
+  [OK] catalogue lieux/objets : 18 scènes ; lieux hors catalogue : 0 ; objets hors catalogue : 0.
+  [OK] un personnage par plan : 444 instants à 0,2 s ; 0 personne : 0 ; 2+ personnes : 0.
+  [OK] dans_cadre_id >= 0,98 : min 1,000 ; sous 0,98 : 0.
+  [OK] 0 bande hors décor : pct_hors_decor max 0,000.
+  RÉSULTAT : KO (1 contrôle en échec). Code de sortie 1.
+- Les 18 scènes utilisent le décor park ; objet des scènes : chaise (identifiant du catalogue).
+
+2.5 Rendu, durée, MP4 (étape 5)
+- Fichier : C:\Sauvegardes\Montaj_rendus\e1_banc_v1.mp4 (hors Git, nom neuf, aucun écrasement).
+- Taille : 84 838 529 octets ; en-tête ftyp isom ; 1080x1920.
+- Durée : 88,751 s annoncée par le rendu ; 89,002 s mesurée au décodage du MP4.
+- Rendu sans erreur (571,4 s). Voix du rendu : provider google, voiceId fr-homme, speed 1.129.
+  Aucun appel ElevenLabs dans les journaux.
+- Voix : 18 fichiers audio générés par Edge, aucun crédit ElevenLabs.
+
+2.6 Planches (étape 5) — 30 images extraites du MP4 encodé, toutes les 3 s (1,5 à 88,5 s)
+Fichiers : livrables/planches/e1_banc_t*.jpg (540x960). Index : livrables/planches/INDEX_e1.txt.
+Les 30 planches ont été ouvertes une par une. Constats :
+- Décor : toujours le parc (banc orange à gauche, buissons, allée sable, fontaine à droite,
+  lampadaire par instants), ciel bleu puis violet puis nuit étoilée avec lune. Reconnaissable sur les 30.
+  Le ciel de la scène 1 (« aube ») est un bleu vif, pas une aube.
+- Un seul personnage à l'écran sur les 30 planches, entier (tête et pieds dans le cadre), jamais coupé.
+  Le personnage alterne entre le revenant bleu translucide (halo) et le garçon au pull jaune
+  (et Léa en robe rouge sur t16.5 et t25.5).
+- Titres : lisibles sur 29 planches (majuscules, fond sombre) ; t34.5 est en fondu semi-transparent ;
+  t88.5 est un plan de fin sans titre ni sous-titre. Deux titres sans accent : « IMMOBILITE », « HESITATION ».
+- Objets : chaise orange visible sur de nombreuses planches (t1.5, t4.5, t13.5, t16.5, t19.5, t22.5,
+  t31.5, t55.5, t64.5, t73.5, t76.5, t79.5, t82.5), banc orange à gauche sur presque toutes ;
+  un objet violet sombre (forme de banc/chaise renversé, non identifiable) traîne au sol sur une
+  vingtaine de planches ; un grand panneau gris sombre apparaît aux pieds du garçon (t13.5, t19.5, t28.5).
+- Éléments incongrus récurrents :
+  * le revenant bleu translucide porte un panneau bleu marine sur le torse et un collier/coussin rouge
+    (t1.5, t4.5, t10.5, t22.5, t34.5, t43.5, t46.5, t58.5, t73.5, t79.5, t82.5) ;
+  * plots/planches gris plantés verticalement devant le personnage (t1.5, t4.5) ;
+  * le garçon semble flotter au-dessus de l'herbe (t7.5) ;
+  * dans la même scène 6 (« LA TENTATIVE DE LÉA »), l'écran montre Léa puis le garçon (t25.5 vs t28.5) ;
+  * sous-titre « Léa » alors que le garçon est à l'écran (t31.5) ; titre « LÉA » avec le garçon (t28.5) ;
+  * « Marc et Léa piétinent » mais seul le revenant bleu est à l'écran (t37.5) ;
+  * tête du garçon basculée à plat vers l'avant, visage vu de dessus (t55.5) ;
+  * pose en T du revenant (t64.5) ; le sous-titre dit « s'assoit » (t82.5) mais le personnage reste debout,
+    personne ne s'assoit sur le banc dans tout le film ;
+  * le revenant ne s'efface jamais (t79.5) et le titre « LA FIN DU REVENANT » montre le garçon (t67.5) ;
+  * grimace du garçon sur la chute positive (t85.5) ; sous-titre « Désormais » avec majuscule (t85.5) ;
+  * aucun des gestes clés du sujet (tendre un ticket, main sur le banc, réparer, s'asseoir) n'est lisible à l'image.
+- Ce qui manque à l'image : pas de ticket froissé, pas de bois réparé, pas de dissolution du revenant,
+  pas de personnage assis sur le banc. L'histoire repose sur le banc et l'image ne montre presque jamais
+  ce geste ; le décor est le même parc sur les 18 scènes, sans variation de lieu.
+
+===========================================================================
+3) CE QUI EST INUTILISABLE EN L'ÉTAT
+===========================================================================
+- Le script E1 sort KO au contrôle (plafond des prénoms : Jean 12/8, Marc 17/3, rôle central inversé)
+  et 17 scènes sur 18 sont fragiles ; la relecture de sens refuse les noms (scènes 7 et 8).
+- Le rendu e1_banc_v1.mp4 n'est pas livrable en l'état : l'image ne montre pas les gestes de l'histoire
+  (personne ne s'assoit, le banc n'agit pas, le revenant ne part pas), personnages/titres incohérents
+  dans une même scène, objets incongrus au sol et sur le revenant.
+- Le pipeline A ne conserve pas la distribution, le plan, le titre, la légende ni l'objectif dans la tâche :
+  la vidéo a dû reconstruire la distribution (rôles inversés). Le plafond des prénoms a été annoncé dans
+  le prompt (8/5/3) mais n'est pas bloquant : le générateur a produit 17 et 12 mentions.
+- Cause probable : le modèle gemini-3.1-flash-lite produit un texte hors sujet et hors format malgré
+  les consignes (catalogue respecté pour lieu/objet, mais gestes, longueur, prénoms et genre non tenus),
+  et la tâche ne garde pas les éléments du plan.
+
+===========================================================================
+4) ÉTAT GIT
+===========================================================================
+- Branche niches-proto, HEAD = origin/niches-proto après push simple de ce rapport.
+- Aucun MP4/MP3 suivi. Aucune branche supprimée. Aucun force/reset.
+- Fichiers de l'essai : livrables/test_ab/E1_banc.txt, livrables/planches/INDEX_e1.txt,
+  livrables/planches/e1_banc_t*.jpg, livrables/rapport_jour_histoires_25.txt.
