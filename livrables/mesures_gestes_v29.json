@@ -1,0 +1,7719 @@
+{
+ "duree": 59.381643451031195,
+ "verbes": {
+  "marcher": {
+   "scene": 1,
+   "t": 1.2,
+   "plan_kind": "wide",
+   "action_jouee": "marcher",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.987,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 3.2,
+    "visage_cam_deg": 35.3,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 0.422,
+    "tete_yaw_rel_deg": 21.2,
+    "tete_absente": false,
+    "mains_ecart": 1.336,
+    "main_y": 0.988,
+    "main_avant_z": 0.155,
+    "main_epaule_dy": -0.807,
+    "main_rel_x": 0.655,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 23.3,
+    "main_droite": [
+     0.405,
+     0.988,
+     0.205
+    ],
+    "milieu_mains": [
+     -0.246,
+     1.017,
+     0.055
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.25,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.05,
+    "armR": -0.35,
+    "cam": [
+     -0.4,
+     4.3,
+     12.55
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.25,
+       0.02,
+       0.05
+      ],
+      "tete": {
+       "x0": 392,
+       "y0": 714,
+       "x1": 665,
+       "y1": 939
+      },
+      "px": {
+       "x0": 407,
+       "y0": 727,
+       "x1": 650,
+       "y1": 1161
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "courir": {
+   "scene": 2,
+   "t": 3.6,
+   "plan_kind": "wide",
+   "action_jouee": "courir",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.996,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 8.8,
+    "visage_cam_deg": 43.1,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 0.153,
+    "tete_yaw_rel_deg": 23,
+    "tete_absente": false,
+    "mains_ecart": 1.206,
+    "main_y": 0.968,
+    "main_avant_z": -0.218,
+    "main_epaule_dy": -0.827,
+    "main_rel_x": 0.56,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 13.4,
+    "main_droite": [
+     0.81,
+     0.968,
+     -0.168
+    ],
+    "milieu_mains": [
+     0.253,
+     0.955,
+     0.061
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": 0.25,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.15,
+    "armR": 0.07,
+    "cam": [
+     -0.4,
+     4.3,
+     12.55
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       0.25,
+       0.01,
+       0.05
+      ],
+      "tete": {
+       "x0": 435,
+       "y0": 717,
+       "x1": 710,
+       "y1": 951
+      },
+      "px": {
+       "x0": 443,
+       "y0": 727,
+       "x1": 690,
+       "y1": 1174
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "courir_reculer": {
+   "scene": 3,
+   "t": 6,
+   "plan_kind": "wide",
+   "action_jouee": "courir_reculer",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.989,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 10.4,
+    "visage_cam_deg": 26.3,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 0.371,
+    "tete_yaw_rel_deg": 17.5,
+    "tete_absente": false,
+    "mains_ecart": 1.29,
+    "main_y": 1.055,
+    "main_avant_z": 0.072,
+    "main_epaule_dy": -0.759,
+    "main_rel_x": 0.631,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 26.7,
+    "main_droite": [
+     0.381,
+     1.055,
+     0.122
+    ],
+    "milieu_mains": [
+     -0.256,
+     1.002,
+     0.032
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.25,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": -0.18,
+    "armR": -0.28,
+    "cam": [
+     0.68,
+     4.3,
+     12.55
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.25,
+       0.02,
+       0.05
+      ],
+      "tete": {
+       "x0": 365,
+       "y0": 700,
+       "x1": 628,
+       "y1": 945
+      },
+      "px": {
+       "x0": 396,
+       "y0": 714,
+       "x1": 621,
+       "y1": 1166
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "arreter": {
+   "scene": 4,
+   "t": 8.4,
+   "plan_kind": "medium",
+   "action_jouee": "arreter",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.991,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 6.9,
+    "visage_cam_deg": 27.9,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.2,
+    "tete_yaw_rel_deg": 19.7,
+    "tete_absente": false,
+    "mains_ecart": 0.828,
+    "main_y": 1.576,
+    "main_avant_z": 0.547,
+    "main_epaule_dy": -0.202,
+    "main_rel_x": 0.574,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 76.3,
+    "main_droite": [
+     0.624,
+     1.576,
+     0.597
+    ],
+    "milieu_mains": [
+     0.224,
+     1.576,
+     0.704
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": 0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": -0.12,
+    "armR": -1.2,
+    "cam": [
+     0.9,
+     2.15,
+     7.2
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 140,
+       "y0": 286,
+       "x1": 832,
+       "y1": 908
+      },
+      "px": {
+       "x0": 254,
+       "y0": 352,
+       "x1": 808,
+       "y1": 1512
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "manger": {
+   "scene": 5,
+   "t": 10.8,
+   "plan_kind": "medium",
+   "action_jouee": "manger",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.997,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 2.5,
+    "visage_cam_deg": 43.2,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 2.014,
+    "tete_yaw_rel_deg": 22.8,
+    "tete_absente": false,
+    "mains_ecart": 1.489,
+    "main_y": 2.105,
+    "main_avant_z": 0.656,
+    "main_epaule_dy": 0.309,
+    "main_rel_x": 0.544,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 111.3,
+    "main_droite": [
+     0.494,
+     2.105,
+     0.706
+    ],
+    "milieu_mains": [
+     -0.02,
+     1.568,
+     0.676
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.04,
+    "armR": -2.01,
+    "cam": [
+     -0.67,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 150,
+       "y0": 234,
+       "x1": 947,
+       "y1": 890
+      },
+      "px": {
+       "x0": 189,
+       "y0": 305,
+       "x1": 854,
+       "y1": 1578
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "boire": {
+   "scene": 6,
+   "t": 13.2,
+   "plan_kind": "medium",
+   "action_jouee": "boire",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.998,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 2.4,
+    "visage_cam_deg": 29.5,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.863,
+    "tete_yaw_rel_deg": 21,
+    "tete_absente": false,
+    "mains_ecart": 1.69,
+    "main_y": 2.045,
+    "main_avant_z": 0.597,
+    "main_epaule_dy": 0.267,
+    "main_rel_x": 0.598,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 108.3,
+    "main_droite": [
+     0.648,
+     2.045,
+     0.647
+    ],
+    "milieu_mains": [
+     0.049,
+     1.493,
+     0.422
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": 0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": -0.04,
+    "armR": -1.86,
+    "cam": [
+     0.9,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 95,
+       "y0": 178,
+       "x1": 884,
+       "y1": 931
+      },
+      "px": {
+       "x0": 237,
+       "y0": 262,
+       "x1": 852,
+       "y1": 1567
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "couper_cheveux": {
+   "scene": 7,
+   "t": 15.6,
+   "plan_kind": "medium",
+   "action_jouee": "couper_cheveux",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.997,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 4.7,
+    "visage_cam_deg": 32.7,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 2.2,
+    "tete_yaw_rel_deg": 18.3,
+    "tete_absente": false,
+    "mains_ecart": 0.277,
+    "main_y": 2.127,
+    "main_avant_z": 0.58,
+    "main_epaule_dy": 0.356,
+    "main_rel_x": 0.319,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 114.8,
+    "main_droite": [
+     0.269,
+     2.127,
+     0.63
+    ],
+    "milieu_mains": [
+     0.135,
+     2.129,
+     0.666
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.08,
+    "armR": -2.2,
+    "cam": [
+     0.1,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 126,
+       "y0": 223,
+       "x1": 953,
+       "y1": 907
+      },
+      "px": {
+       "x0": 221,
+       "y0": 311,
+       "x1": 892,
+       "y1": 1577
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "donner": {
+   "scene": 8,
+   "t": 18,
+   "plan_kind": "medium",
+   "action_jouee": "donner",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.904,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 3.6,
+    "visage_cam_deg": 28.2,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.144,
+    "tete_yaw_rel_deg": 20.7,
+    "tete_absente": false,
+    "mains_ecart": 0.759,
+    "main_y": 1.414,
+    "main_avant_z": 0.642,
+    "main_epaule_dy": -0.379,
+    "main_rel_x": 0.554,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 63.5,
+    "main_droite": [
+     0.604,
+     1.414,
+     0.692
+    ],
+    "milieu_mains": [
+     0.235,
+     1.394,
+     0.782
+    ]
+   },
+   "objet": {
+    "nom": "🍊",
+    "centre": [
+     0.235,
+     1.5,
+     0.922
+    ],
+    "taille_ecran": 0.219,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 1,
+    "part": 1,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "objet_mains": {
+    "centre": [
+     0.235,
+     1.5,
+     0.922
+    ],
+    "milieu_mains": [
+     0.235,
+     1.394,
+     0.782
+    ],
+    "distance": 0.176
+   },
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": 0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.06,
+    "armR": -1.14,
+    "cam": [
+     0.9,
+     2.15,
+     6.6
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 88,
+       "y0": 223,
+       "x1": 885,
+       "y1": 886
+      },
+      "px": {
+       "x0": 217,
+       "y0": 295,
+       "x1": 867,
+       "y1": 1576
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "frapper": {
+   "scene": 9,
+   "t": 20.4,
+   "plan_kind": "medium",
+   "action_jouee": "frapper",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.842,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 11.6,
+    "visage_cam_deg": 14.6,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.608,
+    "tete_yaw_rel_deg": -12.6,
+    "tete_absente": false,
+    "mains_ecart": 1.31,
+    "main_y": 1.67,
+    "main_avant_z": 0.652,
+    "main_epaule_dy": -0.142,
+    "main_rel_x": 0.705,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 80.4,
+    "main_droite": [
+     0.655,
+     1.67,
+     0.822
+    ],
+    "milieu_mains": [
+     0.136,
+     1.28,
+     0.737
+    ]
+   },
+   "objet": {
+    "nom": "🥖",
+    "centre": [
+     0.591,
+     1.922,
+     0.986
+    ],
+    "taille_ecran": 0.464,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 0.998,
+    "part": 0.998,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "objet_mains": {
+    "centre": [
+     0.591,
+     1.922,
+     0.986
+    ],
+    "milieu_mains": [
+     0.136,
+     1.28,
+     0.737
+    ],
+    "distance": 0.825
+   },
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.17,
+     "scale": 1
+    },
+    "bodyX": 0.2,
+    "armR": -1.61,
+    "cam": [
+     0.67,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0,
+       0.17
+      ],
+      "tete": {
+       "x0": 94,
+       "y0": 220,
+       "x1": 882,
+       "y1": 917
+      },
+      "px": {
+       "x0": 231,
+       "y0": 287,
+       "x1": 857,
+       "y1": 1585
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "serrer_main": {
+   "scene": 10,
+   "t": 22.8,
+   "plan_kind": "medium",
+   "action_jouee": "serrer_main",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.997,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 4.7,
+    "visage_cam_deg": 28.5,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.281,
+    "tete_yaw_rel_deg": 20,
+    "tete_absente": false,
+    "mains_ecart": 1.215,
+    "main_y": 1.464,
+    "main_avant_z": 0.679,
+    "main_epaule_dy": -0.304,
+    "main_rel_x": 0.795,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 69.1,
+    "main_droite": [
+     0.845,
+     1.464,
+     0.729
+    ],
+    "milieu_mains": [
+     0.256,
+     1.325,
+     0.784
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": 0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.08,
+    "armR": -1.28,
+    "cam": [
+     0.9,
+     2.15,
+     7
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 148,
+       "y0": 277,
+       "x1": 897,
+       "y1": 870
+      },
+      "px": {
+       "x0": 259,
+       "y0": 329,
+       "x1": 876,
+       "y1": 1537
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "embrasser": {
+   "scene": 11,
+   "t": 25.2,
+   "plan_kind": "medium",
+   "action_jouee": "embrasser",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.997,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 11.5,
+    "visage_cam_deg": 40.8,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.35,
+    "tete_yaw_rel_deg": 18.5,
+    "tete_absente": false,
+    "mains_ecart": 0.795,
+    "main_y": 1.436,
+    "main_avant_z": 0.786,
+    "main_epaule_dy": -0.33,
+    "main_rel_x": 0.62,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 67.2,
+    "main_droite": [
+     0.57,
+     1.436,
+     0.836
+    ],
+    "milieu_mains": [
+     0.186,
+     1.436,
+     0.938
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.2,
+    "armR": -1.35,
+    "cam": [
+     -0.67,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 186,
+       "y0": 156,
+       "x1": 1049,
+       "y1": 968
+      },
+      "px": {
+       "x0": 230,
+       "y0": 324,
+       "x1": 942,
+       "y1": 1578
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "tomber": {
+   "scene": 12,
+   "t": 27.6,
+   "plan_kind": "medium",
+   "action_jouee": "tomber",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.877,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 46,
+    "visage_cam_deg": 36.5,
+    "debout": false,
+    "face_camera": false,
+    "pose_action": 1.45,
+    "tete_yaw_rel_deg": -15.7,
+    "tete_absente": false,
+    "mains_ecart": 0.558,
+    "main_y": 1.063,
+    "main_avant_z": 0.652,
+    "main_epaule_dy": -0.353,
+    "main_rel_x": -0.986,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 104.4,
+    "main_droite": [
+     0.224,
+     1.063,
+     0.702
+    ],
+    "milieu_mains": [
+     0.039,
+     0.869,
+     0.629
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": 1.21,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.08,
+    "armR": -1.45,
+    "cam": [
+     0.9,
+     2.15,
+     6.6
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       1.21,
+       -0.4,
+       0.05
+      ],
+      "tete": {
+       "x0": -122,
+       "y0": 602,
+       "x1": 735,
+       "y1": 1405
+      },
+      "px": {
+       "x0": 14,
+       "y0": 652,
+       "x1": 1116,
+       "y1": 1762
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "ramasser": {
+   "scene": 13,
+   "t": 30,
+   "plan_kind": "medium",
+   "action_jouee": "ramasser",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.946,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 65.9,
+    "visage_cam_deg": 18.4,
+    "debout": false,
+    "face_camera": false,
+    "pose_action": 1.507,
+    "tete_yaw_rel_deg": 0,
+    "tete_absente": false,
+    "mains_ecart": 1.197,
+    "main_y": 0.222,
+    "main_avant_z": 0.932,
+    "main_epaule_dy": -0.795,
+    "main_rel_x": 0.893,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 20.7,
+    "main_droite": [
+     0.843,
+     0.222,
+     0.982
+    ],
+    "milieu_mains": [
+     0.247,
+     0.202,
+     1.037
+    ]
+   },
+   "objet": {
+    "nom": "🍊",
+    "centre": [
+     0.29,
+     0.437,
+     0.71
+    ],
+    "taille_ecran": 0.237,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 0.179,
+    "part": 0.179,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "objet_mains": {
+    "centre": [
+     0.29,
+     0.437,
+     0.71
+    ],
+    "milieu_mains": [
+     0.247,
+     0.202,
+     1.037
+    ],
+    "distance": 0.405
+   },
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 1.15,
+    "armR": -1.51,
+    "cam": [
+     0.1,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       -0.22,
+       0.05
+      ],
+      "tete": {
+       "x0": 234,
+       "y0": 675,
+       "x1": 1266,
+       "y1": 1714
+      },
+      "px": {
+       "x0": 308,
+       "y0": 710,
+       "x1": 1173,
+       "y1": 1628
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "ranger": {
+   "scene": 14,
+   "t": 32.4,
+   "plan_kind": "medium",
+   "action_jouee": "ranger",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.998,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 6.9,
+    "visage_cam_deg": 27.7,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 0.78,
+    "tete_yaw_rel_deg": 19.1,
+    "tete_absente": false,
+    "mains_ecart": 0.926,
+    "main_y": 1.202,
+    "main_avant_z": 0.477,
+    "main_epaule_dy": -0.566,
+    "main_rel_x": 0.362,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 48.3,
+    "main_droite": [
+     0.412,
+     1.202,
+     0.527
+    ],
+    "milieu_mains": [
+     -0.033,
+     1.077,
+     0.495
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": 0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.12,
+    "armR": -0.78,
+    "cam": [
+     0.9,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 104,
+       "y0": 193,
+       "x1": 934,
+       "y1": 933
+      },
+      "px": {
+       "x0": 244,
+       "y0": 324,
+       "x1": 906,
+       "y1": 1567
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "ouvrir": {
+   "scene": 15,
+   "t": 34.8,
+   "plan_kind": "medium",
+   "action_jouee": "ouvrir",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.995,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 3,
+    "visage_cam_deg": 27.6,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.212,
+    "tete_yaw_rel_deg": 19,
+    "tete_absente": false,
+    "mains_ecart": 1.438,
+    "main_y": 1.457,
+    "main_avant_z": 0.651,
+    "main_epaule_dy": -0.337,
+    "main_rel_x": 0.746,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 66.6,
+    "main_droite": [
+     0.696,
+     1.457,
+     0.701
+    ],
+    "milieu_mains": [
+     0.046,
+     1.195,
+     0.538
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.05,
+    "armR": -1.21,
+    "cam": [
+     0.68,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 82,
+       "y0": 232,
+       "x1": 863,
+       "y1": 870
+      },
+      "px": {
+       "x0": 201,
+       "y0": 296,
+       "x1": 844,
+       "y1": 1573
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "fermer": {
+   "scene": 16,
+   "t": 37.2,
+   "plan_kind": "medium",
+   "action_jouee": "fermer",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.995,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 8,
+    "visage_cam_deg": 36.7,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.213,
+    "tete_yaw_rel_deg": 22.4,
+    "tete_absente": false,
+    "mains_ecart": 1.438,
+    "main_y": 1.376,
+    "main_avant_z": 0.697,
+    "main_epaule_dy": -0.404,
+    "main_rel_x": 0.764,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 61.6,
+    "main_droite": [
+     0.714,
+     1.376,
+     0.747
+    ],
+    "milieu_mains": [
+     0.056,
+     1.15,
+     0.565
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.14,
+    "armR": -1.21,
+    "cam": [
+     0.1,
+     2.15,
+     7.1
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 145,
+       "y0": 277,
+       "x1": 919,
+       "y1": 911
+      },
+      "px": {
+       "x0": 224,
+       "y0": 347,
+       "x1": 864,
+       "y1": 1540
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "sonner": {
+   "scene": 17,
+   "t": 39.6,
+   "plan_kind": "medium",
+   "action_jouee": "sonner",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.994,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 3.1,
+    "visage_cam_deg": 42.7,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.471,
+    "tete_yaw_rel_deg": 21.8,
+    "tete_absente": false,
+    "mains_ecart": 1.551,
+    "main_y": 1.646,
+    "main_avant_z": 0.701,
+    "main_epaule_dy": -0.124,
+    "main_rel_x": 0.787,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 81.6,
+    "main_droite": [
+     0.737,
+     1.646,
+     0.751
+    ],
+    "milieu_mains": [
+     0.068,
+     1.301,
+     0.564
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.05,
+    "armR": -1.47,
+    "cam": [
+     -0.68,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 181,
+       "y0": 238,
+       "x1": 974,
+       "y1": 862
+      },
+      "px": {
+       "x0": 217,
+       "y0": 294,
+       "x1": 909,
+       "y1": 1581
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "asseoir": {
+   "scene": 18,
+   "t": 42,
+   "plan_kind": "medium",
+   "action_jouee": "asseoir",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.97,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 2.4,
+    "visage_cam_deg": 26.6,
+    "debout": false,
+    "face_camera": false,
+    "pose_action": 1.4,
+    "tete_yaw_rel_deg": 18.5,
+    "tete_absente": false,
+    "mains_ecart": 1.236,
+    "main_y": 0.354,
+    "main_avant_z": 0.048,
+    "main_epaule_dy": -0.83,
+    "main_rel_x": 0.652,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 12.4,
+    "main_droite": [
+     0.702,
+     0.354,
+     0.098
+    ],
+    "milieu_mains": [
+     0.105,
+     0.353,
+     0.257
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": 0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.04,
+    "armR": -0.25,
+    "cam": [
+     0.9,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       0.05,
+       -0.6,
+       0.05
+      ],
+      "tete": {
+       "x0": 102,
+       "y0": 466,
+       "x1": 895,
+       "y1": 1162
+      },
+      "px": {
+       "x0": 236,
+       "y0": 550,
+       "x1": 874,
+       "y1": 1655
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "dormir": {
+   "scene": 19,
+   "t": 44.4,
+   "plan_kind": "medium",
+   "action_jouee": "dormir",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.973,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 18.4,
+    "visage_cam_deg": 39.4,
+    "debout": false,
+    "face_camera": false,
+    "pose_action": 1.25,
+    "tete_yaw_rel_deg": 19.8,
+    "tete_absente": false,
+    "mains_ecart": 1.236,
+    "main_y": 0.4,
+    "main_avant_z": 0.108,
+    "main_epaule_dy": -0.849,
+    "main_rel_x": 0.666,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 4.4,
+    "main_droite": [
+     0.616,
+     0.4,
+     0.158
+    ],
+    "milieu_mains": [
+     0.018,
+     0.389,
+     0.314
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.32,
+    "armR": -0.3,
+    "cam": [
+     0.1,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       -0.5,
+       0.05
+      ],
+      "tete": {
+       "x0": 100,
+       "y0": 319,
+       "x1": 1037,
+       "y1": 1297
+      },
+      "px": {
+       "x0": 216,
+       "y0": 440,
+       "x1": 959,
+       "y1": 1664
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "pleurer": {
+   "scene": 20,
+   "t": 46.8,
+   "plan_kind": "medium",
+   "action_jouee": "pleurer",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.998,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 6,
+    "visage_cam_deg": 31.7,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.85,
+    "tete_yaw_rel_deg": 22.8,
+    "tete_absente": false,
+    "mains_ecart": 0.828,
+    "main_y": 1.917,
+    "main_avant_z": 0.754,
+    "main_epaule_dy": 0.145,
+    "main_rel_x": 0.641,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 99.8,
+    "main_droite": [
+     0.591,
+     1.917,
+     0.804
+    ],
+    "milieu_mains": [
+     0.192,
+     1.921,
+     0.911
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.1,
+    "armR": -1.85,
+    "cam": [
+     0.9,
+     2.15,
+     7.1
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 104,
+       "y0": 207,
+       "x1": 884,
+       "y1": 961
+      },
+      "px": {
+       "x0": 235,
+       "y0": 359,
+       "x1": 863,
+       "y1": 1527
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "sourire": {
+   "scene": 21,
+   "t": 49.2,
+   "plan_kind": "medium",
+   "action_jouee": "sourire",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 1,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 1.1,
+    "visage_cam_deg": 29.6,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 0.698,
+    "tete_yaw_rel_deg": 20.9,
+    "tete_absente": false,
+    "mains_ecart": 1.033,
+    "main_y": 1.187,
+    "main_avant_z": 0.406,
+    "main_epaule_dy": -0.622,
+    "main_rel_x": 0.495,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 43,
+    "main_droite": [
+     0.445,
+     1.187,
+     0.456
+    ],
+    "milieu_mains": [
+     -0.063,
+     1.096,
+     0.474
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.02,
+    "armR": -0.7,
+    "cam": [
+     0.68,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0.02,
+       0.05
+      ],
+      "tete": {
+       "x0": 86,
+       "y0": 219,
+       "x1": 875,
+       "y1": 861
+      },
+      "px": {
+       "x0": 202,
+       "y0": 285,
+       "x1": 837,
+       "y1": 1561
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "applaudir": {
+   "scene": 22,
+   "t": 51.6,
+   "plan_kind": "medium",
+   "action_jouee": "applaudir",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.997,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 2.5,
+    "visage_cam_deg": 26,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.45,
+    "tete_yaw_rel_deg": 18.3,
+    "tete_absente": false,
+    "mains_ecart": 2.488,
+    "main_y": 1.754,
+    "main_avant_z": 0.246,
+    "main_epaule_dy": -0.04,
+    "main_rel_x": 1.338,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 87.3,
+    "main_droite": [
+     1.388,
+     1.754,
+     0.296
+    ],
+    "milieu_mains": [
+     0.186,
+     1.733,
+     0.617
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": 0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": -0.04,
+    "armR": -1.45,
+    "cam": [
+     0.9,
+     2.15,
+     7
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 118,
+       "y0": 258,
+       "x1": 842,
+       "y1": 884
+      },
+      "px": {
+       "x0": 76,
+       "y0": 324,
+       "x1": 1036,
+       "y1": 1537
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "crier": {
+   "scene": 23,
+   "t": 54,
+   "plan_kind": "medium",
+   "action_jouee": "crier",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.999,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 1.8,
+    "visage_cam_deg": 41.1,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 2.595,
+    "tete_yaw_rel_deg": 20.8,
+    "tete_absente": false,
+    "mains_ecart": 0.734,
+    "main_y": 2.298,
+    "main_avant_z": 0.484,
+    "main_epaule_dy": 0.481,
+    "main_rel_x": 0.465,
+    "bouche_ouverte": true,
+    "bras_leve_deg": 143.5,
+    "main_droite": [
+     0.415,
+     2.298,
+     0.534
+    ],
+    "milieu_mains": [
+     0.062,
+     2.395,
+     0.509
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": -0.03,
+    "armR": -2.2,
+    "cam": [
+     -0.68,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0.03,
+       0.05
+      ],
+      "tete": {
+       "x0": 139,
+       "y0": 191,
+       "x1": 930,
+       "y1": 890
+      },
+      "px": {
+       "x0": 186,
+       "y0": 265,
+       "x1": 832,
+       "y1": 1567
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "pointer": {
+   "scene": 24,
+   "t": 56.4,
+   "plan_kind": "medium",
+   "action_jouee": "pointer",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.996,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 1.2,
+    "visage_cam_deg": 52,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.35,
+    "tete_yaw_rel_deg": 29.7,
+    "tete_absente": false,
+    "mains_ecart": 0.804,
+    "main_y": 1.602,
+    "main_avant_z": 0.062,
+    "main_epaule_dy": -0.169,
+    "main_rel_x": -0.138,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 78.6,
+    "main_droite": [
+     -0.188,
+     1.602,
+     0.112
+    ],
+    "milieu_mains": [
+     -0.418,
+     1.275,
+     0.158
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.01,
+    "armR": -0.11,
+    "cam": [
+     -0.9,
+     2.15,
+     7.1
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 211,
+       "y0": 275,
+       "x1": 952,
+       "y1": 909
+      },
+      "px": {
+       "x0": 235,
+       "y0": 368,
+       "x1": 848,
+       "y1": 1536
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "parler": {
+   "scene": 25,
+   "t": 58.8,
+   "plan_kind": "medium",
+   "action_jouee": "parler",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.998,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 1.7,
+    "visage_cam_deg": 33.6,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 0.517,
+    "tete_yaw_rel_deg": 19.9,
+    "tete_absente": false,
+    "mains_ecart": 0.991,
+    "main_y": 0.987,
+    "main_avant_z": 0.124,
+    "main_epaule_dy": -0.798,
+    "main_rel_x": 0.529,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 30,
+    "main_droite": [
+     0.479,
+     0.987,
+     0.174
+    ],
+    "milieu_mains": [
+     0.028,
+     1.017,
+     0.377
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.03,
+    "armR": -0.31,
+    "cam": [
+     0.1,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 119,
+       "y0": 240,
+       "x1": 906,
+       "y1": 853
+      },
+      "px": {
+       "x0": 202,
+       "y0": 289,
+       "x1": 854,
+       "y1": 1577
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "regarder": {
+   "scene": 26,
+   "t": 61.2,
+   "plan_kind": "medium",
+   "action_jouee": "regarder",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.997,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 5.7,
+    "visage_cam_deg": 65,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 0.2,
+    "tete_yaw_rel_deg": -35.5,
+    "tete_absente": false,
+    "mains_ecart": 1.236,
+    "main_y": 0.937,
+    "main_avant_z": 0.389,
+    "main_epaule_dy": -0.844,
+    "main_rel_x": 0.511,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 6.7,
+    "main_droite": [
+     0.561,
+     0.937,
+     0.439
+    ],
+    "milieu_mains": [
+     -0.014,
+     0.935,
+     0.214
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": 0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.1,
+    "armR": -0.2,
+    "cam": [
+     0.9,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 94,
+       "y0": 234,
+       "x1": 860,
+       "y1": 870
+      },
+      "px": {
+       "x0": 227,
+       "y0": 303,
+       "x1": 843,
+       "y1": 1574
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "reparer": {
+   "scene": 27,
+   "t": 63.6,
+   "plan_kind": "medium",
+   "action_jouee": "reparer",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.989,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 28.7,
+    "visage_cam_deg": 43.5,
+    "debout": false,
+    "face_camera": false,
+    "pose_action": 0.98,
+    "tete_yaw_rel_deg": 26.4,
+    "tete_absente": false,
+    "mains_ecart": 1.16,
+    "main_y": 0.677,
+    "main_avant_z": 0.653,
+    "main_epaule_dy": -0.748,
+    "main_rel_x": 0.762,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 28.4,
+    "main_droite": [
+     0.712,
+     0.677,
+     0.703
+    ],
+    "milieu_mains": [
+     0.134,
+     0.64,
+     0.724
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.5,
+    "armR": -0.98,
+    "cam": [
+     0.68,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       -0.24,
+       0.05
+      ],
+      "tete": {
+       "x0": 49,
+       "y0": 197,
+       "x1": 1063,
+       "y1": 1283
+      },
+      "px": {
+       "x0": 214,
+       "y0": 358,
+       "x1": 998,
+       "y1": 1625
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "pousser": {
+   "scene": 28,
+   "t": 66,
+   "plan_kind": "medium",
+   "action_jouee": "pousser",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.99,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 13.1,
+    "visage_cam_deg": 50.5,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.808,
+    "tete_yaw_rel_deg": 22.4,
+    "tete_absente": false,
+    "mains_ecart": 2.982,
+    "main_y": 1.953,
+    "main_avant_z": -0.238,
+    "main_epaule_dy": 0.182,
+    "main_rel_x": 1.495,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 103.9,
+    "main_droite": [
+     1.445,
+     1.953,
+     -0.188
+    ],
+    "milieu_mains": [
+     0.006,
+     1.973,
+     0.2
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.23,
+    "armR": -0.48,
+    "cam": [
+     -1.75,
+     2.15,
+     8.45
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0.02,
+       0.05
+      ],
+      "tete": {
+       "x0": 267,
+       "y0": 434,
+       "x1": 930,
+       "y1": 958
+      },
+      "px": {
+       "x0": 116,
+       "y0": 502,
+       "x1": 906,
+       "y1": 1444
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "rouler": {
+   "scene": 29,
+   "t": 68.4,
+   "plan_kind": "medium",
+   "action_jouee": "rouler",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 1,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 9.2,
+    "visage_cam_deg": 61.3,
+    "debout": false,
+    "face_camera": false,
+    "pose_action": 1.357,
+    "tete_yaw_rel_deg": 19,
+    "tete_absente": false,
+    "mains_ecart": 0.893,
+    "main_y": 1.531,
+    "main_avant_z": 0.438,
+    "main_epaule_dy": -0.552,
+    "main_rel_x": -0.759,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 50.2,
+    "main_droite": [
+     -0.809,
+     1.531,
+     0.488
+    ],
+    "milieu_mains": [
+     -0.808,
+     1.524,
+     0.042
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.16,
+    "armR": -1,
+    "cam": [
+     -1.75,
+     2.15,
+     8.45
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0.3,
+       0.05
+      ],
+      "tete": {
+       "x0": 182,
+       "y0": 374,
+       "x1": 735,
+       "y1": 849
+      },
+      "px": {
+       "x0": 198,
+       "y0": 414,
+       "x1": 686,
+       "y1": 1319
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "barriere": {
+   "scene": 30,
+   "t": 70.8,
+   "plan_kind": "medium",
+   "action_jouee": "barriere",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.957,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 2.3,
+    "visage_cam_deg": 26.8,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 2.3,
+    "tete_yaw_rel_deg": 19.1,
+    "tete_absente": false,
+    "mains_ecart": 1.849,
+    "main_y": 2.321,
+    "main_avant_z": 0.526,
+    "main_epaule_dy": 0.534,
+    "main_rel_x": 0.688,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 128.9,
+    "main_droite": [
+     0.738,
+     2.321,
+     0.576
+    ],
+    "milieu_mains": [
+     0.123,
+     1.635,
+     0.496
+    ]
+   },
+   "objet": {
+    "nom": "⛔",
+    "centre": [
+     1.4,
+     1.164,
+     0.45
+    ],
+    "taille_ecran": 0.494,
+    "entier_ecran": false,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 0.521,
+    "occlusion": 1,
+    "part": 0.521,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 0.521,
+    "objet_spec": false
+   },
+   "objet_mains": {
+    "centre": [
+     1.4,
+     1.164,
+     0.45
+    ],
+    "milieu_mains": [
+     0.123,
+     1.635,
+     0.496
+    ],
+    "distance": 1.362
+   },
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": 0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.04,
+    "armR": -2.3,
+    "cam": [
+     0.9,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 97,
+       "y0": 206,
+       "x1": 880,
+       "y1": 889
+      },
+      "px": {
+       "x0": 230,
+       "y0": 281,
+       "x1": 855,
+       "y1": 1567
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "poser": {
+   "scene": 31,
+   "t": 73.2,
+   "plan_kind": "medium",
+   "action_jouee": "poser",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.998,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 18.3,
+    "visage_cam_deg": 38.1,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.005,
+    "tete_yaw_rel_deg": 22.5,
+    "tete_absente": false,
+    "mains_ecart": 1.166,
+    "main_y": 1.008,
+    "main_avant_z": 0.555,
+    "main_epaule_dy": -0.717,
+    "main_rel_x": 0.756,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 39.5,
+    "main_droite": [
+     0.706,
+     1.008,
+     0.605
+    ],
+    "milieu_mains": [
+     0.159,
+     1.052,
+     0.801
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.32,
+    "armR": -0.87,
+    "cam": [
+     0.1,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 141,
+       "y0": 227,
+       "x1": 1036,
+       "y1": 942
+      },
+      "px": {
+       "x0": 234,
+       "y0": 304,
+       "x1": 956,
+       "y1": 1577
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "appeler": {
+   "scene": 32,
+   "t": 75.6,
+   "plan_kind": "medium",
+   "action_jouee": "appeler",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.997,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 1.7,
+    "visage_cam_deg": 23.2,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 2.157,
+    "tete_yaw_rel_deg": 21.7,
+    "tete_absente": false,
+    "mains_ecart": 2.093,
+    "main_y": 2.171,
+    "main_avant_z": 0.467,
+    "main_epaule_dy": 0.387,
+    "main_rel_x": 1.184,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 117.1,
+    "main_droite": [
+     1.134,
+     2.171,
+     0.517
+    ],
+    "milieu_mains": [
+     0.287,
+     1.564,
+     0.419
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.03,
+    "armR": -2.16,
+    "cam": [
+     0.9,
+     2.15,
+     7.1
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 100,
+       "y0": 270,
+       "x1": 853,
+       "y1": 894
+      },
+      "px": {
+       "x0": 221,
+       "y0": 335,
+       "x1": 967,
+       "y1": 1527
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "montrer": {
+   "scene": 33,
+   "t": 78,
+   "plan_kind": "medium",
+   "action_jouee": "montrer",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.998,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 1.6,
+    "visage_cam_deg": 39.5,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.287,
+    "tete_yaw_rel_deg": 25.3,
+    "tete_absente": false,
+    "mains_ecart": 0.769,
+    "main_y": 1.547,
+    "main_avant_z": 0.12,
+    "main_epaule_dy": -0.25,
+    "main_rel_x": -0.131,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 72.9,
+    "main_droite": [
+     -0.181,
+     1.547,
+     0.17
+    ],
+    "milieu_mains": [
+     -0.384,
+     1.238,
+     0.275
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.02,
+    "armR": -0.22,
+    "cam": [
+     0.68,
+     2.15,
+     6.66
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 80,
+       "y0": 235,
+       "x1": 858,
+       "y1": 863
+      },
+      "px": {
+       "x0": 183,
+       "y0": 298,
+       "x1": 835,
+       "y1": 1570
+      },
+      "tc": false
+     }
+    ]
+   }
+  },
+  "emmener": {
+   "scene": 34,
+   "t": 80.4,
+   "plan_kind": "medium",
+   "action_jouee": "emmener",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.99,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 13.7,
+    "visage_cam_deg": 22.6,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.011,
+    "tete_yaw_rel_deg": 11.5,
+    "tete_absente": false,
+    "mains_ecart": 1.548,
+    "main_y": 0.945,
+    "main_avant_z": 0.081,
+    "main_epaule_dy": -0.841,
+    "main_rel_x": 0.697,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 72.2,
+    "main_droite": [
+     0.747,
+     0.945,
+     0.131
+    ],
+    "milieu_mains": [
+     0.057,
+     1.224,
+     -0.082
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    "heros"
+   ],
+   "dbg": {
+    "hero": {
+     "x": 0.05,
+     "z": 0.05,
+     "scale": 1
+    },
+    "bodyX": 0.24,
+    "armR": -0.38,
+    "cam": [
+     1.75,
+     2.15,
+     8.45
+    ],
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       0.05,
+       0.02,
+       0.05
+      ],
+      "tete": {
+       "x0": 212,
+       "y0": 416,
+       "x1": 869,
+       "y1": 970
+      },
+      "px": {
+       "x0": 329,
+       "y0": 501,
+       "x1": 832,
+       "y1": 1453
+      },
+      "tc": false
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "idx": 0,
+   "start": 0,
+   "dur": 3.01,
+   "t": 1.5,
+   "phrase": "Dans ma rue, on n'a pas le droit de dire bonjour avant midi. Moi, c'est Noé.",
+   "action": "marcher",
+   "planType": "action",
+   "objet_scene": "",
+   "plan_kind": "wide",
+   "action_jouee": "marcher",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.995,
+    "visible": true,
+    "face_camera": true,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 3,
+    "visage_cam_deg": 22.1,
+    "debout": true,
+    "face_camera": true,
+    "pose_action": 0.162,
+    "tete_yaw_rel_deg": 22.6,
+    "tete_absente": false,
+    "mains_ecart": 1.257,
+    "main_y": 0.96,
+    "main_avant_z": -0.266,
+    "main_epaule_dy": -0.835,
+    "main_rel_x": 0.567,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 10.9,
+    "main_droite": [
+     1.467,
+     0.96,
+     -0.216
+    ],
+    "milieu_mains": [
+     0.9,
+     0.943,
+     0.054
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": true,
+   "persos_visibles": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "couleur": "#ffffff",
+     "part": 0.995,
+     "pos": [
+      0.9,
+      0,
+      0.05
+     ],
+     "tete": {
+      "x0": 274,
+      "y0": 450,
+      "x1": 975,
+      "y1": 1059
+     },
+     "tc": false
+    }
+   ],
+   "beat_dbg": {
+    "beatType": "action",
+    "endZone": false,
+    "planType": "action",
+    "acteurs": [
+     "heros"
+    ],
+    "role": "",
+    "sujet": "heros",
+    "after": {
+     "cx": 0.9,
+     "montrerH": true,
+     "montrerP": false,
+     "montrerG": false,
+     "estInvite": false,
+     "hero": [
+      0.9,
+      0,
+      0.05
+     ],
+     "partner": [
+      0,
+      0,
+      0
+     ],
+     "ghost": null,
+     "guests": []
+    },
+    "snaps": {
+     "prop": {
+      "g": null,
+      "gu": []
+     },
+     "preOcc": {
+      "g": null,
+      "gu": []
+     },
+     "apresGarde": {
+      "g": null,
+      "gu": []
+     },
+     "avantLate": {
+      "g": null,
+      "gu": []
+     },
+     "render": {
+      "g": null,
+      "gu": []
+     }
+    },
+    "final": {
+     "hero": [
+      0.9,
+      0,
+      0.05,
+      true
+     ],
+     "partner": [
+      0,
+      0,
+      0,
+      false
+     ],
+     "ghost": null,
+     "guests": []
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": 0.9,
+     "z": 0.05,
+     "vis": true,
+     "sc": 1
+    },
+    "partner": {
+     "x": 0,
+     "z": 0,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.01
+    },
+    "ghost": null,
+    "cam": [
+     2.4,
+     4.3,
+     5.6
+    ],
+    "act": {
+     "heroAt": [
+      0.9,
+      0.1
+     ],
+     "centre": null,
+     "kind": "wide",
+     "prop": "",
+     "camTgt": [
+      0.38,
+      1.55,
+      0
+     ],
+     "placeX": 0,
+     "dir": 1
+    },
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       0.9,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 274,
+       "y0": 450,
+       "x1": 975,
+       "y1": 1059
+      },
+      "px": {
+       "x0": 415,
+       "y0": 491,
+       "x1": 921,
+       "y1": 1388
+      },
+      "tc": false
+     }
+    ]
+   },
+   "figurants": {
+    "n": 1,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0.225,
+    "bras_max_deg": 9
+   }
+  },
+  {
+   "idx": 1,
+   "start": 3.01,
+   "dur": 2.96,
+   "t": 4.49,
+   "phrase": "Le matin, tout le monde se croise en fixant ses chaussures, même le chien.",
+   "action": "marcher",
+   "planType": "foule",
+   "objet_scene": "",
+   "plan_kind": "crowd",
+   "action_jouee": "marcher",
+   "principal": null,
+   "geste": null,
+   "objet": {
+    "nom": "👟",
+    "centre": [
+     -1.85,
+     0.922,
+     -0.75
+    ],
+    "taille_ecran": 0.039,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 1,
+    "part": 1,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [],
+   "beat_dbg": {
+    "beatType": "foule",
+    "endZone": false,
+    "planType": "foule",
+    "acteurs": [
+     "heros"
+    ],
+    "role": "",
+    "sujet": "heros",
+    "after": {
+     "cx": -0.9,
+     "montrerH": false,
+     "montrerP": false,
+     "montrerG": false,
+     "estInvite": false,
+     "hero": [
+      -0.9,
+      0,
+      0.05
+     ],
+     "partner": [
+      0,
+      0,
+      0
+     ],
+     "ghost": null,
+     "guests": []
+    },
+    "snaps": {
+     "prop": {
+      "g": null,
+      "gu": []
+     },
+     "preOcc": {
+      "g": null,
+      "gu": []
+     },
+     "pre3": {
+      "g": null,
+      "gu": []
+     },
+     "avantGab": {
+      "g": null,
+      "gu": []
+     },
+     "apresGarde": {
+      "g": null,
+      "gu": []
+     },
+     "avantLate": {
+      "g": null,
+      "gu": []
+     },
+     "render": {
+      "g": null,
+      "gu": []
+     }
+    },
+    "final": {
+     "hero": [
+      -0.9,
+      0,
+      0.05,
+      false
+     ],
+     "partner": [
+      0,
+      0,
+      0,
+      false
+     ],
+     "ghost": null,
+     "guests": []
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": -0.9,
+     "z": 0.05,
+     "vis": false,
+     "sc": 1
+    },
+    "partner": {
+     "x": 0,
+     "z": 0,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.01
+    },
+    "ghost": null,
+    "cam": [
+     0.8,
+     5.4,
+     21.4
+    ],
+    "act": {
+     "heroAt": [
+      -0.9,
+      0.1
+     ],
+     "centre": null,
+     "kind": "crowd",
+     "prop": "👟",
+     "camTgt": [
+      0,
+      1.85,
+      -1.8
+     ],
+     "placeX": 0,
+     "dir": -1
+    },
+    "tete": []
+   },
+   "figurants": {
+    "n": 8,
+    "entiers": 8,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0.461,
+    "bras_max_deg": 23.9
+   }
+  },
+  {
+   "idx": 2,
+   "start": 5.96,
+   "dur": 3.7,
+   "t": 7.81,
+   "phrase": "Celui qui parle trop tôt reçoit une baguette sur la tête, offerte par la boulangère.",
+   "action": "frapper",
+   "planType": "insert",
+   "objet_scene": "",
+   "plan_kind": "insert",
+   "action_jouee": "frapper",
+   "principal": null,
+   "geste": null,
+   "objet": {
+    "nom": "🥖",
+    "centre": [
+     1.35,
+     0.195,
+     -0.65
+    ],
+    "taille_ecran": 0.09,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 1,
+    "part": 1,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [],
+   "beat_dbg": {
+    "beatType": "insert",
+    "endZone": false,
+    "planType": "insert",
+    "acteurs": [
+     "secondaire"
+    ],
+    "role": "",
+    "sujet": "secondaire",
+    "after": {
+     "cx": -0.05,
+     "montrerH": false,
+     "montrerP": false,
+     "montrerG": false,
+     "estInvite": false,
+     "hero": [
+      -0.05,
+      0,
+      0.05
+     ],
+     "partner": [
+      1.7,
+      0,
+      0.12
+     ],
+     "ghost": null,
+     "guests": []
+    },
+    "snaps": {
+     "prop": {
+      "g": null,
+      "gu": []
+     },
+     "preOcc": {
+      "g": null,
+      "gu": []
+     },
+     "pre3": {
+      "g": null,
+      "gu": []
+     },
+     "avantGab": {
+      "g": null,
+      "gu": []
+     },
+     "apresGarde": {
+      "g": null,
+      "gu": []
+     },
+     "avantLate": {
+      "g": null,
+      "gu": []
+     },
+     "render": {
+      "g": null,
+      "gu": []
+     }
+    },
+    "final": {
+     "hero": [
+      -0.05,
+      0,
+      0.05,
+      false
+     ],
+     "partner": [
+      1.7,
+      0,
+      0.12,
+      false
+     ],
+     "ghost": null,
+     "guests": []
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "vis": false,
+     "sc": 1
+    },
+    "partner": {
+     "x": 1.7,
+     "z": 0.12,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.01
+    },
+    "ghost": null,
+    "cam": [
+     1.57,
+     0.31,
+     7.5
+    ],
+    "act": {
+     "heroAt": [
+      -0.1,
+      0.1
+     ],
+     "centre": null,
+     "kind": "insert",
+     "prop": "🥖",
+     "camTgt": [
+      0.24,
+      1.2,
+      0
+     ],
+     "placeX": 0,
+     "dir": -1
+    },
+    "tete": []
+   },
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0
+   }
+  },
+  {
+   "idx": 3,
+   "start": 9.66,
+   "dur": 3.55,
+   "t": 11.44,
+   "phrase": "Mon voisin a tenté à onze heures cinquante-neuf. Baguette, et un croissant en prime.",
+   "action": "frapper",
+   "planType": "action",
+   "objet_scene": "",
+   "plan_kind": "medium",
+   "action_jouee": "frapper",
+   "principal": {
+    "nom": "voisin",
+    "role": "invite",
+    "part": 0.824,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ea0071"
+   },
+   "geste": {
+    "couleur_haut": "#ea0071",
+    "torse_deg": 11.8,
+    "visage_cam_deg": 5.4,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.613,
+    "tete_yaw_rel_deg": -12.6,
+    "tete_absente": false,
+    "mains_ecart": 1.312,
+    "main_y": 1.671,
+    "main_avant_z": 0.748,
+    "main_epaule_dy": -0.141,
+    "main_rel_x": 0.601,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 80.4,
+    "main_droite": [
+     0.651,
+     1.671,
+     0.968
+    ],
+    "milieu_mains": [
+     0.152,
+     1.277,
+     0.809
+    ]
+   },
+   "objet": {
+    "nom": "🥖",
+    "centre": [
+     0.561,
+     1.923,
+     1.11
+    ],
+    "taille_ecran": 0.425,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 0.998,
+    "part": 0.998,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "objet_mains": {
+    "centre": [
+     0.561,
+     1.923,
+     1.11
+    ],
+    "milieu_mains": [
+     0.152,
+     1.277,
+     0.809
+    ],
+    "distance": 0.822
+   },
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    {
+     "role": "invite",
+     "nom": "voisin",
+     "couleur": "#ea0071",
+     "part": 0.824,
+     "pos": [
+      0.05,
+      0,
+      0.22
+     ],
+     "tete": {
+      "x0": 145,
+      "y0": 289,
+      "x1": 816,
+      "y1": 922
+     },
+     "tc": false
+    }
+   ],
+   "beat_dbg": {
+    "beatType": "action",
+    "endZone": false,
+    "planType": "action",
+    "acteurs": [
+     "invite"
+    ],
+    "role": "voisin",
+    "sujet": "heros",
+    "after": {
+     "cx": 0.05,
+     "montrerH": false,
+     "montrerP": false,
+     "montrerG": false,
+     "estInvite": true,
+     "hero": [
+      0.05,
+      0,
+      0.05
+     ],
+     "partner": [
+      1.7,
+      0,
+      0.12
+     ],
+     "ghost": null,
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       true
+      ]
+     ]
+    },
+    "snaps": {
+     "prop": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        true
+       ]
+      ]
+     },
+     "preOcc": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        true
+       ]
+      ]
+     },
+     "apresGarde": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        true
+       ]
+      ]
+     },
+     "avantLate": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        true
+       ]
+      ]
+     },
+     "render": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        true
+       ]
+      ]
+     }
+    },
+    "final": {
+     "hero": [
+      0.05,
+      0,
+      0.05,
+      false
+     ],
+     "partner": [
+      1.7,
+      0,
+      0.12,
+      false
+     ],
+     "ghost": null,
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       true
+      ]
+     ]
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": 0.05,
+     "z": 0.05,
+     "vis": false,
+     "sc": 1
+    },
+    "partner": {
+     "x": 1.7,
+     "z": 0.12,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.01
+    },
+    "ghost": null,
+    "cam": [
+     0.9,
+     2.15,
+     7.2
+    ],
+    "act": {
+     "heroAt": [
+      0.1,
+      0.1
+     ],
+     "centre": null,
+     "kind": "medium",
+     "prop": "🥖",
+     "camTgt": [
+      0.02,
+      1.6,
+      0
+     ],
+     "placeX": 0,
+     "dir": 1
+    },
+    "tete": [
+     {
+      "r": "invite",
+      "pos": [
+       0.05,
+       0,
+       0.22
+      ],
+      "tete": {
+       "x0": 145,
+       "y0": 289,
+       "x1": 816,
+       "y1": 922
+      },
+      "px": {
+       "x0": 266,
+       "y0": 384,
+       "x1": 810,
+       "y1": 1526
+      },
+      "tc": false
+     }
+    ]
+   },
+   "figurants": {
+    "n": 2,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0.216,
+    "bras_max_deg": 8.7
+   }
+  },
+  {
+   "idx": 4,
+   "start": 13.22,
+   "dur": 3.33,
+   "t": 14.88,
+   "phrase": "À midi pile, tout change. Les volets claquent et la rue se met à crier bonjour.",
+   "action": "crier",
+   "planType": "foule",
+   "objet_scene": "",
+   "plan_kind": "crowd",
+   "action_jouee": "crier",
+   "principal": null,
+   "geste": null,
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [],
+   "beat_dbg": {
+    "beatType": "foule",
+    "endZone": false,
+    "planType": "foule",
+    "acteurs": [
+     "heros"
+    ],
+    "role": "",
+    "sujet": "heros",
+    "after": {
+     "cx": -0.05,
+     "montrerH": false,
+     "montrerP": false,
+     "montrerG": false,
+     "estInvite": false,
+     "hero": [
+      -0.05,
+      0.03,
+      0.05
+     ],
+     "partner": [
+      1.7,
+      0,
+      0.12
+     ],
+     "ghost": null,
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    },
+    "snaps": {
+     "prop": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "preOcc": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "pre3": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantGab": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "apresGarde": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantLate": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "render": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     }
+    },
+    "final": {
+     "hero": [
+      -0.05,
+      0.03,
+      0.05,
+      false
+     ],
+     "partner": [
+      1.7,
+      0,
+      0.12,
+      false
+     ],
+     "ghost": null,
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "vis": false,
+     "sc": 1
+    },
+    "partner": {
+     "x": 1.7,
+     "z": 0.12,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.01
+    },
+    "ghost": null,
+    "cam": [
+     -0.8,
+     5.4,
+     21.4
+    ],
+    "act": {
+     "heroAt": [
+      -0.1,
+      0.1
+     ],
+     "centre": null,
+     "kind": "crowd",
+     "prop": "",
+     "camTgt": [
+      0,
+      1.85,
+      -1.8
+     ],
+     "placeX": 0,
+     "dir": -1
+    },
+    "tete": []
+   },
+   "figurants": {
+    "n": 8,
+    "entiers": 8,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 8,
+    "pose_max": 2.589,
+    "bras_max_deg": 148.4
+   }
+  },
+  {
+   "idx": 5,
+   "start": 16.55,
+   "dur": 3.27,
+   "t": 18.18,
+   "phrase": "Les gens se serrent la main, s'embrassent, s'invitent à manger. Même le facteur sourit.",
+   "action": "serrer_main",
+   "planType": "foule",
+   "objet_scene": "",
+   "plan_kind": "crowd",
+   "action_jouee": "serrer_main",
+   "principal": null,
+   "geste": null,
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [],
+   "beat_dbg": {
+    "beatType": "foule",
+    "endZone": false,
+    "planType": "foule",
+    "acteurs": [
+     "heros",
+     "secondaire"
+    ],
+    "role": "",
+    "sujet": "tous",
+    "after": {
+     "cx": -0.05,
+     "montrerH": false,
+     "montrerP": false,
+     "montrerG": false,
+     "estInvite": false,
+     "hero": [
+      -0.05,
+      0,
+      0.05
+     ],
+     "partner": [
+      1.7,
+      0,
+      0.12
+     ],
+     "ghost": null,
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    },
+    "snaps": {
+     "prop": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "preOcc": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "pre3": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantGab": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "apresGarde": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantLate": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "render": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     }
+    },
+    "final": {
+     "hero": [
+      -0.05,
+      0,
+      0.05,
+      false
+     ],
+     "partner": [
+      1.7,
+      0,
+      0.12,
+      false
+     ],
+     "ghost": null,
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "vis": false,
+     "sc": 1
+    },
+    "partner": {
+     "x": 1.7,
+     "z": 0.12,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.01
+    },
+    "ghost": null,
+    "cam": [
+     -0.6,
+     5.4,
+     21.4
+    ],
+    "act": {
+     "heroAt": [
+      -0.1,
+      0.1
+     ],
+     "centre": null,
+     "kind": "crowd",
+     "prop": "",
+     "camTgt": [
+      0,
+      1.85,
+      -1.8
+     ],
+     "placeX": 0,
+     "dir": -1
+    },
+    "tete": []
+   },
+   "figurants": {
+    "n": 8,
+    "entiers": 8,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 1.367,
+    "bras_max_deg": 78.3
+   }
+  },
+  {
+   "idx": 6,
+   "start": 19.82,
+   "dur": 3.02,
+   "t": 21.33,
+   "phrase": "Moi, chaque soir, je m'entraîne devant mon miroir à ne rien dire avant l'heure.",
+   "action": "regarder",
+   "planType": "action",
+   "objet_scene": "",
+   "plan_kind": "medium",
+   "action_jouee": "regarder",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.968,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 5.7,
+    "visage_cam_deg": 33.7,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 0.2,
+    "tete_yaw_rel_deg": 35.5,
+    "tete_absente": false,
+    "mains_ecart": 1.245,
+    "main_y": 0.931,
+    "main_avant_z": 0.177,
+    "main_epaule_dy": -0.845,
+    "main_rel_x": 0.623,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 6.4,
+    "main_droite": [
+     0.573,
+     0.931,
+     0.227
+    ],
+    "milieu_mains": [
+     -0.05,
+     0.931,
+     0.227
+    ]
+   },
+   "objet": {
+    "nom": "🪞",
+    "centre": [
+     0.277,
+     1.911,
+     0.265
+    ],
+    "taille_ecran": 0.354,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 0.204,
+    "part": 0.204,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "objet_mains": {
+    "centre": [
+     0.277,
+     1.911,
+     0.265
+    ],
+    "milieu_mains": [
+     -0.05,
+     0.931,
+     0.227
+    ],
+    "distance": 1.034
+   },
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "couleur": "#ffffff",
+     "part": 0.968,
+     "pos": [
+      -0.05,
+      0,
+      0.05
+     ],
+     "tete": {
+      "x0": 196,
+      "y0": 456,
+      "x1": 813,
+      "y1": 943
+     },
+     "tc": false
+    }
+   ],
+   "beat_dbg": {
+    "beatType": "action",
+    "endZone": false,
+    "planType": "action",
+    "acteurs": [
+     "heros"
+    ],
+    "role": "",
+    "sujet": "heros",
+    "after": {
+     "cx": -0.05,
+     "montrerH": true,
+     "montrerP": false,
+     "montrerG": false,
+     "estInvite": false,
+     "hero": [
+      -0.05,
+      0,
+      0.05
+     ],
+     "partner": [
+      1.7,
+      0,
+      0.12
+     ],
+     "ghost": null,
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    },
+    "snaps": {
+     "prop": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "preOcc": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "apresGarde": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantLate": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "render": {
+      "g": null,
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     }
+    },
+    "final": {
+     "hero": [
+      -0.05,
+      0,
+      0.05,
+      true
+     ],
+     "partner": [
+      1.7,
+      0,
+      0.12,
+      false
+     ],
+     "ghost": null,
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "vis": true,
+     "sc": 1
+    },
+    "partner": {
+     "x": 1.7,
+     "z": 0.12,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.01
+    },
+    "ghost": null,
+    "cam": [
+     0.25,
+     2.1,
+     9.4
+    ],
+    "act": {
+     "heroAt": [
+      -0.1,
+      0.1
+     ],
+     "centre": null,
+     "kind": "medium",
+     "prop": "🪞",
+     "camTgt": [
+      0,
+      1.83,
+      0
+     ],
+     "placeX": 0,
+     "dir": -1
+    },
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 196,
+       "y0": 456,
+       "x1": 813,
+       "y1": 943
+      },
+      "px": {
+       "x0": 249,
+       "y0": 488,
+       "x1": 787,
+       "y1": 1511
+      },
+      "tc": false
+     }
+    ]
+   },
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0
+   }
+  },
+  {
+   "idx": 7,
+   "start": 22.84,
+   "dur": 3.47,
+   "t": 24.57,
+   "phrase": "Ce matin, j'ai croisé mamie Odette. Elle est tombée devant moi avec ses courses.",
+   "action": "tomber",
+   "planType": "action",
+   "objet_scene": "",
+   "plan_kind": "medium",
+   "action_jouee": "tomber",
+   "principal": {
+    "nom": "Mamie Odette",
+    "role": "central",
+    "part": 0.876,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#009353"
+   },
+   "geste": {
+    "couleur_haut": "#009353",
+    "torse_deg": 46,
+    "visage_cam_deg": 8.9,
+    "debout": false,
+    "face_camera": false,
+    "pose_action": 1.45,
+    "tete_yaw_rel_deg": -2.3,
+    "tete_absente": false,
+    "mains_ecart": 0.399,
+    "main_y": 1.003,
+    "main_avant_z": 0.943,
+    "main_epaule_dy": -0.353,
+    "main_rel_x": -0.773,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 104.4,
+    "main_droite": [
+     0.337,
+     1.003,
+     1.043
+    ],
+    "milieu_mains": [
+     0.193,
+     0.866,
+     1.028
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    {
+     "role": "central",
+     "nom": "Mamie Odette",
+     "couleur": "#009353",
+     "part": 0.876,
+     "pos": [
+      1.11,
+      -0.4,
+      0.1
+     ],
+     "tete": {
+      "x0": -122,
+      "y0": 630,
+      "x1": 659,
+      "y1": 1388
+     },
+     "tc": false
+    }
+   ],
+   "beat_dbg": {
+    "beatType": "action",
+    "endZone": false,
+    "planType": "action",
+    "acteurs": [
+     "central"
+    ],
+    "role": "",
+    "sujet": "central",
+    "after": {
+     "cx": -0.05,
+     "montrerH": false,
+     "montrerP": false,
+     "montrerG": true,
+     "estInvite": false,
+     "hero": [
+      -0.05,
+      0,
+      0.05
+     ],
+     "partner": [
+      1.7,
+      0,
+      0.12
+     ],
+     "ghost": [
+      1.11,
+      -0.4,
+      0.1
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    },
+    "snaps": {
+     "prop": {
+      "g": [
+       1.11,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "preOcc": {
+      "g": [
+       1.11,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "apresGarde": {
+      "g": [
+       1.11,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantLate": {
+      "g": [
+       1.11,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "render": {
+      "g": [
+       1.11,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     }
+    },
+    "final": {
+     "hero": [
+      -0.05,
+      0,
+      0.05,
+      false
+     ],
+     "partner": [
+      1.7,
+      0,
+      0.12,
+      false
+     ],
+     "ghost": [
+      1.11,
+      -0.4,
+      0.1,
+      true
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "vis": false,
+     "sc": 1
+    },
+    "partner": {
+     "x": 1.7,
+     "z": 0.12,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.01
+    },
+    "ghost": null,
+    "cam": [
+     0.9,
+     2.15,
+     7.1
+    ],
+    "act": {
+     "heroAt": [
+      -0.1,
+      0.1
+     ],
+     "centre": null,
+     "kind": "medium",
+     "prop": "",
+     "camTgt": [
+      -0.02,
+      1.6,
+      0
+     ],
+     "placeX": 0,
+     "dir": -1
+    },
+    "tete": [
+     {
+      "r": "central",
+      "pos": [
+       1.11,
+       -0.4,
+       0.1
+      ],
+      "tete": {
+       "x0": -122,
+       "y0": 630,
+       "x1": 659,
+       "y1": 1388
+      },
+      "px": {
+       "x0": -60,
+       "y0": 666,
+       "x1": 1064,
+       "y1": 1735
+      },
+      "tc": false
+     }
+    ]
+   },
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0
+   }
+  },
+  {
+   "idx": 8,
+   "start": 26.31,
+   "dur": 3.85,
+   "t": 28.24,
+   "phrase": "Les oranges roulaient partout. Il était onze heures quarante : interdit de demander si ça allait.",
+   "action": "ramasser",
+   "planType": "insert",
+   "objet_scene": "",
+   "plan_kind": "insert",
+   "action_jouee": "ramasser",
+   "principal": null,
+   "geste": null,
+   "objet": {
+    "nom": "🍊",
+    "centre": [
+     1.214,
+     0.356,
+     -0.65
+    ],
+    "taille_ecran": 0.503,
+    "entier_ecran": false,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 0.996,
+    "part": 0.996,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [],
+   "beat_dbg": {
+    "beatType": "insert",
+    "endZone": false,
+    "planType": "insert",
+    "acteurs": [
+     "heros"
+    ],
+    "role": "",
+    "sujet": "heros",
+    "after": {
+     "cx": -0.05,
+     "montrerH": false,
+     "montrerP": false,
+     "montrerG": false,
+     "estInvite": false,
+     "hero": [
+      -0.05,
+      -0.22,
+      0.05
+     ],
+     "partner": [
+      1.7,
+      0,
+      0.12
+     ],
+     "ghost": [
+      1.11,
+      -0.4,
+      0.1
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    },
+    "snaps": {
+     "prop": {
+      "g": [
+       1.11,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "preOcc": {
+      "g": [
+       1.11,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "pre3": {
+      "g": [
+       1.11,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantGab": {
+      "g": [
+       1.11,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "apresGarde": {
+      "g": [
+       1.11,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantLate": {
+      "g": [
+       1.11,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "render": {
+      "g": [
+       1.11,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     }
+    },
+    "final": {
+     "hero": [
+      -0.05,
+      -0.22,
+      0.05,
+      false
+     ],
+     "partner": [
+      1.7,
+      0,
+      0.12,
+      false
+     ],
+     "ghost": [
+      1.11,
+      -0.4,
+      0.1,
+      false
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "vis": false,
+     "sc": 1
+    },
+    "partner": {
+     "x": 1.7,
+     "z": 0.12,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.01
+    },
+    "ghost": null,
+    "cam": [
+     1.43,
+     0.48,
+     3.38
+    ],
+    "act": {
+     "heroAt": [
+      -0.1,
+      0.1
+     ],
+     "centre": null,
+     "kind": "insert",
+     "prop": "🍊",
+     "camTgt": [
+      0.24,
+      1.2,
+      0
+     ],
+     "placeX": 0,
+     "dir": -1
+    },
+    "tete": []
+   },
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0
+   }
+  },
+  {
+   "idx": 9,
+   "start": 30.16,
+   "dur": 3.16,
+   "t": 31.74,
+   "phrase": "J'ai ramassé chaque orange en silence. Elle me regardait, bouche ouverte.",
+   "action": "ramasser",
+   "planType": "action",
+   "objet_scene": "",
+   "plan_kind": "medium",
+   "action_jouee": "ramasser",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.936,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 65.9,
+    "visage_cam_deg": 18.9,
+    "debout": false,
+    "face_camera": false,
+    "pose_action": 1.452,
+    "tete_yaw_rel_deg": 0,
+    "tete_absente": false,
+    "mains_ecart": 1.19,
+    "main_y": 0.205,
+    "main_avant_z": 0.883,
+    "main_epaule_dy": -0.81,
+    "main_rel_x": 0.887,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 17.7,
+    "main_droite": [
+     0.837,
+     0.205,
+     0.933
+    ],
+    "milieu_mains": [
+     0.248,
+     0.195,
+     1.013
+    ]
+   },
+   "objet": {
+    "nom": "🍊",
+    "centre": [
+     0.29,
+     0.437,
+     0.71
+    ],
+    "taille_ecran": 0.231,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 0.178,
+    "part": 0.178,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "objet_mains": {
+    "centre": [
+     0.29,
+     0.437,
+     0.71
+    ],
+    "milieu_mains": [
+     0.248,
+     0.195,
+     1.013
+    ],
+    "distance": 0.39
+   },
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "couleur": "#ffffff",
+     "part": 0.936,
+     "pos": [
+      -0.05,
+      -0.22,
+      0.05
+     ],
+     "tete": {
+      "x0": 242,
+      "y0": 676,
+      "x1": 1277,
+      "y1": 1715
+     },
+     "tc": false
+    }
+   ],
+   "beat_dbg": {
+    "beatType": "action",
+    "endZone": false,
+    "planType": "action",
+    "acteurs": [
+     "heros"
+    ],
+    "role": "",
+    "sujet": "heros",
+    "after": {
+     "cx": -0.05,
+     "montrerH": true,
+     "montrerP": false,
+     "montrerG": false,
+     "estInvite": false,
+     "hero": [
+      -0.05,
+      -0.22,
+      0.05
+     ],
+     "partner": [
+      1.7,
+      0,
+      0.12
+     ],
+     "ghost": [
+      1.8,
+      0.01,
+      0.01
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    },
+    "snaps": {
+     "prop": {
+      "g": [
+       1.8,
+       0.01
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "preOcc": {
+      "g": [
+       1.8,
+       0.01
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "apresGarde": {
+      "g": [
+       1.8,
+       0.01
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantLate": {
+      "g": [
+       1.8,
+       0.01
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "render": {
+      "g": [
+       1.8,
+       0.01
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     }
+    },
+    "final": {
+     "hero": [
+      -0.05,
+      -0.22,
+      0.05,
+      true
+     ],
+     "partner": [
+      1.7,
+      0,
+      0.12,
+      false
+     ],
+     "ghost": [
+      1.8,
+      0.01,
+      0.01,
+      false
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "vis": true,
+     "sc": 1
+    },
+    "partner": {
+     "x": 1.7,
+     "z": 0.12,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.01
+    },
+    "ghost": null,
+    "cam": [
+     0.1,
+     2.15,
+     6.66
+    ],
+    "act": {
+     "heroAt": [
+      -0.1,
+      0.1
+     ],
+     "centre": null,
+     "kind": "medium",
+     "prop": "🍊",
+     "camTgt": [
+      -0.02,
+      1.6,
+      0
+     ],
+     "placeX": 0,
+     "dir": -1
+    },
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       -0.22,
+       0.05
+      ],
+      "tete": {
+       "x0": 242,
+       "y0": 676,
+       "x1": 1277,
+       "y1": 1715
+      },
+      "px": {
+       "x0": 312,
+       "y0": 711,
+       "x1": 1181,
+       "y1": 1621
+      },
+      "tc": false
+     }
+    ]
+   },
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0
+   }
+  },
+  {
+   "idx": 10,
+   "start": 33.32,
+   "dur": 3.06,
+   "t": 34.85,
+   "phrase": "Au coin, la boulangère nous observait, baguette en main. Mon dos tremblait.",
+   "action": "regarder",
+   "planType": "action",
+   "objet_scene": "",
+   "plan_kind": "medium",
+   "action_jouee": "regarder",
+   "principal": {
+    "nom": "La boulangère",
+    "role": "secondaire",
+    "part": 0.921,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#c53300"
+   },
+   "geste": {
+    "couleur_haut": "#c53300",
+    "torse_deg": 6,
+    "visage_cam_deg": 57,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 0.2,
+    "tete_yaw_rel_deg": 35.5,
+    "tete_absente": false,
+    "mains_ecart": 1.085,
+    "main_y": 0.949,
+    "main_avant_z": 0.022,
+    "main_epaule_dy": -0.846,
+    "main_rel_x": 0.568,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 7.5,
+    "main_droite": [
+     0.518,
+     0.949,
+     0.122
+    ],
+    "milieu_mains": [
+     -0.004,
+     0.931,
+     0.27
+    ]
+   },
+   "objet": {
+    "nom": "🥖",
+    "centre": [
+     0.463,
+     1.239,
+     0.271
+    ],
+    "taille_ecran": 0.244,
+    "entier_ecran": false,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 0.929,
+    "part": 0.929,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "objet_mains": {
+    "centre": [
+     0.463,
+     1.239,
+     0.271
+    ],
+    "milieu_mains": [
+     -0.004,
+     0.931,
+     0.27
+    ],
+    "distance": 0.559
+   },
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    {
+     "role": "secondaire",
+     "nom": "La boulangère",
+     "couleur": "#c53300",
+     "part": 0.921,
+     "pos": [
+      -0.05,
+      0,
+      0.1
+     ],
+     "tete": {
+      "x0": 138,
+      "y0": 224,
+      "x1": 980,
+      "y1": 875
+     },
+     "tc": false
+    }
+   ],
+   "beat_dbg": {
+    "beatType": "action",
+    "endZone": false,
+    "planType": "action",
+    "acteurs": [
+     "secondaire"
+    ],
+    "role": "",
+    "sujet": "secondaire",
+    "after": {
+     "cx": -0.05,
+     "montrerH": false,
+     "montrerP": true,
+     "montrerG": false,
+     "estInvite": false,
+     "hero": [
+      -0.05,
+      0,
+      0.05
+     ],
+     "partner": [
+      -0.05,
+      0,
+      0.1
+     ],
+     "ghost": [
+      1.8,
+      0.01,
+      0.01
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    },
+    "snaps": {
+     "prop": {
+      "g": [
+       1.8,
+       0.01
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "preOcc": {
+      "g": [
+       1.8,
+       0.01
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "apresGarde": {
+      "g": [
+       1.8,
+       0.01
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantLate": {
+      "g": [
+       1.8,
+       0.01
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "render": {
+      "g": [
+       1.8,
+       0.01
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     }
+    },
+    "final": {
+     "hero": [
+      -0.05,
+      0,
+      0.05,
+      false
+     ],
+     "partner": [
+      -0.05,
+      0,
+      0.1,
+      true
+     ],
+     "ghost": [
+      1.8,
+      0.01,
+      0.01,
+      false
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "vis": false,
+     "sc": 1
+    },
+    "partner": {
+     "x": -0.05,
+     "z": 0.1,
+     "vis": true,
+     "sc": 1,
+     "rotX": 0.1
+    },
+    "ghost": null,
+    "cam": [
+     -0.68,
+     2.15,
+     6.66
+    ],
+    "act": {
+     "heroAt": [
+      -0.1,
+      0.1
+     ],
+     "centre": null,
+     "kind": "medium",
+     "prop": "🥖",
+     "camTgt": [
+      -0.02,
+      1.6,
+      0
+     ],
+     "placeX": 0,
+     "dir": -1
+    },
+    "tete": [
+     {
+      "r": "secondaire",
+      "pos": [
+       -0.05,
+       0,
+       0.1
+      ],
+      "tete": {
+       "x0": 138,
+       "y0": 224,
+       "x1": 980,
+       "y1": 875
+      },
+      "px": {
+       "x0": 177,
+       "y0": 289,
+       "x1": 855,
+       "y1": 1572
+      },
+      "tc": false
+     }
+    ]
+   },
+   "figurants": {
+    "n": 1,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0.479,
+    "bras_max_deg": 19.2
+   }
+  },
+  {
+   "idx": 11,
+   "start": 36.38,
+   "dur": 3.4,
+   "t": 38.09,
+   "phrase": "J'ai posé le sac dans les bras de mamie sans un mot. Elle a sorti une baguette.",
+   "action": "donner",
+   "planType": "insert",
+   "objet_scene": "baguette",
+   "plan_kind": "insert",
+   "action_jouee": "donner",
+   "principal": null,
+   "geste": null,
+   "objet": {
+    "nom": "🥖",
+    "centre": [
+     1.278,
+     0.171,
+     -0.64
+    ],
+    "taille_ecran": 0.263,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 0.713,
+    "part": 0.713,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [],
+   "beat_dbg": {
+    "beatType": "insert",
+    "endZone": false,
+    "planType": "insert",
+    "acteurs": [
+     "central"
+    ],
+    "role": "",
+    "sujet": "central",
+    "after": {
+     "cx": -0.05,
+     "montrerH": false,
+     "montrerP": false,
+     "montrerG": false,
+     "estInvite": false,
+     "hero": [
+      -0.05,
+      0,
+      0.05
+     ],
+     "partner": [
+      -0.05,
+      0,
+      0.1
+     ],
+     "ghost": [
+      -1.89,
+      0.01,
+      -0.14
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    },
+    "snaps": {
+     "prop": {
+      "g": [
+       -1.89,
+       -0.14
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "preOcc": {
+      "g": [
+       -1.89,
+       -0.14
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "pre3": {
+      "g": [
+       -1.89,
+       -0.14
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantGab": {
+      "g": [
+       -1.89,
+       -0.14
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "apresGarde": {
+      "g": [
+       -1.89,
+       -0.14
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantLate": {
+      "g": [
+       -1.89,
+       -0.14
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "render": {
+      "g": [
+       -1.89,
+       -0.14
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     }
+    },
+    "final": {
+     "hero": [
+      -0.05,
+      0,
+      0.05,
+      false
+     ],
+     "partner": [
+      -0.05,
+      0,
+      0.1,
+      false
+     ],
+     "ghost": [
+      -1.89,
+      0.01,
+      -0.14,
+      false
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "vis": false,
+     "sc": 1
+    },
+    "partner": {
+     "x": -0.05,
+     "z": 0.1,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.1
+    },
+    "ghost": null,
+    "cam": [
+     1.5,
+     0.29,
+     7.57
+    ],
+    "act": {
+     "heroAt": [
+      -0.1,
+      0.1
+     ],
+     "centre": null,
+     "kind": "insert",
+     "prop": "🥖",
+     "camTgt": [
+      -1.95,
+      1.2,
+      0
+     ],
+     "placeX": 0,
+     "dir": -1
+    },
+    "tete": []
+   },
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0
+   }
+  },
+  {
+   "idx": 12,
+   "start": 39.79,
+   "dur": 3.25,
+   "t": 41.41,
+   "phrase": "Je me suis couvert la tête. Elle m'a seulement tapoté l'épaule : « Bravo, petit.",
+   "action": "sourire",
+   "planType": "reaction",
+   "objet_scene": "",
+   "plan_kind": "medium",
+   "action_jouee": "sourire",
+   "principal": {
+    "nom": "Mamie Odette",
+    "role": "central",
+    "part": 0.998,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#009353"
+   },
+   "geste": {
+    "couleur_haut": "#009353",
+    "torse_deg": 1.1,
+    "visage_cam_deg": 3.4,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 0.549,
+    "tete_yaw_rel_deg": -1.5,
+    "tete_absente": false,
+    "mains_ecart": 0.853,
+    "main_y": 1.091,
+    "main_avant_z": 0.383,
+    "main_epaule_dy": -0.689,
+    "main_rel_x": 0.342,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 35.8,
+    "main_droite": [
+     0.392,
+     1.091,
+     0.483
+    ],
+    "milieu_mains": [
+     -0.031,
+     1.034,
+     0.47
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    {
+     "role": "central",
+     "nom": "Mamie Odette",
+     "couleur": "#009353",
+     "part": 0.998,
+     "pos": [
+      0.05,
+      0,
+      0.1
+     ],
+     "tete": {
+      "x0": 80,
+      "y0": 122,
+      "x1": 908,
+      "y1": 844
+     },
+     "tc": false
+    }
+   ],
+   "beat_dbg": {
+    "beatType": "reaction",
+    "endZone": false,
+    "planType": "reaction",
+    "acteurs": [
+     "central"
+    ],
+    "role": "",
+    "sujet": "central",
+    "after": {
+     "cx": 0.05,
+     "montrerH": false,
+     "montrerP": false,
+     "montrerG": true,
+     "estInvite": false,
+     "hero": [
+      0.05,
+      0,
+      0.05
+     ],
+     "partner": [
+      -0.05,
+      0,
+      0.1
+     ],
+     "ghost": [
+      0.05,
+      0,
+      0.1
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    },
+    "snaps": {
+     "prop": {
+      "g": [
+       0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "preOcc": {
+      "g": [
+       0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "apresGarde": {
+      "g": [
+       0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantLate": {
+      "g": [
+       0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "render": {
+      "g": [
+       0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     }
+    },
+    "final": {
+     "hero": [
+      0.05,
+      0,
+      0.05,
+      false
+     ],
+     "partner": [
+      -0.05,
+      0,
+      0.1,
+      false
+     ],
+     "ghost": [
+      0.05,
+      0,
+      0.1,
+      true
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": 0.05,
+     "z": 0.05,
+     "vis": false,
+     "sc": 1
+    },
+    "partner": {
+     "x": -0.05,
+     "z": 0.1,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.1
+    },
+    "ghost": null,
+    "cam": [
+     0.9,
+     2.15,
+     5.6
+    ],
+    "act": {
+     "heroAt": [
+      0.1,
+      0.1
+     ],
+     "centre": null,
+     "kind": "medium",
+     "prop": "",
+     "camTgt": [
+      0.02,
+      1.6,
+      0
+     ],
+     "placeX": 0,
+     "dir": 1
+    },
+    "tete": [
+     {
+      "r": "central",
+      "pos": [
+       0.05,
+       0,
+       0.1
+      ],
+      "tete": {
+       "x0": 80,
+       "y0": 122,
+       "x1": 908,
+       "y1": 844
+      },
+      "px": {
+       "x0": 196,
+       "y0": 161,
+       "x1": 891,
+       "y1": 1685
+      },
+      "tc": false
+     }
+    ]
+   },
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0
+   }
+  },
+  {
+   "idx": 13,
+   "start": 43.04,
+   "dur": 4.37,
+   "t": 45.23,
+   "phrase": "C'est elle qui a inventé la règle, en 1998, parce que le matin elle voulait dormir.",
+   "action": "parler",
+   "planType": "action",
+   "objet_scene": "",
+   "plan_kind": "medium",
+   "action_jouee": "parler",
+   "principal": {
+    "nom": "Mamie Odette",
+    "role": "central",
+    "part": 0.998,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#009353"
+   },
+   "geste": {
+    "couleur_haut": "#009353",
+    "torse_deg": 1.8,
+    "visage_cam_deg": 12.8,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 0.715,
+    "tete_yaw_rel_deg": 0.6,
+    "tete_absente": false,
+    "mains_ecart": 0.929,
+    "main_y": 1.142,
+    "main_avant_z": 0.501,
+    "main_epaule_dy": -0.645,
+    "main_rel_x": 0.459,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 40.7,
+    "main_droite": [
+     0.409,
+     1.142,
+     0.601
+    ],
+    "milieu_mains": [
+     -0.019,
+     1.046,
+     0.448
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    {
+     "role": "central",
+     "nom": "Mamie Odette",
+     "couleur": "#009353",
+     "part": 0.998,
+     "pos": [
+      -0.05,
+      0,
+      0.1
+     ],
+     "tete": {
+      "x0": 190,
+      "y0": 275,
+      "x1": 894,
+      "y1": 856
+     },
+     "tc": false
+    }
+   ],
+   "beat_dbg": {
+    "beatType": "action",
+    "endZone": false,
+    "planType": "action",
+    "acteurs": [
+     "central"
+    ],
+    "role": "",
+    "sujet": "central",
+    "after": {
+     "cx": -0.05,
+     "montrerH": false,
+     "montrerP": false,
+     "montrerG": true,
+     "estInvite": false,
+     "hero": [
+      -0.05,
+      0,
+      0.05
+     ],
+     "partner": [
+      -0.05,
+      0,
+      0.1
+     ],
+     "ghost": [
+      -0.05,
+      0,
+      0.1
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    },
+    "snaps": {
+     "prop": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "preOcc": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "apresGarde": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantLate": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "render": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     }
+    },
+    "final": {
+     "hero": [
+      -0.05,
+      0,
+      0.05,
+      false
+     ],
+     "partner": [
+      -0.05,
+      0,
+      0.1,
+      false
+     ],
+     "ghost": [
+      -0.05,
+      0,
+      0.1,
+      true
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "vis": false,
+     "sc": 1
+    },
+    "partner": {
+     "x": -0.05,
+     "z": 0.1,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.1
+    },
+    "ghost": null,
+    "cam": [
+     -0.67,
+     2.15,
+     6.66
+    ],
+    "act": {
+     "heroAt": [
+      -0.1,
+      0.1
+     ],
+     "centre": null,
+     "kind": "medium",
+     "prop": "",
+     "camTgt": [
+      -0.02,
+      1.6,
+      0
+     ],
+     "placeX": 0,
+     "dir": -1
+    },
+    "tete": [
+     {
+      "r": "central",
+      "pos": [
+       -0.05,
+       0,
+       0.1
+      ],
+      "tete": {
+       "x0": 190,
+       "y0": 275,
+       "x1": 894,
+       "y1": 856
+      },
+      "px": {
+       "x0": 225,
+       "y0": 302,
+       "x1": 839,
+       "y1": 1580
+      },
+      "tc": false
+     }
+    ]
+   },
+   "figurants": {
+    "n": 1,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0.048,
+    "bras_max_deg": 0.7
+   }
+  },
+  {
+   "idx": 14,
+   "start": 47.41,
+   "dur": 3.42,
+   "t": 49.12,
+   "phrase": "Depuis, personne n'a osé lui dire que le coq du voisin chante dès six heures.",
+   "action": "crier",
+   "planType": "action",
+   "objet_scene": "",
+   "plan_kind": "medium",
+   "action_jouee": "crier",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.997,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 3.2,
+    "visage_cam_deg": 28.3,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 2.436,
+    "tete_yaw_rel_deg": 21,
+    "tete_absente": false,
+    "mains_ecart": 0.67,
+    "main_y": 2.37,
+    "main_avant_z": 0.361,
+    "main_epaule_dy": 0.592,
+    "main_rel_x": 0.465,
+    "bouche_ouverte": true,
+    "bras_leve_deg": 136.6,
+    "main_droite": [
+     0.415,
+     2.37,
+     0.411
+    ],
+    "milieu_mains": [
+     0.087,
+     2.393,
+     0.475
+    ]
+   },
+   "objet": {
+    "nom": "🐓",
+    "centre": [
+     -1.263,
+     0.725,
+     0.514
+    ],
+    "taille_ecran": 0.406,
+    "entier_ecran": false,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 0.664,
+    "occlusion": 0.951,
+    "part": 0.631,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 0.664,
+    "objet_spec": false
+   },
+   "objet_mains": {
+    "centre": [
+     -1.263,
+     0.725,
+     0.514
+    ],
+    "milieu_mains": [
+     0.087,
+     2.393,
+     0.475
+    ],
+    "distance": 2.146
+   },
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "couleur": "#ffffff",
+     "part": 0.997,
+     "pos": [
+      -0.05,
+      0.01,
+      0.05
+     ],
+     "tete": {
+      "x0": 81,
+      "y0": 195,
+      "x1": 855,
+      "y1": 911
+     },
+     "tc": false
+    }
+   ],
+   "beat_dbg": {
+    "beatType": "action",
+    "endZone": false,
+    "planType": "action",
+    "acteurs": [
+     "heros"
+    ],
+    "role": "",
+    "sujet": "heros",
+    "after": {
+     "cx": -0.05,
+     "montrerH": true,
+     "montrerP": false,
+     "montrerG": false,
+     "estInvite": false,
+     "hero": [
+      -0.05,
+      0.01,
+      0.05
+     ],
+     "partner": [
+      -0.05,
+      0,
+      0.1
+     ],
+     "ghost": [
+      -0.05,
+      0,
+      0.1
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    },
+    "snaps": {
+     "prop": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "preOcc": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "apresGarde": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantLate": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "render": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     }
+    },
+    "final": {
+     "hero": [
+      -0.05,
+      0.01,
+      0.05,
+      true
+     ],
+     "partner": [
+      -0.05,
+      0,
+      0.1,
+      false
+     ],
+     "ghost": [
+      -0.05,
+      0,
+      0.1,
+      false
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "vis": true,
+     "sc": 1
+    },
+    "partner": {
+     "x": -0.05,
+     "z": 0.1,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.1
+    },
+    "ghost": null,
+    "cam": [
+     0.9,
+     2.15,
+     6.6
+    ],
+    "act": {
+     "heroAt": [
+      -0.1,
+      0.1
+     ],
+     "centre": null,
+     "kind": "medium",
+     "prop": "🐓",
+     "camTgt": [
+      -0.02,
+      1.6,
+      0
+     ],
+     "placeX": 0,
+     "dir": -1
+    },
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0.01,
+       0.05
+      ],
+      "tete": {
+       "x0": 81,
+       "y0": 195,
+       "x1": 855,
+       "y1": 911
+      },
+      "px": {
+       "x0": 220,
+       "y0": 274,
+       "x1": 836,
+       "y1": 1559
+      },
+      "tc": false
+     }
+    ]
+   },
+   "figurants": {
+    "n": 2,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0.628,
+    "bras_max_deg": 25.2
+   }
+  },
+  {
+   "idx": 15,
+   "start": 50.83,
+   "dur": 3.14,
+   "t": 52.4,
+   "phrase": "À midi pile, j'ai crié bonjour à toute la rue, et tout le monde a applaudi.",
+   "action": "applaudir",
+   "planType": "foule",
+   "objet_scene": "",
+   "plan_kind": "crowd",
+   "action_jouee": "applaudir",
+   "principal": null,
+   "geste": null,
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [],
+   "beat_dbg": {
+    "beatType": "foule",
+    "endZone": false,
+    "planType": "foule",
+    "acteurs": [
+     "heros"
+    ],
+    "role": "",
+    "sujet": "heros",
+    "after": {
+     "cx": 0.05,
+     "montrerH": false,
+     "montrerP": false,
+     "montrerG": false,
+     "estInvite": false,
+     "hero": [
+      0.05,
+      0,
+      0.05
+     ],
+     "partner": [
+      -0.05,
+      0,
+      0.1
+     ],
+     "ghost": [
+      -0.05,
+      0,
+      0.1
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    },
+    "snaps": {
+     "prop": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "preOcc": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "pre3": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantGab": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "apresGarde": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantLate": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "render": {
+      "g": [
+       -0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     }
+    },
+    "final": {
+     "hero": [
+      0.05,
+      0,
+      0.05,
+      false
+     ],
+     "partner": [
+      -0.05,
+      0,
+      0.1,
+      false
+     ],
+     "ghost": [
+      -0.05,
+      0,
+      0.1,
+      false
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": 0.05,
+     "z": 0.05,
+     "vis": false,
+     "sc": 1
+    },
+    "partner": {
+     "x": -0.05,
+     "z": 0.1,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.1
+    },
+    "ghost": null,
+    "cam": [
+     -0.6,
+     5.4,
+     21.4
+    ],
+    "act": {
+     "heroAt": [
+      0.1,
+      0.1
+     ],
+     "centre": null,
+     "kind": "crowd",
+     "prop": "",
+     "camTgt": [
+      0,
+      1.85,
+      -1.8
+     ],
+     "placeX": 0,
+     "dir": 1
+    },
+    "tete": []
+   },
+   "figurants": {
+    "n": 8,
+    "entiers": 8,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 1.45,
+    "bras_max_deg": 83.1
+   }
+  },
+  {
+   "idx": 16,
+   "start": 53.97,
+   "dur": 2.76,
+   "t": 55.34,
+   "phrase": "Mamie Odette m'a répondu : « Bonjour Noé, tu veux une orange ?",
+   "action": "donner",
+   "planType": "action",
+   "objet_scene": "",
+   "plan_kind": "medium",
+   "action_jouee": "donner",
+   "principal": {
+    "nom": "Mamie Odette",
+    "role": "central",
+    "part": 0.905,
+    "visible": true,
+    "face_camera": false,
+    "couleur_haut": "#009353"
+   },
+   "geste": {
+    "couleur_haut": "#009353",
+    "torse_deg": 3.5,
+    "visage_cam_deg": 2.1,
+    "debout": true,
+    "face_camera": false,
+    "pose_action": 1.146,
+    "tete_yaw_rel_deg": 2,
+    "tete_absente": false,
+    "mains_ecart": 0.599,
+    "main_y": 1.372,
+    "main_avant_z": 0.705,
+    "main_epaule_dy": -0.399,
+    "main_rel_x": 0.393,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 63.7,
+    "main_droite": [
+     0.443,
+     1.372,
+     0.805
+    ],
+    "milieu_mains": [
+     0.147,
+     1.39,
+     0.849
+    ]
+   },
+   "objet": {
+    "nom": "🍊",
+    "centre": [
+     0.147,
+     1.496,
+     0.989
+    ],
+    "taille_ecran": 0.196,
+    "entier_ecran": true,
+    "echelle": 1,
+    "visible": true,
+    "dedans": 1,
+    "occlusion": 1,
+    "part": 1,
+    "porte": false,
+    "nom_porte": "",
+    "porteur": "",
+    "pose": false,
+    "dans_mains": "",
+    "parent": "propHolder",
+    "objet_main_dist": null,
+    "objet_main_prise": "",
+    "objet_tenu_oui": 0,
+    "objet_visible": 1,
+    "objet_spec": false
+   },
+   "objet_mains": {
+    "centre": [
+     0.147,
+     1.496,
+     0.989
+    ],
+    "milieu_mains": [
+     0.147,
+     1.39,
+     0.849
+    ],
+    "distance": 0.176
+   },
+   "tete_coupee": false,
+   "face_camera": false,
+   "persos_visibles": [
+    {
+     "role": "central",
+     "nom": "Mamie Odette",
+     "couleur": "#009353",
+     "part": 0.905,
+     "pos": [
+      0.05,
+      0,
+      0.1
+     ],
+     "tete": {
+      "x0": 174,
+      "y0": 288,
+      "x1": 846,
+      "y1": 882
+     },
+     "tc": false
+    }
+   ],
+   "beat_dbg": {
+    "beatType": "action",
+    "endZone": false,
+    "planType": "action",
+    "acteurs": [
+     "central"
+    ],
+    "role": "",
+    "sujet": "central",
+    "after": {
+     "cx": 0.05,
+     "montrerH": false,
+     "montrerP": false,
+     "montrerG": true,
+     "estInvite": false,
+     "hero": [
+      0.05,
+      0,
+      0.05
+     ],
+     "partner": [
+      -0.05,
+      0,
+      0.1
+     ],
+     "ghost": [
+      0.05,
+      0,
+      0.1
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    },
+    "snaps": {
+     "prop": {
+      "g": [
+       0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "preOcc": {
+      "g": [
+       0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "apresGarde": {
+      "g": [
+       0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantLate": {
+      "g": [
+       0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "render": {
+      "g": [
+       0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     }
+    },
+    "final": {
+     "hero": [
+      0.05,
+      0,
+      0.05,
+      false
+     ],
+     "partner": [
+      -0.05,
+      0,
+      0.1,
+      false
+     ],
+     "ghost": [
+      0.05,
+      0,
+      0.1,
+      true
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": 0.05,
+     "z": 0.05,
+     "vis": false,
+     "sc": 1
+    },
+    "partner": {
+     "x": -0.05,
+     "z": 0.1,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.1
+    },
+    "ghost": null,
+    "cam": [
+     0.9,
+     2.15,
+     7.1
+    ],
+    "act": {
+     "heroAt": [
+      0.1,
+      0.1
+     ],
+     "centre": null,
+     "kind": "medium",
+     "prop": "🍊",
+     "camTgt": [
+      0.02,
+      1.6,
+      0
+     ],
+     "placeX": 0,
+     "dir": 1
+    },
+    "tete": [
+     {
+      "r": "central",
+      "pos": [
+       0.05,
+       0,
+       0.1
+      ],
+      "tete": {
+       "x0": 174,
+       "y0": 288,
+       "x1": 846,
+       "y1": 882
+      },
+      "px": {
+       "x0": 280,
+       "y0": 367,
+       "x1": 830,
+       "y1": 1532
+      },
+      "tc": false
+     }
+    ]
+   },
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0
+   }
+  },
+  {
+   "idx": 17,
+   "start": 56.72,
+   "dur": 2.66,
+   "t": 58.05,
+   "phrase": "Alors toi, tu dis bonjour à onze heures cinquante-neuf, ou tu attends ?",
+   "action": "regarder",
+   "planType": "face",
+   "objet_scene": "",
+   "plan_kind": "close",
+   "action_jouee": "regarder",
+   "principal": {
+    "nom": "Noé",
+    "role": "heros",
+    "part": 0.996,
+    "visible": true,
+    "face_camera": true,
+    "couleur_haut": "#ffffff"
+   },
+   "geste": {
+    "couleur_haut": "#ffffff",
+    "torse_deg": 5.8,
+    "visage_cam_deg": 17.5,
+    "debout": true,
+    "face_camera": true,
+    "pose_action": 0.2,
+    "tete_yaw_rel_deg": 0,
+    "tete_absente": false,
+    "mains_ecart": 1.236,
+    "main_y": 0.93,
+    "main_avant_z": 0.195,
+    "main_epaule_dy": -0.844,
+    "main_rel_x": 0.613,
+    "bouche_ouverte": false,
+    "bras_leve_deg": 6.8,
+    "main_droite": [
+     0.563,
+     0.93,
+     0.245
+    ],
+    "milieu_mains": [
+     -0.055,
+     0.935,
+     0.227
+    ]
+   },
+   "objet": null,
+   "objet_mains": null,
+   "tete_coupee": false,
+   "face_camera": true,
+   "persos_visibles": [
+    {
+     "role": "heros",
+     "nom": "Noé",
+     "couleur": "#ffffff",
+     "part": 0.996,
+     "pos": [
+      -0.05,
+      0,
+      0.05
+     ],
+     "tete": {
+      "x0": 175,
+      "y0": 617,
+      "x1": 691,
+      "y1": 1057
+     },
+     "tc": false
+    }
+   ],
+   "beat_dbg": {
+    "beatType": "face",
+    "endZone": false,
+    "planType": "face",
+    "acteurs": [
+     "heros"
+    ],
+    "role": "",
+    "sujet": "heros",
+    "after": {
+     "cx": -0.05,
+     "montrerH": true,
+     "montrerP": false,
+     "montrerG": false,
+     "estInvite": false,
+     "hero": [
+      -0.05,
+      0,
+      0.05
+     ],
+     "partner": [
+      -0.05,
+      0,
+      0.1
+     ],
+     "ghost": [
+      0.05,
+      0,
+      0.1
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    },
+    "snaps": {
+     "prop": {
+      "g": [
+       0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "preOcc": {
+      "g": [
+       0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "apresGarde": {
+      "g": [
+       0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "avantLate": {
+      "g": [
+       0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     },
+     "render": {
+      "g": [
+       0.05,
+       0.1
+      ],
+      "gu": [
+       [
+        "voisin",
+        0.05,
+        0.22,
+        false
+       ]
+      ]
+     }
+    },
+    "final": {
+     "hero": [
+      -0.05,
+      0,
+      0.05,
+      true
+     ],
+     "partner": [
+      -0.05,
+      0,
+      0.1,
+      false
+     ],
+     "ghost": [
+      0.05,
+      0,
+      0.1,
+      false
+     ],
+     "guests": [
+      [
+       "voisin",
+       0.05,
+       0.22,
+       false
+      ]
+     ]
+    }
+   },
+   "dbg": {
+    "hero": {
+     "x": -0.05,
+     "z": 0.05,
+     "vis": true,
+     "sc": 1
+    },
+    "partner": {
+     "x": -0.05,
+     "z": 0.1,
+     "vis": false,
+     "sc": 1,
+     "rotX": 0.1
+    },
+    "ghost": null,
+    "cam": [
+     -3.3,
+     2.7,
+     9.6
+    ],
+    "act": {
+     "heroAt": [
+      -0.1,
+      0.1
+     ],
+     "centre": null,
+     "kind": "close",
+     "prop": "",
+     "camTgt": [
+      0.45,
+      2.2,
+      0.2
+     ],
+     "placeX": 0,
+     "dir": -1
+    },
+    "tete": [
+     {
+      "r": "heros",
+      "pos": [
+       -0.05,
+       0,
+       0.05
+      ],
+      "tete": {
+       "x0": 175,
+       "y0": 617,
+       "x1": 691,
+       "y1": 1057
+      },
+      "px": {
+       "x0": 190,
+       "y0": 631,
+       "x1": 651,
+       "y1": 1581
+      },
+      "tc": false
+     }
+    ]
+   },
+   "figurants": {
+    "n": 0,
+    "entiers": 0,
+    "tetesCoupees": 0,
+    "chevauchement": 0,
+    "bouche_ouverte": 0,
+    "pose_max": 0,
+    "bras_max_deg": 0
+   }
+  }
+ ]
+}

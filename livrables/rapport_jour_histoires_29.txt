@@ -1,0 +1,153 @@
+RAPPORT — HISTOIRES, SÉRIE 29 (suite de la série 28, commit 753015f)
+Date : 18 décembre 2026. Branche : niches-proto. Aucun appel LLM, aucune synthèse voix.
+
+1. CE QUI A CHANGÉ
+- Moteur 3D (web/js/scene3d.js) : un beat typé = un plan, un seul acteur visible, recentré.
+  Les anciens blocs (plans alternés série 21, gabarits à deux/trois, garde-fou de cadrage,
+  occlusion, invité/revenant, poses) sont désactivés sur les beats solo : ils déplaçaient
+  l'acteur ou l'objet hors du centre (cause mesurée : cible caméra centrée sur l'acteur
+  d'avant, puis acteur déplacé).
+- Poses lisibles : tomber (corps incliné 0,78 rad), ramasser (buste penché 66°, main au sol),
+  donner (deux bras, objet entre les mains), frapper (bras levé en diagonale ≥ 75°, baguette
+  brandie), regarder (tête tournée), crier (bouche ouverte + bras levés).
+- Objets : orange rayon 0,32 (0,45 cachait le buste), baguette 2,05 échelle 0,78–0,85 ;
+  placement selon le geste (sol devant pour ramasser, entre les mains pour donner, main levée
+  pour frapper, main à côté pour regarder) ; insert cadré pour l'objet entier.
+- Coq : nouveau modèle simple en blocs (🐓, corps blanc, crête rouge, bec jaune, pattes orange,
+  queue verte) ajouté à makeProp et à PROP_SET ; règle objet « coq » dans sets.js.
+- Casting (web/js/casting.js) : « mon/ma/mes » ne déclenchent plus la première personne
+  (seulement je/moi/me/j'/m') ; le pronom de la même phrase passe avant le narrateur ;
+  le rôle générique sujet (ex. « Mon voisin m'a frappé ») devient l'acteur du geste.
+- Lecture du geste (web/js/gestes.js) : règles explicites par verbe (seuils mesurés), plus
+  « estFaceCamera » et « partFaceCamera ». Test : server/__tests__/histoires29.test.ts (16 tests).
+
+2. MESURE « FACE CAMÉRA » (critère : sujet principal debout, visage vers caméra ≤ 25°,
+   pose d'action < 0,30 ; calcul sur le sujet principal seul = plus grande part visible)
+- R1 v29, timeline de parole : 5,7 s / 59,4 s = 9,5 % (cible ≤ 20 % : tenue).
+- R1 v29, MP4 encodé (61,25 s, carte de fin incluse) : 7,5 s / 61,2 s = 12,3 %.
+- Seuls plans comptés : scène 1 (action/wide, Noé immobile, 1,6 s) et scène 18 (face/close,
+  question finale, 5,9 s). Avant série 29 : plans de face/immobiles sur plusieurs scènes.
+- Beats tête coupée (sujet principal, sommets réels de la tête projetés, seuil 2 %) : 0 / 18.
+  Avant corrections : 4 beats (scènes 4, 8, 10, 11). Le calcul par boîte englobante donnait
+  de faux positifs (scène 10 : coin de boîte à x=1101 pour W=1080, tête entière à l'image).
+
+3. GESTES LISIBLES À MI-PLAN (34 verbes synthétiques + 18 beats R1, mesure dans
+   livrables/mesures_gestes_v29.json)
+- Seuils : tomber = torse ≥ 35° et debout=false ; ramasser = torse ≥ 50°, main_y ≤ 0,5,
+  objet visible ≥ 0,6 ; donner = écart des mains 0,55–0,95 et objet à ≤ 0,35 du milieu des
+  mains ; frapper = bras levé ≥ 75°, pose ≥ 0,5, objet à ≤ 0,45 de la main droite ;
+  regarder = |tête tournée| ≥ 30° ; crier = bouche ouverte et bras ≥ 120°.
+- Verbes synthétiques (scène de test, acteur = héros) :
+  tomber torse 46°, debout=false, tête coupée non ; ramasser torse 65,9°, main_y 0,222,
+  orange visible 1, centre [0,29 ; 0,437 ; 0,71] ; donner écart 0,759, orange à 0,176 du
+  milieu des mains, visible 1 ; frapper bras 80,4°, pose 1,61, baguette à 0,307 de la main
+  droite, visible 1 ; regarder tête -35,5° ; crier bouche ouverte, bras 143,5°.
+  Les 34 verbes du catalogue sont mesurés dans le JSON ; les 6 verbes ci-dessus ont une règle
+  explicite, les autres restent mesurés par pose/amplitude (pas de règle dédiée).
+- R1 v29 (MP4 encodé, milieu de beat) : 10/10 gestes action/réaction lisibles ;
+  7/7 gestes à règle mesurée hors insert et face (frapper s4, regarder s7, tomber s8,
+  ramasser s10, regarder s11, crier s15, donner s17).
+  Inserts (sans acteur, geste non mesuré) : 3/3 objets visibles (s3 🥖, s9 🍊, s12 🥖).
+  Plans à objet attendu (insert, ramasser, donner, frapper) avec objet visible : 6/6.
+- Objet cité : scène 12 = insert sur la baguette (objet:"baguette" dans R1, 🥖 entier dans
+  le cadre, taille écran 0,26) ; orange au sol devant Noé (s10) et entre les mains de Mamie
+  (s17, distance 0,176 au milieu des mains).
+- Coq (scène 15) : modèle simple en blocs 🐓 (pas de phrase remplacée). Écart : c'est un coq
+  stylisé (10 blocs, crête/bec/queue), pas un coq détaillé ; posé à gauche de Noé, part
+  visible 0,664 (queue effleurée par le bord gauche) ; « le coq du voisin » n'affiche plus
+  un humain. La phrase est conservée telle quelle.
+
+4. APPARENCE DES RÔLES (couleur de haut, mesurée sur tous les beats où le rôle est visible)
+- Noé (narrateur/héros) : #ffffff — constante sur tous ses beats.
+- La boulangère (secondaire) : #c53300 — constante (scène 11).
+- Mamie Odette (revenant central) : #009353 — constante (scènes 8, 13, 14, 17).
+- Le voisin (invité générique) : #ea0071 — constante (scène 4).
+Aucune variation de couleur de haut par rôle détectée sur R1.
+
+5. R1 v29 — RENDU ET PREUVE
+- MP4 : C:/Sauvegardes/Montaj_rendus/r1_bonjour_v29.mp4 — 61,25 s, 59 751 816 octets
+  (hors Git), audio décodé par le rendu : sortie exit 0, chevauchement voix 0 s, pauses 0,1 s.
+- Mesures audio : livrables/audio_clips_r1_bonjour_v29.csv,
+  livrables/audio_frontieres_r1_bonjour_v29.csv, livrables/mesures_audio_r1_bonjour_v29.csv.
+- Planches toutes les 3 s extraites du MP4 encodé : 20 images
+  livrables/planches/r1v29_planche_01..20*.jpg — TOUTES ouvertes et regardées.
+  INDEX_r1v29.txt : une ligne par planche (verbe, geste visible oui/non + critères, plan,
+  tête coupée, objet, phrase). MESURES_r1v29.txt : synthèse.
+- Lecture des planches (honnête) :
+  * 01 (marcher, wide) : Noé immobile, geste visible par pose 0,16 (règle non dédiée).
+  * 02 (marcher, foule) : 8 figurants qui marchent, chaussures au sol visibles.
+  * 03 (insert baguette) : baguette géante en diagonale, entière ; pas d'acteur (insert).
+  * 04 (frapper, s4) : voisin, baguette brandie en diagonale devant lui ; à t=10,5 s le bras
+    n'est pas encore assez levé pour la règle (non) ; il l'est à mi-plan (beat 4 = OUI).
+    Son visage est grimaçant/yeux plissés (humeur de scène) — lisible comme un coup de baguette.
+  * 05, 06 (foule, crier) : 8 figurants, bouches/bras pas tous ouverts à cet instant (non) ;
+    le beat foule n'est pas jugé par la règle solo.
+  * 07 (foule, serrer_main) : figurants côte à côte, mains tendues.
+  * 08 (regarder, s7) : Noé devant le miroir 🪞, tête tournée (OUI).
+  * 09 (tomber, s8) : Mamie Odette au sol, tête inclinée, entière (OUI).
+  * 10 (insert orange) : orange seule au sol, orange entière à l'image ; métrique bbox
+    entier_ecran=false (marge de 0,4 % liée au halo) mais l'image montre l'orange entière.
+  * 11 (ramasser, s10) : Noé penché, tête baissée, orange au sol sous la main (OUI).
+  * 12 (regarder, s11) : boulangère en haut rouge, tête de 3/4 ; à t=34,5 s la tête n'est pas
+    encore assez tournée (non) ; à mi-plan le beat 11 est OUI. Baguette visible (bout droit
+    proche du bord, entier_ecran=false).
+  * 13 (insert baguette, s12) : grosse baguette en diagonale, entière (OUI pour l'objet).
+  * 14 (sourire, s13) : Mamie debout, souriante, entière.
+  * 15, 16 (parler, s14) : Mamie debout, bouche/bras qui parlent (pose 0,52).
+  * 17 (crier, s15) : Noé bouche grande ouverte, un bras levé ; coq en blocs visible à gauche
+    (part 0,664, queue au bord gauche) — OUI.
+  * 18 (foule, applaudir) : 8 figurants, bras levés.
+  * 19 (donner, s17) : Mamie tient l'orange à deux mains devant elle, orange bien visible et
+    entière — OUI. Son visage reste boudeur (sourcils froncés) alors qu'elle offre l'orange.
+  * 20 (face/close, s18) : Noé gros plan, visage entier, bouche fermée ; verbe regarder mais
+    tête droite (plan face, règle tête tournée = non, assumé).
+
+6. INTERFACE — CASE « ESSAI DE STYLE »
+- Vue « Vidéos » (#/create) ouverte dans Chrome headless (1400×2200), carte
+  « Importer un script déjà écrit » (sous-titre : JSON ou texte structuré… Aucun appel à l'IA).
+- Case #imp-essai : « Mode essai de style : accepter un script hors fenêtre de durée
+  (avertissement visible, sans bloquer) ». Décochée au départ, cochée après clic (captures
+  scratch/ui29_essai_avant.jpg et scratch/ui29_essai_coche.jpg, hors Git).
+- À côté : champ fichier, zone de texte, bouton « Importer », texte d'aide rappelant les
+  fenêtres Edge 362–396 mots / 86–94 s et ElevenLabs 225–250 mots, et que le mode essai
+  accepte une durée hors fenêtre avec un avertissement. Aucun import réel lancé (la case a
+  seulement été cochée pour vérifier l'état visuel).
+
+7. FICHIERS MODIFIÉS / AJOUTÉS (commit par chemins précis)
+- web/js/scene3d.js, web/js/casting.js, web/js/sets.js, web/js/gestes.js (nouveau)
+- server/__tests__/histoires29.test.ts (nouveau)
+- livrables/mesures_gestes_v29.json, livrables/planches/INDEX_r1v29.txt,
+  livrables/planches/MESURES_r1v29.txt, livrables/planches/r1v29_planche_01..20*.jpg
+- livrables/audio_clips_r1_bonjour_v29.csv, livrables/audio_frontieres_r1_bonjour_v29.csv,
+  livrables/mesures_audio_r1_bonjour_v29.csv
+- livrables/rapport_jour_histoires_29.txt (ce fichier)
+- Scripts de travail (scratch ignoré par Git, non commités) : scratch/mesure_v29.ts,
+  scratch/patch_r1_v29.ts, scratch/preuve_r1_v29.ts, scratch/ui_v29.ts.
+- Aucun MP4 ni MP3 dans Git. R1 dans l'app a été patché via scratch/patch_r1_v29.ts
+  (planType scènes 10, 11, 17 = action, 12 = insert, objet scène 12 = baguette) ; état
+  sauvegardé par le serveur, pas dans Git.
+
+8. TESTS ET BUILDS
+- bun test histoires29 : 16 pass, 0 fail (132 expect).
+- Tests ciblés série 27/28/29 + geste + casting + casting_import + sens + import +
+  essaiBoutEnBout : 121 pass, 1 fail. L'unique échec est le test préexistant
+  geste.test.ts « une phrase sans verbe connu ne condamne pas le geste »
+  (gesteConforme("Le palier reste silencieux. La porte est fermée.", "pousser") = false) :
+  server/verbe.ts n'a pas été touché par la série 29 ; échec déjà présent dans le dépôt.
+  Série 27 (histoires27.test.ts) : pass, non cassée.
+- bun build web/js/scene3d.js casting.js sets.js gestes.js : exit 0.
+
+9. LIMITES CONNUES
+- Les règles de lisibilité ne couvrent que 6 verbes (tomber, ramasser, donner, frapper,
+  regarder, crier) ; les 28 autres verbes sont mesurés (pose, torse, bras) sans seuil dédié.
+- Les planches toutes les 3 s tombent parfois au début d'un plan (04, 12) : le geste monte
+  en ~0,4 s, donc « non » sur la planche mais OUI à mi-plan (mesures par beat).
+- Insert orange s9 : entier_ecran=false par la boîte (halo), visuellement entier.
+- Baguette s11 : bout droit à 1–2 % du bord (entier_ecran=false), part visible 1.
+- Coq : modèle simple, queue au bord gauche (part 0,664) ; expression de Mamie s17 boudeuse.
+- La mesure « face caméra » inclut le plan wide s1 (immobile) : si on l'excluait, la part
+  serait de 9,7 % sur le MP4 ; elle reste sous 20 % dans les deux cas.
+- Aucune vérification visuelle d'autres films que R1 ; les changements de casting
+  (mon/ma/mes) et de poses peuvent modifier d'autres vidéos non re-mesurées ici.
+- Un seul rendu MP4 v29 ; audio validé par décodage du MP4 par le script de rendu
+  (exit 0) et non réécouté à l'oreille.

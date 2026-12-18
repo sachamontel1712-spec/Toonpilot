@@ -1,0 +1,8 @@
+R1 — mesures globales (série 29), MP4 encodé C:/Sauvegardes/Montaj_rendus/r1_bonjour_v29.mp4
+durée MP4 : 61.25 s ; planches : 20 (toutes les 3 s) ; beats : 18
+part du temps « sujet principal debout face caméra » : 7.5 s / 61.2 s = 12.3 % (cible ≤ 20 %)
+beats avec tête coupée (sujet principal) : aucun
+gestes lisibles (action/réaction, règle ou pose) : 10/10
+gestes à règle mesurée (tomber, ramasser, donner, frapper, regarder, crier) hors insert/face : 7/7 ; avec les inserts (sans acteur) et le plan face : 7/12
+inserts : 3 (objet visible : 3/3)
+plans à objet attendu (insert, ramasser, donner, frapper) sans objet visible : aucun (6/6)

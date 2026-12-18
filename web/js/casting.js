@@ -208,6 +208,14 @@ export function costumeRevenantDefini(personnage) {
  * personnage n'est pas nommé dans la scène. Aucun personnage nommé : personne
  * à l'écran, sauf ce que la scène déclare (`qui`).
  */
+/** Marque de première personne : « je », « j'ai », « moi », « mon », « m'a »… */
+export function premierePersonne(texte) {
+  const t = net(texte);
+  // Série 29 : « mon / ma / mes » ne suffisent plus : « Mon voisin a tenté »
+  // n'est pas le narrateur. Seuls je / moi / me / j' / m' marquent la 1re personne.
+  return /(^|[^a-z])(je|moi|me)([^a-z]|$)/.test(t) || /(^|[^a-z])j['’]/.test(t) || /(^|[^a-z])m['’]/.test(t);
+}
+
 export function castDeScene(scene, distribution) {
   const vide = { heros: null, secondaire: null, central: null };
   if (!distribution) return { ...vide, aucun: true, revenant: false };
@@ -216,9 +224,11 @@ export function castDeScene(scene, distribution) {
   const nomme = (p) => !!p && nomCite(texte, p.nom);
   const out = { ...vide };
   if (nomme(distribution.heros)) out.heros = distribution.heros;
-  // Série 28 : narration à la première personne (« je », « moi », « mon ») →
-  // le narrateur est le héros de la scène, même sans répéter son prénom.
-  if (/(^|[^a-zà-ÿ])(je|j['’]|moi|mon|ma|mes)([^a-zà-ÿ]|$)/i.test(net(texte))) out.heros = out.heros || distribution.heros;
+  // Série 28 : narration à la première personne (« je », « j'ai », « moi »,
+  // « mon », « m'a ») → le narrateur est le héros de la scène, même sans
+  // répéter son prénom. Série 29 : « j'ai » et « m'a » manquaient (le héros
+  // n'était pas la narratrice de « J'ai ramassé chaque orange »).
+  if (premierePersonne(texte)) out.heros = out.heros || distribution.heros;
   if (nomme(distribution.secondaire)) out.secondaire = distribution.secondaire;
   if (nomme(distribution.central)) out.central = distribution.central;
   // `qui` : la scène dit elle-même qui agit.
@@ -237,8 +247,14 @@ export function castDeScene(scene, distribution) {
     const bas = net(texte);
     const nomsTous = [distribution.heros, distribution.secondaire, distribution.central].map((p) => p?.nom || "").filter(Boolean);
     const genres = (p) => (p ? genreDe(p, texte, nomsTous) : "");
-    const roleF = ["secondaire", "heros", "central"].find((r) => distribution[r] && genres(distribution[r]) === "f");
-    const roleM = ["heros", "central", "secondaire"].find((r) => distribution[r] && genres(distribution[r]) === "m");
+    // Série 29 : un pronom désigne d'abord le personnage déjà présent dans la
+    // scène (nommé ou narrateur) ; sinon l'ordre héros → central → secondaire.
+    // Avant, « elle » tombait toujours sur la boulangère (secondaire) même
+    // quand la phrase parlait de mamie Odette (centrale).
+    const dejaF = ["heros", "central", "secondaire"].find((r) => out[r] && genres(distribution[r]) === "f");
+    const dejaM = ["heros", "central", "secondaire"].find((r) => out[r] && genres(distribution[r]) === "m");
+    const roleF = dejaF || ["heros", "central", "secondaire"].find((r) => distribution[r] && genres(distribution[r]) === "f");
+    const roleM = dejaM || ["heros", "central", "secondaire"].find((r) => distribution[r] && genres(distribution[r]) === "m");
     const ajouteRole = (r) => { if (r && !out[r] && distribution[r]) out[r] = distribution[r]; };
     if (/\belle(s)?\b/.test(bas)) ajouteRole(roleF);
     if (/\bils\b/.test(bas)) { ajouteRole("heros"); ajouteRole("secondaire"); }
@@ -415,19 +431,28 @@ function escRe(t) {
 const RACINES_ACT = {
   reparer: ["repar", "demonte", "remonte", "visse", "bricole", "inspecte", "penche"],
   pousser: ["pousse", "appuie"],
-  frapper: ["frapp", "toque", "cogne", "sonne"],
+  frapper: ["frapp", "toque", "cogne", "sonne", "assomme"],
   rouler: ["roule", "pedale", "enfourch"],
   courir: ["court", "cour", "sprint", "galope"],
   barriere: ["barriere", "leve", "baisse"],
   poser: ["pose", "depose", "glisse"],
-  donner: ["donne", "tend", "remet", "rend", "offre", "passe"],
+  donner: ["donne", "tend", "remet", "rend", "offre", "passe", "recoit"],
   tendre: ["tend"],
   appeler: ["appel", "telephone", "sonne", "saisit"],
-  parler: ["parle", "dit", "demande", "avoue", "murmure", "repond", "crie", "raconte", "explique", "tente", "hesite"],
+  parler: ["parle", "dit", "demande", "avoue", "murmure", "repond", "raconte", "explique", "tente", "hesite"],
   montrer: ["montre", "designe", "pointe"],
   emmener: ["emmene", "entraine", "tire"],
   regarder: ["regarde", "observe", "fixe", "cherche"],
   marcher: ["marche", "arrive", "avance", "traverse", "monte", "descend", "rejoint", "revient", "s'eloigne", "s'approche"],
+  // Série 29 : verbes du catalogue V1 qui manquaient (l'acteur retombait sur
+  // le héros par défaut).
+  tomber: ["tombe", "tombent", "chute", "effondre", "ecroule", "glisse"],
+  ramasser: ["ramasse", "ramassent", "ramassa", "recupere", "se baisse", "baisse"],
+  crier: ["crie", "crient", "hurle", "hurlent", "appelle", "clame"],
+  sourire: ["sourit", "sourient", "sourire", "rit"],
+  applaudir: ["applaudit", "applaudissent", "applaudir", "acclame"],
+  serrer_main: ["serre la main", "serrent la main", "serrer la main"],
+  embrasser: ["embrasse", "embrassent", "bise", "bisou"],
 };
 
 /** Le geste est-il réciproque (les deux personnages le font vraiment ensemble) ? */
@@ -448,11 +473,24 @@ export function sujetDeScene(scene, distribution) {
   const texte = String(scene?.narration || scene?.text || "");
   const bas = net(texte);
   const nomDuRole = (role) => distribution[role]?.nom || "";
-  const femelle = ["secondaire", "heros", "central"].find((r) => {
+  // Série 29 : « elle » sans nom = la femme déjà nommée dans la phrase, sinon
+  // l'héroïne, sinon la centrale (Mamie Odette), sinon la secondaire. Avant,
+  // « elle » tombait toujours sur la boulangère.
+  const nomDansTexte = (r) => {
+    const n = net(nomDuRole(r));
+    return !!n && new RegExp("(^|[^a-z])" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)").test(bas);
+  };
+  const femelle = ["heros", "central", "secondaire"].find((r) => {
+    const p = distribution[r];
+    return p && genreDe(p, texte) === "f" && nomDansTexte(r);
+  }) || ["heros", "central", "secondaire"].find((r) => {
     const p = distribution[r];
     return p && genreDe(p, texte) === "f";
   });
   const male = ["heros", "central", "secondaire"].find((r) => {
+    const p = distribution[r];
+    return p && genreDe(p, texte) === "m" && nomDansTexte(r);
+  }) || ["heros", "central", "secondaire"].find((r) => {
     const p = distribution[r];
     return p && genreDe(p, texte) === "m";
   });
@@ -467,6 +505,13 @@ export function sujetDeScene(scene, distribution) {
     const avant = bas.slice(0, at);
     const debutPhrase = Math.max(avant.lastIndexOf("."), avant.lastIndexOf("!"), avant.lastIndexOf("?")) + 1;
     const phraseAvant = bas.slice(debutPhrase, at);
+    // Série 29 : dans la MÊME phrase, un pronom sujet (« Elle est tombée »)
+    // désigne la personne qui agit, avant le narrateur d'une phrase précédente
+    // (« j'ai croisé mamie Odette. Elle est tombée »). Sinon « J'ai ramassé… »
+    // = le narrateur fait le geste.
+    const pronAvant = /\belle\b|\belles\b/.test(phraseAvant) ? femelle : /\bil\b|\bils\b/.test(phraseAvant) ? male : "";
+    if (pronAvant) return pronAvant;
+    if (premierePersonne(phraseAvant)) return "heros";
     let best = "", bestAt = -1;
     for (const role of ["heros", "secondaire", "central"]) {
       const n = net(nomDuRole(role));
@@ -576,7 +621,10 @@ export function objetsPortesParScene(scenes, distribution) {
   let dernierEmoji = "";
   for (let i = 0; i < list.length; i++) {
     const sc = list[i];
-    const emoji = sceneProp(sc) || emojiObjet(sc?.objet);
+    // Série 29 : l'objet déclaré par la scène (« objet: baguette ») passe
+    // avant la lecture du texte, sinon la scène 12 de R1 montrait le sac au
+    // lieu de la baguette.
+    const emoji = emojiObjet(sc?.objet) || sceneProp(sc);
     if (emoji && OBJETS_A_MAIN.includes(emoji)) {
       dernierEmoji = emoji;
       const bas = net((sc?.narration || "") + " " + (sc?.text || ""));

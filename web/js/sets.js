@@ -972,6 +972,7 @@ const OBJECT_RULES = [
   // les objets du quotidien d'une histoire de ville : le pain, la chaussure,
   // le four, l'étiquette. Sans eux, la scène montrait l'objet du lieu.
   { emoji: "\u{1F956}", words: ["baguette", "baguettes", "pain", "pains", "brioche", "brioches", "croissant", "croissants"] },
+  { emoji: "\u{1F413}", words: ["coq", "coqs", "poule", "poules", "rooster"] },
   { emoji: "\u{1F34A}", words: ["orange", "oranges"] },
   { emoji: "\u{1F45F}", words: ["chaussure", "chaussures", "basket", "baskets", "soulier", "souliers", "semelle", "semelles", "lacet", "lacets", "botte", "bottes"] },
   { emoji: "\u{1F525}", words: ["four", "fours", "fourneau", "grille-pain"] },
@@ -1127,6 +1128,7 @@ export const OBJET_EMOJI = {
   chapeau: "\u{1F3A9}",
   argent: "\u{1F4B0}",
   baguette: "\u{1F956}",
+  coq: "\u{1F413}",
   chaussure: "\u{1F45F}",
   four: "\u{1F525}",
   cadeau: "\u{1F381}",
